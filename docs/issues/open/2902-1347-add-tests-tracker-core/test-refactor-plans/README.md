@@ -50,6 +50,8 @@ approves it. A group of declaration-only files may share one plan.
 | 23 | [whitelist-persisted-and-manager-tests.md](whitelist-persisted-and-manager-tests.md) | DONE | Plan approved 2026-11-25; store failures and the database-first order; F4 confirmed as a bug (own issue); completed files approved 2026-11-25 |
 | 24 | [whitelist-in-memory-tests.md](whitelist-in-memory-tests.md) | DONE | Plan approved 2026-11-25 (the ledger said no change; two mutants of the return values survived); completed file approved 2026-11-25 |
 | 25 | [whitelist-authorization-and-setup-no-change.md](whitelist-authorization-and-setup-no-change.md) | DONE | No change for rows 37 and 39 after four mutants, all killed; approved 2026-11-25 |
+| 26 | [torrent-in-memory-repository-tests.md](torrent-in-memory-repository-tests.md) | PENDING | Row 40: `get_torrent_peers` has no test in the package; awaiting the maintainer's approval |
+| 27 | [torrent-manager-tests.md](torrent-manager-tests.md) | PENDING | Row 41, `manager.rs`: the failing load and the cleanup cutoff; awaiting the maintainer's approval |
 
 Add a row when a plan is created; the remaining files and their order are in the ledger.
 
