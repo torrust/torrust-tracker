@@ -290,7 +290,12 @@ the rebased base plus the pre-rebase deltas.
 | Unit-only without `db-compatibility-tests`, base | 302 unit | 5,310 / 5,764 (92.12%) | 5,904 / 6,525 (90.48%) | 932 / 1,095 (85.11%) |
 | Unit-only without `db-compatibility-tests`, S4 | 347 unit | 5,689 / 6,142 (92.62%) | 6,269 / 6,878 (91.15%) | 1,001 / 1,164 (86.00%) |
 
-The test counts come from `cargo test -p torrust-tracker-core --all-features --lib` (349 passed at the head).
+Each row is one `cargo llvm-cov` run, from an empty coverage target directory, writing `--json` output that holds
+the summary read here: the unit-only rows run `cargo llvm-cov -p torrust-tracker-core --all-features --lib`;
+the integration-only rows run it with `--test integration` in place of `--lib`; the aggregate rows run it with
+neither; the rows without `db-compatibility-tests` run `cargo llvm-cov -p torrust-tracker-core --lib`. The unit test
+counts are the passed counts of `cargo test -p torrust-tracker-core --all-features --lib` (349 at the head) and of
+`cargo test -p torrust-tracker-core --lib` (347); the integration count is the 15 tests of the `integration` target.
 Every figure above was read from the coverage summary of that run, none is derived from another row. The functions
 of the head and of the base are the same as in the earlier measurement while the lines and regions moved (the last
 test change added an assertion and a comment), which is expected: the slice added 45 tests, and a test change that
