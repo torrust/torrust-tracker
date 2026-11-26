@@ -54,6 +54,7 @@ approves it. A group of declaration-only files may share one plan.
 | 27 | [torrent-manager-tests.md](torrent-manager-tests.md) | DONE | Plan approved 2026-11-25; the failed load and the cleanup cutoff boundary; six surviving mutants killed, one equivalent (the registry re-checks the policy); completed file approved 2026-11-26 |
 | 28 | [torrent-services-and-persisted-downloads.md](torrent-services-and-persisted-downloads.md) | DONE | No change for `services.rs` and the two module files after 12 mutants, all killed; two tests for the disabled persisted-downloads lookup (the one survivor); approved 2026-11-26 |
 | 29 | [announce-handler-tests.md](announce-handler-tests.md) | DONE | Plan approved 2026-11-25; a sweep of 18 mutants left five alive and a rerun a sixth (a rejected torrent, a failed lookup, a repeated lookup, the peer cap, the policy, a wish of one), all pinned; completed file approved 2026-11-26 |
+| 30 | [scrape-handler-tests.md](scrape-handler-tests.md) | DONE | Plan approved 2026-11-25 (the ledger said no change; the mutant that reports a rejected torrent's real swarm survived); completed file approved 2026-11-26 |
 
 Add a row when a plan is created; the remaining files and their order are in the ledger.
 
