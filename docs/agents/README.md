@@ -17,7 +17,7 @@ the repository instructions and skills they reference. The skills are listed by 
 
 | Document                             | Description                                                                                                     |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| [orchestration.md](orchestration.md) | Current profile handoffs, prerequisites, artifacts, feedback loops, and limits of the documented process model. |
+| [orchestration.md](orchestration.md) | The orchestrator-led delivery flow, agent handoffs, reply files, artifacts, feedback loops, and limits of the documented process model. |
 
 ## Authority
 
