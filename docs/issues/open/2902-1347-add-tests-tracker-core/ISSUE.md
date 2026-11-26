@@ -388,7 +388,7 @@ rows are ordered by slice, then by risk.
 | 42 | `announce_handler.rs` | S5 | 388 / 389 | Test candidate: 514 / 515 lines with 6 tests; an 18-mutant sweep left survivors in the whitelist rejection, the failed persisted lookup, the repeated lookup, the configured peer cap, the announce policy and the wish of one peer, all pinned and killed ([plan](test-refactor-plans/announce-handler-tests.md)) | DONE |
 | 43 | `scrape_handler.rs` | S5 | 184 / 184 | Test candidate after the mutation check: a rejected torrent could report its real swarm metadata and no test noticed; two cases pin the whitelist rejection and acceptance on a listed tracker ([plan](test-refactor-plans/scrape-handler-tests.md)) | DONE |
 | 44 | `container.rs` | S5 | 136 / 138 | Test candidate: 265 / 265 lines with 6 tests; a sweep of 11 mutants left seven wiring survivors (the `Persistence` mapping, the statistics flags, and services given a fresh whitelist, key repository or torrent repository), all pinned and killed ([plan](test-refactor-plans/container-tests.md)) | DONE |
-| 45 | `lib.rs`, `peer_tests.rs`, `test_helpers.rs` | S5 | 57 / 57, no entries (only `#[test]` functions), 110 / 124 | No change; test support classified | PENDING |
+| 45 | `lib.rs`, `peer_tests.rs`, `test_helpers.rs` | S5 | 57 / 57, no entries (only `#[test]` functions), 110 / 124 | No change: one mutant (the log target value) survives and is recorded as unpinned; `peer_tests.rs` tests `primitives` code; the persistent branch of `initialize_handlers` is an unused branch of test support ([record](test-refactor-plans/crate-root-and-test-support-no-change.md)) | DONE |
 
 The first slice's record checks the grouping against `find packages/tracker-core/src -name '*.rs'`.
 
