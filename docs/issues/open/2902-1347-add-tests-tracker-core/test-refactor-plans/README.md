@@ -52,6 +52,7 @@ approves it. A group of declaration-only files may share one plan.
 | 25 | [whitelist-authorization-and-setup-no-change.md](whitelist-authorization-and-setup-no-change.md) | DONE | No change for rows 37 and 39 after four mutants, all killed; approved 2026-11-25 |
 | 26 | [torrent-in-memory-repository-tests.md](torrent-in-memory-repository-tests.md) | DONE | Plan approved 2026-11-25; a 16-mutant sweep found five public methods no test read (peers by limit, `contains`, two counts, the aggregate), all pinned; completed file approved 2026-11-26 |
 | 27 | [torrent-manager-tests.md](torrent-manager-tests.md) | DONE | Plan approved 2026-11-25; the failed load and the cleanup cutoff boundary; six surviving mutants killed, one equivalent (the registry re-checks the policy); completed file approved 2026-11-26 |
+| 28 | [torrent-services-and-persisted-downloads.md](torrent-services-and-persisted-downloads.md) | DONE | No change for `services.rs` and the two module files after 12 mutants, all killed; two tests for the disabled persisted-downloads lookup (the one survivor); approved 2026-11-26 |
 
 Add a row when a plan is created; the remaining files and their order are in the ledger.
 

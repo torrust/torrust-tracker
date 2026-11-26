@@ -65,3 +65,38 @@ impl PersistedDownloads {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use torrust_tracker_primitives::NumberOfDownloadsPerInfoHash;
+
+    use super::PersistedDownloads;
+    use crate::test_helpers::tests::{sample_info_hash_one, sample_info_hash_two};
+
+    #[tokio::test]
+    async fn it_should_find_no_persisted_count_when_the_lookup_is_disabled() {
+        // Arrange
+        let lookup = PersistedDownloads::disabled();
+
+        // Act
+        let downloads = lookup.load(&sample_info_hash_one()).await.unwrap();
+
+        // Assert
+        assert_eq!(downloads, None);
+    }
+
+    #[tokio::test]
+    async fn it_should_find_no_persisted_counts_for_several_torrents_when_the_lookup_is_disabled() {
+        // Arrange
+        let lookup = PersistedDownloads::disabled();
+
+        // Act
+        let downloads = lookup
+            .load_many(&[sample_info_hash_one(), sample_info_hash_two()])
+            .await
+            .unwrap();
+
+        // Assert
+        assert_eq!(downloads, NumberOfDownloadsPerInfoHash::new());
+    }
+}
