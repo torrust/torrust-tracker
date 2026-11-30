@@ -309,6 +309,44 @@ run, and the mutation checks found two production bugs and three behaviors no te
 load error, a reset that does not clear, the return values of the in-memory whitelist). The integration scope is the
 same at base and head because the slice changes only unit-test modules.
 
+### S5 (torrents, handlers and container) and the final result
+
+Measured on 2026-11-30 after the branch was rebased on `develop` at the merge of #3082 and after its last test commit.
+Each scope was measured from an empty coverage target directory, first at the head and then at the base. Base:
+`develop` (with S1 to S4 merged, the fixes of #3051 and #3052 and the other changes since). Head: the S5 branch at its
+commit `test(tracker-core): [#2902] pin that no torrent is peerless when every torrent has peers` (the later commits
+change documentation only). The base columns are the head with the slice's changes under `packages/` reverted
+(`git apply -R` of the diff from `develop` to the head, restored afterwards). Each row is one `cargo llvm-cov` run:
+the unit-only rows run `cargo llvm-cov -p torrust-tracker-core --all-features --lib`; the integration-only rows run it
+with `--test integration` in place of `--lib`; the aggregate rows run it with neither; the rows without
+`db-compatibility-tests` run `cargo llvm-cov -p torrust-tracker-core --lib`. The unit test counts are the passed counts
+of `cargo test -p torrust-tracker-core --all-features --lib` (387 at the head, 354 at the base) and of
+`cargo test -p torrust-tracker-core --lib` (385 and 352); the integration count is the 15 tests of the `integration`
+target.
+
+| Scope | Tests | Lines | Regions | Functions |
+| --- | ---: | ---: | ---: | ---: |
+| Unit-only, base | 354 unit | 5,779 / 6,555 (88.16%) | 6,376 / 7,296 (87.39%) | 1,012 / 1,214 (83.36%) |
+| Unit-only, S5 | 387 unit | 6,141 / 6,910 (88.87%) | 6,755 / 7,662 (88.16%) | 1,062 / 1,261 (84.22%) |
+| Integration-only, base and S5 | 15 integration | 827 / 1,892 (43.71%) | 712 / 2,025 (35.16%) | 145 / 485 (29.90%) |
+| Aggregate, base | 354 unit + 15 integration | 5,780 / 6,555 (88.18%) | 6,377 / 7,296 (87.40%) | 1,012 / 1,214 (83.36%) |
+| Aggregate, S5 | 387 unit + 15 integration | 6,141 / 6,910 (88.87%) | 6,755 / 7,662 (88.16%) | 1,062 / 1,261 (84.22%) |
+| Unit-only without `db-compatibility-tests`, base | 352 unit | 5,766 / 6,231 (92.54%) | 6,363 / 6,988 (91.06%) | 1,008 / 1,176 (85.71%) |
+| Unit-only without `db-compatibility-tests`, S5 | 385 unit | 6,127 / 6,586 (93.03%) | 6,741 / 7,354 (91.66%) | 1,058 / 1,223 (86.51%) |
+
+The slice adds 33 tests (11 in the in-memory torrent repository, 7 in the torrents manager and the persisted downloads
+lookup, 7 in the announce handler, 2 in the scrape handler, 6 in the container). Most of the gained lines are the new test
+modules, and the `rstest` table of the scrape handler carries no coverage segment (as the in-memory whitelist table of S4
+did), so line coverage never showed the gaps the slice closed: they were found by the mutation sweeps recorded in the
+plans of rows 40 to 45. The aggregate is one line above the unit-only figure at the base only (a counting difference of the same kind as
+noted for S3 and S4); at the head the two are equal in all three counts.
+
+**Final result of #2902** (unit-only, `--all-features --lib`, stable Rust 1.100.0, `cargo-llvm-cov 0.9.1`): lines
+79.32% to 88.87%, regions 78.62% to 88.16%, functions 71.98% to 84.22%; aggregate lines 81.15% to 88.87%, regions 79.59% to
+88.16%, functions 73.35% to 84.22%. The baseline was measured on `develop` at `5833cdae9`, the final head on a later
+`develop`, which also changed production code (the fixes of #3042, #3051 and #3052), so the difference is not only the
+tests of this issue.
+
 ## Test-Technique Assessment (initial)
 
 | Technique | Applicability | Initial decision |

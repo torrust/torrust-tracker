@@ -92,7 +92,7 @@ A1, A3, A6, A8, A9, A11 (survivors) and A18 (rewritten so it compiles): each kil
 | ID | Status | Work | Completion evidence |
 | --- | --- | --- | --- |
 | H1 | DONE | The sweep A1-A18. | The table above: five survivors and two drafts that did not compile. |
-| H2 | DONE | The six tests. | They pass (33 in the file's modules). |
+| H2 | DONE | The seven tests (the whitelist table has two cases). | They pass (33 in the file's modules). |
 | H3 | DONE | Run A1, A3, A6, A8, A9, A11 and A18 again. | Each killed by its test. |
 | H4 | DONE | Record the results and ask for the completed-file review. | This record and the ledger. |
 
@@ -118,7 +118,7 @@ Smells found: none.
   587 / 590, functions 52 / 52 to 67 / 67 (the counts include the test module). The line left is 633, the second operand
   of an `||` in an existing test assertion. The package's unit-only lines 5,926 / 6,685 (88.65%), regions
   6,546 / 7,440 (87.98%), functions 1,040 / 1,235 (84.21%).
-- **Tests:** 6 added (2 whitelist cases, 4 single tests).
+- **Tests:** 7 added (2 whitelist cases, 5 single tests).
 - **Mutations:** A1 killed by the unlisted-torrent case; A3 by the failed-lookup test; A6 by the no-repeated-read test;
   A8 by the maximum test; A9 by the policy test; A11 by the one-peer wish; A18 by four existing tests. The file was
   restored and compared after each run.
