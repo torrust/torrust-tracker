@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3060-udp-core-debug-log-target-field/ISSUE.md
-last-updated-utc: "2026-11-26 18:56"
+issue-spec: docs/issues/closed/3060-udp-core-debug-log-target-field/ISSUE.md
+last-updated-utc: "2026-11-30 16:59"
 ---
 
 # Manual Verification Evidence
@@ -146,7 +146,7 @@ fn j() {
 ```
 
 ```text
-$ grep -Pzo '(?s)\b(?:trace|debug|info|warn|error|event|span|trace_span|debug_span|info_span|warn_span|error_span)!\s*\(\s*(?:(?:[^;{}()]|\([^()]*\))*?,\s*)?target\s*=[^=]' docs/issues/open/3060-udp-core-debug-log-target-field/evidence/scan-sample.rs | tr '\0' '\n'
+$ grep -Pzo '(?s)\b(?:trace|debug|info|warn|error|event|span|trace_span|debug_span|info_span|warn_span|error_span)!\s*\(\s*(?:(?:[^;{}()]|\([^()]*\))*?,\s*)?target\s*=[^=]' docs/issues/closed/3060-udp-core-debug-log-target-field/evidence/scan-sample.rs | tr '\0' '\n'
 debug!(
         target =
 event!(Level::DEBUG, target =
