@@ -62,19 +62,21 @@ contributor how to go on.
    - `REVIEW_FAILED`: continue the `implementer` with the findings of the reply, then start the
      review again in the next round.
    - `QUESTION` or `BLOCKED`: handle it as above.
-3. **Limit.** Each agent has 3 rounds on a subject. When round 3 does not end in a pass, or a
+3. **Limit.** Each agent has 3 rounds on a subject, and a round that returns a `QUESTION` counts. When round 3 does not end in a pass, or a
    fourth round would be needed, stop and ask the contributor. Never edit an earlier reply file and
    never write a file for a round above 3.
-4. **Record.** Reply files are committed with the work they describe. Keep the progress log of the
-   specification current: it is yours to write, with the contributor's answers to returned
-   questions. A criterion is ticked only by the `task-reviewer`, once it has verified it.
+4. **Record.** You commit the reply files with the work they describe, in signed commits. The
+   progress log of the specification is yours to write, with the contributor's answers to returned
+   questions; the implementer writes the completion-review entry of its task (`implement-task`
+   step 6), and you add the entry of a review failure it does not cover. A criterion is ticked only by the `task-reviewer`, once it has verified it.
 
 The implementer starts no agent, and neither does any other agent: only you start agents. A
 question of an agent is never answered by guessing.
 
 ## The pull request
 
-When the tasks of the issue are done and verified, open the pull request as the
+When the tasks of the issue are done and verified (or, when the specification plans one pull request
+for each task, the task of that pull request), open the pull request as the
 [`open-pull-request`](../skills/open-pull-request/SKILL.md) skill says, and then run its review
 loop as the [`wait-for-pr-review`](../skills/wait-for-pr-review/SKILL.md) skill says: you keep the
 poller and the checks, and you start the `pr-review-handler` for each round of review feedback, from

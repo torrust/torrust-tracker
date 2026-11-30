@@ -38,7 +38,8 @@ Solid arrows in the flowcharts are the handoffs of the delivery path. Dashed arr
 event-driven paths. An arrow documents intent; it does not prevent an agent from acting when
 preceding work is absent. Nothing forces the orchestrator to start the task reviewer: the reply
 file of the reviewer is the evidence that it did, and the stop hook of the `task-reviewer` agent
-guarantees that file once the reviewer runs.
+refuses up to 3 times to let the reviewer finish without a valid file, and the orchestrator stops
+when the file is still missing.
 
 ## Workflow Overview
 
@@ -116,7 +117,7 @@ The ownership of the artifacts:
 | Issue or EPIC specification | The contributor, with the orchestrator; the Task Reviewer ticks verified checkboxes | `docs/issues/drafts/`, then `docs/issues/open/` or `docs/issues/closed/` | Scope, acceptance criteria, verification, and the progress record |
 | Implementation completion review | Implementer | The issue specification folder when a retrospective is required; otherwise the progress log | Records material discoveries and lessons before independent verification |
 | Reply files | The agent that writes each | `agent-replies/` in the issue specification's folder | One JSON reply for each call of an agent on a subject; committed with the work it describes |
-| Signed commits | Whoever changes the code: the Implementer or the PR Review Handler | Git history | A validated, GPG-signed change |
+| Signed commits | Whoever changes the code: the Implementer or the PR Review Handler; the Orchestrator commits the reply files and its own progress-log entries | Git history | A validated, GPG-signed change |
 | Pull-request review audit | PR author | `docs/pr-reviews/pr-<number>-review/PR-REVIEW.md` | All review findings, dispositions, replies, and resolution state |
 | Review report of a branch without the agents | Reviewer | `agent-review-reports.md` in a folder-style specification | Kept for the specifications and branches made before the reply files |
 
@@ -137,7 +138,7 @@ the `verdict` field of the reply to decide the next step.
 | Orchestrator | Contributor | Round 3 of an agent on a subject does not end in a pass | The reply files of the three rounds | The orchestrator stops and asks; it never writes a fourth round |
 
 Replies are recorded, not requests. A call of an agent on a subject writes a new file, and earlier
-files are never edited. The limit is 3 rounds for each agent and subject, which the
+files are never edited. The limit is 3 rounds for each agent and subject, and a round that returns a question counts, which the
 [reply validator](../../contrib/dev-tools/checks/agent-reply-validator) enforces on the file name.
 The schema of a reply is
 [`docs/schemas/agent-reply-v1.schema.json`](../schemas/agent-reply-v1.schema.json).

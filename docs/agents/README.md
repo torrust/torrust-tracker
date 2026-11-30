@@ -9,7 +9,7 @@ semantic-links:
 # AI Agent Documentation
 
 This collection documents the repository's current AI-agent workflows in a portable, tracked
-format. It complements the authoritative custom profile definitions in `.github/agents/` and
+format. It complements the custom agent definitions in `.claude/agents/` and the profiles still in `.github/agents/` and
 the repository instructions and skills they reference. The skills are listed by area in
 [`.claude/skills/README.md`](../../.claude/skills/README.md).
 

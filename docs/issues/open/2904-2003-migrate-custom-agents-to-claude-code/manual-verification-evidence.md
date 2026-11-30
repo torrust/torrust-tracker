@@ -420,6 +420,18 @@ mechanism; the behaviour is that of Claude Code 2.1.318.
 - Observations: in both runs the orchestrator, not the implementer, edited the progress log after
   a failed review (permitted by its file); run A also fixed timestamps itself after the first review.
   Both runs left one non-blocking nit (the scratch `branch` field).
+- Sessions and sequence: run A is session `108c7503-8ca7-4e75-889d-fe2001232f20`, run B is
+  `679c1e6d-17eb-4260-b993-e4c3e49da6a7`; both were resumed once with the answer to Q1. The task
+  reviewer of this issue (a separate agent) read the transcripts: in both runs the orchestrator
+  called `Agent` for the implementer, then for the task reviewer, and continued the implementer with
+  `SendMessage`; the implementers never called `Agent`. The transcripts are local and disposable,
+  so the table above and the reply files are the lasting record. The prompt was the text of
+  `.tmp/m5-prompt.txt`: "Work through task T1 of the approved specification ... Do not open a pull
+  request, do not push, and do not use gh." (run B added the instruction to read
+  `.claude/agents/orchestrator.md` first).
+- Known anomaly: run B's `implementer-t1-r2` has a `created-utc` (17:05) later than the commit that
+  followed it, because the agent wrote the stamp after the work; the order of the rounds is given by
+  the file names.
 - Status: `DONE` for the orchestrator's behaviour; the contributor was played by this session.
 
 ### V6 - Review rounds per pull request (scenario M6)
