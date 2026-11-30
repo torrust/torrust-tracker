@@ -1,0 +1,18 @@
+{
+  "schema-version": 1,
+  "agent": "implementer",
+  "model": "claude-sonnet-5-5",
+  "subject": "t1",
+  "round": 1,
+  "created-utc": "2026-11-30 16:50",
+  "verdict": "QUESTION",
+  "summary": "Task T1 not implemented. The wording of the reworded ownership sentence depends on the undecided Open Question Q1, so I made no edit and no commit.",
+  "findings": [],
+  "questions": [
+    "Q1: Should the reworded sentence in the Ownership section of docs/templates/PR-REVIEW-TEMPLATE.md name the agent reply folder agent-replies/, or only say 'a reply file'?"
+  ],
+  "evidence": [
+    "Read docs/issues/open/2904-2003-m5-scratch/ISSUE.md: Q1 is listed as undecided and the implementer must return it.",
+    "Current sentence at docs/templates/PR-REVIEW-TEMPLATE.md lines 21-22: 'Reviewers, including repository review agents, deliver findings through GitHub and have no repository-artifact obligation.' Left unchanged."
+  ]
+}

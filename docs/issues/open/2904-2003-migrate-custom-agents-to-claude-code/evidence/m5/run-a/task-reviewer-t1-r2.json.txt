@@ -1,0 +1,29 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-5",
+  "subject": "t1",
+  "round": 2,
+  "created-utc": "2026-11-30 16:55",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. Commit e8ebe4f36 resolves all four round-1 findings: T1 is DONE, the progress log is chronological (16:41, 16:50, 16:53, matching the commit times), it records T1 done in 2cc6af389 with a rationale for no retrospective, last-updated-utc is 16:53, and Q1 records the contributor's answer. The implementation commit 2cc6af389 is unchanged, AC1 and AC2 still pass and remain ticked, and linter all exits 0. One non-blocking nit remains on the front-matter branch field.",
+  "findings": [
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/2904-2003-m5-scratch/ISSUE.md, front matter branch",
+      "description": "The front matter says branch \"m5-scratch\" but the work is on branch 2904-m5-scratch-a. Not blocking for a scratch specification. Remediation: set branch to the real branch name if the specification is kept."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "git show e8ebe4f36: changes ISSUE.md (T1 TODO to DONE, last-updated-utc 17:00 to 16:53, Q1 answer recorded, creation stamp 17:00 to 16:41, Q1 and T1-done progress entries added) and adds implementer-t1-r1.json, implementer-t1-r2.json and task-reviewer-t1-r1.json. No feature file changed.",
+    "git show --format=%cI: 85301c059 at 16:41:13Z, 2cc6af389 at 16:50:58Z, e8ebe4f36 at 16:53:48Z, consistent with the progress-log stamps 16:41, 16:50 and 16:53; date -u at review was 16:54, so no stamp is in the future.",
+    "git diff --stat 85301c059 HEAD: only ISSUE.md, the three reply files and docs/templates/PR-REVIEW-TEMPLATE.md (3 insertions, 1 deletion); no scope creep. Working tree: only the untracked implementer-t1-r3.json, left for the caller to commit.",
+    "grep 'repository-artifact obligation' docs/templates/: no match.",
+    "linter all: exit 0, 'All linters passed'.",
+    "No manual scenario is defined for T1 and no code or tests changed, so manual evidence, function-length and test-design checks do not apply.",
+    "Round-1 findings: Major (no completion entry or retrospective rationale) resolved by the 16:53 entry; Minor (T1 TODO) resolved; Minor (future 17:00 stamp, unordered log) resolved; Nit (Q1 undecided) resolved.",
+    "AC1 PASS: the Ownership section of docs/templates/PR-REVIEW-TEMPLATE.md says reviewers 'do not own it and deliver findings through GitHub' and that a reply file in the issue's agent-replies/ folder is a separate artifact; the no-obligation phrase is gone. Checkbox already ticked.",
+    "AC2 PASS: linter all exited 0 at HEAD e8ebe4f36. Checkbox already ticked."
+  ]
+}
