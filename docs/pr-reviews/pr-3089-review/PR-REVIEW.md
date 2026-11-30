@@ -65,7 +65,7 @@ Findings F1 to F5 come from review 6116218806 by `coderabbitai[bot]` (five inlin
 - Current-tree verification: Ran `bash docs/issues/open/3000-2993-si-b-client-error-text-policy/evidence/reproduce.sh target/debug/torrust-tracker .tmp/t9-work` from the repository root, with relative paths: the three UDP probe sections printed their replies and no `python3: can't open file` line (`grep -c "can't open" .tmp/after-output2.txt` prints 0). The first T9 run of this branch had hit the same defect and was repeated with an absolute path.
 - Resolution reference: docs(issues): [#3000] resolve the paths of the reproduction script and keep the logged events whole
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3089#discussion_r4742871622
 
 ### F2 - The reproduction script cuts the database-failure events at 300 characters
 
@@ -78,7 +78,7 @@ Findings F1 to F5 come from review 6116218806 by `coderabbitai[bot]` (five inlin
 - Current-tree verification: In the new `evidence/after-output.txt` the three `ERROR` events of M4 end with `no such table: torrents` (`grep -c 'no such table: torrents'` prints 3) and each holds the `request_id` of one reply (HTTP announce, HTTP scrape, UDP announce), checked by `grep` for each id of the replies.
 - Resolution reference: docs(issues): [#3000] resolve the paths of the reproduction script and keep the logged events whole
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3089#discussion_r4742872379
 
 ### F3 - The health-check warning of the HTTP tracker records no source chain
 
@@ -91,7 +91,7 @@ Findings F1 to F5 come from review 6116218806 by `coderabbitai[bot]` (five inlin
 - Current-tree verification: A test in each server drives a health check at a bound socket that never listens and captures the warning. Before the change it failed with `error=error sending request for url (http://127.0.0.1:<port>/health_check)` and no cause; after it, the warning holds `Connection refused` (`cargo test -q -p torrust-tracker-axum-http-server -p torrust-tracker-axum-rest-api-server it_should_log_the_cause` passes, and two unit tests of `error_chain` cover a chain of three errors).
 - Resolution reference: fix(servers): [#3000] log the cause of a health check that gets no answer
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3089#discussion_r4742873028
 
 ### F4 - The authentication refusal assertion accepts a plain-text reply
 
@@ -104,7 +104,7 @@ Findings F1 to F5 come from review 6116218806 by `coderabbitai[bot]` (five inlin
 - Current-tree verification: `cargo test -q -p torrust-tracker-axum-http-server` passes (the authentication tests of the announce and scrape contracts use the assertion); `failure_reason_of` panics with `response body should be a valid bencoded error` for any body that does not decode, which the old assertion did not. A sweep of the workspace for the same pattern (`grep -rn 'to_lowercase().contains' packages/*/tests packages/*/src`) found no other body checked as plain text.
 - Resolution reference: test(http-tracker): [#3000] keep the bencoded error check in the authentication refusal assertion
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3089#discussion_r4742873592
 
 ### F5 - The SQLite driver tests accept either error variant for each failure
 
@@ -117,12 +117,15 @@ Findings F1 to F5 come from review 6116218806 by `coderabbitai[bot]` (five inlin
 - Current-tree verification: First changed every assertion to accept `ServerError` alone: the 9 unreadable-row cases failed (they return `InvalidQuery`) and the missing-table cases passed, which fixed the expected variant of each case; after the rewrite `cargo test -q -p torrust-tracker-core --lib databases` passes (98 passed) and `grep -rn 'InvalidQuery { .. } | Error::ServerError' packages` prints nothing.
 - Resolution reference: test(tracker-core): [#3000] expect one error variant for each SQLite failure case
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3089#discussion_r4742874328
 
 ## Processing Log
 
 - 2026-11-30 17:16 UTC - Review 6116218806 (five findings) arrived; each finding was checked against the tree and all five are still valid (F1 and F2 I had hit myself during the final recheck). Fixes committed locally, one signed commit per concern, the last at 17:16 UTC: `test(tracker-core): [#3000] expect one error variant for each SQLite failure case` (F5), `test(http-tracker): [#3000] keep the bencoded error check in the authentication refusal assertion` (F4), `fix(servers): [#3000] log the cause of a health check that gets no answer` (F3), `docs(issues): [#3000] resolve the paths of the reproduction script and keep the logged events whole` (F1, F2).
 - 2026-11-30 17:18 UTC - Started this audit record, before any reply to the review was posted (no reply exists yet).
+
+- 2026-11-30 17:23 UTC - Pushed (17:23:07 UTC) the five fixes and the two audit commits (head `5cf452d4d` at the time of the push; the branch can be rebased later). Posted the five replies at 17:23:43 to 17:23:57 UTC, one on each thread (F1 to F5), each with the disposition, the verification and the commit subject.
+- 2026-11-30 17:24 UTC - Refreshed the thread data with GraphQL: all five threads are resolved, by `coderabbitai[bot]` (`viewerCanResolve` is `false` for the bot identity of this pull request), so I resolved none myself. No unresolved actionable thread remains.
 
 ## Completion Rules
 
