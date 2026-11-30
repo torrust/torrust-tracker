@@ -9,7 +9,7 @@ github-issue: 2925
 spec-path: docs/issues/open/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md
 branch: "2925-migrate-tests-to-guarded-sqlite-database"
 related-pr: null
-last-updated-utc: "2026-11-27 11:13"
+last-updated-utc: "2026-11-30 16:05"
 semantic-links:
   skill-links:
     - create-issue
@@ -138,8 +138,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | DONE | Reproduce and classify | Before-count (V1); table of failing tests with their class; package order, naming and remaining SQLite start-up coverage approved by the maintainer. |
-| T2 | IN_PROGRESS | Migrate one package | First pull request (`udp-server`); migration pattern reviewed before T3. |
-| T3 | TODO | Migrate the remaining packages | One pull request per package; each records its package count. |
+| T2 | DONE | Migrate one package | First pull request (`udp-server`). The pattern review was meant to finish before T3; the maintainer merged PR 3082 with that review pending, so T3 starts without it (progress log, 2026-11-30 16:05 UTC). |
+| T3 | IN_PROGRESS | Migrate the remaining packages | One pull request per package; each records its package count. |
 | T4 | TODO | Default to no database | `ephemeral*()` set no database; `ephemeral_sqlite_database()` removed; `ephemeral_with_no_services()` renamed to `ephemeral_without_services()` in every caller. |
 | T5 | TODO | Recheck | Fresh `TMPDIR` has no SQLite database file or directory after the suite (V2); `linter all` passes. |
 
@@ -312,6 +312,12 @@ on the other groups above. The maintainer approved this list (record: https://gi
   a test. The test that needs persistence is
   `it_should_return_the_persisted_downloads_of_torrents_absent_from_memory_in_request_order`. The
   T2 evidence was rerun at the final head with stamps (evidence file, section "T2: udp-server").
+- 2026-11-30 16:05 UTC - Claude Code (Claude Sonnet 5.5), #2925 implementer - PR 3082 (`udp-server`) merged;
+  the maintainer merged it knowing the design review of its pattern was pending, so T3 starts with
+  `http-core` (pull request pending). Same pattern: the benchmark helper initializes persistence
+  only when `core.database` is set; the two container tests that need persistence take their
+  configuration from `ephemeral_with_sqlite_database()` and keep the guard as a local declared
+  before the container, so it is dropped after it. Evidence: section "T3: http-core".
 
 ## Acceptance Criteria
 

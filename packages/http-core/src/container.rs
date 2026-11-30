@@ -947,7 +947,7 @@ mod tests {
         #[tokio::test]
         async fn it_should_compose_the_tracker_core_over_the_configured_database_with_the_given_core_configuration() {
             // Arrange
-            let configuration = configuration::ephemeral_public();
+            let (configuration, _database_guard) = configuration::ephemeral_with_sqlite_database();
             let core_config = Arc::new(configuration.core.clone());
             let http_tracker_config = Arc::new(first_http_tracker_of(&configuration));
 
@@ -965,7 +965,8 @@ mod tests {
             let now = freeze_the_clock();
             let public_url = "https://tracker.example.com/";
             let connection_ip = ip("192.0.2.10");
-            let configuration = with_public_url(configuration::ephemeral_public(), public_url);
+            let (configuration, _database_guard) = configuration::ephemeral_with_sqlite_database();
+            let configuration = with_public_url(configuration, public_url);
             let core_config = Arc::new(configuration.core.clone());
             let http_tracker_config = Arc::new(first_http_tracker_of(&configuration));
             let container = HttpTrackerCoreContainer::initialize(&core_config, &http_tracker_config, instance_id()).await;
