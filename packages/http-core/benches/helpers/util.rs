@@ -12,7 +12,7 @@ use torrust_tracker_configuration::v3_0_0::core::Core;
 use torrust_tracker_core::announce_handler::AnnounceHandler;
 use torrust_tracker_core::authentication::key::repository::in_memory::InMemoryKeyRepository;
 use torrust_tracker_core::authentication::service::AuthenticationService;
-use torrust_tracker_core::databases::setup::initialize_database;
+use torrust_tracker_core::databases::setup::initialize_database_from_configuration;
 use torrust_tracker_core::statistics::persisted::downloads::DatabaseDownloadsMetricRepository;
 use torrust_tracker_core::torrent::repository::in_memory::InMemoryTorrentRepository;
 use torrust_tracker_core::whitelist::authorization::WhitelistAuthorization;
@@ -65,14 +65,25 @@ pub async fn initialize_core_tracker_services_with_torrent_repository(
     let configuration_instance_id = first_http_tracker_configuration_instance_id(config);
 
     let core_config = Arc::new(config.core.clone());
-    let database = initialize_database(&config.core).await;
-    let db_downloads_metric_repository = Arc::new(DatabaseDownloadsMetricRepository::new(&database.torrent_metrics_store));
+    // Persistence is initialized only when the configuration sets a database.
+    let database = match config.core.database.as_ref() {
+        Some(database) => Some(
+            initialize_database_from_configuration(database)
+                .await
+                .expect("the benchmark database should be initialized"),
+        ),
+        None => None,
+    };
     let in_memory_whitelist = Arc::new(InMemoryWhitelist::default());
     let whitelist_authorization = Arc::new(WhitelistAuthorization::new(&config.core, &in_memory_whitelist));
     let in_memory_key_repository = Arc::new(InMemoryKeyRepository::default());
     let authentication_service = Arc::new(AuthenticationService::new(&core_config, &in_memory_key_repository));
 
     let announce_handler = if config.core.tracker_policy.persistent_torrent_completed_stat {
+        let database = database
+            .as_ref()
+            .expect("persistent completed statistics need a database in the benchmark configuration");
+        let db_downloads_metric_repository = Arc::new(DatabaseDownloadsMetricRepository::new(&database.torrent_metrics_store));
         Arc::new(AnnounceHandler::new_with_persistent_completed_statistics(
             &config.core,
             &whitelist_authorization,
