@@ -62,6 +62,8 @@ Review 6084545579 (`claude[bot]`) has no finding: it only says that automated re
 | F14 | review-finding:pr-3083-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3083-f15 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3083-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3083-f17 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3083-f18 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -273,6 +275,32 @@ Review 6084545579 (`claude[bot]`) has no finding: it only says that automated re
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3083#discussion_r4718797878
 
+### F17 - The description says no package gains a dependency, but the root package gains two dev-dependencies
+
+- PR number: 3083
+- Source review ID: 6087644179
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3083#discussion_r4718980157
+- Concern: The description said no package gains a dependency, while the root `Cargo.toml` adds `log` and `tracing-log` as dev-dependencies for one test.
+- Solution: The sentence in the pull request description names the two dev-dependencies of the root package and says why. The fix is outside the tree.
+- Current-tree verification: `grep -n "^tracing-log\|^log " Cargo.toml` finds the two dev-dependencies the description now names.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3083#discussion_r4718989205
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3083#discussion_r4718989205
+
+### F18 - The correction rewrites the 06:46 progress-log entry instead of appending one
+
+- PR number: 3083
+- Source review ID: 6087644179
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3083#discussion_r4718980172
+- Concern: The Progress Log is append-only, and the correction had rewritten the 06:46 entry.
+- Solution: The 06:46 entry has its first wording back and a dated line with the correction is appended.
+- Current-tree verification: `grep -c "correction" docs/issues/open/2766-2758-daemon-json-logging/ISSUE.md` finds the appended line.
+- Resolution reference: docs(issues): [#2766] append the correction to the progress log instead of rewriting its entry
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3083#discussion_r4742620755
+
 ## Processing Log
 
 - 2026-11-27 06:53 UTC - Review 6084545579 (`claude[bot]`) arrived; it has no finding.
@@ -308,6 +336,8 @@ Review 6084545579 (`claude[bot]`) has no finding: it only says that automated re
 - 2026-11-27 11:26 UTC - Replied on the nine threads of F8 to F16.
 - 2026-11-27 11:27 UTC - Added F8 to F16 to this record.
 - 2026-11-27 11:28 UTC - Resolved the nine threads of F8 to F16, each with my reply as its last comment. A GraphQL listing shows no unresolved thread.
+- 2026-11-30 17:03 UTC - da2ce7's review 6087644179 (F17, F18): F17 was fixed in the pull request description and replied to earlier; F18 was committed and pushed, then replied to with the new commit subject. Resolved both threads, each with my reply as its last comment.
+- 2026-11-30 17:03 UTC - Added F17 and F18 to this record.
 
 ## Completion Rules
 
