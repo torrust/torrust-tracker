@@ -133,7 +133,7 @@ mod tests {
 
     use super::Sqlite;
     use crate::databases::TorrentMetricsStore;
-    use crate::databases::driver::sqlite::fixture::{execute, migrated_store};
+    use crate::databases::driver::sqlite::fixture::{execute, failure_variant, migrated_store};
     use crate::databases::error::Error;
     use crate::test_helpers::tests::{EphemeralConfiguration, sample_info_hash};
 
@@ -199,21 +199,19 @@ mod tests {
     }
 
     #[rstest]
-    #[case::a_completed_that_is_not_an_integer(Broken::Row { info_hash_sql: AN_INFO_HASH_SQL, completed_sql: "'many'" })]
-    #[case::an_info_hash_that_is_not_text(Broken::Row { info_hash_sql: "X'00'", completed_sql: "1" })]
-    #[case::a_missing_torrents_table(Broken::TorrentsTableMissing)]
+    #[case::a_completed_that_is_not_an_integer(Broken::Row { info_hash_sql: AN_INFO_HASH_SQL, completed_sql: "'many'" }, "InvalidQuery")]
+    #[case::an_info_hash_that_is_not_text(Broken::Row { info_hash_sql: "X'00'", completed_sql: "1" }, "InvalidQuery")]
+    #[case::a_missing_torrents_table(Broken::TorrentsTableMissing, "ServerError")]
     #[tokio::test]
-    async fn it_should_report_an_unreadable_row_or_a_failed_query_as_an_invalid_query_when_loading_all_the_torrents(
+    async fn it_should_report_an_unreadable_row_or_a_failed_query_as_the_expected_error_when_loading_all_the_torrents(
         #[case] broken: Broken,
+        #[case] expected: &str,
     ) {
         let (store, _ephemeral) = broken_store(broken).await;
 
         let result = store.load_all_torrents_downloads().await;
 
-        assert!(
-            matches!(result, Err(Error::InvalidQuery { .. } | Error::ServerError { .. })),
-            "got {result:?}"
-        );
+        assert_eq!(failure_variant(&result), expected, "got {result:?}");
     }
 
     #[rstest]
@@ -229,20 +227,18 @@ mod tests {
     }
 
     #[rstest]
-    #[case::a_completed_that_is_not_an_integer(Broken::Row { info_hash_sql: AN_INFO_HASH_SQL, completed_sql: "'many'" })]
-    #[case::a_missing_torrents_table(Broken::TorrentsTableMissing)]
+    #[case::a_completed_that_is_not_an_integer(Broken::Row { info_hash_sql: AN_INFO_HASH_SQL, completed_sql: "'many'" }, "InvalidQuery")]
+    #[case::a_missing_torrents_table(Broken::TorrentsTableMissing, "ServerError")]
     #[tokio::test]
-    async fn it_should_report_an_unreadable_row_or_a_failed_query_as_an_invalid_query_when_loading_the_requested_torrents(
+    async fn it_should_report_an_unreadable_row_or_a_failed_query_as_the_expected_error_when_loading_the_requested_torrents(
         #[case] broken: Broken,
+        #[case] expected: &str,
     ) {
         let (store, _ephemeral) = broken_store(broken).await;
 
         let result = store.load_torrents_downloads(&[sample_info_hash()]).await;
 
-        assert!(
-            matches!(result, Err(Error::InvalidQuery { .. } | Error::ServerError { .. })),
-            "got {result:?}"
-        );
+        assert_eq!(failure_variant(&result), expected, "got {result:?}");
     }
 
     #[rstest]
@@ -258,20 +254,18 @@ mod tests {
     }
 
     #[rstest]
-    #[case::a_completed_that_is_not_an_integer(Broken::Row { info_hash_sql: AN_INFO_HASH_SQL, completed_sql: "'many'" })]
-    #[case::a_missing_torrents_table(Broken::TorrentsTableMissing)]
+    #[case::a_completed_that_is_not_an_integer(Broken::Row { info_hash_sql: AN_INFO_HASH_SQL, completed_sql: "'many'" }, "InvalidQuery")]
+    #[case::a_missing_torrents_table(Broken::TorrentsTableMissing, "ServerError")]
     #[tokio::test]
-    async fn it_should_report_an_unreadable_row_or_a_failed_query_as_an_invalid_query_when_loading_one_torrent(
+    async fn it_should_report_an_unreadable_row_or_a_failed_query_as_the_expected_error_when_loading_one_torrent(
         #[case] broken: Broken,
+        #[case] expected: &str,
     ) {
         let (store, _ephemeral) = broken_store(broken).await;
 
         let result = store.load_torrent_downloads(&sample_info_hash()).await;
 
-        assert!(
-            matches!(result, Err(Error::InvalidQuery { .. } | Error::ServerError { .. })),
-            "got {result:?}"
-        );
+        assert_eq!(failure_variant(&result), expected, "got {result:?}");
     }
 
     #[tokio::test]
@@ -329,18 +323,19 @@ mod tests {
     }
 
     #[rstest]
-    #[case::saving_a_torrent(Write::SaveTorrent, Broken::TorrentsTableMissing)]
-    #[case::increasing_a_torrent(Write::IncreaseTorrent, Broken::TorrentsTableMissing)]
-    #[case::increasing_the_global_downloads(Write::IncreaseGlobal, Broken::AggregateMetricsTableMissing)]
+    #[case::saving_a_torrent(Write::SaveTorrent, Broken::TorrentsTableMissing, "ServerError")]
+    #[case::increasing_a_torrent(Write::IncreaseTorrent, Broken::TorrentsTableMissing, "ServerError")]
+    #[case::increasing_the_global_downloads(Write::IncreaseGlobal, Broken::AggregateMetricsTableMissing, "ServerError")]
     #[tokio::test]
-    async fn it_should_report_a_failed_write_as_an_invalid_query(#[case] write: Write, #[case] broken: Broken) {
+    async fn it_should_report_a_failed_write_as_the_expected_error(
+        #[case] write: Write,
+        #[case] broken: Broken,
+        #[case] expected: &str,
+    ) {
         let (store, _ephemeral) = broken_store(broken).await;
 
         let result = write.perform(&store).await;
 
-        assert!(
-            matches!(result, Err(Error::InvalidQuery { .. } | Error::ServerError { .. })),
-            "got {result:?}"
-        );
+        assert_eq!(failure_variant(&result), expected, "got {result:?}");
     }
 }

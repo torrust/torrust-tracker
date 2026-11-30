@@ -108,6 +108,20 @@ mod fixture {
     pub(super) async fn execute(store: &Sqlite, statement: &str) {
         ::sqlx::query(statement).execute(&store.pool).await.unwrap();
     }
+
+    /// The name of the error a failed call returned, or a description of what it returned instead.
+    ///
+    /// A test compares it with the one variant it expects, so a failed query (`ServerError`) and an
+    /// unreadable value (`InvalidQuery`) are never accepted for each other.
+    pub(super) fn failure_variant<T: std::fmt::Debug>(result: &Result<T, crate::databases::error::Error>) -> String {
+        use crate::databases::error::Error;
+
+        match result {
+            Err(Error::InvalidQuery { .. }) => "InvalidQuery".to_string(),
+            Err(Error::ServerError { .. }) => "ServerError".to_string(),
+            other => format!("{other:?}"),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -120,7 +134,7 @@ mod tests {
     use torrust_tracker_configuration::v3_0_0::database::Database as DatabaseConfig;
 
     use crate::databases::driver::sqlite::Sqlite;
-    use crate::databases::driver::sqlite::fixture::{execute, migrated_store};
+    use crate::databases::driver::sqlite::fixture::{execute, failure_variant, migrated_store};
     use crate::databases::driver::tests::run_tests;
     use crate::databases::error::Error;
     use crate::databases::traits::Database;
@@ -215,24 +229,22 @@ mod tests {
     }
 
     #[rstest]
-    #[case::a_value_that_is_not_an_integer(Some("'many'"))]
-    #[case::a_missing_aggregate_metrics_table(None)]
+    #[case::a_value_that_is_not_an_integer(Some("'many'"), "InvalidQuery")]
+    #[case::a_missing_aggregate_metrics_table(None, "ServerError")]
     #[tokio::test]
-    async fn it_should_report_an_unreadable_aggregate_value_or_a_failed_query_as_an_invalid_query(
+    async fn it_should_report_an_unreadable_aggregate_value_or_a_failed_query_as_the_expected_error(
         #[case] value_sql: Option<&str>,
+        #[case] expected: &str,
     ) {
         let (store, _ephemeral) = store_with_aggregate_metric(value_sql).await;
 
         let result = store.load_torrent_aggregate_metric(A_METRIC).await;
 
-        assert!(
-            matches!(result, Err(Error::InvalidQuery { .. } | Error::ServerError { .. })),
-            "got {result:?}"
-        );
+        assert_eq!(failure_variant(&result), expected, "got {result:?}");
     }
 
     #[tokio::test]
-    async fn it_should_report_a_failed_save_of_an_aggregate_metric_as_an_invalid_query() {
+    async fn it_should_report_a_failed_save_of_an_aggregate_metric_as_a_server_error() {
         // Arrange
         let (store, _ephemeral) = store_with_aggregate_metric(None).await;
 
@@ -240,10 +252,7 @@ mod tests {
         let result = store.save_torrent_aggregate_metric(A_METRIC, 1).await;
 
         // Assert
-        assert!(
-            matches!(result, Err(Error::InvalidQuery { .. } | Error::ServerError { .. })),
-            "got {result:?}"
-        );
+        assert_eq!(failure_variant(&result), "ServerError");
     }
 
     #[tokio::test]

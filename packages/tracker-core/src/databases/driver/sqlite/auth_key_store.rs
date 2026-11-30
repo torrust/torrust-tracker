@@ -101,7 +101,7 @@ mod tests {
     use super::Sqlite;
     use crate::authentication::{Key, PeerKey};
     use crate::databases::AuthKeyStore;
-    use crate::databases::driver::sqlite::fixture::{execute, migrated_store};
+    use crate::databases::driver::sqlite::fixture::{execute, failure_variant, migrated_store};
     use crate::databases::error::Error;
     use crate::test_helpers::tests::EphemeralConfiguration;
 
@@ -153,21 +153,19 @@ mod tests {
     }
 
     #[rstest]
-    #[case::a_key_that_is_not_text(Broken::Row { key_sql: "X'00'", valid_until_sql: "NULL" })]
-    #[case::a_valid_until_that_is_not_an_integer(Broken::Row { key_sql: A_KEY_SQL, valid_until_sql: "'soon'" })]
-    #[case::a_missing_keys_table(Broken::KeysTableMissing)]
+    #[case::a_key_that_is_not_text(Broken::Row { key_sql: "X'00'", valid_until_sql: "NULL" }, "InvalidQuery")]
+    #[case::a_valid_until_that_is_not_an_integer(Broken::Row { key_sql: A_KEY_SQL, valid_until_sql: "'soon'" }, "InvalidQuery")]
+    #[case::a_missing_keys_table(Broken::KeysTableMissing, "ServerError")]
     #[tokio::test]
-    async fn it_should_report_an_unreadable_row_or_a_failed_query_as_an_invalid_query_when_loading_the_keys(
+    async fn it_should_report_an_unreadable_row_or_a_failed_query_as_the_expected_error_when_loading_the_keys(
         #[case] broken: Broken,
+        #[case] expected: &str,
     ) {
         let (store, _ephemeral) = broken_key_store(broken).await;
 
         let result = store.load_keys().await;
 
-        assert!(
-            matches!(result, Err(Error::InvalidQuery { .. } | Error::ServerError { .. })),
-            "got {result:?}"
-        );
+        assert_eq!(failure_variant(&result), expected, "got {result:?}");
     }
 
     #[rstest]
@@ -182,18 +180,18 @@ mod tests {
     }
 
     #[rstest]
-    #[case::a_valid_until_that_is_not_an_integer(Broken::Row { key_sql: A_KEY_SQL, valid_until_sql: "'soon'" })]
-    #[case::a_missing_keys_table(Broken::KeysTableMissing)]
+    #[case::a_valid_until_that_is_not_an_integer(Broken::Row { key_sql: A_KEY_SQL, valid_until_sql: "'soon'" }, "InvalidQuery")]
+    #[case::a_missing_keys_table(Broken::KeysTableMissing, "ServerError")]
     #[tokio::test]
-    async fn it_should_report_an_unreadable_row_or_a_failed_query_as_an_invalid_query_when_getting_a_key(#[case] broken: Broken) {
+    async fn it_should_report_an_unreadable_row_or_a_failed_query_as_the_expected_error_when_getting_a_key(
+        #[case] broken: Broken,
+        #[case] expected: &str,
+    ) {
         let (store, _ephemeral) = broken_key_store(broken).await;
 
         let result = store.get_key_from_keys(&a_key()).await;
 
-        assert!(
-            matches!(result, Err(Error::InvalidQuery { .. } | Error::ServerError { .. })),
-            "got {result:?}"
-        );
+        assert_eq!(failure_variant(&result), expected, "got {result:?}");
     }
 
     #[tokio::test]
@@ -243,7 +241,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn it_should_report_a_failed_query_as_an_invalid_query_when_removing_a_key() {
+    async fn it_should_report_a_failed_query_as_a_server_error_when_removing_a_key() {
         // Arrange
         let (store, _ephemeral) = broken_key_store(Broken::KeysTableMissing).await;
 
@@ -251,9 +249,6 @@ mod tests {
         let result = store.remove_key_from_keys(&a_key()).await;
 
         // Assert
-        assert!(
-            matches!(result, Err(Error::InvalidQuery { .. } | Error::ServerError { .. })),
-            "got {result:?}"
-        );
+        assert_eq!(failure_variant(&result), "ServerError");
     }
 }
