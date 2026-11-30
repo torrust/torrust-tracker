@@ -209,3 +209,47 @@ The full workspace run (`cargo +stable test --no-fail-fast --tests --benches --e
 servers that pinned the old probe results (`500 Internal Server Error` and the checked URL in the
 reply). They were updated to `the service answered 500 Internal Server Error` and `the service did
 not answer`; the run then passed (110 test binaries ok, exit 0).
+
+## T9 Final recheck
+
+The baseline reproduction ran again, unchanged, on a debug build of the final code
+(`cargo build --bin torrust-tracker`, the branch rebased on `develop` of 2026-11-30, after the last
+production change). Date and time (UTC): 2026-11-30 16:16. Command:
+`bash evidence/reproduce.sh <path to target/debug/torrust-tracker> <empty work dir>`. The whole
+output is [`evidence/after-output.txt`](evidence/after-output.txt); the scratch work directory is
+shown as `<work-dir>`.
+
+| Scenario | Reply after SI-B |
+| --- | --- |
+| M1 REST duplicate key | 500 `Unhandled rejection: Err { reason: "failed to add key: the tracker already holds this authentication key" }` (status unchanged in v1, ADR rule 10) |
+| M5 REST no token / wrong token / malformed header | 500 `... "unauthorized: send the header Authorization: Bearer <token>" ...`, `"unauthorized: the token is not valid"`, `"unauthorized: the Authorization header must be Bearer <token>"` |
+| M5 REST malformed JSON | 400 `Invalid request body: expected a JSON object with the fields key (string or null) and seconds_valid (number or null)` |
+| M5 REST JSON of the wrong type | 422 `Invalid request body: invalid value for the field key` |
+| M5 REST no content type | 415 `Invalid request: the body must be sent with Content-Type: application/json` |
+| M5 REST bad query | 400 `Invalid query parameter offset: expected a non-negative integer` |
+| M2 HTTP not whitelisted | `The torrent <ih> is not whitelisted on this tracker` |
+| HTTP announce parse | `Invalid announce request: missing param info_hash` and `... invalid param value abc for info_hash: it must percent-decode to exactly 20 bytes` |
+| M2 UDP not whitelisted | `The torrent <ih> is not whitelisted on this tracker` |
+| M3 UDP wrong connection id | `Invalid or expired connection id: send a new connect request` (no cookie value, no server clock) |
+| M3 UDP 3-byte packet | `Invalid request: Couldn't parse action` (no Rust type name) |
+| M4 HTTP announce and scrape, database failure | `Internal tracker error: the announce could not be completed, try again later (request id: <id>)` and the same for `scrape`; no driver text |
+| M4 UDP announce, database failure | `Internal tracker error: the announce could not be completed, try again later (request id: <id>)` |
+| M6 health check, all services up | unchanged report, statuses unchanged |
+
+Every changed text of the baseline table is now the sentence of the ADR. For M4 the request id of
+the reply is the `request_id` of the server's `ERROR` event, which also carries the full error
+(`... no such table: torrents`): the operator relates the reply to the event by that id (AC3).
+The REST `500` log lines carry the request id in the request span.
+
+The recheck found one defect that the tests did not: the span of each request logged
+`request_id` twice for the REST API, because the response hook recorded the field again after SI-B
+declared it in the span. The three servers' response hooks no longer record the field (the request
+hook still does, and the response event carries its own `request_id`); the rerun above shows one
+`request_id` in each span. The probe prints its own label `UDP announce, not whitelisted` before
+every reply, also for the database failure of M4: the label belongs to the shared probe script, not
+to the reply.
+
+Not run, as in the baseline: the failed-probe and shutting-down cases of M6, and MySQL or
+PostgreSQL (see the baseline). Automatic checks after the rebase and before the fix of the span:
+`cargo test --workspace --all-targets` exit 0 (110 test binaries ok) and `linter all` exit 0; after
+the fix, the tests of the four server packages pass.
