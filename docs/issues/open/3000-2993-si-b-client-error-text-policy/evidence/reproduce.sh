@@ -3,8 +3,13 @@
 # scenarios M1 to M5 of the specification on a sqlite tracker, plus the database failure of M4 by
 # dropping the `torrents` table of a running tracker. Test values only. Uses the UDP probe of the EPIC #2993 evidence.
 set -u
-BIN=$1; W=$2; mkdir -p "$W"; cd "$W" || exit 1
-PROBE="$(dirname "$0")/../../2993-secrets-and-client-error-text/evidence/udp_probe.py"
+# Resolve every input path before the script changes into the work directory.
+HERE=$(cd "$(dirname "$0")" && pwd -P) || exit 1
+BIN=$(realpath "$1") || exit 1
+mkdir -p "$2" || exit 1
+W=$(realpath "$2")
+cd "$W" || exit 1
+PROBE="$HERE/../../2993-secrets-and-client-error-text/evidence/udp_probe.py"
 strip(){ sed 's/\x1b\[[0-9;]*m//g'; }
 hdr='[metadata]
 app = "torrust-tracker"
@@ -35,7 +40,7 @@ echo "--- M5 REST bad query parameter"; curl -s -H "$H" -w ' [%{http_code}]\n' '
 echo "--- M5 REST key duration overflow"; curl -s -X POST -H "$H" -H 'content-type: application/json' -d '{"key":null,"seconds_valid":18446744073709551615}' -w ' [%{http_code}]\n' http://127.0.0.1:41212/api/v1/keys
 echo "--- HTTP announce, no key"; curl -s "http://127.0.0.1:47070/announce?$IH"; echo
 stop private.log
-echo "--- log: lines for the 500 replies (status and request id, no reason today)"; strip < private.log | grep -E 'status_code=500' | head -2 | cut -c1-260
+echo "--- log: lines for the 500 replies (status and request id, no reason today)"; strip < private.log | grep -E 'status_code=500' | head -2
 
 echo; echo "### M2, M3 public listed tracker: HTTP and UDP"
 printf '%s[core]\nlisted = true\nprivate = false\n[core.database]\ndriver = "sqlite3"\npath = "%s/public.db"\n%b' "$hdr" "$W" "$common" > public.toml
@@ -54,5 +59,5 @@ sqlite3 broken.db 'DROP TABLE torrents;' 2>&1 | head -2
 echo "--- M4 HTTP announce, info-hash not in memory"; curl -s "http://127.0.0.1:47070/announce?$IH2"; echo
 echo "--- M4 HTTP scrape"; curl -s "http://127.0.0.1:47070/scrape?$(echo "$IH2" | cut -d'&' -f1)" | head -c 300; echo
 echo "--- M4 UDP announce"; python3 -I "$PROBE" 46969 | sed -n '1,2p'
-echo "--- log: ERROR lines"; strip < broken.log | grep -E ' ERROR ' | head -3 | cut -c1-300
+echo "--- log: ERROR lines"; strip < broken.log | grep -E ' ERROR ' | head -3
 stop broken.log

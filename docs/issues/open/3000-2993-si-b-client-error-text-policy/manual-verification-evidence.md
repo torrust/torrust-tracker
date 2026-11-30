@@ -212,12 +212,18 @@ not answer`; the run then passed (110 test binaries ok, exit 0).
 
 ## T9 Final recheck
 
-The baseline reproduction ran again, unchanged, on a debug build of the final code
+The baseline reproduction ran again on a debug build of the final code
 (`cargo build --bin torrust-tracker`, the branch rebased on `develop` of 2026-11-30, after the last
-production change). Date and time (UTC): 2026-11-30 16:16. Command:
-`bash evidence/reproduce.sh <path to target/debug/torrust-tracker> <empty work dir>`. The whole
-output is [`evidence/after-output.txt`](evidence/after-output.txt); the scratch work directory is
-shown as `<work-dir>`.
+production change). Date and time (UTC): 2026-11-30 17:15, after the first review round of pull
+request 3089 (an earlier run on the code before that round, from 16:15 to 16:17, gave the same replies). Command,
+from the repository root, with relative paths:
+`bash evidence/reproduce.sh target/debug/torrust-tracker .tmp/t9-work`. The whole output is
+[`evidence/after-output.txt`](evidence/after-output.txt); the scratch work directory is shown as
+`<work-dir>`. The review round changed the script, not the requests: it resolves the script
+directory, the binary and the work directory to absolute paths before it changes directory (the
+UDP probe did not start when a relative path was given), and it keeps the selected `ERROR` events
+whole instead of cutting them at 300 characters. `evidence/baseline-output.txt` keeps the lines the
+earlier script cut.
 
 | Scenario | Reply after SI-B |
 | --- | --- |
@@ -237,8 +243,9 @@ shown as `<work-dir>`.
 | M6 health check, all services up | unchanged report, statuses unchanged |
 
 Every changed text of the baseline table is now the sentence of the ADR. For M4 the request id of
-the reply is the `request_id` of the server's `ERROR` event, which also carries the full error
-(`... no such table: torrents`): the operator relates the reply to the event by that id (AC3).
+each reply (HTTP announce, HTTP scrape, UDP announce) is the `request_id` of one `ERROR` event of
+the server, which also carries the full error (`... no such table: torrents`): the operator relates
+the reply to the event by that id (AC3).
 The REST `500` log lines carry the request id in the request span.
 
 The recheck found one defect that the tests did not: the span of each request logged
