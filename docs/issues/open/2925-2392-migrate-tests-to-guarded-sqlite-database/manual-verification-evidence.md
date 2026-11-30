@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md
-last-updated-utc: "2026-11-27 11:13"
+last-updated-utc: "2026-11-30 16:05"
 ---
 
 # Manual Verification Evidence
@@ -149,6 +149,31 @@ fixture, described an earlier tree. Its counts were the same. One script ran the
 
 Per-package count recorded for the table of T3: `udp-server` leaves 67 files before T4 and 0
 after.
+
+## T3: http-core
+
+Artifact under test: the head of the `http-core` branch, `test(http-core): [#2925] initialize the
+benchmark database only when the configuration sets one and give the container tests a guard` (the
+second commit of the branch is the documentation of this section), on `torrust/develop` at the
+merge of PR 3082, with `cargo +stable` 1.100.0, 2026-11-30 (UTC). One script ran the steps in order:
+
+1. The T4 one-line change (`ephemeral()` sets no database) was applied with a script, then
+   `export TMPDIR=$(mktemp -d)` and
+   `cargo +stable test -p torrust-tracker-http-core --all-targets --all-features --no-fail-fast`
+   (16:05:22 to 16:05:23, exit 0): 195 lib tests pass and the `http_tracker_core_benchmark` bench
+   runs; `ls -A "$TMPDIR" | wc -l` printed 0. Before the change two lib tests and the bench failed
+   under that change (V1b appendix).
+2. `git checkout packages/test-helpers/src/configuration.rs`, then
+   `git diff --quiet HEAD -- packages/test-helpers` exited 0 (16:05:23).
+3. Without the change (the current default), a second `mktemp -d` `TMPDIR` (created inside the first,
+   which was empty) and the same command (16:05:23 to 16:05:24, exit 0): the same 195 tests pass and
+   the `data_*.db` count is 4, total entries 4. The 2 files of the container tests are gone (V1c:
+   6 files before, 2 container tests plus 4 bench). The remaining 4 come from the benchmark, which
+   builds its configuration with `ephemeral_public()` and so opens the database that configuration
+   still sets; T4 removes them.
+
+Per-package count for the table of T3: `http-core` leaves 6 files before this change, 4 after it
+and 0 after T4.
 
 ## Failures and Follow-up
 
