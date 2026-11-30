@@ -84,7 +84,7 @@ None is promoted by this issue; they are candidates for a small follow-up of the
 | S1 plan backfill | #3022 | +112 | 4 | 3 | 1.8 h |
 | S3 server drivers | #3036 | +257 | 4 | 1 | 18.0 h |
 | S4 authentication, whitelist | #3056 | +1,814 | 16 | 16 | 3.4 h |
-| S5 torrents, handlers, container | open | pending | pending | pending | pending |
+| S5 torrents, handlers, container | #3098 | pending | pending | pending | pending |
 
 (Commits are the number of commits of the pull request; the review submissions include the bot's own reply
 submissions. Figures read from GitHub on 2026-11-30.)
