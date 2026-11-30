@@ -6,25 +6,31 @@ use torrust_tracker_axum_http_server::testing::environment::Started;
 use torrust_tracker_client::http::client::{Client, Key as TrackerClientKey};
 use torrust_tracker_primitives::PeerId;
 use torrust_tracker_primitives::peer::fixture::PeerBuilder;
-use torrust_tracker_test_helpers::{configuration, logging};
+use torrust_tracker_test_helpers::configuration::{self, SqliteDatabaseGuard};
+use torrust_tracker_test_helpers::logging;
 
 const CLIENT_TIMEOUT: Duration = Duration::from_secs(5);
 
 struct PrivateListedTracker {
     environment: Started,
+    // Declared last, so the database outlives the environment that uses it.
+    _database_guard: SqliteDatabaseGuard,
 }
 
 impl PrivateListedTracker {
     async fn start() -> Self {
         logging::setup();
 
-        let cfg = configuration::ephemeral_private_and_listed();
+        let (mut cfg, database_guard) = configuration::ephemeral_with_sqlite_database();
+        cfg.core.private = true;
+        cfg.core.listed = true;
         let core_config = Arc::new(cfg.core.clone());
         let http_tracker_config =
             Arc::new(cfg.http_trackers.expect("private listed tracker requires an HTTP tracker")[0].clone());
 
         Self {
             environment: Started::new(&core_config, &http_tracker_config).await,
+            _database_guard: database_guard,
         }
     }
 
