@@ -168,7 +168,7 @@ fn router(registar: Registar<RuntimeServiceMetadata>, readiness: Readiness) -> R
                         target: HEALTH_CHECK_API_LOG_TARGET,
                         tracing::Level::INFO, %method, %uri, %request_id, "request");
                 })
-                .on_response(|response: &Response, latency: Duration, span: &Span| {
+                .on_response(|response: &Response, latency: Duration, _span: &Span| {
                     let latency_ms = latency.as_millis();
                     let status_code = response.status();
                     let request_id = response
@@ -176,8 +176,6 @@ fn router(registar: Registar<RuntimeServiceMetadata>, readiness: Readiness) -> R
                         .get("x-request-id")
                         .map(|v| v.to_str().unwrap_or_default())
                         .unwrap_or_default();
-
-                    span.record("request_id", request_id);
 
                     if status_code.is_server_error() {
                         tracing::event!(

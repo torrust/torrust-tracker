@@ -100,7 +100,7 @@ fn with_layers(
                         "request"
                     );
                 })
-                .on_response(move |response: &Response, latency: Duration, span: &Span| {
+                .on_response(move |response: &Response, latency: Duration, _span: &Span| {
                     let latency_ms = latency.as_millis();
                     let status_code = response.status();
                     let request_id = response
@@ -108,8 +108,6 @@ fn with_layers(
                         .get("x-request-id")
                         .map(|v| v.to_str().unwrap_or_default())
                         .unwrap_or_default();
-
-                    span.record("request_id", request_id);
 
                     if status_code.is_server_error() {
                         tracing::event!(
