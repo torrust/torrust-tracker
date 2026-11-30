@@ -346,6 +346,19 @@ mod tests {
         }
 
         #[tokio::test]
+        async fn it_should_count_no_peerless_torrents_when_every_torrent_has_peers() {
+            // Arrange
+            let repository = InMemoryTorrentRepository::default();
+            announce(&repository, &sample_info_hash(), &[complete_peer()]).await;
+
+            // Act
+            let peerless = repository.count_peerless_torrents().await;
+
+            // Assert
+            assert_eq!(peerless, 0);
+        }
+
+        #[tokio::test]
         async fn it_should_aggregate_the_swarm_metadata_of_all_torrents() {
             // Arrange
             let repository = InMemoryTorrentRepository::default();

@@ -76,6 +76,7 @@ shared `complete_peer()` and `incomplete_peer()` (different ids and addresses).
 | whether it has a torrent (`rstest`) | a torrent with a peer; an unknown torrent | `contains` is `true`, then `false` |
 | the peers of all torrents are counted | three peers on two torrents | `count_peers` is 3 |
 | only torrents without peers are counted as peerless | a stale peer on one torrent, a fresh peer on another, a cleanup between | `count_peerless_torrents` is 1 |
+| no torrent is peerless when every torrent has peers (added after the T4 mutation run) | one torrent with a peer | `count_peerless_torrents` is 0 |
 | the swarm metadata is aggregated | a seeder and a leecher on one torrent, a leecher on another | 2 torrents, 1 complete, 2 incomplete, 0 downloaded |
 
 ## Property-Test Decision
@@ -87,7 +88,7 @@ No `quickcheck`: counts and a limit over a handful of fixed swarms.
 | ID | Status | Work | Completion evidence |
 | --- | --- | --- | --- |
 | P1 | DONE | The sweep M1-M15. | The table above: five survivors. |
-| P2 | DONE | The ten tests (five `rstest` cases and six single tests). | They pass. |
+| P2 | DONE | The eleven tests (six `rstest` cases and five single tests). | They pass. |
 | P3 | DONE | Run M9-M13 and M15b again. | Each killed by its test. |
 | P4 | DONE | Record the results and ask for the completed-file review. | This record and the ledger. |
 
@@ -102,6 +103,7 @@ Temporary prose, written from this plan's Test Design, then compared with the co
 | `it_should_report_whether_it_has_a_torrent` (cases) | A repository with the torrent announced, or empty. | Ask whether it contains the torrent. | The answer is whether it was announced. | Matches the code. |
 | `it_should_count_the_peers_of_all_torrents` | Three peers on two torrents. | Count the peers. | Three. | Matches the code. |
 | `it_should_count_only_the_torrents_that_have_no_peers` | A stale peer on one torrent and a fresh one on another, then the stale one removed by a cleanup. | Count the peerless torrents. | One. | Matches the code. The cleanup is part of the Arrange: it makes the torrent peerless. |
+| `it_should_count_no_peerless_torrents_when_every_torrent_has_peers` | One torrent with a peer. | Count the peerless torrents. | None. | Matches the code. |
 | `it_should_aggregate_the_swarm_metadata_of_all_torrents` | A seeder and a leecher on one torrent, a leecher on another. | Get the aggregate metadata. | Two torrents, one complete, two incomplete, no downloads. | Matches the code. |
 
 Smells found: none. The `announce` helper holds the Arrange loop shared by the tests.
@@ -112,7 +114,7 @@ Smells found: none. The `announce` helper holds the Arrange loop shared by the t
   directory, 2026-11-25): the file 56 / 60 lines to 123 / 123, regions 64 / 70 to 157 / 157, functions
   23 / 25 to 36 / 36 (the counts include the test module). The package's unit-only lines 5,770 / 6,529 (88.37%),
   regions 6,376 / 7,273 (87.67%), functions 1,018 / 1,213 (83.92%).
-- **Tests:** 10 added (4 limit cases, 1 unknown torrent, 2 `contains` cases, 3 counting and aggregate tests).
+- **Tests:** 11 added (4 limit cases, 1 unknown torrent, 2 `contains` cases, 4 counting and aggregate tests). The fourth counting test, of the zero case of `count_peerless_torrents`, was added after the bounded mutation run of T4 showed that the test expecting exactly one peerless torrent passed a method that always returned 1 ([mutation evidence](../mutation-evidence.md)).
 - **Mutations** after the tests: M9 killed by three limit cases; M10 killed by the limits of 0 and 1; M11 killed by
   the aggregate test; M12 killed by the peerless test; M13 killed by the peers test; M15b killed by the
   torrent-with-peers case. The file was restored and compared after each run.
