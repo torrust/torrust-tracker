@@ -172,13 +172,12 @@ pub async fn assert_cannot_parse_query_params_error_response(response: Response,
 }
 
 pub async fn assert_authentication_error_response(response: Response) {
-    assert_eq!(response.status(), 200);
-
     // Every refusal of the key check names the authentication key: missing, invalid, not registered or expired.
-    let body = response.text().await.unwrap();
+    // `failure_reason_of` also checks the status and that the body is a bencoded error, so a plain-text reply cannot pass.
+    let failure_reason = failure_reason_of(response).await;
     assert!(
-        body.to_lowercase().contains("authentication key"),
-        "expected an authentication key refusal, got: {body}"
+        failure_reason.to_lowercase().contains("authentication key"),
+        "expected an authentication key refusal, got: {failure_reason}"
     );
 }
 
