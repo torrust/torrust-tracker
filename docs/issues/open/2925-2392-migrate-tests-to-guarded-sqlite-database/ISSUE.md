@@ -138,7 +138,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | DONE | Reproduce and classify | Before-count (V1); table of failing tests with their class; package order, naming and remaining SQLite start-up coverage approved by the maintainer. |
-| T2 | DONE | Migrate one package | First pull request (`udp-server`); migration pattern reviewed before T3. |
+| T2 | DONE | Migrate one package | First pull request (`udp-server`). The pattern review was meant to finish before T3; the maintainer merged PR 3082 with that review pending, so T3 starts without it (progress log, 2026-11-30 16:05 UTC). |
 | T3 | IN_PROGRESS | Migrate the remaining packages | One pull request per package; each records its package count. |
 | T4 | TODO | Default to no database | `ephemeral*()` set no database; `ephemeral_sqlite_database()` removed; `ephemeral_with_no_services()` renamed to `ephemeral_without_services()` in every caller. |
 | T5 | TODO | Recheck | Fresh `TMPDIR` has no SQLite database file or directory after the suite (V2); `linter all` passes. |
