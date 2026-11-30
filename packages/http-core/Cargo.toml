@@ -18,7 +18,7 @@ workspace = true
 
 [dependencies]
 torrust-tracker-http-protocol = { version = "0.1.0", path = "../http-protocol" }
-torrust-info-hash = "=0.2.0"
+torrust-info-hash = "=0.3.0"
 torrust-tracker-core = { version = "0.1.0", path = "../tracker-core" }
 futures = "0"
 serde = "1.0.219"

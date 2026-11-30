@@ -18,7 +18,7 @@ version = "0.1.0"
 workspace = true
 
 [dependencies]
-torrust-info-hash = "=0.2.0"
+torrust-info-hash = "=0.3.0"
 chrono = { version = "0", default-features = false, features = [ "clock" ] }
 crossbeam-skiplist = "0"
 futures = "0"

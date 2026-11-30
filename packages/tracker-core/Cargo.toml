@@ -25,7 +25,7 @@ testing = [ "dep:mockall" ]
 
 [dependencies]
 async-trait = "0"
-torrust-info-hash = "=0.2.0"
+torrust-info-hash = "=0.3.0"
 chrono = { version = "0", default-features = false, features = [ "clock" ] }
 derive_more = { version = "2", features = [ "as_ref", "constructor", "from" ] }
 mockall = { version = "0", optional = true }
