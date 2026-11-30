@@ -122,7 +122,7 @@ Findings F1 to F5 come from review 6116218806 by `coderabbitai[bot]` (five inlin
 ## Processing Log
 
 - 2026-11-30 17:16 UTC - Review 6116218806 (five findings) arrived; each finding was checked against the tree and all five are still valid (F1 and F2 I had hit myself during the final recheck). Fixes committed locally, one signed commit per concern, the last at 17:16 UTC: `test(tracker-core): [#3000] expect one error variant for each SQLite failure case` (F5), `test(http-tracker): [#3000] keep the bencoded error check in the authentication refusal assertion` (F4), `fix(servers): [#3000] log the cause of a health check that gets no answer` (F3), `docs(issues): [#3000] resolve the paths of the reproduction script and keep the logged events whole` (F1, F2).
-- 2026-11-30 17:19 UTC - Started this audit record, before any reply to the review was posted (no reply exists yet).
+- 2026-11-30 17:18 UTC - Started this audit record, before any reply to the review was posted (no reply exists yet).
 
 ## Completion Rules
 
