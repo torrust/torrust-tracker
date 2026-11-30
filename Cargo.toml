@@ -130,7 +130,7 @@ tracing-subscriber = { version = "0", features = [ "json" ] }
 
 [dev-dependencies]
 tokio = { version = "1", features = [ "test-util" ] }
-torrust-info-hash = "=0.2.0"
+torrust-info-hash = "=0.3.0"
 torrust-net-primitives = "0.1.0"
 torrust-peer-id = "0.1.0"
 torrust-tracker-client-lib = { version = "0.1.0", path = "packages/tracker-client" }

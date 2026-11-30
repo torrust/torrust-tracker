@@ -4938,9 +4938,9 @@ dependencies = [
 
 [[package]]
 name = "torrust-info-hash"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1a7d0de6ae3ee4cf86805f87900b60ccc3dbee38e718023bf4636d050fb96b28"
+checksum = "1ac67aa24ca5cefe821ec06174ae40841734a1e12ae5ccfa4949f36a0287d39c"
 dependencies = [
  "binascii",
  "serde",
