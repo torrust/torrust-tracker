@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Findings F1 to F5 come from review 6116218806 by `coderabbitai[bot]` (five inline comments, each labelled Minor). The `claude[bot]` review (6116078377, automated review is disabled for fork pull requests), the `coderabbitai[bot]` summary comment (7284582890) and the maintainer's `ACK` comment (7285644771, which names the earlier head) hold no actionable assertion and have no row.
+Findings F1 to F5 come from review 6116218806 by `coderabbitai[bot]` (five inline comments, each labelled Minor), and F6 from its review 6117121326 (one inline comment, Minor), which checked the audit at the head of the first push. The `claude[bot]` review (6116078377, automated review is disabled for fork pull requests), the `coderabbitai[bot]` summary comment (7284582890) and the maintainer's `ACK` comment (7285644771, which names the earlier head) hold no actionable assertion and have no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -51,6 +51,7 @@ Findings F1 to F5 come from review 6116218806 by `coderabbitai[bot]` (five inlin
 | F3 | review-finding:pr-3089-f3 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3089-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3089-f5 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3089-f6 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -119,6 +120,19 @@ Findings F1 to F5 come from review 6116218806 by `coderabbitai[bot]` (five inlin
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3089#discussion_r4742874328
 
+### F6 - The audit at the pushed head holds no reply URLs
+
+- PR number: 3089
+- Source review ID: 6117121326
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3089#discussion_r4742916105
+- Concern: At the head of the first push of the round the audit marked the five threads `RESOLVED` while each finding still held `Reply URL: PENDING`, and the log said no reply existed, so the record lacked the reply evidence the validator requires.
+- Solution: The record was pushed first because the replies cite the pushed fixes and a reply URL exists only after the reply; the next commit recorded exactly one reply URL for each of F1 to F5 and the thread state after confirming it with GraphQL. The `no reply exists yet` log entry stays, because the record is append-only and the entry was true when written.
+- Current-tree verification: `grep -c PENDING docs/pr-reviews/pr-3089-review/PR-REVIEW.md` printed 0 at the pushed head, and `validate-audit-record.py --pr-number 3089` (run with the bot token inline) printed `{"status": "ok", "rows": 5, "log_entries": 4, "failures": 0}`; GraphQL showed `isResolved` true for all five threads.
+- Resolution reference: docs(pr-reviews): [#3000] record the replies and thread state of the pull request 3089 review round 1
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3089#discussion_r4742932221
+
 ## Processing Log
 
 - 2026-11-30 17:16 UTC - Review 6116218806 (five findings) arrived; each finding was checked against the tree and all five are still valid (F1 and F2 I had hit myself during the final recheck). Fixes committed locally, one signed commit per concern, the last at 17:16 UTC: `test(tracker-core): [#3000] expect one error variant for each SQLite failure case` (F5), `test(http-tracker): [#3000] keep the bencoded error check in the authentication refusal assertion` (F4), `fix(servers): [#3000] log the cause of a health check that gets no answer` (F3), `docs(issues): [#3000] resolve the paths of the reproduction script and keep the logged events whole` (F1, F2).
@@ -126,6 +140,9 @@ Findings F1 to F5 come from review 6116218806 by `coderabbitai[bot]` (five inlin
 
 - 2026-11-30 17:23 UTC - Pushed (17:23:07 UTC) the five fixes and the two audit commits (head `5cf452d4d` at the time of the push; the branch can be rebased later). Posted the five replies at 17:23:43 to 17:23:57 UTC, one on each thread (F1 to F5), each with the disposition, the verification and the commit subject.
 - 2026-11-30 17:24 UTC - Refreshed the thread data with GraphQL: all five threads are resolved, by `coderabbitai[bot]` (`viewerCanResolve` is `false` for the bot identity of this pull request), so I resolved none myself. No unresolved actionable thread remains.
+
+- 2026-11-30 17:28 UTC - Pushed (17:28:11 UTC) the audit commit with the reply URLs and the spec log entry. Review 6117121326 of `coderabbitai[bot]` (17:27:29 UTC, one inline comment on the audit at the earlier head) arrived; its concern, `Reply URL: PENDING` in the five rows, was already fixed by that commit. Replied on the thread at 17:28:48 UTC (F6).
+- 2026-11-30 17:29 UTC - Refreshed the thread data with GraphQL: all six threads are resolved, by `coderabbitai[bot]`, so I resolved none myself. No unresolved actionable thread remains.
 
 ## Completion Rules
 
