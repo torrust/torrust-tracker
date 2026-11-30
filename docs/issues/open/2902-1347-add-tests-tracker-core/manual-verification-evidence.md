@@ -82,9 +82,9 @@ neither. The logs of the four runs contain no `WARN` or `ERROR` line and no pani
 
 1. Start the tracker (`m1.toml`).
 2. Announce `started` for the torrent `aaaa…aa` (20 bytes of `0xaa`), then `completed` from the same peer, with
-   `curl -s "http://127.0.0.1:27070/announce?info_hash=%aa…%aa&peer_id=-qB00000000000000001&port=6881&uploaded=0&downloaded=100&left=0&event=completed&compact=0"`
+   `curl -s "http://127.0.0.1:27070/announce?info_hash=%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa&peer_id=-qB00000000000000001&port=6881&uploaded=0&downloaded=100&left=0&event=completed&compact=0"`
    (the `started` request has `left=100` and `downloaded=0`).
-3. Scrape: `curl -s "http://127.0.0.1:27070/scrape?info_hash=%aa…%aa"`.
+3. Scrape: `curl -s "http://127.0.0.1:27070/scrape?info_hash=%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa"`.
 4. Read the statistics: `curl -s http://127.0.0.1:21212/api/v1/stats -H "Authorization: Bearer MyAccessToken"` and the
    `/api/v1/metrics?format=prometheus` endpoint, keeping the downloads totals.
 5. Stop the tracker (`kill` of its process) and start it again with the same configuration.
@@ -136,7 +136,7 @@ the restart with no torrent in memory, and the persisted downloads total is 1.
 #### Steps Performed
 
 1. Start the tracker (`m2.toml`).
-2. Announce without a key: `curl -s "http://127.0.0.1:27071/announce?info_hash=%aa…%aa&port=6881&uploaded=0&downloaded=0&left=0&event=started&compact=0&peer_id=-qB00000000000000001"`.
+2. Announce without a key: `curl -s "http://127.0.0.1:27071/announce?info_hash=%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa&port=6881&uploaded=0&downloaded=0&left=0&event=started&compact=0&peer_id=-qB00000000000000001"`.
 3. Create a key: `curl -s -X POST http://127.0.0.1:21213/api/v1/key/3600 -H "Authorization: Bearer MyAccessToken"`.
 4. Announce with the key: the request of step 2 to `/announce/<key>`.
 5. Announce with a key that was never created: the same request to `/announce/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA`.
@@ -181,7 +181,7 @@ key it succeeds; a key that is not registered fails with its own message, which 
 #### Steps Performed
 
 1. Start the tracker (`m3.toml`).
-2. Announce the unlisted torrent: `curl -s "http://127.0.0.1:27072/announce?info_hash=%aa…%aa&port=6881&uploaded=0&downloaded=0&left=0&event=started&compact=0&peer_id=-qB00000000000000001"`.
+2. Announce the unlisted torrent: `curl -s "http://127.0.0.1:27072/announce?info_hash=%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa&port=6881&uploaded=0&downloaded=0&left=0&event=started&compact=0&peer_id=-qB00000000000000001"`.
 3. Add it: `curl -s -i -X POST http://127.0.0.1:21214/api/v1/whitelist/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -H "Authorization: Bearer MyAccessToken"`.
 4. Announce again with the request of step 2.
 

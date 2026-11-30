@@ -31,8 +31,10 @@ RUSTFLAGS="--cap-lints=warn" cargo mutants \
   -- --lib
 ```
 
-`cargo-mutants 27.0.0`, stable Rust 1.100.0. The tree was the S5 branch after its last test increment (the
-`develop` tip at `58155c853` plus the S5 commits). The baseline run without mutations ran the library unit tests of
+`cargo-mutants 27.0.0`, stable Rust 1.100.0. The run used the S5 branch at the commit
+`test(tracker-core): [#2902] pin the wiring of the tracker core container` (the `develop` tip at `58155c853` plus the
+S5 commits up to it). That is the tree before the zero-case test described under Missed; the retest of the
+`count_peerless_torrents` mutants ran on the tree that contains that test. The baseline run without mutations ran the library unit tests of
 the package and passed; doc tests and the integration test were not part of the run. The `.tmp` output is a
 git-ignored working-session artifact. `--cap-lints=warn` follows the #1348 lesson (the workspace denies `unused`, which
 would turn replaced bodies into unviable mutants).
