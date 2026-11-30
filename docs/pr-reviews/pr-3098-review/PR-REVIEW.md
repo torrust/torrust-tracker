@@ -49,8 +49,8 @@ and needs no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3098-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3098-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3098-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3098-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -65,7 +65,7 @@ and needs no row.
 - Current-tree verification: `grep -c '%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa%aa' docs/issues/open/2902-1347-add-tests-tracker-core/manual-verification-evidence.md` prints 4 and `grep -n '%aa…' docs/issues/open/2902-1347-add-tests-tracker-core/manual-verification-evidence.md` finds no command.
 - Resolution reference: docs(issues): [#2902] complete the verification commands and the mutation run state after review
 - Follow-up PR URL: N/A
-- Reply URL: TBD
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3098#discussion_r4743900593
 
 ### F2 - The mutation run did not name the tree it ran on
 
@@ -78,4 +78,4 @@ and needs no row.
 - Current-tree verification: `grep -n 'before the zero-case test' docs/issues/open/2902-1347-add-tests-tracker-core/mutation-evidence.md` finds the sentence.
 - Resolution reference: docs(issues): [#2902] complete the verification commands and the mutation run state after review
 - Follow-up PR URL: N/A
-- Reply URL: TBD
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3098#discussion_r4743901100
