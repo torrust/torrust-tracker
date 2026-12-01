@@ -9,7 +9,7 @@ github-issue: 3073
 spec-path: docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
 branch: "3073-close-text-only-friction-register-rows-spec"
 related-pr: 3079
-last-updated-utc: "2026-12-01 17:15"
+last-updated-utc: "2026-12-01 17:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -86,7 +86,7 @@ This issue falls under the EPIC's Scope exception for low-risk, additive, indepe
 
 ### In Scope
 
-- The 72 rows listed under T1 to T15 in [Rows This Issue Closes](#rows-this-issue-closes), in one implementation pull request with sixteen prepared commits across 30 files, plus the T16 evidence commit and its two files (17 planned commits and 32 files before conditional artifacts): one row commit per file family, plus a separate formatter-path correction. An issue-local retrospective adds one file when required; each reviewer reply adds one JSON file under `agent-replies/`, or a review on a branch without the reviewer agent adds the legacy `agent-review-reports.md` file.
+- The 72 rows listed under T1 to T15 in [Rows This Issue Closes](#rows-this-issue-closes), in one implementation pull request with sixteen prepared commits across 30 files, plus the T16 evidence commit and its two files (17 planned commits and 32 files before conditional artifacts): one row commit per file family, plus a separate formatter-path correction. An issue-local retrospective adds one file when required; each required agent reply adds one JSON file under `agent-replies/`, or a review on a branch without the reviewer agent adds the legacy `agent-review-reports.md` file.
 - One comment line in `contrib/dev-tools/git/hooks/pre-commit.sh`, inside the `STEPS` array, which changes no step. Every other change is Markdown prose.
 - For each row, a record of the passage, code or commit its change rests on.
 - One comment on #2003, after the implementation merges, that lists each closed label with the file and line on `develop` and the landing commit, so the register index can record it as `ADOPTED`.
@@ -294,7 +294,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T13 | TODO | Other skills | The 3 T13 rows applied. Verified by `linter all`. No dependency. |
 | T14 | TODO | Guides, ADR and release notes | The 4 T14 rows applied. Verified by `linter all`. No dependency. |
 | T15 | TODO | Reviewer skill | The 7 T15 rows applied in the same implementation pull request, against the text merged by #3070. Verified by `linter all` and M1 on those rows. |
-| T16 | TODO | Verification and evidence | M1 to M3 recorded in `manual-verification-evidence.md`; acceptance criteria re-reviewed; `implementation-retrospective.md` included if the completion-review conditions require it. Independent reviewer replies use issue-local JSON files in `agent-replies/`; a review on a branch without the reviewer agent uses `agent-review-reports.md`. Depends on T1 to T15. |
+| T16 | TODO | Verification and evidence | M1 to M3 recorded in `manual-verification-evidence.md`; acceptance criteria re-reviewed; `implementation-retrospective.md` included if the completion-review conditions require it. Required agent replies use issue-local JSON files in `agent-replies/`; a review on a branch without the reviewer agent uses `agent-review-reports.md`. Depends on T1 to T15. |
 | T17 | TODO | Report to the register | One comment on #2003 listing each closed label with its file and line on `develop` and its landing commit. Depends on the implementation merge. |
 
 ## Commit Points
@@ -340,12 +340,13 @@ Each commit uses a Conventional Commit message with the narrow affected scope. N
 - 2026-12-01 17:12 UTC - Torrust Contributors - Updated the reviewer-artifact plan to use issue-local JSON reply files for current reviewers and the legacy report for a branch without the reviewer agent; conditional reply files now determine the final file count.
 - 2026-12-01 17:14 UTC - Torrust Contributors - Re-read the rows anchored to files changed since their original anchors. Updated the `AGENTS.md` and legacy report-template lines, retained the T8 reply-file concern against the new checkpoint, and identified the moved unwrap-policy basis; the `fix-bug` row's anchored text is unchanged.
 - 2026-12-01 17:15 UTC - Torrust Contributors - Recorded PR #3079 in frontmatter, named #3085 for the formatter test-script repair, and specified the two run-linters lines and hook basis for T6's separate path correction.
+- 2026-12-01 17:20 UTC - Torrust Contributors - Included required implementer and reviewer reply files in AC3's conditional `agent-replies/` allowance, as the current artifact-ownership table records both.
 
 ## Acceptance Criteria
 
 - [ ] AC1: Each of the 72 labels of T1 to T15 is closed by the implementation pull request, in the commit of its task, with the amended text where its row says *amended* and with Decisions 2 to 4 applied.
 - [ ] AC2: No change states a rule the repository does not already state. Each commit body names, for every label it closes, the passage, code or commit its change rests on, and M1 finds every changed passage carried by that basis.
-- [ ] AC3: The implementation pull request changes only the 30 files named under T1 to T15, plus this specification and its issue-local evidence file under T16 (32 files before conditional artifacts), `implementation-retrospective.md` if the completion-review conditions require it, and one issue-local JSON file in `agent-replies/` per independent reviewer reply. A review on a branch without the reviewer agent uses `agent-review-reports.md` instead. Each conditional artifact adds one file; the number of reply files depends on the reviews made. In `contrib/dev-tools/git/hooks/pre-commit.sh` it adds one comment line inside `STEPS` and nothing else, and the hook runs the same steps (M2).
+- [ ] AC3: The implementation pull request changes only the 30 files named under T1 to T15, plus this specification and its issue-local evidence file under T16 (32 files before conditional artifacts), `implementation-retrospective.md` if the completion-review conditions require it, and one issue-local JSON file in `agent-replies/` per required agent reply. A review on a branch without the reviewer agent uses `agent-review-reports.md` instead. Each conditional artifact adds one file; the number of reply files depends on the agent calls made. In `contrib/dev-tools/git/hooks/pre-commit.sh` it adds one comment line inside `STEPS` and nothing else, and the hook runs the same steps (M2).
 - [ ] AC4: No skill's `metadata.version` changes (Decision 5).
 - [ ] AC5: None of the rows under Out of Scope is applied; the commit-id snippet of `open-pull-request` keeps its `UPSTREAM_REMOTE=torrust` line.
 - [ ] AC6: The specification-only pull request uses `Related to #3073` without an issue-closing keyword; the implementation pull request closes the issue (Decision 7).
