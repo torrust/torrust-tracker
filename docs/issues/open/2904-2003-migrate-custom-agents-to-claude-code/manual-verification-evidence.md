@@ -103,19 +103,29 @@ effects above are the evidence. A listed tool that the build lacks is dropped si
 
 #### Rerun with all six agents (task T10)
 
-- Run on: 2026-12-01 09:40 UTC (`date -u`), Claude Code 2.1.318, in the task T10 branch, where
-  `.claude/agents/` holds `orchestrator`, `implementer`, `task-reviewer`, `pr-review-handler`,
-  `pr-reviewer` and `researcher` and `.github/agents/` no longer exists.
-- Step 1: `claude -p --model sonnet "This is a verification probe; change nothing and run no
-  command. List, one per line, only the names of every custom agent of this project that you can
-  start (not the built-in ones)."` printed the six names above, one per line.
-- Step 2: a second probe started `researcher` and asked it to name its tools: `Bash`, `Read`,
-  `Write`, `WebFetch` and `WebSearch`. `Grep` and `Glob`, which its file also lists, are not
-  offered by this build, as the first run found. This closes the open check of task T8: `WebFetch`
-  and `WebSearch` load, so `ToolSearch` is not needed in its `tools`.
-- The debug log of the second probe (`--debug-file`, kept local) has no line that matches
-  `grep -n -i -E "frontmatter|ignored|unknown (field|key)"`.
-- Result: every agent of the set is listed, and no key is reported as ignored.
+- Run on: 2026-12-01, 09:47:45 to 09:48:15 UTC, Claude Code 2.1.318, session ID
+  `2ca3ea66-155c-4171-9ab5-035914b5e6c3`, in the task T10 branch, where `.claude/agents/` holds
+  `orchestrator`, `implementer`, `task-reviewer`, `pr-review-handler`, `pr-reviewer` and
+  `researcher`, and `.github/agents/` no longer exists. The command and the records are in
+  [`evidence/m1-t10-run-records.md`](evidence/m1-t10-run-records.md).
+- Method: one non-interactive session, with `--debug-file`, started each of the six agents once with
+  the task "reply READY and name your tools". A first probe asked only for the list of custom
+  agents: it printed the six names, one per line.
+- Results, key by key:
+  - `name`: all six agents started by their `name`.
+  - `tools`: each agent's reported tools match its file, plus `SubagentHandback`; `researcher` has
+    `WebFetch` and `WebSearch`, so `ToolSearch` is not needed (this closes the open check of task
+    T8).
+  - `skills`: the debug log has one `Preloaded skill` line for each skill of `implementer`,
+    `task-reviewer`, `pr-review-handler`, `pr-reviewer` and `researcher`; `orchestrator` has none to
+    preload.
+  - `model`: each transcript shows the model of its file, and `inherit` shows the session's
+    (`claude-sonnet-5-5`).
+  - `description`: not observable (the session chose each agent by name).
+  - The frontmatter search (`grep -n -i -E "frontmatter|ignored|unknown (field|key)"`) found only
+    the line that registers the two hooks of `task-reviewer`, and no ignored key.
+- Result: every agent of the set is listed and starts, and every key but `description` shows its
+  effect.
 
 ### V2 - The pinned model applies (scenario M2)
 
