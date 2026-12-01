@@ -60,6 +60,13 @@ Findings F3 to F8 come from review 6135596019 by `da2ce7` (submitted 2026-12-01T
 | F7 | review-finding:pr-3112-f7 | da2ce7 | Nit | documentation | RE_RAISE_OF:F2 | FIXED | OPEN |
 | F8 | review-finding:pr-3112-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
 
+Findings F9 and F10 come from review 6135939048 by `coderabbitai[bot]` (COMMENTED, submitted 2026-12-01T16:56:01Z) on the head whose last commit is `docs(pr-reviews): [#2904] record review round 1 of the pull request 3112`, two inline comments:
+
+| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
+| ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
+| F9 | review-finding:pr-3112-f9 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | OPEN |
+| F10 | review-finding:pr-3112-f10 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+
 ## Finding Details
 
 ### F1 - AC9 counts a pull request that the review handler did not run
@@ -99,7 +106,7 @@ Findings F3 to F8 come from review 6135596019 by `da2ce7` (submitted 2026-12-01T
 - Current-tree verification: `grep -n "corrected on 2026-12-01" docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md` finds the entry
 - Resolution reference: docs(issues): [#2904] record the decision on the scope of the review-round count and correct its comparison
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3112#discussion_r4757787814
 
 ### F4 - The models of #3002 and #3049 have no stored evidence
 
@@ -112,7 +119,7 @@ Findings F3 to F8 come from review 6135596019 by `da2ce7` (submitted 2026-12-01T
 - Current-tree verification: `git grep -c "claude-opus-5-5" -- docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/evidence/m6-run-records.md` counts the lines; the V6 method bullet links the file
 - Resolution reference: docs(issues): [#2904] store the models of the rounds of pull requests 3002 and 3049 and answer the second review round
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3112#discussion_r4757788381
 
 ### F5 - The `created-utc` of both reply files is later than the commit that adds them
 
@@ -125,7 +132,7 @@ Findings F3 to F8 come from review 6135596019 by `da2ce7` (submitted 2026-12-01T
 - Current-tree verification: `git log --format="%h %ci %s" torrust/develop..HEAD` shows the commit times; the new progress-log entry says it
 - Resolution reference: docs(issues): [#2904] store the models of the rounds of pull requests 3002 and 3049 and answer the second review round
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3112#discussion_r4757789052
 
 ### F6 - The round rule does not separate the counted and the uncounted rounds of #3002
 
@@ -138,7 +145,7 @@ Findings F3 to F8 come from review 6135596019 by `da2ce7` (submitted 2026-12-01T
 - Current-tree verification: `grep -n "fixes none" docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/manual-verification-evidence.md` finds four places; `grep -n "only the audit record"` finds none
 - Resolution reference: docs(issues): [#2904] store the models of the rounds of pull requests 3002 and 3049 and answer the second review round
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3112#discussion_r4757789556
 
 ### F7 - "are not lower for every pull request" reads as false
 
@@ -151,7 +158,7 @@ Findings F3 to F8 come from review 6135596019 by `da2ce7` (submitted 2026-12-01T
 - Current-tree verification: `grep -n "is close to it" docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/manual-verification-evidence.md` finds it
 - Resolution reference: docs(issues): [#2904] record the decision on the scope of the review-round count and correct its comparison
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3112#discussion_r4757790098
 
 ### F8 - The deviation from the Commit Points table is not recorded
 
@@ -164,12 +171,39 @@ Findings F3 to F8 come from review 6135596019 by `da2ce7` (submitted 2026-12-01T
 - Current-tree verification: `grep -n "Deviation from the Commit Points table, which gives T11" docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md` finds it
 - Resolution reference: docs(issues): [#2904] store the models of the rounds of pull requests 3002 and 3049 and answer the second review round
 - Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3112#discussion_r4757790704
+
+### F9 - The scope of `OPEN` in the Status Values does not match the Completion Rules
+
+- PR number: 3112
+- Source review ID: 6135939048
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3112#discussion_r4757749607
+- Concern: The Status Values limit `OPEN` to approved follow-up work, while the Completion Rules also require `OPEN` for an in-PR thread that the current identity cannot resolve; the reviewer asks whether the exception applies to in-PR audits too.
+- Solution: No change. The section is the text of `docs/templates/PR-REVIEW-TEMPLATE.md`, copied unchanged into every audit record, and the exception is stated in the same section and in the Completion Rules; rewording one record would make it differ from the template, so the wording is left to the template's owner and the maintainer is told. The thread stays open for the reviewer.
+- Current-tree verification: `grep -n "OPEN" docs/templates/PR-REVIEW-TEMPLATE.md docs/pr-reviews/pr-3112-review/PR-REVIEW.md` shows the same lines in both
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3112#discussion_r4757802710
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3112#discussion_r4757802710
+
+### F10 - The reply URLs are pending
+
+- PR number: 3112
+- Source review ID: 6135939048
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3112#discussion_r4757749627
+- Concern: At the head the reviewer read, F1 and F2 had `Reply URL: PENDING`, which the audit validator rejects.
+- Solution: The reply URLs of F1 to F9 are recorded in the commit named below; the URL of F10 is recorded by the commit that follows its reply.
+- Current-tree verification: `python3 .tmp/validate-bot.py --pr-number 3112 --base torrust/develop` after this commit reports no failure for F1 to F9
+- Resolution reference: docs(pr-reviews): [#2904] record the reply URLs of the review rounds of the pull request 3112
+- Follow-up PR URL: N/A
 - Reply URL: PENDING
 
 ## Processing Log
 
 - 2026-12-01 16:48 UTC - Started audit. Review 6135399132 of `coderabbitai[bot]` (two inline comments, F1 and F2) on the head named above; a listing of the reviews showed no other review with a finding (the `claude[bot]` review says automated review is disabled on fork pull requests). F1 waited on the maintainer's decision, given in this session; both fixes are committed locally and go out with one push, followed by the replies.
 - 2026-12-01 16:53 UTC - Review 6135596019 of `da2ce7` (six inline comments, F3 to F8) was submitted at 16:36 UTC on the head before the first push of this round and was dismissed by that push; the replies to F1 and F2 were posted at 16:51 UTC (replies `discussion_r4757694336` and `discussion_r4757694917`) and I found the six threads only afterwards, in the thread listing taken to resolve them. F3 and F7 were already fixed by that push. The fixes of F4 to F8 are committed locally and go out in one push, followed by the replies. The thread of F2 is already resolved (GitHub resolved it, `viewerCanResolve` false); the thread of F1 is open.
+- 2026-12-01 16:59 UTC - Review 6135939048 of `coderabbitai[bot]` (two inline comments, F9 and F10) on the head of the first push of this round: F9 is a no-change finding about the template's wording (replied, thread left open for the reviewer; the maintainer is told); F10 asks for the reply URLs, which this commit records for F1 to F9. Pushed alone, because the reviewer's only fix point is the missing URLs.
 
 ## Completion Rules
 
