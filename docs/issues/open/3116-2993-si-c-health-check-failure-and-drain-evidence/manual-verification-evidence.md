@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md
-last-updated-utc: "2026-12-01 20:26"
+last-updated-utc: "2026-12-01 21:04"
 ---
 
 # Manual Verification Evidence
@@ -113,6 +113,8 @@ All with `cargo test -q --test lifecycle-shutdown-policy it_should_answer_503` (
 3. Mutation B: changed `job_manager.reserve_stop_last("health_check_api")` to `job_manager.reserve("health_check_api")` in `src/app.rs`.
 4. Mutation C (the swap the spec says stays green): `job_manager.cancel();` before `app_container.readiness.mark_not_ready();`, three runs.
 5. Restored `src/app.rs` after each mutation, and ran the whole file once more on the restored code.
+
+Round 2 repeat (CodeRabbit finding on pull request 3129): the test now sends a second request to the health check, on a new connection, before releasing the held connection, so that a listener which stops early cannot pass when the first `503` lands in the short gap between the not-ready mark and the cancellation. The gap itself cannot be forced from outside; the repeat shows that the test as changed is still green on the real code and red for the mutations. Results of the repeat: unmodified 10 of 10 green and the whole file 36 passed; mutation A 3 of 3 failed with the same deadline message; mutation B 3 of 3 failed with the same refused connection on the first poll (so the second request was not what failed it); the swap C 3 of 3 green.
 
 #### Observed Result
 
