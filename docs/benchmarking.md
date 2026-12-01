@@ -293,10 +293,10 @@ Responses in: 33762.72/second
 #### Cookie errors during load test
 
 ```text
-{"timestamp":"…","level":"ERROR","kind":"log","target":"UDP TRACKER","message":"response error","error":"tracker announce error: Connection cookie error: cookie value is expired: ...", …}
+{"timestamp":"…","level":"WARN","kind":"log","target":"UDP TRACKER","message":"response error","error":"tracker announce error: Connection cookie error: cookie value is expired: ...", …}
 ```
 
-This is **normal**. The load test sends a burst of requests at the start, and some
+This is **normal**. It is a `WARN` record, so the benchmarking `trace_filter = "error"` hides it; it only appears with `warn` or a more verbose filter. The load test sends a burst of requests at the start, and some
 arrive before the tracker's cookie system expects them. These errors account for
 a tiny fraction of requests (typically `< 0.001%` of error responses) and do not
 affect the overall throughput measurement.

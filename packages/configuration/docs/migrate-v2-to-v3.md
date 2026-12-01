@@ -199,7 +199,7 @@ The logs go to standard error, without colour codes. See [docs/logging.md](../..
 The crate describes the `[logging]` section (`trace_filter` and `trace_style`) and nothing more: the
 `logging::setup` function that installed the global `tracing` subscriber was removed, and the crate
 has no `tracing-subscriber` dependency. A project that called it must install its own subscriber
-and map the two values itself. A minimal setup that writes JSON lines on standard error:
+and map the two values itself. A minimal setup that writes JSON lines on standard error needs the `json` feature of `tracing-subscriber` (`tracing-subscriber = { version = "0.3", features = ["json"] }`):
 
 ```rust
 tracing_subscriber::fmt()
