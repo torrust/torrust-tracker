@@ -55,6 +55,14 @@ Review 6138890333 (`claude[bot]`) has no finding: it only says that automated re
 | F7 | review-finding:pr-3123-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3123-f8 | coderabbitai[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3123-f9 | coderabbitai[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3123-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3123-f11 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3123-f12 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3123-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3123-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3123-f15 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3123-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3123-f17 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -175,6 +183,110 @@ Review 6138890333 (`claude[bot]`) has no finding: it only says that automated re
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760508821
 
+### F10 - The startup loads are not in initialize_database_from_configuration
+
+- PR number: 3123
+- Source review ID: 6139923653
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760795184
+- Concern: The spec said the loads of keys, whitelist and global counts follow in `initialize_database_from_configuration`, but they run later in `src/app.rs`, and the Responsibilities entry named an owner for the startup wait only, not for the completed-count write wait.
+- Solution: Section 2 says `create_database_tables()` is the startup wait and that the loads run later in `src/app.rs`, after it succeeded, so the deadline loop covers them; the Responsibilities entry names the completed-count writer as owner of the write wait.
+- Current-tree verification: `grep -n "map_initial_persistence_load" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md` finds the sentence; `sed -n 108,132p packages/tracker-core/src/databases/setup.rs` and `grep -n map_initial_persistence_load src/app.rs` confirm where the code runs.
+- Resolution reference: docs(issues): [#3121] say where the startup loads run and who owns the write wait
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760924112
+
+### F11 - T1 cannot be red against develop as designed
+
+- PR number: 3123
+- Source review ID: 6139923653
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760795190
+- Concern: The design builds the closed-port driver "with a short timeout", but `Mysql::new` and `Postgres::new` take only the URL, so the test does not compile against `develop` and the recorded red would be a build error.
+- Solution: T1 goes through today's constructor and asserts the default bound (3 seconds plus 2 seconds), failing after about 30 seconds on `develop`; a short-timeout test is added in T3. The Bug-Fix Process, the Regression Test Strategy and the T1 row say the same.
+- Current-tree verification: `grep -n "today's constructor" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md` finds the design, the Bug-Fix Process and the T1 row; `grep -n "pub fn new" packages/tracker-core/src/databases/driver/mysql/mod.rs` shows the URL-only constructor.
+- Resolution reference: docs(issues): [#3121] make the T1 test red on develop through today's constructor
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760924660
+
+### F12 - The UDP client of the evidence is not in the issue folder
+
+- PR number: 3123
+- Source review ID: 6139923653
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760795197
+- Concern: `udp.py`, which produced R1, R5, R7 and R8, was outside the repository, so the UDP rows and the like-for-like recheck could not be rerun, and the spec named no owner for its removal.
+- Solution: The script is in the issue folder as `evidence/udp.py` (as it ran, plus one `cspell:ignore` comment line), the evidence file links it, and the Disposable Verification Scripts section names the implementer as owner of its removal at archive.
+- Current-tree verification: `ls docs/issues/open/3121-db-unreachable-request-wait/evidence/` lists `udp.py`; `grep -n "owns its removal" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md` finds the sentence.
+- Resolution reference: docs(issues): [#3121] keep the UDP client in the issue folder and name its owner
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760925140
+
+### F13 - The ADR's second option is quoted with words it does not use
+
+- PR number: 3123
+- Source review ID: 6139923653
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760795204
+- Concern: The spec quoted the ADR's second option as "database not available"; the ADR says "could not read the database".
+- Solution: The quotation is the ADR's own words.
+- Current-tree verification: `grep -n "could not read the database" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md` finds both.
+- Resolution reference: docs(issues): [#3121] quote the second ADR option as the ADR words it
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760925864
+
+### F14 - 116 error lines against 114 error replies are not reconciled
+
+- PR number: 3123
+- Source review ID: 6139923653
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760795211
+- Concern: The evidence counted 116 `response error` lines against 114 error replies for the flood without saying where the two extra lines came from.
+- Solution: The evidence says the 116 are the 114 of the flood plus the two of R1 on the same tracker run; the per-minute counts of the tracker log (18:01 one, 18:02 one, 18:03 114) were checked.
+- Current-tree verification: `grep -n "the 114 of the flood" docs/issues/open/3121-db-unreachable-request-wait/manual-verification-evidence.md` finds the sentence.
+- Resolution reference: docs(issues): [#3121] explain the 116 error lines of the flood evidence
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760926359
+
+### F15 - The newtype rule for the new key is not named
+
+- PR number: 3123
+- Source review ID: 6139923653
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760795219
+- Concern: The key rejects `0`, so the configuration package's rule to use typed newtypes for constrained fields applies, and the spec did not say so.
+- Solution: Design point 1 and the T2 row name the newtype, the AGENTS.md rule and ADR 20260721100000.
+- Current-tree verification: `grep -n "newtype" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md` finds the design sentence and the T2 row.
+- Resolution reference: docs(issues): [#3121] require a typed newtype for the new configuration key
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760926950
+
+### F16 - The Solution of F1 describes the replaced one bounded retry
+
+- PR number: 3123
+- Source review ID: 6139923653
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760795222
+- Concern: The F1 Solution said the wait is kept through one bounded retry, which F6 replaced with repeated attempts until a 30 second deadline.
+- Solution: The F1 Solution describes the repeated attempts and says the first version was corrected by F6.
+- Current-tree verification: `grep -n "corrected by F6" docs/pr-reviews/pr-3123-review/PR-REVIEW.md` finds the sentence.
+- Resolution reference: docs(pr-reviews): [#3121] correct the retry wording in the F1 solution
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760927453
+
+### F17 - The severities of F8 and F9 come from prose
+
+- PR number: 3123
+- Source review ID: 6139923653
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760795226
+- Concern: The rows of F8 and F9 come from answers that carry no severity marker, so `process-pr-review` asks for `(inferred)`.
+- Solution: Both severities are `Minor (inferred)`.
+- Current-tree verification: `grep -n "Minor (inferred)" docs/pr-reviews/pr-3123-review/PR-REVIEW.md` finds the two rows.
+- Resolution reference: docs(pr-reviews): [#3121] mark the severities of F8 and F9 as inferred
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760927912
+
 ## Processing Log
 
 - 2026-12-01 19:52 UTC - Review 6138890333 (`claude[bot]`) arrived; it has no finding (automated review is disabled for a pull request from a fork).
@@ -188,6 +300,8 @@ Review 6138890333 (`claude[bot]`) has no finding: it only says that automated re
 - 2026-12-01 20:20 UTC - CodeRabbit answered the replies on the threads of F5, F2, F4, F7 and F1 in its reviews 6139337522, 6139358190, 6139383250, 6139399580 and 6139400973. Its answers on the threads of F5, F2 and F4 (comments 4760377208, 4760392564 and 4760411548) contain no new request: they say it does not mark the finding addressed (F5: it could not run the audit validator, which exited 0 here; F2: the query stays unbounded, as the reply says) and repeat what AC2 and AC3 guarantee. No row and no reply, to avoid a reply loop with the bot. Its answers on the threads of F7 and F1 (comments 4760423013 and 4760424001) each ask for one more change and became F8 and F9.
 - 2026-12-01 20:27 UTC - Pushed the two fix commits for F8 and F9 and replied on their threads; the threads were already resolved.
 - 2026-12-01 20:30 UTC - CodeRabbit's review 6139566813 (comment 4760540104) on the thread of F1 contains no new request: it says it could not run the audit validator and takes no resolution action; the validator exits 0 here and the thread is already resolved. No row and no reply.
+- 2026-12-01 20:50 UTC - da2ce7's review 6139923653 arrived with F10 to F17, each on an inline thread, and an `ACK` comment for head `a7111543d`; the pushes that follow make that `ACK` stale. The review is `APPROVED` and says none of the findings blocks; all are addressed as for any listed reviewer.
+- 2026-12-01 21:01 UTC - Pushed the eight fix commits for F10 to F17, replied on the eight threads and resolved them; added F10 to F17 to this record.
 
 ## Completion Rules
 
