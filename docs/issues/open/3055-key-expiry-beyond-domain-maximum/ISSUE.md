@@ -9,7 +9,7 @@ github-issue: 3055
 spec-path: docs/issues/open/3055-key-expiry-beyond-domain-maximum/ISSUE.md
 branch: "3055-key-expiry-beyond-domain-maximum"
 related-pr: null
-last-updated-utc: "2026-12-01 09:50"
+last-updated-utc: "2026-12-01 09:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -184,8 +184,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1  | DONE   | Write the `KeysHandler` and REST contract regression tests                             | Tests compile against the current API.                                         |
 | T2  | DONE   | Run them red and record the output                                                     | `Ok` or `DatabaseError` in place of `DurationOverflow`; empty reply and `500`. Evidence V2b. |
 | T3  | DONE   | Fix: `MAX_KEY_EXPIRY`, the shared expiry function, both callers, messages and docs; add the `generate_key`, constant and driver tests | Mutate-then-restore proves the new unit tests. Evidence V2c. |
-| T4  | TODO   | Green run, `linter all`, like-for-like recheck against a real tracker                  | The ten steps of V1: `400` for requests 2 to 7, nothing stored. Evidence V3.   |
-| T5  | TODO   | Review loop, completion review                                                         | Checks green, reviews addressed.                                               |
+| T4  | DONE   | Green run, `linter all`, like-for-like recheck against a real tracker                  | The ten steps of V1: `400` for requests 2 to 7, nothing stored. Evidence V3.   |
+| T5  | IN_PROGRESS | Review loop, completion review                                                         | Checks green, reviews addressed.                                               |
 
 ## Commit Points
 
@@ -207,11 +207,11 @@ commit.
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Implementation completion review recorded
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Committer verified spec progress is up to date before commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
@@ -222,6 +222,8 @@ commit.
 - 2026-11-30 17:21 UTC - Claude Code (Claude Fable 5.2) - Maintainer decided that the `PeerKey` invariant is a separate issue; #3095 filed; spec-only PR next
 - 2026-12-01 09:46 UTC - Claude Code (Claude Fable 5.2) - Spec PR #3096 merged (maintainer ACK on its head commit); T1 and T2 done: twelve `KeysHandler` and REST contract cases written and seen red - [evidence](manual-verification-evidence.md) section V2b
 - 2026-12-01 09:50 UTC - Claude Code (Claude Fable 5.2) - T3 done: `MAX_KEY_EXPIRY` and `expiry_from_now`, used by `generate_key` and the pre-generated branch; the affected packages and the three driver suites pass; six mutations each fail the expected tests - [evidence](manual-verification-evidence.md) section V2c
+- 2026-12-01 09:51 UTC - Claude Code (Claude Fable 5.2) - T4 done: the ten steps of V1 repeated on the fixed build: `400` on the six requests, only the control key stored, no panic; test-design review written - [evidence](manual-verification-evidence.md) section V3, [test-design review](test-design-review.md)
+- 2026-12-01 09:51 UTC - Claude Code (Claude Fable 5.2) - Completion review: the result matches the Decision table. Small differences, none material: the driver test is a separate entry point (`run_maximum_key_expiry_test`) and not a line of `run_tests`, so MySQL can leave it out; the rule counts whole seconds; a test-only `InMemoryKeyRepository::is_empty`; a notice of the limit in the REST API docs of the auth key context. No retrospective needed
 
 ## Acceptance Criteria
 
@@ -253,7 +255,7 @@ commit.
 | --- | ------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------ | -------------------------------------------- |
 | M1  | Before the fix: ten steps on a real tracker | The `curl` requests, the database query and the restart of V1         | Empty replies and three stored keys for 10^13; `500` for 2^63; `200` control | DONE   | `manual-verification-evidence.md` section V1 |
 | M2  | Before the fix: date-conversion boundary    | Temporary test, `cargo test -p torrust-tracker-core`                  | Panic from 8210266876800 seconds                                             | DONE   | `manual-verification-evidence.md` section V2 |
-| M3  | After the fix: the same ten steps as M1     | The same commands against the fixed build                             | `400` for requests 2 to 7; only the control key stored; no panic in the log  | TODO   | `manual-verification-evidence.md` section V3 |
+| M3  | After the fix: the same ten steps as M1     | The same commands against the fixed build                             | `400` for requests 2 to 7; only the control key stored; no panic in the log  | DONE   | `manual-verification-evidence.md` section V3 |
 
 The M3 recheck runs after the last production change, including changes made for review findings.
 
@@ -261,11 +263,13 @@ The M3 recheck runs after the last production change, including changes made for
 
 | AC ID | Status | Evidence |
 | ----- | ------ | -------- |
-| AC1   | TODO   |          |
-| AC2   | TODO   |          |
-| AC3   | TODO   |          |
-| AC4   | TODO   |          |
-| AC5   | TODO   |          |
+| AC1   | DONE   | `key::MAX_KEY_EXPIRY` and its doc; test `the_maximum_key_expiry_should_be_the_last_second_that_has_a_calendar_date`; mutation M5 (evidence V2c) |
+| AC2   | DONE   | `generate_key` tests in `when_the_key_would_expire_after_the_maximum_key_expiry`; mutations M1 to M4 (evidence V2c) |
+| AC3   | DONE   | The six `KeysHandler` cases: red in evidence V2b, green in V2c; mutations M1 and M6 |
+| AC4   | DONE   | The six REST contract cases: red in V2b, green in V2c; the real tracker in V3 |
+| AC5   | DONE   | `it_should_save_and_load_a_key_that_expires_at_the_maximum_key_expiry` passes in the SQLite and PostgreSQL driver suites (evidence V2c); MySQL: not run, #3093 |
+
+The acceptance-criteria checkboxes above are left for the reviewer to tick.
 
 ## Risks and Trade-offs
 
@@ -280,7 +284,7 @@ The M3 recheck runs after the last production change, including changes made for
 
 ## Implementation Completion Review
 
-- Retrospective: pending
+- Retrospective: `Not needed`: no material discovery (see the progress log)
 - After implementation, compare the result with this specification. Create `implementation-retrospective.md` from
   `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this folder when there are invalidated assumptions, material
   design changes, unexpected validation findings or reusable lessons; otherwise add a progress-log entry that says

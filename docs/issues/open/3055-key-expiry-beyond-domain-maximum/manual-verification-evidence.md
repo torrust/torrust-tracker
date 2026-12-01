@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3055-key-expiry-beyond-domain-maximum/ISSUE.md
-last-updated-utc: "2026-12-01 09:50"
+last-updated-utc: "2026-12-01 09:51"
 ---
 
 # Manual Verification Evidence
@@ -258,4 +258,56 @@ mutate-then-restore proof of the tests added with the fix are V2c.
 
 ## Final Recheck
 
-Pending: the same ten steps as V1 on the fixed build (V3), after the last production change.
+### V3 - Real tracker, after the fix
+
+- Goal: repeat V1 like for like on the fixed build.
+- Date and time (UTC): 2026-12-01, 09:51
+- Code state: `cargo build --bin torrust-tracker` at the commit `fix(tracker-core): [#3055] reject a key that would
+  expire after the maximum key expiry`, the last production change. No production code changed after this run.
+- Environment: as V1 (same configuration file, fresh SQLite database, stable Rust `rustc 1.100.0`).
+- Status: `DONE` (outcome: the symptom is gone)
+
+The same ten steps as V1, with the same commands. Output (the headers other than the status line are left out and
+the random key is redacted):
+
+```text
+1. [09:51:50]
+HTTP/1.1 200 OK
+{"key":"<redacted>","valid_until":1796122310,"expiry_time":"2026-12-01 10:51:50 UTC"}
+2. [09:51:50]
+HTTP/1.1 400 Bad Request
+Invalid URL: invalid auth key duration: 10000000000000 seconds is too long
+3. [09:51:50]
+HTTP/1.1 400 Bad Request
+Invalid URL: invalid auth key duration: 10000000000000 seconds is too long
+4. [09:51:50]
+HTTP/1.1 400 Bad Request
+Invalid URL: invalid auth key duration: 10000000000000 seconds is too long
+5. [09:51:50]
+HTTP/1.1 400 Bad Request
+Invalid URL: invalid auth key duration: 9223372036854775808 seconds is too long
+6. [09:51:50]
+HTTP/1.1 400 Bad Request
+Invalid URL: invalid auth key duration: 9223372036854775808 seconds is too long
+7. [09:51:50]
+HTTP/1.1 400 Bad Request
+Invalid URL: invalid auth key duration: 9223372036854775808 seconds is too long
+8. 200
+9.
+0||
+1
+panics in the log of steps 1 to 8: 0
+10. [09:51:52] stats 200, reload 200, panics 0
+```
+
+#### Conclusion
+
+| Step                                   | Before the fix (V1)                       | After the fix (V3)                         |
+| -------------------------------------- | ----------------------------------------- | ------------------------------------------ |
+| 1, control                             | `200`                                     | `200`                                      |
+| 2 to 4, 10^13 seconds, the three paths | empty reply, panic, key stored            | `400` "invalid auth key duration"          |
+| 5 to 7, 2^63 seconds, the three paths  | `500` with the store's error text         | `400` "invalid auth key duration"          |
+| 8, stats                               | `200`                                     | `200`                                      |
+| 9, keys stored above the maximum       | 3 (4 keys in all)                         | 0 (1 key in all, the control)              |
+| Panics in the log                      | 3                                         | 0                                          |
+| 10, restart and reload                 | `200`, `200`, 0 panics                    | `200`, `200`, 0 panics                     |
