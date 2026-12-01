@@ -263,7 +263,7 @@ mod tests {
             .await
             .expect("count _sqlx_migrations");
         assert_eq!(
-            recorded, 4,
+            recorded, 5,
             "all migrations should be recorded after bootstrap + migrator run"
         );
 
