@@ -137,9 +137,11 @@ drafter's recommendations, for review.
 Two paths wait today, by accident of the pool default, for a database that is not ready yet, and both must keep doing
 so, because the pool timeout of point 1 would shorten them to 3 seconds:
 
-- **Startup.** The startup path (`create_database_tables()` and the loads that follow in
-  `initialize_database_from_configuration`) keeps waiting up to 30 seconds, as today. A tracker started with the
-  database still down after that period fails as it does today.
+- **Startup.** `create_database_tables()` in `initialize_database_from_configuration`
+  (`packages/tracker-core/src/databases/setup.rs`) keeps waiting up to 30 seconds, as today. The key, whitelist and
+  global-download loads run later in `src/app.rs` (through `map_initial_persistence_load`), only after
+  `create_database_tables()` has succeeded, so the deadline loop around it covers them: they start against a database
+  that has just answered. A tracker started with the database still down after that period fails as it does today.
 - **Completed-download writes.** The listener that persists `event=completed` counts is a background task with no
   client waiting on it, and today a write issued during an outage shorter than 30 seconds is applied (R8: count 1 to 2
   after a short outage). With a 3 second pool timeout such a write would fail at 3 seconds and, because the listener
@@ -215,7 +217,9 @@ Each of these is a candidate follow-up issue; none is decided here.
 This work involves asynchronous I/O and network readiness, so:
 
 - **Responsibilities.** The configuration crate owns the key and its validation. The drivers own the pool and apply the
-  timeout. `initialize_database_from_configuration` owns the startup wait. The protocol layers are unchanged.
+  timeout. `initialize_database_from_configuration` (`packages/tracker-core/src/databases/setup.rs`) owns the startup wait, and
+  the completed-count writer (`packages/tracker-core/src/statistics/event/handler.rs`) owns the write wait, so T4
+  changes both places. The protocol layers are unchanged.
 - **Lifetimes.** A request holds no connection while it waits for one; the pool timeout drops the wait. The startup
   retry owns no resource across attempts: each attempt fails or succeeds before the next.
 - **Deadlines.** Every awaited database operation at request time is bounded by the configured acquire timeout; the
