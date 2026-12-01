@@ -230,10 +230,10 @@ For each subissue implementation in this EPIC, the default completion policy is:
 - [x] Epic spec drafted in `docs/issues/drafts/` and moved to `docs/issues/open/`
 - [x] Epic spec reviewed and approved by user/maintainer
 - [x] GitHub epic issue created and issue number added to this spec
-- [x] Subissues created and linked in this spec (GitHub sub-issue links wait for the maintainer; the bot account cannot add them)
+- [x] Subissues created and linked in this spec (#2999 and #3000 are linked as GitHub sub-issues of #2993, checked on 2026-12-01)
 - [x] Subissue statuses kept up to date in the `Subissues` table
 - [x] For each implemented subissue: automatic checks completed and recorded
-- [x] For each implemented subissue: manual verification completed and recorded
+- [ ] For each implemented subissue: manual verification completed and recorded (SI-A: all scenarios run. SI-B: M4b and M6b not run on a tracker, see AC6 and the Outcome)
 - [x] For each implemented subissue: acceptance criteria reviewed post-implementation
 - [x] For each implemented subissue: implementation completion review recorded
 - [x] Epic acceptance criteria reviewed and checked off
@@ -319,7 +319,7 @@ Reviewed on 2026-12-01 by the EPIC coordinator against the archived specificatio
 | AC10 | DONE | SI-A AC1, AC7 and AC9: `manual-verification-evidence.md` T3, T6, T7, T7b and T9 (M1, M2, M5, M7). |
 | AC11 | DONE | SI-A AC3: the three `request_logging` test binaries (T5) and scenario M3 on a running tracker with `trace_filter = "debug"` (T9). |
 | AC12 | DONE | SI-A AC8: `manual-verification-evidence.md` T8. |
-| AC13 | DONE | SI-B AC1 (the ADR, pull request 3063), AC2 and AC4: replies of the three protocols shown on a running tracker in `manual-verification-evidence.md` T9 (M1 to M5) against the baseline V0. |
+| AC13 | DONE | SI-B AC1 (the ADR, pull request 3063), AC2 and AC4: replies of the three protocols shown on a running tracker in `manual-verification-evidence.md` T9 (scenarios M1, M2, M3, M4a and M5) against the baseline V0. M4b (MySQL or PostgreSQL down) was not run. |
 
 ## Outcome
 
