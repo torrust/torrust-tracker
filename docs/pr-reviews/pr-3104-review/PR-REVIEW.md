@@ -35,8 +35,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3104-f1 | da2ce7 | Minor | documentation | ORIGINAL | FOLLOW_UP | OPEN |
-| F2 | review-finding:pr-3104-f2 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3104-f3 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
+| F2 | review-finding:pr-3104-f2 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3104-f3 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -49,9 +49,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Concern: The comment in `run_mysql_driver_tests` and the doc comment of `run_maximum_key_expiry_test` say that issue #3093 widens the column and adds the call, but the spec of #3093 on `develop` plans only the migration and its own tests. If #3093 is implemented as specified, MySQL never runs the maximum-expiry test and no record owns the promise.
 - Solution: No change on this branch. The spec of #3093 is not this issue's file and the fix PR of #3093 (3106) is open on it, so editing it here would give the file two writers. The requirement is now recorded where #3093 is worked on: a comment on issue #3093 (https://github.com/torrust/torrust-tracker/issues/3093#issuecomment-7309898125) states the call to add, the comment to remove, the task and acceptance criterion the spec needs, and what happens in each merge order. The maintainer was told in the session report.
 - Current-tree verification: `gh pr diff 3106 | grep run_maximum_key_expiry_test` printed nothing (the open fix of #3093 does not add the call yet); `grep -n run_maximum_key_expiry_test packages/tracker-core/src/databases/driver/*/mod.rs` shows the call in the SQLite and PostgreSQL driver tests and only the comment in the MySQL one.
-- Resolution reference: pending, the reply is posted after the push
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3104#discussion_r4753537541
 - Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3106
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3104#discussion_r4753537541
 
 ### F2 - The doc comment of run_maximum_key_expiry_test ends in a fragment
 
@@ -64,7 +64,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the doc comment in `packages/tracker-core/src/databases/driver/mod.rs`; the pre-commit checks passed on the commit.
 - Resolution reference: docs(tracker-core): [#3055] finish the sentence that says which drivers run the maximum-expiry test
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3104#discussion_r4753537999
 
 ### F3 - One new unit test name lacks the it_should_ prefix
 
@@ -77,12 +77,13 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -rn the_maximum_key_expiry_should_be packages docs/issues/open/3055-key-expiry-beyond-domain-maximum` finds only the sentence of the evidence file that states the old name; `cargo test -p torrust-tracker-core --lib it_should_pin_the_maximum` ran 1 test, passed.
 - Resolution reference: test(tracker-core): [#3055] give the test of the maximum key expiry constant the it_should_ prefix
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3104#discussion_r4753538501
 
 ## Processing Log
 
 - 2026-12-01 11:37 UTC - Started audit for da2ce7 review 6130374522 (APPROVED, submitted 2026-12-01T11:32:47Z at the head commit `docs(issues): [#3055] record the recheck on a real tracker and the test-design review`). Its body lists three findings, each with an inline thread (F1 to F3); the body has no other actionable assertion. Other entries on the pull request need no reply or fix: the `claude[bot]` review 6128890442 (automated review is disabled for fork pull requests) and the `coderabbitai[bot]` comment 7307458098 (review limit reached, no review made).
 - 2026-12-01 11:37 UTC - F2 and F3 fixed in one commit each; F1 recorded as a comment on issue #3093 (created 2026-12-01, URL in the F1 entry). No reply is posted and no thread is resolved yet: the replies follow the push of these commits, and a later commit records their URLs and the thread states.
+- 2026-12-01 11:41 UTC - The three fix and audit commits were pushed (`git ls-remote` equal to the local head; the audit commit's committer time is 2026-12-01T11:38:03Z). Replies posted after the push (GitHub `created_at`): F1 at 11:41:46Z, F2 at 11:41:48Z, F3 at 11:41:51Z. The threads of F2 and F3 were then resolved (`isResolved: true` from the mutation). The thread of F1 stays open: its follow-up belongs to issue #3093 and is not done.
 
 ## Completion Rules
 
