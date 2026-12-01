@@ -166,10 +166,13 @@ first, in its own issue.
 
 ### 4. Tests
 
-- A regression test at the driver constructor seam that needs no container: a driver built for a closed local port
-  (nothing listens on it, as the existing `it_should_build_a_lazy_pool_without_connecting_when_the_url_is_well_formed`
-  test already does) with a short timeout must return `ConnectionError` within the timeout plus a margin. Today it
-  returns after 30 seconds. It runs in the normal test suite for MySQL and PostgreSQL.
+- A regression test at the driver constructor seam that needs no container: a driver built through today's
+  constructor (`Mysql::new(url)` and `Postgres::new(url)` take only the URL) for a closed local port (nothing listens
+  on it, as the existing `it_should_build_a_lazy_pool_without_connecting_when_the_url_is_well_formed` test already
+  does) must return `ConnectionError` within the default bound, 3 seconds plus a margin of 2 seconds. On `develop`
+  that test compiles and fails after about 30 seconds, which is the red result of T1; it passes once T3 applies the
+  default timeout. A test that passes a short timeout to the constructor is added in T3, when the constructor takes it.
+  Both run in the normal test suite for MySQL and PostgreSQL.
 - Under `db-compatibility-tests`, a container test that stops the database, asserts the bounded `ConnectionError`,
   starts it again and asserts the next call succeeds. Docker may map a different host port after a restart; if the
   `testcontainers` helper cannot keep the port, the recovery assertion is dropped and recorded as a limitation, and the
@@ -237,7 +240,8 @@ Follows [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
 2. **Reproduction.** **Reproduced** on a real tracker binary with MySQL and PostgreSQL (R1 to R9 of
    `manual-verification-evidence.md`).
 3. **Regression boundary.** A driver-level test with a closed port (see "Regression Test Strategy").
-4. **Red.** Run that test against the unchanged drivers and record the 30 second wait.
+4. **Red.** Run that test, written against today's constructor and the default bound, on the unchanged drivers and
+   record the 30 second wait.
 5. **Fix.** Config key, pool option, the kept 30 second wait at startup and for the completed-count writes.
 6. **Green and recheck.** Rerun the test, then repeat R1 to R8 like for like on the final build as V1 to V9, after the
    last production change including review fixes.
@@ -245,8 +249,8 @@ Follows [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
 ## Regression Test Strategy
 
 The smallest deterministic boundary is the driver constructor with a closed local port: no container, no clock mocking,
-no network. It fails today (the call returns after about 30 seconds) and passes when the timeout is applied. The
-assertion uses a margin of 2 seconds over the configured value to stay stable on a loaded CI machine. The container test
+no network. It fails today (the call returns after about 30 seconds) and passes when the default timeout is applied.
+The assertion uses a margin of 2 seconds over the default bound to stay stable on a loaded CI machine. The container test
 under `db-compatibility-tests` adds the real stopped-server case and recovery. The full-binary case is manual because it
 needs the protocols, the timeout layers and a real database together, which no maintained test in the repository
 starts. Red and green output go to `manual-verification-evidence.md`.
@@ -257,7 +261,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                          | Notes / Expected Output                                                                                                      |
 | --- | ------ | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| T1  | TODO   | Failing driver tests (MySQL, PostgreSQL)      | Closed-port test per driver, red against `develop`, output recorded.                                                         |
+| T1  | TODO   | Failing driver tests (MySQL, PostgreSQL)      | Closed-port test per driver through today's constructor, asserting the default bound; fails after about 30 s on `develop`.  |
 | T2  | TODO   | Configuration key                             | `ConnectionInfo` field, default 3, `0` rejected, SQLite rejects it, serialization, tests.                                    |
 | T3  | TODO   | Apply the timeout in the drivers              | Drivers take the timeout and set `acquire_timeout`; T1 tests green; vertical-slice design review after MySQL.                |
 | T4  | TODO   | Startup and background-write wait             | Bounded 30 second retry for the startup path and the completed-count writer, injectable period, tests for both.            |
