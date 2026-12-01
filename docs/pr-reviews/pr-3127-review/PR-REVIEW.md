@@ -55,7 +55,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 | F7 | review-finding:pr-3127-f7 | da2ce7 | Minor | other | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3127-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3127-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
-| F10 | review-finding:pr-3127-f10 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F10 | review-finding:pr-3127-f10 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -187,7 +187,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -n "local-tls.log" .claude/skills/run-tracker-locally/SKILL.md` finds the redirection and the `jq` command.
 - Resolution reference: fix(skills): [#2766] capture the log of the local TLS run before reading it with jq
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F10
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760963544
 
 ## Processing Log
 
