@@ -1,0 +1,39 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-5",
+  "subject": "t11",
+  "round": 1,
+  "created-utc": "2026-12-01 16:15",
+  "verdict": "REVIEW_FAILED",
+  "summary": "REVIEW FAILED. The counts of V6 hold: #2963 has 4 rounds with fixes, #3002 has 5 and #3049 has 7, each with a pushed fix, and the exclusion of rounds 2 and 6 of #3002 is consistent with how the 14 rounds of #2851 were counted (every baseline round has a fix commit). The model claim for #3002 is wrong, though: rounds 5 and 7 (and the audit-only rounds 2 and 6) were run by the owning session on claude-opus-5-5, not claude-sonnet-5-5, so #3002 ran entirely on Opus and the caveat that the other two pull requests ran 'mostly on claude-sonnet-5-5' is false for it. Scenario M6 and AC9 require the model of each round, so one fix is needed before the pull request.",
+  "findings": [
+    {
+      "severity": "Major",
+      "location": "manual-verification-evidence.md, V6 table row of #3002, column 'Model of each round'",
+      "description": "The row says rounds 5 and 7 (and 2 and 6) were run by the owning session on `claude-sonnet-5-5`. The owning session's transcript (f958bd91...jsonl) has only `claude-opus-5-5` assistant messages from 2026-11-23T13 to 18 UTC (rounds 2 to 7 of #3002 ran 14:22 to 18:25 UTC) and switches to `claude-sonnet-5-5` on 2026-11-24 at 07 UTC, after #3002 merged at 07:36. The Progress Log entries of those rounds are also signed 'Claude Opus 5.5'. Remediation: write `claude-opus-5-5` for rounds 5 and 7 and for the audit-only rounds 2 and 6."
+    },
+    {
+      "severity": "Minor",
+      "location": "manual-verification-evidence.md, V6 'What the numbers do not show', second bullet",
+      "description": "'#2963 ran entirely on claude-opus-5-5, the other two mostly on claude-sonnet-5-5' is wrong for #3002, all of whose 5 rounds ran on claude-opus-5-5; only #3049 ran on claude-sonnet-5-5 (all 7 rounds, the three general-purpose runs and the session at 2026-11-25 16 to 17 UTC). Remediation: say that #2963 and #3002 ran entirely on claude-opus-5-5 and #3049 entirely on claude-sonnet-5-5. That makes the model confound sharper (the two Opus pull requests took 4 and 5 rounds, the Sonnet one 7), so say it in that bullet; the ISSUE.md progress-log entry and AC9 row only say 'mixed models', which stays true."
+    },
+    {
+      "severity": "Suggestion",
+      "location": "manual-verification-evidence.md, V6 Results table",
+      "description": "F12 and F51, the findings that make rounds 2 and 6 of #3002, are recorded as FIXED in the audit, although the fix was an earlier commit. The exclusion is consistent with the baseline (checked: every one of the 14 rounds of #2851 has a pushed fix commit, none is audit-only), but the Results table shows only one number. Remediation: add one sentence that counting every processing round of #3002 would give 7 (and 18 in all) against 14, so the reader sees how much rests on the definition."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "git show HEAD --stat: only ISSUE.md and manual-verification-evidence.md changed; scope matches the claim, no scope creep.",
+    "Audit records, Findings tables: #2963 has 18 rows (F1 to F6, F8 to F18, F20; 17 FIXED, 1 NO_ACTION) over 5 reviews, all 5 with a FIXED finding; #3002 has 52 rows (47 FIXED, 5 NO_ACTION: F9, F11, F43, F44, F48) over 18 reviews, 17 with a FIXED finding (6025904627, F48 only, has none); #3049 has 29 rows (26 FIXED, 3 NO_ACTION: F13, F17, F21) over 10 reviews, all with a FIXED finding. These match V6 (17, 47/5, 26/3, and 5, 17, 10 reviews).",
+    "Merge commits: fca81764b (#2963, 2026-11-19 18:33), a44dde2fa (#3002, 2026-11-24 07:36), f5329f758 (#3049, 2026-11-26 06:58): the merge dates of V6 hold.",
+    "git log --reverse of the branch of #3049: rounds 1 to 7 each have a pushed fix commit (650df5945/82d0faa78; 0ded67755 to 952eb8542; ca70ca715/15fedc155; a8c439b4b/501e83fd2; e8f236c7d; 48b9ae65e/d7500d9e2; 486549cf4), so 7 rounds hold. #2963: fixes pushed in each of 4 rounds (e.g. 1014adb1a to 594b0fba8, a84d265ee to 8db3b0bd5, d2202786a to 3bffe7514, 37a1450fb), 4 rounds hold.",
+    "git log --reverse of the branch of #3002: rounds 1, 3, 4, 5, 7 carry fix commits (45e681846 to be5a1d001; 2679fb1ed to 9b453bbb5; 1979ab8f7, 95a678c7c; bfa20bd06; 7291314db). Round 2 pushed only be74714b1 (audit rows plus one word in project-words.txt) and 892f10a1f; round 6 pushed only 8af474558 (audit rows). The Processing Log says F12 'needed no change' and F51 was 'already fixed by' the round-5 commit. So the exclusion of rounds 2 and 6 is accurate to what was pushed.",
+    "Definition challenge: PR-REVIEW.md of #2851 lists 14 processing rounds; rounds 11, 12, 13 and 14 each name a fix commit authored and pushed before the replies (rounds 11 and 13 are fixes to the audit text itself, so a fix to the audit counts when it answers a finding, as round 5 of #3002 does), and none of the 14 is a round that pushed only rows. The 'one push of fixes' definition is applied the same way to both sides. If rounds 2 and 6 of #3002 were counted the total would be 18 (7 for #3002).",
+    "Models from transcripts under ~/.claude/projects/...youthful-mclaren-da13d4: pr-review-handler subagent ab07ba104bfeda083 (3002 round 1), aad68447c7b26a282 (round 3) and a8ae1e304650d8857 (round 4) are 89, 146 and 111 claude-opus-5-5 messages: matches V6. general-purpose subagents a8629c3186e229a08, a8da8f4afdfcdabeb and a578f06207e6609cd (3049 rounds 1 to 3, 2026-11-25 13:21 to 14:30) are claude-sonnet-5-5: matches V6. The session transcript has 'Agent type pr-review-handler not found. Available agents: claude, claude-code-guide, Explore, general-purpose, ...': the explanation for rounds 1 to 3 of #3049 holds. The session itself (jq on assistant .message.model by hour): claude-opus-5-5 through 2026-11-23T21 and 2026-11-24T03, claude-sonnet-5-5 from 2026-11-24T07, so #3002 rounds 2 to 7 (2026-11-23 14:22 to 18:25) were Opus and #3049 rounds 4 to 7 (2026-11-25 16:12 to 17:37) were Sonnet. The 2963 models come from evidence/m3-run-records.md (claude-opus-5-5 for every agent transcript, 2 to 3 runs per round): matches V6.",
+    "Split 7 / 3 / 6 of the 16 rounds: 4 (#2963) + 3 (#3002 rounds 1, 3, 4) = 7 by pr-review-handler; 3 general-purpose (#3049 rounds 1 to 3); 2 (#3002 rounds 5, 7) + 4 (#3049 rounds 4 to 7) = 6 by the session. Holds. Averages: 16/3 = 5.3 and 7 is half of 14: hold.",
+    "AC9 matrix. M6 row and T11 row: counts PASS; baseline of 14 next to them PASS; 'model of each round' FAIL (finding 1 and 2). AC9: not ticked, because its model requirement fails. The AC9 checkbox in ISSUE.md was left unticked and the DONE statuses of T11, M6 and the AC9 verification row stay unverified until the model column is fixed."
+  ]
+}
