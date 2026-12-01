@@ -264,7 +264,8 @@ async fn it_should_answer_503_shutting_down_on_the_health_check_while_the_tracke
     // One absolute deadline, 1.5 s after the signal and shorter than the 2 s HTTP drain, bounds the polling,
     // the body read and the second request.
     send_signal(&tracker, Signal::SIGTERM);
-    let deadline = tokio::time::Instant::now() + std::time::Duration::from_millis(1500);
+    let signalled_at = tokio::time::Instant::now();
+    let deadline = signalled_at + std::time::Duration::from_millis(1500);
     let response = first_health_check_answer_that_is_not_ok(health_check_address, deadline).await;
 
     // Assert
@@ -284,10 +285,11 @@ async fn it_should_answer_503_shutting_down_on_the_health_check_while_the_tracke
     assert_eq!(report["message"], "shutting down");
     // The health-check API stops last: it still answers, on a new connection, while the held connection
     // keeps the drain open. A listener that stops early, with the other components, would refuse it. The
-    // pause leaves the cancellation far longer than it takes to be observed, so a first answer that fell in
+    // pause lasts until 300 ms after the signal, never longer, so it cannot eat the time the request needs;
+    // it leaves the cancellation far longer than it takes to be observed, so a first answer that fell in
     // the instant between the not-ready mark and the cancellation cannot make this check pass by chance.
     // The order itself is asserted deterministically in process (`app::tests`, the stop-order test).
-    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    tokio::time::sleep_until(signalled_at + std::time::Duration::from_millis(300)).await;
     let still_draining = tokio::time::timeout_at(
         deadline,
         reqwest::get(format!("http://{health_check_address}/health_check")), // DevSkim: ignore DS137138
