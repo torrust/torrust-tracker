@@ -65,7 +65,7 @@ Review 6138890333 (`claude[bot]`) has no finding: it only says that automated re
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760110591
 - Concern: The new 3 second pool timeout would shorten the wait of the background completed-count writer, which does not retry, so a short outage would lose a count that `develop` persists (R8: count 1 to 2).
-- Solution: Section 2 of the Design keeps the 30 second wait for these writes and for startup through one bounded retry limited to failures before a statement has run; AC9, scenario M9, T4, the risks, the scope and the goal were updated.
+- Solution: Section 2 of the Design keeps the 30 second wait for these writes and for startup through attempts repeated until a 30 second deadline (the first version said one bounded retry, corrected by F6), limited to failures before a statement has run; AC9, scenario M9, T4, the risks, the scope and the goal were updated.
 - Current-tree verification: `grep -n "AC9\|M9\|completed-count writes" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md` finds the criterion, the scenario and the design text.
 - Resolution reference: docs(issues): [#3121] keep the 30 second wait for the completed-count writes
 - Follow-up PR URL: N/A
