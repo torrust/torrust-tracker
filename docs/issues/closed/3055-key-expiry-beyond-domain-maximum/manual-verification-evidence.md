@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3055-key-expiry-beyond-domain-maximum/ISSUE.md
-last-updated-utc: "2026-12-01 09:51"
+issue-spec: docs/issues/closed/3055-key-expiry-beyond-domain-maximum/ISSUE.md
+last-updated-utc: "2026-12-01 14:12"
 ---
 
 # Manual Verification Evidence
