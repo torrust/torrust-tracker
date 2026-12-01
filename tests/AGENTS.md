@@ -187,6 +187,12 @@ tests/
 │   ├── http_requests.rs              # HTTP tracker test helpers
 │   ├── mod.rs                        # Re-exports from submodules
 │   ├── native_tracker/               # The tracker child process from startup through readiness, shutdown, or drop cleanup
+│   │   ├── command.rs                # Fixture configuration and child command construction
+│   │   ├── failed_start.rs           # Children expected to fail startup
+│   │   ├── health.rs                 # Endpoint log parsing and health probes
+│   │   ├── mod.rs                    # Running child lifecycle
+│   │   ├── output.rs                 # Child output capture
+│   │   └── ports.rs                  # Loopback port reservation
 │   ├── statistics.rs                 # Aggregate statistics query helpers
 │   ├── udp_requests.rs               # UDP tracker test helpers
 │   └── workspace.rs                  # Workspace, lifecycle fixture, and URL discovery
