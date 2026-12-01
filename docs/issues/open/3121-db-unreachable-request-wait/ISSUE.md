@@ -124,8 +124,9 @@ drafter's recommendations, for review.
   files keep working and the schema version does not change.
 - The drivers receive it when they are built and call `acquire_timeout` on the pool options.
 - Why 3 seconds: below the 5 second HTTP and REST timeout, so those clients receive the ADR sentence instead of an
-  empty 408 and the log gets an `ERROR` with the request id, and far below the 15 second BEP 15 retransmit. It is still
-  long enough for a healthy pool to hand out a connection.
+  empty 408 and the log gets an `ERROR` with the request id, as long as the rest of the request, before the database
+  call and while sending the reply, takes under about 2 seconds (about a millisecond in the measurements). It is also far
+  below the 15 second BEP 15 retransmit, and still long enough for a healthy pool to hand out a connection.
 - The documentation says what the value covers: the wait for a connection, including the connect attempts, and a wait
   for a free pooled connection when all are busy. It also says that a value of 5 or more brings back the empty 408 for
   HTTP and REST, because the tracker's own request timeout fires first, and that a value close to 5 can too, because
@@ -322,7 +323,9 @@ verification, the commit and the pull request. Use Conventional Commit messages 
       `408` after 5 seconds, as today.
 - [ ] AC4: `acquire_timeout_in_secs` (or the name the maintainer picks) is an optional key of `[core.database]` for
       MySQL and PostgreSQL with default 3, rejects `0`, is rejected for SQLite, and is documented, including the
-      effect of a value of 4 or more.
+      effect of a value of 4 or more, and that any value leaves only the rest of the 5 second request timeout for the
+      other work of the request, so a request that spends more than that before or after the database call can still
+      receive the empty `408`.
 - [ ] AC5: A tracker started while its database is still down starts normally when the database becomes reachable
       within 30 seconds, and fails as today when it does not.
 - [ ] AC6: After the database returns, the next request succeeds without restarting the tracker.
