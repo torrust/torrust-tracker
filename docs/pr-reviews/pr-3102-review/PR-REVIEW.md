@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Finding F1 comes from review 6128480347 by `coderabbitai[bot]` (one inline comment, labelled Minor). Findings F2 to F4 come from review 6130324724 by `da2ce7` (an approval with three inline comments: one Minor, two Nits). Findings F5 and F6 come from review 6130468429 by `coderabbitai[bot]` (two inline comments, each labelled Minor), which checked the head of the second push. Finding F7 comes from review 6130531878 by `coderabbitai[bot]` (one inline comment, labelled Minor), which checked the head of the first push of the round. The `claude[bot]` review (6128435390, automated review is disabled for fork pull requests) and the `coderabbitai[bot]` summary comment (7306720032) hold no actionable assertion and have no row.
+Finding F1 comes from review 6128480347 by `coderabbitai[bot]` (one inline comment, labelled Minor). Findings F2 to F4 come from review 6130324724 by `da2ce7` (an approval with three inline comments: one Minor, two Nits). Findings F5 and F6 come from review 6130468429 by `coderabbitai[bot]` (two inline comments, each labelled Minor), which checked the head of the second push. Finding F7 comes from review 6130531878 by `coderabbitai[bot]` (one inline comment, labelled Minor), which checked the head of the first push of the round. Finding F8 comes from review 6130984727 by `da2ce7` (an approval with two inline Nits). The `claude[bot]` review (6128435390, automated review is disabled for fork pull requests) and the `coderabbitai[bot]` summary comment (7306720032) hold no actionable assertion and have no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -53,6 +53,7 @@ Finding F1 comes from review 6128480347 by `coderabbitai[bot]` (one inline comme
 | F5 | review-finding:pr-3102-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3102-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3102-f7 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3102-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -147,6 +148,19 @@ Finding F1 comes from review 6128480347 by `coderabbitai[bot]` (one inline comme
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3102#discussion_r4753666804
 
+### F8 - The M1 cell points at M4a for the log of a REST database failure
+
+- PR number: 3102
+- Source review ID: 6130984727
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3102#discussion_r4753861326
+- Concern: The M1 cell sent the reader to M4a for "the log of a database failure with the full error and the request id", but M4a covers the HTTP and UDP servers only; for the REST API that log is shown by the real-boundary test of T7.
+- Solution: The cell now names both: M4a for the HTTP and UDP servers and the real-boundary test of T7 for the REST API (its log line holds `the database rejected the statement` and the same request id), and says it is not shown by a manual run. The wording was checked against the T7 section of `manual-verification-evidence.md` before the change.
+- Current-tree verification: `grep -c "real-boundary test of T7" docs/issues/closed/3000-2993-si-b-client-error-text-policy/ISSUE.md` prints 1, and the T7 section of the evidence file holds the log line it cites.
+- Resolution reference: docs(issues): [#3000] point the M1 log clause at the REST real-boundary test
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3102#discussion_r4753903204
+
 ## Processing Log
 
 - 2026-12-01 09:30 UTC - Review 6128480347 (one finding) arrived at 09:30:02 UTC, three minutes after the pull request was opened (the head then was the archive commit `chore(issues): [#3000] archive the spec of issue 3000 to docs/issues/closed`). The finding was checked against the tree and is valid: the archive commit had ticked the reviewer checkpoint on the strength of the `ACK`. Statement sweep: the archive commit body says only "tick the three close-out checkboxes" (history, kept, the fix commit explains), and the pull request body says the reviewer checkpoint was ticked on the strength of the `ACK`, which is corrected in the same round.
@@ -157,6 +171,7 @@ Finding F1 comes from review 6128480347 by `coderabbitai[bot]` (one inline comme
 - 2026-12-01 11:49 UTC - Posted the reply on the F4 thread at 11:40:23 UTC (GitHub `created_at`) after pushing the commit that fixes it (push output at 11:40:15 UTC). Review 6130468429 by `coderabbitai[bot]` (two inline comments, 11:38:41 UTC) checked the head of the second push and found two valid faults in my fix of F2: scenarios M4 and M6 were marked `DONE` for runs that did not perform them as written. Fixed both in one signed commit that splits each scenario into the case that ran and the case that did not (F5, F6), pushed at 11:45:01 UTC, and replied on both threads at 11:45:10 and 11:45:12 UTC. The sweep for the same fault found a third instance, the expected result of M1 ("the log holds the detail"), which the recorded log line of the `500` does not show: fixed in its own signed commit and pushed at 11:49:00 UTC.
 - 2026-12-01 11:49 UTC - Ran the validator (1 row per finding F1 to F6, 0 failures) and resolved the five threads of F2 to F6 at 11:49:12 UTC (the bot is the author of this pull request, so `viewerCanResolve` is `true` on them; the thread of F1 had been resolved by `coderabbitai[bot]`). Two replies of `coderabbitai[bot]` on the F5 and F6 threads (comments 4753601966 and 4753593331, 11:47 UTC) confirm that the split rows fix the findings; they hold no further request and have no row.
 - 2026-12-01 11:53 UTC - Review 6130531878 (one finding, F7, 11:42 UTC) was answered after the audit commit that fixes it was pushed (push output at 11:52:56 UTC); replied on its thread at 11:53:04 UTC (GitHub `created_at`), recorded F7, ran the validator (7 rows, 0 failures) and resolved the thread. Refreshed the thread data with GraphQL: no unresolved thread remains. The head of the pull request changed after the maintainer's `ACK`: the maintainer needs to `ACK` the new head.
+- 2026-12-01 12:13 UTC - Review 6130984727 by `da2ce7` (an approval of the head of the F7 commit, with two inline Nits, 12:09 UTC) arrived. Both were checked against the tree and are valid. The first (F8) was fixed in a signed commit and pushed (push output at 12:13:03 UTC); replied on its thread at 12:13:14 UTC (GitHub `created_at`), recorded it, ran the validator (8 rows, 0 failures) and resolved the thread. The second concerns the entry of 11:49 UTC of this log, which is not rewritten: this entry corrects it. That entry says the two replies of `coderabbitai[bot]` on the threads of F5 and F6 hold no further request. The comment 4753601966 (11:47:37 UTC) holds none, but the comment 4753593331 (posted 11:46:51 UTC, on the thread of F6) asked to record that finding and its reply URL in this record and to run the validator; that request was met by the commit `docs(pr-reviews): [#3000] record findings F4 to F6 of the pull request 3102 review and the thread resolutions` and the validator passes.
 
 ## Completion Rules
 
