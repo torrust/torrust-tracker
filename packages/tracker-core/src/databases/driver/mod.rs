@@ -71,13 +71,7 @@ pub(crate) mod tests {
         handling_torrent_persistence::it_should_load_the_global_number_of_downloads(driver).await;
         handling_torrent_persistence::it_should_increase_the_global_number_of_downloads(driver).await;
 
-        handling_authentication_keys::it_should_load_the_keys(driver).await;
-        handling_authentication_keys::it_should_save_and_load_permanent_authentication_keys(driver).await;
-        handling_authentication_keys::it_should_remove_a_permanent_authentication_key(driver).await;
-        handling_authentication_keys::it_should_save_and_load_expiring_authentication_keys(driver).await;
-        handling_authentication_keys::it_should_remove_an_expiring_authentication_key(driver).await;
-        handling_authentication_keys::it_should_fail_without_a_source_path_trying_to_add_the_same_key_twice(driver).await;
-        handling_authentication_keys::it_should_fail_without_a_source_path_trying_to_remove_a_missing_key(driver).await;
+        handling_authentication_keys::run(driver).await;
 
         handling_the_whitelist::it_should_load_the_whitelist(driver).await;
         handling_the_whitelist::it_should_add_and_get_infohashes(driver).await;
@@ -260,6 +254,17 @@ pub(crate) mod tests {
         use crate::databases::traits::Database;
         use crate::test_helpers::tests::assert_holds_no_secret;
 
+        pub async fn run(driver: &Arc<Box<dyn Database>>) {
+            it_should_load_the_keys(driver).await;
+            it_should_save_and_load_permanent_authentication_keys(driver).await;
+            it_should_remove_a_permanent_authentication_key(driver).await;
+            it_should_save_and_load_expiring_authentication_keys(driver).await;
+            it_should_remove_an_expiring_authentication_key(driver).await;
+            it_should_save_and_load_an_authentication_key_that_expires_after_2038(driver).await;
+            it_should_fail_without_a_source_path_trying_to_add_the_same_key_twice(driver).await;
+            it_should_fail_without_a_source_path_trying_to_remove_a_missing_key(driver).await;
+        }
+
         pub async fn it_should_load_the_keys(driver: &Arc<Box<dyn Database>>) {
             let permanent_peer_key = generate_permanent_key();
             driver.add_key_to_keys(&permanent_peer_key).await.unwrap();
@@ -290,6 +295,30 @@ pub(crate) mod tests {
 
             assert_eq!(stored_peer_key, peer_key);
             assert_eq!(stored_peer_key.expiry_time(), peer_key.expiry_time());
+        }
+
+        /// Issue 3093: a signed 32-bit `valid_until` column stores nothing past 2038-01-19 03:14:07 UTC
+        /// (2147483647 seconds). Both values are above it; the second is above the unsigned 32-bit range too.
+        pub async fn it_should_save_and_load_an_authentication_key_that_expires_after_2038(driver: &Arc<Box<dyn Database>>) {
+            for seconds_after_epoch in [2_147_483_648_u64, 4_294_967_296] {
+                // Arrange
+                let mut peer_key = generate_permanent_key();
+                peer_key.valid_until = Some(Duration::from_secs(seconds_after_epoch));
+
+                // Act
+                driver
+                    .add_key_to_keys(&peer_key)
+                    .await
+                    .unwrap_or_else(|error| panic!("a key expiring at {seconds_after_epoch} s should be stored: {error}"));
+                let stored_peer_key = driver.get_key_from_keys(&peer_key.key()).await.unwrap().unwrap();
+
+                // Assert
+                assert_eq!(
+                    stored_peer_key.valid_until,
+                    Some(Duration::from_secs(seconds_after_epoch)),
+                    "the stored expiry should be the {seconds_after_epoch} s that was saved"
+                );
+            }
         }
 
         pub async fn it_should_remove_a_permanent_authentication_key(driver: &Arc<Box<dyn Database>>) {

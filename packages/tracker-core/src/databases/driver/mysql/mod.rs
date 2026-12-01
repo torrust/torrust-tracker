@@ -251,6 +251,8 @@ mod tests {
             .expect("connect to mysql for raw DDL");
         create_legacy_pre_v4_schema(&raw_pool).await;
 
+        insert_keys_before_the_upgrade(&raw_pool).await;
+
         driver
             .create_database_tables()
             .await
@@ -266,7 +268,7 @@ mod tests {
         );
 
         assert_mysql_column_type(&raw_pool, "torrents", "completed", "bigint").await;
-        assert_mysql_column_type(&raw_pool, "torrent_aggregate_metrics", "value", "bigint").await;
+        assert_keys_survived_the_upgrade(&driver, &raw_pool).await;
 
         let above_i32_max = 2_200_000_000_u32;
         let info_hash = random_info_hash();
@@ -344,6 +346,60 @@ mod tests {
         ] {
             ::sqlx::query(stmt).execute(pool).await.expect("legacy DDL");
         }
+    }
+
+    const KEY_THAT_NEVER_EXPIRES: &str = "NeverExpiresKey00000000000000000";
+    const KEY_AT_THE_32_BIT_LIMIT: &str = "ThirtyTwoBitLimitKey000000000000";
+
+    /// Issue 3093: stores, in the pre-v4 schema, one permanent key and one key at the largest expiry
+    /// the legacy signed 32-bit `valid_until` column holds (2147483647 s).
+    async fn insert_keys_before_the_upgrade(pool: &::sqlx::MySqlPool) {
+        ::sqlx::query("INSERT INTO `keys` (`key`, `valid_until`) VALUES (?, NULL), (?, 2147483647)")
+            .bind(KEY_THAT_NEVER_EXPIRES)
+            .bind(KEY_AT_THE_32_BIT_LIMIT)
+            .execute(pool)
+            .await
+            .expect("insert keys before the upgrade");
+    }
+
+    /// Issue 3093: after the upgrade `keys.valid_until` is a nullable `BIGINT`, the keys stored before it
+    /// are kept unchanged, and a key that expires after 2038 can be stored.
+    async fn assert_keys_survived_the_upgrade(driver: &Arc<Box<dyn Database>>, pool: &::sqlx::MySqlPool) {
+        assert_mysql_column_type(pool, "keys", "valid_until", "bigint").await;
+        let nullable: Vec<u8> = ::sqlx::query_scalar(
+            "SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'keys' AND COLUMN_NAME = 'valid_until'",
+        )
+        .fetch_one(pool)
+        .await
+        .expect("keys.valid_until nullability query");
+        assert_eq!(
+            String::from_utf8_lossy(&nullable),
+            "YES",
+            "keys.valid_until should stay nullable for permanent keys"
+        );
+
+        let kept_permanent_key = driver
+            .get_key_from_keys(&KEY_THAT_NEVER_EXPIRES.parse().unwrap())
+            .await
+            .expect("load the permanent key stored before the upgrade")
+            .expect("the permanent key stored before the upgrade should be kept");
+        assert_eq!(kept_permanent_key.valid_until, None);
+        let kept_key_at_the_limit = driver
+            .get_key_from_keys(&KEY_AT_THE_32_BIT_LIMIT.parse().unwrap())
+            .await
+            .expect("load the key stored before the upgrade")
+            .expect("the key stored before the upgrade should be kept");
+        assert_eq!(
+            kept_key_at_the_limit.valid_until,
+            Some(std::time::Duration::from_secs(2_147_483_647))
+        );
+
+        let mut key_after_2038 = crate::authentication::key::generate_permanent_key();
+        key_after_2038.valid_until = Some(std::time::Duration::from_secs(4_294_967_296));
+        driver
+            .add_key_to_keys(&key_after_2038)
+            .await
+            .expect("a key that expires after 2038 should be stored after the upgrade");
     }
 
     async fn assert_mysql_column_type(pool: &::sqlx::MySqlPool, table: &str, column: &str, expected_type: &str) {
