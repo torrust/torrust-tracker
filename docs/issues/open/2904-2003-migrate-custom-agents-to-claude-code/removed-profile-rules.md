@@ -33,6 +33,8 @@ its agent file is the destination of the rows that name it), and T10 completes i
 the profiles. Task T6
 adds `implementer`, `committer` and `planner`, task T7 adds `pr-reviewer`, and task T8 adds `researcher`.
 
+The removed files can be read at the last revision that has them, the merge base of this task's branch, with `git show 973477c1f:.github/agents/<name>.agent.md` (the `README.md` the same way).
+
 ## `copilot-suggestions-handler`
 
 Replaced by the agent `pr-review-handler` (task T4), which handles every reviewer, not only Copilot
@@ -292,7 +294,7 @@ skills it pointed to already hold the procedures. The contributor account and it
 | Rule of the profile | Destination | Notes |
 | --- | --- | --- |
 | It is the GitHub workflow specialist: issues, comments, sub-issue links, pull-request discussions. | Dropped | No agent; the session or the `orchestrator` runs the skills below. |
-| Tool preference: official GitHub MCP tools, then `gh`, then raw `gh api`. | Skills `link-subissue-to-parent-issue`, `open-pull-request` ("Option B: GitHub MCP Tools") and `create-feature-branch` (already held it) | Each says to prefer the dedicated tool when available. |
+| Tool preference: official GitHub MCP tools, then `gh`, then raw `gh api`. | Skill `link-subissue-to-parent-issue` (already held it for sub-issues: "prefer the dedicated sub-issue tool over raw API calls"); dropped as a general order | `open-pull-request` says the opposite for pull requests ("Inner loop: prefer GitHub CLI"; MCP tools for cross-system coordination), and `create-feature-branch` sets no order. The repository's skills decide per task; the contributor's sessions use `gh-bot`, which is `gh`, so a general MCP-first rule would not be followed. |
 | Workflow: identify the target, read the context, load the skill, execute with the fewest calls, verify the result, report identifiers. | Dropped | Generic; the skills it names hold the specific steps. |
 | For a pull-request description, reconcile the body with the branch diff and commit list before applying it. | Skill `open-pull-request` (already held it: the body claims are aligned with the commit range) | |
 | Use `create-issue`, `link-subissue-to-parent-issue`, `fetch-review-threads` and `resolve-review-threads`. | Those skills (already held them) | The profile pointed to `.github/skills/` paths that no longer exist. |
@@ -300,6 +302,8 @@ skills it pointed to already hold the procedures. The contributor account and it
 | The sub-issues REST API needs the child's internal GitHub ID, not its visible number. | Skill `link-subissue-to-parent-issue` (already held it) | |
 | Do not create a GitHub issue without an approved local specification. | Skill `create-issue` (already held it: "spec-first", stop for approval) | |
 | A review comment that needs code changes: stop after identifying it and hand back. | Skill `process-pr-review` and the `pr-review-handler` agent (already held it) | The handler fixes in its round. |
+| Do not claim pull-request changes that are not in the current HEAD diff. | Skill `open-pull-request` (already held it: the body claims must match the commit range) | |
+| `argument-hint`: describe the task, the repository, the numbers and the expected outcome, and say whether to draft a message for review first. | Dropped | A Copilot picker key; a caller writes the task in its own words. The "draft first" choice is the contributor's, asked by `create-issue` (stop for approval). |
 | Do not mix GitHub work with unrelated code changes; keep it deterministic. | Dropped | Not a rule that a check or a skill needs. |
 | Output: what changed, identifiers, blockers, and the commit range for a body update. | Dropped | Each skill states what it reports. |
 | Tools: `execute`, `read`, `search`, `todo`; `user-invocable: true`, `disable-model-invocation: false`. | Dropped | No agent; the keys have no Claude Code meaning. |
