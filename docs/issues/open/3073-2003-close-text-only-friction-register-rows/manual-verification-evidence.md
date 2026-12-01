@@ -314,6 +314,20 @@ The node then ran the two unstarted checks separately at that same titled tip wi
 
 The node subsequently reported that the pre-commit hook and full lint run passed after import of `docs(issues): [#3073] record published verification and staged checks`; their output and timing are not recorded here.
 
+On 2026-12-01, the node ran `TORRUST_GIT_HOOKS_LOG_DIR=.tmp ./contrib/dev-tools/git/hooks/pre-commit.sh` in a clean checkout for each of the following seven changes, with each change staged on its parent. All seven runs printed thirteen passing checks and exited 0. The installed versions were `rustc 1.102.0-nightly (75a3786af 2026-11-30)`, `cargo 1.102.0-nightly (39eba940b 2026-11-27)`, `rustc 1.100.1 (20ddd0171 2026-11-25)`, `cargo 1.100.1 (3acc79c0c 2026-11-05)` and `linter 0.2.0`. The cgroup samples in the node log cover a shared cgroup and are not measurements of individual runs.
+
+| Staged change named by subject | UTC interval on 2026-12-01 | Wall | Exit |
+| --- | --- | --- | --- |
+| `docs(issues): [#3073] include the required review audit in scope` | 23:15:49–23:17:37 | 108 s | 0 |
+| `docs(skills): [#3073] search both draft path forms when opening issues` | 23:17:37–23:18:33 | 56 s | 0 |
+| `docs(skills): [#3073] stop the commit-id scan when fetch fails` | 23:18:33–23:20:04 | 91 s | 0 |
+| `docs(skills): [#3073] clarify the effective nursery lint level` | 23:20:04–23:21:51 | 107 s | 0 |
+| `docs(skills): [#3073] condition workflow policy updates on need` | 23:21:51–23:23:11 | 80 s | 0 |
+| `docs(issues): [#3073] keep browser link verification open` | 23:23:11–23:24:44 | 93 s | 0 |
+| `docs(issues): [#3073] re-anchor the link list after draft-path wording` | 23:24:45–23:26:10 | 85 s | 0 |
+
+At the published tip titled `docs(issues): [#3073] re-anchor the link list after draft-path wording`, `linter all` ran 2026-12-01 23:26:10–23:27:00 UTC (wall 50 s), exit 0. The node then ran `TORRUST_GIT_HOOKS_LOG_DIR=.tmp ./contrib/dev-tools/git/hooks/pre-push.sh` at that same tip 23:27:00–23:31:13 UTC (wall 253 s), exit 0. It printed six passing checks in order: nightly format, nightly workspace check, nightly documentation build, nightly library documentation build, stable workspace packaging and stable full workspace tests. The earlier failed pre-push run remains recorded above as the result before the stable toolchain was installed; the later run establishes a full pre-push pass at the published tip.
+
 ## File-set assessment
 
 The sixteen prepared commits change exactly the thirty files planned under T1 to T15. The hook changes by one comment in `STEPS`, with its thirteen executable entries unchanged. The issue specification and this evidence file make the base plan thirty-two files. The required pull-request review audit adds one process artifact when committed.
@@ -322,6 +336,4 @@ No implementation retrospective is presently required: the row changes remain su
 
 ## Failures and Follow-up
 
-M3's rendered-page and anchor checks passed by the API method, and browser navigation passed at the observed thirty-two-file tip. The review audit and any later conditional artifact remain to be observed after publication. The
-pre-push hook exited 1 at the stable-toolchain step; the separate packaging and test commands
-passed with the node's nightly toolchain. No reviewer artifact was required by this work.
+M3's rendered-page and anchor checks passed by the API method, and browser navigation passed at the observed thirty-two-file tip. The review audit and any later conditional artifact remain to be observed after publication. The earlier pre-push hook exited 1 at the stable-toolchain step, then the later run passed all six checks after the stable toolchain was installed. The new changes after the observed tip still need node checks. No issue-local agent reply artifact was required by this work.

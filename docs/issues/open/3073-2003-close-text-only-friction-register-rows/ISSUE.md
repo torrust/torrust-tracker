@@ -9,7 +9,7 @@ github-issue: 3073
 spec-path: docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
 branch: "3073-close-text-only-friction-register-rows"
 related-pr: 3079
-last-updated-utc: "2026-12-01 23:53"
+last-updated-utc: "2026-12-01 23:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -294,7 +294,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T13 | DONE | Other skills | The 3 T13 rows applied. Verified by `linter all`. No dependency. |
 | T14 | DONE | Guides, ADR and release notes | The 4 T14 rows applied. Verified by `linter all`. No dependency. |
 | T15 | DONE | Reviewer skill | The 7 T15 rows applied in the same implementation pull request, against the text merged by #3070. Verified by `linter all` and M1 on those rows. |
-| T16 | IN_PROGRESS | Verification and evidence | M1 and M2 are complete in `manual-verification-evidence.md`; M3 records browser navigation for the thirty-two pages and 37 links at the observed published tip, while the review audit page and any links it adds remain pending. The earlier pre-push hook stopped at its stable-toolchain step on the node; packaging and test commands passed separately with the node's nightly toolchain. The node reported passing pre-commit and full lint checks on the prior evidence update. Acceptance criteria remain for a reviewer. `implementation-retrospective.md` is included if the completion-review conditions require it. Required agent replies use issue-local JSON files in `agent-replies/`; a review on a branch without the reviewer agent uses `agent-review-reports.md`. The implementation pull request's required review audit is a process artifact. Depends on T1 to T15. |
+| T16 | IN_PROGRESS | Verification and evidence | M1 and M2 are complete in `manual-verification-evidence.md`; M3 records browser navigation for the thirty-two pages and 37 links at the observed published tip, while the review audit page and any links it adds remain pending. Seven further staged pre-commit runs, `linter all` and the full six-check pre-push hook passed on the node at that tip after the stable toolchain was installed. New changes still need node checks. Acceptance criteria remain for a reviewer. `implementation-retrospective.md` is included if the completion-review conditions require it. Required agent replies use issue-local JSON files in `agent-replies/`; a review on a branch without the reviewer agent uses `agent-review-reports.md`. The implementation pull request's required review audit is a process artifact. Depends on T1 to T15. |
 | T17 | TODO | Report to the register | One comment on #2003 listing each closed label with its file and line on `develop` and its landing commit. Depends on the implementation merge. |
 
 ## Commit Points
@@ -347,6 +347,7 @@ Each commit uses a Conventional Commit message with the narrow affected scope. N
 - 2026-12-01 23:06 UTC - Torrust Contributors - While answering pull-request review, added the required review audit for PR #3130 to the allowed file set as one process artifact. The planned 32 implementation files are unchanged; the audit adds one conditional file when findings arrive.
 - 2026-12-01 23:08 UTC - Torrust Contributors - Corrected the 22:39 entry's M3 completion claim: the published-page observation fetched rendered pages and destinations through the forge API, without browser navigation. M3 is in progress until all thirty-two changed file pages and the 37 link occurrences are opened in a browser. The issue specification and evidence file add no rendered link; they remain pages to inspect. The node reported that the pre-commit hook and full lint run passed on the prior evidence update, without detailed output supplied here.
 - 2026-12-01 23:53 UTC - Torrust Contributors - Scripted clicks in a desktop browser opened all thirty-two changed file pages and followed all 37 listed link occurrences at the published tip; fragment headings reached the viewport. No person judged passage meaning by eye. M3 remains in progress because the review audit was not yet present on that branch; its page and any added links, and any later conditional artifact, still need observation.
+- 2026-12-01 23:54 UTC - Torrust Contributors - Recorded seven further staged pre-commit runs, all exit 0, and `linter all` at the published tip, exit 0. With stable Rust installed on the node, the pre-push hook then passed all six checks, exit 0. The earlier pre-push failure remains recorded as its earlier result. New changes still need their own checks before the automatic-verification checkpoint can be marked complete.
 
 ## Acceptance Criteria
 
