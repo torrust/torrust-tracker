@@ -63,6 +63,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 | F15 | review-finding:pr-3127-f15 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3127-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3127-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3127-f18 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -287,6 +288,19 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761231254
 
+### F18 - T9 and AC8 read DONE although they rest on the blocked M5
+
+- PR number: 3127
+- Source review ID: 6140722053
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#pullrequestreview-6140722053
+- Concern: The acceptance-criteria status and the task status still read DONE where they rest on M5, which is `BLOCKED` (and M3, which is `FAILED`).
+- Solution: T9 is `BLOCKED` and AC8 is `TODO` in `ISSUE.md`, each with the reason; the reviewer decides when they close.
+- Current-tree verification: `grep -n "^| T9 \|^| AC8 " docs/issues/open/2766-2758-daemon-json-logging/ISSUE.md` shows `BLOCKED` and `TODO`.
+- Resolution reference: docs(issues): [#2766] keep T9 blocked and AC8 open while M5 has no run through the binary
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_F18
+
 ## Processing Log
 
 - 2026-12-01 20:15 UTC - Review 6139298747 (`claude[bot]`) and CodeRabbit's comment 7324354886 arrived; neither has a finding.
@@ -295,6 +309,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - 2026-12-01 20:50 UTC - Pushed the fixes and the record, replied on the nine threads and resolved them.
 - 2026-12-01 21:00 UTC - CodeRabbit's review 6140043278 arrived with F10; committed the fix and added the row before the reply.
 - 2026-12-01 21:23 UTC - Correction of the entry of 20:58 UTC: CodeRabbit's review 6140043278 opened five inline threads, not one; F11 to F14 are the four that were missed. da2ce7's review 6140337941 (F15 to F17) pointed this out. Committed the fixes for F11 to F14, F16 and F17 and added the rows before the replies.
+- 2026-12-01 21:49 UTC - da2ce7's approval 6140722053 of head 7091f06d1 arrived with F18 in its body (a Minor, no inline thread), and his ACK in comment 7326751422. Committed the fix and added the row before the reply; the new commits make that ACK stale.
 
 ## Completion Rules
 
