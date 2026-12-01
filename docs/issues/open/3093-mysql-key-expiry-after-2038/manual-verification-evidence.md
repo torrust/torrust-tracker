@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3093-mysql-key-expiry-after-2038/ISSUE.md
-last-updated-utc: "2026-11-30 17:16"
+last-updated-utc: "2026-12-01 10:16"
 ---
 
 <!-- cspell:ignore ptest -->
@@ -10,9 +10,8 @@ last-updated-utc: "2026-11-30 17:16"
 
 ## Purpose
 
-Evidence of the bug before the fix: at the store seam (V1) and through a real tracker on MySQL (V2). The red and
-green runs of the regression tests (V3) and the like-for-like recheck after the fix (V4) are added by the
-implementation.
+Evidence of the bug before the fix: at the store seam (V1) and through a real tracker on MySQL (V2). Then the red
+and green runs of the regression tests (V3) and the like-for-like recheck after the fix (V4).
 
 ## Environment and Prerequisites
 
@@ -173,6 +172,133 @@ Both endpoints answer `500` for a key that expires after 2038-01-19: `failed to 
 The table holds one expiring row and one `NULL` row, which is the state the recheck (V4) starts from to show that the
 migration keeps existing rows.
 
+### V3 - Regression tests, red before the fix and green after it
+
+- Goal: show that each regression test fails for the defect and passes for the fix, on the databases it targets.
+- Initial state: branch `3093-mysql-key-expiry-after-2038`, cut from `torrust/develop` at `162e74007`. Red runs on the
+  commit `test(tracker-core): [#3093] cover authentication keys that expire after 2038` (`2aaf76600`), which has no
+  migration for the column. Green runs on the commit `fix(tracker-core): [#3093] widen the MySQL keys.valid_until
+  column to BIGINT` (`ee63553d4`), the head of the branch.
+- Status: `DONE` (outcome: **Verified**)
+
+#### Steps Performed
+
+All with the stable Rust toolchain (`rustc 1.100.0`, `cargo 1.100.0`), Docker `28.3.3`, `mysql:8.0`
+(server `8.0.46`) and `postgres:16`.
+
+1. Red, shared scenario (2026-12-01):
+   `TORRUST_TRACKER_CORE_RUN_MYSQL_DRIVER_TEST=true cargo test -p torrust-tracker-core --features db-compatibility-tests run_mysql_driver_tests`
+2. Red, upgrade test, same command. The shared scenario sits earlier in the same test function and stops
+   the run, so for this one run the call to it was commented out, and the dead-code lint was silenced on it. Neither
+   edit was committed; `git diff --stat` afterwards listed only the two test files.
+3. Green, on the head commit: the same MySQL command (image tag `8.0`), then
+   `TORRUST_TRACKER_CORE_RUN_POSTGRES_DRIVER_TEST=true cargo test -p torrust-tracker-core --features db-compatibility-tests run_postgres_driver_tests`
+   and `cargo test -p torrust-tracker-core` (the SQLite scenarios run there).
+4. MySQL 8.4 was started the same way with `TORRUST_TRACKER_CORE_MYSQL_DRIVER_IMAGE_TAG=8.4`.
+
+#### Observed Result
+
+Red, step 1 (the first key that does not fit; the insert is rejected):
+
+```text
+thread 'databases::driver::mysql::tests::run_mysql_driver_tests' panicked at packages/tracker-core/src/databases/driver/mod.rs:308:45:
+a key expiring at 2147483648 s should be stored: The MySQL database server returned an error: the database rejected the statement (kind: Other, code: 22003)
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 354 filtered out; finished in 7.83s
+```
+
+Red, step 2 (the keys stored before the upgrade are loaded, but the column is still `int`):
+
+```text
+thread 'databases::driver::mysql::tests::run_mysql_driver_tests' panicked at packages/tracker-core/src/databases/driver/mysql/mod.rs:407:9:
+assertion `left == right` failed: keys.valid_until should be bigint
+  left: "int"
+ right: "bigint"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 354 filtered out; finished in 6.47s
+```
+
+Green, step 3:
+
+| Run                                         | Result                                                              |
+| ------------------------------------------- | ------------------------------------------------------------------- |
+| `run_mysql_driver_tests`, `mysql:8.0`       | `test result: ok. 1 passed; 0 failed`, finished in 9.20s            |
+| `run_postgres_driver_tests`, `postgres:16`  | `test result: ok. 1 passed; 0 failed`, finished in 3.70s            |
+| `cargo test -p torrust-tracker-core`        | `test result: ok. 353 passed; 0 failed` (SQLite scenarios included) |
+
+MySQL 8.4 (step 4) did not run: Docker could not pull the image, with `Head "https://registry-1.docker.io/v2/library/mysql/manifests/8.4": unauthorized: incorrect username or password`
+(a stale Docker Hub credential on this machine; the pull of `8.0` worked from the local cache). The Database
+Compatibility workflow runs the test on 8.4 for this PR.
+
+#### Conclusion
+
+The shared scenario fails at the insert for the reason of the bug (`22003`), and the upgrade test fails at the column
+type, both before the migration exists. With the migration, both pass on MySQL 8.0, and the shared scenario passes on
+PostgreSQL (a comment-only migration is accepted) and on SQLite. The MySQL 8.4 run is left to CI.
+
+### V4 - Like-for-like recheck on a real tracker, after the fix
+
+- Goal: repeat V2 on the database that the unfixed tracker created, with the fixed tracker.
+- Initial state: the container of V2 (`i3093-mysql`, `mysql:8.0`, server `8.0.46`), restarted; Docker gave it host
+  port `32769` this time, so the configuration is the one of V2 with that port. The database was exactly the V2
+  state: column `int`, rows `1 / 1796059044` and `2 / NULL`, four migrations recorded. The unfixed tracker had
+  created and filled it in V2; this is the same database, not a new one.
+- Status: `DONE` (outcome: **Verified**)
+
+#### Steps Performed
+
+1. `cargo build --bin torrust-tracker` on the head commit `ee63553d4` (the last production change of the branch).
+2. 10:12:27 UTC, clock epoch second 1796119947:
+   `./target/debug/torrust-tracker --config-toml-path <scratch directory>/tracker.i3093.mysql.recheck.toml`, in the
+   background, then the four requests of V2 in the same order, with the same commands.
+3. The table queries of V2 step 5.
+
+#### Observed Result
+
+The keys in the `200` bodies are replaced by `<redacted>`.
+
+```text
+## 1 POST /keys seconds_valid=60  [10:12:27.730]
+{"key":"<redacted>","valid_until":1796120007,"expiry_time":"2026-12-01 10:13:27 UTC"}
+HTTP 200
+## 2 POST /keys seconds_valid=400000000  [10:12:27.916]
+{"key":"<redacted>","valid_until":2196119947,"expiry_time":"2039-08-05 01:19:07 UTC"}
+HTTP 200
+## 3 POST /key/400000000  [10:12:27.100]
+{"key":"<redacted>","valid_until":2196119947,"expiry_time":"2039-08-05 01:19:07 UTC"}
+HTTP 200
+## 4 POST /keys permanent  [10:12:27.109]
+{"key":"<redacted>","valid_until":null,"expiry_time":null}
+HTTP 200
+```
+
+```text
+id      valid_until
+1       1796059044
+2       NULL
+3       1796120007
+4       2196119947
+5       2196119947
+6       NULL
+COLUMN_TYPE     IS_NULLABLE
+bigint  YES
+version description     success
+20240730183000  torrust tracker create all tables       1
+20240730183500  torrust tracker keys valid until nullable       1
+20250527093000  torrust tracker new torrent aggregate metrics table     1
+20260409120000  torrust tracker widen download counters 1
+20261201100729  torrust tracker widen keys valid until  1
+VERSION()
+8.0.46
+```
+
+The tracker log has no `ERROR` line, and four `API: response ... status_code=200 OK` lines.
+
+#### Conclusion
+
+The fixed tracker applied the new migration at startup. Rows 1 and 2, stored by the unfixed tracker, are unchanged,
+including the `NULL`. The two requests that answered `500` in V2 (2 and 3) answer `200` and store
+2196119947, which is 2039-08-05. The column is now `bigint` and still nullable.
+
 ## Failures and Follow-up
 
-None so far.
+- MySQL 8.4 could not be run locally (Docker Hub rejected the stored credentials when pulling `mysql:8.4`); the
+  Database Compatibility workflow of the PR covers it.
