@@ -119,7 +119,7 @@ async fn should_expose_completed_download_availability_and_omit_the_persisted_me
 async fn should_expose_an_enabled_zero_value_persisted_metric() {
     // Arrange
     logging::setup();
-    let mut configuration = configuration::ephemeral();
+    let (mut configuration, _database_guard) = configuration::ephemeral_with_sqlite_database();
     configuration.core.tracker_policy.persistent_torrent_completed_stat = true;
     let env = Started::new(&configuration.into()).await;
     let connection = env.get_connection_info();
