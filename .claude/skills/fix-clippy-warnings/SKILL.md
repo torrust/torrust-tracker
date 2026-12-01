@@ -124,7 +124,11 @@ for item in &items {
 2. **Apply suggestion**: Try the suggested fix first
 3. **Verify functionality**: Ensure the change doesn't break existing behavior
 4. **Document exceptions**: Use the native `reason = "..."` parameter for changed Clippy allows
-5. **Run full linters**: Confirm `linter all` passes
+5. **Commit one lint at a time**: make one atomic commit for each clippy lint type (for example one
+   for `explicit_iter_loop`), name the lint in the message so the fix traces to its entry in the
+   [Clippy catalog](https://rust-lang.github.io/rust-clippy/master/index.html), and follow
+   [`commit-changes`](../commit-changes/SKILL.md)
+6. **Run full linters**: Confirm `linter all` passes
 
 ## Related Skills
 
