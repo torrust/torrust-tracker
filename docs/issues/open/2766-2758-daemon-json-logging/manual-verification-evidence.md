@@ -318,6 +318,52 @@ Each case writes one record on stderr, stdout is empty, and the exit codes are 0
 
 Binary built with `cargo build --bin torrust-tracker` from the tree of the fourth pull request (all code of #2766 is merged). Every run is `target/debug/torrust-tracker -c <file>.toml >x.out 2>x.err`, with port-zero listeners in a workspace under `.tmp/v/` (not tracked). Runs of 2026-12-01 19:51 to 19:52 UTC.
 
+### Setup, commands and toolchain
+
+Toolchain: `rustc 1.100.0 (0ef1bc386 2026-11-09)`, `cargo 1.100.0`, `Docker version 28.3.3`; Linux.
+
+Configurations are written by this function (`name style filter http-bind`), run from `.tmp/v/` with the binary at `../../target/debug/torrust-tracker`; an empty `style` leaves `trace_style` out, so the default applies:
+
+```bash
+mk(){
+cat > $1.toml <<EOF
+[metadata]
+app = "torrust-tracker"
+purpose = "configuration"
+schema_version = "3.0.0"
+
+[logging]
+trace_filter = "$3"
+$( [ -n "$2" ] && echo "trace_style = \"$2\"" )
+
+[core]
+listed = false
+private = false
+tracker_usage_statistics = false
+
+[[http_trackers]]
+bind_address = "$4"
+
+[http_api]
+bind_address = "127.0.0.1:0"
+
+[health_check_api]
+bind_address = "127.0.0.1:0"
+EOF
+}
+```
+
+The port in use (V2b, V2d) is held by a Python socket while the run happens, and the normal run and the text styles are stopped with `SIGINT` after three seconds:
+
+```bash
+python3 -c "import socket,time; s=socket.socket(); s.bind(('127.0.0.1',0)); s.listen(); print(s.getsockname()[1],flush=True); time.sleep(60)" > port.txt &
+mk m2b "" info 127.0.0.1:$(cat port.txt)
+../../target/debug/torrust-tracker -c m2b.toml > m2b.out 2> m2b.err
+../../target/debug/torrust-tracker -c m1.toml > m1.out 2> m1.err & P=$!; sleep 3; kill -INT $P; wait $P
+```
+
+The container run (V3) used `docker build --target release -t torrust-tracker-m3 -f Containerfile .` and `docker run -d --name tracker-m3 -e USER_ID=$(id -u) torrust-tracker-m3`, then `docker logs`, `docker stop` and `docker rm`.
+
 ### V1: Normal run (M1)
 
 - Status: `DONE`
@@ -388,7 +434,7 @@ The `startup_failure` record is written although the filter is off. The only `lo
 
 ### V3: Container (M3)
 
-- Status: `DONE`, with one deviation
+- Status: `FAILED`: the tracker's records are JSON, but the whole stream is not (see the deviation below; #3125)
 
 The release image, built with `docker build --target release -t torrust-tracker-m3 -f Containerfile .` from the tree of this pull request, run with the default configuration of the image and read with `docker logs` (stdout and stderr to separate files; run of 2026-12-01 19:5x UTC):
 
@@ -422,7 +468,7 @@ The first record is JSON in each style, the rest is text without colour codes, a
 
 ### V5: Panic (M5)
 
-- Status: `DONE`, with a disposable program
+- Status: `BLOCKED`: the shipped binary has no way to panic, so the hook was run with a disposable program
 
 No test-only trigger exists in the shipped binary, and none was added. A throwaway example (`examples/panic_check.rs`, removed after the run, never committed) installed the logging and the hook, then called `unwrap()` on a `None`:
 

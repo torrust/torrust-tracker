@@ -288,6 +288,7 @@ fscanf
 gecos
 getaddrinfo
 gethostbyname
+getsockname
 ghac
 ghdata
 ghtoken

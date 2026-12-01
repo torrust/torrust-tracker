@@ -256,10 +256,10 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | M2 | Configuration error | Run with a bad config path | Exactly one failure record, exit `2` | DONE | `manual-verification-evidence.md` section V2 |
 | M2b | Runtime startup failure | Run with a port already in use | Exactly one failure record, exit `1` | DONE | `manual-verification-evidence.md` section V2b |
 | M2c | Argument errors and help | `torrust-tracker --unknown`, `torrust-tracker -c ""` and `torrust-tracker --help`, each with stdout and stderr redirected to files | Usage errors: JSON diagnostic on stderr, exit `2`, stdout empty; `--help`: JSON help on stderr, exit `0`, stdout empty (the ADR puts help text on stderr and gives the daemon no stdout), no plain text | DONE | `manual-verification-evidence.md` section V2c |
-| M3 | Container | Run the container image and read `docker logs` | JSON lines; e2e parser still finds the services | DONE | `manual-verification-evidence.md` section V3 |
+| M3 | Container | Run the container image and read `docker logs` | JSON lines; e2e parser still finds the services | FAILED | `manual-verification-evidence.md` section V3 The tracker writes JSON, but the entry script adds 66 shell-trace lines to the stream (V3); filed as #3125. |
 | M2d | Failure with the filter off | Repeat M2 and M2b with `trace_filter = "off"` | The `startup_failure` record is still written; no `log` record after the configuration is loaded | DONE | `manual-verification-evidence.md` section V2d |
 | M4 | Text styles | Run with `trace_style` set to `full`, `pretty` and `compact`; repeat M2 and M2b with `full` | `out` empty; log records are text without ANSI codes; the first records and the `startup_failure` record are JSON | DONE | `manual-verification-evidence.md` section V4 |
-| M5 | Panic | Run a build with a forced panic (test-only trigger) or the unit test of the hook against the real binary | One `panic` record on stderr, no plain text | DONE | `manual-verification-evidence.md` section V5 |
+| M5 | Panic | Run a build with a forced panic (test-only trigger) or the unit test of the hook against the real binary | One `panic` record on stderr, no plain text | BLOCKED | `manual-verification-evidence.md` section V5 The shipped binary has no panic trigger; only the hook was run, with a disposable program (V5). |
 
 Manual verification is mandatory even when automated tests pass. Record actual commands, output and the toolchain that produced each result in `manual-verification-evidence.md` (from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`).
 
