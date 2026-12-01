@@ -9,7 +9,7 @@ github-issue: 3073
 spec-path: docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
 branch: "3073-close-text-only-friction-register-rows-spec"
 related-pr: null
-last-updated-utc: "2026-12-01 17:12"
+last-updated-utc: "2026-12-01 17:14"
 semantic-links:
   skill-links:
     - create-issue
@@ -116,7 +116,7 @@ This issue falls under the EPIC's Scope exception for low-risk, additive, indepe
 
 <!-- cspell:ignore reearned unexcluded unpointed unrouted unsourced unwarned -->
 
-Tick a row when its commit is on the branch. The T1 to T14 line numbers are at `develop` `b72c50218`; the T15 line numbers are at the merged #3070 text on `develop` `66c12ffe1`.
+Tick a row when its commit is on the branch. The line numbers below were checked against `develop` `26fffbcfe`; T15's reviewer skill has the text merged by #3070.
 
 ### T1 - Review-audit skill and template (12)
 
@@ -155,7 +155,7 @@ Tick a row when its commit is on the branch. The T1 to T14 line numbers are at `
 
 - [ ] `commit-changes-hook-step-list-stale` (SKILL.md 140-144): a link to "Automated Checks" of `run-pre-commit-checks`, which lists every hook step in order, replaces the stale three-step copy.
 - [ ] `commit-changes-format-project-words-path-stale` (SKILL.md 200-203): the formatter's path is `./contrib/dev-tools/checks/format-project-words.sh`, the one the hook runs.
-- [ ] `agents-md-commit-scope-reads-mandatory` and `agents-md-commit-type-list-diverges` (`AGENTS.md` 166-168): a link to `commit-changes`, which states the message structure, the types and when to name a scope, replaces the type list and the scope sentence. Whether `revert` and `build` join that skill's table stays the open question `commit-changes-type-table-omits-revert`.
+- [ ] `agents-md-commit-scope-reads-mandatory` and `agents-md-commit-type-list-diverges` (`AGENTS.md` 167-169): a link to `commit-changes`, which states the message structure, the types and when to name a scope, replaces the type list and the scope sentence. Whether `revert` and `build` join that skill's table stays the open question `commit-changes-type-table-omits-revert`.
 
 ### T5 - Hook and check skills: copies replaced by links (5)
 
@@ -172,7 +172,7 @@ Tick a row when its commit is on the branch. The T1 to T14 line numbers are at `
 `.claude/skills/run-linters/references/linters.md`, `.claude/skills/run-linters/SKILL.md` and the configuration lines of `AGENTS.md`:
 
 - [ ] `run-linters-lint-config-location-stale` (linters.md 17-29, SKILL.md 116): the skill and its reference name `[workspace.lints]` in `Cargo.toml`, which every member crate inherits with `[lints] workspace = true`, and the lint levels it denies; its `AGENTS.md` hunk is dropped (Decision 3).
-- [ ] `agents-md-rustflags-location-stale` (`AGENTS.md` 37-39, 60-63): the configuration paragraph and the Code Style item name `[workspace.lints]`, and `.cargo/config.toml` as the home of the aliases only.
+- [ ] `agents-md-rustflags-location-stale` (`AGENTS.md` 38-40, 61-64): the configuration paragraph and the Code Style item name `[workspace.lints]`, and `.cargo/config.toml` as the home of the aliases only.
 
 ### T7 - Issue-spec skills (9)
 
@@ -192,7 +192,7 @@ Tick a row when its commit is on the branch. The T1 to T14 line numbers are at `
 `docs/templates/ISSUE.md` and `docs/templates/EPIC.md`:
 
 - [ ] `issue-template-retrospective-trigger-mismatch` (ISSUE.md 144): the checkpoint names the three retrospective triggers of the skills and the EPIC template: reusable lessons, material design changes and meaningful deviations from the plan.
-- [ ] `issue-template-independent-reviewer-undefined` (ISSUE.md 146): the checkpoint points to the Artifact Ownership table of `docs/agents/orchestration.md`, which names the independent reviewers.
+- [ ] `issue-template-independent-reviewer-undefined` (ISSUE.md 146): the reply-file checkpoint now names independent reviewers but does not define them; it points to the Artifact Ownership table of `docs/agents/orchestration.md`, which names the reviewers and their artifacts.
 - [ ] `issue-template-progress-log-stamp-source-unstated` (ISSUE.md, between 154 and 156), *amended*: a pointer to "Statements in Your Own Records" of `process-pr-review`, which already covers specification progress logs, without widening it.
 - [ ] `issue-template-ac-ticking-authority-unstated` (ISSUE.md 158-160, and a paragraph after the heading), *amended*: a reviewer ticks a verified criterion and the author of the work leaves it unticked; the amendment keeps "a reviewer", with the task reviewer of `review-task` as an example.
 - [ ] `epic-template-log-append-point-ambiguous` (EPIC.md 92): a progress-log line is appended at the end of the list, not at the end of the document.
@@ -202,7 +202,7 @@ Tick a row when its commit is on the branch. The T1 to T14 line numbers are at `
 `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` and `docs/templates/AGENT-REVIEW-REPORTS.md`:
 
 - [ ] `implementation-retrospective-lesson-scope-unprompted` (IMPLEMENTATION-RETROSPECTIVE.md 42-45), *amended*: Improvements for Future Work asks, for each improvement, for the document that owns the rule it changes and every other document that governs the same work, so the change lands in the owner and the others link to it; the amendment keeps the template's 80-column wrap.
-- [ ] `agent-review-reports-vs-branch-commit-id-rule` (AGENT-REVIEW-REPORTS.md 12-13): the opening note restates the `open-pull-request` rule to name pull-request-branch commits by their subject, because commit ids are durable only on `develop`, in tags or in other repositories; the sentence the report-contract check pins stays.
+- [ ] `agent-review-reports-vs-branch-commit-id-rule` (AGENT-REVIEW-REPORTS.md 11-12): the legacy report template's opening note restates the `open-pull-request` rule to name pull-request-branch commits by their subject, because commit ids are durable only on `develop`, in tags or in other repositories; its existing append-and-correction rule stays.
 
 ### T10 - Archive skill and the closed-issues index (4)
 
@@ -252,7 +252,7 @@ Tick a row when its commit is on the branch. The T1 to T14 line numbers are at `
 
 - [ ] `review-pr-discussion-round-mode-missing` (insert after 14): a pointer to the discussion rounds of `docs/discussions/AGENTS.md`.
 - [ ] `review-pr-description-item-unanchored`, `review-pr-issue-link-forms-omit-related-to` and `review-pr-closes-keyword-vs-spec-state-unchecked` (31-32, one hunk): the description item points to `open-pull-request` for the issue-link forms, `Related to` included, and the closing rule.
-- [ ] `review-pr-unwrap-rule-unsourced` (40, 169-170): the unwrap rule is sourced from `handle-errors-in-code`, not from `AGENTS.md`.
+- [ ] `review-pr-unwrap-rule-unsourced` (40, 169-170): the unwrap rule is sourced from the Unwrap and Expect Policy of `handle-errors-in-code` (142-147), not from `AGENTS.md`.
 - [ ] `review-pr-log-correction-form-unpointed` (insert after 156): a pointer to the review audit's Processing Log correction form in the audit template and `process-pr-review`.
 - [ ] `review-pr-ack-not-reearned-after-force-push` (insert after 162), *amended*: a new head needs a new ACK, as `merge-pull-request` says; the amendment scopes the listing command to an ACKed commit that is still an ancestor of the head, and says that pushing the same head again stales nothing.
 
@@ -287,7 +287,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T6 | TODO | Lint-level location | The 2 T6 rows applied, with Decision 3; a separate final commit corrects the dictionary-formatter path and closes no row. Verified by `linter all`. No dependency. |
 | T7 | TODO | Issue-spec skills | The 9 T7 rows applied, with Decision 2. Verified by `linter all`. No dependency. |
 | T8 | TODO | Specification templates | The 5 T8 rows applied. Verified by `linter all` and the frontmatter validator of the hook. No dependency. |
-| T9 | TODO | Record templates | The 2 T9 rows applied. Verified by `linter all` and the report-contract check. No dependency. |
+| T9 | TODO | Record templates | The 2 T9 rows applied. Verified by `linter all`; M1 reads the legacy report template's new subject-rule wording against its basis. The report-contract check still covers the review template's structure. No dependency. |
 | T10 | TODO | Archive skill and closed-issues index | The 4 T10 rows applied. Verified by `linter all`. No dependency. |
 | T11 | TODO | Link convention and Markdown guide | The 3 T11 rows applied. Verified by `linter all`. No dependency. |
 | T12 | TODO | Actions-update skill | The 3 T12 rows applied. Verified by `linter all`. No dependency. |
@@ -338,6 +338,7 @@ Each commit uses a Conventional Commit message with the narrow affected scope. N
 - 2026-11-26 17:22 UTC - Torrust Contributors - Ran the dictionary-formatter test; it exited 1 after fixture copies looked under `contrib/contrib/dev-tools/`. T5 now uses `linter all` and M2 for verification, and the test-script repair is outside this issue.
 - 2026-11-26 17:34 UTC - Torrust Contributors - Allowed `agent-review-reports.md` in T16 and AC3 when an independent reviewer receives the folder-style specification: 32 files in the base plan, 33 with either conditional issue-local file, and 34 with both.
 - 2026-12-01 17:12 UTC - Torrust Contributors - Updated the reviewer-artifact plan to use issue-local JSON reply files for current reviewers and the legacy report for a branch without the reviewer agent; conditional reply files now determine the final file count.
+- 2026-12-01 17:14 UTC - Torrust Contributors - Re-read the rows anchored to files changed since their original anchors. Updated the `AGENTS.md` and legacy report-template lines, retained the T8 reply-file concern against the new checkpoint, and identified the moved unwrap-policy basis; the `fix-bug` row's anchored text is unchanged.
 
 ## Acceptance Criteria
 
