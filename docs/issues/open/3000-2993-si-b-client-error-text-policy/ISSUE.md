@@ -9,7 +9,7 @@ github-issue: 3000
 spec-path: docs/issues/open/3000-2993-si-b-client-error-text-policy/ISSUE.md
 branch: "3000-si-b-client-error-text-policy"
 related-pr: null
-last-updated-utc: "2026-11-23 21:56"
+last-updated-utc: "2026-11-26 18:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -108,6 +108,20 @@ The driver text in client replies and the wrong `InvalidQuery` label are bugs ag
 - **Health-check API**: a test with the existing health-check test server where a probe fails (an unreachable service) and one where the probe job panics, and a malformed UDP response (the existing `it_should_return_error_when_the_registered_udp_service_answers_the_check_with_junk` case of `tests/server/contract.rs:514`), asserting that the per-service text follows the ADR, holds no `reqwest`, UDP client (`Display` or `Debug`) or join-error text, and keeps the 200 status; and that the shutting-down reply keeps its 503 status.
 - A helper that forbids known driver markers (`sqlx`, `error returned from database`, `constraint failed`, `Access denied`) in client text, used by the protocol tests.
 
+### Test plan by area (T3)
+
+The approved texts are the tables of the accepted ADR (`docs/adrs/20261125175726_*`, "Current and
+proposed texts"); they are not copied here, so there is one list. Each area below starts with its
+smallest red test, then the change, then green, then a recorded test-design review.
+
+| Area (commit point) | First red tests | Real-boundary tests |
+| --- | --- | --- |
+| T4 database errors and the event | `from_statement`/`From<(SqlxError, Driver)>` label for a server-raised error is not `InvalidQuery`; `RedactedMakeSpan` declares `request_id` and `span.record` shows it in a captured log | a tracker with a dropped `torrents` table logs one `ERROR` event with the driver text and the request id |
+| T5 HTTP tracker | `error_mapping` unit tests per row of the ADR table; query-parse prefix `Invalid announce request:`; an internal error never holds the marker string of its source; echo limit (64 characters, `escape_debug`) | announce and scrape reply of a tracker with a failing persisted-download read holds no driver marker and the request id of the reply is the one in the log |
+| T6 UDP tracker | `Error` to message conversion per row; cookie errors give one text; parse error gives `Invalid request: <msg>`; the event payload keeps its detail | a UDP announce with a wrong connection id and a 3-byte packet; a database failure reply holds no driver marker and the request id matches the log |
+| T7 REST API | response functions per row (token texts, duplicate key, database failures with the request id, JSON and query rejections) | duplicate key reply (still 500) holds no driver text and the log holds the reason; bad token, bad JSON, bad query replies |
+| T7b health-check API | probe result texts per row; no `reqwest`, UDP client or join-error text | unreachable HTTP service, UDP service answering junk, panicking job (existing contract cases), shutting-down 503 unchanged |
+
 ## Implementation Plan
 
 Session (maintainer, 2026-11-23): this issue starts after SI-A (#2999) is merged; one implementation session, Claude Fable 5.2 at high effort.
@@ -118,17 +132,17 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | TODO | Draft the ADR | The decisions listed in the scope, with the options and the reasons; a table of every current client text and its proposed text. Its own pull request. |
-| T2 | TODO | Maintainer accepts the ADR | No code before this. Update this specification with the approved texts. |
-| T3 | TODO | Baseline reproduction and test plan | Evidence recorded; the list of tests per behavior area (T4 to T7) written. The tests are written red-then-green inside each area, with a recorded test-design review after each passing increment. |
-| T4 | TODO | Database errors and the server-side event | Non-secret driver text stays in the source and the log (SI-A has already removed driver messages that hold a secret); the `tracing` event exists; the `InvalidQuery` label is right. |
-| T5 | TODO | HTTP tracker text | As the ADR decides. |
-| T6 | TODO | UDP tracker text and the error event | As the ADR decides. |
-| T7 | TODO | REST API text | As the ADR decides, within v1's additive-only rule. |
-| T7b | TODO | Health-check API text | As the ADR decides; the per-service failure text of the HTTP and UDP checks and the report message, with the statuses unchanged (200 for a failed probe, 503 while shutting down). |
-| T8 | TODO | Skill and documentation | `handle-errors-in-code`; any documented example reply. |
-| T8b | TODO | Maintainer checkpoint | Stop for maintainer review after the last test increment, before final verification, the final commit and the pull request. |
-| T9 | TODO | Final recheck | The baseline reproduction repeated after the last production change. |
+| T1 | DONE | Draft the ADR | The decisions listed in the scope, with the options and the reasons; a table of every current client text and its proposed text. Its own pull request. |
+| T2 | DONE | Maintainer accepts the ADR | No code before this. Update this specification with the approved texts. |
+| T3 | DONE | Baseline reproduction and test plan | Evidence recorded; the list of tests per behavior area (T4 to T7) written. The tests are written red-then-green inside each area, with a recorded test-design review after each passing increment. |
+| T4 | DONE | Database errors and the server-side event | Non-secret driver text stays in the source and the log (SI-A has already removed driver messages that hold a secret); the `tracing` event exists; the `InvalidQuery` label is right. |
+| T5 | DONE | HTTP tracker text | As the ADR decides. |
+| T6 | DONE | UDP tracker text and the error event | As the ADR decides. |
+| T7 | DONE | REST API text | As the ADR decides, within v1's additive-only rule. |
+| T7b | DONE | Health-check API text | As the ADR decides; the per-service failure text of the HTTP and UDP checks and the report message, with the statuses unchanged (200 for a failed probe, 503 while shutting down). |
+| T8 | DONE | Skill and documentation | `handle-errors-in-code`; any documented example reply. |
+| T8b | DONE | Maintainer checkpoint | Stop for maintainer review after the last test increment, before final verification, the final commit and the pull request. |
+| T9 | DONE | Final recheck | The baseline reproduction repeated after the last production change. |
 
 ## Commit Points
 
@@ -150,14 +164,14 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation (#2994; refreshed by #3014, which must merge before implementation too)
-- [ ] ADR accepted
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] ADR accepted (pull request 3063 merged 2026-11-26)
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Committer verified spec progress is up to date before commit
+- [x] Committer verified spec progress is up to date before commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
@@ -166,21 +180,29 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-11-23 11:06 UTC - Claude Code (Claude Sonnet 5.5) - The maintainer approved the specification; created #3000 and moved it to `docs/issues/open/`. Merged with the EPIC by pull request #2994.
 - 2026-11-23 18:08 UTC - Claude Code (Claude Opus 5.5), EPIC coordinator session - Rechecked against `develop` `6bc417424`: nothing fixed. Listed the client texts section B of the EPIC missed, and recorded the maintainer's answers of 2026-11-23: the health-check API joins the scope, and the implementation session runs after SI-A with Claude Fable 5.2 at high effort.
 - 2026-11-23 19:29 UTC - Claude Code (Claude Opus 5.5), EPIC coordinator session - Review of PR 3014: limited AC2 to the three servers that can reach the database and added AC2b for the health-check API.
+- 2026-11-25 17:59 UTC - Claude Code (Claude Opus 5.5), SI-B session - T1: drafted the ADR `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md` with the table of current and proposed client texts, rechecked against `develop` `ebe9e42b9`, and the rule-4 amendment note in the errors ADR. One point is left open in the ADR for the maintainer: the status of a duplicate REST key (keep 500, or 409). No code changes before the ADR is accepted (T2).
+- 2026-11-26 14:03 UTC - Claude Code (Claude Sonnet 5.5), SI-B session - Review round 1 of PR 3063 (da2ce7): recorded that a duplicate REST key keeps its 500 in v1 with a new text, because a v1 status change is breaking and belongs to API v2 (EPIC #144); a duplicate key is a `409` in v2. Fixed six smaller findings in the ADR and its index row.
+- 2026-11-26 14:21 UTC - Claude Code (Claude Sonnet 5.5), SI-B session - Maintainer decision (josecelano, in the SI-B session chat of 2026-11-26): a duplicate REST key keeps its `500` in v1 because a v1 status change is breaking and the correct statuses are the scope of EPIC #144; the maintainer's words were a question, "is that not a breaking change and precisely the scope of EPIC 144?", which I took as the decision and recorded in rule 10 of the ADR. Rebased the branch onto `develop` to resolve the conflict in `docs/adrs/index.md`.
+- 2026-11-26 15:57 UTC - Claude Code (Claude Sonnet 5.5), SI-B session - Maintainer decision (josecelano, in the SI-B session chat of 2026-11-26) on CodeRabbit's `public_url` finding of PR 3063: no issue and no ADR change. A secret in an operator-supplied value that a reply or report copies cannot be detected in general (only userinfo is certain; query parameters and path segments are not), and no inference-based test is wanted; the check belongs to the two review passes (self-review in the implementation workflow, then the pull request review). The self-review of each SI-B change asks, for every field a reply or report carries, where its value comes from and whether an operator or a client can put a secret in it. Known-kind leaks are made structurally hard instead (redacting types, as SI-A did, and a canary test over `SECRET_OPTIONS` if a later issue wants one).
+- 2026-11-26 17:41 UTC - Claude Code (Claude Sonnet 5.5), SI-B session - Pull request 3063 merged at 17:30 UTC, so T1 and T2 are done. T3: baseline reproduction run on a debug build of `develop` (script and output in `evidence/`, summary in `manual-verification-evidence.md` section V0) and the test plan by area above.
+- 2026-11-26 18:13 UTC - Claude Code (Claude Sonnet 5.5), SI-B session - T4 to T8 done and committed, one commit per area, each with its red and green runs and test-design review in `manual-verification-evidence.md`; the full workspace test run passes. Stopped at the maintainer checkpoint (T8b): the final recheck of the baseline reproduction (T9), the final commit and the pull request wait for review of the increments.
+- 2026-11-30 16:20 UTC - Claude Code (Claude Sonnet 5.5), SI-B session - Maintainer checkpoint T8b passed: the maintainer approved the increments T4 to T8 in the SI-B session chat ("Approved. Continue"). Rebased the branch on `develop`; the workspace tests and `linter all` pass. T9: repeated the baseline reproduction on the final build (`manual-verification-evidence.md`, `evidence/after-output.txt`); every changed text is the ADR sentence and the database failure replies carry a request id that matches the server's `ERROR` event. The recheck found one defect no test covered, the request id recorded twice in the REST request span, and fixed it. Acceptance criteria ticked with that evidence; the pull request comes next.
+- 2026-11-30 17:24 UTC - Claude Code (Claude Sonnet 5.5), SI-B session - Pull request 3089 opened; review round 1 (`coderabbitai[bot]`, five Minor findings) fixed in one push: the SQLite driver tests expect one error variant per case, the authentication refusal assertion of the HTTP tracker keeps its bencoded check, the health-check warnings of the HTTP tracker and the REST API record the source chain, and the reproduction script resolves its paths and keeps the logged events whole (the after output was captured again). Audit: `docs/pr-reviews/pr-3089-review/PR-REVIEW.md`.
 
 ## Acceptance Criteria
 
-- [ ] AC1: An accepted ADR defines the client error text policy and answers each question listed in the scope.
-- [ ] AC2: No reply of the HTTP tracker, the UDP tracker or the REST API holds database driver text, shown by a test through each protocol server and on a running tracker. (The health-check API does not reach the database: its probes call the tracker services, and `packages/axum-health-check-api-server/src/` has no database code.)
-- [ ] AC2b: The health-check API's failed-probe reply holds no `reqwest`, UDP client or join-error text, and its statuses are unchanged (200 for a failed probe, 503 while shutting down), shown by the health-check regression test and scenario M6.
-- [ ] AC3: A database failure leaves a `tracing` event on the server with the detail, and the operator can relate it to the client's reply.
-- [ ] AC4: The UDP connection-id error holds no server clock value, and the UDP parse error holds no Rust type name.
-- [ ] AC5: Every changed client text is listed, old and new, in this specification and was approved before the change.
-- [ ] AC6: The `handle-errors-in-code` skill states the policy.
-- [ ] AC7: Each test increment has a recorded test-design review, and the maintainer checkpoint after the last increment is recorded in the progress log.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] AC1: An accepted ADR defines the client error text policy and answers each question listed in the scope.
+- [x] AC2: No reply of the HTTP tracker, the UDP tracker or the REST API holds database driver text, shown by a test through each protocol server and on a running tracker. (The health-check API does not reach the database: its probes call the tracker services, and `packages/axum-health-check-api-server/src/` has no database code.)
+- [x] AC2b: The health-check API's failed-probe reply holds no `reqwest`, UDP client or join-error text, and its statuses are unchanged (200 for a failed probe, 503 while shutting down), shown by the health-check regression test and scenario M6.
+- [x] AC3: A database failure leaves a `tracing` event on the server with the detail, and the operator can relate it to the client's reply.
+- [x] AC4: The UDP connection-id error holds no server clock value, and the UDP parse error holds no Rust type name.
+- [x] AC5: Every changed client text is listed, old and new, in this specification and was approved before the change.
+- [x] AC6: The `handle-errors-in-code` skill states the policy.
+- [x] AC7: Each test increment has a recorded test-design review, and the maintainer checkpoint after the last increment is recorded in the progress log.
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
@@ -229,6 +251,7 @@ A short UDP probe (connect, announce, raw packet) is needed for M2 and M3, becau
 - **Divergence from API v2.** Mitigation: the ADR names how the v2 error model (EPIC #144) relates to the policy.
 - **Over-generic messages that help nobody.** Mitigation: the maintainer's principle; a known client mistake keeps a specific message.
 - **Conflict with SI-A and SI-4.** All three touch the tracker-core errors. Mitigation: SI-4 has merged; run SI-A before this issue's code.
+- **Secrets in operator-supplied or client-supplied values that a reply or report copies** (for example the `public_url` of a service in the health-check report). A secret cannot be detected in a free-form URL part, so the policy does not promise it. Mitigation: the self-review question of the progress log entry of 2026-11-26 15:57 for every field of every changed reply or report, redacting types where a secret kind is known, and the pull request review. Rejecting userinfo in `public_url` at configuration validation is the one certain rule and is not part of this issue (maintainer decision, 2026-11-26).
 
 ## Implementation Completion Review
 

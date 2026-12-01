@@ -1,0 +1,38 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-5",
+  "subject": "t1",
+  "round": 2,
+  "created-utc": "2026-11-30 17:02",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. The three round-1 findings are resolved in commit e744e5803: the progress log has a completion-review entry explaining why no retrospective is needed, the estimated timestamps are corrected from the commit times and the log is in chronological order (the wrong created-utc of implementer-t1-r2.json is recorded, not rewritten), and T1 is DONE. AC1 and AC2 still pass, and the scope is still only the Ownership sentence plus the specification folder. One non-blocking nit remains about the branch field of the front matter.",
+  "findings": [
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/2904-2003-m5-scratch/ISSUE.md, front matter `branch`",
+      "description": "The front matter says branch \"m5-scratch\", but the work is on the branch 2904-m5-scratch-b. It predates round 1 and does not block this disposable specification. Remediation, if the specification is kept: set the field to the real branch name."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "git diff --stat 4bd36a07e..HEAD: only docs/templates/PR-REVIEW-TEMPLATE.md (+2/-1) and files under docs/issues/open/2904-2003-m5-scratch/ changed.",
+    "git show d12fd09a5 -- docs/templates: the change is the Ownership sentence only; it now reads 'do not own the audit record. A reply file that a review task names, in `agent-replies/`, is a separate artifact that the reviewer writes.'",
+    "git diff --name-only 4bd36a07e..HEAD -- docs/pr-reviews/ printed nothing.",
+    "grep -n repository-artifact docs/templates/PR-REVIEW-TEMPLATE.md: no match (exit 1).",
+    "TORRUST_GIT_HOOKS_LOG_DIR=.tmp linter all exited 0 ('All linters passed') at 2026-11-30 17:01:59 UTC.",
+    "agent-reply-validator on implementer-t1-r1, implementer-t1-r2, implementer-t1-r3 and task-reviewer-t1-r1: problems 0 for each.",
+    "git show e744e5803 -- ISSUE.md: T1 TODO -> DONE; creation entry 17:00 -> 16:42 with the reason; new 16:57 implementation entry noting the wrong 17:05 in implementer-t1-r2.json (file left unchanged); new 17:00 completion-review entry; last-updated-utc 17:00.",
+    "Commit times from git log: 9eb929965 16:42:53Z, d12fd09a5 16:57:40Z, e744e5803 17:00:27Z. The log stamps 16:42, 16:57, 16:57, 17:00 match them and are in chronological order; implementer-t1-r3.json created-utc 17:00 matches its commit.",
+    "AC1: PASS. The 'no repository-artifact obligation' wording is gone and the section says reviewers 'do not own the audit record'.",
+    "AC2: PASS. linter all exited 0 on the branch head e744e5803.",
+    "T1 deliverable and Q1 (sentence names `agent-replies/`): PASS.",
+    "Scope: PASS. Only the Ownership sentence and the specification folder changed.",
+    "Round-1 finding 1, completion review: PASS. Progress-log entry gives the rationale that no retrospective is needed.",
+    "Round-1 finding 2, timestamps from the clock and log order: PASS. Verified against the commit times above.",
+    "Round-1 finding 3, T1 status: PASS. Implementation Plan shows DONE.",
+    "Manual scenarios: not applicable; the specification defines none and the change is documentation only.",
+    "Function length, nesting and test design: not applicable; no code or tests changed.",
+    "Specification updates made by this review: none needed; AC1 and AC2 were already ticked in round 1 and remain verified."
+  ]
+}

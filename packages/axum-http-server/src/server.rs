@@ -16,6 +16,7 @@ use torrust_server_lib::registar::{
     FnSpawnServiceHeathCheck, ServiceHealthCheckJob, ServiceRegistration, ServiceRegistrationForm,
 };
 use torrust_tracker_axum_server::custom_axum_server;
+use torrust_tracker_axum_server::error_chain::error_chain;
 use torrust_tracker_axum_server::signals::{GracefulShutdownOutcome, graceful_shutdown_on_cancellation};
 use torrust_tracker_http_core::container::HttpTrackerCoreContainer;
 use torrust_tracker_primitives::RuntimeServiceMetadata;
@@ -328,8 +329,11 @@ pub fn check_fn_with_client(service_binding: &ServiceBinding, client: reqwest::C
     let job = tokio::spawn(async move {
         match client.get(url).send().await {
             Ok(response) if response.status().is_success() => Ok(response.status().to_string()),
-            Ok(response) => Err(response.status().to_string()),
-            Err(err) => Err(err.to_string()),
+            Ok(response) => Err(format!("the service answered {}", response.status())),
+            Err(err) => {
+                tracing::warn!(error = %error_chain(&err), "the health check could not reach the service");
+                Err("the service did not answer".to_string())
+            }
         }
     });
 
@@ -358,8 +362,8 @@ mod tests {
     };
     use torrust_tracker_axum_server::signals::GracefulShutdownOutcome;
     use torrust_tracker_axum_server::tls::make_rust_tls;
+    use torrust_tracker_configuration::v3_0_0::Configuration;
     use torrust_tracker_configuration::v3_0_0::shutdown::Shutdown;
-    use torrust_tracker_configuration::v3_0_0::{Configuration, logging};
     use torrust_tracker_core::container::TrackerCoreContainer;
     use torrust_tracker_http_core::container::HttpTrackerCoreContainer;
     use torrust_tracker_http_core::event::bus::EventBus;
@@ -371,6 +375,7 @@ mod tests {
     use torrust_tracker_primitives::{ConfigurationInstanceId, RuntimeServiceMetadata, ServiceRole};
     use torrust_tracker_swarm_coordination_registry::container::SwarmCoordinationRegistryContainer;
     use torrust_tracker_test_helpers::configuration::ephemeral_public;
+    use torrust_tracker_test_helpers::logging::capture_logs_in_scope;
     use torrust_tracker_test_helpers::random;
 
     use crate::server::{Error, HttpServer, Launcher, check_fn_with_client, health_check_url};
@@ -481,11 +486,6 @@ mod tests {
         }
     }
 
-    fn initialize_global_services(configuration: &Configuration) {
-        initialize_static();
-        logging::setup(&configuration.logging);
-    }
-
     fn initialize_static() {
         torrust_clock::initialize_static();
     }
@@ -556,7 +556,7 @@ mod tests {
         }
 
         async fn container(&self) -> Arc<HttpTrackerCoreContainer> {
-            initialize_global_services(&self.configuration);
+            initialize_static();
             Arc::new(initialize_container(&self.configuration).await)
         }
 
@@ -610,7 +610,7 @@ mod tests {
         }
 
         async fn container(&self) -> Arc<HttpTrackerCoreContainer> {
-            initialize_global_services(&self.configuration);
+            initialize_static();
             Arc::new(initialize_container(&self.configuration).await)
         }
 
@@ -928,7 +928,35 @@ mod tests {
     async fn it_should_report_an_error_with_the_status_when_the_health_endpoint_answers_a_failing_status() {
         assert_eq!(
             run_health_check("500 Internal Server Error").await,
-            Err("500 Internal Server Error".to_string())
+            Err("the service answered 500 Internal Server Error".to_string())
+        );
+    }
+
+    #[tokio::test]
+    async fn it_should_log_the_cause_of_a_refused_connection_when_the_health_check_does_not_get_an_answer() {
+        // Arrange
+        // A bound socket that never listens: the test owns the port, so a connection to it is refused.
+        let bound_but_not_listening = tokio::net::TcpSocket::new_v4().expect("create a TCP socket");
+        bound_but_not_listening
+            .bind(SocketAddr::from((Ipv4Addr::LOCALHOST, 0)))
+            .expect("bind the TCP socket without listening");
+        let dead_address = bound_but_not_listening.local_addr().expect("read the bound address");
+        let service_binding = ServiceBinding::new(Protocol::HTTP, dead_address).expect("service binding should be valid");
+        let capture = capture_logs_in_scope();
+
+        // Act
+        let client = reqwest::Client::builder().no_proxy().build().expect("client should build");
+        let result = tokio::time::timeout(Duration::from_secs(10), check_fn_with_client(&service_binding, client).job)
+            .await
+            .expect("the health check job should finish before the test deadline")
+            .expect("the health check job should not panic");
+
+        // Assert
+        assert_eq!(result, Err("the service did not answer".to_string()));
+        let warnings: Vec<String> = capture.lines().into_iter().filter(|line| line.contains(" WARN ")).collect();
+        assert!(
+            warnings.iter().any(|line| line.contains("Connection refused")),
+            "the warning should name the cause of the failure, got: {warnings:?}"
         );
     }
 }

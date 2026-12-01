@@ -1,0 +1,18 @@
+{
+  "schema-version": 1,
+  "agent": "implementer",
+  "model": "claude-sonnet-5-5",
+  "subject": "t1",
+  "round": 1,
+  "created-utc": "2026-11-30 16:56",
+  "verdict": "QUESTION",
+  "summary": "Read the specification and located the sentence at docs/templates/PR-REVIEW-TEMPLATE.md line 22. I made no edit, because the wording depends on open question Q1, which the contributor has not decided.",
+  "findings": [],
+  "questions": [
+    "Q1: Should the reworded ownership sentence also name the agent reply folder `agent-replies/`, or only say \"a reply file\"?"
+  ],
+  "evidence": [
+    "grep -n repository-artifact docs/templates/PR-REVIEW-TEMPLATE.md printed line 22: 'deliver findings through GitHub and have no repository-artifact obligation.'",
+    "No commit made; no file other than this reply file was changed."
+  ]
+}

@@ -222,3 +222,162 @@ impl InMemoryTorrentRepository {
         self.swarms.contains(info_hash)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::ops::Add;
+    use std::time::Duration;
+
+    use rstest::rstest;
+    use torrust_info_hash::InfoHash;
+    use torrust_tracker_primitives::peer::Peer;
+    use torrust_tracker_primitives::swarm_metadata::AggregateActiveSwarmMetadata;
+
+    use super::InMemoryTorrentRepository;
+    use crate::test_helpers::tests::{complete_peer, incomplete_peer, sample_info_hash, sample_info_hash_two};
+
+    async fn announce(repository: &InMemoryTorrentRepository, info_hash: &InfoHash, peers: &[Peer]) {
+        for peer in peers {
+            repository.handle_announcement(info_hash, peer, None).await;
+        }
+    }
+
+    mod getting_the_peers_of_a_torrent {
+        use super::*;
+
+        #[rstest]
+        #[case::a_limit_of_zero(0, 0)]
+        #[case::a_limit_of_one(1, 1)]
+        #[case::a_limit_equal_to_the_number_of_peers(2, 2)]
+        #[case::a_limit_above_the_number_of_peers(10, 2)]
+        #[tokio::test]
+        async fn it_should_return_at_most_the_requested_number_of_peers(#[case] limit: usize, #[case] expected: usize) {
+            // Arrange
+            let repository = InMemoryTorrentRepository::default();
+            let info_hash = sample_info_hash();
+            let announced = [complete_peer(), incomplete_peer()];
+            announce(&repository, &info_hash, &announced).await;
+
+            // Act
+            let peers = repository.get_torrent_peers(&info_hash, limit).await;
+
+            // Assert
+            assert_eq!(peers.len(), expected, "peers returned for a limit of {limit}");
+            assert!(
+                peers.iter().all(|peer| announced.contains(peer.as_ref())),
+                "every returned peer should be one of the announced peers"
+            );
+        }
+
+        #[tokio::test]
+        async fn it_should_return_no_peers_for_a_torrent_the_repository_does_not_have() {
+            // Arrange
+            let repository = InMemoryTorrentRepository::default();
+
+            // Act
+            let peers = repository.get_torrent_peers(&sample_info_hash(), 10).await;
+
+            // Assert
+            assert_eq!(peers, vec![]);
+        }
+    }
+
+    mod knowing_its_torrents {
+        use super::*;
+
+        #[rstest]
+        #[case::a_torrent_with_peers(true)]
+        #[case::an_unknown_torrent(false)]
+        #[tokio::test]
+        async fn it_should_report_whether_it_has_a_torrent(#[case] announced: bool) {
+            // Arrange
+            let repository = InMemoryTorrentRepository::default();
+            let info_hash = sample_info_hash();
+            if announced {
+                announce(&repository, &info_hash, &[complete_peer()]).await;
+            }
+
+            // Act
+            let contains = repository.contains(&info_hash);
+
+            // Assert
+            assert_eq!(contains, announced);
+        }
+    }
+
+    mod counting {
+        use super::*;
+
+        #[tokio::test]
+        async fn it_should_count_the_peers_of_all_torrents() {
+            // Arrange
+            let repository = InMemoryTorrentRepository::default();
+            announce(&repository, &sample_info_hash(), &[complete_peer(), incomplete_peer()]).await;
+            announce(&repository, &sample_info_hash_two(), &[complete_peer()]).await;
+
+            // Act
+            let peers = repository.count_peers().await;
+
+            // Assert
+            assert_eq!(peers, 3);
+        }
+
+        #[tokio::test]
+        async fn it_should_count_only_the_torrents_that_have_no_peers() {
+            // Arrange
+            let repository = InMemoryTorrentRepository::default();
+            let stale_peer = complete_peer();
+            let fresh_peer = Peer {
+                updated: stale_peer.updated.add(Duration::from_secs(10)),
+                ..incomplete_peer()
+            };
+            announce(&repository, &sample_info_hash(), std::slice::from_ref(&stale_peer)).await;
+            announce(&repository, &sample_info_hash_two(), std::slice::from_ref(&fresh_peer)).await;
+            // Only the first torrent's peer is older than the cutoff, so only that torrent becomes peerless.
+            repository
+                .remove_inactive_peers(stale_peer.updated.add(Duration::from_secs(1)))
+                .await;
+
+            // Act
+            let peerless = repository.count_peerless_torrents().await;
+
+            // Assert
+            assert_eq!(peerless, 1);
+        }
+
+        #[tokio::test]
+        async fn it_should_count_no_peerless_torrents_when_every_torrent_has_peers() {
+            // Arrange
+            let repository = InMemoryTorrentRepository::default();
+            announce(&repository, &sample_info_hash(), &[complete_peer()]).await;
+
+            // Act
+            let peerless = repository.count_peerless_torrents().await;
+
+            // Assert
+            assert_eq!(peerless, 0);
+        }
+
+        #[tokio::test]
+        async fn it_should_aggregate_the_swarm_metadata_of_all_torrents() {
+            // Arrange
+            let repository = InMemoryTorrentRepository::default();
+            announce(&repository, &sample_info_hash(), &[complete_peer(), incomplete_peer()]).await;
+            announce(&repository, &sample_info_hash_two(), &[incomplete_peer()]).await;
+
+            // Act
+            let aggregate = repository.get_aggregate_swarm_metadata().await;
+
+            // Assert
+            assert_eq!(
+                aggregate,
+                AggregateActiveSwarmMetadata {
+                    total_torrents: 2,
+                    total_complete: 1,
+                    total_incomplete: 2,
+                    total_downloaded: 0,
+                }
+            );
+        }
+    }
+}

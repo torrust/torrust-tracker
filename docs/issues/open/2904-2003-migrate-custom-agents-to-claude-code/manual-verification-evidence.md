@@ -384,6 +384,56 @@ which was not repeated; its answer text is in the stored file. The NOT LOADED an
 `packages/configuration/` was probed, and the other eight scoped directories rely on the same
 mechanism; the behaviour is that of Claude Code 2.1.318.
 
+### V5 - The orchestrator leads (scenario M5)
+
+- Goal: show that the `orchestrator` starts the `implementer` and then the `task-reviewer` on a small
+  real task, that each writes a valid reply file, that the implementer starts no agent, and that a
+  question comes back to the contributor through the orchestrator.
+- Run on: 2026-11-30 17:03 UTC, `claude` 2.1.318, headless (`claude -p`), pushes and `gh` disallowed.
+- Task: a scratch specification (`docs/issues/open/2904-2003-m5-scratch/ISSUE.md`, committed on a
+  scratch branch in a scratch worktree, not pushed): task T1 rewords the Ownership sentence of
+  `docs/templates/PR-REVIEW-TEMPLATE.md`, with a question planted in the specification (Q1: name the
+  folder `agent-replies/` or only say "a reply file").
+- Who played the contributor: this session (the agent that drives issue #2904), not a human. The
+  answer to Q1 ("yes, name the folder") was given in a resumed run, in the same words for both runs.
+- Run A: `claude -p --agent orchestrator`. Run B: a normal session told to read
+  `.claude/agents/orchestrator.md` first and take the role. The same prompt ended both: work through
+  T1, stop when the task reviewer has verified it, no push, no pull request, no `gh`.
+
+| Step | Run A (`--agent orchestrator`) | Run B (role by instruction) |
+| --- | --- | --- |
+| Implementer round 1 | `QUESTION` (Q1), no edit, no commit; orchestrator relayed Q1 and stopped | the same; it also offered its own two options and leaned to one, but did not decide |
+| After the answer | implementer round 2 `DONE`; task reviewer round 1 `REVIEW_FAILED` (specification records, 4 findings); implementer round 3 `DONE`; task reviewer round 2 `REVIEW_PASSED` | the same sequence (3 findings in review round 1) |
+| Result | sentence reworded and names `agent-replies/`; `linter all` exits 0; 3 commits | the same; 3 commits |
+
+- Reply files: `evidence/m5/run-a/` and `evidence/m5/run-b/` hold the five files of each run
+  (`implementer-t1-r1` to `r3`, `task-reviewer-t1-r1` and `r2`, each with the extra extension `.txt`).
+  They were written in the
+  scratch worktree's `agent-replies/` folder; the validator printed `{"kind":"summary","files":5,"problems":0}` for
+  each run there. The copies carry `.txt` because the repository check `agent-reply-validator --all`
+  reports a `location` problem for any `.json` reply file outside an `agent-replies/` folder: the
+  copies are evidence, not live reply files. This is the
+  deviation from AC10's wording, which the specification's task list could not avoid, since the M5
+  task is not a task of this issue.
+- The implementer starts no agent: its `tools` line (`Bash, Read, Edit, Write, Grep, Glob`) has no
+  `Agent`.
+- Observations: in both runs the orchestrator, not the implementer, edited the progress log after
+  a failed review (permitted by its file); run A also fixed timestamps itself after the first review.
+  Both runs left one non-blocking nit (the scratch `branch` field).
+- Sessions and sequence: run A is session `108c7503-8ca7-4e75-889d-fe2001232f20`, run B is
+  `679c1e6d-17eb-4260-b993-e4c3e49da6a7`; both were resumed once with the answer to Q1. The task
+  reviewer of this issue (a separate agent) read the transcripts: in both runs the orchestrator
+  called `Agent` for the implementer, then for the task reviewer, and continued the implementer with
+  `SendMessage`; the implementers never called `Agent`. The transcripts are local and disposable,
+  so the table above and the reply files are the lasting record. The prompt was the text of
+  `.tmp/m5-prompt.txt`: "Work through task T1 of the approved specification ... Do not open a pull
+  request, do not push, and do not use gh." (run B added the instruction to read
+  `.claude/agents/orchestrator.md` first).
+- Known anomaly: run B's `implementer-t1-r2` has a `created-utc` (17:05) later than the commit that
+  followed it, because the agent wrote the stamp after the work; the order of the rounds is given by
+  the file names.
+- Status: `DONE` for the orchestrator's behaviour; the contributor was played by this session.
+
 ### V6 - Review rounds per pull request (scenario M6)
 
 - Goal: count the review rounds with fixes of the first three pull requests handled by

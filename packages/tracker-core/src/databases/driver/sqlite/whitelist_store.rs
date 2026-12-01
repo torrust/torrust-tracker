@@ -82,7 +82,7 @@ mod tests {
 
     use super::Sqlite;
     use crate::databases::WhitelistStore;
-    use crate::databases::driver::sqlite::fixture::{execute, migrated_store};
+    use crate::databases::driver::sqlite::fixture::{execute, failure_variant, migrated_store};
     use crate::databases::error::Error;
     use crate::test_helpers::tests::{EphemeralConfiguration, sample_info_hash};
 
@@ -118,21 +118,22 @@ mod tests {
     }
 
     #[rstest]
-    #[case::an_info_hash_that_is_not_text(Broken::Row { info_hash_sql: "X'00'" })]
-    #[case::a_missing_whitelist_table(Broken::WhitelistTableMissing)]
+    #[case::an_info_hash_that_is_not_text(Broken::Row { info_hash_sql: "X'00'" }, "InvalidQuery")]
+    #[case::a_missing_whitelist_table(Broken::WhitelistTableMissing, "ServerError")]
     #[tokio::test]
-    async fn it_should_report_an_unreadable_row_or_a_failed_query_as_an_invalid_query_when_loading_the_whitelist(
+    async fn it_should_report_an_unreadable_row_or_a_failed_query_as_the_expected_error_when_loading_the_whitelist(
         #[case] broken: Broken,
+        #[case] expected: &str,
     ) {
         let (store, _ephemeral) = broken_store(broken).await;
 
         let result = store.load_whitelist().await;
 
-        assert!(matches!(result, Err(Error::InvalidQuery { .. })), "got {result:?}");
+        assert_eq!(failure_variant(&result), expected, "got {result:?}");
     }
 
     #[tokio::test]
-    async fn it_should_report_a_failed_query_as_an_invalid_query_when_getting_an_info_hash() {
+    async fn it_should_report_a_failed_query_as_a_server_error_when_getting_an_info_hash() {
         // Arrange
         let (store, _ephemeral) = broken_store(Broken::WhitelistTableMissing).await;
 
@@ -140,11 +141,11 @@ mod tests {
         let result = store.get_info_hash_from_whitelist(sample_info_hash()).await;
 
         // Assert
-        assert!(matches!(result, Err(Error::InvalidQuery { .. })), "got {result:?}");
+        assert_eq!(failure_variant(&result), "ServerError");
     }
 
     #[tokio::test]
-    async fn it_should_report_a_failed_query_as_an_invalid_query_when_removing_an_info_hash() {
+    async fn it_should_report_a_failed_query_as_a_server_error_when_removing_an_info_hash() {
         // Arrange
         let (store, _ephemeral) = broken_store(Broken::WhitelistTableMissing).await;
 
@@ -152,6 +153,6 @@ mod tests {
         let result = store.remove_info_hash_from_whitelist(sample_info_hash()).await;
 
         // Assert
-        assert!(matches!(result, Err(Error::InvalidQuery { .. })), "got {result:?}");
+        assert_eq!(failure_variant(&result), "ServerError");
     }
 }

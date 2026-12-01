@@ -1,0 +1,17 @@
+{
+  "schema-version": 1,
+  "agent": "implementer",
+  "model": "claude-sonnet-5-5",
+  "subject": "t1",
+  "round": 2,
+  "created-utc": "2026-11-30 16:51",
+  "verdict": "DONE",
+  "summary": "Reworded the Ownership sentence in docs/templates/PR-REVIEW-TEMPLATE.md: reviewers do not own the audit record, and a reply file in the issue's agent-replies/ folder is a separate artifact the reviewer writes. Q1 answered by the contributor (name agent-replies/). One commit; ISSUE.md left uncommitted for the coordinator.",
+  "findings": [],
+  "questions": [],
+  "evidence": [
+    "linter all: exit 0, 'All linters passed'.",
+    "git commit -S passed the pre-commit hook with ISSUE.md and agent-replies/ left unstaged and uncommitted, so no separate commit of ISSUE.md was needed.",
+    "Commit 2cc6af389 'docs(templates): [#2904] say reviewers do not own the audit record', 1 file changed (3 insertions, 1 deletion); git log shows it is signed (status U: signed, key not trusted locally)."
+  ]
+}

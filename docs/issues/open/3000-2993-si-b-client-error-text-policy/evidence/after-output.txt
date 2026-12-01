@@ -1,0 +1,55 @@
+# cspell:ignore whitelistede hashe bytese torrentse serv trackere
+### M1, M5 private tracker, sqlite: REST
+--- M1 REST duplicate key
+{"key":"TestPeerKey000000000000000000002","valid_until":1796059040,"expiry_time":"2026-11-30 17:17:20 UTC"} [200]
+Unhandled rejection: Err { reason: "failed to add key: the tracker already holds this authentication key" } [500]
+--- M5 REST no token
+Unhandled rejection: Err { reason: "unauthorized: send the header Authorization: Bearer <token>" } [500]
+--- M5 REST wrong token
+Unhandled rejection: Err { reason: "unauthorized: the token is not valid" } [500]
+--- M5 REST malformed Authorization header
+Unhandled rejection: Err { reason: "unauthorized: the Authorization header must be Bearer <token>" } [500]
+--- M5 REST malformed JSON
+Invalid request body: expected a JSON object with the fields key (string or null) and seconds_valid (number or null) [400]
+--- M5 REST JSON of the wrong type
+Invalid request body: invalid value for the field key [422]
+--- M5 REST no content type
+Invalid request: the body must be sent with Content-Type: application/json [415]
+--- M5 REST bad query parameter
+Invalid query parameter offset: expected a non-negative integer [400]
+--- M5 REST key duration overflow
+Invalid URL: invalid auth key duration: 18446744073709551615 seconds is too long [400]
+--- HTTP announce, no key
+d14:failure reason72:Missing authentication key: this tracker is private, use /announce/<key>e
+--- log: lines for the 500 replies (status and request id, no reason today)
+2026-11-30T17:15:40.981296Z ERROR request{method=POST uri=/api/v1/keys version=HTTP/1.1 request_id="97d796d5-0cda-4956-b59a-3776b81e9f9e"}: API: response latency_ms=0 status_code=500 Internal Server Error server_socket_addr=127.0.0.1:41212 service_binding=http://127.0.0.1:41212/ request_id=97d796d5-0cda-4956-b59a-3776b81e9f9e
+2026-11-30T17:15:40.986839Z ERROR request{method=GET uri=/api/v1/stats version=HTTP/1.1 request_id="ce1b1ad2-f24d-4b75-abee-08321a3bfa61"}: API: response latency_ms=0 status_code=500 Internal Server Error server_socket_addr=127.0.0.1:41212 service_binding=http://127.0.0.1:41212/ request_id=ce1b1ad2-f24d-4b75-abee-08321a3bfa61
+
+### M2, M3 public listed tracker: HTTP and UDP
+--- M2 HTTP announce, not whitelisted
+d14:failure reason87:The torrent 0000000000000000000000000000000000000000 is not whitelisted on this trackere
+--- HTTP announce, missing param
+d14:failure reason49:Invalid announce request: missing param info_hashe
+--- HTTP announce, bad info_hash
+d14:failure reason107:Invalid announce request: invalid param value abc for info_hash: it must percent-decode to exactly 20 bytese
+--- UDP announce, not whitelisted
+The torrent 0000000000000000000000000000000000000000 is not whitelisted on this tracker
+--- UDP announce, wrong connection id
+Invalid or expired connection id: send a new connect request
+--- UDP 3-byte packet
+Invalid request: Couldn't parse action
+--- M6 health check, all services up
+{"status":"Ok","message":"","details":[{"service_binding":"udp://127.0.0.1:46969","binding":"127.0.0.1:46969","service_type":"udp_tracker","public_url":null,"info":"checking the udp tracker health check at: 127.0.0.1:46969","result":{"Ok":"Connected"}},{"service_binding":"http://127.0.0.1:41212/","b
+
+### M4 database failure: the torrents table of a running tracker is dropped
+--- M4 HTTP announce, info-hash not in memory
+d14:failure reason127:Internal tracker error: the announce could not be completed, try again later (request id: b914c532-3a48-4765-9a23-18d356b57970)e
+--- M4 HTTP scrape
+d14:failure reason125:Internal tracker error: the scrape could not be completed, try again later (request id: 89163cc8-f301-4c3d-9535-5617560214c4)e
+--- M4 UDP announce
+--- UDP announce, not whitelisted
+Internal tracker error: the announce could not be completed, try again later (request id: dbb8ed99-c4a9-4fbf-be8a-7587a1e2baef)
+--- log: ERROR lines
+2026-11-30T17:15:45.306372Z ERROR request{method=GET uri=/announce?info_hash=%01%01%01%01%01%01%01%01%01%01%01%01%01%01%01%01%01%01%01%01&peer_id=-qB00000000000000001&port=17548&left=0 version=HTTP/1.1 request_id="b914c532-3a48-4765-9a23-18d356b57970"}: HTTP TRACKER: the request failed inside the tracker request_id=b914c532-3a48-4765-9a23-18d356b57970 error=Tracker core error: Tracker core announce error: Database error: The Sqlite3 database server returned an error: (code: 1) no such table: torrents
+2026-11-30T17:15:45.343756Z ERROR request{method=GET uri=/scrape?info_hash=%01%01%01%01%01%01%01%01%01%01%01%01%01%01%01%01%01%01%01%01 version=HTTP/1.1 request_id="89163cc8-f301-4c3d-9535-5617560214c4"}: HTTP TRACKER: the request failed inside the tracker request_id=89163cc8-f301-4c3d-9535-5617560214c4 error=Tracker core error: Tracker core scrape error: Database error: The Sqlite3 database server returned an error: (code: 1) no such table: torrents
+2026-11-30T17:15:45.383558Z ERROR process_request:handle_packet{server_service_binding=ServiceBinding { protocol: UDP, bind_address: 127.0.0.1:46969 } connection_id_validation=Strict request_id="dbb8ed99-c4a9-4fbf-be8a-7587a1e2baef"}:handle_error{req_kind=Some(Announce { announce_request: AnnounceRequest { connection_id: ConnectionId(I64(8938358386310227418)), action_placeholder: AnnounceActionPlaceholder(I32(1)), transaction_id: TransactionId(I32(7)), info_hash: InfoHash([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), peer_id: PeerId([45, 113, 66, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 49]), bytes_downloaded: NumberOfBytes(I64(0)), bytes_left: NumberOfBytes(I64(0)), bytes_uploaded: NumberOfBytes(I64(0)), event: AnnounceEventBytes(I32(0)), ip_address: Ipv4AddrBytes([0, 0, 0, 0]), key: PeerKey(I32(0)), peers_wanted: NumberOfPeers(I32(-1)), port: Port(U16(6881)) } }) client_socket_addr=127.0.0.1:39716 server_service_binding=ServiceBinding { protocol: UDP, bind_address: 127.0.0.1:46969 } configuration_instance_id=ConfigurationInstanceId { service_role: UdpTracker, instance_index: 0 } public_url=None request_id=dbb8ed99-c4a9-4fbf-be8a-7587a1e2baef cookie_valid_range=1796058824.3832068..1796058946.3832068 error=AnnounceFailed { source: TrackerCoreAnnounceError { source: Database(ServerError { source: SqliteError { code: 1, message: "no such table: torrents" }, driver: Sqlite3 }) } } opt_transaction_id=Some(TransactionId(I32(7)))}: UDP TRACKER: response error error=tracker announce error: Tracker core announce error: Database error: The Sqlite3 database server returned an error: (code: 1) no such table: torrents client_socket_addr=127.0.0.1:39716 server_socket_addr=127.0.0.1:46969 service_binding=udp://127.0.0.1:46969 request_id=dbb8ed99-c4a9-4fbf-be8a-7587a1e2baef transaction_id=7

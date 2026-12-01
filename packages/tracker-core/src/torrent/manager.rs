@@ -140,10 +140,13 @@ mod tests {
     use std::sync::Arc;
 
     use torrust_tracker_configuration::v3_0_0::core::Core;
+    use torrust_tracker_primitives::Driver;
     use torrust_tracker_swarm_coordination_registry::Registry;
 
     use super::{DatabaseDownloadsMetricRepository, TorrentsManager};
+    use crate::databases::error::Error;
     use crate::databases::setup::initialize_database;
+    use crate::databases::{MockTorrentMetricsStore, TorrentMetricsStore};
     use crate::test_helpers::tests::{ephemeral_configuration, sample_info_hash};
     use crate::torrent::repository::in_memory::InMemoryTorrentRepository;
 
@@ -207,11 +210,34 @@ mod tests {
         );
     }
 
+    #[tokio::test]
+    async fn it_should_return_the_error_when_loading_the_downloads_fails() {
+        // Arrange
+        let mut store = MockTorrentMetricsStore::new();
+        store
+            .expect_load_all_torrents_downloads()
+            .returning(|| Box::pin(std::future::ready(Err(Error::UpdateFailed { driver: Driver::Sqlite3 }))));
+        let store: Arc<dyn TorrentMetricsStore> = Arc::new(store);
+        let downloads_repository = DatabaseDownloadsMetricRepository::new(&store);
+        let in_memory_torrent_repository = Arc::new(InMemoryTorrentRepository::new(Arc::new(Registry::default())));
+        let torrents_manager = TorrentsManager::new(&ephemeral_configuration().config, &in_memory_torrent_repository);
+
+        // Act
+        let result = torrents_manager.load_torrents_from_database(&downloads_repository).await;
+
+        // Assert
+        assert!(
+            matches!(result, Err(Error::UpdateFailed { driver: Driver::Sqlite3 })),
+            "the store's error should be returned unchanged"
+        );
+    }
+
     mod cleaning_torrents {
         use std::ops::Add;
         use std::sync::Arc;
         use std::time::Duration;
 
+        use rstest::rstest;
         use torrust_clock::DurationSinceUnixEpoch;
         use torrust_clock::clock::stopped::Stopped;
         use torrust_clock::clock::{self};
@@ -247,6 +273,38 @@ mod tests {
             torrents_manager.cleanup_torrents().await;
 
             assert!(services.in_memory_torrent_repository.get(&infohash).is_none());
+        }
+
+        #[rstest]
+        #[case::a_peer_updated_one_second_before_the_cutoff(-1, 0)]
+        #[case::a_peer_updated_exactly_at_the_cutoff(0, 0)]
+        #[case::a_peer_updated_one_second_after_the_cutoff(1, 1)]
+        #[case::a_peer_updated_now(900, 1)]
+        #[tokio::test]
+        async fn it_should_keep_only_the_peers_updated_after_the_cutoff_of_the_peer_timeout(
+            #[case] seconds_from_the_cutoff: i64,
+            #[case] expected_peers: usize,
+        ) {
+            // Arrange
+            let ephemeral = ephemeral_configuration();
+            let (torrents_manager, services) = initialize_torrents_manager(&ephemeral.config).await;
+            let timeout = u64::from(services.config.tracker_policy.max_peer_timeout);
+            assert_eq!(timeout, 900, "the case that is updated now assumes the default timeout");
+            let now = Duration::from_secs(10_000);
+            clock::Stopped::local_set(&now);
+            let cutoff = now.saturating_sub(Duration::from_secs(timeout));
+            let mut peer = sample_peer();
+            peer.updated = Duration::from_secs(cutoff.as_secs().checked_add_signed(seconds_from_the_cutoff).unwrap());
+            services
+                .in_memory_torrent_repository
+                .handle_announcement(&sample_info_hash(), &peer, None)
+                .await;
+
+            // Act
+            torrents_manager.cleanup_torrents().await;
+
+            // Assert
+            assert_eq!(services.in_memory_torrent_repository.count_peers().await, expected_peers);
         }
 
         async fn add_a_peerless_torrent(infohash: &InfoHash, in_memory_torrent_repository: &Arc<InMemoryTorrentRepository>) {

@@ -18,6 +18,7 @@ use torrust_tracker_primitives::AnnounceData as DomainAnnounceData;
 use crate::v1::extractors::announce_request::ExtractRequest;
 use crate::v1::extractors::authentication_key::Extract as ExtractKey;
 use crate::v1::extractors::client_ip_sources::Extract as ExtractClientIpSources;
+use crate::v1::handlers::failure_response;
 
 /// It handles the `announce` request when the HTTP tracker does not require
 /// authentication (no PATH `key` parameter required).
@@ -74,8 +75,8 @@ async fn handle(
     {
         Ok(announce_data) => announce_data,
         Err(error) => {
-            let error_response = responses::error::Error::from(error);
-            return (StatusCode::OK, error_response.write()).into_response();
+            let error_response = responses::error::Error::from(error.clone());
+            return failure_response(&error, error_response);
         }
     };
     build_response(announce_request, announce_data)
@@ -145,7 +146,7 @@ mod tests {
     use torrust_tracker_core::announce_handler::AnnounceHandler;
     use torrust_tracker_core::authentication::key::repository::in_memory::InMemoryKeyRepository;
     use torrust_tracker_core::authentication::service::AuthenticationService;
-    use torrust_tracker_core::databases::setup::initialize_database;
+    use torrust_tracker_core::databases::setup::initialize_database_from_configuration;
     use torrust_tracker_core::statistics::persisted::downloads::DatabaseDownloadsMetricRepository;
     use torrust_tracker_core::torrent::repository::in_memory::InMemoryTorrentRepository;
     use torrust_tracker_core::whitelist::authorization::WhitelistAuthorization;
@@ -268,14 +269,26 @@ mod tests {
 
         // Initialize the core tracker services with the provided configuration.
         let core_config = Arc::new(config.core.clone());
-        let database = initialize_database(&config.core).await;
+        // Persistence is initialized only when the configuration sets a database.
+        let database = match config.core.database.as_ref() {
+            Some(database) => Some(
+                initialize_database_from_configuration(database)
+                    .await
+                    .expect("the test database should be initialized"),
+            ),
+            None => None,
+        };
         let in_memory_whitelist = Arc::new(InMemoryWhitelist::default());
         let whitelist_authorization = Arc::new(WhitelistAuthorization::new(&config.core, &in_memory_whitelist));
         let in_memory_key_repository = Arc::new(InMemoryKeyRepository::default());
         let authentication_service = Arc::new(AuthenticationService::new(&config.core, &in_memory_key_repository));
         let in_memory_torrent_repository = Arc::new(InMemoryTorrentRepository::default());
-        let db_downloads_metric_repository = Arc::new(DatabaseDownloadsMetricRepository::new(&database.torrent_metrics_store));
         let announce_handler = if config.core.tracker_policy.persistent_torrent_completed_stat {
+            let database = database
+                .as_ref()
+                .expect("persistent completed statistics need a database in the test configuration");
+            let db_downloads_metric_repository =
+                Arc::new(DatabaseDownloadsMetricRepository::new(&database.torrent_metrics_store));
             Arc::new(AnnounceHandler::new_with_persistent_completed_statistics(
                 &config.core,
                 &whitelist_authorization,
@@ -474,7 +487,7 @@ mod tests {
 
             assert_failure_reason_contains(
                 &actual_error_response,
-                "Tracker authentication error: Missing authentication key: this tracker is private, use /announce/<key>",
+                "Missing authentication key: this tracker is private, use /announce/<key>",
             );
         }
 
@@ -499,10 +512,7 @@ mod tests {
             // Assert
             let actual_error_response = responses::error::Error::from(actual_error);
 
-            assert_failure_reason_contains(
-                &actual_error_response,
-                "Tracker authentication error: Authentication key not registered",
-            );
+            assert_failure_reason_contains(&actual_error_response, "Authentication key not registered");
         }
     }
 
@@ -539,7 +549,7 @@ mod tests {
             assert_failure_reason_contains(
                 &actual_error_response,
                 &format!(
-                    "Tracker whitelist error: The torrent: {}, is not whitelisted",
+                    "The torrent {} is not whitelisted on this tracker",
                     announce_request.info_hash
                 ),
             );
@@ -623,7 +633,7 @@ mod tests {
 
             assert_failure_reason_contains(
                 &actual_error_response,
-                "Error resolving peer IP: cannot get the client IP: the server did not provide the socket address of the connection",
+                "Internal tracker error: the request could not be completed, try again later",
             );
         }
     }

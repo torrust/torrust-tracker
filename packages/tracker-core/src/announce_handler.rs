@@ -808,6 +808,215 @@ mod tests {
                 let peers_wanted = PeersWanted::only(maximum_as_u32() - 1);
                 assert_eq!(i32::try_from(peers_wanted.limit(MAX_PEERS)).unwrap(), maximum_as_i32() - 1);
             }
+
+            #[test]
+            fn it_should_want_only_one_peer_when_the_client_asks_for_one() {
+                assert_eq!(PeersWanted::from_client_request(1), PeersWanted::only(1));
+            }
+        }
+
+        mod with_its_collaborators_under_control {
+            use std::net::{IpAddr, Ipv4Addr};
+            use std::sync::Arc;
+
+            use rstest::rstest;
+            use torrust_info_hash::InfoHash;
+            use torrust_tracker_configuration::v3_0_0::core::Core;
+            use torrust_tracker_primitives::{AnnounceData, AnnouncePolicy, Driver};
+
+            use super::{sample_peer_1, sample_peer_2};
+            use crate::announce_handler::{AnnounceHandler, PeersWanted};
+            use crate::databases::error::Error as DatabaseError;
+            use crate::databases::{MockTorrentMetricsStore, TorrentMetricsStore};
+            use crate::error::AnnounceError;
+            use crate::statistics::persisted::downloads::DatabaseDownloadsMetricRepository;
+            use crate::test_helpers::tests::{sample_info_hash, sample_peer};
+            use crate::torrent::repository::in_memory::InMemoryTorrentRepository;
+            use crate::whitelist::authorization::WhitelistAuthorization;
+            use crate::whitelist::repository::in_memory::InMemoryWhitelist;
+
+            fn client_ip() -> IpAddr {
+                IpAddr::V4(Ipv4Addr::new(126, 0, 0, 1))
+            }
+
+            async fn announce(handler: &AnnounceHandler, info_hash: &InfoHash) -> Result<AnnounceData, AnnounceError> {
+                handler
+                    .handle_announcement(
+                        info_hash,
+                        &mut sample_peer(),
+                        &client_ip(),
+                        None,
+                        &PeersWanted::AsManyAsPossible,
+                    )
+                    .await
+            }
+
+            fn handler_with_persisted_downloads(
+                config: &Core,
+                in_memory_torrent_repository: &Arc<InMemoryTorrentRepository>,
+                store: MockTorrentMetricsStore,
+            ) -> AnnounceHandler {
+                let store: Arc<dyn TorrentMetricsStore> = Arc::new(store);
+                let authorization = Arc::new(WhitelistAuthorization::new(config, &Arc::new(InMemoryWhitelist::default())));
+
+                AnnounceHandler::new_with_persistent_completed_statistics(
+                    config,
+                    &authorization,
+                    in_memory_torrent_repository,
+                    &Arc::new(DatabaseDownloadsMetricRepository::new(&store)),
+                )
+            }
+
+            #[rstest]
+            #[case::an_unlisted_torrent(false)]
+            #[case::a_whitelisted_torrent(true)]
+            #[tokio::test]
+            async fn it_should_announce_a_torrent_to_a_listed_tracker_only_when_it_is_whitelisted(#[case] whitelisted: bool) {
+                // Arrange
+                let config = Core {
+                    listed: true,
+                    ..Default::default()
+                };
+                let info_hash = sample_info_hash();
+                let in_memory_whitelist = Arc::new(InMemoryWhitelist::default());
+                if whitelisted {
+                    in_memory_whitelist.add(&info_hash).await;
+                }
+                let authorization = Arc::new(WhitelistAuthorization::new(&config, &in_memory_whitelist));
+                let in_memory_torrent_repository = Arc::new(InMemoryTorrentRepository::default());
+                let handler = AnnounceHandler::new_public(&config, &authorization, &in_memory_torrent_repository);
+
+                // Act
+                let result = announce(&handler, &info_hash).await;
+
+                // Assert
+                assert_eq!(
+                    result.is_ok(),
+                    whitelisted,
+                    "announcing with the torrent whitelisted: {whitelisted}"
+                );
+                assert_eq!(
+                    matches!(result, Err(AnnounceError::Whitelist(_))),
+                    !whitelisted,
+                    "a rejected announce should fail with the whitelist error"
+                );
+                assert_eq!(
+                    in_memory_torrent_repository.contains(&info_hash),
+                    whitelisted,
+                    "only an accepted announce should record the torrent"
+                );
+            }
+
+            #[tokio::test]
+            async fn it_should_fail_and_record_nothing_when_loading_the_persisted_downloads_fails() {
+                // Arrange
+                let mut store = MockTorrentMetricsStore::new();
+                store.expect_load_torrent_downloads().returning(|_| {
+                    Box::pin(std::future::ready(Err(DatabaseError::MalformedDatabaseRecord {
+                        message: "corrupt record".to_string(),
+                        driver: Driver::Sqlite3,
+                    })))
+                });
+                let in_memory_torrent_repository = Arc::new(InMemoryTorrentRepository::default());
+                let handler = handler_with_persisted_downloads(&Core::default(), &in_memory_torrent_repository, store);
+                let info_hash = sample_info_hash();
+
+                // Act
+                let result = announce(&handler, &info_hash).await;
+
+                // Assert
+                assert!(
+                    matches!(result, Err(AnnounceError::Database(_))),
+                    "a failing persisted lookup should surface as AnnounceError::Database, got {result:?}"
+                );
+                assert!(
+                    !in_memory_torrent_repository.contains(&info_hash),
+                    "a failed announce should record no torrent"
+                );
+            }
+
+            #[tokio::test]
+            async fn it_should_not_read_the_persisted_downloads_of_a_torrent_that_is_already_in_memory() {
+                // Arrange
+                let mut store = MockTorrentMetricsStore::new();
+                store
+                    .expect_load_torrent_downloads()
+                    .times(1)
+                    .returning(|_| Box::pin(std::future::ready(Ok(None))));
+                let in_memory_torrent_repository = Arc::new(InMemoryTorrentRepository::default());
+                let handler = handler_with_persisted_downloads(&Core::default(), &in_memory_torrent_repository, store);
+                let info_hash = sample_info_hash();
+                announce(&handler, &info_hash).await.unwrap();
+
+                // Act
+                let result = announce(&handler, &info_hash).await;
+
+                // Assert
+                assert!(
+                    result.is_ok(),
+                    "the second announce should succeed without reading the store again"
+                );
+            }
+
+            #[tokio::test]
+            async fn it_should_cap_the_peers_at_the_configured_maximum_per_announce() {
+                // Arrange
+                let config = Core {
+                    announce_policy: AnnouncePolicy {
+                        max_peers_per_announce: 1,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                };
+                let authorization = Arc::new(WhitelistAuthorization::new(&config, &Arc::new(InMemoryWhitelist::default())));
+                let handler =
+                    AnnounceHandler::new_public(&config, &authorization, &Arc::new(InMemoryTorrentRepository::default()));
+                let info_hash = sample_info_hash();
+                for peer in [sample_peer_1(), sample_peer_2()] {
+                    handler
+                        .handle_announcement(
+                            &info_hash,
+                            &mut peer.clone(),
+                            &client_ip(),
+                            None,
+                            &PeersWanted::AsManyAsPossible,
+                        )
+                        .await
+                        .unwrap();
+                }
+
+                // Act
+                let announce_data = announce(&handler, &info_hash).await.unwrap();
+
+                // Assert
+                assert_eq!(
+                    announce_data.peers.len(),
+                    1,
+                    "a client wanting every peer should get the configured maximum"
+                );
+            }
+
+            #[tokio::test]
+            async fn it_should_return_the_configured_announce_policy() {
+                // Arrange
+                let config = Core {
+                    announce_policy: AnnouncePolicy {
+                        interval: 1_234.into(),
+                        interval_min: 567.into(),
+                        max_peers_per_announce: 7,
+                    },
+                    ..Default::default()
+                };
+                let authorization = Arc::new(WhitelistAuthorization::new(&config, &Arc::new(InMemoryWhitelist::default())));
+                let handler =
+                    AnnounceHandler::new_public(&config, &authorization, &Arc::new(InMemoryTorrentRepository::default()));
+
+                // Act
+                let announce_data = announce(&handler, &sample_info_hash()).await.unwrap();
+
+                // Assert
+                assert_eq!(announce_data.policy, config.announce_policy);
+            }
         }
     }
 }

@@ -16,6 +16,7 @@ use axum::{BoxError, Router, middleware};
 use hyper::{Request, StatusCode};
 use torrust_net_primitives::service_binding::ServiceBinding;
 use torrust_server_lib::logging::Latency;
+use torrust_tracker_axum_server::request_id::scope_from_header;
 use torrust_tracker_axum_server::request_log::{RedactedMakeSpan, redact_uri};
 use torrust_tracker_configuration::v3_0_0::tracker_api::AccessTokens;
 use torrust_tracker_rest_api_runtime_adapter::v1::container::TrackerHttpApiCoreContainer;
@@ -70,6 +71,7 @@ fn with_layers(
     routes
         .layer(middleware::from_fn_with_state(state, v1::middlewares::auth::auth))
         .route(&format!("{API_URL_PREFIX}/health_check"), get(health_check_handler))
+        .layer(axum::middleware::from_fn(scope_from_header))
         .layer(CompressionLayer::new())
         .layer(SetRequestIdLayer::x_request_id(MakeRequestUuid))
         .layer(PropagateHeaderLayer::new(HeaderName::from_static("x-request-id")))
@@ -98,7 +100,7 @@ fn with_layers(
                         "request"
                     );
                 })
-                .on_response(move |response: &Response, latency: Duration, span: &Span| {
+                .on_response(move |response: &Response, latency: Duration, _span: &Span| {
                     let latency_ms = latency.as_millis();
                     let status_code = response.status();
                     let request_id = response
@@ -106,8 +108,6 @@ fn with_layers(
                         .get("x-request-id")
                         .map(|v| v.to_str().unwrap_or_default())
                         .unwrap_or_default();
-
-                    span.record("request_id", request_id);
 
                     if status_code.is_server_error() {
                         tracing::event!(
@@ -239,10 +239,13 @@ mod tests {
     }
 
     #[rstest]
-    #[case::no_token("/api/v1/stats", r#"Unhandled rejection: Err { reason: "unauthorized" }"#)]
+    #[case::no_token(
+        "/api/v1/stats",
+        r#"Unhandled rejection: Err { reason: "unauthorized: send the header Authorization: Bearer <token>" }"#
+    )]
     #[case::a_wrong_token(
         "/api/v1/stats?token=wrong-token",
-        r#"Unhandled rejection: Err { reason: "token not valid" }"#
+        r#"Unhandled rejection: Err { reason: "unauthorized: the token is not valid" }"#
     )]
     #[tokio::test]
     async fn it_should_reject_a_request_to_an_api_route_without_a_valid_token(#[case] uri: &str, #[case] body: &str) {
