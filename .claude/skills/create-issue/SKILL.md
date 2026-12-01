@@ -312,9 +312,13 @@ references after the move, and change `status` from `draft` to the value that ma
 real state: `planned`, `in-progress`, `blocked`, or `in-review`. The frontmatter validator rejects
 `draft` and `done` in `open/`; the status for each lifecycle folder is in the
 [frontmatter migration checklist](../../../contrib/dev-tools/checks/frontmatter-validator/README.md#migrating-a-legacy-spec-to-v1).
-Then search the rest of the tree for live references to the former
-`docs/issues/drafts/{short-description}` path and repair them; retain paths in immutable historical
-records only when they accurately describe the path at that time.
+Then search the rest of the tree for live references to the former draft path, whether
+`docs/issues/drafts/{short-description}` or
+`docs/issues/drafts/{epic-issue-number}-{short-description}`, and repair them; retain paths in
+immutable historical records only when they accurately describe the path at that time. For
+`issue-spec` markers on affected artifacts outside the issue folder, use the stable `issue: #<number>`
+marker. Inside the issue folder, keep the `issue-spec` key and update its value to the moved primary
+specification, as the issue-spec lifecycle in `docs/skills/semantic-skill-link-convention.md` requires.
 
 Update any issue number placeholders inside the file.
 
