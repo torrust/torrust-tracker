@@ -44,8 +44,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 Three inline findings from source review 6078083300, one from source review 6078251304 and one
 from source review 6078413481 are tracked below. All five replies were posted and all five threads
-are resolved. The validator run at 17:46 covered the four-row record; the five-row record awaits
-validation.
+are resolved. The validator run on 2026-12-01 at 17:33 UTC covered the five-row record at the
+published head and reported 5 rows, 9 log entries and 0 failures. The later pull-request
+conversation comment and its reply are recorded in the Processing Log.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -133,6 +134,21 @@ validation.
 - 2026-11-26 17:46 UTC - The review-record commit and the reviewer-reports fix were pushed; the push completed at 17:46:56Z.
 - 2026-11-26 17:46 UTC - The reply to comment 4711748598 was posted at 17:46:57Z.
 - 2026-11-26 17:47 UTC - `da2ce7` resolved F4 at 17:47:00Z and F5 at 17:47:01Z. The thread capture at 17:47:22Z shows all five resolved.
+- 2026-12-01 17:33 UTC - The validator run on the committed five-row record at published head `4b358c825` reported `ok`: 5 rows, 9 log entries and 0 failures. The pre-commit gate and Markdown, spelling and link checks passed there; the frontmatter check matched `develop`.
+- 2026-12-01 17:34 UTC - The response to [conversation comment 7318733296](https://github.com/torrust/torrust-tracker/pull/3079#issuecomment-7318733296) was posted at [comment 7319488328](https://github.com/torrust/torrust-tracker/pull/3079#issuecomment-7319488328).
+- 2026-12-01 17:40 UTC - [Conversation comment 7318733296](https://github.com/torrust/torrust-tracker/pull/3079#issuecomment-7318733296) was posted at 17:05 UTC. As a pull-request conversation comment, it is recorded here rather than as Findings rows. Its twelve actionable points and dispositions, answered in [comment 7319488328](https://github.com/torrust/torrust-tracker/pull/3079#issuecomment-7319488328), are:
+  - Reviewer artifacts: `FIXED` in `docs(issues): [#3073] align reviewer artifacts with current agents` and `docs(issues): [#3073] include required agent reply files in scope`.
+  - T8 checkpoint: `FIXED` in `docs(issues): [#3073] re-anchor rows against current develop`.
+  - `AGENTS.md` anchors: `FIXED` in `docs(issues): [#3073] re-anchor rows against current develop`.
+  - Legacy report template: `FIXED` in `docs(issues): [#3073] re-anchor rows against current develop`.
+  - Error-handling basis: `FIXED` in `docs(issues): [#3073] re-anchor rows against current develop`.
+  - Bug-skill anchors: `NO_ACTION`; the anchored passage is unchanged, as recorded in `docs(issues): [#3073] re-anchor rows against current develop`.
+  - Formatter test-script issue: `FIXED` in `docs(issues): [#3073] clarify formatter evidence and PR metadata`; #3085 was confirmed open with that subject.
+  - Formatter-path correction: `FIXED` in `docs(issues): [#3073] clarify formatter evidence and PR metadata`.
+  - Pull-request metadata: `FIXED` in `docs(issues): [#3073] clarify formatter evidence and PR metadata`.
+  - Audit validation sentence: `FIXED` in `docs(pr-reviews): [#3073] record maintainer review of specification`.
+  - EPIC log actor: `FIXED` in `docs(issues): [#3073] align reviewer artifacts with current agents`.
+  - Risk file count: `FIXED` in `docs(issues): [#3073] align reviewer artifacts with current agents`.
 
 ## Completion Rules
 
