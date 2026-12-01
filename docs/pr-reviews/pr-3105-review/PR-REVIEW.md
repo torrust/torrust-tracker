@@ -46,11 +46,11 @@ Findings F1 to F5 come from review 6130328417 by `da2ce7` (an approval at the he
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3105-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3105-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3105-f3 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3105-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3105-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3105-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3105-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3105-f3 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3105-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3105-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -65,7 +65,7 @@ Findings F1 to F5 come from review 6130328417 by `da2ce7` (an approval at the he
 - Current-tree verification: `git grep -l 'Committer verified spec progress' -- docs/issues/open docs/issues/drafts` lists 56 files at this head: 31 drafts, and 25 under `open/` of which 22 are specifications (53 with the drafts, the review's figure); the other three are the specification of this issue and two reply files, which quote the phrase. `grep -rn "Committer verified spec progress" docs/templates .claude` printed nothing, so neither the template nor a skill carries the checkpoint.
 - Resolution reference: docs(issues): [#2904] record the decision on the former checkpoint in the specifications
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3105#discussion_r4753539890
 
 ### F2 - The reply files cite eight commits of this branch by id
 
@@ -78,7 +78,7 @@ Findings F1 to F5 come from review 6130328417 by `da2ce7` (an approval at the he
 - Current-tree verification: Ran `git log -1 --format=%s <id>` for each of the eight ids and compared the subjects with the entry: all eight match, and the ids appear only in the two reply files and in that entry.
 - Resolution reference: docs(issues): [#2904] map the commit ids of the T10 reply files to their subjects
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3105#discussion_r4753540220
 
 ### F3 - The renamed validator test case passes with or without the change
 
@@ -91,7 +91,7 @@ Findings F1 to F5 come from review 6130328417 by `da2ce7` (an approval at the he
 - Current-tree verification: With `|| file_name.ends_with(".agent.md")` restored in `ownership`, `cargo test -p frontmatter-validator --lib dispatch_ownership` failed on the new case (5 passed, 1 failed); with the rule removed it passes (6 passed).
 - Resolution reference: test(frontmatter-validator): [#2904] pin the removal of the agent profile suffix rule
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3105#discussion_r4753540675
 
 ### F4 - `docs/agents/README.md` is listed twice in `related-artifacts`
 
@@ -104,7 +104,7 @@ Findings F1 to F5 come from review 6130328417 by `da2ce7` (an approval at the he
 - Current-tree verification: `grep -c "^    - docs/agents/README.md" docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md` prints 1, and the pre-commit gate (frontmatter validator included) passed.
 - Resolution reference: docs(issues): [#2904] list the agent catalog once in the related artifacts of the specification
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3105#discussion_r4753541110
 
 ### F5 - The T14 row of issue 1843 names a file with no hook path
 
@@ -117,12 +117,14 @@ Findings F1 to F5 come from review 6130328417 by `da2ce7` (an approval at the he
 - Current-tree verification: Ran `grep -n "pre-commit.sh" .claude/skills/implement-task/SKILL.md .claude/agents/implementer.md`: only the skill holds the path. The row was re-read after the edit and the pre-commit gate passed.
 - Resolution reference: docs(issues): [#2904] name the implement-task skill in the hook scripts task of issue 1843
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3105#discussion_r4753541563
 
 ## Processing Log
 
 - 2026-12-01 11:36 UTC - Review 6130328417 of `da2ce7` (approved, five inline comments) arrived at 11:29 UTC for the head `ce67bd2eb`; each finding was checked against the tree and all five are still valid. Fixes committed locally, one signed commit each, the last at 11:34 UTC (subjects in the Resolution reference of each finding).
 - 2026-12-01 11:36 UTC - Started this audit record, before any reply to the review was posted (no reply exists yet).
+- 2026-12-01 11:41 UTC - Pushed (11:41 UTC) the five fixes, the progress-log entry and this audit record in one push (the last commit is the start of this record). Posted the five replies at 11:42 UTC, one on each thread (F1 to F5), each with the disposition, the verification and the commit subject.
+- 2026-12-01 11:43 UTC - Resolved the five threads (`viewerCanResolve` is `true` for the pull request author); GraphQL returned `isResolved` true for each. No unresolved actionable thread remains. This commit records the reply URLs and the thread state.
 
 ## Completion Rules
 
