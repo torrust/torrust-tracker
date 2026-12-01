@@ -8,7 +8,7 @@ epic: null
 github-issue: 3093
 spec-path: docs/issues/open/3093-mysql-key-expiry-after-2038/ISSUE.md
 branch: "3093-mysql-key-expiry-after-2038"
-related-pr: null
+related-pr: 3106
 last-updated-utc: "2026-12-01 10:20"
 semantic-links:
   skill-links:
