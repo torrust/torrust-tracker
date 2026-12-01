@@ -101,6 +101,22 @@ with the command that printed it.
 key is ignored without an error, so the absence of a warning alone would prove little, and the
 effects above are the evidence. A listed tool that the build lacks is dropped silently.
 
+#### Rerun with all six agents (task T10)
+
+- Run on: 2026-12-01 09:40 UTC (`date -u`), Claude Code 2.1.318, in the task T10 branch, where
+  `.claude/agents/` holds `orchestrator`, `implementer`, `task-reviewer`, `pr-review-handler`,
+  `pr-reviewer` and `researcher` and `.github/agents/` no longer exists.
+- Step 1: `claude -p --model sonnet "This is a verification probe; change nothing and run no
+  command. List, one per line, only the names of every custom agent of this project that you can
+  start (not the built-in ones)."` printed the six names above, one per line.
+- Step 2: a second probe started `researcher` and asked it to name its tools: `Bash`, `Read`,
+  `Write`, `WebFetch` and `WebSearch`. `Grep` and `Glob`, which its file also lists, are not
+  offered by this build, as the first run found. This closes the open check of task T8: `WebFetch`
+  and `WebSearch` load, so `ToolSearch` is not needed in its `tools`.
+- The debug log of the second probe (`--debug-file`, kept local) has no line that matches
+  `grep -n -i -E "frontmatter|ignored|unknown (field|key)"`.
+- Result: every agent of the set is listed, and no key is reported as ignored.
+
 ### V2 - The pinned model applies (scenario M2)
 
 - Goal: show that `pr-review-handler`, started from a session on another model, runs on the model

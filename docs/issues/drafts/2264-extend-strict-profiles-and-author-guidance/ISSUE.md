@@ -64,7 +64,7 @@ Baseline measured at the base of this draft's branch on `develop` (2026-10-03), 
 | --- | --- | --- |
 | ADR collections (`docs/adrs/`, `packages/*/docs/adrs/`, without README/index files) | 32 | `semantic-links` only; none declares a `doc-type` |
 | Agent Skills (`SKILL.md`) | 46 | External schema; 11 carry `metadata.semantic-links` |
-| Agent profiles (`*.agent.md`) | 10 | External schema; none carries `metadata.semantic-links` |
+| Agent profiles (`*.agent.md`, removed by issue #2904) | 10 | External schema; none carries `metadata.semantic-links` |
 | `doc-type: manual-verification-evidence` | 33 | Template-produced; no `schema-version` |
 | `doc-type: file-test-plan` / `test-refactor-plan` | 36 / 24 | No template in `docs/templates/` |
 | `doc-type: refactor-plan` | 8 | Template-produced; no `schema-version` |
