@@ -318,6 +318,12 @@ on the other groups above. The maintainer approved this list (record: https://gi
   only when `core.database` is set; the two container tests that need persistence take their
   configuration from `ephemeral_with_sqlite_database()` and keep the guard as a local declared
   before the container, so it is dropped after it. Evidence: section "T3: http-core".
+- 2026-11-30 19:28 UTC - Claude Code (Claude Sonnet 5.5), #2925 implementer - PR 3088 (`http-core`) merged.
+  Next package: `axum-http-server` (pull request pending). The helper in
+  `v1/handlers/announce.rs` initializes persistence only when `core.database` is set; the 9
+  integration tests that use keys or the whitelist take their configuration from
+  `ephemeral_with_sqlite_database()` (a local guard in each test, a last field in
+  `PrivateListedTracker`). Evidence: section "T3: axum-http-server".
 
 ## Acceptance Criteria
 

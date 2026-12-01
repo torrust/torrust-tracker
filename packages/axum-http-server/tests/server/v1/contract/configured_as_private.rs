@@ -18,7 +18,8 @@ mod and_receiving_an_announce_request {
     async fn should_respond_to_authenticated_peers() {
         logging::setup();
 
-        let cfg = configuration::ephemeral_private();
+        let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+        cfg.core.private = true;
         let core_config = Arc::new(cfg.core.clone());
         let http_tracker_config = Arc::new(cfg.http_trackers.unwrap()[0].clone());
         let env = Started::new(&core_config, &http_tracker_config).await;
@@ -196,7 +197,8 @@ mod receiving_an_scrape_request {
     async fn should_return_the_real_file_stats_when_the_client_is_authenticated() {
         logging::setup();
 
-        let cfg = configuration::ephemeral_private();
+        let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+        cfg.core.private = true;
         let core_config = Arc::new(cfg.core.clone());
         let http_tracker_config = Arc::new(cfg.http_trackers.unwrap()[0].clone());
         let env = Started::new(&core_config, &http_tracker_config).await;
