@@ -351,13 +351,16 @@ mod tests {
 
     const KEY_THAT_NEVER_EXPIRES: &str = "NeverExpiresKey00000000000000000";
     const KEY_AT_THE_32_BIT_LIMIT: &str = "ThirtyTwoBitLimitKey000000000000";
+    /// The largest expiry, in seconds, that the legacy signed 32-bit column holds (2038-01-19 03:14:07 UTC).
+    const LARGEST_EXPIRY_OF_THE_LEGACY_COLUMN: u64 = 2_147_483_647;
 
     /// Issue 3093: stores, in the pre-v4 schema, one permanent key and one key at the largest expiry
-    /// the legacy signed 32-bit `valid_until` column holds (2147483647 s).
+    /// the legacy signed 32-bit `valid_until` column holds.
     async fn insert_keys_before_the_upgrade(pool: &::sqlx::MySqlPool) {
-        ::sqlx::query("INSERT INTO `keys` (`key`, `valid_until`) VALUES (?, NULL), (?, 2147483647)")
+        ::sqlx::query("INSERT INTO `keys` (`key`, `valid_until`) VALUES (?, NULL), (?, ?)")
             .bind(KEY_THAT_NEVER_EXPIRES)
             .bind(KEY_AT_THE_32_BIT_LIMIT)
+            .bind(LARGEST_EXPIRY_OF_THE_LEGACY_COLUMN)
             .execute(pool)
             .await
             .expect("insert keys before the upgrade");
@@ -392,7 +395,7 @@ mod tests {
             .expect("the key stored before the upgrade should be kept");
         assert_eq!(
             kept_key_at_the_limit.valid_until,
-            Some(std::time::Duration::from_secs(2_147_483_647))
+            Some(std::time::Duration::from_secs(LARGEST_EXPIRY_OF_THE_LEGACY_COLUMN))
         );
 
         let mut key_after_2038 = crate::authentication::key::generate_permanent_key();
