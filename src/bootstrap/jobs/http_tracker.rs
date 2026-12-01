@@ -147,7 +147,7 @@ mod tests {
     use torrust_tracker_configuration::v3_0_0::database::Database;
     use torrust_tracker_http_core::container::HttpTrackerCoreContainer;
     use torrust_tracker_primitives::{ConfigurationInstanceId, RuntimeServiceMetadata, ServiceRole};
-    use torrust_tracker_test_helpers::configuration::{ephemeral_public, ephemeral_with_no_services};
+    use torrust_tracker_test_helpers::configuration::{ephemeral_public, ephemeral_without_services};
 
     use crate::bootstrap::app::initialize_global_services;
     use crate::bootstrap::jobs::http_tracker::{Error, start_job};
@@ -307,7 +307,7 @@ mod tests {
     #[tokio::test]
     async fn it_should_return_a_tls_error_before_starting_the_http_listener() {
         // Arrange
-        let mut configuration = ephemeral_with_no_services();
+        let mut configuration = ephemeral_without_services();
         let http_tracker_config = torrust_tracker_configuration::v3_0_0::http_tracker::HttpTracker {
             bind_address: SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 0),
             tls_config: Some(torrust_tracker_configuration::v3_0_0::tls::TlsConfig::default()),
@@ -338,7 +338,7 @@ mod tests {
     async fn it_should_return_a_listener_error_through_the_public_http_starter() {
         // Arrange
         let listener = TcpListener::bind("127.0.0.1:0").expect("reserve HTTP listener address");
-        let mut configuration = ephemeral_with_no_services();
+        let mut configuration = ephemeral_without_services();
         configuration.http_trackers = Some(vec![torrust_tracker_configuration::v3_0_0::http_tracker::HttpTracker {
             bind_address: listener.local_addr().expect("read HTTP listener address"),
             ..Default::default()

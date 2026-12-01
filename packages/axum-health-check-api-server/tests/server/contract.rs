@@ -28,7 +28,7 @@ async fn registar_with_one_service(
 
 /// Starts a health-check API that reports on the services in `registar`.
 async fn start_health_check_api(registar: Registar<RuntimeServiceMetadata>) -> Started {
-    Started::new(&configuration::ephemeral_with_no_services().health_check_api.into(), registar).await
+    Started::new(&configuration::ephemeral_without_services().health_check_api.into(), registar).await
 }
 
 /// Binds a TCP socket without listening on it. While the test holds the socket, connections to its
@@ -45,7 +45,7 @@ fn hold_a_tcp_address_that_refuses_connections() -> tokio::net::TcpSocket {
 async fn health_check_endpoint_should_return_status_ok_when_there_is_no_services_registered() {
     logging::setup();
 
-    let configuration = configuration::ephemeral_with_no_services();
+    let configuration = configuration::ephemeral_without_services();
 
     let env = Started::new(&configuration.health_check_api.into(), Registar::default()).await;
 
@@ -592,7 +592,7 @@ mod readiness {
     async fn it_should_answer_503_without_probing_any_service_when_the_application_is_not_ready() {
         // Arrange: a probed service is registered, and the application is not ready.
         logging::setup();
-        let configuration = configuration::ephemeral_with_no_services();
+        let configuration = configuration::ephemeral_without_services();
         let env = Started::new(
             &configuration.health_check_api.into(),
             registar_with_a_probed_service(probe_counted_when_not_ready).await,
@@ -624,7 +624,7 @@ mod readiness {
     async fn it_should_probe_the_services_and_answer_200_while_the_application_is_ready() {
         // Arrange
         logging::setup();
-        let configuration = configuration::ephemeral_with_no_services();
+        let configuration = configuration::ephemeral_without_services();
         let env = Started::new(
             &configuration.health_check_api.into(),
             registar_with_a_probed_service(probe_counted_when_ready).await,
@@ -649,7 +649,7 @@ mod readiness {
     async fn it_should_answer_503_on_every_request_after_the_transition_and_never_return_to_ready() {
         // Arrange
         logging::setup();
-        let configuration = configuration::ephemeral_with_no_services();
+        let configuration = configuration::ephemeral_without_services();
         let env = Started::new(&configuration.health_check_api.into(), Registar::default()).await;
         let url = format!("http://{}/health_check", env.bind_address()); // DevSkim: ignore DS137138
         assert_eq!(get(&url).await.status(), 200);
