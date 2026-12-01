@@ -217,7 +217,7 @@ Pages to open on the published branch:
 - `docs/templates/PR-REVIEW-TEMPLATE.md`
 - `tests/AGENTS.md`
 
-| Source at prepared tip | Link destination |
+| Source at current branch tip | Link destination |
 | --- | --- |
 | `.claude/skills/add-new-skill/SKILL.md:166` | `../../../docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md#review-cadence` |
 | `.claude/skills/commit-changes/SKILL.md:118` | `../run-pre-commit-checks/SKILL.md#git-hook-recommended-setup` |
@@ -225,7 +225,7 @@ Pages to open on the published branch:
 | `.claude/skills/create-issue/SKILL.md:60` | `../open-pull-request/SKILL.md#issue-linking-rules` |
 | `.claude/skills/create-issue/SKILL.md:206` | `../fix-bug/SKILL.md#reproduce-before-review` |
 | `.claude/skills/create-issue/SKILL.md:314` | `../../../contrib/dev-tools/checks/frontmatter-validator/README.md#migrating-a-legacy-spec-to-v1` |
-| `.claude/skills/create-issue/SKILL.md:354` | `../open-pull-request/SKILL.md#issue-linking-rules` |
+| `.claude/skills/create-issue/SKILL.md:358` | `../open-pull-request/SKILL.md#issue-linking-rules` |
 | `.claude/skills/process-pr-review/SKILL.md:62` | `../wait-for-pr-review/SKILL.md#the-review-loop` |
 | `.claude/skills/process-pr-review/SKILL.md:106` | `../open-pull-request/SKILL.md#post-creation-validation` |
 | `.claude/skills/process-pr-review/SKILL.md:110` | `../wait-for-pr-review/SKILL.md#the-review-loop` |
@@ -257,7 +257,7 @@ Pages to open on the published branch:
 | `docs/skills/semantic-skill-link-convention.md:307` | `#issue-spec-lifecycle` |
 | `docs/templates/ISSUE.md:148` | `../agents/orchestration.md#agents-and-artifacts` |
 
-At 2026-12-01 22:33:49 UTC, the published branch's rendered pages were read through the forge API at the tree of `docs(issues): [#3073] record implementation verification evidence`. All thirty planned row-file pages were served. The 37 link occurrences above were resolved from their source paths: all 36 relative destinations were served, and their named anchors appeared in the rendered pages with the reported heading text; the external destination answered HTTP 200. The source and destination for each occurrence are in the observation record. This method fetched rendered pages and resolved destinations directly through the API; nobody clicked links in a browser. It does not establish that browser navigation opens the named heading or passage. The line numbers above were checked against this same tree: all 37 lines still contain their listed destinations. The specification's link is unchanged from the base, and the link text quoted in this evidence file is inside a code span; neither issue-local file adds a rendered link. Browser navigation over the thirty-two pages and 37 link occurrences remains to be observed.
+At 2026-12-01 22:33:49 UTC, the published branch's rendered pages were read through the forge API at the tree of `docs(issues): [#3073] record implementation verification evidence`. All thirty planned row-file pages were served. The 37 link occurrences above were resolved from their source paths: all 36 relative destinations were served, and their named anchors appeared in the rendered pages with the reported heading text; the external destination answered HTTP 200. The source and destination for each occurrence are in the observation record. This method fetched rendered pages and resolved destinations directly through the API; nobody clicked links in a browser. It does not establish that browser navigation opens the named heading or passage. All 37 source lines matched their destinations at the observed tree. The later `create-issue` wording moved one occurrence from line 354 to line 358; the list above uses its current line, which has been checked in this tree. The specification's link is unchanged from the base, and the link text quoted in this evidence file is inside a code span; neither issue-local file adds a rendered link. Browser navigation over the thirty-two pages and 37 link occurrences remains to be observed.
 
 ## Automatic Verification
 
