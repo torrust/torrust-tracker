@@ -19,6 +19,7 @@ use torrust_tracker_configuration::validator::Validator;
 use tracing::instrument;
 
 use super::config::initialize_configuration;
+use super::exit_code;
 use super::persistence::validate_persistence_requirements;
 use crate::container::AppContainer;
 
@@ -43,6 +44,21 @@ pub enum Error {
 
     #[error("Tracker dependencies could not be composed. Correct the configured service dependencies and restart: {source}")]
     Composition { source: crate::container::Error },
+}
+
+impl Error {
+    /// The exit code of the process when this error stops the startup: `2` when the operator must
+    /// correct the configuration, `1` when a dependency could not be built at run time. A new variant
+    /// must choose its code here.
+    #[must_use]
+    pub const fn exit_code(&self) -> u8 {
+        match self {
+            Self::Configuration { .. } | Self::SemanticValidation { .. } | Self::PersistenceRequirements { .. } => {
+                exit_code::USAGE_ERROR
+            }
+            Self::Composition { .. } => exit_code::RUNTIME_FAILURE,
+        }
+    }
 }
 
 /// Loads the configuration and builds the application container.
@@ -110,6 +126,7 @@ mod tests {
     use tracing_subscriber::layer::{Context, SubscriberExt as _};
 
     use super::{Error, initialize_global_services, setup};
+    use crate::bootstrap::exit_code;
     use crate::bootstrap::persistence::PersistenceRequirementError;
 
     #[test]
@@ -226,5 +243,61 @@ mod tests {
                 .all(|(_name, fields)| !fields.iter().any(|field| field == "explicit_config_toml_path")),
             "a span records the path: {spans:?}"
         );
+    }
+
+    #[test]
+    fn it_should_exit_with_the_usage_error_code_when_the_configuration_cannot_be_loaded() {
+        // Arrange
+        let source = crate::bootstrap::config::initialize_configuration(Some("/nonexistent/torrust-tracker.toml".into()))
+            .expect_err("a missing configuration file cannot be loaded");
+        let error = Error::Configuration { source };
+
+        // Act
+        let exit_code = error.exit_code();
+
+        // Assert
+        assert_eq!(exit_code, exit_code::USAGE_ERROR);
+    }
+
+    #[test]
+    fn it_should_exit_with_the_usage_error_code_when_the_configuration_is_inconsistent() {
+        // Arrange
+        let error = Error::SemanticValidation {
+            source: SemanticValidationError::UselessPrivateModeSection,
+        };
+
+        // Act
+        let exit_code = error.exit_code();
+
+        // Assert
+        assert_eq!(exit_code, exit_code::USAGE_ERROR);
+    }
+
+    #[test]
+    fn it_should_exit_with_the_usage_error_code_when_the_persistence_requirements_are_not_met() {
+        // Arrange
+        let error = Error::PersistenceRequirements {
+            source: PersistenceRequirementError::ListedRequiresDatabase,
+        };
+
+        // Act
+        let exit_code = error.exit_code();
+
+        // Assert
+        assert_eq!(exit_code, exit_code::USAGE_ERROR);
+    }
+
+    #[test]
+    fn it_should_exit_with_the_runtime_failure_code_when_the_dependencies_cannot_be_composed() {
+        // Arrange
+        let error = Error::Composition {
+            source: crate::container::Error::MissingHttpTrackerCoreContainer { index: 0 },
+        };
+
+        // Act
+        let exit_code = error.exit_code();
+
+        // Assert
+        assert_eq!(exit_code, exit_code::RUNTIME_FAILURE);
     }
 }

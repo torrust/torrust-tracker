@@ -286,3 +286,30 @@ compact: exit=0, stdout 25062 bytes, stderr 0 bytes
 The records written before the configuration is applied are in the `full` style, with colour codes, whatever `trace_style` says, because the style is not known yet. So a `json` stream, which was JSON only before this pull request, now opens with one text line, and the `pretty` and `compact` streams open with one line in the `full` layout. From `Logging initialized` on, each run is in its own style. This lasts until the second pull request of the issue, which writes these first records as JSON in every style (decision D1). No reader in the repository reads a JSON-only stream of the tracker today: the default style is `full`, and the end-to-end parser and the test harness read text.
 
 A run of the same four configurations less than a minute earlier, with the binary before the correction, showed a defect of the review fixes: a `WARN` record "The trace style was already applied and cannot change while the process runs" on every start. The comparison that detects a second, different style treated the first application as one. It was corrected before any commit, a unit test now fails on the wrong comparison, and the runs above have no such record (`grep -c "already applied"` on each stdout prints 0).
+
+### R0d: records of the third pull request (T6, T7)
+
+- Goal: record what the real binary writes for `--help`, an unknown argument and a missing configuration file.
+- Status: `DONE`
+
+#### Steps Performed
+
+Binary built with `cargo build --bin torrust-tracker` from the tree of the third pull request; each run as `target/debug/torrust-tracker <args> >o.txt 2>e.txt` (run of 2026-12-01 17:08 UTC; long lines cut):
+
+```text
+$ target/debug/torrust-tracker --help
+exit=0 stdout_bytes=0
+{"timestamp":"2026-12-01T17:08:36.578678Z","level":"INFO","kind":"help","target":"torrust_tracker","message":"Command-line arguments accepted by the tracker executable\n\nUsage: torrust-tracker [OPTIONS]\n\nOptions:\n  -c, --config-toml-path <CONFIG_TOML_PATH>  ..."}
+
+$ target/debug/torrust-tracker --unknown
+exit=2 stdout_bytes=0
+{"timestamp":"2026-12-01T17:08:36.586247Z","level":"ERROR","kind":"usage_error","target":"torrust_tracker","message":"error: unexpected argument '--unknown' found\n\nUsage: torrust-tracker [OPTIONS]\n\nFor more information, try '--help'.","exit_code":2}
+
+$ target/debug/torrust-tracker -c .tmp/missing.toml
+exit=2 stdout_bytes=0
+{"timestamp":"2026-12-01T17:08:36.593369Z","level":"ERROR","kind":"startup_failure","target":"torrust_tracker","message":"Tracker startup failed","error":"Tracker setup failed. ...","exit_code":2}
+```
+
+#### Observed Result
+
+Each case writes one record on stderr, stdout is empty, and the exit codes are 0, 2 and 2. A bind failure (exit 1) was not run by hand. The panic hook and `panic_record` are checked by neither a test nor a run: the unit tests cover the message, the fields and the shape of a `panic` record, and `exit_code_after`, but nothing installs the hook or panics through it.

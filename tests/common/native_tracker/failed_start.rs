@@ -10,21 +10,22 @@ use std::time::Duration;
 
 use tokio::process::{Child, Command};
 
-use super::RETRY_INTERVAL;
 use super::command::{
     configure_tracker_command, tracker_binary, tracker_command, write_configuration, write_configuration_in_directory,
 };
 use super::output::TrackerOutputCapture;
+use super::{RETRY_INTERVAL, parse_records};
 
 const FAILURE_DEADLINE: Duration = Duration::from_secs(10);
 const USAGE_ERROR_EXIT_CODE: i32 = 2;
-const STARTUP_FAILURE_EXIT_CODE: i32 = 1;
+const CONFIGURATION_ERROR_EXIT_CODE: i32 = 2;
 
 /// Invalid CLI configuration sources supported by the failed-start fixture.
 #[derive(Clone, Copy)]
 pub enum NativeTrackerInvalidCliSource {
     MissingOptionValue,
     EmptyOptionValue,
+    Help,
     MissingFile,
     Directory,
     MalformedToml,
@@ -168,14 +169,35 @@ impl NativeTrackerFailedStartResult {
         self.source_mode
     }
 
+    /// The tracker reported an invalid argument: exit `2` and one `usage_error` record that names it.
     pub fn assert_usage_error(&self, expected_diagnostic: &str) {
         self.assert_exit_code(USAGE_ERROR_EXIT_CODE);
-        self.assert_output_contains(expected_diagnostic);
+        let record = self.the_record_of_kind("usage_error");
+        self.assert_field_contains(&record, "message", expected_diagnostic);
+        assert_eq!(
+            record["exit_code"], USAGE_ERROR_EXIT_CODE,
+            "the record names another exit code\ntracker output:\n{}",
+            self.output
+        );
     }
 
-    pub fn assert_startup_failure(&self, expected_diagnostic: &str) {
-        self.assert_exit_code(STARTUP_FAILURE_EXIT_CODE);
-        self.assert_output_contains(expected_diagnostic);
+    /// The tracker printed its help and stopped successfully: exit `0` and one `help` record.
+    pub fn assert_help(&self, expected_fragment: &str) {
+        self.assert_exit_code(0);
+        let record = self.the_record_of_kind("help");
+        self.assert_field_contains(&record, "message", expected_fragment);
+    }
+
+    /// The configuration could not be used: exit `2` and one `startup_failure` record with the reason.
+    pub fn assert_configuration_failure(&self, expected_diagnostic: &str) {
+        self.assert_exit_code(CONFIGURATION_ERROR_EXIT_CODE);
+        let record = self.the_record_of_kind("startup_failure");
+        self.assert_field_contains(&record, "error", expected_diagnostic);
+        assert_eq!(
+            record["exit_code"], CONFIGURATION_ERROR_EXIT_CODE,
+            "the record names another exit code\ntracker output:\n{}",
+            self.output
+        );
     }
 
     pub fn assert_diagnostic_names_source_path(&self) {
@@ -188,7 +210,7 @@ impl NativeTrackerFailedStartResult {
     }
 
     pub fn assert_explicit_configuration_file_load_failure(&self) {
-        self.assert_startup_failure("Unable to load explicit configuration file");
+        self.assert_configuration_failure("Unable to load explicit configuration file");
         self.assert_diagnostic_names_source_path();
     }
 
@@ -196,6 +218,29 @@ impl NativeTrackerFailedStartResult {
         assert_eq!(
             self.exit_code, expected,
             "unexpected exit code\ntracker output:\n{}",
+            self.output
+        );
+    }
+
+    fn the_record_of_kind(&self, kind: &str) -> serde_json::Value {
+        let mut records: Vec<_> = parse_records(&self.output)
+            .into_iter()
+            .filter(|record| record["kind"] == kind)
+            .collect();
+        assert_eq!(
+            records.len(),
+            1,
+            "expected one {kind} record\ntracker output:\n{}",
+            self.output
+        );
+        records.remove(0)
+    }
+
+    fn assert_field_contains(&self, record: &serde_json::Value, field: &str, expected_fragment: &str) {
+        let value = record[field].as_str().unwrap_or_default();
+        assert!(
+            value.contains(expected_fragment),
+            "the field {field:?} ({value:?}) does not contain {expected_fragment:?}\ntracker output:\n{}",
             self.output
         );
     }
@@ -318,6 +363,10 @@ fn invalid_source_command(workspace: &tempfile::TempDir, source: NativeTrackerIn
     match source {
         NativeTrackerInvalidCliSource::MissingOptionValue => {
             command.arg("--config-toml-path");
+            (command, None)
+        }
+        NativeTrackerInvalidCliSource::Help => {
+            command.arg("--help");
             (command, None)
         }
         NativeTrackerInvalidCliSource::EmptyOptionValue => {

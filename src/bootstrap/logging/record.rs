@@ -23,6 +23,9 @@ use tracing_subscriber::registry::LookupSpan;
 /// The `kind` of a record that comes from a `tracing` event.
 const KIND_LOG: &str = "log";
 
+/// The `target` of the records that are not `tracing` events.
+const STANDALONE_TARGET: &str = "torrust_tracker";
+
 /// The prefix of a field whose name is already taken in the record.
 const FIELD_PREFIX: &str = "field_";
 
@@ -53,12 +56,7 @@ where
         event.record(&mut fields);
 
         let metadata = event.metadata();
-        let record = flat_record(
-            &Utc::now().to_rfc3339_opts(SecondsFormat::Micros, true),
-            metadata.level().as_str(),
-            metadata.target(),
-            fields,
-        );
+        let record = flat_record(&now(), metadata.level().as_str(), KIND_LOG, metadata.target(), fields);
 
         writeln!(writer, "{}", Value::Object(record))
     }
@@ -115,13 +113,65 @@ impl Visit for EventFields {
     }
 }
 
+/// The kinds of the records that say why the process stopped. They are not `tracing` events: they are
+/// written to standard error directly, so no filter hides them and they are JSON in every style.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    /// The help text of the command line (`--help`).
+    Help,
+    /// An invalid argument.
+    UsageError,
+    /// The application could not start.
+    StartupFailure,
+    /// A thread panicked.
+    Panic,
+}
+
+impl Kind {
+    const fn as_str(self) -> &'static str {
+        match self {
+            Self::Help => "help",
+            Self::UsageError => "usage_error",
+            Self::StartupFailure => "startup_failure",
+            Self::Panic => "panic",
+        }
+    }
+
+    /// The help is information; every other kind reports a problem.
+    const fn level(self) -> &'static str {
+        match self {
+            Self::Help => "INFO",
+            Self::UsageError | Self::StartupFailure | Self::Panic => "ERROR",
+        }
+    }
+}
+
+fn now() -> String {
+    Utc::now().to_rfc3339_opts(SecondsFormat::Micros, true)
+}
+
+/// The line (without its line break) of a record of `kind`, in the same shape as a log record.
+#[must_use]
+pub fn standalone_record(kind: Kind, message: &str, fields: Vec<(String, Value)>) -> String {
+    standalone_record_at(&now(), kind, message, fields)
+}
+
+fn standalone_record_at(timestamp: &str, kind: Kind, message: &str, fields: Vec<(String, Value)>) -> String {
+    let fields = EventFields {
+        message: Some(Value::String(message.to_owned())),
+        others: fields,
+    };
+
+    Value::Object(flat_record(timestamp, kind.level(), kind.as_str(), STANDALONE_TARGET, fields)).to_string()
+}
+
 /// Builds the record: the keys of the formatter first, then the fields of the event.
-fn flat_record(timestamp: &str, level: &str, target: &str, fields: EventFields) -> Map<String, Value> {
+fn flat_record(timestamp: &str, level: &str, kind: &str, target: &str, fields: EventFields) -> Map<String, Value> {
     let mut record = Map::new();
 
     record.insert("timestamp".to_owned(), Value::String(timestamp.to_owned()));
     record.insert("level".to_owned(), Value::String(level.to_owned()));
-    record.insert("kind".to_owned(), Value::String(KIND_LOG.to_owned()));
+    record.insert("kind".to_owned(), Value::String(kind.to_owned()));
     record.insert("target".to_owned(), Value::String(target.to_owned()));
     record.insert(
         "message".to_owned(),
@@ -144,11 +194,11 @@ mod tests {
     use std::io;
     use std::sync::{Arc, Mutex};
 
-    use serde_json::Value;
+    use serde_json::{Value, json};
     use tracing_subscriber::fmt::writer::BoxMakeWriter;
     use tracing_subscriber::layer::SubscriberExt as _;
 
-    use super::{FlatJson, JsonFields};
+    use super::{FlatJson, JsonFields, Kind, standalone_record_at};
 
     #[derive(Clone, Default)]
     struct Captured(Arc<Mutex<Vec<u8>>>);
@@ -306,5 +356,96 @@ mod tests {
 
         // Assert
         assert_eq!(record["ratio"], "NaN");
+    }
+
+    #[test]
+    fn it_should_write_a_startup_failure_record_with_the_keys_in_order_and_its_fields() {
+        // Act
+        let line = standalone_record_at(
+            "2026-12-01T10:00:00.000000Z",
+            Kind::StartupFailure,
+            "Tracker startup failed",
+            vec![
+                ("error".to_owned(), json!("address in use")),
+                ("exit_code".to_owned(), json!(1)),
+            ],
+        );
+
+        // Assert
+        assert_eq!(
+            line,
+            r#"{"timestamp":"2026-12-01T10:00:00.000000Z","level":"ERROR","kind":"startup_failure","target":"torrust_tracker","message":"Tracker startup failed","error":"address in use","exit_code":1}"#
+        );
+    }
+
+    #[test]
+    fn it_should_write_a_usage_error_record_at_error_level() {
+        // Act
+        let line = standalone_record_at(
+            "2026-12-01T10:00:00.000000Z",
+            Kind::UsageError,
+            "unexpected argument '--unknown' found",
+            vec![("exit_code".to_owned(), json!(2))],
+        );
+
+        // Assert
+        let record: Value = serde_json::from_str(&line).expect("the record is a JSON object");
+        assert_eq!(record["level"], "ERROR");
+        assert_eq!(record["kind"], "usage_error");
+        assert_eq!(record["exit_code"], 2);
+    }
+
+    #[test]
+    fn it_should_write_a_help_record_at_info_level_on_one_line_when_the_help_has_several_lines() {
+        // Act
+        let line = standalone_record_at(
+            "2026-12-01T10:00:00.000000Z",
+            Kind::Help,
+            "Usage: torrust-tracker\n\nOptions:",
+            Vec::new(),
+        );
+
+        // Assert
+        assert!(!line.contains('\n'), "written: {line}");
+        let record: Value = serde_json::from_str(&line).expect("the record is a JSON object");
+        assert_eq!(record["level"], "INFO");
+        assert_eq!(record["kind"], "help");
+        assert_eq!(record["message"], "Usage: torrust-tracker\n\nOptions:");
+    }
+
+    #[test]
+    fn it_should_write_a_panic_record_at_error_level() {
+        // Act
+        let line = standalone_record_at(
+            "2026-12-01T10:00:00.000000Z",
+            Kind::Panic,
+            "called `Option::unwrap()` on a `None` value",
+            vec![
+                ("location".to_owned(), json!("src/main.rs:42")),
+                ("thread".to_owned(), json!("main")),
+            ],
+        );
+
+        // Assert
+        let record: Value = serde_json::from_str(&line).expect("the record is a JSON object");
+        assert_eq!(record["level"], "ERROR");
+        assert_eq!(record["kind"], "panic");
+        assert_eq!(record["location"], "src/main.rs:42");
+    }
+
+    #[test]
+    fn it_should_prefix_a_field_of_a_standalone_record_that_takes_a_reserved_key() {
+        // Act
+        let line = standalone_record_at(
+            "2026-12-01T10:00:00.000000Z",
+            Kind::StartupFailure,
+            "Tracker startup failed",
+            vec![("kind".to_owned(), json!("other"))],
+        );
+
+        // Assert
+        let record: Value = serde_json::from_str(&line).expect("the record is a JSON object");
+        assert_eq!(record["kind"], "startup_failure");
+        assert_eq!(record["field_kind"], "other");
     }
 }

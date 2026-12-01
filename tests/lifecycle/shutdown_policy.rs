@@ -235,7 +235,8 @@ async fn assert_rejected_before_any_service_starts(budgets: NativeTrackerShutdow
         .expect("a tracker with invalid shutdown budgets should exit by itself");
 
     // Assert
-    assert_exit_code(&exit, 1);
+    // Invalid budgets are a configuration error: exit code 2.
+    assert_exit_code(&exit, 2);
     // An override from the environment names its key in upper case.
     let output = exit.output;
     let lowercase_output = output.to_lowercase();

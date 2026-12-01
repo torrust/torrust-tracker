@@ -43,7 +43,9 @@ use crate::bootstrap::jobs::manager::{
 use crate::bootstrap::jobs::{
     self, activity_metrics_updater, health_check_api, http_tracker, torrent_cleanup, tracker_apis, udp_tracker,
 };
-use crate::bootstrap::{self};
+use crate::bootstrap::{
+    exit_code, {self},
+};
 use crate::container::AppContainer;
 
 /// Errors encountered while completing initial tracker startup.
@@ -88,6 +90,26 @@ pub enum Error {
         "Application bootstrap declared the event flows of its components in an order that cannot protect their events. This is a defect in the tracker's startup code; please report it: {source}"
     )]
     EventFlows { source: event_flows::Error },
+}
+
+impl Error {
+    /// The exit code of the process when this error stops the startup.
+    ///
+    /// `2` means the operator must correct the configuration; `1` is a failure at run time (the
+    /// database or the listener address is not available) or a defect in the startup code. A new
+    /// variant must choose its code here.
+    #[must_use]
+    pub const fn exit_code(&self) -> u8 {
+        match self {
+            Self::Setup { source } => source.exit_code(),
+            Self::PersistentStatisticsRequirePersistence => exit_code::USAGE_ERROR,
+            Self::InitialPersistenceLoad { .. }
+            | Self::ServiceStartup { .. }
+            | Self::MissingServiceContainer { .. }
+            | Self::ComponentRegistration { .. }
+            | Self::EventFlows { .. } => exit_code::RUNTIME_FAILURE,
+        }
+    }
 }
 
 /// Starts the tracker application.
@@ -829,13 +851,14 @@ mod tests {
     use torrust_tracker_test_helpers::random;
 
     use super::{
-        Error, EventFlows, begin_shutdown, component_runner, connection_id_validation_policy, load_data_from_database,
-        run_after_setup, should_start_udp_tracker_services, start_health_check_api, start_http_instance, start_jobs_with_manager,
-        start_peers_inactivity_update, start_swarm_coordination_registry_event_listener, start_the_http_api,
-        start_torrent_cleanup, start_tracker_core_in_memory_event_listener,
+        Bus, Error, EventFlows, SpawnError, begin_shutdown, component_runner, connection_id_validation_policy, event_flows,
+        load_data_from_database, run_after_setup, should_start_udp_tracker_services, start_health_check_api, start_http_instance,
+        start_jobs_with_manager, start_peers_inactivity_update, start_swarm_coordination_registry_event_listener,
+        start_the_http_api, start_torrent_cleanup, start_tracker_core_in_memory_event_listener,
         start_tracker_core_persistent_completed_statistics_event_listener, start_udp_instance,
     };
     use crate::bootstrap::app::initialize_global_services;
+    use crate::bootstrap::exit_code;
     use crate::bootstrap::jobs::manager::{
         ComponentCompletion, EXIT_CODE_GRACEFUL_SHUTDOWN, JobManager, JobOutcome, JobStatus, StopBefore, shutdown_exit_code,
     };
@@ -1534,5 +1557,123 @@ mod tests {
     fn reserve_udp_address() -> SocketAddr {
         let socket = UdpSocket::bind((random::loopback_ipv4(), 0)).expect("reserve UDP listener address");
         socket.local_addr().expect("read UDP listener address")
+    }
+
+    #[test]
+    fn it_should_exit_with_the_exit_code_of_the_setup_error_when_the_setup_fails() {
+        // Arrange
+        let error = Error::Setup {
+            source: crate::bootstrap::app::Error::SemanticValidation {
+                source: torrust_tracker_configuration::validator::SemanticValidationError::UselessPrivateModeSection,
+            },
+        };
+
+        // Act
+        let exit_code = error.exit_code();
+
+        // Assert
+        assert_eq!(exit_code, exit_code::USAGE_ERROR);
+    }
+
+    #[test]
+    fn it_should_exit_with_the_runtime_failure_code_when_the_setup_cannot_compose_the_application() {
+        // Arrange
+        let error = Error::Setup {
+            source: crate::bootstrap::app::Error::Composition {
+                source: crate::container::Error::MissingUdpTrackerCoreContainer { index: 0 },
+            },
+        };
+
+        // Act
+        let exit_code = error.exit_code();
+
+        // Assert
+        assert_eq!(exit_code, exit_code::RUNTIME_FAILURE);
+    }
+
+    #[test]
+    fn it_should_exit_with_the_runtime_failure_code_when_the_initial_data_cannot_be_loaded() {
+        // Arrange
+        let error = Error::InitialPersistenceLoad {
+            source: Box::new(std::io::Error::other("database is unavailable")),
+        };
+
+        // Act
+        let exit_code = error.exit_code();
+
+        // Assert
+        assert_eq!(exit_code, exit_code::RUNTIME_FAILURE);
+    }
+
+    #[test]
+    fn it_should_exit_with_the_runtime_failure_code_when_a_service_cannot_start() {
+        // Arrange
+        let error = Error::ServiceStartup {
+            service: "HTTP tracker",
+            source: Box::new(std::io::Error::other("address in use")),
+        };
+
+        // Act
+        let exit_code = error.exit_code();
+
+        // Assert
+        assert_eq!(exit_code, exit_code::RUNTIME_FAILURE);
+    }
+
+    #[test]
+    fn it_should_exit_with_the_runtime_failure_code_when_a_configured_service_has_no_container() {
+        // Arrange
+        let error = Error::MissingServiceContainer {
+            service: "HTTP tracker",
+            source: crate::container::Error::MissingHttpTrackerCoreContainer { index: 0 },
+        };
+
+        // Act
+        let exit_code = error.exit_code();
+
+        // Assert
+        assert_eq!(exit_code, exit_code::RUNTIME_FAILURE);
+    }
+
+    #[test]
+    fn it_should_exit_with_the_usage_error_code_when_persistent_statistics_have_no_persistence() {
+        // Arrange
+        let error = Error::PersistentStatisticsRequirePersistence;
+
+        // Act
+        let exit_code = error.exit_code();
+
+        // Assert
+        assert_eq!(exit_code, exit_code::USAGE_ERROR);
+    }
+
+    #[test]
+    fn it_should_exit_with_the_runtime_failure_code_when_a_component_cannot_be_registered() {
+        // Arrange
+        let error = Error::ComponentRegistration {
+            source: SpawnError::ForeignReservation {
+                component: "component".to_owned(),
+            },
+        };
+
+        // Act
+        let exit_code = error.exit_code();
+
+        // Assert
+        assert_eq!(exit_code, exit_code::RUNTIME_FAILURE);
+    }
+
+    #[test]
+    fn it_should_exit_with_the_runtime_failure_code_when_the_event_flows_are_declared_in_the_wrong_order() {
+        // Arrange
+        let error = Error::EventFlows {
+            source: event_flows::Error::ConsumerAfterProducer { bus: Bus::Swarm },
+        };
+
+        // Act
+        let exit_code = error.exit_code();
+
+        // Assert
+        assert_eq!(exit_code, exit_code::RUNTIME_FAILURE);
     }
 }
