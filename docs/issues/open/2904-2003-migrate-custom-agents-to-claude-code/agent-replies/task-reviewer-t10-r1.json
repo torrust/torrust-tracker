@@ -35,8 +35,8 @@
     },
     {
       "severity": "Minor",
-      "location": "git log of the branch (commits 510f207a7, e802cb581, eb07b09d1)",
-      "description": "The Commit Points of T10 ask for one commit per item: the inventory; the removal with the contract and validator rules; each moved rule; each documentation update; the ADR. e802cb581 holds the removal, the validator rule, the new ADR, the governance and skills ADR edits, the harness-draft item, AGENTS.md, docs/agents/README.md and the template; the moved clippy rule is in the inventory commit 510f207a7; and the V1 rerun evidence is in eb07b09d1, whose subject is about pointing open specifications at the agents. History is not to be rewritten (AGENTS.md). Remediation: no rewrite; record the deviation from the Commit Points in the progress log, and give the fixes of this round their own commits."
+      "location": "git log of the branch (commits `docs(issues): [#2904] complete the inventory of removed profile rules`, `docs(agents): [#2904] remove the Copilot agent profiles and point the documents at .claude/agents`, `docs(issues): [#2904] point the open specifications at the agents that replaced the profiles`)",
+      "description": "The Commit Points of T10 ask for one commit per item: the inventory; the removal with the contract and validator rules; each moved rule; each documentation update; the ADR. `docs(agents): [#2904] remove the Copilot agent profiles and point the documents at .claude/agents` holds the removal, the validator rule, the new ADR, the governance and skills ADR edits, the harness-draft item, AGENTS.md, docs/agents/README.md and the template; the moved clippy rule is in the inventory commit `docs(issues): [#2904] complete the inventory of removed profile rules`; and the V1 rerun evidence is in `docs(issues): [#2904] point the open specifications at the agents that replaced the profiles`, whose subject is about pointing open specifications at the agents. History is not to be rewritten (AGENTS.md). Remediation: no rewrite; record the deviation from the Commit Points in the progress log, and give the fixes of this round their own commits."
     },
     {
       "severity": "Nit",
@@ -51,7 +51,7 @@
     {
       "severity": "Suggestion",
       "location": "removed-profile-rules.md, introduction and frontmatter",
-      "description": "Commit 492821d8e removed the related-artifacts that named the deleted profiles, and the file no longer says where a reader finds them. Since AC6 is checked against those files, name the revision that last holds them (the merge base 973477c1f, or the commit before e802cb581) and the command git show <rev>:.github/agents/<name>.agent.md."
+      "description": "Commit `docs(issues): [#2904] record task T10 in the specification` removed the related-artifacts that named the deleted profiles, and the file no longer says where a reader finds them. Since AC6 is checked against those files, name the revision that last holds them (the merge base 973477c1f, or the commit before `docs(agents): [#2904] remove the Copilot agent profiles and point the documents at .claude/agents`) and the command git show <rev>:.github/agents/<name>.agent.md."
     },
     {
       "severity": "Suggestion",

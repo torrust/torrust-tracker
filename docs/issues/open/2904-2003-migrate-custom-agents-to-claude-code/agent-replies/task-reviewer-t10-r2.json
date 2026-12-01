@@ -6,7 +6,7 @@
   "round": 2,
   "created-utc": "2026-12-01 09:53",
   "verdict": "REVIEW_PASSED",
-  "summary": "REVIEW PASSED. Every round-1 finding of task T10 is fixed in commits ff319df24, adbcd43d4, 77338e1fc and a05bc2570. The rerun of scenario M1 is now a recorded probe that started all six agents. I checked its records against the local debug log, the request-cache tool lists and the transcripts, and they match. The tool-preference rule is now recorded as dropped as a general order, with its reason, and the governance ADR rows are correct. The ADR index row is inside the table. No live document names a profile. linter all, both validators, the contract check and the tests of both checks pass. AC1, AC5, AC6 and AC8 are verified and ticked. One nit and one suggestion remain, neither blocking.",
+  "summary": "REVIEW PASSED. Every round-1 finding of task T10 is fixed in commits `docs(issues): [#2904] record the rerun of scenario M1 for all six agents`, `docs(adrs): [#2904] correct the tool preference rule and the agent rows of the governance ADR`, `docs(agents): [#2904] stop naming profiles in the documentation index and the template catalog` and `docs(issues): [#2904] record the first task review of T10 and its fixes`. The rerun of scenario M1 is now a recorded probe that started all six agents. I checked its records against the local debug log, the request-cache tool lists and the transcripts, and they match. The tool-preference rule is now recorded as dropped as a general order, with its reason, and the governance ADR rows are correct. The ADR index row is inside the table. No live document names a profile. linter all, both validators, the contract check and the tests of both checks pass. AC1, AC5, AC6 and AC8 are verified and ticked. One nit and one suggestion remain, neither blocking.",
   "findings": [
     {
       "severity": "Nit",
@@ -21,7 +21,7 @@
   ],
   "questions": [],
   "evidence": [
-    "git diff 492821d8e HEAD: four new commits. They touch the governance ADR, docs/adrs/index.md, docs/index.md, docs/agents/README.md, docs/templates/README.md, the 2264 draft (D5 note), removed-profile-rules.md, manual-verification-evidence.md, the new evidence/m1-t10-run-records.md, ISSUE.md (progress log) and the round-1 reply file.",
+    "git diff `docs(issues): [#2904] record task T10 in the specification` HEAD: four new commits. They touch the governance ADR, docs/adrs/index.md, docs/index.md, docs/agents/README.md, docs/templates/README.md, the 2264 draft (D5 note), removed-profile-rules.md, manual-verification-evidence.md, the new evidence/m1-t10-run-records.md, ISSUE.md (progress log) and the round-1 reply file.",
     "Round-1 Major, tool preference: the removed-profile-rules.md row now says link-subissue-to-parent-issue holds the rule for sub-issues, and that it is dropped as a general order because open-pull-request prefers the CLI and create-feature-branch sets no order. The governance ADR row now matches open-pull-request (lines 13-14, 246) and link-subissue-to-parent-issue (line 119). Fixed.",
     "Round-1 Major, ADR index: the 20261201093816 row is now line 73, inside the table after 20261127063102, and the line after the lifecycle section is gone. Fixed.",
     "Round-1 Minor, governance 'Custom agents' row: the Portability risk, Review evidence (six agent files) and Limitation (model, tools and skills verified in Claude Code 2.1.318; cross-runtime behaviour unverified) cells are updated. Fixed.",
