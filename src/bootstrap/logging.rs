@@ -20,6 +20,7 @@
 //! formatted once, as with a single formatter. Each formatter has its own field formatter, so the
 //! fields of a span are neither missing nor repeated. The style is applied once.
 mod record;
+mod report;
 
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::{Arc, OnceLock};
@@ -37,6 +38,7 @@ use tracing_subscriber::util::SubscriberInitExt as _;
 use tracing_subscriber::{Layer, Registry, fmt, reload};
 
 use self::record::{FlatJson, JsonFields};
+pub use self::report::{install_panic_hook, report_help, report_startup_failure, report_usage_error};
 
 /// The position of every style in [`StyleLayers`].
 const FULL: u8 = 0;

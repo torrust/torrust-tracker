@@ -8,6 +8,6 @@ use torrust_tracker_lib::console::profiling::run;
 async fn main() -> ExitCode {
     match run().await {
         Ok(()) => ExitCode::SUCCESS,
-        Err(_) => ExitCode::FAILURE,
+        Err(error) => ExitCode::from(error.exit_code()),
     }
 }

@@ -169,7 +169,7 @@ use tokio::time::sleep;
 
 use crate::app;
 use crate::bootstrap::jobs::manager::JobManager;
-use crate::bootstrap::logging;
+use crate::bootstrap::{exit_code, logging};
 
 /// Errors that cause the profiling executable to exit unsuccessfully.
 #[derive(Debug, thiserror::Error)]
@@ -177,6 +177,20 @@ use crate::bootstrap::logging;
 pub enum Error {
     #[error("Tracker startup failed: {source}")]
     Startup { source: app::Error },
+
+    #[error("{message}")]
+    Usage { message: String },
+}
+
+impl Error {
+    /// The exit code of the executable for this error.
+    #[must_use]
+    pub const fn exit_code(&self) -> u8 {
+        match self {
+            Self::Startup { source } => source.exit_code(),
+            Self::Usage { .. } => exit_code::USAGE_ERROR,
+        }
+    }
 }
 
 /// Runs the tracker for the requested profiling duration.
@@ -186,27 +200,25 @@ pub enum Error {
 /// Returns an error if initial tracker startup fails.
 pub async fn run() -> Result<(), Error> {
     logging::install();
+    logging::install_panic_hook();
 
     // Parse command line arguments
     let args: Vec<String> = env::args().collect();
 
     // Ensure an argument for duration is provided
     if args.len() != 2 {
-        eprintln!("Usage: {} <duration_in_seconds>", args[0]);
-        return Ok(());
+        return Err(usage_error(format!("Usage: {} <duration_in_seconds>", args[0])));
     }
 
     // Parse duration argument
     let Ok(duration_secs) = args[1].parse::<u64>() else {
-        eprintln!("Invalid duration provided");
-        return Ok(());
+        return Err(usage_error("Invalid duration provided".to_owned()));
     };
 
     let (_app_container, jobs) = match app::start().await {
         Ok(application) => application,
         Err(error) => {
-            tracing::error!(%error, "Tracker startup failed");
-            eprintln!("Tracker startup failed: {error}");
+            logging::report_startup_failure(&error, error.exit_code());
             return Err(Error::Startup { source: error });
         }
     };
@@ -216,6 +228,12 @@ pub async fn run() -> Result<(), Error> {
     println!("Torrust successfully shutdown.");
 
     Ok(())
+}
+
+/// Reports an invalid command line as a `usage_error` record and returns it as the error of the run.
+fn usage_error(message: String) -> Error {
+    logging::report_usage_error(&message, exit_code::USAGE_ERROR);
+    Error::Usage { message }
 }
 
 async fn wait_for_shutdown(jobs: JobManager, run_duration: Duration) {

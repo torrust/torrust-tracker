@@ -286,3 +286,12 @@ compact: exit=0, stdout 25062 bytes, stderr 0 bytes
 The records written before the configuration is applied are in the `full` style, with colour codes, whatever `trace_style` says, because the style is not known yet. So a `json` stream, which was JSON only before this pull request, now opens with one text line, and the `pretty` and `compact` streams open with one line in the `full` layout. From `Logging initialized` on, each run is in its own style. This lasts until the second pull request of the issue, which writes these first records as JSON in every style (decision D1). No reader in the repository reads a JSON-only stream of the tracker today: the default style is `full`, and the end-to-end parser and the test harness read text.
 
 A run of the same four configurations less than a minute earlier, with the binary before the correction, showed a defect of the review fixes: a `WARN` record "The trace style was already applied and cannot change while the process runs" on every start. The comparison that detects a second, different style treated the first application as one. It was corrected before any commit, a unit test now fails on the wrong comparison, and the runs above have no such record (`grep -c "already applied"` on each stdout prints 0).
+
+### R0d: records of the third pull request (T6, T7)
+
+- Goal: record what the real binary writes for `--help`, an unknown argument and a missing configuration file.
+- Status: `DONE`
+
+#### Observed Result
+
+Run on 2026-12-01 with the binary built from the tree of the third pull request: `--help` writes one `help` record on stderr and exits 0; `--unknown` writes one `usage_error` record and exits 2; a missing configuration file writes one `startup_failure` record with `exit_code` 2 and exits 2. Stdout is empty in each case. A bind failure (exit 1) and a real panic record are covered by the integration and unit tests, not by a manual run.

@@ -15,7 +15,7 @@ use std::process::ExitCode;
 use clap::Parser;
 use torrust_tracker_lib::app;
 use torrust_tracker_lib::bootstrap::jobs::manager::ComponentResult;
-use torrust_tracker_lib::bootstrap::logging;
+use torrust_tracker_lib::bootstrap::{exit_code, logging};
 
 /// The name the supervisor logs for the component that never stops.
 const HUNG_COMPONENT: &str = "hung_component";
@@ -33,8 +33,12 @@ struct Cli {
 #[tokio::main]
 async fn main() -> ExitCode {
     logging::install();
+    logging::install_panic_hook();
 
-    let cli = Cli::parse();
+    let cli = match Cli::try_parse() {
+        Ok(cli) => cli,
+        Err(error) => return report_argument_error(&error),
+    };
 
     match app::start_with_explicit_config_toml_path(cli.config_toml_path).await {
         Ok((app_container, mut jobs)) => {
@@ -46,8 +50,9 @@ async fn main() -> ExitCode {
             app::run_until_shutdown_signal(app_container, jobs).await
         }
         Err(error) => {
-            report_startup_failure(&error);
-            ExitCode::FAILURE
+            let exit_code = error.exit_code();
+            logging::report_startup_failure(&error, exit_code);
+            ExitCode::from(exit_code)
         }
     }
 }
@@ -57,10 +62,13 @@ async fn never_stops() -> ComponentResult {
     std::future::pending().await
 }
 
-#[allow(
-    clippy::print_stderr,
-    reason = "process entry point reports user-facing startup failures on standard error"
-)]
-fn report_startup_failure(error: &app::Error) {
-    eprintln!("Tracker startup failed: {error}");
+/// Reports what `clap` stopped for as a record on standard error, like the shipped executable.
+fn report_argument_error(error: &clap::Error) -> ExitCode {
+    if error.use_stderr() {
+        logging::report_usage_error(&error.to_string(), exit_code::USAGE_ERROR);
+        ExitCode::from(exit_code::USAGE_ERROR)
+    } else {
+        logging::report_help(&error.to_string());
+        ExitCode::SUCCESS
+    }
 }
