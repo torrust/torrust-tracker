@@ -57,7 +57,7 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 - Current-tree verification: Read the legacy-upgrade part of `run_mysql_driver_tests` in `packages/tracker-core/src/databases/driver/mysql/mod.rs`: the lines for `torrents.completed`, `torrent_aggregate_metrics.value` and (in `assert_keys_survived_the_upgrade`) `keys.valid_until` all call `assert_mysql_column_type`; `git diff 162e74007 HEAD` shows the removed line is back. `TORRUST_TRACKER_CORE_RUN_MYSQL_DRIVER_TEST=true cargo test -p torrust-tracker-core --features db-compatibility-tests run_mysql_driver_tests` on `mysql:8.0`: 1 passed.
 - Resolution reference: test(tracker-core): [#3093] keep checking the widened download counter column after the upgrade
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_F1
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753614317
 
 ### F2 - The red output came from a draft of the tests, not from the commit the evidence names
 
@@ -70,7 +70,7 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 - Current-tree verification: Read V3 of `manual-verification-evidence.md`: both outputs show the panic lines 312:45 and 417:9 and the `right: "bigint"` line; the steps name the checkout, the removed migration and the restore. The logs of the two runs are the ones pasted.
 - Resolution reference: docs(issues): [#3093] correct the red runs, the commit references and the request order in the evidence
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_F2
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753614786
 
 ### F3 - Branch commit ids in the evidence, and a stale "head of the branch"
 
@@ -83,7 +83,7 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 - Current-tree verification: `grep -n "2aaf76600\|ee63553d4" docs/issues/open/3093-mysql-key-expiry-after-2038/*.md` prints nothing; read V3 initial state, step 3 and V4 step 1.
 - Resolution reference: docs(issues): [#3093] correct the red runs, the commit references and the request order in the evidence
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_F3
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753615229
 
 ### F4 - The shared scenario does run in the default cargo test, on SQLite
 
@@ -96,7 +96,7 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 - Current-tree verification: Read the opening of `test-design-review.md`; read the PR description after the edit. `cargo test -p torrust-tracker-core` (SQLite scenarios) passed 353 tests at the fix commit.
 - Resolution reference: docs(issues): [#3093] say that the shared scenario runs on SQLite and that the limit is a constant
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_F4
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753615628
 
 ### F5 - 2147483647 is a literal written twice
 
@@ -109,7 +109,7 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 - Current-tree verification: `grep -n "2_147_483_647\|2147483647" packages/tracker-core/src/databases/driver/mysql/mod.rs` shows the definition and doc comment only, no other literal; MySQL 8.0 `run_mysql_driver_tests`: 1 passed.
 - Resolution reference: test(tracker-core): [#3093] name the largest expiry of the legacy MySQL key column
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_F5
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753616004
 
 ### F6 - Request 3 of V4 is stamped before request 2
 
@@ -122,7 +122,7 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 - Current-tree verification: Read V4 "Observed Result": no stamp after the request titles, the explanation, and the quoted log lines.
 - Resolution reference: docs(issues): [#3093] correct the red runs, the commit references and the request order in the evidence
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_F6
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753616395
 
 ### F7 - The PR description's commit list omits the last commit
 
@@ -133,10 +133,14 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 - Concern: The review body says the description's commit list omits the last commit (the one that links the PR in the spec).
 - Solution: Edited the PR description: the list names the commits of the branch, including the ones of this review round.
 - Current-tree verification: Read the PR description after the edit (`gh-bot pr view 3106 --json body`): the Commits section lists every commit of `torrust/develop..HEAD` by subject.
-- Resolution reference: REPLY_F7
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3106#issuecomment-7310185323
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_F7
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#issuecomment-7310185323
 
 ## Processing Log
 
 - 2026-12-01 11:44 UTC - Started audit: review 6130430465 of da2ce7 (submitted 2026-12-01 11:36 UTC, APPROVED) has six inline findings (F1 to F6) and one finding in its body (F7), all recorded and decided against the current tree.
+- 2026-12-01 11:46 UTC - Edited the PR description (F4 Validation wording, F7 commit list); GitHub `updated_at` 11:46:27 UTC.
+- 2026-12-01 11:48 UTC - Pushed the fixes of F1 to F6 (head `50ed1095a`), then replied on the six threads (11:48:41 to 11:48:52 UTC).
+- 2026-12-01 11:49 UTC - Posted the consolidated PR response that covers review 6130430465 and F1 to F7 (11:49:00 UTC).
+- 2026-12-01 11:49 UTC - Resolved the six threads; GraphQL shows 0 unresolved threads. The audit record is committed after the replies; its commit follows in a separate push.
