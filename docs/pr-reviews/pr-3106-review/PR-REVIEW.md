@@ -32,7 +32,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads, F7 is an assertion of its body) and coderabbitai[bot] 6130714112 (F8 and F9, its two inline threads; the body of the review only repeats them as a prompt). Review 6129277213 (claude[bot], fork notice) and CodeRabbit's rate-limit comment contain no finding and have no row; the account `claude[bot]` is not on the list of reviewers whose findings are processed.
+Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads, F7 is an assertion of its body) and coderabbitai[bot] 6130714112 (F8 and F9, its two inline threads; the body of the review only repeats them as a prompt), then da2ce7 6131128416 (APPROVED; F10 to F14 are its inline comments, F15 is an assertion of its body). Review 6130847251 of coderabbitai[bot] holds only its reply in the thread of F9, withdrawing that finding: no finding and no row. Review 6129277213 (claude[bot], fork notice) and CodeRabbit's rate-limit comment contain no finding and have no row; the account `claude[bot]` is not on the list of reviewers whose findings are processed.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -45,6 +45,12 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 | F7 | review-finding:pr-3106-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F8 | review-finding:pr-3106-f8 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3106-f9 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3106-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3106-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3106-f12 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3106-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3106-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3106-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -165,6 +171,84 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753735590
 
+### F10 - The audit record cites branch commit ids
+
+- PR number: 3106
+- Source review ID: 6131128416
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753976017
+- Concern: The audit record named commits by short branch commit id (in the finding details and in the Processing Log), while the Completion Rules say to cite a fix by its Conventional Commit subject, never by a branch SHA.
+- Solution: Replaced the ids in the finding details and in the log by commit subjects or descriptions. The log is append-only, so the entries that carried ids got a correction entry that names what was rewritten.
+- Current-tree verification: `grep -nE '[0-9a-f]{9}' docs/pr-reviews/pr-3106-review/PR-REVIEW.md` lists no branch commit id (the merge base of `develop` and discussion, comment and review numbers aside).
+- Resolution reference: docs(pr-reviews): [#3093] cite commits by subject in the audit record and add the completion rules
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4754053991
+
+### F11 - "The run at the current head is pending" describes a moment, not the tree
+
+- PR number: 3106
+- Source review ID: 6131128416
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753976024
+- Concern: The spec (T3 row, acceptance line) and the evidence (V3, failures list) said the 8.4 run at the current head was pending, which goes stale at the next push and after merge.
+- Solution: Recorded the MySQL 8.4 job result with the subject of the commit it ran on, as the 8.0 runs are: it passed at the first head and on the commit that records the second review round (job 142624742084, completed 12:07 UTC). No statement says "current head" any more.
+- Current-tree verification: Read the T3 row, the acceptance line, V3 and the failures list; the job result was read with `gh-bot api repos/torrust/torrust-tracker/commits/<head>/check-runs`: `completed/success` for 8.4 and 8.0.
+- Resolution reference: docs(issues): [#3093] record the MySQL 8.4 result by commit, quote the log lines whole and fix a doubled word
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4754055475
+
+### F12 - Doubled "the" in V3
+
+- PR number: 3106
+- Source review ID: 6131128416
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753976033
+- Concern: "Red runs on the" continued as "the test code" on the next line.
+- Solution: Removed the duplicate word.
+- Current-tree verification: Read V3 initial state: it now reads "Red runs on the test code of the commit".
+- Resolution reference: docs(issues): [#3093] record the MySQL 8.4 result by commit, quote the log lines whole and fix a doubled word
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4754055911
+
+### F13 - More than the colour codes was cut from the V4 log lines
+
+- PR number: 3106
+- Source review ID: 6131128416
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753976040
+- Concern: The four quoted tracker log lines lacked the fields that the REST API logs on every response event (`server_socket_addr`, `service_binding`, `request_id`) and the span's `version`.
+- Solution: Quoted the four lines whole from the log file of that run, with only the colour codes removed, and said so.
+- Current-tree verification: Read V4 "Observed Result": each line has the span fields, `latency_ms`, `status_code`, `server_socket_addr`, `service_binding` and `request_id`; compared with the log file of the run.
+- Resolution reference: docs(issues): [#3093] record the MySQL 8.4 result by commit, quote the log lines whole and fix a doubled word
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4754056322
+
+### F14 - The audit record lacks the template's Completion Rules
+
+- PR number: 3106
+- Source review ID: 6131128416
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753976057
+- Concern: `docs/templates/PR-REVIEW-TEMPLATE.md` marks the `## Completion Rules` section as copied verbatim into each audit record; this record ended at the Processing Log.
+- Solution: Copied the section verbatim from the template to the end of the record.
+- Current-tree verification: Compared the section with the template (`diff` of the two sections is empty).
+- Resolution reference: docs(pr-reviews): [#3093] cite commits by subject in the audit record and add the completion rules
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4754056778
+
+### F15 - The description's commit list stops before the three latest commits
+
+- PR number: 3106
+- Source review ID: 6131128416
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3106#pullrequestreview-6131128416
+- Concern: The review body says the description's commit list stops before the three latest commits.
+- Solution: Edited the PR description: the Commits section lists every commit of the branch up to the last round and says that later commits only record review rounds.
+- Current-tree verification: Read the PR description after the edit and compared it with `git log --reverse --format=%s torrust/develop..HEAD`: every subject is listed.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3106#issuecomment-7311149690
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#issuecomment-7311149690
+
 ## Processing Log
 
 - 2026-12-01 11:44 UTC - Started audit: review 6130430465 of da2ce7 (submitted 2026-12-01 11:36 UTC, APPROVED) has six inline findings (F1 to F6) and one finding in its body (F7), all recorded and decided against the current tree.
@@ -174,6 +258,7 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 - 2026-12-01 11:49 UTC - Resolved the six threads; GraphQL shows 0 unresolved threads. The audit record is committed after the replies; its commit follows in a separate push.
 - 2026-12-01 11:58 UTC - Review 6130714112 of coderabbitai[bot] (submitted 11:53 UTC, on the head that precedes the commit `docs(pr-reviews): [#3093] record the first review round of PR 3106 in the audit record`): F8 and F9 recorded. Pushed the fix of F8 (`docs(issues): [#3093] state which MySQL 8.4 result exists in the spec and the evidence`), then replied on both threads and resolved them; GraphQL shows 0 unresolved. F9 was already fixed by the commit that follows the head the review read.
 - 2026-12-01 12:22 UTC - Correction: in review round 3 the short commit ids in the entries of 11:48 UTC and 11:58 UTC of this log, and in the Solution of F9 and the verification of F3, were replaced by commit subjects or descriptions, because a branch commit id is not a stable reference (review 6131128416, F10). No other content of those entries changed.
+- 2026-12-01 12:28 UTC - Review 6131128416 of da2ce7 (approved, submitted 12:19 UTC): F10 to F15 recorded. Pushed the fixes (the two commits `docs(issues): [#3093] record the MySQL 8.4 result by commit, quote the log lines whole and fix a doubled word` and `docs(pr-reviews): [#3093] cite commits by subject in the audit record and add the completion rules`), replied on the five threads, edited the PR description and posted the consolidated response (12:27 UTC); resolved the threads, GraphQL shows 0 unresolved.
 
 ## Completion Rules
 
