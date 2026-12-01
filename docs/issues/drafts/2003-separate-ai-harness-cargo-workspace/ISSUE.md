@@ -77,8 +77,11 @@ precedent and the EPIC #1669 package extractions) possible later.
 - Remove the interim harness allow-list block from `.dockerignore` (introduced by #2298) once the
   crates are no longer tracker workspace members.
 - Update `add-workspace-member` and any skill that names a harness crate path or `-p` name.
-- Move the AI-harness ADRs from `docs/adrs/` into the harness workspace, starting with
-  `20261201093816_use_claude_code_as_the_ai_harness_and_prefer_open_agent_standards.md` (decision D10 of issue #2904), and say in `docs/adrs/index.md` where they went.
+- Decide whether the AI-harness ADRs move from `docs/adrs/` into the harness workspace, judging each
+  by the scope rule of `docs/adrs/README.md` (repository-wide decisions stay in the root collection).
+  `20261201093816_use_claude_code_as_the_ai_harness_and_prefer_open_agent_standards.md` is named
+  among the candidates (decision D10 of issue #2904) and may stay. Say in `docs/adrs/index.md` where
+  an ADR that moves went.
 
 ### Out of Scope
 
