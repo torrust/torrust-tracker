@@ -193,7 +193,7 @@ The following services are provided by the default configuration:
 
 ### Logs
 
-The tracker writes its logs on standard error and nothing on standard output; with the default `trace_style` (`json`) each record is one JSON object per line, and `trace_style` can select a text style instead. Redirect standard error to keep them (`target/release/torrust-tracker 2> tracker.log`; `cargo run` adds its own status lines to that stream), or both streams with `2>&1`. [docs/logging.md](./docs/logging.md) describes the records, the text styles and what changed in 4.0.0.
+The tracker writes its logs on standard error and nothing on standard output; with the default `trace_style` (`json`) each record is one JSON object per line, and `trace_style` can select a text style instead. Redirect standard error to keep them (`cargo run 2> tracker.log`; `cargo` adds its own status lines to that stream, which `jq -R 'fromjson?'` skips), or both streams with `2>&1`. [docs/logging.md](./docs/logging.md) describes the records, the text styles and what changed in 4.0.0.
 
 ## Documentation
 
