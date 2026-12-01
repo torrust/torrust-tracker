@@ -1,0 +1,201 @@
+---
+semantic-links:
+  skill-links:
+    - process-pr-review
+  related-artifacts:
+    - .claude/skills/process-pr-review/SKILL.md
+---
+
+<!-- skill-link: process-pr-review -->
+
+# PR #3127 Review Audit
+
+Source: pull-request reviews and inline review threads for https://github.com/torrust/torrust-tracker/pull/3127.
+
+## Ownership
+
+The PR author owns this tracked audit record. Reviewers, including repository review agents,
+deliver findings through GitHub and have no repository-artifact obligation.
+
+- Post-merge workflow approval: N/A
+
+## Status Values
+
+- Relationship: `ORIGINAL`, `RE_RAISE_OF:<FindingId>`
+- Disposition: `FIXED`, `NO_ACTION`, `SUPERSEDED`, `FOLLOW_UP`
+- Thread state: `OPEN`, `RESOLVED`, `NON_RESOLVABLE`, `SUPERSEDED`. `OPEN` applies prospectively
+  to audits created or updated for approved follow-up work; historical audits remain valid without
+  bulk migration.
+- Severity: `Blocker`, `Major`, `Minor`, `Nit`, `Suggestion`; append `(inferred)` when derived
+  from free prose.
+- Reviewer: the author's GitHub login, for example `da2ce7` or `coderabbitai[bot]`; `unknown`
+  when GitHub shows no author
+- Category: `link-integrity`, `formatting`, `metadata`, `testing`, `correctness`,
+  `documentation`, `maintainability`, `security`, `other`
+- An outdated thread whose concern was fixed is `FIXED`/`RESOLVED`, even when GitHub marks the
+  original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
+  for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work.
+- When the current identity cannot resolve a thread (`viewerCanResolve` is `false`), keep the
+  disposition established from the current tree and record `Thread state=OPEN`. The reviewer or PR
+  author resolves it; permission says nothing about whether the concern was fixed.
+
+## Findings
+
+Review 6139298747 (`claude[bot]`) has no finding: it only says that automated review is disabled for a pull request from a fork. CodeRabbit's comment 7324354886 is a rate-limit notice with no finding.
+
+| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
+| ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
+| F1 | review-finding:pr-3127-f1 | da2ce7 | Major | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3127-f2 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3127-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3127-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3127-f5 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3127-f6 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3127-f7 | da2ce7 | Minor | other | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3127-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3127-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+
+## Finding Details
+
+### F1 - Dropping trace_style full breaks the cleanup skill's log checks
+
+- PR number: 3127
+- Source review ID: 6139753239
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760670853
+- Concern: The cleanup skill's configuration no longer sets `trace_style = "full"`, so its log is JSON, but its checks still looked for `peers=0` and `job=torrent_cleanup`, which match nothing in JSON.
+- Solution: The checks use `jq` over the JSON records (`select(.peers == 0)` and `select(.job == "torrent_cleanup")`) and the expected text names the JSON fields.
+- Current-tree verification: The two filters were run against the log of a real 4-second run and printed the cleanup records, the `peers` record and the job completion record.
+- Resolution reference: fix(skills): [#2766] read the JSON records in the cleanup skill and correct the API address
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4760670853
+
+### F2 - The jq hint fails on cargo run output
+
+- PR number: 3127
+- Source review ID: 6139753239
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760670863
+- Concern: `cargo run` writes its status lines on the same stream before the first record, so a `jq` over the stream stops at the first line that is not JSON.
+- Solution: The local-run skill's filter uses `-R 'fromjson?'`; the README and `docs/logging.md` say to run the built binary and give the same filter for streams with other lines.
+- Current-tree verification: `grep -n "fromjson" docs/logging.md .claude/skills/run-tracker-locally/SKILL.md` finds the filter and the explanation.
+- Resolution reference: docs(logging): [#2766] correct the logging page for cargo run, the container trace, the path field and the 3.0.0 baseline
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4760670863
+
+### F3 - The path value in the example is not what the code writes
+
+- PR number: 3127
+- Source review ID: 6139753239
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760670872
+- Concern: The configuration crate records `path = ?path`, the `Debug` form, so the record carries the quotes inside the value.
+- Solution: The example shows the real value, `"path":"\"tracker.toml\""`.
+- Current-tree verification: A real run printed `"path":"\".tmp/v/cleanup.toml\""` (evidence R0 and the run of 2026-12-01).
+- Resolution reference: docs(logging): [#2766] correct the logging page for cargo run, the container trace, the path field and the 3.0.0 baseline
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4760670872
+
+### F4 - In a container the stream is not only JSON yet
+
+- PR number: 3127
+- Source review ID: 6139753239
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760670877
+- Concern: The entry script's `set -x` trace shares the stream with the JSON records, so the recipes stop at the first trace line.
+- Solution: The page names the trace lines (issue #3125) and gives the filter that skips lines that are not JSON.
+- Current-tree verification: `grep -n "3125" docs/logging.md` finds the paragraph.
+- Resolution reference: docs(logging): [#2766] correct the logging page for cargo run, the container trace, the path field and the 3.0.0 baseline
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4760670877
+
+### F5 - Text log samples remain in the profiling and benchmarking guides
+
+- PR number: 3127
+- Source review ID: 6139753239
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760670886
+- Concern: `docs/profiling.md` and `docs/benchmarking.md` still showed text log lines that the binary no longer writes.
+- Solution: The samples are JSON records with the messages the code writes.
+- Current-tree verification: `grep -n "Loading configuration file" docs/profiling.md` prints nothing; the benchmarking sample is the JSON form of `handlers/error.rs`.
+- Resolution reference: docs(logging): [#2766] correct the remaining text log samples and document the removed subscriber setup
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4760670886
+
+### F6 - The pointer to the migration guide leads nowhere
+
+- PR number: 3127
+- Source review ID: 6139753239
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760670893
+- Concern: `logging.md` sends a reader to the migration guide, which had no word about the removed subscriber setup.
+- Solution: The guide has a section that says what was removed and gives a minimal subscriber setup; the page names the section.
+- Current-tree verification: `grep -n "no longer installs a subscriber" packages/configuration/docs/migrate-v2-to-v3.md docs/logging.md` finds both.
+- Resolution reference: docs(logging): [#2766] correct the remaining text log samples and document the removed subscriber setup
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4760670893
+
+### F7 - AC10 is ticked by the change that implements it
+
+- PR number: 3127
+- Source review ID: 6139753239
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760670904
+- Concern: The implementer does not tick the acceptance criteria; the reviewer does.
+- Solution: The two boxes ticked by this pull request are unticked. The completion review (a retrospective or a log line saying why none is needed) is recorded at the close-out, after the merge.
+- Current-tree verification: `grep -c "\[x\] AC10" docs/issues/open/2766-2758-daemon-json-logging/ISSUE.md` prints 0.
+- Resolution reference: docs(issues): [#2766] leave the acceptance criteria to the reviewer
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4760670904
+
+### F8 - Items 4 and 5 describe the develop line, not the 3.0.0 release
+
+- PR number: 3127
+- Source review ID: 6139753239
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760670909
+- Concern: In the 3.0.0 release a configuration error panicked (exit 101) and the binary parsed no arguments.
+- Solution: Items 4 and 5 name both baselines, the release and the development line before 4.0.0.
+- Current-tree verification: `git show v3.0.0:src/bootstrap/config.rs | grep -n expect` finds the `expect` calls; the section names 3.0.0.
+- Resolution reference: docs(logging): [#2766] correct the logging page for cargo run, the container trace, the path field and the 3.0.0 baseline
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4760670909
+
+### F9 - The API binds 0.0.0.0:1212 in the development configuration
+
+- PR number: 3127
+- Source review ID: 6139753239
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760670920
+- Concern: The development configuration binds the API to `0.0.0.0:1212`, so the record reads that address.
+- Solution: The sample record in the setup skill shows `http://0.0.0.0:1212`.
+- Current-tree verification: `grep -n "1212" .claude/skills/setup-dev-environment/SKILL.md` shows `0.0.0.0:1212`.
+- Resolution reference: fix(skills): [#2766] read the JSON records in the cleanup skill and correct the API address
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4760670920
+
+## Processing Log
+
+- 2026-12-01 20:15 UTC - Review 6139298747 (`claude[bot]`) and CodeRabbit's comment 7324354886 arrived; neither has a finding.
+- 2026-12-01 20:40 UTC - da2ce7's review 6139753239 arrived with F1 to F9, each on an inline thread (one Major, six Minor, two Nits).
+- 2026-12-01 20:50 UTC - Committed the fixes for F1 to F9 in four commits and created this record before the first reply.
+
+## Completion Rules
+
+- Re-derive the reply claim against the current tree before replying or resolving a thread.
+- Reply on every resolvable thread before resolving it.
+- For an outdated thread whose concern was fixed, record `Disposition=FIXED` and
+  `Thread state=RESOLVED`, even if GitHub marks the thread outdated after the push. For a
+  duplicate, superseded, or no-change in-PR thread, reply exactly
+  `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
+  `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work. When the current identity cannot resolve a thread
+  (`viewerCanResolve` is `false`), still reply, keep the disposition established from the current
+  tree, and record `Thread state=OPEN`; the reviewer or PR author resolves it.
+- A consolidated PR conversation response may cover multiple review rounds only when it names
+  every review ID and every finding ID with its disposition and resolution reference. Record its
+  durable URL in each related row.
+- Cite a fix by its unique Conventional Commit subject or durable reply URL, never by a branch SHA
+  that can change after a rebase.
+- Refresh review threads using GraphQL and confirm that no unresolved actionable thread remains.
