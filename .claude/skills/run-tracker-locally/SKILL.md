@@ -38,14 +38,14 @@ To run the tracker with default development configuration:
 cargo run
 ```
 
-The tracker will start and you will see console output (logs) indicating where it's loading configuration from.
+The tracker will start and write its logs on standard error, one JSON record per line (nothing goes to standard output; see [docs/logging.md](../../../docs/logging.md)). The first records say where it loads the configuration from.
 
 ## Default Development Configuration
 
 When you run `cargo run` from the repository root, the tracker loads the default development configuration:
 
 ```text
-Loading extra configuration from default configuration file: `./share/default/config/tracker.development.sqlite3.toml` ...
+{"timestamp":"…","level":"INFO","kind":"log","target":"torrust_tracker_configuration","message":"Loading extra configuration from default configuration file: `./share/default/config/tracker.development.sqlite3.toml` ..."}
 ```
 
 **Default database**: SQLite3  
@@ -164,7 +164,7 @@ openssl req -x509 -out .tmp/localhost.crt -keyout .tmp/localhost.key \
 cargo run --bin torrust-tracker -- --config-toml-path "$PWD/.tmp/local-tls.toml"
 ```
 
-Read the startup log to obtain the final port assigned to a `:0` binding.
+Read the startup log (standard error; `jq -r 'select(.message | startswith("Started on")) | .message'` prints the addresses) to obtain the final port assigned to a `:0` binding.
 It will report an `https://` URL when TLS is enabled.
 
 1. Probe the listener. `--insecure` is appropriate only for this temporary

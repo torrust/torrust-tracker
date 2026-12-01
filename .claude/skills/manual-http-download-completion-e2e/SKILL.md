@@ -47,12 +47,12 @@ In terminal A:
 cargo run
 ```
 
-Expected startup excerpt:
+Expected startup excerpt (JSON records on standard error, see [docs/logging.md](../../../docs/logging.md)):
 
 ```text
-Loading extra configuration from default configuration file: `./share/default/config/tracker.development.sqlite3.toml` ...
-... HTTP TRACKER: Started on: http://0.0.0.0:7070
-... API: Started on: http://0.0.0.0:1212
+{"…","target":"torrust_tracker_configuration","message":"Loading extra configuration from default configuration file: `./share/default/config/tracker.development.sqlite3.toml` ..."}
+{"…","target":"HTTP TRACKER","message":"Started on: http://0.0.0.0:7070"}
+{"…","target":"API","message":"Started on: http://0.0.0.0:1212"}
 ```
 
 ## 2. Define test values

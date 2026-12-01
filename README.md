@@ -191,6 +191,10 @@ The following services are provided by the default configuration:
 - API _(management)_
   - Binds to `0.0.0.0:1212`; the default token is `MyAccessToken`.
 
+### Logs
+
+The tracker writes its logs on standard error, one JSON object per line, and nothing on standard output. Redirect standard error to keep them (`cargo run 2> tracker.log`), or both streams with `2>&1`. [docs/logging.md](./docs/logging.md) describes the records, the text styles and what changed in 4.0.0.
+
 ## Documentation
 
 You can read the [latest documentation][docs] from <https://docs.rs/>.

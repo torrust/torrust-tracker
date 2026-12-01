@@ -116,6 +116,10 @@ RUSTFLAGS='-g' cargo build --release --bin profiling \
      ./target/release/profiling 60
 ```
 
+The `profiling` binary writes its logs as JSON lines on standard error, like the tracker (see
+[logging.md](./logging.md)). Valgrind prints its own messages on standard error too, so the log records and
+those messages share one stream.
+
 > NOTICE: You should make requests to the services you want to profile. For example, using the [UDP load test](./benchmarking.md#e2e-udp-load-testing).
 
 After running the tracker with `<valgrind` it generates a file `callgrind.out`

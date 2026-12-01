@@ -36,7 +36,6 @@ schema_version = "3.0.0"
 
 [logging]
 trace_filter = "info"
-trace_style = "full"
 
 [core]
 inactive_peer_cleanup_interval = 1
@@ -77,6 +76,8 @@ cargo build --bin torrust-tracker
 TORRUST_TRACKER_CONFIG_TOML_PATH="$PWD/.tmp/torrent-cleanup-e2e.toml" \
   ./target/debug/torrust-tracker 2>&1 | tee .tmp/torrent-cleanup-e2e.log
 ```
+
+The tracker writes its logs as JSON lines on standard error (see [docs/logging.md](../../../docs/logging.md)), so `2>&1` is what puts them in the file.
 
 Confirm that the isolated services are listening and identify the direct
 executable PID. Do not signal a shell or `cargo run` parent.

@@ -557,6 +557,7 @@ srcset
 sscanf
 stabilised
 stackoverflow
+startswith
 staticlib
 strconv
 strfmon

@@ -710,11 +710,14 @@ You should see something like this:
 [+] Running 2/2
  ⠿ Group intelligent-hawking  Created                                                                                                                                                                    5.0s
  ⠿ intelligent-hawking        Created                                                                                                                                                                   41.7s
-2022-12-08T18:39:19.697869300+00:00 [torrust_tracker::logging][INFO] logging initialized.
-2022-12-08T18:39:19.712651100+00:00 [torrust_tracker::jobs::udp_tracker][INFO] Starting UDP server on: 0.0.0.0:6969
-2022-12-08T18:39:19.712792700+00:00 [torrust_tracker::jobs::tracker_api][INFO] Starting Torrust API server on: 0.0.0.0:1212
-2022-12-08T18:39:19.725124+00:00 [torrust_tracker::jobs::tracker_api][INFO] Torrust API server started
+{"timestamp":"2026-12-01T19:48:11.847524Z","level":"INFO","kind":"log","target":"torrust_tracker_lib::bootstrap::logging","message":"Logging initialized"}
+{"timestamp":"2026-12-01T19:48:11.868790Z","level":"INFO","kind":"log","target":"UDP TRACKER","message":"Started on: udp://0.0.0.0:6969"}
+{"timestamp":"2026-12-01T19:48:11.869131Z","level":"INFO","kind":"log","target":"API","message":"Started on: http://0.0.0.0:1212"}
 ```
+
+The tracker writes its logs on standard error, one JSON object per line. `docker logs <container>` and
+`podman logs <container>` show them (both capture standard output and standard error); see
+[logging.md](./logging.md) for the format.
 
 You can see the container with:
 

@@ -157,6 +157,12 @@
 //! cargo run --release
 //! ```
 //!
+//! The tracker writes its logs on standard error, one JSON object per line, and nothing on
+//! standard output. To keep them, redirect standard error (`2> tracker.log`), or both streams
+//! (`> tracker.log 2>&1`). See
+//! [the logging documentation](https://github.com/torrust/torrust-tracker/blob/develop/docs/logging.md)
+//! for the record format and the text styles.
+//!
 //! ## Run with docker
 //!
 //! You can run the tracker with a pre-built docker image. Please refer to the
