@@ -42,13 +42,16 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Finding F1 comes from review 6128480347 by `coderabbitai[bot]` (one inline comment, labelled Minor). Findings F2 to F4 come from review 6130324724 by `da2ce7` (an approval with three inline comments: one Minor, two Nits). The `claude[bot]` review (6128435390, automated review is disabled for fork pull requests) and the `coderabbitai[bot]` summary comment (7306720032) hold no actionable assertion and have no row.
+Finding F1 comes from review 6128480347 by `coderabbitai[bot]` (one inline comment, labelled Minor). Findings F2 to F4 come from review 6130324724 by `da2ce7` (an approval with three inline comments: one Minor, two Nits). Findings F5 and F6 come from review 6130468429 by `coderabbitai[bot]` (two inline comments, each labelled Minor), which checked the head of the second push. The `claude[bot]` review (6128435390, automated review is disabled for fork pull requests) and the `coderabbitai[bot]` summary comment (7306720032) hold no actionable assertion and have no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3102-f1 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
-| F2 | review-finding:pr-3102-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3102-f3 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
+| F2 | review-finding:pr-3102-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3102-f3 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3102-f4 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3102-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3102-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -91,13 +94,54 @@ Finding F1 comes from review 6128480347 by `coderabbitai[bot]` (one inline comme
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3102#discussion_r4753475402
 
+### F4 - The audit record cites two branch commits by id
+
+- PR number: 3102
+- Source review ID: 6130324724
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3102#discussion_r4753406363
+- Concern: Two Processing Log entries of the first round cited two branch commits by their abbreviated ids (the heads of the first two pushes); the `open-pull-request` skill asks a review audit to cite a branch commit by its subject, whether or not the branch is later rebased.
+- Solution: Both entries now name the commit by its subject. Those two entries were rewritten in place, so a log entry of this round records that, as the process asks. Sweep for the same mistake: the new log entry of this round cited a commit id too and was changed to say "the head of the audit-record commit"; a `git grep` of `docs` for the abbreviated ids of the three commits that this pull request had at the time (the first two pushes and the audit-record commit) finds nothing after the fix.
+- Current-tree verification: the `git grep` above prints nothing; the validator passes.
+- Resolution reference: docs(pr-reviews): [#3000] record findings F2 and F3 of the pull request 3102 review and cite commits by subject
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3102#discussion_r4753523161
+
+### F5 - Scenario M4 is marked DONE for a run that used SQLite instead of MySQL or PostgreSQL
+
+- PR number: 3102
+- Source review ID: 6130468429
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3102#discussion_r4753505154
+- Concern: The fix of F2 marked scenario M4 `DONE`, but its steps name a MySQL or PostgreSQL tracker and the recorded run is on SQLite; mark it incomplete until the required run is recorded, or revise the scenario.
+- Solution: The finding is valid, and the statement of F2 that both tables were filled "from the evidence" went further than the evidence for this row. M4 is split into M4a (the SQLite variant that ran: `DONE`) and M4b (the original scenario on MySQL or PostgreSQL: `BLOCKED`, not run, with the reason the evidence file records and the note that a manual run is still open). The scenario text was not rewritten to fit the run: the original steps stay on M4b. Sweep for the same mistake: M6 had the same fault (F6), and the five other manual rows and the acceptance rows were rechecked against the evidence sections they cite.
+- Current-tree verification: `grep -n "^| M4" docs/issues/closed/3000-2993-si-b-client-error-text-policy/ISSUE.md` shows the rows M4a (`DONE`) and M4b (`BLOCKED`).
+- Resolution reference: docs(issues): [#3000] split the manual scenarios that did not run from the ones that did
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3102#discussion_r4753574324
+
+### F6 - Scenario M6 is marked DONE although only the services-up case ran
+
+- PR number: 3102
+- Source review ID: 6130468429
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3102#discussion_r4753505174
+- Concern: Scenario M6 was marked `DONE`, but the tracker run covers only the services-up case, not a failed probe or the shutdown; the contract tests do not complete the manual scenario.
+- Solution: The finding is valid. M6 is split into M6a (all services up: `DONE`) and M6b (the failed-probe and shutting-down cases as the scenario states them: `BLOCKED`, not run, with the reason the evidence file records and the contract tests of T7b named as coverage, distinct from manual evidence). AC2b now says those two cases were checked by the contract tests only.
+- Current-tree verification: `grep -n "^| M6" docs/issues/closed/3000-2993-si-b-client-error-text-policy/ISSUE.md` shows the rows M6a (`DONE`) and M6b (`BLOCKED`).
+- Resolution reference: docs(issues): [#3000] split the manual scenarios that did not run from the ones that did
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3102#discussion_r4753574805
+
 ## Processing Log
 
 - 2026-12-01 09:30 UTC - Review 6128480347 (one finding) arrived at 09:30:02 UTC, three minutes after the pull request was opened (the head then was the archive commit `chore(issues): [#3000] archive the spec of issue 3000 to docs/issues/closed`). The finding was checked against the tree and is valid: the archive commit had ticked the reviewer checkpoint on the strength of the `ACK`. Statement sweep: the archive commit body says only "tick the three close-out checkboxes" (history, kept, the fix commit explains), and the pull request body says the reviewer checkpoint was ticked on the strength of the `ACK`, which is corrected in the same round.
 - 2026-12-01 09:33 UTC - Started this audit record, before any reply to the review was posted (no reply exists yet).
 - 2026-12-01 09:36 UTC - Pushed the fix commit (the head then was the commit `docs(issues): [#3000] leave the reviewer checkpoint unticked as no criterion validation is recorded`) and corrected the sentence of the pull request body, both before the reply. Posted the reply on the F1 thread at 09:36:06 UTC (GitHub `created_at`), with the disposition, the verification and the resolution reference. The audit record was kept out of that push so that the pushed head never shows a reply URL as `PENDING` (finding F6 of the audit of pull request 3089).
 - 2026-12-01 09:36 UTC - Refreshed the thread data with GraphQL: the F1 thread is resolved, by `coderabbitai[bot]` (`viewerCanResolve` is `false` for the bot identity of this pull request), so I resolved none myself. No unresolved actionable thread remains.
-- 2026-12-01 11:36 UTC - Review 6130324724 by `da2ce7` (an approval of head `4c24391a2` at the time, with three inline comments) arrived at 11:29 UTC. Each finding was checked against the tree and all three are valid. Fixed F2 and F3 in one signed commit each and pushed them before replying (push output at 11:35:36 UTC); replied on the F2 and F3 threads at 11:35:56 and 11:35:58 UTC (GitHub `created_at`). F4 (this record cited two branch commits by id) is fixed in this commit by naming the subjects in the two log entries of 09:30 and 09:36 UTC; those two entries were rewritten in place for that and this entry is the correction the process asks for. The F4 row, its reply and the thread resolution follow. The pull request head changed after the maintainer's `ACK`, which named `4c24391a2`: the maintainer needs to `ACK` the new head.
+- 2026-12-01 11:36 UTC - Review 6130324724 by `da2ce7` (an approval of the head of the audit-record commit, with three inline comments) arrived at 11:29 UTC. Each finding was checked against the tree and all three are valid. Fixed F2 and F3 in one signed commit each and pushed them before replying (push output at 11:35:36 UTC); replied on the F2 and F3 threads at 11:35:56 and 11:35:58 UTC (GitHub `created_at`). F4 (this record cited two branch commits by id) is fixed in this commit by naming the subjects in the two log entries of 09:30 and 09:36 UTC; those two entries were rewritten in place for that and this entry is the correction the process asks for. The F4 row, its reply and the thread resolution follow. The pull request head changed after the maintainer's `ACK` of the earlier head: the maintainer needs to `ACK` the new head.
+- 2026-12-01 11:49 UTC - Posted the reply on the F4 thread at 11:40:23 UTC (GitHub `created_at`) after pushing the commit that fixes it (push output at 11:40:15 UTC). Review 6130468429 by `coderabbitai[bot]` (two inline comments, 11:38:41 UTC) checked the head of the second push and found two valid faults in my fix of F2: scenarios M4 and M6 were marked `DONE` for runs that did not perform them as written. Fixed both in one signed commit that splits each scenario into the case that ran and the case that did not (F5, F6), pushed at 11:45:01 UTC, and replied on both threads at 11:45:10 and 11:45:12 UTC. The sweep for the same fault found a third instance, the expected result of M1 ("the log holds the detail"), which the recorded log line of the `500` does not show: fixed in its own signed commit and pushed at 11:49:00 UTC.
+- 2026-12-01 11:49 UTC - Ran the validator (1 row per finding F1 to F6, 0 failures) and resolved the five threads of F2 to F6 at 11:49:12 UTC (the bot is the author of this pull request, so `viewerCanResolve` is `true` on them; the thread of F1 had been resolved by `coderabbitai[bot]`). Two replies of `coderabbitai[bot]` on the F5 and F6 threads (comments 4753601966 and 4753593331, 11:47 UTC) confirm that the split rows fix the findings; they hold no further request and have no row.
 
 ## Completion Rules
 
