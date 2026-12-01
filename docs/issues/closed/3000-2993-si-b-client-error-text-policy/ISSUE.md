@@ -9,7 +9,7 @@ github-issue: 3000
 spec-path: docs/issues/closed/3000-2993-si-b-client-error-text-policy/ISSUE.md
 branch: "3000-si-b-client-error-text-policy"
 related-pr: 3089
-last-updated-utc: "2026-12-01 09:19"
+last-updated-utc: "2026-12-01 09:32"
 semantic-links:
   skill-links:
     - create-issue
@@ -170,7 +170,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded
-- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Committer verified spec progress is up to date before commit
 - [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
@@ -188,7 +188,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-11-26 18:13 UTC - Claude Code (Claude Sonnet 5.5), SI-B session - T4 to T8 done and committed, one commit per area, each with its red and green runs and test-design review in `manual-verification-evidence.md`; the full workspace test run passes. Stopped at the maintainer checkpoint (T8b): the final recheck of the baseline reproduction (T9), the final commit and the pull request wait for review of the increments.
 - 2026-11-30 16:20 UTC - Claude Code (Claude Sonnet 5.5), SI-B session - Maintainer checkpoint T8b passed: the maintainer approved the increments T4 to T8 in the SI-B session chat ("Approved. Continue"). Rebased the branch on `develop`; the workspace tests and `linter all` pass. T9: repeated the baseline reproduction on the final build (`manual-verification-evidence.md`, `evidence/after-output.txt`); every changed text is the ADR sentence and the database failure replies carry a request id that matches the server's `ERROR` event. The recheck found one defect no test covered, the request id recorded twice in the REST request span, and fixed it. Acceptance criteria ticked with that evidence; the pull request comes next.
 - 2026-11-30 17:24 UTC - Claude Code (Claude Sonnet 5.5), SI-B session - Pull request 3089 opened; review round 1 (`coderabbitai[bot]`, five Minor findings) fixed in one push: the SQLite driver tests expect one error variant per case, the authentication refusal assertion of the HTTP tracker keeps its bencoded check, the health-check warnings of the HTTP tracker and the REST API record the source chain, and the reproduction script resolves its paths and keeps the logged events whole (the after output was captured again). Audit: `docs/pr-reviews/pr-3089-review/PR-REVIEW.md`.
-- 2026-12-01 09:19 UTC - Claude Code (Claude Sonnet 5.5), SI-B session - Pull request 3089 merged by the maintainer at 09:17 UTC (merge commit `d5964ca86`) after his `ACK` of its last head; the checks passed and the review round 1 findings (`coderabbitai[bot]`, six Minor) were fixed and answered. Issue #3000 closed as completed. Close-out: spec moved to `docs/issues/closed/`, frontmatter and links repaired, the reviewer checkpoints ticked on the strength of the maintainer's `ACK` of the pull request with the acceptance criteria and the evidence in it, and no retrospective (reason in the Implementation Completion Review). `evidence/reproduce.sh` is kept as the record of how the evidence was produced; it needs the UDP probe of the EPIC evidence folder.
+- 2026-12-01 09:19 UTC - Claude Code (Claude Sonnet 5.5), SI-B session - Pull request 3089 merged by the maintainer at 09:17 UTC (merge commit `d5964ca86`) after his `ACK` of its last head; the checks passed and the review round 1 findings (`coderabbitai[bot]`, six Minor) were fixed and answered. Issue #3000 closed as completed. Close-out: spec moved to `docs/issues/closed/`, frontmatter and links repaired, the checkpoints "Evidence-based implementation completion review recorded" and "Issue closed and spec moved" ticked, and no retrospective (reason in the Implementation Completion Review). "Reviewer validated acceptance criteria and updated checkboxes" stays unticked: the maintainer's `ACK` names a commit and no record of a criterion-by-criterion validation by a reviewer exists (the acceptance criteria were reviewed by the author in T9, with the evidence beside each one; CodeRabbit finding F1 of the audit of pull request 3102). `evidence/reproduce.sh` is kept as the record of how the evidence was produced; it needs the UDP probe of the EPIC evidence folder.
 
 ## Acceptance Criteria
 
