@@ -227,6 +227,8 @@ Today `#[instrument]` captures every argument with `Debug`, which prints values 
 
 **Reason:** a span is context for every line inside it, so it should hold only what identifies the work. A setting is a fact about one moment, the start.
 
+**Open point (2026-12-01):** the JSON record of #2766 writes no span fields, so an identity that only a span carries is not in the default output. SI-12 chooses how the identity reaches the record and asks the maintainer, because one option changes this decision.
+
 ## D6 - Durations
 
 Today the same kind of value appears as `timeout_seconds=25`, `drain_timeout=15s`, `request_drain_deadline=5s` and `in 15s` inside a message.

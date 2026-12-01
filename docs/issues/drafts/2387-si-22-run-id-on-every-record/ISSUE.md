@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-22-run-id-on-every-record/ISSUE.md
 branch: "{issue-number}-2387-si-22-run-id-on-every-record-spec"
 related-pr: null
-last-updated-utc: "2026-11-24 12:46"
+last-updated-utc: "2026-12-01 17:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -63,6 +63,8 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 
 - The `run_id` is generated in the root crate (SI-16), and the formatter lives in `packages/configuration`, so its `setup(&Logging)` needs an API change. Two more setups exist: `packages/configuration/src/logging.rs` (v2) and `packages/test-helpers/src/logging.rs:19-36`. Since the first pull request of issue #2766 this is no longer so: the formatter and its setup live in the root crate (`src/bootstrap/logging.rs`), the configuration crate has no `setup`, and `packages/configuration/src/logging.rs` is deleted.
 - #2766's specification reserves a per-record field hook for this issue.
+
+- The JSON record is built in one place (`FlatJson` in `src/bootstrap/logging/record.rs`), where the field is added. The `full`, `pretty` and `compact` styles use the stock formatters of `tracing-subscriber`, so the text styles do not show a field added there; the specification says which styles show `run_id` (open in the `decisions.md` of #2766, section Consequences). `run_id` is not a reserved key.
 
 ## Architectural Decisions
 
@@ -129,6 +131,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 16:53 UTC - Claude Code (Fable 5.2) - Renumbered the sub-issues by working order after review round 1 of PR 3010 (finding F4); this draft's number and its references to other sub-issues follow the new numbers.
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
+- 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
 
 ## Acceptance Criteria
 

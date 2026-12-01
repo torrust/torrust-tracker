@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-9-duration-fields-in-lifecycle-lines/ISSUE.md
 branch: "{issue-number}-2387-si-9-duration-fields-in-lifecycle-lines-spec"
 related-pr: null
-last-updated-utc: "2026-11-24 12:46"
+last-updated-utc: "2026-12-01 17:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -70,6 +70,8 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 - `drain_timeout`, `request_drain_deadline`, `cookie_lifetime` and `max_peer_timeout` exist only as span fields today (`src/bootstrap/jobs/http_tracker.rs:53,102`, `tracker_apis.rs:72,116`, `health_check_api.rs:44`, `udp_tracker.rs:46`; `packages/udp-server/src/server/states.rs:73`, `launcher.rs:231`; `packages/axum-server/src/signals.rs:18`; `activity_metrics_updater.rs:22`). This issue logs the settings on the existing `Starting` lines (UDP and HTTP trackers); SI-10 creates the `Starting` lines of the REST API and the health check API and logs their drain setting there under the name this issue's rule gives it; SI-12 removes the span fields. AC1 excludes span fields for that reason (maintainer, 2026-11-24).
 - `event_listener_drain_in_secs` is not logged today, and adding a duration that is not logged today is out of scope, so M1 does not expect it.
 - Readers of `timeout_seconds=`: `tests/lifecycle/shutdown_policy.rs:110,146,176,219`, `tests/common/native_tracker/mod.rs:427,440`; no others.
+
+- The JSON record owns the keys `timestamp`, `level`, `kind`, `target` and `message`, and writes an event field with one of those names as `field_<name>` (`src/bootstrap/logging/record.rs`). A field name of this issue must not be one of them.
 
 ## Architectural Decisions
 
@@ -142,6 +144,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 16:53 UTC - Claude Code (Fable 5.2) - Renumbered the sub-issues by working order after review round 1 of PR 3010 (finding F4); this draft's number and its references to other sub-issues follow the new numbers.
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
+- 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
 
 ## Acceptance Criteria
 

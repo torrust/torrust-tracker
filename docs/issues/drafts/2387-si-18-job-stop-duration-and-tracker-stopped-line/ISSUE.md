@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-18-job-stop-duration-and-tracker-stopped-line/ISSUE.md
 branch: "{issue-number}-2387-si-18-job-stop-duration-and-tracker-stopped-line-spec"
 related-pr: null
-last-updated-utc: "2026-11-24 12:46"
+last-updated-utc: "2026-12-01 17:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -70,6 +70,8 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 - Jobs aborted at the deadline without ever being asked to stop (`src/bootstrap/jobs/manager.rs:733,836`) have no "asked to stop" instant. The per-job instants are in `request_shutdown` and `mark_finished` (`manager.rs:469-512`), under the registry lock.
 - The five outcomes match `JobStatus` (`manager.rs:72-78`); the exit code comes from `shutdown_exit_code` (`manager.rs:104`). Signals: `SIGINT` and `SIGTERM` (`src/app.rs:197-228`); on other platforms only Ctrl-C.
 - The tests of `packages/hung-component-tracker` read `Job was aborted after the shutdown deadline`, `job=`, `incomplete_components=` and the signal name (`tests/hung_component_abort.rs:37-38,51,82-105`).
+
+- The JSON record owns the keys `timestamp`, `level`, `kind`, `target` and `message`, and writes an event field with one of those names as `field_<name>` (`src/bootstrap/logging/record.rs`). A field name of this issue must not be one of them.
 
 ## Architectural Decisions
 
@@ -140,6 +142,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 16:53 UTC - Claude Code (Fable 5.2) - Renumbered the sub-issues by working order after review round 1 of PR 3010 (finding F4); this draft's number and its references to other sub-issues follow the new numbers.
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
+- 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
 
 ## Acceptance Criteria
 

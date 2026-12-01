@@ -6,7 +6,7 @@ epic: null
 github-issue: 2387
 spec-path: docs/issues/open/2387-review-tracker-lifecycle-logs/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-11-25 12:04"
+last-updated-utc: "2026-12-01 17:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -173,7 +173,7 @@ Order B′ (D1, 2026-11-24):
 
 1. `SI-1`.
 2. The `target =` bug issue (item 8 of the decisions of 2026-11-24 above), outside this EPIC.
-3. #2766 (EPIC #2758): JSON logs on stderr. The coordinator holds `SI-2` until #2766 is merged.
+3. #2766 (EPIC #2758): JSON logs on stderr. The coordinator holds `SI-2` until #2766 is closed (its fourth pull request creates `docs/logging.md`).
 4. `SI-2` to `SI-20`, in the order of their numbers.
 5. `SI-22`, after `SI-16` and #2766.
 6. `SI-21` when its blocker is gone.
@@ -183,7 +183,7 @@ Reasons for the order:
 
 - **SI-1 first.** It is the only defect that harms a production tracker today, and bugs go before other work. It depends on nothing: the fields it needs already exist. It is the default state, not an opt-in: the per-tracker `tracker_usage_statistics` defaults to `false`.
 - **#2766 after SI-1 and before SI-2.** The convention does not depend on the output format (D1), so the format goes first and the convention is reviewed once, in its final format. #2766 keeps reading service URLs from the `message` field of the JSON records until SI-11 moves the readers to fields.
-- **SI-2 next.** Every later sub-issue adds its lines to `docs/logging.md` and its entries to the list of changes, so the documents must exist.
+- **SI-2 next.** SI-2 extends the `docs/logging.md` that #2766 creates. Every later sub-issue adds its lines to `docs/logging.md` and its entries to the list of changes, so the documents must exist.
 - **SI-3 and SI-4 early.** They change behavior and the configuration schema. An early merge gives the most time before 4.0.0 to find a problem.
 - **Targets (SI-5, SI-6) before lines.** The lines that later sub-issues rewrite then already have their final target.
 - **SI-7 before SI-8 and SI-10.** The value of `service_binding` has its final form before it is added to more lines.
@@ -266,6 +266,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 16:22 UTC - Claude Code (Fable 5.2) - Filed the two external issues as `josecelano-bot`: `torrust/torrust-net-primitives` issue 1 (`ServiceBinding` display without trailing slash) and `torrust/torrust-metrics` issue 4 (level and format of the metric description logs).
 - 2026-11-23 16:52 UTC - Claude Code (Fable 5.2) - Renumbered the sub-issues by working order (review finding F4 of PR 3010): the `si-{N}` segment of a sub-issue folder means the implementation order. The old numbers 2, 1, 15, 12, 3, 4, 5, 6, 10, 7, 8, 9, 13, 14, 17, 18, 19, 20, 11, 21, 16, 22, 23 are now 1 to 23 in that sequence. The draft folders, the decisions and the specification of #2766 use the new numbers.
 - 2026-11-24 12:46 UTC - Claude Code (Fable 5.2, then Opus 5.5), EPIC coordinator - The specification PR 3010 merged (45424f182); the EPIC is `in-progress` with `josecelano` as owner. Compared the EPIC, the decisions and the 23 drafts with the code at `develop` `6a058dd4d`: no drift since the drafts were written (no commit since `ff3600f10` changes a lifecycle log line, target, span, job name or log reader), but wrong facts and missing cases that were already there. The maintainer answered ten questions (the decisions of 2026-11-24 under Maintainer Decisions). Changed D1 to order B′ (his decision of 2026-11-24, taken in the session that wrote the specification); SI-22 is no longer blocked. Corrected the facts in `decisions.md` and the drafts, and added the missing cases to each draft.
+- 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - SI-1 and the `target =` bug are done. Rechecked the drafts against `develop` `26fffbcfe` after the JSON logs of #2766: SI-2 extends `docs/logging.md`, the JSON record has no span fields (SI-12), and the reserved record keys bind the field names of SI-8, SI-9, SI-16 and SI-18.
 
 ## Acceptance Criteria
 
