@@ -117,8 +117,10 @@ drafter's recommendations, for review.
 
 - New optional key in `[core.database]` for the `mysql` and `postgresql` drivers, in whole seconds, named in the style
   of the existing `*_in_secs` keys. Proposed name: `acquire_timeout_in_secs` (naming is open for the maintainer).
-  The value `0` is rejected. SQLite rejects the key the way it rejects the other network fields, because a file has no
-  server to wait for and SQLite keeps the `sqlx` default.
+  The value `0` is rejected, so the key is a typed newtype, as `packages/configuration/AGENTS.md` and ADR
+  `20260721100000_use_newtypes_for_constrained_configuration_field_types.md` require for constrained fields (the model
+  is `ShutdownBudgetInSecs`, like the other `*_in_secs` keys). SQLite rejects the key the way it rejects the other
+  network fields, because a file has no server to wait for and SQLite keeps the `sqlx` default.
 - It is added to `ConnectionInfo` in `packages/configuration/src/v3_0_0/database.rs`, deserialized with its default,
   and serialized with the rest of the connection settings. An absent key means 3 seconds, so existing configuration
   files keep working and the schema version does not change.
@@ -262,7 +264,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID  | Status | Task                                          | Notes / Expected Output                                                                                                      |
 | --- | ------ | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | T1  | TODO   | Failing driver tests (MySQL, PostgreSQL)      | Closed-port test per driver through today's constructor, asserting the default bound; fails after about 30 s on `develop`.  |
-| T2  | TODO   | Configuration key                             | `ConnectionInfo` field, default 3, `0` rejected, SQLite rejects it, serialization, tests.                                    |
+| T2  | TODO   | Configuration key                             | Newtype `ConnectionInfo` field, default 3, `0` rejected, SQLite rejects it, serialization, tests.                            |
 | T3  | TODO   | Apply the timeout in the drivers              | Drivers take the timeout and set `acquire_timeout`; T1 tests green; vertical-slice design review after MySQL.                |
 | T4  | TODO   | Startup and background-write wait             | Bounded 30 second retry for the startup path and the completed-count writer, injectable period, tests for both.            |
 | T5  | TODO   | Container test under `db-compatibility-tests` | Stop, bounded error, start, recovery (or recorded limitation).                                                               |
