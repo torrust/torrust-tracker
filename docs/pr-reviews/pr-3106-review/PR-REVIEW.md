@@ -1,0 +1,142 @@
+# PR #3106 Review Audit
+
+Source: pull-request reviews and inline review threads for https://github.com/torrust/torrust-tracker/pull/3106.
+
+## Ownership
+
+The PR author owns this tracked audit record. Reviewers, including repository review agents,
+deliver findings through GitHub and have no repository-artifact obligation.
+
+- Post-merge workflow approval: N/A
+
+## Status Values
+
+- Relationship: `ORIGINAL`, `RE_RAISE_OF:<FindingId>`
+- Disposition: `FIXED`, `NO_ACTION`, `SUPERSEDED`, `FOLLOW_UP`
+- Thread state: `OPEN`, `RESOLVED`, `NON_RESOLVABLE`, `SUPERSEDED`. `OPEN` applies prospectively
+  to audits created or updated for approved follow-up work; historical audits remain valid without
+  bulk migration.
+- Severity: `Blocker`, `Major`, `Minor`, `Nit`, `Suggestion`; append `(inferred)` when derived
+  from free prose.
+- Reviewer: the author's GitHub login, for example `da2ce7` or `coderabbitai[bot]`; `unknown`
+  when GitHub shows no author
+- Category: `link-integrity`, `formatting`, `metadata`, `testing`, `correctness`,
+  `documentation`, `maintainability`, `security`, `other`
+- An outdated thread whose concern was fixed is `FIXED`/`RESOLVED`, even when GitHub marks the
+  original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
+  for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work.
+- When the current identity cannot resolve a thread (`viewerCanResolve` is `false`), keep the
+  disposition established from the current tree and record `Thread state=OPEN`. The reviewer or PR
+  author resolves it; permission says nothing about whether the concern was fixed.
+
+## Findings
+
+Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads, F7 is an assertion of its body). Review 6129277213 (claude[bot], fork notice) and CodeRabbit's rate-limit comment contain no finding and have no row; the account `claude[bot]` is not on the list of reviewers whose findings are processed.
+
+| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
+| ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
+| F1 | review-finding:pr-3106-f1 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3106-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3106-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3106-f4 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3106-f5 | da2ce7 | Nit | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3106-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3106-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+
+## Finding Details
+
+### F1 - The upgrade test no longer checks torrent_aggregate_metrics.value
+
+- PR number: 3106
+- Source review ID: 6130430465
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753479454
+- Concern: The test commit replaced the assertion that `torrent_aggregate_metrics.value` is a `bigint` after the legacy upgrade with the new `keys.valid_until` one, dropping a check without a record, which `write-unit-test` ("Remove or Merge a Test Only With a Record") asks for.
+- Solution: Mistake of the author: the edit that added the new call cut the line. Restored the assertion beside the one for `torrents.completed`, so the test checks both columns of the download-counter migration and the column of this fix. No other line changed. MySQL 8.0 `run_mysql_driver_tests` passes after it.
+- Current-tree verification: Read the legacy-upgrade part of `run_mysql_driver_tests` in `packages/tracker-core/src/databases/driver/mysql/mod.rs`: the lines for `torrents.completed`, `torrent_aggregate_metrics.value` and (in `assert_keys_survived_the_upgrade`) `keys.valid_until` all call `assert_mysql_column_type`; `git diff 162e74007 HEAD` shows the removed line is back. `TORRUST_TRACKER_CORE_RUN_MYSQL_DRIVER_TEST=true cargo test -p torrust-tracker-core --features db-compatibility-tests run_mysql_driver_tests` on `mysql:8.0`: 1 passed.
+- Resolution reference: test(tracker-core): [#3093] keep checking the widened download counter column after the upgrade
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_F1
+
+### F2 - The red output came from a draft of the tests, not from the commit the evidence names
+
+- PR number: 3106
+- Source review ID: 6130430465
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753479471
+- Concern: V3 named the test commit but its red output came from an earlier draft: the panic lines (308 and 407) did not match the commit (312 and 417), and step 2 said the keys are loaded before the type check, which the committed helper does not do.
+- Solution: Re-ran both red runs on the test code of the test commit: checked its two test files out, removed the MySQL migration from the tree and the index, ran the MySQL driver test (shared scenario red at `driver/mod.rs:312:45`), then for run 2 skipped the shared call and silenced the dead-code lint (red at `mysql/mod.rs:417:9`), then restored the head (`git status --short` empty). Replaced both outputs in V3, rewrote the steps, and corrected the step 2 sentence.
+- Current-tree verification: Read V3 of `manual-verification-evidence.md`: both outputs show the panic lines 312:45 and 417:9 and the `right: "bigint"` line; the steps name the checkout, the removed migration and the restore. The logs of the two runs are the ones pasted.
+- Resolution reference: docs(issues): [#3093] correct the red runs, the commit references and the request order in the evidence
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_F2
+
+### F3 - Branch commit ids in the evidence, and a stale "head of the branch"
+
+- PR number: 3106
+- Source review ID: 6130430465
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753479491
+- Concern: The evidence named the test and fix commits by branch commit id, which `fix-bug` says never to do, and called the fix commit "the head of the branch" although later commits follow it.
+- Solution: Named the commits by their Conventional Commit subject in V3 and V4, and replaced "the head of the branch" and "the head commit" with the fix commit or the last test commit, as each statement is true.
+- Current-tree verification: `grep -n "2aaf76600\|ee63553d4" docs/issues/open/3093-mysql-key-expiry-after-2038/*.md` prints nothing; read V3 initial state, step 3 and V4 step 1.
+- Resolution reference: docs(issues): [#3093] correct the red runs, the commit references and the request order in the evidence
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_F3
+
+### F4 - The shared scenario does run in the default cargo test, on SQLite
+
+- PR number: 3106
+- Source review ID: 6130430465
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753479502
+- Concern: The test design review (and the PR description's Validation section) said the new tests need Docker and do not run in the default `cargo test`; the shared scenario does run there, on SQLite.
+- Solution: Rewrote the sentence of `test-design-review.md`: the MySQL defect is seen only against a MySQL server, and the shared scenario also runs in the default `cargo test` on SQLite. Edited the PR description's Validation section the same way.
+- Current-tree verification: Read the opening of `test-design-review.md`; read the PR description after the edit. `cargo test -p torrust-tracker-core` (SQLite scenarios) passed 353 tests at the fix commit.
+- Resolution reference: docs(issues): [#3093] say that the shared scenario runs on SQLite and that the limit is a constant
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_F4
+
+### F5 - 2147483647 is a literal written twice
+
+- PR number: 3106
+- Source review ID: 6130430465
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753479513
+- Concern: The upgrade test wrote 2147483647 in the `INSERT` and again in the assertion, while the two key texts are constants.
+- Solution: Named it `LARGEST_EXPIRY_OF_THE_LEGACY_COLUMN`, bound it in the `INSERT` and used it in the assertion; the test design review names the constant.
+- Current-tree verification: `grep -n "2_147_483_647\|2147483647" packages/tracker-core/src/databases/driver/mysql/mod.rs` shows the definition and doc comment only, no other literal; MySQL 8.0 `run_mysql_driver_tests`: 1 passed.
+- Resolution reference: test(tracker-core): [#3093] name the largest expiry of the legacy MySQL key column
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_F5
+
+### F6 - Request 3 of V4 is stamped before request 2
+
+- PR number: 3106
+- Source review ID: 6130430465
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753479521
+- Concern: The V4 output stamped request 3 at `10:12:27.100`, 0.816 s before request 2 (`.916`), while the step says the requests ran in the V2 order.
+- Solution: The shell stamps cannot be reconciled with each other or with the tracker log, so I removed them and said so in the record. The order is the one of the steps, and the four tracker log lines (`10:12:27.089` to `.114`, in the request order) are quoted. The requests cannot be repeated on the same database, so the output is not regenerated.
+- Current-tree verification: Read V4 "Observed Result": no stamp after the request titles, the explanation, and the quoted log lines.
+- Resolution reference: docs(issues): [#3093] correct the red runs, the commit references and the request order in the evidence
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_F6
+
+### F7 - The PR description's commit list omits the last commit
+
+- PR number: 3106
+- Source review ID: 6130430465
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3106#pullrequestreview-6130430465
+- Concern: The review body says the description's commit list omits the last commit (the one that links the PR in the spec).
+- Solution: Edited the PR description: the list names the commits of the branch, including the ones of this review round.
+- Current-tree verification: Read the PR description after the edit (`gh-bot pr view 3106 --json body`): the Commits section lists every commit of `torrust/develop..HEAD` by subject.
+- Resolution reference: REPLY_F7
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_F7
+
+## Processing Log
+
+- 2026-12-01 11:44 UTC - Started audit: review 6130430465 of da2ce7 (submitted 2026-12-01 11:36 UTC, APPROVED) has six inline findings (F1 to F6) and one finding in its body (F7), all recorded and decided against the current tree.

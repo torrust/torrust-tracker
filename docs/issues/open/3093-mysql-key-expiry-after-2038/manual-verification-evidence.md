@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3093-mysql-key-expiry-after-2038/ISSUE.md
-last-updated-utc: "2026-12-01 10:16"
+last-updated-utc: "2026-12-01 11:42"
 ---
 
 <!-- cspell:ignore ptest -->
@@ -176,9 +176,10 @@ migration keeps existing rows.
 
 - Goal: show that each regression test fails for the defect and passes for the fix, on the databases it targets.
 - Initial state: branch `3093-mysql-key-expiry-after-2038`, cut from `torrust/develop` at `162e74007`. Red runs on the
-  commit `test(tracker-core): [#3093] cover authentication keys that expire after 2038` (`2aaf76600`), which has no
-  migration for the column. Green runs on the commit `fix(tracker-core): [#3093] widen the MySQL keys.valid_until
-  column to BIGINT` (`ee63553d4`), the head of the branch.
+  the test code of the commit `test(tracker-core): [#3093] cover authentication keys that expire after 2038`, checked
+  out into the working tree with the MySQL migration file removed (neither is committed again; see step 1). Green
+  runs on the commit `fix(tracker-core): [#3093] widen the MySQL keys.valid_until column to BIGINT`, and for MySQL
+  again on the last test commit of the branch (round 1 of the review of the pull request).
 - Status: `DONE` (outcome: **Verified**)
 
 #### Steps Performed
@@ -186,12 +187,15 @@ migration keeps existing rows.
 All with the stable Rust toolchain (`rustc 1.100.0`, `cargo 1.100.0`), Docker `28.3.3`, `mysql:8.0`
 (server `8.0.46`) and `postgres:16`.
 
-1. Red, shared scenario (2026-12-01):
+1. Red, shared scenario (2026-12-01). First run, made on a draft of the tests, replaced in review round 1 (the
+   reviewer found its line numbers did not match the commit): `git checkout <the test commit> -- packages/tracker-core/src/databases/driver/mod.rs packages/tracker-core/src/databases/driver/mysql/mod.rs`,
+   the file `packages/tracker-core/migrations/mysql/20261201100729_torrust_tracker_widen_keys_valid_until.sql`
+   moved out of the tree and removed from the index, then
    `TORRUST_TRACKER_CORE_RUN_MYSQL_DRIVER_TEST=true cargo test -p torrust-tracker-core --features db-compatibility-tests run_mysql_driver_tests`
-2. Red, upgrade test, same command. The shared scenario sits earlier in the same test function and stops
-   the run, so for this one run the call to it was commented out, and the dead-code lint was silenced on it. Neither
-   edit was committed; `git diff --stat` afterwards listed only the two test files.
-3. Green, on the head commit: the same MySQL command (image tag `8.0`), then
+2. Red, upgrade test: same tree and command. The shared scenario sits earlier in the same test function and stops the
+   run, so for this one run the call to it was commented out and the dead-code lint was silenced on the function.
+   Afterwards `git checkout HEAD --` of the three files restored the head; `git status --short` listed nothing.
+3. Green, on the fix commit: the same MySQL command (image tag `8.0`), then
    `TORRUST_TRACKER_CORE_RUN_POSTGRES_DRIVER_TEST=true cargo test -p torrust-tracker-core --features db-compatibility-tests run_postgres_driver_tests`
    and `cargo test -p torrust-tracker-core` (the SQLite scenarios run there).
 4. MySQL 8.4 was started the same way with `TORRUST_TRACKER_CORE_MYSQL_DRIVER_IMAGE_TAG=8.4`.
@@ -201,26 +205,27 @@ All with the stable Rust toolchain (`rustc 1.100.0`, `cargo 1.100.0`), Docker `2
 Red, step 1 (the first key that does not fit; the insert is rejected):
 
 ```text
-thread 'databases::driver::mysql::tests::run_mysql_driver_tests' panicked at packages/tracker-core/src/databases/driver/mod.rs:308:45:
+thread 'databases::driver::mysql::tests::run_mysql_driver_tests' (2887320) panicked at packages/tracker-core/src/databases/driver/mod.rs:312:45:
 a key expiring at 2147483648 s should be stored: The MySQL database server returned an error: the database rejected the statement (kind: Other, code: 22003)
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 354 filtered out; finished in 7.83s
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 354 filtered out; finished in 6.69s
 ```
 
-Red, step 2 (the keys stored before the upgrade are loaded, but the column is still `int`):
+Red, step 2 (the first assertion of the upgrade helper, the column type, which is still `int`):
 
 ```text
-thread 'databases::driver::mysql::tests::run_mysql_driver_tests' panicked at packages/tracker-core/src/databases/driver/mysql/mod.rs:407:9:
+thread 'databases::driver::mysql::tests::run_mysql_driver_tests' (2893275) panicked at packages/tracker-core/src/databases/driver/mysql/mod.rs:417:9:
 assertion `left == right` failed: keys.valid_until should be bigint
   left: "int"
  right: "bigint"
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 354 filtered out; finished in 6.47s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 354 filtered out; finished in 7.87s
 ```
 
-Green, step 3:
+Green, step 3 (the MySQL row is the run on the last test commit of the branch; the PostgreSQL and default rows were run on the fix commit, and the commits after it change only the MySQL test):
 
 | Run                                         | Result                                                              |
 | ------------------------------------------- | ------------------------------------------------------------------- |
-| `run_mysql_driver_tests`, `mysql:8.0`       | `test result: ok. 1 passed; 0 failed`, finished in 9.20s            |
+| `run_mysql_driver_tests`, `mysql:8.0`       | `test result: ok. 1 passed; 0 failed`, finished in 10.71s           |
 | `run_postgres_driver_tests`, `postgres:16`  | `test result: ok. 1 passed; 0 failed`, finished in 3.70s            |
 | `cargo test -p torrust-tracker-core`        | `test result: ok. 353 passed; 0 failed` (SQLite scenarios included) |
 
@@ -245,27 +250,29 @@ PostgreSQL (a comment-only migration is accepted) and on SQLite. The MySQL 8.4 r
 
 #### Steps Performed
 
-1. `cargo build --bin torrust-tracker` on the head commit `ee63553d4` (the last production change of the branch).
-2. 10:12:27 UTC, clock epoch second 1796119947:
+1. `cargo build --bin torrust-tracker` on the commit `fix(tracker-core): [#3093] widen the MySQL keys.valid_until column to BIGINT`, the last production change of the branch.
+2. At 10:12:27 UTC, clock epoch second 1796119947:
    `./target/debug/torrust-tracker --config-toml-path <scratch directory>/tracker.i3093.mysql.recheck.toml`, in the
    background, then the four requests of V2 in the same order, with the same commands.
 3. The table queries of V2 step 5.
 
 #### Observed Result
 
-The keys in the `200` bodies are replaced by `<redacted>`.
+The keys in the `200` bodies are replaced by `<redacted>`. The shell printed a time stamp after each request title; in
+the first version of this record they were out of order (request 3 before request 2), so they are left out. The
+order is the one of the steps, and the tracker log lines below give the times.
 
 ```text
-## 1 POST /keys seconds_valid=60  [10:12:27.730]
+## 1 POST /keys seconds_valid=60
 {"key":"<redacted>","valid_until":1796120007,"expiry_time":"2026-12-01 10:13:27 UTC"}
 HTTP 200
-## 2 POST /keys seconds_valid=400000000  [10:12:27.916]
+## 2 POST /keys seconds_valid=400000000
 {"key":"<redacted>","valid_until":2196119947,"expiry_time":"2039-08-05 01:19:07 UTC"}
 HTTP 200
-## 3 POST /key/400000000  [10:12:27.100]
+## 3 POST /key/400000000
 {"key":"<redacted>","valid_until":2196119947,"expiry_time":"2039-08-05 01:19:07 UTC"}
 HTTP 200
-## 4 POST /keys permanent  [10:12:27.109]
+## 4 POST /keys permanent
 {"key":"<redacted>","valid_until":null,"expiry_time":null}
 HTTP 200
 ```
@@ -290,7 +297,15 @@ VERSION()
 8.0.46
 ```
 
-The tracker log has no `ERROR` line, and four `API: response ... status_code=200 OK` lines.
+The tracker log has no `ERROR` line, and four `API: response ... status_code=200 OK` lines, in the order of the
+requests (colour codes removed):
+
+```text
+2026-12-01T10:12:27.089172Z  INFO request{method=POST uri=/api/v1/keys?token=***}: API: response latency_ms=1 status_code=200 OK
+2026-12-01T10:12:27.097430Z  INFO request{method=POST uri=/api/v1/keys?token=***}: API: response latency_ms=1 status_code=200 OK
+2026-12-01T10:12:27.106612Z  INFO request{method=POST uri=/api/v1/key/***?token=***}: API: response latency_ms=1 status_code=200 OK
+2026-12-01T10:12:27.114552Z  INFO request{method=POST uri=/api/v1/keys?token=***}: API: response latency_ms=1 status_code=200 OK
+```
 
 #### Conclusion
 
