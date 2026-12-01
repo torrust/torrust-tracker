@@ -9,7 +9,7 @@ github-issue: 3055
 spec-path: docs/issues/open/3055-key-expiry-beyond-domain-maximum/ISSUE.md
 branch: "3055-key-expiry-beyond-domain-maximum"
 related-pr: null
-last-updated-utc: "2026-12-01 09:46"
+last-updated-utc: "2026-12-01 09:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -102,7 +102,7 @@ Changes in `torrust-tracker-core`:
 | Item                                   | Change                                                                                         |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `key::MAX_KEY_EXPIRY` (new, `pub`)     | `DurationSinceUnixEpoch` of 8210266876799 seconds, documented as the largest expiry with a date |
-| `key::expiry_from_now` (new, `pub(crate)`; name to confirm in the PR) | `fn(lifetime: Duration) -> Result<DurationSinceUnixEpoch, DurationOverflow>`: the one place that computes an expiry; fails when the sum overflows the clock or exceeds `MAX_KEY_EXPIRY` |
+| `key::expiry_from_now` (new, `pub(crate)`) | `fn(lifetime: Duration) -> Result<DurationSinceUnixEpoch, DurationOverflow>`: the one place that computes an expiry; fails when the sum overflows the clock or exceeds `MAX_KEY_EXPIRY` |
 | `key::generate_key`                    | uses it; same signature                                                                        |
 | `KeysHandler::add_peer_key`            | the pre-generated branch uses it in place of its own `CurrentClock::now_add` check             |
 | `key::DurationOverflow`, `PeerKeyError::DurationOverflow` | messages and docs say "exceeds the maximum key expiry", not only "overflows the clock"; the fields do not change |
@@ -116,9 +116,9 @@ No REST change is needed: both handlers already answer `AuthKeyError::DurationOv
 
 - The items in the table above and their unit tests.
 - A unit test that pins `MAX_KEY_EXPIRY` to `chrono::DateTime::<Utc>::MAX_UTC`, so a `chrono` change is noticed.
-- A driver test in the shared driver suite (`databases/driver/mod.rs`, `run_tests`): a key that expires at
-  `MAX_KEY_EXPIRY` is stored and loaded unchanged. It runs for SQLite and PostgreSQL. For MySQL it depends on
-  #3093; see Risks.
+- A driver test next to the shared driver suite (`databases/driver/mod.rs`, `run_maximum_key_expiry_test`): a key
+  that expires at `MAX_KEY_EXPIRY` is stored and loaded unchanged. The SQLite and PostgreSQL driver tests call it
+  after `run_tests`. The MySQL driver test does not until #3093; see Risks.
 - REST contract tests for the three paths, with both example values.
 
 ### Out of Scope
@@ -183,7 +183,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T0  | DONE   | Analyze, reproduce against a real tracker and at the unit seam                         | Evidence sections V1 and V2.                                                   |
 | T1  | DONE   | Write the `KeysHandler` and REST contract regression tests                             | Tests compile against the current API.                                         |
 | T2  | DONE   | Run them red and record the output                                                     | `Ok` or `DatabaseError` in place of `DurationOverflow`; empty reply and `500`. Evidence V2b. |
-| T3  | TODO   | Fix: `MAX_KEY_EXPIRY`, the shared expiry function, both callers, messages and docs; add the `generate_key`, constant and driver tests | Mutate-then-restore proves the new unit tests. Evidence V2c. |
+| T3  | DONE   | Fix: `MAX_KEY_EXPIRY`, the shared expiry function, both callers, messages and docs; add the `generate_key`, constant and driver tests | Mutate-then-restore proves the new unit tests. Evidence V2c. |
 | T4  | TODO   | Green run, `linter all`, like-for-like recheck against a real tracker                  | The ten steps of V1: `400` for requests 2 to 7, nothing stored. Evidence V3.   |
 | T5  | TODO   | Review loop, completion review                                                         | Checks green, reviews addressed.                                               |
 
@@ -221,6 +221,7 @@ commit.
 - 2026-11-30 17:14 UTC - Claude Code (Claude Fable 5.2) - Analyzed and reproduced the bug; found the date-conversion panic and the MySQL column limit (#3093); maintainer chose a domain maximum checked before storing, with the panic folded into this issue; spec drafted - [evidence](manual-verification-evidence.md)
 - 2026-11-30 17:21 UTC - Claude Code (Claude Fable 5.2) - Maintainer decided that the `PeerKey` invariant is a separate issue; #3095 filed; spec-only PR next
 - 2026-12-01 09:46 UTC - Claude Code (Claude Fable 5.2) - Spec PR #3096 merged (maintainer ACK on its head commit); T1 and T2 done: twelve `KeysHandler` and REST contract cases written and seen red - [evidence](manual-verification-evidence.md) section V2b
+- 2026-12-01 09:50 UTC - Claude Code (Claude Fable 5.2) - T3 done: `MAX_KEY_EXPIRY` and `expiry_from_now`, used by `generate_key` and the pre-generated branch; the affected packages and the three driver suites pass; six mutations each fail the expected tests - [evidence](manual-verification-evidence.md) section V2c
 
 ## Acceptance Criteria
 
@@ -268,9 +269,9 @@ The M3 recheck runs after the last production change, including changes made for
 
 ## Risks and Trade-offs
 
-- **MySQL cannot hold the maximum until #3093 is fixed.** The driver test would fail on MySQL. Plan: #3093 goes
-  first. If this fix is ready earlier, the driver test is skipped for MySQL with a reference to #3093, and #3093
-  removes the skip. Until then MySQL keeps answering `500` for an expiry between 2038 and the maximum, as today.
+- **MySQL cannot hold the maximum until #3093 is fixed.** The driver test would fail on MySQL. This fix was ready
+  before #3093, so the MySQL driver test does not call `run_maximum_key_expiry_test`; a comment there names #3093,
+  which adds the call. Until then MySQL keeps answering `500` for an expiry between 2038 and the maximum, as today.
 - The maximum depends on `chrono`'s range. Mitigation: the pinning test; the constant is a literal, so a
   `chrono` change fails a test and does not silently move the limit.
 - `DurationOverflow` now names two causes (the clock and the maximum). Mitigation: the message and docs say so;

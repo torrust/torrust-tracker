@@ -1,15 +1,15 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3055-key-expiry-beyond-domain-maximum/ISSUE.md
-last-updated-utc: "2026-12-01 09:46"
+last-updated-utc: "2026-12-01 09:50"
 ---
 
 # Manual Verification Evidence
 
 ## Purpose
 
-Evidence of the bug before the fix (V1, V2) and of the regression tests failing against it (V2b). The runs after
-the fix (V2c) and the like-for-like recheck (V3) are added with the fix.
+Evidence of the bug before the fix (V1, V2), of the regression tests failing against it (V2b) and passing after
+the fix, with the mutations that prove the tests added with the fix (V2c). The like-for-like recheck is V3.
 
 ## Environment and Prerequisites
 
@@ -204,10 +204,57 @@ test result: FAILED. 0 passed; 6 failed; 0 ignored; 0 measured; 63 filtered out
 The twelve cases fail with the outcomes of V1: a key is created (and the response panics) above the largest
 calendar date, and the store's conversion error surfaces above `i64::MAX`.
 
+### V2c - Regression tests, green after the fix, and mutations
+
+- Date and time (UTC): 2026-12-01, 09:47 to 09:50
+- Code state: the commit `fix(tracker-core): [#3055] reject a key that would expire after the maximum key expiry`.
+- Toolchain: stable Rust, `rustc 1.100.0 (0ef1bc386 2026-11-09)`; Docker for the PostgreSQL and MySQL containers.
+- Status: `DONE`
+
+#### Green run
+
+```sh
+cargo test -p torrust-tracker-core -p torrust-tracker-rest-api-runtime-adapter -p torrust-tracker-axum-rest-api-server
+TORRUST_TRACKER_CORE_RUN_POSTGRES_DRIVER_TEST=true cargo test -p torrust-tracker-core --features db-compatibility-tests run_postgres_driver_tests
+TORRUST_TRACKER_CORE_RUN_MYSQL_DRIVER_TEST=true cargo test -p torrust-tracker-core --features db-compatibility-tests run_mysql_driver_tests
+```
+
+```text
+torrust-tracker-axum-rest-api-server  unit: 179 passed; database_failure: 2 passed; integration: 69 passed; request_logging: 1 passed
+torrust-tracker-core                  unit: 366 passed; integration: 15 passed; doctests: 16 passed, 2 passed
+torrust-tracker-rest-api-runtime-adapter  unit: 5 passed
+test databases::driver::postgres::tests::run_postgres_driver_tests ... ok   (1 passed; 367 filtered out)
+test databases::driver::mysql::tests::run_mysql_driver_tests ... ok         (1 passed; 367 filtered out)
+```
+
+No test failed. The twelve cases of V2b pass. The SQLite suite (in the unit run) and the PostgreSQL suite include
+the new `it_should_save_and_load_a_key_that_expires_at_the_maximum_key_expiry`. The MySQL suite does not run it:
+the MySQL column cannot hold that expiry until #3093.
+
+#### Mutations
+
+The tests of `generate_key` and of the constant need `MAX_KEY_EXPIRY`, so they were written with the fix. Each
+clause of the rule "a key expires at or before the maximum, counted in whole seconds, on every path" got one
+mutation of the fixed code. Every mutation compiled (each log has a `test result:` line and no compiler error), was
+run with `cargo test -p torrust-tracker-core --lib`, and was reverted from a saved copy of the file; the two files
+were compared with the copy afterwards.
+
+| ID  | Mutation of `key::expiry_from_now` (M1 to M5) or of its caller (M6)             | Clause it breaks                     | Result            | Tests that failed                                                                                                    |
+| --- | -------------------------------------------------------------------------------- | ------------------------------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------- |
+| M1  | no comparison with the maximum (the code before the fix)                         | there is a maximum                   | 357 passed, 9 failed | the two `generate_key` rejection cases, `it_should_compare_the_expiry_with_the_maximum_and_not_the_lifetime`, and the six `KeysHandler` cases |
+| M2  | compares the lifetime, not the expiry, with the maximum                          | the expiry is what is limited        | 365 passed, 1 failed | `it_should_compare_the_expiry_with_the_maximum_and_not_the_lifetime`                                                |
+| M3  | `<` in place of `<=`                                                             | the maximum itself is allowed        | 362 passed, 4 failed | `it_should_generate_a_key_that_expires_exactly_at_the_maximum`, `it_should_give_a_key_that_expires_at_the_maximum_an_expiry_date`, `it_should_compare_the_expiry_...`, `it_should_ignore_the_fraction_of_a_second_which_no_store_keeps` |
+| M4  | compares the whole `Duration`, with its fraction of a second                     | whole seconds count                  | 365 passed, 1 failed | `it_should_ignore_the_fraction_of_a_second_which_no_store_keeps`                                                    |
+| M5  | `MAX_KEY_EXPIRY` one second larger (8210266876800)                               | the maximum is the last calendar date | 363 passed, 3 failed | `the_maximum_key_expiry_should_be_the_last_second_that_has_a_calendar_date`, `it_should_give_a_key_that_expires_at_the_maximum_an_expiry_date` (panic in the date conversion), `it_should_ignore_the_fraction_...` |
+| M6  | the pre-generated branch of `add_peer_key` uses its own `now_add` check again    | every path uses the one rule         | 364 passed, 2 failed | the two cases of `it_should_not_add_a_pre_generated_key`                                                            |
+
+M1 is the bug itself: with it the six `KeysHandler` cases fail as in V2b. M6 shows that the random-key tests alone
+would not have caught a fix that forgot the pre-generated branch.
+
 ## Regression-Test Boundary
 
 See "Regression Test Strategy" in [`ISSUE.md`](ISSUE.md). The red run is V2b. The green run and the
-mutate-then-restore proof of the tests added with the fix are recorded with the fix (V2c).
+mutate-then-restore proof of the tests added with the fix are V2c.
 
 ## Final Recheck
 

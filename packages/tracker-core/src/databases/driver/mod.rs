@@ -89,6 +89,13 @@ pub(crate) mod tests {
         handling_the_whitelist::it_should_not_fail_removing_the_same_infohash_twice(driver).await;
     }
 
+    /// A store must hold every expiry the domain allows. It is not part of [`run_tests`] because the MySQL
+    /// `valid_until` column cannot hold an expiry after 2038-01-19 yet (issue #3093): the drivers that can call it
+    /// after [`run_tests`].
+    pub async fn run_maximum_key_expiry_test(driver: &Arc<Box<dyn Database>>) {
+        handling_authentication_keys::it_should_save_and_load_a_key_that_expires_at_the_maximum_key_expiry(driver).await;
+    }
+
     async fn database_setup(driver: &Arc<Box<dyn Database>>) {
         create_database_tables(driver).await.expect("database tables creation failed");
         driver
@@ -255,7 +262,7 @@ pub(crate) mod tests {
 
         use torrust_tracker_test_helpers::assertions::assert_names_no_source_path;
 
-        use crate::authentication::key::{generate_expiring_key, generate_permanent_key};
+        use crate::authentication::key::{MAX_KEY_EXPIRY, generate_expiring_key, generate_permanent_key};
         use crate::databases::error::Error;
         use crate::databases::traits::Database;
         use crate::test_helpers::tests::assert_holds_no_secret;
@@ -290,6 +297,16 @@ pub(crate) mod tests {
 
             assert_eq!(stored_peer_key, peer_key);
             assert_eq!(stored_peer_key.expiry_time(), peer_key.expiry_time());
+        }
+
+        pub async fn it_should_save_and_load_a_key_that_expires_at_the_maximum_key_expiry(driver: &Arc<Box<dyn Database>>) {
+            let mut peer_key = generate_permanent_key();
+            peer_key.valid_until = Some(MAX_KEY_EXPIRY);
+            driver.add_key_to_keys(&peer_key).await.unwrap();
+
+            let stored_peer_key = driver.get_key_from_keys(&peer_key.key()).await.unwrap().unwrap();
+
+            assert_eq!(stored_peer_key.valid_until, Some(MAX_KEY_EXPIRY));
         }
 
         pub async fn it_should_remove_a_permanent_authentication_key(driver: &Arc<Box<dyn Database>>) {

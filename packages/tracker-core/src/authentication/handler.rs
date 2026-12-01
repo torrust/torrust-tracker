@@ -11,11 +11,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use torrust_clock::DurationSinceUnixEpoch;
-use torrust_clock::clock::Time;
 
 use super::key::repository::in_memory::InMemoryKeyRepository;
 use super::key::repository::persisted::DatabaseKeyRepository;
-use super::{CurrentClock, Key, PeerKey, key};
+use super::{Key, PeerKey, key};
 use crate::databases;
 use crate::error::PeerKeyError;
 
@@ -89,7 +88,9 @@ impl KeysHandler {
     ///
     /// Returns an error if:
     ///
-    /// - The provided key duration exceeds the maximum allowed value.
+    /// - The key would expire after the maximum key expiry
+    ///   ([`MAX_KEY_EXPIRY`](key::MAX_KEY_EXPIRY)), whether it is pre-generated
+    ///   or random ([`PeerKeyError::DurationOverflow`]).
     /// - The provided pre-generated key is invalid.
     /// - There is an error persisting the key in the database.
     pub async fn add_peer_key(&self, add_key_req: AddKeyRequest) -> Result<PeerKey, PeerKeyError> {
@@ -99,9 +100,7 @@ impl KeysHandler {
             if let Some(seconds_valid) = add_key_req.opt_seconds_valid {
                 // Expiring key
 
-                let Some(valid_until) = CurrentClock::now_add(&Duration::from_secs(seconds_valid)) else {
-                    return Err(PeerKeyError::DurationOverflow { seconds_valid });
-                };
+                let valid_until = key::expiry_from_now(Duration::from_secs(seconds_valid))?;
 
                 let key = pre_existing_key.parse::<Key>();
 
@@ -166,8 +165,9 @@ impl KeysHandler {
     ///
     /// Returns an error if:
     ///
-    /// - The `lifetime` added to the current time overflows the clock
-    ///   ([`PeerKeyError::DurationOverflow`]).
+    /// - The key would expire after the maximum key expiry
+    ///   ([`MAX_KEY_EXPIRY`](key::MAX_KEY_EXPIRY)), which includes a `lifetime`
+    ///   that overflows the clock ([`PeerKeyError::DurationOverflow`]).
     /// - There is an issue adding the key to the database
     ///   ([`PeerKeyError::DatabaseError`]).
     pub async fn generate_expiring_peer_key(&self, lifetime: Option<Duration>) -> Result<PeerKey, PeerKeyError> {
@@ -570,6 +570,7 @@ mod tests {
 
             use crate::authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::private_tracker_configuration;
             use crate::authentication::handler::{AddKeyRequest, KeysHandler};
+            use crate::authentication::key::MAX_KEY_EXPIRY;
             use crate::authentication::key::repository::in_memory::InMemoryKeyRepository;
             use crate::authentication::key::repository::persisted::DatabaseKeyRepository;
             use crate::authentication::{Key, PeerKey};
@@ -579,7 +580,7 @@ mod tests {
             use crate::test_helpers::tests::EphemeralTrackerConfiguration;
 
             /// The clock is stopped at the Unix epoch, so a lifetime in seconds is also the expiry.
-            const ONE_SECOND_AFTER_THE_MAXIMUM_KEY_EXPIRY: u64 = 8_210_266_876_800;
+            const ONE_SECOND_AFTER_THE_MAXIMUM_KEY_EXPIRY: u64 = MAX_KEY_EXPIRY.as_secs() + 1;
 
             /// A lifetime that no database column holds (2^63 seconds).
             const MORE_SECONDS_THAN_A_SIGNED_64_BIT_INTEGER_HOLDS: u64 = 9_223_372_036_854_775_808;
