@@ -6,7 +6,7 @@ epic: null
 github-issue: 2993
 spec-path: docs/issues/open/2993-secrets-and-client-error-text/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-01 14:06"
+last-updated-utc: "2026-12-01 15:35"
 semantic-links:
   skill-links:
     - create-issue
@@ -317,7 +317,7 @@ Reviewed on 2026-12-01 by the EPIC coordinator against the archived specificatio
 | AC8 | DONE | The Implementation Completion Review of each `ISSUE.md`: no retrospective needed, with the reason. |
 | AC9 | DONE | The secrecy ADR amendment, `handle-secrets` 1.3, `docs/containers.md`, the skills and rustdoc without `?token=` (SI-A T8); the new client error text ADR and `handle-errors-in-code` 1.1 (SI-B). |
 | AC10 | DONE | SI-A AC1, AC7 and AC9: `manual-verification-evidence.md` T3, T6, T7, T7b and T9 (M1, M2, M5, M7). |
-| AC11 | DONE | SI-A AC3: the three `request_logging` test binaries (T5) and scenario M3 on a running tracker with `trace_filter = "debug"` (T9). |
+| AC11 | DONE | SI-A AC3: the three `request_logging` test binaries (T5) and scenario M3 on a running tracker with `trace_filter = "debug"` (T9). SI-A AC4 for the generated key (A5): the generated-key tests (T5) and scenario M4 (T9). |
 | AC12 | DONE | SI-A AC8: `manual-verification-evidence.md` T8. |
 | AC13 | DONE | SI-B AC1 (the ADR, pull request 3063), AC2 and AC4: replies of the three protocols shown on a running tracker in `manual-verification-evidence.md` T9 (scenarios M1, M2, M3, M4a and M5) against the baseline V0. M4b (MySQL or PostgreSQL down) was not run. |
 
@@ -330,13 +330,13 @@ Both phases are done. A peer key or an admin token is no longer kept in an error
 - The REST client sends the admin token only in the `Authorization` header, never as `?token=` (SI-A). The server still accepts both.
 - Public API changes in workspace crates (SI-A): `ConnectionInfo::api_token` is `Option<SecretString>` and `ConnectionInfo` is no longer `Clone`; `UnableToReadKey`, `PeerKeyError::InvalidKey` and `AuthKeyError::InvalidKey` no longer have a `key` field; `Key` prints `Key([REDACTED])` in `Debug`; `PeerKey`'s `Display` no longer prints the key.
 - Request logs of the HTTP tracker, the REST API and the health-check API show `***` in place of the peer key path segment and of the `token` query parameter, and the generated key is no longer logged (SI-A).
-- Client error texts changed on every protocol, as listed in the ADR `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md` (SI-B). A client that matched on the old text must be updated. An internal failure reads `Internal tracker error: the <operation> could not be completed, try again later (request id: <id>)`. Status codes and body shapes are unchanged.
+- Client error texts changed on every protocol, as listed in the ADR `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md` (SI-B). A client that matched on the old text must be updated. On the HTTP tracker and the UDP tracker, an internal failure reads `Internal tracker error: the <operation> could not be completed, try again later (request id: <id>)`; on the REST API v1, the reason reads `failed to <operation>: internal tracker error (request id: <id>)` (ADR rule 2). Status codes and body shapes are unchanged.
 - A database error raised by the server is now `ServerError` in tracker-core, not `InvalidQuery` (SI-B).
 
 ### Left open
 
 - SI-B scenarios M4b and M6b were not run on a tracker (see AC6). A manual run closes them.
-- The v1 statuses stay as they were (ADR rule 10). The client mistakes still answered with `500`, such as a duplicate key (`409` in v2) and admin-token failures, are inputs for API v2, EPIC #144 (recorded there by pull request 3075). Issue #3055 (a key duration above `i64::MAX` returns `500`) is the same class.
+- The v1 statuses stay as they were (ADR rule 10). The client mistakes still answered with `500`, such as a duplicate key (`409` in v2) and admin-token failures, are inputs for API v2, EPIC #144 (recorded there by pull request 3075). Issue #3055 (a key duration above `i64::MAX` returned `500`) was of the same class; pull request 3104 fixed it (merged 2026-12-01 14:10 UTC), and such a key now gets `400`.
 - The CI tools under `src/console/ci/` that log secrets (decision 6 of 2026-11-23): the draft `docs/issues/drafts/ci-tools-keep-secrets-out-of-logs/ISSUE.md` waits for the maintainer's approval before its issue is created.
 - Closing #2993 and moving this specification to `docs/issues/closed/`.
 
@@ -355,6 +355,6 @@ Both phases are done. A peer key or an admin token is no longer kept in an error
 - Related ADRs: `docs/adrs/20260822094338_adopt_secrecy_for_sensitive_values.md` (amended by SI-A), `docs/adrs/20261118045443_errors_do_not_record_source_locations.md`, `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md` (SI-B)
 - Overlap with EPIC #2387 (lifecycle logs), found by its coordinator on 2026-11-24: its SI-19 (draft `docs/issues/drafts/2387-si-19-request-log-latency-field/ISSUE.md`) renames `latency_ms` in the same three `TraceLayer` blocks that SI-A T5 rewrites (`packages/axum-http-server/src/v1/routes.rs`, `packages/axum-rest-api-server/src/routes.rs`, `packages/axum-health-check-api-server/src/server.rs`). Maintainer decision of 2026-11-24: SI-A (#2999) goes first, and SI-19 comes after it and adapts to its code. Its SI-3 changes the private-mode UDP behaviour noted in section A. Otherwise #2387 points request-log levels to #1166, an open discussion about `tracing` levels (for example ERROR for a wrong UDP connection id), not about what a log line may contain.
 - Checked for overlap and found none: #2411 (spam and abuse resistance) does not cover log redaction.
-- EPIC #144 (API v2) defines the error body and status codes of API v2, so SI-B changed v1 text only. SI-B handed it the v1 client mistakes still answered with `500` (pull request 3075); issue #3055 is one of them.
+- EPIC #144 (API v2) defines the error body and status codes of API v2, so SI-B changed v1 text only. SI-B handed it the v1 client mistakes still answered with `500` (pull request 3075). Issue #3055, one of them, was fixed by pull request 3104.
 - Related drafts: `docs/issues/drafts/generalize-error-events/EPIC.md`
 - Skills: `.claude/skills/handle-secrets/SKILL.md`, `.claude/skills/handle-errors-in-code/SKILL.md`
