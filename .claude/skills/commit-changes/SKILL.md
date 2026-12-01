@@ -113,15 +113,9 @@ This rule is absolute. Never bypass GPG signing for any reason.
 ### Git Hook
 
 The repository ships a `pre-commit` Git hook that runs `./contrib/dev-tools/git/hooks/pre-commit.sh`
-automatically on every `git commit`. Install it once after cloning:
-
-```bash
-./contrib/dev-tools/git/install-git-hooks.sh
-```
-
-Once installed, the hook fires on every commit and you do not need to run the script manually. To
-check whether it is installed before you run the script by hand, see the
-[`run-pre-commit-checks`](../run-pre-commit-checks/SKILL.md) skill.
+on every `git commit`; once it is installed you do not need to run the script by hand. To install
+it and to check whether it is installed, see "Git Hook (Recommended Setup)" in the
+[`run-pre-commit-checks`](../run-pre-commit-checks/SKILL.md#git-hook-recommended-setup) skill.
 
 ### Automated Checks
 
