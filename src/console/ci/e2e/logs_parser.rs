@@ -52,7 +52,9 @@ impl RunningServices {
     ///
     /// # Panics
     ///
-    /// Will panic is the regular expression to parse the services can't be compiled.
+    /// Will panic if the regular expression to parse the services can't be compiled, or if the logs
+    /// are not empty but none of their lines is a JSON record: the format or the stream of the logs
+    /// changed, and an empty list of services would hide it.
     #[must_use]
     pub fn parse_from_logs(logs: &str) -> Self {
         let mut udp_trackers: Vec<String> = Vec::new();
@@ -63,10 +65,13 @@ impl RunningServices {
         let http_re = Regex::new(&format!("^{STARTED_ON}: {}", r"(https?://[0-9.]+:[0-9]+)")).unwrap(); // DevSkim: ignore DS137138
         let health_re = Regex::new(&format!("^{STARTED_ON}: {}", r"(https?://[0-9.]+:[0-9]+)")).unwrap(); // DevSkim: ignore DS137138
 
+        let mut records_read = 0_usize;
+
         for line in logs.lines() {
             let Some(record) = Self::parse_record(line) else {
                 continue;
             };
+            records_read += 1;
 
             let (Some(level), Some(target), Some(message)) = (
                 record.get("level").and_then(Value::as_str),
@@ -97,6 +102,11 @@ impl RunningServices {
                 health_checks.push(address);
             }
         }
+
+        assert!(
+            records_read > 0 || logs.trim().is_empty(),
+            "the logs are not empty but none of their lines is a JSON record, so the format or the stream of the tracker logs changed; logs:\n{logs}"
+        );
 
         Self {
             udp_trackers,
@@ -165,9 +175,27 @@ mod tests {
 
     #[test]
     fn it_should_ignore_a_line_that_is_not_a_json_record() {
-        let logs = "2024-06-10T16:07:39.990255Z  INFO UDP TRACKER: Started on: udp://0.0.0.0:6969\nnot a record\n{\"truncated\":";
+        let logs = format!(
+            "2024-06-10T16:07:39.990255Z  INFO UDP TRACKER: Started on: udp://0.0.0.0:6868\nnot a record\n{{\"truncated\":\n{}",
+            record("INFO", "UDP TRACKER", "Started on: udp://0.0.0.0:6969")
+        );
 
-        let running_services = RunningServices::parse_from_logs(logs);
+        let running_services = RunningServices::parse_from_logs(&logs);
+
+        assert_eq!(running_services.udp_trackers, vec!["127.0.0.1:6969"]);
+    }
+
+    #[test]
+    #[should_panic(expected = "none of their lines is a JSON record")]
+    fn it_should_fail_when_the_logs_are_not_empty_but_hold_no_json_record() {
+        let logs = "2024-06-10T16:07:39.990255Z  INFO UDP TRACKER: Started on: udp://0.0.0.0:6969";
+
+        let _running_services = RunningServices::parse_from_logs(logs);
+    }
+
+    #[test]
+    fn it_should_find_no_service_in_empty_logs() {
+        let running_services = RunningServices::parse_from_logs("  \n");
 
         assert_eq!(running_services.udp_trackers, Vec::<String>::new());
     }

@@ -97,6 +97,7 @@ where
             .boxed();
         let json = fmt::layer()
             .fmt_fields(JsonFields::default())
+            .with_ansi(false)
             .event_format(FlatJson)
             .with_writer(make_writer())
             .boxed();
