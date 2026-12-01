@@ -42,6 +42,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
+Findings F5 and F6 come from review 6140812525 by `da2ce7` (two inline comments: one Suggestion, one Nit), approved, on the head of the commit `docs(pr-reviews): [#3116] record the review round 4 of the pull request 3129`.
+
 Finding F4 comes from review 6140480421 by `coderabbitai[bot]` (one inline comment, Minor), on the head of the commit `docs(pr-reviews): [#3116] record the review round 3 of the pull request 3129`.
 
 Finding F3 comes from review 6140096652 by `coderabbitai[bot]` (one inline comment, Minor), on the head of the commit `docs(issues): [#3116] align the EPIC AC1 evidence with the SI-C status and say who ticked the criteria`.
@@ -54,6 +56,8 @@ Findings F1 and F2 come from review 6139948599 by `da2ce7` (two inline comments,
 | F2 | review-finding:pr-3129-f2 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3129-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3129-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3129-f5 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3129-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -106,6 +110,30 @@ Findings F1 and F2 come from review 6139948599 by `da2ce7` (two inline comments,
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3129#discussion_r4761321423
 
+### F5 - One deadline for all three awaits halves the margin of the body read and the second request
+
+- PR number: 3129
+- Source review ID: 6140812525
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3129#discussion_r4761529709
+- Concern: only the poll needs a deadline below the 2 s drain, so that mutation A fails while the API still answers; the body read and the second request do not, because the API answers until the drain ends, and one deadline for all three lets the test pass only while a fresh-client localhost round trip stays under about 0.75 s, half of what the poll alone allowed.
+- Solution: the poll keeps its deadline 1.5 s after the signal; the body read and the second request use a second deadline 1.8 s after the signal, still below the 2 s drain.
+- Current-tree verification: the test passed 10 of 10 runs and the whole file (36 tests); mutations A and B failed 3 of 3 runs each and the swap stayed green 3 of 3 (`manual-verification-evidence.md` V3, round 5 repeat). `grep -n 'drain_deadline' tests/lifecycle/shutdown_policy.rs` shows the second deadline.
+- Resolution reference: test(torrust-tracker): [#3116] give the drain test body read and second request their own deadline
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3129#discussion_r4761601261
+
+### F6 - "Cannot make this check pass by chance" claims more than the test can show
+
+- PR number: 3129
+- Source review ID: 6140812525
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3129#discussion_r4761529730
+- Concern: a pass under the `reserve` mutation needs the woken shutdown task of the health-check API to stay unscheduled for about 300 ms, which is very unlikely but not impossible; the comment, and the evidence's "whatever the schedule", claim more.
+- Solution: the test comment says "very unlikely"; the evidence says "a cancellation still unobserved after 300 ms is very unlikely".
+- Current-tree verification: `grep -n 'by chance' tests/lifecycle/shutdown_policy.rs` and `grep -n 'whatever the schedule' docs/issues/open/3116-2993-si-c-health-check-failure-and-drain-evidence/manual-verification-evidence.md` print nothing.
+- Resolution reference: test(torrust-tracker): [#3116] give the drain test body read and second request their own deadline
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3129#discussion_r4761601729
+
 ## Processing Log
 
 - 2026-12-01 20:51 UTC - Review 6139948599 by `da2ce7` approved the head with two Nit comments.
@@ -113,6 +141,7 @@ Findings F1 and F2 come from review 6139948599 by `da2ce7` (two inline comments,
 - 2026-12-01 21:01 UTC - Review 6140096652 by `coderabbitai[bot]` arrived with one inline comment on the previous head. Verified it against the code, fixed it and the evidence in two commits, pushed, and replied at 21:08:02 UTC, after the push.
 - 2026-12-01 21:17 UTC - Review 6140312301 by `coderabbitai[bot]` arrived as a reply on the thread of F3, which I had resolved. Verified both of its points against the test, fixed what could be fixed in two commits, pushed, and replied at 21:24:41 UTC, after the push. Recorded inside F3 and not as a new row (see its details).
 - 2026-12-01 21:28 UTC - Review 6140480421 by `coderabbitai[bot]` arrived with one inline comment on the previous head. Verified it against the code, fixed it and the evidence in two commits, pushed, and replied at 21:34:36 UTC, after the push.
+- 2026-12-01 21:52 UTC - Review 6140812525 by `da2ce7` approved the head with two inline comments, and he wrote an ACK of the same head. Verified both against the code, fixed them in two commits, pushed, and replied at 21:58:48 and 21:58:50 UTC, after the push. The commit of the fix was first made without the attribution footer and amended before the push.
 
 ## Completion Rules
 
