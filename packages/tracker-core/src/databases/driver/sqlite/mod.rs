@@ -200,7 +200,7 @@ mod tests {
             .fetch_one(&pool)
             .await
             .expect("count _sqlx_migrations");
-        assert_eq!(recorded, 4, "all four migrations should be recorded");
+        assert_eq!(recorded, 5, "all five migrations should be recorded");
     }
 
     /// A store whose `torrent_aggregate_metrics` table holds one row for `A_METRIC`, with the SQL

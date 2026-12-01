@@ -1,0 +1,3 @@
+-- No change needed for PostgreSQL: keys.valid_until is already BIGINT, so it holds
+-- an expiry after 2038-01-19 (issue 3093). This file exists so every backend has
+-- a migration with the same version.

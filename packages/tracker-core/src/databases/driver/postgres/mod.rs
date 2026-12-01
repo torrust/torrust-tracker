@@ -237,7 +237,7 @@ mod tests {
             .fetch_one(&raw_pool)
             .await
             .expect("count _sqlx_migrations");
-        assert_eq!(recorded, 4, "all migrations should be recorded after migrator run");
+        assert_eq!(recorded, 5, "all migrations should be recorded after migrator run");
 
         assert_postgres_column_type(&raw_pool, "torrents", "completed", "bigint").await;
         assert_postgres_column_type(&raw_pool, "torrent_aggregate_metrics", "value", "bigint").await;

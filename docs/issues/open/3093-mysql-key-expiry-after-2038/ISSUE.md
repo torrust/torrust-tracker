@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: in-review
 priority: p1
 epic: null
 github-issue: 3093
 spec-path: docs/issues/open/3093-mysql-key-expiry-after-2038/ISSUE.md
-branch: "3093-mysql-key-expiry-after-2038-spec"
-related-pr: null
-last-updated-utc: "2026-11-30 17:22"
+branch: "3093-mysql-key-expiry-after-2038"
+related-pr: 3106
+last-updated-utc: "2026-12-01 16:36"
 semantic-links:
   skill-links:
     - create-issue
@@ -179,11 +179,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID  | Status | Task                                                                                   | Notes / Expected Output                                                                                                   |
 | --- | ------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | T0  | DONE   | Analyze and reproduce at the store seam and on a real tracker                          | Evidence file sections V1 and V2.                                                                                         |
-| T1  | TODO   | Write the two regression tests                                                         | The tests compile; no production change yet.                                                                              |
-| T2  | TODO   | Run them red on MySQL 8.0 and record the output                                        | Shared scenario fails with `22003`; upgrade test fails at the column type. Output in the evidence file (V3).              |
-| T3  | TODO   | Fix: the migration files in the three backend folders; the migration counts in the tests | `run_mysql_driver_tests` green on MySQL 8.0 and 8.4, `run_postgres_driver_tests` and the SQLite tests green (V3).         |
-| T4  | TODO   | `linter all`, then the like-for-like recheck on a real tracker                         | On the database state of V2 (an `INT` column with rows), the fixed tracker migrates at startup, keeps both rows, and requests 2 and 3 of V2 answer `200` (V4). |
-| T5  | TODO   | Review loop, completion review                                                         | Checks green, reviews addressed.                                                                                          |
+| T1  | DONE   | Write the two regression tests                                                         | The tests compile; no production change yet.                                                                              |
+| T2  | DONE   | Run them red on MySQL 8.0 and record the output                                        | Shared scenario fails with `22003`; upgrade test fails at the column type. Output in the evidence file (V3).              |
+| T3  | DONE   | Fix: the migration files in the three backend folders; the migration counts in the tests | `run_mysql_driver_tests` green on MySQL 8.0 locally; on MySQL 8.4 its Database Compatibility job passed at the first head of the PR on the commit `docs(pr-reviews): [#3093] record the second review round of PR 3106 in the audit record` and, after the merge of `develop`, on the commit `docs(issues): [#3093] record the merge of develop and the maximum key expiry run on MySQL` (V3). `run_postgres_driver_tests` and the SQLite tests green (V3). |
+| T4  | DONE   | `linter all`, then the like-for-like recheck on a real tracker                         | On the database state of V2 (an `INT` column with rows), the fixed tracker migrates at startup, keeps both rows, and requests 2 and 3 of V2 answer `200` (V4). |
+| T5  | IN_PROGRESS   | Review loop, completion review                                                         | Checks green, reviews addressed.                                                                                          |
 
 ## Commit Points
 
@@ -203,11 +203,11 @@ each passing increment is recorded in `test-design-review.md` in this folder, be
 - [x] Folder-style spec drafted in `docs/issues/open/3093-mysql-key-expiry-after-2038/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Spec-only PR merged into `develop` before implementation
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer reports recorded in issue-local `agent-review-reports.md` when reviewers received this folder-style specification
@@ -218,23 +218,27 @@ each passing increment is recorded in `test-design-review.md` in this folder, be
 
 - 2026-11-30 17:17 UTC - Claude Code (Claude Fable 5.2) - Drafted the spec for the existing GitHub issue #3093 and reproduced the bug at the store seam and on a real tracker on MySQL 8.0 - [evidence](manual-verification-evidence.md)
 - 2026-11-30 17:22 UTC - Claude Code (Claude Fable 5.2) - Maintainer approved the draft; spec-only PR next
+- 2026-12-01 10:05 UTC - Maintainer merged the spec-only PR (#3097)
+- 2026-12-01 10:20 UTC - Claude Code (Claude Sonnet 5.5) - Wrote the two regression tests and saw them red on MySQL 8.0; added the migration and the migration counts and saw them green on MySQL 8.0, PostgreSQL and SQLite; like-for-like recheck on the V2 database passed (V4). No material discovery: the cause, the fix and the verification matched this spec, so no retrospective is needed - [evidence](manual-verification-evidence.md), [test design review](test-design-review.md)
+- 2026-12-01 11:42 UTC - Claude Code (Claude Sonnet 5.5) - Review round 1 of PR #3106 (da2ce7, approved, six minor and nit findings): restored a dropped column-type assertion in the upgrade test, named the 32-bit limit constant, re-ran the red runs on the test code of the test commit, and corrected commit ids, a stale statement and the request stamps in the evidence - [audit record](../../../pr-reviews/pr-3106-review/PR-REVIEW.md)
+- 2026-12-01 16:10 UTC - Claude Code (Claude Sonnet 5.5) - PR #3106 conflicted with `develop` (issue #3055 added a shared driver test next to the one of this branch): merged `torrust/develop` into the branch, kept both tests, and enabled the maximum key expiry test on MySQL, as the comment of #3055 asked; MySQL 8.0, PostgreSQL and the default tests pass on the merged tree - [evidence](manual-verification-evidence.md)
 
 ## Acceptance Criteria
 
-- [ ] AC1: On a MySQL database, new or existing, `keys.valid_until` is `BIGINT` and nullable after the tracker
+- [x] AC1: On a MySQL database, new or existing, `keys.valid_until` is `BIGINT` and nullable after the tracker
       starts.
-- [ ] AC2: The MySQL driver stores and loads a key whose expiry is 2147483648 seconds and one whose expiry is
+- [x] AC2: The MySQL driver stores and loads a key whose expiry is 2147483648 seconds and one whose expiry is
       4294967296 seconds; the same scenario passes on SQLite and PostgreSQL.
-- [ ] AC3: The migration keeps the rows that exist before it runs: an expiring key and a permanent key (`NULL`) are
+- [x] AC3: The migration keeps the rows that exist before it runs: an expiring key and a permanent key (`NULL`) are
       loaded unchanged after it.
-- [ ] AC4: On a real tracker on MySQL, `POST /api/v1/keys` with `seconds_valid` 400000000 and the generate-key
+- [x] AC4: On a real tracker on MySQL, `POST /api/v1/keys` with `seconds_valid` 400000000 and the generate-key
       endpoint with the same duration answer `200`.
-- [ ] AC5: No migration file that `develop` already has is modified.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] AC5: No migration file that `develop` already has is modified.
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass (MySQL 8.4: not run locally; its Database Compatibility job passed at the first head of the PR, on the commit `docs(pr-reviews): [#3093] record the second review round of PR 3106 in the audit record` and, after the merge of `develop`, on the commit `docs(issues): [#3093] record the merge of develop and the maximum key expiry run on MySQL`, see V3)
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes (none needed: the migration runs at startup and no setting changes)
 
 ## Verification Plan
 
@@ -253,7 +257,7 @@ each passing increment is recorded in `test-design-review.md` in this folder, be
 | --- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
 | M1  | Before the fix: the store seam                        | Temporary code in `run_mysql_driver_tests` that stores three expiries with `add_key_to_keys`                       | 2147483647 is stored; 2147483648 and 4294967296 are rejected with `22003`                               | DONE   | `manual-verification-evidence.md` section V1 |
 | M2  | Before the fix: four requests on a real tracker on MySQL | `curl` the four requests of V2 (two controls, the two requests for a key valid for 400000000 seconds), then query the table | `200` for the controls, `500` for the two long keys; the column is `int`                                | DONE   | `manual-verification-evidence.md` section V2 |
-| M3  | After the fix: the same four requests as M2, on a database that the unfixed tracker created and filled | Build the unfixed tracker, repeat the two controls of M2 on a fresh MySQL database, stop it, start the fixed tracker on the same database, send the four requests, then query the table | The new migration is recorded; the two rows from before are unchanged; the four requests answer `200`; the column is `bigint` and nullable | TODO   | `manual-verification-evidence.md` section V4 |
+| M3  | After the fix: the same four requests as M2, on a database that the unfixed tracker created and filled | Build the unfixed tracker, repeat the two controls of M2 on a fresh MySQL database, stop it, start the fixed tracker on the same database, send the four requests, then query the table | The new migration is recorded; the two rows from before are unchanged; the four requests answer `200`; the column is `bigint` and nullable | DONE   | `manual-verification-evidence.md` section V4 |
 
 The M3 recheck runs after the last production change, including changes made for review findings.
 
@@ -265,11 +269,11 @@ None planned.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO                   |          |
-| AC2   | TODO                   |          |
-| AC3   | TODO                   |          |
-| AC4   | TODO                   |          |
-| AC5   | TODO                   |          |
+| AC1   | DONE                   | Evidence V4 (`bigint`, `YES` on the real database) and the upgrade test assertions, green in V3. |
+| AC2   | DONE                   | Shared scenario: red then green on MySQL 8.0, green on PostgreSQL and SQLite (V3). |
+| AC3   | DONE                   | Upgrade test (V3) and rows 1 and 2 unchanged in V4. |
+| AC4   | DONE                   | Requests 2 and 3 answer `200` in V4. |
+| AC5   | DONE                   | The diff of the branch adds three files and changes no migration file that `develop` has. |
 
 ## Risks and Trade-offs
 
@@ -286,7 +290,7 @@ None planned.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: not needed; see the last progress-log entry
 - After implementation, compare the result with this specification. Create `implementation-retrospective.md` from
   `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this folder when there are invalidated assumptions, material
   design changes, unexpected validation findings or reusable lessons; otherwise add a progress-log entry that says

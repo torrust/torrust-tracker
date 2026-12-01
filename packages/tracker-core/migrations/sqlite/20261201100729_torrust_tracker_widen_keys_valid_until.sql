@@ -1,0 +1,3 @@
+-- No change needed for SQLite: INTEGER is already a signed 64-bit value, so
+-- keys.valid_until holds an expiry after 2038-01-19 (issue 3093). This file exists
+-- so every backend has a migration with the same version.
