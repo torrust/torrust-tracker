@@ -292,6 +292,24 @@ A run of the same four configurations less than a minute earlier, with the binar
 - Goal: record what the real binary writes for `--help`, an unknown argument and a missing configuration file.
 - Status: `DONE`
 
+#### Steps Performed
+
+Binary built with `cargo build --bin torrust-tracker` from the tree of the third pull request; each run as `target/debug/torrust-tracker <args> >o.txt 2>e.txt` (run of 2026-12-01 17:08 UTC; long lines cut):
+
+```text
+$ target/debug/torrust-tracker --help
+exit=0 stdout_bytes=0
+{"timestamp":"2026-12-01T17:08:36.578678Z","level":"INFO","kind":"help","target":"torrust_tracker","message":"Command-line arguments accepted by the tracker executable\n\nUsage: torrust-tracker [OPTIONS]\n\nOptions:\n  -c, --config-toml-path <CONFIG_TOML_PATH>  ..."}
+
+$ target/debug/torrust-tracker --unknown
+exit=2 stdout_bytes=0
+{"timestamp":"2026-12-01T17:08:36.586247Z","level":"ERROR","kind":"usage_error","target":"torrust_tracker","message":"error: unexpected argument '--unknown' found\n\nUsage: torrust-tracker [OPTIONS]\n\nFor more information, try '--help'.","exit_code":2}
+
+$ target/debug/torrust-tracker -c .tmp/missing.toml
+exit=2 stdout_bytes=0
+{"timestamp":"2026-12-01T17:08:36.593369Z","level":"ERROR","kind":"startup_failure","target":"torrust_tracker","message":"Tracker startup failed","error":"Tracker setup failed. ...","exit_code":2}
+```
+
 #### Observed Result
 
-Run on 2026-12-01 with the binary built from the tree of the third pull request: `--help` writes one `help` record on stderr and exits 0; `--unknown` writes one `usage_error` record and exits 2; a missing configuration file writes one `startup_failure` record with `exit_code` 2 and exits 2. Stdout is empty in each case. A bind failure (exit 1) and a real panic record are covered by the integration and unit tests, not by a manual run.
+Each case writes one record on stderr, stdout is empty, and the exit codes are 0, 2 and 2. A bind failure (exit 1) was not run by hand. The panic hook and `panic_record` are checked by neither a test nor a run: the unit tests cover the message, the fields and the shape of a `panic` record, and `exit_code_after`, but nothing installs the hook or panics through it.
