@@ -21,7 +21,8 @@ use crate::server::v1::asserts::{
 async fn should_reject_auth_key_requests_when_private_mode_is_disabled_without_database_access() {
     logging::setup();
 
-    let env = Started::new(&configuration::ephemeral().into()).await;
+    let (cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    let env = Started::new(&cfg.into()).await;
     force_database_error(
         &env.container
             .tracker_core_container
@@ -54,7 +55,9 @@ async fn should_reject_auth_key_requests_when_private_mode_is_disabled_without_d
 async fn should_allow_generating_a_new_random_auth_key() {
     logging::setup();
 
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
 
     let request_id = Uuid::new_v4();
 
@@ -89,7 +92,9 @@ async fn should_fail_adding_a_key_that_already_exists_without_echoing_it() {
     // A database server can answer a duplicate with text that holds the key (MySQL does), so the
     // reply must come from the tracker, not from the server.
     logging::setup();
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
     let key = "TestPeerKeyAddedTwiceByTheTest01";
     let client = ApiHttpClient::new(env.get_connection_info()).unwrap();
     let form = || AddKeyForm {
@@ -112,7 +117,9 @@ async fn should_fail_adding_a_key_that_already_exists_without_echoing_it() {
 async fn should_allow_uploading_a_preexisting_auth_key() {
     logging::setup();
 
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
 
     let request_id = Uuid::new_v4();
 
@@ -146,7 +153,9 @@ async fn should_allow_uploading_a_preexisting_auth_key() {
 async fn should_not_allow_generating_a_new_auth_key_for_unauthenticated_users() {
     logging::setup();
 
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
 
     let request_id = Uuid::new_v4();
 
@@ -197,7 +206,9 @@ async fn should_not_allow_generating_a_new_auth_key_for_unauthenticated_users() 
 async fn should_fail_when_the_auth_key_cannot_be_generated() {
     logging::setup();
 
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
 
     force_database_error(
         &env.container
@@ -238,7 +249,9 @@ async fn should_fail_when_the_auth_key_cannot_be_generated() {
 async fn should_allow_deleting_an_auth_key() {
     logging::setup();
 
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
 
     let seconds_valid = 60;
     let auth_key = env
@@ -276,7 +289,9 @@ async fn should_fail_generating_a_new_auth_key_when_the_provided_key_is_invalid(
 
     logging::setup();
 
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
 
     let invalid_keys = [
         // "", it returns 404
@@ -323,7 +338,9 @@ async fn should_fail_generating_a_new_auth_key_when_the_key_duration_is_invalid(
 
     logging::setup();
 
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
 
     let invalid_key_durations = [
         // "", it returns 404
@@ -357,7 +374,9 @@ async fn should_fail_generating_a_new_auth_key_when_the_key_duration_is_invalid(
 async fn should_fail_adding_a_random_auth_key_when_the_key_duration_overflows() {
     logging::setup();
 
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
 
     let response = ApiHttpClient::new(env.get_connection_info())
         .unwrap()
@@ -384,7 +403,9 @@ async fn should_fail_adding_a_random_auth_key_when_the_key_duration_overflows() 
 async fn should_fail_deleting_an_auth_key_when_the_key_id_is_invalid() {
     logging::setup();
 
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
 
     let invalid_auth_keys = [
         // "", it returns a 404
@@ -415,7 +436,9 @@ async fn should_fail_deleting_an_auth_key_when_the_key_id_is_invalid() {
 async fn should_fail_when_the_auth_key_cannot_be_deleted() {
     logging::setup();
 
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
 
     let seconds_valid = 60;
     let auth_key = env
@@ -461,7 +484,9 @@ async fn should_fail_when_the_auth_key_cannot_be_deleted() {
 #[tokio::test]
 async fn should_fail_without_a_source_path_when_the_same_auth_key_is_uploaded_twice() {
     logging::setup();
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
     let client = ApiHttpClient::new(env.get_connection_info()).unwrap();
     let upload = || AddKeyForm {
         opt_key: Some("Xc1L4PbQJSFGlrgSRZl8wxSFAuMa21z5".to_string()),
@@ -479,7 +504,9 @@ async fn should_fail_without_a_source_path_when_the_same_auth_key_is_uploaded_tw
 #[tokio::test]
 async fn should_fail_without_a_source_path_when_the_auth_key_to_delete_does_not_exist() {
     logging::setup();
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
 
     let response = ApiHttpClient::new(env.get_connection_info())
         .unwrap()
@@ -496,7 +523,9 @@ async fn should_fail_without_a_source_path_when_the_auth_key_to_delete_does_not_
 async fn should_not_allow_deleting_an_auth_key_for_unauthenticated_users() {
     logging::setup();
 
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
 
     let seconds_valid = 60;
 
@@ -561,7 +590,9 @@ async fn should_not_allow_deleting_an_auth_key_for_unauthenticated_users() {
 async fn should_allow_reloading_keys() {
     logging::setup();
 
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
 
     let seconds_valid = 60;
     env.container
@@ -591,7 +622,9 @@ async fn should_allow_reloading_keys() {
 async fn should_fail_when_keys_cannot_be_reloaded() {
     logging::setup();
 
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
 
     let request_id = Uuid::new_v4();
     let seconds_valid = 60;
@@ -637,7 +670,9 @@ async fn should_fail_when_keys_cannot_be_reloaded() {
 async fn should_not_allow_reloading_keys_for_unauthenticated_users() {
     logging::setup();
 
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
 
     let seconds_valid = 60;
     env.container
@@ -703,7 +738,9 @@ mod deprecated_generate_key_endpoint {
     async fn should_allow_generating_a_new_auth_key() {
         logging::setup();
 
-        let env = Started::new(&configuration::ephemeral_private().into()).await;
+        let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+        cfg.core.private = true;
+        let env = Started::new(&cfg.into()).await;
 
         let seconds_valid = 60;
 
@@ -731,7 +768,9 @@ mod deprecated_generate_key_endpoint {
     async fn should_not_allow_generating_a_new_auth_key_for_unauthenticated_users() {
         logging::setup();
 
-        let env = Started::new(&configuration::ephemeral_private().into()).await;
+        let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+        cfg.core.private = true;
+        let env = Started::new(&cfg.into()).await;
 
         let request_id = Uuid::new_v4();
         let seconds_valid = 60;
@@ -764,7 +803,9 @@ mod deprecated_generate_key_endpoint {
     async fn should_fail_generating_a_new_auth_key_when_the_key_duration_is_invalid() {
         logging::setup();
 
-        let env = Started::new(&configuration::ephemeral_private().into()).await;
+        let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+        cfg.core.private = true;
+        let env = Started::new(&cfg.into()).await;
 
         let invalid_key_durations = [
             // "", it returns 404
@@ -792,7 +833,9 @@ mod deprecated_generate_key_endpoint {
     async fn should_fail_generating_an_auth_key_when_the_key_duration_overflows() {
         logging::setup();
 
-        let env = Started::new(&configuration::ephemeral_private().into()).await;
+        let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+        cfg.core.private = true;
+        let env = Started::new(&cfg.into()).await;
 
         let response = ApiHttpClient::new(env.get_connection_info())
             .unwrap()
@@ -813,7 +856,9 @@ mod deprecated_generate_key_endpoint {
     async fn should_fail_when_the_auth_key_cannot_be_generated() {
         logging::setup();
 
-        let env = Started::new(&configuration::ephemeral_private().into()).await;
+        let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+        cfg.core.private = true;
+        let env = Started::new(&cfg.into()).await;
 
         force_database_error(
             &env.container
