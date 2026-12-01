@@ -38,6 +38,6 @@ are held by `AGENTS.md`, the skills, scripts and tests.
 ## Authority
 
 This documentation describes observed and declared workflows. It does not replace `AGENTS.md`,
-repository skills, scripts, tests, or profile definitions, and it does not technically enforce
+repository skills, scripts, tests, or agent definitions, and it does not technically enforce
 agent selection or transition order. See the [AI agent context, capability, and portability
 governance ADR](../adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md).
