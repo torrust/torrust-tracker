@@ -120,14 +120,14 @@ torrent again:
 curl --fail --silent --show-error -H "Authorization: Bearer $TOKEN" "$API_URL" \
   | jq '{info_hash, peers}'
 
-rg -n 'Cleaning up torrents|peers=0' .tmp/torrent-cleanup-e2e.log | tail -n 20
+jq -c 'select((.message | contains("Cleaning up torrents")) or .peers == 0)' .tmp/torrent-cleanup-e2e.log | tail -n 20
 ```
 
 Expected:
 
 - the endpoint still returns HTTP 200 for the original torrent;
 - its `peers` array is empty; and
-- the log records the cleanup cadence and a post-cleanup `peers=0` aggregate.
+- the log records the cleanup cadence and a post-cleanup record with `"peers":0`.
 
 `remove_peerless_torrents = false` is essential: otherwise the REST API cannot
 distinguish a removed peer from a removed torrent.
@@ -143,7 +143,7 @@ kill -TERM <tracker-pid>
 After the tracker exits, inspect its logs and the isolated ports:
 
 ```bash
-rg -n -C 3 'Stopping torrent cleanup job|job=torrent_cleanup|deadline expired' \
+jq -c 'select(.job == "torrent_cleanup" or (.message | test("Stopping torrent cleanup job|deadline expired")))' \
   .tmp/torrent-cleanup-e2e.log
 pgrep -af 'target/debug/torrust-tracker' || true
 ss -ulnp | rg ':16969' || true
@@ -151,7 +151,7 @@ ss -tlnp | rg ':(11212|11313)' || true
 ```
 
 Expected: the log contains `Stopping torrent cleanup job ...` and `Job completed
-after cooperative cancellation job=torrent_cleanup`, not a deadline-abort
+after cooperative cancellation` with `"job":"torrent_cleanup"`, not a deadline-abort
 outcome. No isolated listener or direct tracker process remains.
 
 ## Troubleshooting
