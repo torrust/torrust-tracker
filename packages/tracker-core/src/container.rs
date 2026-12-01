@@ -154,14 +154,39 @@ impl TrackerCoreContainer {
 mod tests {
     use std::net::{IpAddr, Ipv4Addr};
     use std::sync::Arc;
+    use std::time::Duration;
 
+    use rstest::rstest;
+    use torrust_clock::clock::stopped::Stopped as _;
+    use torrust_clock::clock::{self};
+    use torrust_metrics::label::LabelSet;
+    use torrust_metrics::metric_name;
     use torrust_tracker_configuration::v3_0_0::core::Core;
+    use torrust_tracker_configuration::v3_0_0::database::Database;
     use torrust_tracker_events::bus::SenderStatus;
     use torrust_tracker_swarm_coordination_registry::container::SwarmCoordinationRegistryContainer;
 
     use super::{Error, TrackerCoreContainer};
     use crate::announce_handler::PeersWanted;
-    use crate::test_helpers::tests::{ephemeral_configuration, sample_info_hash, sample_peer};
+    use crate::authentication::handler::AddKeyRequest;
+    use crate::statistics::{TRACKER_CORE_IN_SESSION_TORRENTS_DOWNLOADS_TOTAL, TRACKER_CORE_PERSISTED_TORRENTS_DOWNLOADS_TOTAL};
+    use crate::test_helpers::tests::{
+        ephemeral_configuration, ephemeral_configuration_for_listed_tracker, sample_info_hash, sample_peer,
+    };
+
+    async fn initialize_container(core_config: &Arc<Core>) -> (TrackerCoreContainer, Arc<SwarmCoordinationRegistryContainer>) {
+        let swarm_coordination_registry_container =
+            Arc::new(SwarmCoordinationRegistryContainer::initialize(SenderStatus::Disabled));
+        let container = TrackerCoreContainer::initialize_from(
+            core_config,
+            &swarm_coordination_registry_container,
+            core_config.database.as_ref(),
+        )
+        .await
+        .expect("composition should succeed");
+
+        (container, swarm_coordination_registry_container)
+    }
 
     #[tokio::test]
     async fn it_should_construct_a_tracker_core_container_without_persistence() {
@@ -254,5 +279,165 @@ mod tests {
 
         // Assert
         assert_eq!(announce_data.stats.downloads(), 42);
+    }
+
+    #[tokio::test]
+    async fn it_should_return_a_persistence_error_when_the_database_cannot_be_initialized() {
+        // Arrange
+        let core_config = Core {
+            database: Some(Database::Sqlite3 {
+                path: "/a-directory-that-does-not-exist-for-the-tracker-core-tests/tracker.db".to_string(),
+            }),
+            ..Default::default()
+        };
+        let core_config = Arc::new(core_config);
+        let swarm_coordination_registry_container =
+            Arc::new(SwarmCoordinationRegistryContainer::initialize(SenderStatus::Disabled));
+
+        // Act
+        let result = TrackerCoreContainer::initialize_from(
+            &core_config,
+            &swarm_coordination_registry_container,
+            core_config.database.as_ref(),
+        )
+        .await;
+
+        // Assert
+        assert!(
+            matches!(result, Err(Error::Persistence { .. })),
+            "an unusable database should be a persistence error"
+        );
+    }
+
+    #[tokio::test]
+    async fn it_should_share_one_whitelist_between_the_whitelist_services() {
+        // Arrange
+        let ephemeral = ephemeral_configuration_for_listed_tracker();
+        let (container, _registry) = initialize_container(&Arc::new(ephemeral.config.clone())).await;
+        let info_hash = sample_info_hash();
+
+        // Act
+        container
+            .persistence
+            .as_ref()
+            .unwrap()
+            .whitelist_manager
+            .add_torrent_to_whitelist(&info_hash)
+            .await
+            .unwrap();
+
+        // Assert
+        assert!(
+            container.in_memory_whitelist.contains(&info_hash).await,
+            "the manager should add to the container's whitelist"
+        );
+        assert!(
+            container.whitelist_authorization.authorize(&info_hash).await.is_ok(),
+            "the authorization should read the container's whitelist"
+        );
+    }
+
+    #[tokio::test]
+    async fn it_should_share_one_key_repository_between_the_key_services() {
+        // Arrange
+        let mut ephemeral = ephemeral_configuration();
+        ephemeral.config.private = true;
+        let (container, _registry) = initialize_container(&Arc::new(ephemeral.config.clone())).await;
+
+        // Act
+        let peer_key = container
+            .persistence
+            .as_ref()
+            .unwrap()
+            .keys_handler
+            .add_peer_key(AddKeyRequest {
+                opt_key: None,
+                opt_seconds_valid: None,
+            })
+            .await
+            .unwrap();
+
+        // Assert
+        assert!(
+            container.authentication_service.authenticate(&peer_key.key).await.is_ok(),
+            "a key added by the keys handler should authenticate"
+        );
+    }
+
+    #[tokio::test]
+    async fn it_should_share_the_torrents_between_the_announce_handler_the_registry_and_the_torrents_manager() {
+        // Arrange
+        let ephemeral = ephemeral_configuration();
+        let core_config = Arc::new(ephemeral.config.clone());
+        let (container, swarm_coordination_registry_container) = initialize_container(&core_config).await;
+        let info_hash = sample_info_hash();
+        let announced_at = Duration::from_secs(10_000);
+        clock::Stopped::local_set(&announced_at);
+        let mut peer = sample_peer();
+        peer.updated = announced_at;
+        container
+            .announce_handler
+            .handle_announcement(
+                &info_hash,
+                &mut peer,
+                &IpAddr::V4(Ipv4Addr::LOCALHOST),
+                None,
+                &PeersWanted::AsManyAsPossible,
+            )
+            .await
+            .unwrap();
+        let recorded_by_the_announce = (
+            container.in_memory_torrent_repository.contains(&info_hash),
+            swarm_coordination_registry_container.swarms.contains(&info_hash),
+        );
+        clock::Stopped::local_set(&announced_at.saturating_add(Duration::from_secs(
+            u64::from(core_config.tracker_policy.max_peer_timeout) + 1,
+        )));
+
+        // Act
+        container.torrents_manager.cleanup_torrents().await;
+
+        // Assert
+        assert_eq!(
+            recorded_by_the_announce,
+            (true, true),
+            "the announce should record the torrent in the container's repository and in the registry"
+        );
+        assert!(
+            !container.in_memory_torrent_repository.contains(&info_hash),
+            "the container's torrents manager should clean the container's repository"
+        );
+    }
+
+    #[rstest]
+    #[case::usage_statistics_only(true, false)]
+    #[case::persisted_statistics_only(false, true)]
+    #[tokio::test]
+    async fn it_should_register_the_statistics_that_the_configuration_enables(#[case] usage: bool, #[case] persisted: bool) {
+        // Arrange
+        let mut ephemeral = ephemeral_configuration();
+        ephemeral.config.tracker_usage_statistics = usage;
+        ephemeral.config.tracker_policy.persistent_torrent_completed_stat = persisted;
+        let (container, _registry) = initialize_container(&Arc::new(ephemeral.config.clone())).await;
+
+        // Act
+        let registered = container
+            .stats_repository
+            .read_metrics(|metrics| {
+                let counter = |name: &str| {
+                    metrics
+                        .metric_collection()
+                        .get_counter_value(&metric_name!(name), &LabelSet::default())
+                        .is_some()
+                };
+                (
+                    counter(TRACKER_CORE_IN_SESSION_TORRENTS_DOWNLOADS_TOTAL),
+                    counter(TRACKER_CORE_PERSISTED_TORRENTS_DOWNLOADS_TOTAL),
+                )
+            })
+            .await;
+
+        // Assert
+        assert_eq!(registered, (usage, persisted), "(in-session, persisted) totals registered");
     }
 }

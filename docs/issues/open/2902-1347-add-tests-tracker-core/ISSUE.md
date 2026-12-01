@@ -7,9 +7,9 @@ priority: p2
 epic: 1347
 github-issue: 2902
 spec-path: docs/issues/open/2902-1347-add-tests-tracker-core/ISSUE.md
-branch: "2902-1347-add-tests-tracker-core-auth-whitelist"
-related-pr: 3056
-last-updated-utc: "2026-11-25 17:10"
+branch: "2902-1347-add-tests-tracker-core-final"
+related-pr: 3098
+last-updated-utc: "2026-11-30 17:28"
 semantic-links:
   skill-links:
     - create-issue
@@ -268,10 +268,11 @@ proposal for the maintainer unless its status says otherwise.
 | F1 | `run_mysql_driver_tests` and `run_postgres_driver_tests` return `Ok(())` immediately when `TORRUST_TRACKER_CORE_RUN_*_DRIVER_TEST` is unset, so a local `cargo test --all-features` (and the Testing, coverage and container-build runs) reports them as `ok` without running anything; the skip notice is only a `tracing::info!` line. **This is by design, not a gap in CI:** `.github/workflows/db-compatibility.yaml` sets the variables and runs both suites on every change under `packages/tracker-core/`, against MySQL 8.0 and 8.4 and PostgreSQL 14 to 17; the gate keeps Docker out of the container-image build, which runs the unit tests (`packages/tracker-core/README.md`). What remains: (1) the README and `packages/AGENTS.md` commands omit `--features db-compatibility-tests` (without it the test module is not compiled, so they run nothing) and name only MySQL; (2) a skipped run reads as passed; (3) the published coverage (`coverage.yaml`) leaves the drivers out. | `databases/driver/mysql/mod.rs:204-207`, `postgres/mod.rs:185-188`, `.github/workflows/db-compatibility.yaml`, `packages/tracker-core/README.md` (Testing), `packages/AGENTS.md` (Testing Packages); the unit-only coverage log reports both tests `ok` in a 157-test run that finished in 0.13 s, and the run with the variables set took 9.32 s | Q2 answered: (1) fixed in S3 (documentation only); (2) and (3) handed to a separate issue (visible skip, for example `#[ignore = "..."]` with the workflow running `-- --ignored`, and the driver coverage in the published report). | DECIDED: (1) S3, (2)-(3) separate issue (to open) |
 | F2 | The row-to-`PeerKey` mapping and `parse_valid_until` (negative timestamp to `MalformedDatabaseRecord`) are copied in the SQLite, MySQL and PostgreSQL `auth_key_store.rs`; the `u32` conversion of the aggregate metric is copied likewise. A test of the SQLite copy protects none of the others, and Docker-less tests cannot reach the MySQL and PostgreSQL copies. | `parse_valid_until` is identical in the three files (MySQL and PostgreSQL lines 119-125, SQLite lines 122-128) | Q4 answered: extract `parse_valid_until` into one shared function (taking the driver) in S2 and test it once; the plan of `sqlite/auth_key_store.rs` decided on 2026-11-22 that the row mapping follows: both are extracted (`parse_valid_until` and `peer_key_from_row`), the six copies of the mapping included. | DECIDED: S2 ([plan](test-refactor-plans/sqlite-auth-key-store-tests.md)) |
 | F3 | `authentication::key::Key` derives `Deserialize` over its inner `String`, so deserializing a key skips the 32-character, ASCII-alphanumeric validation of `Key::new`. To confirm in the `peer_key.rs` record: where (if anywhere) a `Key` is deserialized from untrusted input (REST path and JSON are the candidates). | `authentication/key/peer_key.rs:127` | Confirm first; if reachable, a bug issue under `fix-bug`. | DECIDED: record only, not reachable (2026-11-25) |
-| F4 | `PersistedWhitelist::add` and `remove` read `is_info_hash_whitelisted` and then write, without a transaction; two concurrent adds of the same hash can reach the driver's duplicate-insert error that `it_should_fail_trying_to_add_the_same_infohash_twice` shows is an error. Probably benign (the in-memory whitelist is the read path), but the behavior is unspecified. | `whitelist/repository/persisted.rs:29-54` | Confirm with a throwaway test in the whitelist record; at most a documentation or small fix issue. | CONFIRMED as a bug on 2026-11-25 (199 of 200 concurrent duplicate adds fail); tracked as #3052, spec in PR #3053; a regression test here follows its fix |
+| F4 | `PersistedWhitelist::add` and `remove` read `is_info_hash_whitelisted` and then write, without a transaction; two concurrent adds of the same hash can reach the driver's duplicate-insert error (a duplicate add was an error of the driver at the time). Probably benign (the in-memory whitelist is the read path), but the behavior is unspecified. | `whitelist/repository/persisted.rs:29-54` | Confirm with a throwaway test in the whitelist record; at most a documentation or small fix issue. | CONFIRMED as a bug on 2026-11-25 (199 of 200 concurrent duplicate adds fail); tracked as #3052 and fixed by #3061 (spec #3053, close-out #3071), which added its own concurrent add and remove tests: no further test is owed here |
 | F5 | `ephemeral_sqlite_database()` (`packages/test-helpers/src/configuration.rs:85`) returns a bare `PathBuf` under `env::temp_dir()` with no cleanup owner. In this package it is called directly by `src/test_helpers.rs`, three other source files (`databases/driver/sqlite/mod.rs`, `sqlite/schema_migrator.rs`, `authentication/key/repository/persisted.rs`) and `tests/common/fixtures.rs`, and indirectly through `test_helpers::ephemeral_configuration` by most test modules that open a database, so every run leaves `data_*.db` files behind, the leak #2637 fixed for its own package in its S5. | Code reading, 2026-11-17 (review finding F1 of #2903); `grep -rn ephemeral_sqlite_database packages/tracker-core` | Q7 answered: fixed in this package with a `TempDir` guard owned by the test, in its own PR (split from S1 because #2907 planned the shared fix, which #2924 and #2925 (EPIC #2392) now take for the shared helper and the other packages). New tests never use the helper without a cleanup owner. | FIXED ([plan](test-refactor-plans/test-support-ephemeral-database-tests.md)): 0 files after a run, 72 before |
 | F6 | `statistics::repository::Repository::set_gauge`, `increment_gauge` and `decrement_gauge` (and the `Metrics` wrappers they call) are public but unused: `describe_metrics` describes no gauge and no code in the workspace calls them. | `grep -rn` over `packages/` and `src/`, 2026-11-17 ([repository plan](test-refactor-plans/statistics-repository-tests.md)) | D1 answered: tested as public API in S1 while they exist; removing them is a breaking change for a separate issue if wanted. | DECIDED: tested in S1 |
-| F7 | `key::generate_key(Some(lifetime))` unwraps `now_add(..)`, so a random expiring key with a `seconds_valid` that overflows the clock panics; the REST add-key and generate-key endpoints reach it with `u64::MAX`. | Reproduced 2026-11-25 while planning row 30 | A fix issue and session. | CONFIRMED as a bug; tracked as #3051, spec in PR #3054; a regression test here follows its fix |
+| F7 | `key::generate_key(Some(lifetime))` unwraps `now_add(..)`, so a random expiring key with a `seconds_valid` that overflows the clock panics; the REST add-key and generate-key endpoints reach it with `u64::MAX`. | Reproduced 2026-11-25 while planning row 30 | A fix issue and session. | CONFIRMED as a bug; tracked as #3051 and fixed by #3064 (spec #3054, close-out #3072): `generate_key` now returns `Result<PeerKey, DurationOverflow>` and the fix added its own overflow tests: no further test is owed here |
+| F8 | An expiry above `i64::MAX` seconds, which the fix of F7 no longer rejects, gives a 500 from the stores. | Found by the session of #3051 | A fix issue. | Tracked as #3055; nothing in this issue |
 
 ## Implementation Plan
 
@@ -283,10 +284,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`, `DEFERRED`.
 | T1b | DONE | Measure the container-gated scope | The `--all-features` run with `TORRUST_TRACKER_CORE_RUN_MYSQL_DRIVER_TEST` and `TORRUST_TRACKER_CORE_RUN_POSTGRES_DRIVER_TEST` set (images pulled with the maintainer's permission, 2026-11-17): lines 92.67% (re-measured 2026-11-18 with Rust 1.100.0). Recorded in `coverage-evidence.md`; informs the scope of S3. |
 | T2 | DONE | Shared plan guidance | [`test-refactor-plans/README.md`](test-refactor-plans/README.md): two-phase sequence, guardrails, toolchain-pinned commands. First test slice (S1). |
 | T2b | DONE | Design-review checkpoint | After the first listener test and the first `TempDir`-owned SQLite test pass in S1, the maintainer reviews the fixture shape (see [Asynchronous Work, Cleanup and Test Fixtures](#asynchronous-work-cleanup-and-test-fixtures)) before other files reuse it. The SQLite half is done: the fixture shape of the [temporary-database fix](test-refactor-plans/test-support-ephemeral-database-tests.md) was approved on 2026-11-17; the listener half (spawn, handle one event, cancel, join under a deadline) was approved on 2026-11-18 with the [listener tests](test-refactor-plans/statistics-event-listener-tests.md). |
-| T3 | IN_PROGRESS | Process every ledger row through the per-file workflow | Each row ends in exactly one of: test added, no-change with reason, deferred with owner. |
-| T4 | TODO | Bounded mutation assessment | `mutation-evidence.md`: configuration, survivors, reason for each unviable mutant. Last slice. |
-| T5 | TODO | Reconcile evidence and progress state | Ledger, records, slice table, acceptance rows and both EPIC coverage tables agree; grep for `status: proposed` and stray `TODO` labels in finished records. |
-| T6 | TODO | Final verification, acceptance review, retrospective | Automatic checks, manual verification, acceptance review, `implementation-retrospective.md` (or a log entry saying none was needed). |
+| T3 | DONE | Process every ledger row through the per-file workflow | Each row ends in exactly one of: test added, no-change with reason, deferred with owner. |
+| T4 | DONE | Bounded mutation assessment | `mutation-evidence.md`: configuration, survivors, reason for each unviable mutant. Last slice. |
+| T5 | DONE | Reconcile evidence and progress state | Ledger, records, slice table, acceptance rows and both EPIC coverage tables agree; grep for `status: proposed` and stray `TODO` labels in finished records. |
+| T6 | DONE | Final verification, acceptance review, retrospective | Automatic checks, manual verification, acceptance review, `implementation-retrospective.md` (or a log entry saying none was needed). |
 
 After the last test-producing increment, stop for maintainer review before T4-T6 and the final PR.
 
@@ -301,8 +302,8 @@ is the proposal for the maintainer's approval (questions Q5, Q6):
 | S1 | T2, then `statistics/`: `repository.rs`, `metrics.rs`, `persisted/mod.rs`, `persisted/downloads.rs`, `event/listener.rs`, `event/handler.rs`, `mod.rs` (the only area reached just by the integration binary) | 1-7 | `2902-1347-add-tests-tracker-core-statistics` | #2988 | DONE |
 | S2 | The SQLite persistence boundary: `sqlite/{auth_key_store,torrent_metrics_store,whitelist_store,mod,schema_migrator}.rs`, `databases/{error,setup}.rs`, `error.rs`, the extraction of `parse_valid_until` and the row mapping (Q4, F2), plus the `databases/traits` and `driver/mod.rs` no-change decisions | 8-17 | `2902-1347-add-tests-tracker-core-sqlite` | #3009 | DONE |
 | S3 | MySQL and PostgreSQL drivers: Docker-free error-path tests if non-flaky, otherwise no-change rows with the `db-compatibility` workflow as owner (Q3); the README and `packages/AGENTS.md` driver-test commands (Q2) | 18-27 | `2902-1347-add-tests-tracker-core-server-drivers` | #3036 | DONE |
-| S4 | Authentication and whitelist: failing-`Database` propagation, `Key` property decision (F3, F4 checks) | 28-39 | `2902-1347-add-tests-tracker-core-auth-whitelist` | #3056 | IN_PROGRESS |
-| S5 | `torrent/`, `announce_handler.rs`, `scrape_handler.rs`, `container.rs`, `lib.rs`, `test_helpers.rs`, `peer_tests.rs`, then T4-T6; updates the EPIC tables; the spec moves to `docs/issues/closed/` in a separate `cleanup-completed-issues` PR after the issue closes | 40-45 | `2902-1347-add-tests-tracker-core-final` | TBD | TODO |
+| S4 | Authentication and whitelist: failing-`Database` propagation, `Key` property decision (F3, F4 checks) | 28-39 | `2902-1347-add-tests-tracker-core-auth-whitelist` | #3056 | DONE |
+| S5 | `torrent/`, `announce_handler.rs`, `scrape_handler.rs`, `container.rs`, `lib.rs`, `test_helpers.rs`, `peer_tests.rs`, then T4-T6; updates the EPIC tables; the spec moves to `docs/issues/closed/` in a separate `cleanup-completed-issues` PR after the issue closes | 40-45 | `2902-1347-add-tests-tracker-core-final` | #3098 | IN_PROGRESS |
 
 Rules: S0 to S4 use `Related to #2902`; only S5 uses `Closes #2902`. Do not stack branches; keep
 at most one implementation PR open. Titles follow the repository convention, for example
@@ -383,12 +384,12 @@ rows are ordered by slice, then by risk.
 | 37 | `whitelist/authorization.rs` | S4 | 71 / 71 | No change: all three mutants killed ([record](test-refactor-plans/whitelist-authorization-and-setup-no-change.md)) | DONE |
 | 38 | `whitelist/repository/in_memory.rs` | S4 | 51 / 51 | Test candidate after the mutation check: `add` and `remove` could return `true` always and no test noticed; 4 cases pin the return values ([plan](test-refactor-plans/whitelist-in-memory-tests.md)) | DONE |
 | 39 | `whitelist/{mod,setup,test_helpers}.rs`, `whitelist/repository/mod.rs` | S4 | 18 / 18, 7 / 7, 12 / 12, no entries | No change: the setup wiring mutant is killed ([record](test-refactor-plans/whitelist-authorization-and-setup-no-change.md)) | DONE |
-| 40 | `torrent/repository/in_memory.rs` | S5 | 56 / 60 | Delegation of `get_torrent_peers` (owned by the registry) | PENDING |
-| 41 | `torrent/manager.rs`, `torrent/services.rs`, `torrent/persisted_downloads.rs`, `torrent/mod.rs`, `torrent/repository/mod.rs` | S5 | 150 / 156, 272 / 272, 22 / 22, no entries | `manager.rs`: failing-`Database` case (line 66); the others no change, review breadth | PENDING |
-| 42 | `announce_handler.rs` | S5 | 388 / 389 | Challenge the two `?` regions (one assertion line) | PENDING |
-| 43 | `scrape_handler.rs` | S5 | 184 / 184 | No change (one assertion line) | PENDING |
-| 44 | `container.rs` | S5 | 136 / 138 | Test candidate (`Persistence` error mapping) | PENDING |
-| 45 | `lib.rs`, `peer_tests.rs`, `test_helpers.rs` | S5 | 57 / 57, no entries (only `#[test]` functions), 110 / 124 | No change; test support classified | PENDING |
+| 40 | `torrent/repository/in_memory.rs` | S5 | 56 / 60 | Test candidate: 123 / 123 lines with 11 tests; a 16-mutant sweep left five survivors (the peers of a torrent by limit, `contains`, `count_peers`, `count_peerless_torrents`, the aggregate metadata), all pinned and killed ([plan](test-refactor-plans/torrent-in-memory-repository-tests.md)) | DONE |
+| 41 | `torrent/manager.rs`, `torrent/services.rs`, `torrent/persisted_downloads.rs`, `torrent/mod.rs`, `torrent/repository/mod.rs` | S5 | 150 / 156, 272 / 272, 22 / 22, no entries | `manager.rs`: test candidate, 169 / 175 lines with 5 tests (the failed load and the cleanup cutoff boundary; six surviving mutants killed, one equivalent) ([plan](test-refactor-plans/torrent-manager-tests.md)); `persisted_downloads.rs`: 38 / 38 lines with 2 tests (a disabled lookup finds nothing); `services.rs` and the two module files no change after 12 mutants, all killed ([record](test-refactor-plans/torrent-services-and-persisted-downloads.md)) | DONE |
+| 42 | `announce_handler.rs` | S5 | 388 / 389 | Test candidate: 514 / 515 lines with 7 tests; an 18-mutant sweep left survivors in the whitelist rejection, the failed persisted lookup, the repeated lookup, the configured peer cap, the announce policy and the wish of one peer, all pinned and killed ([plan](test-refactor-plans/announce-handler-tests.md)) | DONE |
+| 43 | `scrape_handler.rs` | S5 | 184 / 184 | Test candidate after the mutation check: a rejected torrent could report its real swarm metadata and no test noticed; two cases pin the whitelist rejection and acceptance on a listed tracker ([plan](test-refactor-plans/scrape-handler-tests.md)) | DONE |
+| 44 | `container.rs` | S5 | 136 / 138 | Test candidate: 265 / 265 lines with 6 tests; a sweep of 11 mutants left seven wiring survivors (the `Persistence` mapping, the statistics flags, and services given a fresh whitelist, key repository or torrent repository), all pinned and killed ([plan](test-refactor-plans/container-tests.md)) | DONE |
+| 45 | `lib.rs`, `peer_tests.rs`, `test_helpers.rs` | S5 | 57 / 57, no entries (only `#[test]` functions), 110 / 124 | No change: one mutant (the log target value) survives and is recorded as unpinned; `peer_tests.rs` tests `primitives` code; the persistent branch of `initialize_handlers` is an unused branch of test support ([record](test-refactor-plans/crate-root-and-test-support-no-change.md)) | DONE |
 
 The first slice's record checks the grouping against `find packages/tracker-core/src -name '*.rs'`.
 
@@ -404,12 +405,12 @@ The first slice's record checks the grouping against `find packages/tracker-core
 - [x] Spec-only PR (S0) merged before implementation (#2903).
 - [x] Container-gated scope measured (T1b) with the maintainer's permission.
 - [ ] Every ledger row `DONE` with a decision record, merged through its slice.
-- [ ] Maintainer review after the final test-producing increment.
-- [ ] Automatic verification with toolchain-qualified evidence.
-- [ ] Manual verification in `manual-verification-evidence.md`.
-- [ ] Bounded mutation assessment in `mutation-evidence.md`.
-- [ ] Independent reviewer reports in `agent-review-reports.md` (if used).
-- [ ] Acceptance criteria and implementation retrospective.
+- [x] Maintainer review after the final test-producing increment (2026-11-30: "Go on to T4-T6").
+- [x] Automatic verification with toolchain-qualified evidence.
+- [x] Manual verification in `manual-verification-evidence.md`.
+- [x] Bounded mutation assessment in `mutation-evidence.md`.
+- [x] Independent reviewer reports in `agent-review-reports.md`: not used; the maintainer and the other reviewers of each slice pull request reviewed it.
+- [x] Acceptance criteria and implementation retrospective ([implementation-retrospective.md](implementation-retrospective.md)).
 - [ ] Issue closed (by the S5 PR); spec moved to `docs/issues/closed/` (separate PR after the close).
 
 ### Progress Log
@@ -446,6 +447,8 @@ The first slice's record checks the grouping against `find packages/tracker-core
 - 2026-11-25 15:53 UTC - Claude Code (Sonnet 5.5) - S4 (authentication and whitelist) done on `2902-1347-add-tests-tracker-core-auth-whitelist`, from `develop` `41f294c9d`, every plan and completed file approved by the maintainer: 47 new unit tests (287 to 334) in the keys handler, key validation and equality, key expiry, the persisted whitelist, the whitelist manager and the in-memory whitelist; rows 31-34, 37 and 39 no change after 19 mutants, all killed; unit-only lines 87.38% to 88.12%, aggregate 87.38% to 88.14% ([slice measurements](coverage-evidence.md#slice-measurements)). The mutation checks found two production bugs, each handed to its own issue and session (a panic when a random expiring key has an overflowing duration; concurrent identical whitelist adds fail with a unique-constraint error, finding F4) and one latent hazard recorded without change (F3, the unvalidated `Deserialize` of `Key`, not reachable). Next: the S4 PR.
 - 2026-11-25 16:17 UTC - Claude Code (Sonnet 5.5) - S4 (authentication and whitelist) rebased on `develop` `8f8202582` (#3042, the secrets-redaction fix, had changed `key/mod.rs` and the key errors, texts and length rule): the key tests were adapted in their own commit (the length is counted in characters, the error carries it, the key error-text table was dropped as a duplicate of the one now on `develop`), every mutation set was run again and every mutant is killed, and the slice was measured again: 45 new unit tests (304 to 349), unit-only lines 87.45% to 88.17%, aggregate 87.45% to 88.19% ([slice measurements](coverage-evidence.md#slice-measurements)).
 - 2026-11-25 16:50 UTC - Claude Code (Sonnet 5.5) - First review of the S4 pull request (#3056): the rebased slice was measured again from clean builds at the head and at the base ([slice measurements](coverage-evidence.md#slice-measurements)): 45 new unit tests (304 to 349), unit-only lines 87.45% to 88.20%, aggregate 87.45% to 88.20%. The 16:17 entry's figures (88.17%, 88.19%) came from the earlier measurement and are superseded. The review also corrected the S2 and S3 slice rows to `DONE`, the test counts of rows 29 and 30, the plans that still described the pre-rebase tests, and the findings register (the overflow panic is F7, tracked as #3051; F4 is tracked as #3052). The commit body of `test(tracker-core): [#2902] adapt the key tests to keys counted in characters` says it drops the key error-text table, but `test(tracker-core): [#2902] pin the expiry boundary and the generated expiry of authentication keys` is the commit that changes `key/mod.rs`; history is not rewritten. Row 32 gains one assertion in `test(tracker-core): [#2902] pin the clearing of a key reset where it is owned`, and the two in-memory whitelist return-value tests take the `it_should_` prefix.
+- 2026-11-25 19:28 UTC - Claude Code (Sonnet 5.5) - S4 merged as #3056 (S1 to S4 are in `develop`). S5 (`torrent/`, handlers, container, lib, test support) started on `2902-1347-add-tests-tracker-core-final` from `develop` `082ad2452`: the baseline was measured again on that base (unit-only lines 88.20%, aggregate 88.20%, equal to the S4 head). The plans of rows 40 and 41 are written and wait for the maintainer's approval; the open CodeRabbit remark on the S4 evidence (the run behind each row) is fixed in the evidence file.
+- 2026-11-30 17:28 UTC - Claude Code (Sonnet 5.5) - T4-T6 done on `2902-1347-add-tests-tracker-core-final`, after the maintainer's review of the S5 test increments: final measurement (unit-only lines 88.87%, aggregate 88.87%, 387 unit tests), the bounded mutation run ([mutation evidence](mutation-evidence.md): 92 caught, 2 missed, 34 unviable; one miss led to one more test), the manual scenarios M1-M3 ([evidence](manual-verification-evidence.md)), the reconciliation (the slice table, the findings register with F4 and F7 fixed by #3061 and #3064 and F8 tracked as #3055, the acceptance table, both EPIC tables) and the [retrospective](implementation-retrospective.md). The S5 pull request closes #2902; the spec moves to `docs/issues/closed/` in a separate cleanup pull request.
 
 ## Open Design Questions
 
@@ -468,22 +471,22 @@ command as the other packages, with the container-gated figure reported separate
 
 ## Acceptance Criteria
 
-- [ ] AC1: Complete per-file inventory with unit-only coverage, property candidacy and hypothesis.
-- [ ] AC2: Every row ends in test-added, no-change-with-reason, or deferred-with-owner, with its
+- [x] AC1: Complete per-file inventory with unit-only coverage, property candidacy and hypothesis.
+- [x] AC2: Every row ends in test-added, no-change-with-reason, or deferred-with-owner, with its
       decision record and recorded coverage.
-- [ ] AC3: Clean, reproducible coverage evidence in all measured scopes with toolchain-qualified
+- [x] AC3: Clean, reproducible coverage evidence in all measured scopes with toolchain-qualified
       results.
-- [ ] AC4: Every highest and high objective is protected by a unit test or has a recorded owner.
-- [ ] AC5: No-change and deferral decisions enumerate their uncovered lines with per-group reasons.
-- [ ] AC6: Each added or changed test has a recorded prose-first AAA review.
-- [ ] AC7: Bounded mutation assessment completed, with no score target or CI gate.
-- [ ] AC8: Reconciliation confirms records, evidence, slice table and both EPIC tables agree.
-- [ ] AC9: Every finding needing a production change has an owner, a log entry and a `lessons.md`
+- [x] AC4: Every highest and high objective is protected by a unit test or has a recorded owner.
+- [x] AC5: No-change and deferral decisions enumerate their uncovered lines with per-group reasons.
+- [x] AC6: Each added or changed test has a recorded prose-first AAA review.
+- [x] AC7: Bounded mutation assessment completed, with no score target or CI gate.
+- [x] AC8: Reconciliation confirms records, evidence, slice table and both EPIC tables agree.
+- [x] AC9: Every finding needing a production change has an owner, a log entry and a `lessons.md`
       row, and no test pins its reported behavior without a recorded maintainer decision.
 - [ ] AC10: Merged through the planned slices; only the last PR closes the issue.
-- [ ] AC11: `cargo +nightly fmt --all -- --check`, `linter all` and
+- [x] AC11: `cargo +nightly fmt --all -- --check`, `linter all` and
       `cargo test -p torrust-tracker-core` pass.
-- [ ] AC12: Manual verification executed and recorded.
+- [x] AC12: Manual verification executed and recorded.
 
 ## Verification Plan
 
@@ -507,9 +510,9 @@ Human-oriented interaction with the built tracker, run once in S5 with an isolat
 
 | ID | Scenario | Steps | Expected | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | Persisted downloads survive a restart | Start the tracker with SQLite persistence and the persistent completed statistic enabled; announce `completed` for a torrent; stop and start the tracker; scrape the torrent and read the stats endpoint. | The scrape `downloaded` count and the stats endpoint show the persisted value. | TODO | `manual-verification-evidence.md` (S5) |
-| M2 | Private-mode keys | Start in private mode; create a key through the REST API; announce with the key and without it. | The announce with the key succeeds; without it, it is rejected with the authentication error. | TODO | `manual-verification-evidence.md` (S5) |
-| M3 | Whitelist | Start in listed mode; announce an unlisted torrent; add it through the REST API; announce again. | The first announce is rejected as not whitelisted; the second succeeds. | TODO | `manual-verification-evidence.md` (S5) |
+| M1 | Persisted downloads survive a restart | Start the tracker with SQLite persistence and the persistent completed statistic enabled; announce `completed` for a torrent; stop and start the tracker; scrape the torrent and read the stats endpoint. | The scrape `downloaded` count and the stats endpoint show the persisted value. | DONE | [`manual-verification-evidence.md`](manual-verification-evidence.md) |
+| M2 | Private-mode keys | Start in private mode; create a key through the REST API; announce with the key and without it. | The announce with the key succeeds; without it, it is rejected with the authentication error. | DONE | [`manual-verification-evidence.md`](manual-verification-evidence.md) |
+| M3 | Whitelist | Start in listed mode; announce an unlisted torrent; add it through the REST API; announce again. | The first announce is rejected as not whitelisted; the second succeeds. | DONE | [`manual-verification-evidence.md`](manual-verification-evidence.md) |
 
 ### Acceptance Verification
 
@@ -517,18 +520,18 @@ Reviewed against observed behavior after the last slice, before the issue is clo
 
 | AC ID | Status | Evidence |
 | ----- | ------ | -------- |
-| AC1 | TODO | Inventory and T1 hypotheses in `coverage-evidence.md`. |
-| AC2 | TODO | Ledger and `test-refactor-plans/`. |
-| AC3 | TODO | `coverage-evidence.md`, final measurement. |
-| AC4 | TODO | Records of the highest and high rows. |
-| AC5 | TODO | No-change records. |
-| AC6 | TODO | Prose-First AAA tables in the records. |
-| AC7 | TODO | `mutation-evidence.md`. |
-| AC8 | TODO | The T5 reconciliation. |
-| AC9 | TODO | Findings Register and `lessons.md`. |
-| AC10 | TODO | The merged slice PRs. |
-| AC11 | TODO | Automatic checks of the last slice. |
-| AC12 | TODO | `manual-verification-evidence.md`. |
+| AC1 | DONE | Inventory and T1 hypotheses in `coverage-evidence.md`. |
+| AC2 | DONE | All 45 ledger rows are `DONE`, each with its decision record in `test-refactor-plans/` (32 records). |
+| AC3 | DONE | `coverage-evidence.md`: the baseline and the slice measurements, the final one on 2026-11-30 with stable Rust 1.100.0 and `cargo-llvm-cov 0.9.1`. |
+| AC4 | DONE | The records of the highest and high rows; every survivor of a hand-made mutant either became a test or is recorded with its reason. |
+| AC5 | DONE | The no-change records list their uncovered lines with the reason of each group. |
+| AC6 | DONE | Prose-First AAA tables in the records of every row with tests. |
+| AC7 | DONE | [`mutation-evidence.md`](mutation-evidence.md): 128 mutants, 92 caught, 2 missed (one killed by a new test, one recorded), 34 unviable. |
+| AC8 | DONE | This reconciliation: ledger, slice table, records, `coverage-evidence.md` and both EPIC tables carry the final figures (unit-only lines 88.87%, aggregate 88.87%). |
+| AC9 | DONE | The findings register (F1-F8), `lessons.md`, and the issues #3051, #3052 and #3055; F3 is recorded without a test by the maintainer's decision. |
+| AC10 | IN_PROGRESS | S0 to S4 merged (#2903, #2988, #3009, #3036 and the backfill #3022, #3056); S5 is the last pull request and closes the issue; pending its merge. |
+| AC11 | DONE | On 2026-11-30: `cargo test -p torrust-tracker-core` (385 unit, 15 integration and 18 doc tests pass), `cargo +nightly fmt --all -- --check`, `cargo machete --with-metadata`, and `linter all` and the pre-commit gate on every commit. |
+| AC12 | DONE | [`manual-verification-evidence.md`](manual-verification-evidence.md): M1 to M3 met. |
 
 ## Risks and Trade-offs
 

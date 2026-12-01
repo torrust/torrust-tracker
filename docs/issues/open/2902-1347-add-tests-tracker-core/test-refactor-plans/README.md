@@ -50,6 +50,13 @@ approves it. A group of declaration-only files may share one plan.
 | 23 | [whitelist-persisted-and-manager-tests.md](whitelist-persisted-and-manager-tests.md) | DONE | Plan approved 2026-11-25; store failures and the database-first order; F4 confirmed as a bug (own issue); completed files approved 2026-11-25 |
 | 24 | [whitelist-in-memory-tests.md](whitelist-in-memory-tests.md) | DONE | Plan approved 2026-11-25 (the ledger said no change; two mutants of the return values survived); completed file approved 2026-11-25 |
 | 25 | [whitelist-authorization-and-setup-no-change.md](whitelist-authorization-and-setup-no-change.md) | DONE | No change for rows 37 and 39 after four mutants, all killed; approved 2026-11-25 |
+| 26 | [torrent-in-memory-repository-tests.md](torrent-in-memory-repository-tests.md) | DONE | Plan approved 2026-11-25; a 16-mutant sweep found five public methods no test read (peers by limit, `contains`, two counts, the aggregate), all pinned; completed file approved 2026-11-26 |
+| 27 | [torrent-manager-tests.md](torrent-manager-tests.md) | DONE | Plan approved 2026-11-25; the failed load and the cleanup cutoff boundary; six surviving mutants killed, one equivalent (the registry re-checks the policy); completed file approved 2026-11-26 |
+| 28 | [torrent-services-and-persisted-downloads.md](torrent-services-and-persisted-downloads.md) | DONE | No change for `services.rs` and the two module files after 12 mutants, all killed; two tests for the disabled persisted-downloads lookup (the one survivor); approved 2026-11-26 |
+| 29 | [announce-handler-tests.md](announce-handler-tests.md) | DONE | Plan approved 2026-11-25; a sweep of 18 mutants left five alive and a rerun a sixth (a rejected torrent, a failed lookup, a repeated lookup, the peer cap, the policy, a wish of one), all pinned; completed file approved 2026-11-26 |
+| 30 | [scrape-handler-tests.md](scrape-handler-tests.md) | DONE | Plan approved 2026-11-25 (the ledger said no change; the mutant that reports a rejected torrent's real swarm survived); completed file approved 2026-11-26 |
+| 31 | [container-tests.md](container-tests.md) | DONE | Plan approved 2026-11-25; seven wiring mutants survived (error mapping, statistics flags, shared whitelist, keys, torrents) and are pinned by six tests; completed file approved 2026-11-26 |
+| 32 | [crate-root-and-test-support-no-change.md](crate-root-and-test-support-no-change.md) | DONE | No change for row 45 after one mutant (the log target constant, recorded as unpinned); the misplaced primitives test and the unused helper branch classified; approved 2026-11-26 |
 
 Add a row when a plan is created; the remaining files and their order are in the ledger.
 
