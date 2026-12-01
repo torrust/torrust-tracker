@@ -90,8 +90,8 @@ pub(crate) mod tests {
     }
 
     /// A store must hold every expiry the domain allows. It is not part of [`run_tests`] because the MySQL
-    /// `valid_until` column cannot hold an expiry after 2038-01-19 yet (issue #3093): the drivers that can call it
-    /// after [`run_tests`].
+    /// `valid_until` column cannot hold an expiry after 2038-01-19 yet (issue #3093), so each driver that can hold
+    /// the maximum calls it after [`run_tests`].
     pub async fn run_maximum_key_expiry_test(driver: &Arc<Box<dyn Database>>) {
         handling_authentication_keys::it_should_save_and_load_a_key_that_expires_at_the_maximum_key_expiry(driver).await;
     }
