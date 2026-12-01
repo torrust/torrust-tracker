@@ -380,10 +380,13 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | M6  | Startup before the database                                                      | Stop the database, start the tracker, start the database 10 s later; then repeat with no database     | Starts when the database is up within 30 s; fails after that as today           | TODO   | `manual-verification-evidence.md` section V6    |
 | M7  | The configured value is honored                                                  | Set the key to 1, and to 8; repeat M1 and M2                                                          | UDP answers after 1 s and 8 s; HTTP answers after 1 s and `408` after 5 s       | TODO   | `manual-verification-evidence.md` section V7    |
 | M8  | Frozen database (`docker pause`)                                                 | Pause the container, repeat M1 and M2, unpause, repeat M5                                              | Same bounds as M1 and M2; recovers                                               | TODO   | `manual-verification-evidence.md` section V8    |
-| M9  | Short outage during a completed event                                            | Stop the database, announce `completed` for an in-memory torrent, start the database within 15 s     | Persisted completed count increases after recovery (R8 baseline: 1 to 2)         | TODO   | `manual-verification-evidence.md` section V9    |
+| M9  | Short outage during a completed event                                            | Stop the database, send `started` then `completed` with one peer id (see Notes), start it within 15 s| Persisted completed count increases after recovery (R8 baseline: 1 to 2)         | TODO   | `manual-verification-evidence.md` section V9    |
 
 Notes:
 
+- M9 sends the `started` and the `completed` announce with the same peer id, for example through the HTTP helper of R2.
+  The registry counts a completion only for a peer it already knows, and `evidence/udp.py` draws a new peer id on every
+  run, so a pair sent with it would show no count change and read as the lost write AC9 guards against.
 - Manual verification is mandatory even when the automatic tests pass. M1 to M3 and M5 close the M4b scenario of the
   archived #3000 specification for MySQL and PostgreSQL.
 - Record the toolchain and the container image tags with every result.
