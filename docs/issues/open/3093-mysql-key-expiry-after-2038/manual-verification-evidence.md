@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3093-mysql-key-expiry-after-2038/ISSUE.md
-last-updated-utc: "2026-12-01 12:22"
+last-updated-utc: "2026-12-01 16:10"
 ---
 
 <!-- cspell:ignore ptest -->
@@ -228,6 +228,8 @@ Green, step 3 (the MySQL row is the run on the last test commit of the branch; t
 | `run_mysql_driver_tests`, `mysql:8.0`       | `test result: ok. 1 passed; 0 failed`, finished in 10.71s           |
 | `run_postgres_driver_tests`, `postgres:16`  | `test result: ok. 1 passed; 0 failed`, finished in 3.70s            |
 | `cargo test -p torrust-tracker-core`        | `test result: ok. 353 passed; 0 failed` (SQLite scenarios included) |
+
+After merging `torrust/develop` into the branch (it added `run_maximum_key_expiry_test`, which the MySQL driver test could not call while the column was an `INT`), the MySQL driver test calls it too. On the merged tree `run_mysql_driver_tests` on `mysql:8.0` passed (`1 passed; 0 failed`, finished in 11.36s), so the column now holds the domain maximum of 8210266876799 seconds; `run_postgres_driver_tests` (3.51s) and `cargo test -p torrust-tracker-core` (399 passed) passed too.
 
 MySQL 8.4 (step 4) did not run: Docker could not pull the image, with `Head "https://registry-1.docker.io/v2/library/mysql/manifests/8.4": unauthorized: incorrect username or password`
 (a stale Docker Hub credential on this machine; the pull of `8.0` worked from the local cache). The Database
