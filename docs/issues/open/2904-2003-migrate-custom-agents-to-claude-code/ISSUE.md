@@ -782,7 +782,7 @@ a Conventional Commit message with the narrow affected scope, and sign every com
       agent files.
 - [x] AC8: The ADR for D1 and D2 exists at the agreed location, and the governance ADR's inventory
       and review record describe the new adapters.
-- [ ] AC9: The review rounds of the first three pull requests handled by `pr-review-handler` are
+- [x] AC9: The review rounds of the first three pull requests handled by `pr-review-handler` are
       recorded next to the baseline of pull request #2851: 14 rounds, with its split by model.
 - [x] AC10: Every agent started in scenarios M5 and M7 has its reply file in `agent-replies/`, each
       file passes the validator, and a reader can follow the sequence from the files alone. The

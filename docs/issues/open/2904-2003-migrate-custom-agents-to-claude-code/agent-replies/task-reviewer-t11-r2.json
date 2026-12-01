@@ -1,0 +1,19 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-5",
+  "subject": "t11",
+  "round": 2,
+  "created-utc": "2026-12-01 16:25",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. The commit that answers round 1 fixes all three findings: the owning-session rounds of #3002 now say claude-opus-5-5, the model caveat says the model is confounded with the pull request (#2963 and #3002 entirely Opus, #3049 entirely Sonnet), and a new bullet gives the alternative count (7 for #3002, 18 in all, against 14). The counts, the baseline comparison and the 7/3/6 split were verified in round 1 and are unchanged. AC9 is ticked.",
+  "findings": [],
+  "questions": [],
+  "evidence": [
+    "git show HEAD: ISSUE.md (progress-log entry), the round-1 reply file and manual-verification-evidence.md V6 changed; no other file. Scope matches the claim.",
+    "V6 row of #3002 now reads claude-opus-5-5 for rounds 5 and 7 and for the audit-only rounds 2 and 6; this agrees with the session transcript checked in round 1 (claude-opus-5-5 only from 2026-11-23T13 to T21 UTC, Sonnet from 2026-11-24T07).",
+    "V6 caveat 2 and the new bullet read as requested: 2963 and 3002 on Opus, 3049 on Sonnet; 7 for #3002 and 18 in all if every processing round counted, against 14. 7 + 4 + 7 = 18 holds.",
+    "The earlier reply file task-reviewer-t11-r1.json is committed unchanged. Round-1 checks of counts, merge dates, audit tables, branch fix commits and subagent models are not affected by this commit.",
+    "AC9 matrix: counts PASS; baseline of 14 next to them PASS; model of each round PASS; stated limits of the measurement PASS. AC9 ticked in ISSUE.md. The T11 row, the M6 row and the AC9 verification row were already DONE and are now verified."
+  ]
+}
