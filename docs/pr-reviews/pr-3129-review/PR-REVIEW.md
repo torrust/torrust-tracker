@@ -42,12 +42,15 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
+Finding F3 comes from review 6140096652 by `coderabbitai[bot]` (one inline comment, Minor), on the head of the commit `docs(issues): [#3116] align the EPIC AC1 evidence with the SI-C status and say who ticked the criteria`.
+
 Findings F1 and F2 come from review 6139948599 by `da2ce7` (two inline comments, both Nit), approved, on the head of the commit `docs(issues): [#3116] record the task review of SI-C and correct the evidence it questioned`. The `claude[bot]` review (6139585525, automated review is disabled for fork pull requests) and the `coderabbitai[bot]` status comment (7324828415, a review-limit notice) hold no actionable assertion and have no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3129-f1 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3129-f2 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3129-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -75,10 +78,23 @@ Findings F1 and F2 come from review 6139948599 by `da2ce7` (two inline comments,
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3129#discussion_r4760872329
 
+### F3 - The drain test can pass under the reserve mutation in a timing window
+
+- PR number: 3129
+- Source review ID: 6140096652
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3129#discussion_r4760938388
+- Concern: `begin_shutdown` marks not ready and then cancels; a listener about to be stopped can still answer one request, so a first `503` landing in that gap could pass the test under the `reserve` mutation, which makes the check intermittent.
+- Solution: after the first non-`200` answer the test sends a second request on a new connection, within one second and before the held connection is released, and requires `503` again; a listener that stopped early refuses it.
+- Current-tree verification: the test passed 10 of 10 runs and the whole file (36 tests); mutations A and B failed 3 of 3 runs each and the swap stayed green 3 of 3 (`manual-verification-evidence.md` V3, round 2 repeat). The timing gap cannot be forced from outside; in the mutation B runs the first poll already failed, so the second request was not what failed them.
+- Resolution reference: test(torrust-tracker): [#3116] require the health check to keep answering 503 on a second connection while the drain lasts
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3129#discussion_r4761010065
+
 ## Processing Log
 
 - 2026-12-01 20:51 UTC - Review 6139948599 by `da2ce7` approved the head with two Nit comments.
 - 2026-12-01 20:56 UTC - Started audit after verifying both findings against the tree; the fix commit was pushed before replying, and the replies on the two threads were posted at 20:56:20 and 20:56:22 UTC.
+- 2026-12-01 21:01 UTC - Review 6140096652 by `coderabbitai[bot]` arrived with one inline comment on the previous head. Verified it against the code, fixed it and the evidence in two commits, pushed, and replied at 21:08:02 UTC, after the push.
 
 ## Completion Rules
 
