@@ -83,7 +83,7 @@ spec, evidence file, or review audit, and before pushing after a rebase:
 ```bash
 UPSTREAM_REMOTE=torrust  # replace if your remote has a different name
 
-git fetch -q "$UPSTREAM_REMOTE" develop
+git fetch -q "$UPSTREAM_REMOTE" develop || exit 1
 git diff -z --name-only --diff-filter=d "$UPSTREAM_REMOTE/develop"...HEAD |
   xargs -0 -r grep -IohE '\b[0-9a-f]{7,40}\b' | sort -u |
   while read -r token; do
@@ -96,8 +96,9 @@ git diff -z --name-only --diff-filter=d "$UPSTREAM_REMOTE/develop"...HEAD |
 Empty output means no file the branch changes cites a commit that is not on `develop`. The output
 is the result, not the exit status: when no changed file holds a hexadecimal token, `grep` matches
 nothing and `xargs` exits 123, so a caller that sets `pipefail` sees a failure on a clean branch.
-The `git fetch` line refreshes `develop`, because a stale local copy can put the commits that landed
-on `develop` since the last fetch into the diff and report the ids they cite. The check scans every
+The `git fetch` line stops the scan if it fails and otherwise refreshes `develop`. A stale local
+copy can put commits that landed on `develop` since the last fetch into the diff and report the ids
+they cite. The check scans every
 changed text file, not only the issue folder, so it also covers review audits and evidence files.
 It keeps all-digit tokens, because an abbreviated commit id can be all digits. It reports a token
 only when it resolves to a local commit outside `develop`, so `develop` commits, info-hashes,
