@@ -426,7 +426,9 @@ async fn stored_auth_keys(env: &Started) -> Vec<PeerKey> {
 #[tokio::test]
 async fn should_fail_adding_a_random_auth_key_that_would_expire_after_the_maximum_key_expiry(#[case] seconds_valid: u64) {
     logging::setup();
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
 
     let response = ApiHttpClient::new(env.get_connection_info())
         .unwrap()
@@ -457,7 +459,9 @@ async fn should_fail_adding_a_random_auth_key_that_would_expire_after_the_maximu
 #[tokio::test]
 async fn should_fail_uploading_an_auth_key_that_would_expire_after_the_maximum_key_expiry(#[case] seconds_valid: u64) {
     logging::setup();
-    let env = Started::new(&configuration::ephemeral_private().into()).await;
+    let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+    cfg.core.private = true;
+    let env = Started::new(&cfg.into()).await;
 
     let response = ApiHttpClient::new(env.get_connection_info())
         .unwrap()
@@ -943,7 +947,9 @@ mod deprecated_generate_key_endpoint {
     #[tokio::test]
     async fn should_fail_generating_an_auth_key_that_would_expire_after_the_maximum_key_expiry(#[case] seconds_valid: u64) {
         logging::setup();
-        let env = Started::new(&configuration::ephemeral_private().into()).await;
+        let (mut cfg, _database_guard) = configuration::ephemeral_with_sqlite_database();
+        cfg.core.private = true;
+        let env = Started::new(&cfg.into()).await;
 
         let response = ApiHttpClient::new(env.get_connection_info())
             .unwrap()
