@@ -53,6 +53,8 @@ Review 6138890333 (`claude[bot]`) has no finding: it only says that automated re
 | F5 | review-finding:pr-3123-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3123-f6 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3123-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3123-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3123-f9 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -147,6 +149,32 @@ Review 6138890333 (`claude[bot]`) has no finding: it only says that automated re
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760393857
 
+### F8 - The reason for the 3 second default ignores the rest of the request
+
+- PR number: 3123
+- Source review ID: 6139248935
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760311961
+- Concern: In its reply 4760423013 (review 6139399580) on the thread of F7, listed under Source URL because the validator matches a reply to the root comment of its thread, CodeRabbit said that after F7 the design text still said a 3 second acquire timeout means clients receive the ADR sentence, but if the rest of the request takes more than 2 seconds the server can still return the empty 408; AC4 should make the same risk clear.
+- Solution: The "Why 3 seconds" text is conditioned on the rest of the request taking under about 2 seconds, and AC4 requires the documentation to say that any value leaves only the rest of the 5 second request timeout for the other work of the request.
+- Current-tree verification: `grep -n "under about 2 seconds" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md` finds the design sentence, and `grep -n "other work of the request" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md` finds AC4.
+- Resolution reference: docs(issues): [#3121] qualify the reason for the 3 second default by the rest of the request
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760508172
+
+### F9 - The scope risk says every wait shortens to 3 seconds
+
+- PR number: 3123
+- Source review ID: 6138975272
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760110591
+- Concern: In its reply 4760424001 (review 6139400973) on the thread of F1, listed under Source URL because the validator matches a reply to the root comment of its thread, CodeRabbit said that the Risks entry said the fix shortens each wait from 30 to about 3 seconds and listed the dropped completed-count writes as unfixed, which conflicts with the kept 30 second wait of the background writes (F1).
+- Solution: The entry separates the request wait (30 to about 3 seconds) from the background completed-count writes (30 seconds kept), and lists only a write still failing after 30 seconds as not fixed.
+- Current-tree verification: `grep -n "so the 3 seconds does not apply to them" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md` finds the sentence, and `grep -n "shortens each wait" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md` prints nothing.
+- Resolution reference: docs(issues): [#3121] separate the request wait from the background-write wait in the scope risk
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760508821
+
 ## Processing Log
 
 - 2026-12-01 19:52 UTC - Review 6138890333 (`claude[bot]`) arrived; it has no finding (automated review is disabled for a pull request from a fork).
@@ -157,6 +185,8 @@ Review 6138890333 (`claude[bot]`) has no finding: it only says that automated re
 - 2026-12-01 20:11 UTC - josecelano commented `ACK` on the head of the first round; the audit commit pushed after it makes that `ACK` stale (see the Merge Readiness section of `merge-pull-request`).
 - 2026-12-01 20:12 UTC - CodeRabbit's review 6139248935 arrived with F6 and F7, each on an inline thread.
 - 2026-12-01 20:19 UTC - Pushed the two fix commits, replied on both threads and resolved them (the thread of F7 was already resolved by CodeRabbit); added F6 and F7 to this record.
+- 2026-12-01 20:20 UTC - CodeRabbit answered the replies on the threads of F5, F2, F4, F7 and F1 in its reviews 6139337522, 6139358190, 6139383250, 6139399580 and 6139400973. Its answers on the threads of F5, F2 and F4 (comments 4760377208, 4760392564 and 4760411548) contain no new request: they say it does not mark the finding addressed (F5: it could not run the audit validator, which exited 0 here; F2: the query stays unbounded, as the reply says) and repeat what AC2 and AC3 guarantee. No row and no reply, to avoid a reply loop with the bot. Its answers on the threads of F7 and F1 (comments 4760423013 and 4760424001) each ask for one more change and became F8 and F9.
+- 2026-12-01 20:27 UTC - Pushed the two fix commits for F8 and F9 and replied on their threads; the threads were already resolved.
 
 ## Completion Rules
 
