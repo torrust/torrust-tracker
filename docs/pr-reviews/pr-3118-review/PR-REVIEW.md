@@ -46,6 +46,8 @@ Findings F1 to F4 come from review 6137584495 by `da2ce7` (four inline comments:
 
 Findings F5 to F7 come from review 6137758436 by `coderabbitai[bot]` (three inline comments, each labelled Minor), on the head of the commit `docs(issues): [#2993] list SI-C (#3116) in the EPIC Subissues table`.
 
+Findings F8 to F11 come from review 6138243119 by `da2ce7` (four inline comments: two Minor, two Nit), approved, on the head of the commit `docs(pr-reviews): [#3116] record the review round 2 of the pull request 3118`.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3118-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
@@ -55,6 +57,10 @@ Findings F5 to F7 come from review 6137758436 by `coderabbitai[bot]` (three inli
 | F5 | review-finding:pr-3118-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3118-f6 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3118-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3118-f8 | da2ce7 | Minor | link-integrity | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3118-f9 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3118-f10 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3118-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -142,12 +148,61 @@ Findings F5 to F7 come from review 6137758436 by `coderabbitai[bot]` (three inli
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3118#discussion_r4759265322
 
+### F8 - The audit quotes an ACK with a branch commit id
+
+- PR number: 3118
+- Source review ID: 6138243119
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3118#discussion_r4759542635
+- Concern: The audit quotes the first ACK with the full id of a pull-request branch commit, in the findings paragraph and the processing log; no durable reference may cite such an id because a rebase changes it.
+- Solution: Both places say an ACK of that head; the audit holds no branch commit id.
+- Current-tree verification: The commit-id check of `open-pull-request` prints nothing at this head.
+- Resolution reference: docs(pr-reviews): [#3116] stop quoting a pull-request branch commit id in the audit of 3118
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3118#discussion_r4759634417
+
+### F9 - The description's Files touched line lists only the new ISSUE.md
+
+- PR number: 3118
+- Source review ID: 6138243119
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3118#discussion_r4759542647
+- Concern: The pull request also changes the EPIC and adds the audit record; the merge tool copies the body into the merge commit, so a reader would not learn that the EPIC changed.
+- Solution: The pull request body's Files touched line lists the three files and what changed in the EPIC. The fix is outside the repository tree, so its durable reference is the reply URL, which states it.
+- Current-tree verification: `gh api repos/torrust/torrust-tracker/pulls/3118 --jq .body` shows the new line; the closing-keyword scan of the body has no match; `git diff --name-only torrust/develop...HEAD` lists exactly those three files.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3118#discussion_r4759635010
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3118#discussion_r4759635010
+
+### F10 - last-updated-utc and the Progress Log of the spec are stale
+
+- PR number: 3118
+- Source review ID: 6138243119
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3118#discussion_r4759542654
+- Concern: `last-updated-utc` reads 18:03 and the Progress Log has no entry for the commits that changed the Background, the design review, AC2, T1, T5 and M1.
+- Solution: The date is current and the log has one entry per review round.
+- Current-tree verification: The frontmatter date and the Progress Log entries of the spec.
+- Resolution reference: docs(issues): [#3116] bring the SI-C progress log and date up to date
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3118#discussion_r4759635459
+
+### F11 - EPIC checkpoints disagree with the reopened AC1
+
+- PR number: 3118
+- Source review ID: 6138243119
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3118#discussion_r4759542662
+- Concern: With AC1 reopened the checkpoint "Epic acceptance criteria reviewed and checked off" is still ticked, and the checkpoint "Subissues created and linked" names only #2999 and #3000.
+- Solution: The first checkpoint is unticked with the reason; the second names #3116 as created and listed, waiting for the maintainer's GitHub sub-issue link.
+- Current-tree verification: `grep -n 'Epic acceptance criteria reviewed' docs/issues/open/2993-secrets-and-client-error-text/EPIC.md` shows it unticked.
+- Resolution reference: docs(issues): [#2993] keep the EPIC checkpoints consistent with the reopened AC1
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3118#discussion_r4759636063
+
 ## Processing Log
 
 - 2026-12-01 18:35 UTC - Review 6137584495 by `da2ce7` approved the head and wrote an ACK of it (since superseded by the head moving).
 - 2026-12-01 18:41 UTC - Started audit after verifying the four claims against the tree; replied on the four threads at 18:41:48 to 18:41:56 UTC, after the fix commits were pushed (committed 18:38 UTC).
 - 2026-12-01 18:42 UTC - Ran `validate-audit-record.py` (0 failures) and resolved the four threads; GraphQL shows no unresolved thread. The audit commit makes the `ACK` of 18:35 UTC stale: the head needs new `ACK`s.
 - 2026-12-01 18:46 UTC - Review 6137758436 by `coderabbitai[bot]` arrived with three inline comments. Verified each against the tree and fixed them in three commits (committed 18:47:28, 18:48:07 and 18:51:12 UTC). Replied on the first two threads at 18:50:46 and 18:50:48 UTC, after the first two commits were pushed, and found the third thread only then; replied on it at 18:53:59 UTC, after its commit was pushed.
+- 2026-12-01 19:15 UTC - Review 6138243119 by `da2ce7` approved the head with four inline comments, and the maintainer wrote an ACK of the same head at 19:00 UTC. Verified each finding against the tree, fixed three in commits (pushed before replying) and the fourth in the pull request body (edited before replying), and replied on the four threads at 19:21 to 19:22 UTC.
 
 ## Completion Rules
 
