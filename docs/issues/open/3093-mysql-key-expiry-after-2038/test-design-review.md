@@ -1,14 +1,15 @@
 ---
 doc-type: test-design-review
 issue-spec: docs/issues/open/3093-mysql-key-expiry-after-2038/ISSUE.md
-last-updated-utc: "2026-12-01 10:17"
+last-updated-utc: "2026-12-01 11:42"
 ---
 
 # Test design review: MySQL key expiry after 2038
 
 Prose-first Arrange-Act-Assert comparison of each regression test of the spec, written before maintainer review and
-commit, as the `write-unit-test` skill asks. Both tests need a database server, so they run in the Docker-based driver
-tests and not in the default `cargo test`; the spec's Regression Test Strategy says why.
+commit, as the `write-unit-test` skill asks. The defect is a property of a real MySQL column, so the test that sees it
+fails only against a MySQL server and runs in the Docker-based driver test; the spec's Regression Test Strategy says
+why. The shared scenario also runs in the default `cargo test`, on SQLite, where it passes before and after the fix.
 
 ## Shared scenario (`packages/tracker-core/src/databases/driver/mod.rs`)
 
@@ -30,10 +31,11 @@ tests and not in the default `cargo test`; the spec's Regression Test Strategy s
   `insert_keys_before_the_upgrade` and `assert_keys_survived_the_upgrade`.
 - Arrange: the pre-v4 schema, built by the existing `create_legacy_pre_v4_schema` helper, holding a permanent key
   (`NULL`) and a key at 2147483647 s, the largest value the old column holds. The two key texts and that value are
-  constants at the top of the helpers.
+  named constants (`LARGEST_EXPIRY_OF_THE_LEGACY_COLUMN`) next to the helpers.
 - Act: `create_database_tables()`, which fakes the legacy migrations and runs the later ones, the new migration
   included.
-- Assert: `keys.valid_until` is `bigint` and nullable, both keys are loaded unchanged, and a key that expires at
+- Assert: `torrents.completed`, `torrent_aggregate_metrics.value` and `keys.valid_until` are `bigint` (the first two
+  are the checks of the download-counter migration, kept), `keys.valid_until` is nullable, both keys are loaded unchanged, and a key that expires at
   4294967296 s is stored.
 - Review: the helpers each carry one named action at one abstraction level; the Act stays in the test. The legacy
   `CREATE TABLE` helper is untouched on purpose: it must keep describing the schema the migration upgrades.

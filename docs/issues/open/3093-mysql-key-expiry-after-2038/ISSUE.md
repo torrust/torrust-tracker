@@ -9,7 +9,7 @@ github-issue: 3093
 spec-path: docs/issues/open/3093-mysql-key-expiry-after-2038/ISSUE.md
 branch: "3093-mysql-key-expiry-after-2038"
 related-pr: 3106
-last-updated-utc: "2026-12-01 10:20"
+last-updated-utc: "2026-12-01 11:42"
 semantic-links:
   skill-links:
     - create-issue
@@ -220,6 +220,7 @@ each passing increment is recorded in `test-design-review.md` in this folder, be
 - 2026-11-30 17:22 UTC - Claude Code (Claude Fable 5.2) - Maintainer approved the draft; spec-only PR next
 - 2026-12-01 10:05 UTC - Maintainer merged the spec-only PR (#3097)
 - 2026-12-01 10:20 UTC - Claude Code (Claude Sonnet 5.5) - Wrote the two regression tests and saw them red on MySQL 8.0; added the migration and the migration counts and saw them green on MySQL 8.0, PostgreSQL and SQLite; like-for-like recheck on the V2 database passed (V4). No material discovery: the cause, the fix and the verification matched this spec, so no retrospective is needed - [evidence](manual-verification-evidence.md), [test design review](test-design-review.md)
+- 2026-12-01 11:42 UTC - Claude Code (Claude Sonnet 5.5) - Review round 1 of PR #3106 (da2ce7, approved, six minor and nit findings): restored a dropped column-type assertion in the upgrade test, named the 32-bit limit constant, re-ran the red runs on the test code of the test commit, and corrected commit ids, a stale statement and the request stamps in the evidence - [audit record](../../../pr-reviews/pr-3106-review/PR-REVIEW.md)
 
 ## Acceptance Criteria
 
