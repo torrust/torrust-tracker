@@ -53,8 +53,8 @@ Review 6138890333 (`claude[bot]`) has no finding: it only says that automated re
 | F5 | review-finding:pr-3123-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3123-f6 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3123-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F8 | review-finding:pr-3123-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F9 | review-finding:pr-3123-f9 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3123-f8 | coderabbitai[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3123-f9 | coderabbitai[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
