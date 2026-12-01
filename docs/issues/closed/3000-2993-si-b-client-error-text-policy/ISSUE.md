@@ -9,7 +9,7 @@ github-issue: 3000
 spec-path: docs/issues/closed/3000-2993-si-b-client-error-text-policy/ISSUE.md
 branch: "3000-si-b-client-error-text-policy"
 related-pr: 3089
-last-updated-utc: "2026-12-01 11:41"
+last-updated-utc: "2026-12-01 11:45"
 semantic-links:
   skill-links:
     - create-issue
@@ -219,7 +219,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | REST database failure | Add the same key twice through the REST API; read the reply and the server log | The reply follows the ADR and holds no driver text; the log holds the detail | DONE | `manual-verification-evidence.md` V0 (baseline) and T9 row M1: the reply is the ADR sentence with no driver text, the status stays 500 (v1, ADR rule 10); the `500` log lines carry the request id. |
+| M1 | REST database failure | Add the same key twice through the REST API; read the reply and the server log | The reply follows the ADR and holds no driver text; the log holds the detail | DONE | `manual-verification-evidence.md` V0 (baseline) and T9 row M1: the reply is the ADR sentence with no driver text, the status stays 500 (v1, ADR rule 10). The server log of the `500` holds the status and the request id and no reason (`evidence/after-output.txt`, section "log: lines for the 500 replies"): the expected "log holds the detail" is not shown for a duplicate key, whose reply names its own cause; the log of a database failure with the full error and the request id is shown by M4a. |
 | M2 | HTTP and UDP whitelist rejection | Announce a non-whitelisted info-hash over HTTP and over UDP | One clear sentence each, no nesting beyond what the ADR allows | DONE | `manual-verification-evidence.md` T9 rows M2 (HTTP and UDP): `The torrent <ih> is not whitelisted on this tracker`. |
 | M3 | UDP connection id and short packet | Announce with a wrong connection id; send a 3-byte packet | No clock value; no type name | DONE | `manual-verification-evidence.md` T9 rows M3: `Invalid or expired connection id: send a new connect request` and `Invalid request: Couldn't parse action`; no clock value, no type name. |
 | M4a | Database down, SQLite variant | On a SQLite tracker with `persistent_torrent_completed_stat = true`, drop the `torrents` table of the running tracker, then send an HTTP announce, an HTTP scrape and a UDP announce for an info-hash that is not in memory | The client text follows the ADR and names no driver text; the server `ERROR` event holds the full error and the request id of the reply | DONE | `manual-verification-evidence.md` T9 rows M4: the three replies are `Internal tracker error: ... (request id: <id>)` and the id is the `request_id` of one server `ERROR` event with the full error. |
