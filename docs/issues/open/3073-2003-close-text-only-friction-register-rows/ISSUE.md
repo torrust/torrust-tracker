@@ -8,8 +8,8 @@ epic: 2003
 github-issue: 3073
 spec-path: docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
 branch: "3073-close-text-only-friction-register-rows-spec"
-related-pr: null
-last-updated-utc: "2026-12-01 17:14"
+related-pr: 3079
+last-updated-utc: "2026-12-01 17:15"
 semantic-links:
   skill-links:
     - create-issue
@@ -96,7 +96,7 @@ This issue falls under the EPIC's Scope exception for low-risk, additive, indepe
 - The six rows that would choose between forms the repository already uses: `create-issue-commit-subject-example-off-practice`, `commit-changes-body-hash-line-unwarned`, `git-workflow-upstream-remote-idiom-split`, `link-convention-issue-key-loads-null`, `create-issue-completion-review-vs-closing-keyword` and `implementation-retrospective-template-guidance-unmarked`. Each needs a maintainer's choice first.
 - `actions-update-commit-subject-fixed-or-illustrative`: the recent Actions-update commits use more than one subject form, so practice does not fix the subject it would state.
 - `epic-2003-known-issue-hold-no-exit`: it edits the EPIC's own record and the three paused specifications #1768, #1774 and #1843, and is left to the EPIC owner.
-- Repairing `contrib/dev-tools/checks/tests/test-format-project-words.sh`: its project-root path stops at `contrib/`, so fixture copies look under `contrib/contrib/dev-tools/` and the test exits before exercising the formatter. The script repair belongs in a separate issue.
+- Repairing `contrib/dev-tools/checks/tests/test-format-project-words.sh`: its project-root path stops at `contrib/`, so fixture copies look under `contrib/contrib/dev-tools/` and the test exits before exercising the formatter. Issue #3085 owns the script repair.
 - The 66 rows that need a tooling change and the 286 questions for a maintainer, including text-only pieces that ride on such a row without closing it (for example the list indent of `markdownlint-list-continuity-unchecked`).
 - The two rows whose friction no longer holds: `run-pre-commit-checks-doc-build-skips-libraries` and `triage-github-security-findings-sarif-source-unrouted`.
 - Changing how the edited passages are wrapped. Each keeps its file's current wrapping; how prose is wrapped is the open question `write-markdown-docs-line-wrap-rule-unstated`, best answered by its own sweep afterwards.
@@ -284,7 +284,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T3 | TODO | Pull-request skill | The 7 T3 rows applied, with Decisions 4 and 6. Verified by `linter all`. No dependency. |
 | T4 | TODO | Commit skill | The 4 T4 rows applied. Verified by `linter all`. No dependency; its `commit-changes` hunks and T5's do not overlap. |
 | T5 | TODO | Hook and check skills | The 5 T5 rows applied. Verified by `linter all` and M2's comparison of the hook steps. Either order with T4. |
-| T6 | TODO | Lint-level location | The 2 T6 rows applied, with Decision 3; a separate final commit corrects the dictionary-formatter path and closes no row. Verified by `linter all`. No dependency. |
+| T6 | TODO | Lint-level location | The 2 T6 rows applied, with Decision 3; a separate final commit corrects the dictionary-formatter path in `.claude/skills/run-linters/SKILL.md:151` and `.claude/skills/run-linters/references/linters.md:60`, using the path run by `contrib/dev-tools/git/hooks/pre-commit.sh:52` as its basis. It closes no row and is distinct from T4's `commit-changes` path correction. Verified by `linter all`. No dependency. |
 | T7 | TODO | Issue-spec skills | The 9 T7 rows applied, with Decision 2. Verified by `linter all`. No dependency. |
 | T8 | TODO | Specification templates | The 5 T8 rows applied. Verified by `linter all` and the frontmatter validator of the hook. No dependency. |
 | T9 | TODO | Record templates | The 2 T9 rows applied. Verified by `linter all`; M1 reads the legacy report template's new subject-rule wording against its basis. The report-contract check still covers the review template's structure. No dependency. |
@@ -303,7 +303,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ---- | ------------------- | ------------- |
 | T1 to T14 | One file family, as listed under its task | One commit per task, after the pre-commit hook passes. The body lists the labels the commit closes and, for each, the basis its change rests on: a passage or code at the implementation branch head (`path:line`), or an earlier revision (`rev:path:line`) or commit that shows the practice. |
 | T15 | The reviewer skill | One commit after T1 in the implementation pull request, with the same body. |
-| T6 formatter-path correction | The run-linters skill and its reference | One separate commit after T15, last among the sixteen prepared commits. It closes no register row and carries no `Friction:` line. |
+| T6 formatter-path correction | The run-linters skill at line 151 and its reference at line 60; the hook's `STEPS` entry at line 52 decides the path | One separate commit after T15, last among the sixteen prepared commits. It closes no register row and carries no `Friction:` line. |
 | T16 | `manual-verification-evidence.md`, this specification's tracking sections, and conditional issue-local retrospective or reviewer artifacts | One planned `docs(issues)` evidence commit in the implementation pull request; reviewer reply files are committed with the work they describe. |
 | T17 | None | A GitHub comment; no repository change. |
 
@@ -339,6 +339,7 @@ Each commit uses a Conventional Commit message with the narrow affected scope. N
 - 2026-11-26 17:34 UTC - Torrust Contributors - Allowed `agent-review-reports.md` in T16 and AC3 when an independent reviewer receives the folder-style specification: 32 files in the base plan, 33 with either conditional issue-local file, and 34 with both.
 - 2026-12-01 17:12 UTC - Torrust Contributors - Updated the reviewer-artifact plan to use issue-local JSON reply files for current reviewers and the legacy report for a branch without the reviewer agent; conditional reply files now determine the final file count.
 - 2026-12-01 17:14 UTC - Torrust Contributors - Re-read the rows anchored to files changed since their original anchors. Updated the `AGENTS.md` and legacy report-template lines, retained the T8 reply-file concern against the new checkpoint, and identified the moved unwrap-policy basis; the `fix-bug` row's anchored text is unchanged.
+- 2026-12-01 17:15 UTC - Torrust Contributors - Recorded PR #3079 in frontmatter, named #3085 for the formatter test-script repair, and specified the two run-linters lines and hook basis for T6's separate path correction.
 
 ## Acceptance Criteria
 
