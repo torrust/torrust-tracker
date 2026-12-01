@@ -217,7 +217,7 @@
 //! ```toml
 //! [logging]
 //! trace_filter = "info"
-//! trace_style = "full"
+//! trace_style = "json"
 //!
 //! [application.shutdown]
 //! deadline_in_secs = 25
@@ -569,7 +569,7 @@ mod tests {
 
                                 [logging]
                                 trace_filter = "info"
-                                trace_style = "full"
+                                trace_style = "json"
 
                                 [application.shutdown]
                                 deadline_in_secs = 25
@@ -636,7 +636,7 @@ mod tests {
 
                                 [logging]
                                 trace_filter = "info"
-                                trace_style = "full"
+                                trace_style = "json"
 
                                 [metadata]
                                 app = "torrust-tracker"
