@@ -69,10 +69,10 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 | F21 | review-finding:pr-3127-f21 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F22 | review-finding:pr-3127-f22 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F23 | review-finding:pr-3127-f23 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F24 | review-finding:pr-3127-f24 | coderabbitai[bot] | Major | documentation | ORIGINAL | FIXED | OPEN |
-| F25 | review-finding:pr-3127-f25 | coderabbitai[bot] | Major | documentation | ORIGINAL | FIXED | OPEN |
-| F26 | review-finding:pr-3127-f26 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F27 | review-finding:pr-3127-f27 | coderabbitai[bot] | Major | documentation | ORIGINAL | FIXED | OPEN |
+| F24 | review-finding:pr-3127-f24 | coderabbitai[bot] | Major | documentation | ORIGINAL | FIXED | RESOLVED |
+| F25 | review-finding:pr-3127-f25 | coderabbitai[bot] | Major | documentation | ORIGINAL | FIXED | RESOLVED |
+| F26 | review-finding:pr-3127-f26 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F27 | review-finding:pr-3127-f27 | coderabbitai[bot] | Major | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -386,7 +386,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -n "discussion_r4761959971" docs/pr-reviews/pr-3127-review/PR-REVIEW.md` finds it; the validator passes.
 - Resolution reference: docs(pr-reviews): [#2766] record the reply URLs of the fourth round of the review audit of pull request 3127
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4761995900
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4762033590
 
 ### F25 - F21 and F22 still have PENDING reply URLs
 
@@ -399,7 +399,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -c PENDING docs/pr-reviews/pr-3127-review/PR-REVIEW.md` prints 0.
 - Resolution reference: docs(pr-reviews): [#2766] record the reply URLs of the fourth round of the review audit of pull request 3127
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4761995915
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4762034217
 
 ### F26 - The audit cites a branch commit id
 
@@ -412,7 +412,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: The commit-id check of `open-pull-request` prints nothing for the record.
 - Resolution reference: docs(pr-reviews): [#2766] remove the branch commit id from the review audit of pull request 3127
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4761995924
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4762034845
 
 ### F27 - F23's resolution reference is a placeholder
 
@@ -425,7 +425,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -n "issuecomment-7327965359" docs/pr-reviews/pr-3127-review/PR-REVIEW.md` finds it in the resolution reference of F23.
 - Resolution reference: docs(pr-reviews): [#2766] record the reply URLs of the fourth round of the review audit of pull request 3127
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4761995932
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4762035349
 
 ## Processing Log
 
