@@ -118,7 +118,7 @@ Review 6135919358 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `python3 .claude/skills/process-pr-review/scripts/validate-audit-record.py --pr-number 3114` exits 0.
 - Resolution reference: docs(pr-reviews): [#2766] record the review audit of pull request 3114
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3114#issuecomment-7319823986
 
 ### F6 - The generated summary in the body misstates the old profiling behaviour
 
@@ -129,9 +129,9 @@ Review 6135919358 (`claude[bot]`) has no finding: it only says that automated re
 - Concern: The CodeRabbit release-notes summary appended to the pull request body says `profiling` commands now return the appropriate exit code instead of always a generic failure, but a usage mistake used to exit 0; the body goes into the merge commit.
 - Solution: The generated summary was removed from the body, which now has only the description written by the author.
 - Current-tree verification: `gh api repos/torrust/torrust-tracker/pulls/3114 --jq .body | grep -c "Summary by CodeRabbit"` prints 0.
-- Resolution reference: PENDING
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3114#issuecomment-7319823986
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3114#issuecomment-7319823986
 
 ## Processing Log
 
@@ -141,6 +141,7 @@ Review 6135919358 (`claude[bot]`) has no finding: it only says that automated re
 - 2026-12-01 17:21 UTC - CodeRabbit's review 6136359339 arrived with F4; fixed and replied.
 - 2026-12-01 17:40 UTC - da2ce7's review 6136651791 arrived with F5 and F6, both in the review body with no inline thread.
 - 2026-12-01 17:43 UTC - Created this record with F1 to F6 and resolved the threads of F1 to F3.
+- 2026-12-01 17:47 UTC - Pushed the record and replied to F5 and F6 in one pull request conversation comment, because the findings have no thread to reply on.
 
 ## Completion Rules
 
