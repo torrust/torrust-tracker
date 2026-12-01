@@ -44,26 +44,20 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 Findings F1 and F2 come from review 6135399132 by `coderabbitai[bot]` (COMMENTED, submitted 2026-12-01T16:24:57Z) on the head whose last commit is `docs(issues): [#2904] record the passed task review of T11 and tick AC9`, two inline comments:
 
-| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
-| ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3112-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3112-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-
 Findings F3 to F8 come from review 6135596019 by `da2ce7` (submitted 2026-12-01T16:36:43Z, dismissed when the next push landed) on the head whose last commit is `docs(issues): [#2904] record the passed task review of T11 and tick AC9`, six inline comments (F3 and F7 were already fixed by the push that answered F1 and F2):
-
-| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
-| ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F3 | review-finding:pr-3112-f3 | da2ce7 | Minor | documentation | RE_RAISE_OF:F1 | FIXED | OPEN |
-| F4 | review-finding:pr-3112-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3112-f5 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3112-f6 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3112-f7 | da2ce7 | Nit | documentation | RE_RAISE_OF:F2 | FIXED | OPEN |
-| F8 | review-finding:pr-3112-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
 
 Findings F9 and F10 come from review 6135939048 by `coderabbitai[bot]` (COMMENTED, submitted 2026-12-01T16:56:01Z) on the head whose last commit is `docs(pr-reviews): [#2904] record review round 1 of the pull request 3112`, two inline comments:
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
+| F1 | review-finding:pr-3112-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3112-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3112-f3 | da2ce7 | Minor | documentation | RE_RAISE_OF:F1 | FIXED | RESOLVED |
+| F4 | review-finding:pr-3112-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3112-f5 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3112-f6 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3112-f7 | da2ce7 | Nit | documentation | RE_RAISE_OF:F2 | FIXED | RESOLVED |
+| F8 | review-finding:pr-3112-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3112-f9 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | OPEN |
 | F10 | review-finding:pr-3112-f10 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
@@ -197,13 +191,14 @@ Findings F9 and F10 come from review 6135939048 by `coderabbitai[bot]` (COMMENTE
 - Current-tree verification: `python3 .tmp/validate-bot.py --pr-number 3112 --base torrust/develop` after this commit reports no failure for F1 to F9
 - Resolution reference: docs(pr-reviews): [#2904] record the reply URLs of the review rounds of the pull request 3112
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3112#discussion_r4757864671
 
 ## Processing Log
 
 - 2026-12-01 16:48 UTC - Started audit. Review 6135399132 of `coderabbitai[bot]` (two inline comments, F1 and F2) on the head named above; a listing of the reviews showed no other review with a finding (the `claude[bot]` review says automated review is disabled on fork pull requests). F1 waited on the maintainer's decision, given in this session; both fixes are committed locally and go out with one push, followed by the replies.
 - 2026-12-01 16:53 UTC - Review 6135596019 of `da2ce7` (six inline comments, F3 to F8) was submitted at 16:36 UTC on the head before the first push of this round and was dismissed by that push; the replies to F1 and F2 were posted at 16:51 UTC (replies `discussion_r4757694336` and `discussion_r4757694917`) and I found the six threads only afterwards, in the thread listing taken to resolve them. F3 and F7 were already fixed by that push. The fixes of F4 to F8 are committed locally and go out in one push, followed by the replies. The thread of F2 is already resolved (GitHub resolved it, `viewerCanResolve` false); the thread of F1 is open.
 - 2026-12-01 16:59 UTC - Review 6135939048 of `coderabbitai[bot]` (two inline comments, F9 and F10) on the head of the first push of this round: F9 is a no-change finding about the template's wording (replied, thread left open for the reviewer; the maintainer is told); F10 asks for the reply URLs, which this commit records for F1 to F9. Pushed alone, because the reviewer's only fix point is the missing URLs.
+- 2026-12-01 17:05 UTC - Pushed the reply URLs of F1 to F9 (the last head), replied on the thread of F10 and resolved it; all threads are resolved except that of F9, which stays open for the reviewer (no-change finding about the template's wording). The reply URL of F10 and the thread states are recorded by this commit. The validator exits 0 (10 rows, 0 failures).
 
 ## Completion Rules
 
