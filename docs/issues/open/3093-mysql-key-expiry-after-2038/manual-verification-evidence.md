@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3093-mysql-key-expiry-after-2038/ISSUE.md
-last-updated-utc: "2026-12-01 11:42"
+last-updated-utc: "2026-12-01 11:55"
 ---
 
 <!-- cspell:ignore ptest -->
@@ -231,13 +231,16 @@ Green, step 3 (the MySQL row is the run on the last test commit of the branch; t
 
 MySQL 8.4 (step 4) did not run: Docker could not pull the image, with `Head "https://registry-1.docker.io/v2/library/mysql/manifests/8.4": unauthorized: incorrect username or password`
 (a stale Docker Hub credential on this machine; the pull of `8.0` worked from the local cache). The Database
-Compatibility workflow runs the test on 8.4 for this PR.
+Compatibility workflow runs the test on 8.4 for this PR: its `Database Compatibility MySQL (8.4)` job passed at the
+first head of the PR (job `142567836321`, completed 2026-12-01 10:38 UTC, before the test commits of review round 1).
+The run at the current head was still queued when this was written; its result is recorded in the progress log of the
+specification when it finishes.
 
 #### Conclusion
 
 The shared scenario fails at the insert for the reason of the bug (`22003`), and the upgrade test fails at the column
 type, both before the migration exists. With the migration, both pass on MySQL 8.0, and the shared scenario passes on
-PostgreSQL (a comment-only migration is accepted) and on SQLite. The MySQL 8.4 run is left to CI.
+PostgreSQL (a comment-only migration is accepted) and on SQLite. MySQL 8.4 was not run locally; it passed in CI at the first head of the PR, and the run at the current head is pending.
 
 ### V4 - Like-for-like recheck on a real tracker, after the fix
 
@@ -316,4 +319,4 @@ including the `NULL`. The two requests that answered `500` in V2 (2 and 3) answe
 ## Failures and Follow-up
 
 - MySQL 8.4 could not be run locally (Docker Hub rejected the stored credentials when pulling `mysql:8.4`); the
-  Database Compatibility workflow of the PR covers it.
+  Database Compatibility workflow of the PR covers it (passed at the first head, pending at the current one; see V3).
