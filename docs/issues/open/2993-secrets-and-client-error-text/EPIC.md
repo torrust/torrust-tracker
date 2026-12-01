@@ -231,13 +231,13 @@ For each subissue implementation in this EPIC, the default completion policy is:
 - [x] Epic spec drafted in `docs/issues/drafts/` and moved to `docs/issues/open/`
 - [x] Epic spec reviewed and approved by user/maintainer
 - [x] GitHub epic issue created and issue number added to this spec
-- [x] Subissues created and linked in this spec (#2999 and #3000 are linked as GitHub sub-issues of #2993, checked on 2026-12-01)
+- [x] Subissues created and linked in this spec (#2999 and #3000 are linked as GitHub sub-issues of #2993, checked on 2026-12-01; #3116, SI-C, is created and listed but waits for the maintainer's GitHub sub-issue link)
 - [x] Subissue statuses kept up to date in the `Subissues` table
 - [x] For each implemented subissue: automatic checks completed and recorded
 - [ ] For each implemented subissue: manual verification completed and recorded (SI-A: all scenarios run. SI-B: M4b and M6b not run on a tracker, see AC6 and the Outcome)
 - [x] For each implemented subissue: acceptance criteria reviewed post-implementation
 - [x] For each implemented subissue: implementation completion review recorded
-- [x] Epic acceptance criteria reviewed and checked off
+- [ ] Epic acceptance criteria reviewed and checked off (AC1 is open until SI-C, #3116, is linked as a sub-issue; AC6 and the Outcome change when SI-C is done)
 - [ ] Epic issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
