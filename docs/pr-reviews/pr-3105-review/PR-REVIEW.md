@@ -201,7 +201,7 @@ Findings F1 to F5 come from review 6130328417 by `da2ce7` (an approval at the he
 - Current-tree verification: Re-read the sentence against D10 ("decide whether the AI-harness ADRs move to the workspace, with this ADR named among them") and against the reworded draft item; the pre-commit gate passed.
 - Resolution reference: docs(adrs): [#2904] leave the move of the harness ADR to the harness workspace draft
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3105#discussion_r4753863848
 
 ## Processing Log
 
@@ -214,6 +214,7 @@ Findings F1 to F5 come from review 6130328417 by `da2ce7` (an approval at the he
 - 2026-12-01 12:00 UTC - Correction to F2: its Current-tree verification said the ids appear only in the two reply files and in the progress-log entry, which was true then; F10 shows that keeping them was itself against the commit-id rule, and the ids are gone from the reply files and the log. The F2 text is left as written.
 - 2026-12-01 12:04 UTC - Pushed (12:04 UTC) the round 2 fixes and this record. Posted the five replies at 12:04 UTC, one on each thread (F6 to F10), and a note on the thread of F2 that its fix was extended by F10. The threads show as resolved: three I resolved, two by `coderabbitai[bot]` (`viewerCanResolve` is `false` for the threads it resolved).
 - 2026-12-01 12:05 UTC - Review 6130894368 of `da2ce7` (12:03 UTC, one inline comment, an approval of the earlier head that the push dismissed) arrived; its finding (F11) is still valid. Its remarks on the other threads: he shares the concerns of F6, F7 and F8, and does not share F9 and F10 (he accepts ids that resolve after a merge without a rebase); the commit-id rule of `open-pull-request` forbids them either way and removing them satisfies both, so F9 and F10 stay as fixed. The fix is committed locally.
+- 2026-12-01 12:09 UTC - Pushed the round 3 fix and posted the reply on the thread of F11; the thread shows as resolved. No unresolved actionable thread remains. This commit records the reply URL.
 
 ## Completion Rules
 
