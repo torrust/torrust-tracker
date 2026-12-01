@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-2-logging-convention-adr-and-docs/ISSUE.md
 branch: "{issue-number}-2387-si-2-logging-convention-adr-and-docs-spec"
 related-pr: null
-last-updated-utc: "2026-11-24 12:46"
+last-updated-utc: "2026-12-01 19:49"
 semantic-links:
   skill-links:
     - create-issue
@@ -31,7 +31,7 @@ semantic-links:
 **Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
 
 - Implements: D2, D3, D4, D5, D6, D9, D11, D12, in [decisions.md](../../open/2387-review-tracker-lifecycle-logs/decisions.md).
-- Depends on: #2766 (daemon JSON logs; D1, order B′).
+- Depends on: #2766 (daemon JSON logs; D1, order B′), open at this recheck: it creates `docs/logging.md`, which this issue extends. Start SI-2 only after #2766 closes.
 - Working order and rules common to all sub-issues: [EPIC.md](../../open/2387-review-tracker-lifecycle-logs/EPIC.md), section Delivery Strategy.
 - Evidence of today's behavior: [baseline-lifecycle-logs.md](../../open/2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md) and the two captures beside it.
 
@@ -48,7 +48,7 @@ The decisions of the EPIC are in its `decisions.md`, which moves to `docs/issues
 ### In Scope
 
 - A root ADR in `docs/adrs/` with the decisions D2 to D6, D9, D11 and D12 and their reasons, linked from the ADR index.
-- `docs/logging.md`, linked from `docs/index.md`, with: the four-address glossary; the list of targets and what each is for; the canonical fields (`service_role`, `instance_index`, `service_binding`, `bind_address`, `public_url`, duration fields, `elapsed_in_ms`, `job`); the value format rules; the span rule; the level table; the list of deliberate-configuration warnings that a clean run may log; a catalogue of lifecycle lines (target, level, message, fields, when it is logged); and the section "Changes in 4.0.0" for operators.
+- `docs/logging.md`, created by #2766 and linked from `docs/index.md`, extended with (the page has the styles, the record shape, the exit codes and "Changes in 4.0.0" already): the four-address glossary; the list of targets and what each is for; the canonical fields (`service_role`, `instance_index`, `service_binding`, `bind_address`, `public_url`, duration fields, `elapsed_in_ms`, `job`); the value format rules; the span rule; the level table; the list of deliberate-configuration warnings that a clean run may log; a catalogue of lifecycle lines (target, level, message, fields, when it is logged); and entries in the section "Changes in 4.0.0" for operators.
 - An issue-local inventory (`lifecycle-log-inventory.md`) of every startup and shutdown line in the baseline: source location, level, target, message, fields, and the sub-issue that changes it. It covers the application layer, the job manager, the UDP and HTTP trackers, the REST API, the health check API, the event listeners and the periodic jobs.
 - In the inventory, the start sequence of the REST API and of the health check API, traced in the code line by line: where the socket is bound, where each line is logged and where the service is registered. Decision D4 was traced only for the UDP and HTTP trackers.
 - The `structured-runtime-logging` skill links to the ADR and to `docs/logging.md` instead of repeating them, and says that a pull request that changes a lifecycle line updates the catalogue and the list of changes.
@@ -65,11 +65,16 @@ The decisions of the EPIC are in its `decisions.md`, which moves to `docs/issues
 The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` on 2026-11-24. Nothing changed since the draft was written; these are cases the draft did not name. The session that completes the draft checks each one and decides how its specification uses it.
 
 - Under order B′ (D1) #2766 is merged before this issue: the captures, the inventory and the catalogue of `docs/logging.md` describe the JSON output.
-- The inventory also has lifecycle sources outside `src/`: `Logging initialized` (`packages/configuration/src/v3_0_0/logging.rs:101`, `v2_0_0/logging.rs:88`, `logging.rs:60`), configuration loading (`packages/configuration/src/lib.rs:196,210,219,223`) and TLS (`packages/axum-server/src/tls.rs:38-39`).
+- The inventory also has lifecycle sources outside `src/`: `Logging initialized` (`src/bootstrap/logging.rs`; the configuration crate no longer sets up logging), configuration loading (`packages/configuration/src/lib.rs:196,210,219,223`) and TLS (`packages/axum-server/src/tls.rs:38-39`).
 - `.claude/skills/structured-runtime-logging/SKILL.md` shows `service_binding` without a trailing slash in its example output; real HTTP output has one today.
 - ADR `docs/adrs/20260826124959_use_explicit_identifiers_for_test_log_assertions.md` governs tests that match log text; the new ADR and `docs/logging.md` link it.
-- Logging styles: `TraceStyle` has `Json`, `Pretty` and `Compact` besides `Full` (`packages/configuration/src/v3_0_0/logging.rs:94-99`); `pretty` prints one event over several lines. The v2 schema and `packages/test-helpers/src/logging.rs` have their own setups, and `src/console/profiling.rs` repeats process lines.
+- Logging styles: `TraceStyle` has `Json`, `Pretty` and `Compact` besides `Full` (`packages/configuration/src/v3_0_0/logging.rs`); `pretty` prints one event over several lines. `packages/test-helpers/src/logging.rs` has its own setup, and `src/console/profiling.rs` repeats process lines.
 - Two `WARN` lines come from a deliberate configuration and belong on the convention's list of allowed warnings, or get another level: `No services enabled in configuration` (`src/app.rs:343`) and `UDP connection ID validation is DISABLED…` (`packages/udp-server/src/server/launcher.rs:426`).
+
+The bullets below come from the recheck of 2026-12-01 against `develop` `c5d7f8017`, after the JSON logs of #2766 (PRs 3083, 3103 and 3114).
+
+- #2766 creates `docs/logging.md` (its decision D7, task T8, in the fourth pull request of that issue), so this issue extends the page and does not create it. It starts when #2766 is closed, not when PR 3103 merges. If the page does not exist when this issue starts, stop and ask the maintainer.
+- The JSON record owns the keys `timestamp`, `level`, `kind` and `target`, and writes an event field with one of those names as `field_<name>` (and a name that an earlier field took, repeated until it is free); the event's own `message` field is the record's `message` and is not renamed (`src/bootstrap/logging/record.rs`). The field rules of `docs/logging.md` list them as reserved, and the catalogue shows the `kind` of each record. The kinds on `develop` `c5d7f8017` (PR 3114 of #2766 is merged) are `log`, `startup_failure`, `usage_error`, `help` and `panic` (`Kind` in `src/bootstrap/logging/record.rs`); the catalogue lists the kinds that exist when this issue runs.
 
 ## Architectural Decisions
 
@@ -99,7 +104,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1 | TODO | Write the inventory | `lifecycle-log-inventory.md` lists every lifecycle line of the three baseline captures with its source location and the sub-issue that changes it; the REST API and health check API start sequences are traced |
 | T2 | TODO | Report inventory findings that contradict a decision | A list for the maintainer, or a note that there is none. Work stops on a contradiction until he answers |
 | T3 | TODO | Write the ADR | ADR in `docs/adrs/`, indexed |
-| T4 | TODO | Write `docs/logging.md` | Reference document linked from `docs/index.md`, with an empty "Changes in 4.0.0" section ready to fill |
+| T4 | TODO | Extend `docs/logging.md` | The page that #2766 created, linked from `docs/index.md`, gets the convention (glossary, targets, fields, spans, levels, catalogue); "Changes in 4.0.0" is extended, not replaced |
 | T5 | TODO | Update the skill | `structured-runtime-logging` links to both documents; its validation script, if it has one, passes |
 
 ## Commit Points
@@ -140,6 +145,9 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 16:53 UTC - Claude Code (Fable 5.2) - Renumbered the sub-issues by working order after review round 1 of PR 3010 (finding F4); this draft's number and its references to other sub-issues follow the new numbers.
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
+- 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
+- 2026-12-01 18:03 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 1 of PR 3115: #2766 is recorded as open, and the record kinds are the ones that `develop` emits.
+- 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): removed the sources that #2766 deleted, said that `message` is not renamed, said that the page gets entries and that the kinds on `develop` include those of PR 3114.
 
 ## Acceptance Criteria
 

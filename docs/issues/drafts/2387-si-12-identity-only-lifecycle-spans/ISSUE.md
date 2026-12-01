@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-12-identity-only-lifecycle-spans/ISSUE.md
 branch: "{issue-number}-2387-si-12-identity-only-lifecycle-spans-spec"
 related-pr: null
-last-updated-utc: "2026-11-24 12:46"
+last-updated-utc: "2026-12-01 19:49"
 semantic-links:
   skill-links:
     - create-issue
@@ -67,6 +67,10 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 - More spans with settings or `Debug` values: `run_job{max_peer_timeout=60 cancellation_token=CancellationToken {…}}` (`packages/swarm-coordination-registry/src/statistics/activity_metrics_updater.rs:22`, a periodic job); `run_udp_server_main` (`packages/udp-server/src/server/launcher.rs:231`: `cookie_lifetime`, `connection_id_validation`, `request_drain_deadline`, no identity; it prefixes every UDP drain line); `graceful_shutdown_on_cancellation` (`packages/axum-server/src/signals.rs:18`: `address`, `drain_timeout`; three callers); the REST `router` span (`packages/axum-rest-api-server/src/routes.rs:41`, `server_service_binding` with `Debug`); `check_fn{service_binding=ServiceBinding {…}}` (`packages/axum-rest-api-server/src/server.rs:252`) on every health probe.
 - Job runner futures are spawned outside the `start_job` span (`src/bootstrap/jobs/manager.rs:677`), so the lines they log while running and stopping have no span identity today.
 - Removing UDP's `#[instrument(err)]` (`packages/udp-server/src/server/states.rs:79`) removes an `ERROR` line on a bind failure; the error must still be logged.
+
+The bullets below come from the recheck of 2026-12-01 against `develop` `c5d7f8017`, after the JSON logs of #2766 (PRs 3083, 3103 and 3114).
+
+- The JSON record has no span fields. The ADR of #2766 says a span contributes fields "only when it carries an identity", but `FlatJson::format_event` in `src/bootstrap/logging/record.rs` ignores the spans (its context argument is unused), so a `service_role` or `instance_index` that only a span carries is not in the JSON records, the default output. The specification of this issue chooses between writing the identity fields of the enclosing spans in the record (a change to the formatter of #2766) and logging them as event fields; it asks the maintainer before choosing, because the second option changes D5. AC1 is checked on a text-style capture (`full`), where spans show their fields, and AC4 on the JSON output.
 
 ## Architectural Decisions
 
@@ -139,13 +143,16 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 16:53 UTC - Claude Code (Fable 5.2) - Renumbered the sub-issues by working order after review round 1 of PR 3010 (finding F4); this draft's number and its references to other sub-issues follow the new numbers.
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
+- 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
+- 2026-12-01 18:03 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 1 of PR 3115: AC1 is checked on a text capture and AC4 on the JSON output.
+- 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): dated the lead-in of the recheck bullets.
 
 ## Acceptance Criteria
 
-- [ ] AC1: Every lifecycle span in a capture at `debug` has only `service_role` and `instance_index`, or no fields.
+- [ ] AC1: Every lifecycle span in a `full` style capture at `debug` (the JSON style shows no span fields) has only `service_role` and `instance_index`, or no fields.
 - [ ] AC2: No line contains `CancellationToken`.
 - [ ] AC3: Each setting that was a span field is a field of exactly one `Starting` line.
-- [ ] AC4: Every lifecycle line of a service can still be attributed to it.
+- [ ] AC4: Every lifecycle line of a service can still be attributed to it, checked on the JSON output.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`

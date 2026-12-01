@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-16-build-and-run-identity-start-line/ISSUE.md
 branch: "{issue-number}-2387-si-16-build-and-run-identity-start-line-spec"
 related-pr: null
-last-updated-utc: "2026-11-24 12:46"
+last-updated-utc: "2026-12-01 19:49"
 semantic-links:
   skill-links:
     - create-issue
@@ -68,8 +68,12 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 - No `build.rs` exists in the workspace, and nothing logs a version or commit today. `request_id` is a UUID (`MakeRequestUuid`).
 - `uuid` is not a dependency of the root crate (only of four packages), so `run_id` adds a direct dependency; it is already in the lockfile.
 - Container build: `.dockerignore` is default-deny and admits neither `.git` nor a root `build.rs`; `Containerfile` has no commit build argument; `cargo chef` needs the declared files; `.github/workflows/container.yaml` must pass the value.
-- `Logging initialized` is logged inside `packages/configuration/src/v3_0_0/logging.rs:101`, under a `Once`; with `trace_filter = "off"` the setup returns before it (`:68`). A configuration failure happens before logging starts (`src/bootstrap/app.rs:56-62`), so such a run has no identity line.
+- `Logging initialized` is logged by the configuration step of `src/bootstrap/logging.rs`; the configuration crate no longer installs logging. `main` installs the logging before it parses the arguments, so a configuration failure is now logged (as the `startup_failure` record) and the identity line could come before it; the specification decides whether it does.
 - Log the line from the library, not from `src/main.rs`, so the test-only executable `packages/hung-component-tracker` (its own `src/main.rs:36-43`) prints it too (maintainer, 2026-11-24).
+
+The bullets below come from the recheck of 2026-12-01 against `develop` `c5d7f8017`, after the JSON logs of #2766 (PRs 3083, 3103 and 3114).
+
+- The JSON record owns the keys `timestamp`, `level`, `kind` and `target`, and writes an event field with one of those names as `field_<name>` (and a name that an earlier field took, repeated until it is free); the event's own `message` field is the record's `message` and is not renamed (`src/bootstrap/logging/record.rs`). A field name of this issue must not be one of them.
 
 ## Architectural Decisions
 
@@ -140,6 +144,8 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 16:53 UTC - Claude Code (Fable 5.2) - Renumbered the sub-issues by working order after review round 1 of PR 3010 (finding F4); this draft's number and its references to other sub-issues follow the new numbers.
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
+- 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
+- 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): said that `message` is not renamed and rewrote the `Logging initialized` and startup-failure finding for the code after PRs 3083 and 3114.
 
 ## Acceptance Criteria
 
