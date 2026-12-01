@@ -113,7 +113,7 @@ Formatting rules from `rustfmt.toml`:
 
 ### Rust Clippy Errors
 
-Warnings are **errors** (configured as `-D warnings` in `.cargo/config.toml`).
+Warnings are **errors** (`warnings` is denied in `[workspace.lints.rust]` in `Cargo.toml`).
 Fix the underlying issue — do not `#[allow(...)]` unless truly unavoidable.
 
 Example: unused variable → use `_var` prefix or actually use the value.
