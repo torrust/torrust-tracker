@@ -1,15 +1,15 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3055-key-expiry-beyond-domain-maximum/ISSUE.md
-last-updated-utc: "2026-11-30 17:14"
+last-updated-utc: "2026-12-01 09:46"
 ---
 
 # Manual Verification Evidence
 
 ## Purpose
 
-Evidence of the bug before the fix (V1, V2). The regression-test runs and the like-for-like recheck after the fix
-are added by the implementation (V2b, V2c, V3).
+Evidence of the bug before the fix (V1, V2) and of the regression tests failing against it (V2b). The runs after
+the fix (V2c) and the like-for-like recheck (V3) are added with the fix.
 
 ## Environment and Prerequisites
 
@@ -141,10 +141,73 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 352 filtered out; fi
 The largest expiry that has a date is 8210266876799 seconds since the Unix epoch
 (`+262142-12-31 23:59:59 UTC`, the maximum of `chrono::DateTime<Utc>`). One second more panics.
 
+### V2b - Regression tests, red before the fix
+
+- Goal: see the maintained regression tests fail against the unfixed code, for the reason the bug gives.
+- Date and time (UTC): 2026-12-01, 09:43 to 09:46
+- Code state: the commit `test(tracker-core): [#3055] add failing tests for a key that would expire after the
+  maximum key expiry` on top of `torrust/develop` at `11aa80281` (Merge #3096). It changes test code only, plus the
+  test-only `InMemoryKeyRepository::is_empty`.
+- Toolchain: stable Rust, `rustc 1.100.0 (0ef1bc386 2026-11-09)`
+- Status: `DONE` (12 of 12 fail)
+
+The tests, two cases each (an expiry one second above the maximum or 10^13 seconds, and 2^63 seconds):
+
+| Boundary                    | Test                                                                                                      |
+| --------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `KeysHandler` (unit)        | `when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_add_a_randomly_generated_key`       |
+| `KeysHandler` (unit)        | `when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_add_a_pre_generated_key`            |
+| `KeysHandler` (unit)        | `when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_generate_an_expiring_key`           |
+| REST contract (`POST keys`) | `should_fail_adding_a_random_auth_key_that_would_expire_after_the_maximum_key_expiry`                      |
+| REST contract (`POST keys`) | `should_fail_uploading_an_auth_key_that_would_expire_after_the_maximum_key_expiry`                         |
+| REST contract (`POST key/`) | `deprecated_generate_key_endpoint::should_fail_generating_an_auth_key_that_would_expire_after_the_maximum_key_expiry` |
+
+Each test asserts the duration error (`PeerKeyError::DurationOverflow`, or `400` with "invalid auth key duration")
+and that the database holds no key. The `KeysHandler` tests also assert that the in-memory repository is empty.
+In these tests the clock is stopped at the Unix epoch, so the lifetime in seconds is the expiry.
+
+Commands:
+
+```sh
+cargo test -p torrust-tracker-core --lib when_the_key_would_expire_after
+cargo test -p torrust-tracker-axum-rest-api-server --test integration would_expire_after_the_maximum_key_expiry
+```
+
+Full output, without the compiler lines and with the checkout path removed:
+[`evidence/red-keys-handler-tests.log`](evidence/red-keys-handler-tests.log) and
+[`evidence/red-rest-contract-tests.log`](evidence/red-rest-contract-tests.log). The failures, one line per kind:
+
+```text
+KeysHandler, one second above the maximum (3 tests):
+expected a duration overflow error for 8210266876800 seconds, got: Ok(PeerKey { key: Key([REDACTED]), valid_until: Some(8210266876800s) })
+
+KeysHandler, 2^63 seconds (3 tests):
+expected a duration overflow error for 9223372036854775808 seconds, got: Err(DatabaseError { source: MalformedDatabaseRecord { message: "number too large to fit in target type", driver: Sqlite3 } })
+
+test result: FAILED. 0 passed; 6 failed; 0 ignored; 0 measured; 353 filtered out
+
+REST contract, 10^13 seconds (3 tests):
+panicked at ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/torrust-clock-3.0.0/src/conv/mod.rs:48:6:
+called `Option::unwrap()` on a `None` value
+the tracker should answer the request: TransportError(reqwest::Error { kind: Request, source: hyper_util::client::legacy::Error(SendRequest, hyper::Error(IncompleteMessage)) })
+
+REST contract, 2^63 seconds (3 tests):
+assertion `left == right` failed
+  left: 500
+ right: 400
+
+test result: FAILED. 0 passed; 6 failed; 0 ignored; 0 measured; 63 filtered out
+```
+
+#### Conclusion
+
+The twelve cases fail with the outcomes of V1: a key is created (and the response panics) above the largest
+calendar date, and the store's conversion error surfaces above `i64::MAX`.
+
 ## Regression-Test Boundary
 
-See "Regression Test Strategy" in [`ISSUE.md`](ISSUE.md). The red and green runs are recorded here by the
-implementation (V2b, V2c).
+See "Regression Test Strategy" in [`ISSUE.md`](ISSUE.md). The red run is V2b. The green run and the
+mutate-then-restore proof of the tests added with the fix are recorded with the fix (V2c).
 
 ## Final Recheck
 

@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: in-progress
 priority: p1
 epic: null
 github-issue: 3055
 spec-path: docs/issues/open/3055-key-expiry-beyond-domain-maximum/ISSUE.md
-branch: "3055-key-expiry-beyond-domain-maximum-spec"
+branch: "3055-key-expiry-beyond-domain-maximum"
 related-pr: null
-last-updated-utc: "2026-11-30 17:21"
+last-updated-utc: "2026-12-01 09:46"
 semantic-links:
   skill-links:
     - create-issue
@@ -181,8 +181,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID  | Status | Task                                                                                   | Notes / Expected Output                                                        |
 | --- | ------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | T0  | DONE   | Analyze, reproduce against a real tracker and at the unit seam                         | Evidence sections V1 and V2.                                                   |
-| T1  | TODO   | Write the `KeysHandler` and REST contract regression tests                             | Tests compile against the current API.                                         |
-| T2  | TODO   | Run them red and record the output                                                     | `Ok` or `DatabaseError` in place of `DurationOverflow`; empty reply and `500`. Evidence V2b. |
+| T1  | DONE   | Write the `KeysHandler` and REST contract regression tests                             | Tests compile against the current API.                                         |
+| T2  | DONE   | Run them red and record the output                                                     | `Ok` or `DatabaseError` in place of `DurationOverflow`; empty reply and `500`. Evidence V2b. |
 | T3  | TODO   | Fix: `MAX_KEY_EXPIRY`, the shared expiry function, both callers, messages and docs; add the `generate_key`, constant and driver tests | Mutate-then-restore proves the new unit tests. Evidence V2c. |
 | T4  | TODO   | Green run, `linter all`, like-for-like recheck against a real tracker                  | The ten steps of V1: `400` for requests 2 to 7, nothing stored. Evidence V3.   |
 | T5  | TODO   | Review loop, completion review                                                         | Checks green, reviews addressed.                                               |
@@ -204,9 +204,9 @@ commit.
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/open/3055-key-expiry-beyond-domain-maximum/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
+- [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -220,6 +220,7 @@ commit.
 
 - 2026-11-30 17:14 UTC - Claude Code (Claude Fable 5.2) - Analyzed and reproduced the bug; found the date-conversion panic and the MySQL column limit (#3093); maintainer chose a domain maximum checked before storing, with the panic folded into this issue; spec drafted - [evidence](manual-verification-evidence.md)
 - 2026-11-30 17:21 UTC - Claude Code (Claude Fable 5.2) - Maintainer decided that the `PeerKey` invariant is a separate issue; #3095 filed; spec-only PR next
+- 2026-12-01 09:46 UTC - Claude Code (Claude Fable 5.2) - Spec PR #3096 merged (maintainer ACK on its head commit); T1 and T2 done: twelve `KeysHandler` and REST contract cases written and seen red - [evidence](manual-verification-evidence.md) section V2b
 
 ## Acceptance Criteria
 
