@@ -188,15 +188,17 @@ After moving, update the spec's YAML frontmatter to reflect the closed state:
 
 For directories with multiple files, update at minimum the main `ISSUE.md` or
 `EPIC.md` plus any supplementary files whose frontmatter references the
-`docs/issues/open/` path (e.g., `related-artifacts` links to the open spec). For
-supplementary docs without existing
-frontmatter, add a minimal block with `spec-path`, `last-updated-utc`, and a
+`docs/issues/open/` path (e.g., `related-artifacts` links to the open spec). Such a
+supplementary file is also an affected document under Step 4: update its frontmatter
+`semantic-links` and `last-updated-utc` when applicable. For supplementary docs without
+existing frontmatter, add a minimal block with `spec-path`, `last-updated-utc`, and a
 `semantic-links` section linking back to the parent issue spec.
 
 Also check the spec's **Workflow Checkpoints** section and tick any checkboxes that
 reflect completed work (manual verification, acceptance criteria review, etc.) based
-on the actual content of the spec body. Add a progress log entry documenting the
-archival action.
+on the actual content of the spec body. Append a line documenting the archival action
+at the end of the spec's **Progress Log**, in the line format its template gives
+(`docs/templates/ISSUE.md`, or `docs/templates/EPIC.md` for an EPIC).
 
 ### Step 4: Audit and Repair Documentation References (Mandatory)
 
@@ -291,10 +293,19 @@ gh pr create \
   --title "chore(issues): archive closed issue #${N} spec to docs/issues/closed" \
   --body "Archives the spec for issue #${N} (closed on GitHub) from \`docs/issues/open/\` to \`docs/issues/closed/\`.
 
-- Verified issue #${N} is \`CLOSED\` on GitHub
-- Updated frontmatter (\`status: done\`, \`spec-path\`, \`last-updated-utc\`)
-- Updated workflow checkboxes where applicable
-- Pre-commit hooks passed"
+Related to #${N}
+
+Files touched:
+
+- the moved spec below \`docs/issues/closed/\`: frontmatter (\`status: done\`, \`spec-path\`, \`last-updated-utc\`), workflow checkboxes where applicable, and the archival progress log entry
+- <each document whose reference to the old path was repaired, including the parent EPIC spec when there is one>
+
+Validation performed:
+
+- \`gh issue view ${N} --repo torrust/torrust-tracker --json state --jq .state\` printed \`CLOSED\`
+- a repository search for the old folder or file name returns only repaired references and retained historical records
+- \`git diff --cached --check\` reported nothing
+- \`./contrib/dev-tools/git/hooks/pre-commit.sh\` passed"
 ```
 
 ## Periodic Audit
