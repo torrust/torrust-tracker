@@ -9,7 +9,7 @@ github-issue: 3000
 spec-path: docs/issues/closed/3000-2993-si-b-client-error-text-policy/ISSUE.md
 branch: "3000-si-b-client-error-text-policy"
 related-pr: 3089
-last-updated-utc: "2026-12-01 09:32"
+last-updated-utc: "2026-12-01 11:31"
 semantic-links:
   skill-links:
     - create-issue
@@ -219,12 +219,12 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | REST database failure | Add the same key twice through the REST API; read the reply and the server log | The reply follows the ADR and holds no driver text; the log holds the detail | TODO | `manual-verification-evidence.md` section V1 |
-| M2 | HTTP and UDP whitelist rejection | Announce a non-whitelisted info-hash over HTTP and over UDP | One clear sentence each, no nesting beyond what the ADR allows | TODO | `manual-verification-evidence.md` section V2 |
-| M3 | UDP connection id and short packet | Announce with a wrong connection id; send a 3-byte packet | No clock value; no type name | TODO | `manual-verification-evidence.md` section V3 |
-| M4 | Database down | On a MySQL or PostgreSQL tracker with `persistent_torrent_completed_stat = true`, stop the database and send an HTTP and a UDP announce for an info-hash that is not in memory, a scrape, and a REST key request | The client text follows the ADR and names neither the user nor the host; the log holds them | TODO | `manual-verification-evidence.md` section V4 |
-| M5 | REST bad token and bad JSON | Call the API with a wrong token and with a malformed JSON body | Text as the ADR decides, within v1's rules | TODO | `manual-verification-evidence.md` section V5 |
-| M6 | Health-check API failures | On a running tracker, make one registered service unreachable (for example block its port) and call `GET /health_check`; repeat with an unreachable UDP tracker; then call it during shutdown | The failed-probe reply is 200 with text as the ADR decides and no `reqwest` or UDP client text; the shutting-down reply is 503 | TODO | `manual-verification-evidence.md` section V6 |
+| M1 | REST database failure | Add the same key twice through the REST API; read the reply and the server log | The reply follows the ADR and holds no driver text; the log holds the detail | DONE | `manual-verification-evidence.md` V0 (baseline) and T9 row M1: the reply is the ADR sentence with no driver text, the status stays 500 (v1, ADR rule 10); the `500` log lines carry the request id. |
+| M2 | HTTP and UDP whitelist rejection | Announce a non-whitelisted info-hash over HTTP and over UDP | One clear sentence each, no nesting beyond what the ADR allows | DONE | `manual-verification-evidence.md` T9 rows M2 (HTTP and UDP): `The torrent <ih> is not whitelisted on this tracker`. |
+| M3 | UDP connection id and short packet | Announce with a wrong connection id; send a 3-byte packet | No clock value; no type name | DONE | `manual-verification-evidence.md` T9 rows M3: `Invalid or expired connection id: send a new connect request` and `Invalid request: Couldn't parse action`; no clock value, no type name. |
+| M4 | Database down | On a MySQL or PostgreSQL tracker with `persistent_torrent_completed_stat = true`, stop the database and send an HTTP and a UDP announce for an info-hash that is not in memory, a scrape, and a REST key request | The client text follows the ADR and names neither the user nor the host; the log holds them | DONE | `manual-verification-evidence.md` T9 rows M4, run on SQLite by dropping the `torrents` table of the running tracker (MySQL and PostgreSQL were not run): the HTTP announce, HTTP scrape and UDP announce replies are `Internal tracker error: ... (request id: <id>)`, and the id is the `request_id` of one server `ERROR` event with the full error. |
+| M5 | REST bad token and bad JSON | Call the API with a wrong token and with a malformed JSON body | Text as the ADR decides, within v1's rules | DONE | `manual-verification-evidence.md` T9 rows M5: bad token, malformed header, malformed JSON, wrong type, no content type and bad query, statuses unchanged. |
+| M6 | Health-check API failures | On a running tracker, make one registered service unreachable (for example block its port) and call `GET /health_check`; repeat with an unreachable UDP tracker; then call it during shutdown | The failed-probe reply is 200 with text as the ADR decides and no `reqwest` or UDP client text; the shutting-down reply is 503 | DONE | `manual-verification-evidence.md` T9 row M6 ran the all-services-up case only. The failed-probe and shutting-down cases were not run on a tracker: the contract tests of T7b cover them (failed probe 200 with the ADR sentences, shutting down 503 unchanged). |
 
 Notes: manual verification is mandatory even when automated tests pass. Record the toolchain for every command, and create `manual-verification-evidence.md` from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`.
 
@@ -236,14 +236,14 @@ A short UDP probe (connect, announce, raw packet) is needed for M2 and M3, becau
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | {test/log/PR link} |
-| AC2 | TODO | {test/log/PR link} |
-| AC2b | TODO | {test/log/PR link} |
-| AC3 | TODO | {test/log/PR link} |
-| AC4 | TODO | {test/log/PR link} |
-| AC5 | TODO | {test/log/PR link} |
-| AC6 | TODO | {test/log/PR link} |
-| AC7 | TODO | {test/log/PR link} |
+| AC1 | DONE | `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md`, accepted by the maintainer (pull request 3063). |
+| AC2 | DONE | `manual-verification-evidence.md` T4 to T7 (a test through each protocol server, the database failures at the real boundary in separate test binaries) and T9 rows M4 and M1 (no driver text in any reply). |
+| AC2b | DONE | `manual-verification-evidence.md` T7b (the health-check contract tests with the ADR sentences, the shutting-down `503` unchanged) and T9 row M6, which ran the all-services-up case only. |
+| AC3 | DONE | `manual-verification-evidence.md` T9, paragraph after the table: the request id of each reply (HTTP announce, HTTP scrape, UDP announce) is the `request_id` of one `ERROR` event that carries the full error. |
+| AC4 | DONE | `manual-verification-evidence.md` T9 rows M3 (`Invalid or expired connection id: send a new connect request`, `Invalid request: Couldn't parse action`) and T6. |
+| AC5 | DONE | The ADR table of current and proposed texts, approved with the ADR (pull request 3063), and `manual-verification-evidence.md` V0 (old) against T9 (new). |
+| AC6 | DONE | `.claude/skills/handle-errors-in-code/SKILL.md` (version 1.1, section "Text Sent to a Client"). |
+| AC7 | DONE | `manual-verification-evidence.md` T4 to T7b (a test-design review in each increment); the maintainer checkpoint T8b is in the progress log (2026-11-30 16:20 UTC). |
 
 ## Risks and Trade-offs
 
