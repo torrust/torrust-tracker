@@ -1,0 +1,55 @@
+     Running unittests src/lib.rs (target/debug/build/torrust-tracker-core/b49504ca141d45cd/out/torrust_tracker_core-b49504ca141d45cd)
+
+running 6 tests
+test authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_generate_an_expiring_key::case_2_more_than_the_database_holds ... FAILED
+test authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_add_a_pre_generated_key::case_2_more_than_the_database_holds ... FAILED
+test authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_add_a_randomly_generated_key::case_2_more_than_the_database_holds ... FAILED
+test authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_add_a_pre_generated_key::case_1_one_second_after_the_maximum ... FAILED
+test authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_generate_an_expiring_key::case_1_one_second_after_the_maximum ... FAILED
+test authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_add_a_randomly_generated_key::case_1_one_second_after_the_maximum ... FAILED
+
+failures:
+
+---- authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_generate_an_expiring_key::case_2_more_than_the_database_holds stdout ----
+
+thread 'authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_generate_an_expiring_key::case_2_more_than_the_database_holds' (1364688) panicked at packages/tracker-core/src/authentication/handler.rs:616:17:
+expected a duration overflow error for 9223372036854775808 seconds, got: Err(DatabaseError { source: MalformedDatabaseRecord { message: "number too large to fit in target type", driver: Sqlite3 } })
+
+---- authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_add_a_pre_generated_key::case_2_more_than_the_database_holds stdout ----
+
+thread 'authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_add_a_pre_generated_key::case_2_more_than_the_database_holds' (1364684) panicked at packages/tracker-core/src/authentication/handler.rs:616:17:
+expected a duration overflow error for 9223372036854775808 seconds, got: Err(DatabaseError { source: MalformedDatabaseRecord { message: "number too large to fit in target type", driver: Sqlite3 } })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_add_a_randomly_generated_key::case_2_more_than_the_database_holds stdout ----
+
+thread 'authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_add_a_randomly_generated_key::case_2_more_than_the_database_holds' (1364686) panicked at packages/tracker-core/src/authentication/handler.rs:616:17:
+expected a duration overflow error for 9223372036854775808 seconds, got: Err(DatabaseError { source: MalformedDatabaseRecord { message: "number too large to fit in target type", driver: Sqlite3 } })
+
+---- authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_add_a_pre_generated_key::case_1_one_second_after_the_maximum stdout ----
+
+thread 'authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_add_a_pre_generated_key::case_1_one_second_after_the_maximum' (1364683) panicked at packages/tracker-core/src/authentication/handler.rs:616:17:
+expected a duration overflow error for 8210266876800 seconds, got: Ok(PeerKey { key: Key([REDACTED]), valid_until: Some(8210266876800s) })
+
+---- authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_generate_an_expiring_key::case_1_one_second_after_the_maximum stdout ----
+
+thread 'authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_generate_an_expiring_key::case_1_one_second_after_the_maximum' (1364687) panicked at packages/tracker-core/src/authentication/handler.rs:616:17:
+expected a duration overflow error for 8210266876800 seconds, got: Ok(PeerKey { key: Key([REDACTED]), valid_until: Some(8210266876800s) })
+
+---- authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_add_a_randomly_generated_key::case_1_one_second_after_the_maximum stdout ----
+
+thread 'authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_add_a_randomly_generated_key::case_1_one_second_after_the_maximum' (1364685) panicked at packages/tracker-core/src/authentication/handler.rs:616:17:
+expected a duration overflow error for 8210266876800 seconds, got: Ok(PeerKey { key: Key([REDACTED]), valid_until: Some(8210266876800s) })
+
+
+failures:
+    authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_add_a_pre_generated_key::case_1_one_second_after_the_maximum
+    authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_add_a_pre_generated_key::case_2_more_than_the_database_holds
+    authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_add_a_randomly_generated_key::case_1_one_second_after_the_maximum
+    authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_add_a_randomly_generated_key::case_2_more_than_the_database_holds
+    authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_generate_an_expiring_key::case_1_one_second_after_the_maximum
+    authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::when_the_key_would_expire_after_the_maximum_key_expiry::it_should_not_generate_an_expiring_key::case_2_more_than_the_database_holds
+
+test result: FAILED. 0 passed; 6 failed; 0 ignored; 0 measured; 353 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p torrust-tracker-core --lib`

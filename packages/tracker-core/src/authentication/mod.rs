@@ -13,8 +13,6 @@
 //!
 //! The common way to obtain the keys is by using the tracker API directly or
 //! via other applications like the [Torrust Index](https://github.com/torrust/torrust-index).
-use crate::CurrentClock;
-
 pub mod handler;
 pub mod key;
 pub mod service;

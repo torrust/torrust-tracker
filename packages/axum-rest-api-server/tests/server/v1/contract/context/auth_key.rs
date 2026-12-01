@@ -1,8 +1,9 @@
 use std::time::Duration;
 
+use rstest::rstest;
 use serde::Serialize;
 use torrust_tracker_axum_rest_api_server::testing::environment::Started;
-use torrust_tracker_core::authentication::Key;
+use torrust_tracker_core::authentication::{Key, PeerKey};
 use torrust_tracker_rest_api_client::v1::client::{AddKeyForm, ApiHttpClient, headers_with_request_id};
 use torrust_tracker_test_helpers::logging::logs_contains_a_line_with;
 use torrust_tracker_test_helpers::{configuration, logging};
@@ -380,6 +381,88 @@ async fn should_fail_adding_a_random_auth_key_when_the_key_duration_overflows() 
     env.stop().await;
 }
 
+/// A lifetime whose expiry has no calendar date: beyond the maximum key expiry.
+const SECONDS_BEYOND_THE_MAXIMUM_KEY_EXPIRY: u64 = 10_000_000_000_000;
+
+/// A lifetime that no database column holds (2^63 seconds).
+const MORE_SECONDS_THAN_A_SIGNED_64_BIT_INTEGER_HOLDS: u64 = 9_223_372_036_854_775_808;
+
+/// The keys in the tracker's database.
+async fn stored_auth_keys(env: &Started) -> Vec<PeerKey> {
+    env.container
+        .tracker_core_container
+        .persistence
+        .as_ref()
+        .expect("auth key test requires persistence")
+        .database_stores
+        .auth_key_store
+        .load_keys()
+        .await
+        .unwrap()
+}
+
+#[rstest]
+#[case::no_calendar_date(SECONDS_BEYOND_THE_MAXIMUM_KEY_EXPIRY)]
+#[case::more_than_the_database_holds(MORE_SECONDS_THAN_A_SIGNED_64_BIT_INTEGER_HOLDS)]
+#[tokio::test]
+async fn should_fail_adding_a_random_auth_key_that_would_expire_after_the_maximum_key_expiry(#[case] seconds_valid: u64) {
+    logging::setup();
+    let env = Started::new(&configuration::ephemeral_private().into()).await;
+
+    let response = ApiHttpClient::new(env.get_connection_info())
+        .unwrap()
+        .add_auth_key(
+            AddKeyForm {
+                opt_key: None,
+                opt_seconds_valid: Some(seconds_valid),
+            },
+            None,
+        )
+        .await
+        .expect("the tracker should answer the request");
+
+    assert_bad_request(
+        response,
+        &format!("Invalid URL: invalid auth key duration: {seconds_valid} seconds is too long"),
+    )
+    .await;
+    let stored_keys = stored_auth_keys(&env).await;
+    assert!(stored_keys.is_empty(), "the database holds a key: {stored_keys:?}");
+
+    env.stop().await;
+}
+
+#[rstest]
+#[case::no_calendar_date(SECONDS_BEYOND_THE_MAXIMUM_KEY_EXPIRY)]
+#[case::more_than_the_database_holds(MORE_SECONDS_THAN_A_SIGNED_64_BIT_INTEGER_HOLDS)]
+#[tokio::test]
+async fn should_fail_uploading_an_auth_key_that_would_expire_after_the_maximum_key_expiry(#[case] seconds_valid: u64) {
+    logging::setup();
+    let env = Started::new(&configuration::ephemeral_private().into()).await;
+
+    let response = ApiHttpClient::new(env.get_connection_info())
+        .unwrap()
+        .add_auth_key(
+            AddKeyForm {
+                opt_key: Some("TestPeerKeyThatExpiresTooLate001".to_string()),
+                opt_seconds_valid: Some(seconds_valid),
+            },
+            None,
+        )
+        .await
+        .expect("the tracker should answer the request");
+
+    assert_bad_request(
+        response,
+        &format!("Invalid URL: invalid auth key duration: {seconds_valid} seconds is too long"),
+    )
+    .await;
+    let stored_keys = stored_auth_keys(&env).await;
+    assert!(stored_keys.is_empty(), "the database holds a key: {stored_keys:?}");
+
+    env.stop().await;
+}
+
 #[tokio::test]
 async fn should_fail_deleting_an_auth_key_when_the_key_id_is_invalid() {
     logging::setup();
@@ -685,6 +768,7 @@ async fn should_not_allow_reloading_keys_for_unauthenticated_users() {
 
 mod deprecated_generate_key_endpoint {
 
+    use rstest::rstest;
     use torrust_tracker_axum_rest_api_server::testing::environment::Started;
     use torrust_tracker_core::authentication::Key;
     use torrust_tracker_rest_api_client::v1::client::{ApiHttpClient, headers_with_request_id};
@@ -692,6 +776,7 @@ mod deprecated_generate_key_endpoint {
     use torrust_tracker_test_helpers::{configuration, logging};
     use uuid::Uuid;
 
+    use super::{MORE_SECONDS_THAN_A_SIGNED_64_BIT_INTEGER_HOLDS, SECONDS_BEYOND_THE_MAXIMUM_KEY_EXPIRY, stored_auth_keys};
     use crate::server::connection_info::{connection_with_invalid_token, connection_with_no_token};
     use crate::server::force_database_error;
     use crate::server::v1::asserts::{
@@ -805,6 +890,31 @@ mod deprecated_generate_key_endpoint {
             "Invalid URL: invalid auth key duration: 18446744073709551615 seconds is too long",
         )
         .await;
+
+        env.stop().await;
+    }
+
+    #[rstest]
+    #[case::no_calendar_date(SECONDS_BEYOND_THE_MAXIMUM_KEY_EXPIRY)]
+    #[case::more_than_the_database_holds(MORE_SECONDS_THAN_A_SIGNED_64_BIT_INTEGER_HOLDS)]
+    #[tokio::test]
+    async fn should_fail_generating_an_auth_key_that_would_expire_after_the_maximum_key_expiry(#[case] seconds_valid: u64) {
+        logging::setup();
+        let env = Started::new(&configuration::ephemeral_private().into()).await;
+
+        let response = ApiHttpClient::new(env.get_connection_info())
+            .unwrap()
+            .post_empty(&format!("key/{seconds_valid}"), None)
+            .await
+            .expect("the tracker should answer the request");
+
+        assert_bad_request(
+            response,
+            &format!("Invalid URL: invalid auth key duration: {seconds_valid} seconds is too long"),
+        )
+        .await;
+        let stored_keys = stored_auth_keys(&env).await;
+        assert!(stored_keys.is_empty(), "the database holds a key: {stored_keys:?}");
 
         env.stop().await;
     }
