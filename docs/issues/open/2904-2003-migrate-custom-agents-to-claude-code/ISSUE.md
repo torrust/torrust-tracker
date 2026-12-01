@@ -25,7 +25,6 @@ semantic-links:
     - .claude/agents
     - docs/agents/README.md
     - AGENTS.md
-    - docs/agents/README.md
     - docs/agents/orchestration.md
     - docs/adrs/20260420200013_adopt_custom_github_copilot_aligned_agent_framework.md
     - docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md
