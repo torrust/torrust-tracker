@@ -183,6 +183,10 @@ Each of these is a candidate follow-up issue; none is decided here.
 - Loading persisted counts at startup, so fewer requests need the database.
 - Changing the reply text or the ADR.
 - `max_connections` and the other pool options.
+- A bound on a query that is already running, for example when the database freezes after a connection was acquired.
+  The acquire timeout does not cover it, the HTTP and REST timeout layers still do (the empty `408`), and the UDP
+  server has no per-request timeout, so a UDP request can wait for such a query without limit. This was true before
+  this issue and is not changed by it; a UDP request timeout or a statement timeout is a separate design.
 
 ## Architectural Decisions
 
@@ -199,7 +203,8 @@ This work involves asynchronous I/O and network readiness, so:
 - **Lifetimes.** A request holds no connection while it waits for one; the pool timeout drops the wait. The startup
   retry owns no resource across attempts: each attempt fails or succeeds before the next.
 - **Deadlines.** Every awaited database operation at request time is bounded by the configured acquire timeout; the
-  startup path is bounded by the startup period. Neither bounds the duration of a query that is already running.
+  startup path and the background completed-count writes are bounded by the 30 second retry period. None of them
+  bounds the duration of a query that is already running (see "Out of Scope").
 - **Checkpoint.** After the first passing vertical slice (the MySQL driver with its test), record a design review in
   the progress log before extending to PostgreSQL.
 
