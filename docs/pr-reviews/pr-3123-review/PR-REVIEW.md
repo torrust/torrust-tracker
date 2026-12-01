@@ -51,6 +51,8 @@ Review 6138890333 (`claude[bot]`) has no finding: it only says that automated re
 | F3 | review-finding:pr-3123-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3123-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3123-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3123-f6 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3123-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -119,6 +121,32 @@ Review 6138890333 (`claude[bot]`) has no finding: it only says that automated re
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760249376
 
+### F6 - The kept wait is specified as one retry
+
+- PR number: 3123
+- Source review ID: 6139248935
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760311952
+- Concern: The spec said startup and the completed-count writer use "one bounded retry", which would end after about 6 seconds with the 3 second pool timeout, so a database that returns after 10 seconds is missed.
+- Solution: Section 2 of the Design says the connection attempt is repeated until a fixed 30 second deadline counted from the first attempt, each attempt bounded by the pool timeout; the deadline stays a constant and a repeat stays limited to failures before a statement has run. The Risks entry uses the same wording.
+- Current-tree verification: `grep -n "until a fixed 30 second deadline" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md` finds the sentence, and `grep -n "one bounded retry" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md` prints nothing.
+- Resolution reference: docs(issues): [#3121] repeat the connection attempt until the 30 second deadline
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760393221
+
+### F7 - AC2 and AC3 ignore the whole-request timeout
+
+- PR number: 3123
+- Source review ID: 6139248935
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760311961
+- Concern: The 5 second request timeout covers the whole request, so a configured value of 4 seconds can still end in the empty 408, contrary to AC2 and AC3.
+- Solution: AC2 and AC3 name the values they guarantee (the default and 1 second), say that 4 seconds is not guaranteed and that 5 seconds or more gives the empty 408; AC4, the design text and the Risks entry say 4 or more.
+- Current-tree verification: `grep -n "4 seconds" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md` finds AC2 and AC3, and `grep -n "value of 4 or more" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md` finds AC4 and the Risks entry.
+- Resolution reference: docs(issues): [#3121] account for the whole-request timeout in the HTTP and REST criteria
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760393857
+
 ## Processing Log
 
 - 2026-12-01 19:52 UTC - Review 6138890333 (`claude[bot]`) arrived; it has no finding (automated review is disabled for a pull request from a fork).
@@ -126,6 +154,9 @@ Review 6138890333 (`claude[bot]`) has no finding: it only says that automated re
 - 2026-12-01 20:07 UTC - Pushed the five fix commits, then replied on the five threads before this record existed; this record is a late start, created after the replies.
 - 2026-12-01 20:08 UTC - CodeRabbit had resolved the threads of F3, F4 and F5; resolved the threads of F1 and F2.
 - 2026-12-01 20:08 UTC - Created this record with F1 to F5.
+- 2026-12-01 20:11 UTC - josecelano commented `ACK` on the head of the first round; the audit commit pushed after it makes that `ACK` stale (see the Merge Readiness section of `merge-pull-request`).
+- 2026-12-01 20:12 UTC - CodeRabbit's review 6139248935 arrived with F6 and F7, each on an inline thread.
+- 2026-12-01 20:19 UTC - Pushed the two fix commits, replied on both threads and resolved them (the thread of F7 was already resolved by CodeRabbit); added F6 and F7 to this record.
 
 ## Completion Rules
 
