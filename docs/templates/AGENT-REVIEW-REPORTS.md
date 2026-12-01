@@ -10,6 +10,10 @@ semantic-links:
 
 > Append one completed independent-review entry at a time. Do not modify, reorder, or remove
 > earlier entries. A correction is a new entry that names the earlier conclusion.
+> Name PR-branch commits by their Conventional Commit subject, never by branch commit id: a rebase
+> onto `develop` rewrites the ids, and an earlier entry cannot be edited to follow it. Commit ids
+> are durable only for commits already on `develop`, tags, or external repositories
+> (the commit-id rule of `.claude/skills/open-pull-request/SKILL.md`).
 
 ## Reports
 
