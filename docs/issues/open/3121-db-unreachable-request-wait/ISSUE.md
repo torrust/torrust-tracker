@@ -255,7 +255,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T8   | The pointer in the archived #3000 spec (separate, agreed)  | Commit only after the coordinator agrees.            |
 
 Use the `write-unit-test` skill for T1, T2, T4 and T5, with the prose-first Arrange-Act-Assert design review after each
-passing increment. Use Conventional Commit messages with the narrow scope, signed with GPG.
+passing increment. Complete and record that review (in the task evidence or the progress log) for every test-producing
+subtask before starting the next one, and stop for maintainer review after the final test increment, before final
+verification, the commit and the pull request. Use Conventional Commit messages with the narrow scope, signed with GPG.
 
 ## Progress Tracking
 
