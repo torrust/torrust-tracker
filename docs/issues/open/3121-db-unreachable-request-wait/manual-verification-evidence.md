@@ -276,7 +276,8 @@ second client timeout; probes of in-memory requests; `docker start` after the fl
 ```
 
 Log: six lines `WARN UDP TRACKER ... Udp::run_udp_server::loop aborting request: (no finished tasks)`, 116 `ERROR response
-error` lines, and the listener errors:
+error` lines (the 114 of the flood, at 18:03, plus the two of the R1 announce and scrape on the same tracker run, at
+18:01 and 18:02; the log was counted before the later request of 18:05), and the listener errors:
 
 ```text
 {"timestamp":"2026-12-01T18:03:37.117048Z","level":"ERROR","target":"torrust_tracker_core::statistics::event::handler","message":"Failed to increase number of downloads for the torrent",...,"error":"ConnectionError { source: PoolTimedOut, driver: MySQL }"}
