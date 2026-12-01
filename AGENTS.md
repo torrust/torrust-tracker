@@ -175,9 +175,9 @@ chore/<short-description>            # for maintenance tasks
 A spec-only branch adds a `-spec` suffix, so the base name stays free for implementation (see the
 `create-feature-branch` skill).
 
-**Commit messages** follow [Conventional Commits](https://www.conventionalcommits.org/):
-`type(scope): summary`, with the types `feat`, `fix`, `chore`, `docs`, `refactor`, `ci` and `test`.
-Scope names the affected package or area (e.g., `tracker-core`, `udp-protocol`, `ci`, `docs`).
+**Commit messages** follow [Conventional Commits](https://www.conventionalcommits.org/). The
+message structure, the commit types and when to name a scope are in the `commit-changes` skill
+(`.claude/skills/commit-changes/SKILL.md`).
 
 **Branch strategy**:
 
