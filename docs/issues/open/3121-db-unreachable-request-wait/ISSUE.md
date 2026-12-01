@@ -394,9 +394,10 @@ Notes:
 ### Disposable Verification Scripts
 
 The reproduction used a small Python BEP 15 client (connect, then announce or scrape) because the repository has no
-command that sends a UDP announce and prints the reply timing. Plan: keep it issue-local as `evidence/udp.py` if the
-final recheck uses it; it is not an automatic test and is removed when the issue is archived. Python is used only
-because the client is thirty lines of socket code that the manual run needs once; the maintained tests are Rust.
+command that sends a UDP announce and prints the reply timing (the tracker client has a fixed 5 second UDP timeout).
+The script is kept issue-local as `evidence/udp.py`; it is not an automatic test, and the implementer of this issue
+owns its removal when the issue is archived to `docs/issues/closed/`. Python is used only because the client is twenty
+lines of socket code that the manual run needs once; the maintained tests are Rust.
 
 ### Acceptance Verification
 

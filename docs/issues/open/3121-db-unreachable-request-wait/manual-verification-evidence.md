@@ -74,8 +74,9 @@ bind_address = "127.0.0.1:21313"
 - The private-mode run (R3) used the same file with `private = true` and no `[[udp_trackers]]` (the tracker does not
   start UDP in private mode).
 - UDP client: a small Python 3 script that sends a BEP 15 connect, then an announce or scrape, and prints the time and
-  the reply (`udp.py <host> <port> <announce|scrape> <info-hash-hex> <event> <timeout>`). Its code is not kept in this
-  draft; the plan is to keep it in `evidence/udp.py` for the post-fix recheck (see the specification).
+  the reply (`udp.py <host> <port> <announce|scrape> <info-hash-hex> <event> <timeout>`). The code that ran is kept in
+  [`evidence/udp.py`](evidence/udp.py), with one added `cspell:ignore` comment line, for the post-fix recheck. The repository's own tracker client has a fixed
+  5 second UDP timeout and could not observe the 30 second wait.
 - The tracker ran in the foreground of a background shell with its output in a log file. The databases were stopped
   with `docker stop` and started with `docker start`.
 
