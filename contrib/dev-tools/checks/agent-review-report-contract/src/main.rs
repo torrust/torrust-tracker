@@ -6,24 +6,6 @@ use std::path::Path;
 use std::process::ExitCode;
 
 const REQUIRED_TEXT: &[(&str, &str)] = &[
-    (
-        "docs/templates/AGENT-REVIEW-REPORTS.md",
-        "Append one completed independent-review entry at a time.",
-    ),
-    (
-        "docs/templates/AGENT-REVIEW-REPORTS.md",
-        "### {YYYY-MM-DD HH:MM UTC} - {Reviewer}",
-    ),
-    ("docs/templates/AGENT-REVIEW-REPORTS.md", "- Invocation scope:"),
-    ("docs/templates/AGENT-REVIEW-REPORTS.md", "- Inputs:"),
-    ("docs/templates/AGENT-REVIEW-REPORTS.md", "- Evidence:"),
-    ("docs/templates/AGENT-REVIEW-REPORTS.md", "- Findings:"),
-    ("docs/templates/AGENT-REVIEW-REPORTS.md", "- Verdict:"),
-    ("docs/templates/AGENT-REVIEW-REPORTS.md", "- Follow-up actions:"),
-    (
-        ".github/agents/copilot-suggestions-handler.agent.md",
-        "docs/pr-reviews/pr-<PR_NUMBER>-review/PR-REVIEW.md",
-    ),
     ("docs/agents/orchestration.md", "pr_review_audit[Pull-request review audit]"),
     (
         ".claude/skills/process-pr-review/SKILL.md",
@@ -61,10 +43,6 @@ const REQUIRED_TEXT: &[(&str, &str)] = &[
     (
         ".claude/skills/resolve-review-threads/SKILL.md",
         "See **process-pr-review** for the full end-to-end process.",
-    ),
-    (
-        ".github/agents/copilot-suggestions-handler.agent.md",
-        "process-pr-review skill",
     ),
     (
         ".claude/skills/process-copilot-suggestions/SKILL.md",
@@ -135,22 +113,6 @@ const REQUIRED_TEXT: &[(&str, &str)] = &[
 
 const WRAPPED_TEXT: &[(&str, &str)] = &[
     (
-        ".github/agents/complexity-auditor.agent.md",
-        "When the caller supplies an existing folder-style issue specification path whose primary file is `ISSUE.md` or `EPIC.md`, persist this independent review before returning the caller-facing verdict.",
-    ),
-    (
-        ".github/agents/task-reviewer.agent.md",
-        "create `agent-review-reports.md` from `docs/templates/AGENT-REVIEW-REPORTS.md` when absent; otherwise append one complete entry after the final existing report entry.",
-    ),
-    (
-        ".github/agents/pr-reviewer.agent.md",
-        "Issue-local report skipped: no folder-style issue specification was supplied.",
-    ),
-    (
-        ".github/agents/task-reviewer.agent.md",
-        "Do not invoke Committer or self-commit a report. When the report changes a branch or pull-request worktree, the caller requests Committer to include it in the coherent reviewed change set or create a focused documentation commit.",
-    ),
-    (
         "docs/templates/PR-REVIEW-TEMPLATE.md",
         "For every new audit row, record the source author's GitHub login as `Reviewer` and exactly one primary `Category`.",
     ),
@@ -163,44 +125,12 @@ const WRAPPED_TEXT: &[(&str, &str)] = &[
         "GitHub thread, comment, review, and URL identifiers remain source metadata",
     ),
     (
-        ".github/agents/complexity-auditor.agent.md",
-        "Do not alter the reviewed implementation or invoke Committer.",
-    ),
-    (
         "docs/templates/PR-REVIEW-TEMPLATE.md",
         "Record each finding in two coordinated places: one compact tracking row below, and one matching entry in `## Finding Details` for the narrative fields.",
     ),
     (
         "docs/skills/semantic-skill-link-convention.md",
         "Use the reference in Markdown prose or as a `semantic-links.related-artifacts` value",
-    ),
-    (
-        ".github/agents/task-reviewer.agent.md",
-        "When the caller supplies an existing folder-style issue specification path whose primary file is `ISSUE.md` or `EPIC.md`, persist this independent review before returning the caller-facing verdict.",
-    ),
-    (
-        ".github/agents/pr-reviewer.agent.md",
-        "When the caller supplies an existing folder-style issue specification path whose primary file is `ISSUE.md` or `EPIC.md`, persist this independent review before returning the caller-facing verdict.",
-    ),
-    (
-        ".github/agents/complexity-auditor.agent.md",
-        "create `agent-review-reports.md` from `docs/templates/AGENT-REVIEW-REPORTS.md` when absent; otherwise append one complete entry after the final existing report entry.",
-    ),
-    (
-        ".github/agents/pr-reviewer.agent.md",
-        "create `agent-review-reports.md` from `docs/templates/AGENT-REVIEW-REPORTS.md` when absent; otherwise append one complete entry after the final existing report entry.",
-    ),
-    (
-        ".github/agents/complexity-auditor.agent.md",
-        "Issue-local report skipped: no folder-style issue specification was supplied.",
-    ),
-    (
-        ".github/agents/task-reviewer.agent.md",
-        "Issue-local report skipped: no folder-style issue specification was supplied.",
-    ),
-    (
-        ".github/agents/pr-reviewer.agent.md",
-        "Do not invoke Committer or self-commit a report. When the report changes a branch or pull-request worktree, the caller requests Committer to include it in the coherent reviewed change set or create a focused documentation commit.",
     ),
     (
         ".claude/skills/process-pr-review/SKILL.md",
@@ -231,27 +161,12 @@ const WRAPPED_TEXT: &[(&str, &str)] = &[
         "Never change the reference after assigning it. Historical audit records remain unchanged",
     ),
     (
-        ".github/agents/copilot-suggestions-handler.agent.md",
-        "Do not maintain a parallel Copilot-only audit procedure.",
-    ),
-    (
-        ".github/agents/copilot-suggestions-handler.agent.md",
-        "commit-subject citation",
-    ),
-    (
         ".claude/skills/process-pr-review/SKILL.md",
         "Record each finding as one compact tracking row plus one matching detail entry carrying the remaining narrative and source-metadata fields, as laid out in the audit template.",
     ),
 ];
 
-const EDIT_CAPABLE_REVIEWERS: &[&str] = &[
-    ".github/agents/complexity-auditor.agent.md",
-    ".github/agents/task-reviewer.agent.md",
-    ".github/agents/pr-reviewer.agent.md",
-];
-
 const FRONTMATTER_FILES: &[&str] = &[
-    "docs/templates/AGENT-REVIEW-REPORTS.md",
     ".claude/skills/process-copilot-suggestions/SKILL.md",
     ".claude/skills/process-pr-review-feedback/SKILL.md",
     ".claude/skills/process-pr-review/SKILL.md",
@@ -266,12 +181,6 @@ const PROCESS_PR_REVIEW_ARTIFACTS: &[&str] = &[
 ];
 
 const FORBIDDEN_TEXT: &[(&str, &str)] = &[
-    (
-        ".github/agents/copilot-suggestions-handler.agent.md",
-        "agent-review-reports.md",
-    ),
-    (".github/agents/copilot-suggestions-handler.agent.md", "commit SHA"),
-    (".github/agents/copilot-suggestions-handler.agent.md", "branch SHA"),
     ("docs/agents/orchestration.md", "Copilot suggestions tracker"),
     (
         ".claude/skills/process-copilot-suggestions/SKILL.md",
@@ -289,7 +198,6 @@ const FORBIDDEN_TEXT: &[(&str, &str)] = &[
         ".claude/skills/process-pr-review-feedback/SKILL.md",
         "docs/pr-review-feedback/",
     ),
-    (".github/agents/complexity-auditor.agent.md", "git commit"),
     ("docs/templates/REVIEW-FINDINGS.md", "Category"),
 ];
 
@@ -309,12 +217,6 @@ fn main() -> ExitCode {
     for &(path, text) in WRAPPED_TEXT {
         if !contains_normalized(workspace_root, path, text, &mut failures) {
             failures.push(format!("expected `{path}` to contain wrapped text `{text}`"));
-        }
-    }
-
-    for path in EDIT_CAPABLE_REVIEWERS {
-        if !has_edit_tool(workspace_root, path, &mut failures) {
-            failures.push(format!("expected `{path}` to declare the edit tool"));
         }
     }
 
@@ -343,8 +245,6 @@ fn main() -> ExitCode {
         }
     }
 
-    verify_persistence_policy(workspace_root, &mut failures);
-    verify_committer_authority(workspace_root, &mut failures);
     verify_review_routing(workspace_root, &mut failures);
     verify_audit_schema(workspace_root, &mut failures);
     verify_finding_details(workspace_root, &mut failures);
@@ -388,64 +288,9 @@ fn contains_normalized(workspace_root: &Path, relative_path: &str, expected_text
     }
 }
 
-fn verify_persistence_policy(workspace_root: &Path, failures: &mut Vec<String>) {
-    for reviewer in EDIT_CAPABLE_REVIEWERS {
-        require_wrapped(
-            workspace_root,
-            reviewer,
-            "When the caller supplies an existing folder-style issue specification path whose primary file is `ISSUE.md` or `EPIC.md`, persist this independent review before returning the caller-facing verdict.",
-            failures,
-        );
-        require_wrapped(
-            workspace_root,
-            reviewer,
-            "create `agent-review-reports.md` from `docs/templates/AGENT-REVIEW-REPORTS.md` when absent; otherwise append one complete entry after the final existing report entry.",
-            failures,
-        );
-        require_wrapped(
-            workspace_root,
-            reviewer,
-            "Issue-local report skipped: no folder-style issue specification was supplied.",
-            failures,
-        );
-    }
-}
-
-fn verify_committer_authority(workspace_root: &Path, failures: &mut Vec<String>) {
-    let complexity_auditor = ".github/agents/complexity-auditor.agent.md";
-    forbid(workspace_root, complexity_auditor, "git commit", failures);
-    require(
-        workspace_root,
-        complexity_auditor,
-        "Do not alter the reviewed implementation or invoke Committer.",
-        failures,
-    );
-
-    for reviewer in [".github/agents/task-reviewer.agent.md", ".github/agents/pr-reviewer.agent.md"] {
-        require_wrapped(
-            workspace_root,
-            reviewer,
-            "Do not invoke Committer or self-commit a report. When the report changes a branch or pull-request worktree, the caller requests Committer to include it in the coherent reviewed change set or create a focused documentation commit.",
-            failures,
-        );
-    }
-}
-
 fn verify_review_routing(workspace_root: &Path, failures: &mut Vec<String>) {
-    let handler = ".github/agents/copilot-suggestions-handler.agent.md";
     let audit_path = "docs/pr-reviews/pr-<PR_NUMBER>-review/PR-REVIEW.md";
 
-    require(workspace_root, handler, audit_path, failures);
-    require_wrapped(
-        workspace_root,
-        handler,
-        "Do not maintain a parallel Copilot-only audit procedure.",
-        failures,
-    );
-    require_wrapped(workspace_root, handler, "commit-subject citation", failures);
-    forbid(workspace_root, handler, "agent-review-reports.md", failures);
-    forbid(workspace_root, handler, "commit SHA", failures);
-    forbid(workspace_root, handler, "branch SHA", failures);
     require(
         workspace_root,
         "docs/agents/orchestration.md",
@@ -715,26 +560,6 @@ fn has_related_artifact(workspace_root: &Path, relative_path: &str, artifact: &s
                 Some(*in_list && line.trim_start().strip_prefix("- ") == Some(artifact))
             })
             .any(|matches| matches),
-        Err(error) => {
-            failures.push(format!("could not read `{}`: {error}", display_path(&path)));
-            false
-        }
-    }
-}
-
-fn has_edit_tool(workspace_root: &Path, relative_path: &str, failures: &mut Vec<String>) -> bool {
-    let path = workspace_root.join(relative_path);
-    match fs::read_to_string(&path) {
-        Ok(contents) => contents
-            .lines()
-            .skip(1)
-            .take_while(|line| *line != "---")
-            .find_map(|line| line.strip_prefix("tools:"))
-            .is_some_and(|tools| {
-                tools
-                    .split(|character: char| !character.is_alphanumeric())
-                    .any(|tool| tool == "edit")
-            }),
         Err(error) => {
             failures.push(format!("could not read `{}`: {error}", display_path(&path)));
             false

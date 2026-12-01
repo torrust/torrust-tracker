@@ -9,7 +9,7 @@ metadata:
       - .claude/skills/create-issue/SKILL.md
       - .claude/skills/write-unit-test/SKILL.md
       - .claude/skills/implement-task/SKILL.md
-      - .github/agents/implementer.agent.md
+      - .claude/agents/implementer.md
       - docs/templates/ISSUE.md
       - "issue #2226"
       - "issue #2345"
@@ -186,7 +186,7 @@ Review this skill when changing:
   policy.
 - `.claude/skills/write-unit-test/SKILL.md` — maintained regression-test design and red
   test evidence.
-- `.claude/skills/implement-task/SKILL.md` and `.github/agents/implementer.agent.md` — bug
+- `.claude/skills/implement-task/SKILL.md` and `.claude/agents/implementer.md` — bug
   workflow invocation by implementation agents.
 - `docs/templates/ISSUE.md` — bug-only issue sections and manual evidence requirements.
 - issue #2226 — worked example reference.

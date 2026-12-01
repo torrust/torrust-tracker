@@ -145,7 +145,7 @@ Event payloads. `packages/udp-server/src/event.rs:114-153` `ErrorKind` holds `.t
 | Security docs | `SECURITY.md`, `docs/security/README.md`, `vulnerability-remediation.md`, `public-scanner-findings.md` | reporting and triage process | not code guidance |
 | User doc | `docs/containers.md` | configuration through environment variables | teaches `?token=` URLs and a clear database URL |
 | History | `docs/issues/closed/2079-adopt-secrecy-for-sensitive-configuration/`, `docs/issues/closed/1490-1978-decompose-database-configuration/` | how config secrets were migrated | none |
-| Incidental | skills `implement-workflow`, `merge-pull-request`, `triage-github-security-findings`, `check-runner-health`; `.github/agents/committer.agent.md`, `clippy-fixer.agent.md` | CI, runner and commit-hygiene credentials | not about code secrets |
+| Incidental | skills `implement-workflow`, `merge-pull-request`, `triage-github-security-findings`, `check-runner-health`; the skill `commit-changes` (the profiles `committer.agent.md` and `clippy-fixer.agent.md` were removed by issue #2904) | CI, runner and commit-hygiene credentials | not about code secrets |
 
 There is no ADR on peer-key handling, request-log redaction or client-facing error text.
 
