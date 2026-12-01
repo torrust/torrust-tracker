@@ -81,6 +81,30 @@ async fn hold_partial_request_open(tracker: &NativeTracker) -> TcpStream {
     held_connection
 }
 
+/// Polls the health-check API until it answers something other than `200`, and returns that answer.
+///
+/// The shutdown signal handler marks the application not ready shortly after the signal, not at the
+/// same instant, so a single request sent right after the signal can still be answered `200`. The
+/// poll stops at an absolute deadline shorter than the window in which the held connection keeps the
+/// tracker draining, so a tracker that never reports `503` fails the test instead of hanging.
+#[cfg(unix)]
+async fn first_health_check_answer_that_is_not_ok(health_check_address: std::net::SocketAddr) -> reqwest::Response {
+    let deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(3);
+    loop {
+        let response = tokio::time::timeout_at(
+            deadline,
+            reqwest::get(format!("http://{health_check_address}/health_check")), // DevSkim: ignore DS137138
+        )
+        .await
+        .expect("the health-check API should answer something other than 200 before the deadline")
+        .expect("the health-check API should keep answering while the tracker drains");
+        if response.status() != reqwest::StatusCode::OK {
+            return response;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+}
+
 #[cfg(unix)]
 fn assert_exit_code(exit: &NativeTrackerExit, expected: i32) {
     assert_eq!(
@@ -219,6 +243,39 @@ async fn it_should_exit_with_code_one_and_apply_the_configured_deadline_when_a_s
         exit.has_field("timeout_seconds", 7),
         "the cleanup after the failed start should wait under the configured 7 s deadline; tracker output:\n{output}"
     );
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn it_should_answer_503_shutting_down_on_the_health_check_while_the_tracker_drains() {
+    // Arrange
+    // The held connection keeps the HTTP tracker draining, and the health-check API stops last, so it
+    // is still serving while the other components drain.
+    let tracker = ready_tracker(Some(BUDGETS_THAT_END_A_HELD_CONNECTION)).await;
+    let health_check_address = tracker
+        .health_check_address()
+        .expect("a ready tracker should know its health-check address");
+    let held_connection = hold_partial_request_open(&tracker).await;
+
+    // Act
+    send_signal(&tracker, Signal::SIGTERM);
+    let response = first_health_check_answer_that_is_not_ok(health_check_address).await;
+
+    // Assert
+    assert_eq!(response.status(), reqwest::StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(
+        response
+            .headers()
+            .get("content-type")
+            .map(|value| value.to_str().unwrap_or_default()),
+        Some("application/json")
+    );
+    let report: serde_json::Value = response.json().await.expect("the 503 body should be a JSON report");
+    assert_eq!(report["status"], "Error");
+    assert_eq!(report["message"], "shutting down");
+
+    drop(held_connection);
+    tracker.wait_for_exit().await.expect("tracker should exit after SIGTERM");
 }
 
 #[cfg(unix)]
