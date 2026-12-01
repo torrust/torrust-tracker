@@ -58,7 +58,7 @@ sudo TORRUST_TRACKER_CONFIG_TOML_PATH="./share/default/config/tracker.udp.benchm
 The output should be like the following:
 
 ```output
-Loading configuration file: `./share/default/config/tracker.udp.benchmarking.toml` ...
+{"timestamp":"…","level":"INFO","kind":"log","target":"torrust_tracker_configuration","message":"Loading extra configuration from file: `./share/default/config/tracker.udp.benchmarking.toml` ..."}
 Torrust successfully shutdown.
 [ perf record: Woken up 23377 times to write data ]
 Warning:
@@ -89,7 +89,7 @@ even with a suitable vmlinux or kallsyms file.
 Couldn't record kernel reference relocation symbol
 Symbol resolution may be skewed if relocation was used (e.g. kexec).
 Check /proc/kallsyms permission or run as root.
-Loading configuration file: `./share/default/config/tracker.udp.benchmarking.toml` ...
+{"timestamp":"…","level":"INFO","kind":"log","target":"torrust_tracker_configuration","message":"Loading extra configuration from file: `./share/default/config/tracker.udp.benchmarking.toml` ..."}
 ```
 
 And some bars in the graph will have the `unknown` label.

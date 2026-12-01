@@ -194,6 +194,23 @@ The logs go to standard error, without colour codes. See [docs/logging.md](../..
 > `trace_filter`, its value defaults to `info` in the schema, but the v3 loader
 > requires an explicit value in a deployed configuration.
 
+## The configuration crate no longer installs a subscriber
+
+The crate describes the `[logging]` section (`trace_filter` and `trace_style`) and nothing more: the
+`logging::setup` function that installed the global `tracing` subscriber was removed, and the crate
+has no `tracing-subscriber` dependency. A project that called it must install its own subscriber
+and map the two values itself. A minimal setup that writes JSON lines on standard error:
+
+```rust
+tracing_subscriber::fmt()
+    .json()
+    .with_writer(std::io::stderr)
+    .init();
+```
+
+The tracker does this in `torrust_tracker_lib::bootstrap::logging` (the flat record, the text
+styles and the `trace_filter` handling); see [docs/logging.md](../../../docs/logging.md).
+
 ## Step 6: Configure UDP connection ID validation
 
 **Subissue**: #1136 — Add configurable UDP connection ID validation policy

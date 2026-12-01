@@ -293,8 +293,7 @@ Responses in: 33762.72/second
 #### Cookie errors during load test
 
 ```text
-ERROR UDP TRACKER: response error error=tracker announce error:
-  Connection cookie error: cookie value is expired: ...
+{"timestamp":"…","level":"ERROR","kind":"log","target":"UDP TRACKER","message":"response error","error":"tracker announce error: Connection cookie error: cookie value is expired: ...", …}
 ```
 
 This is **normal**. The load test sends a burst of requests at the start, and some
