@@ -46,15 +46,20 @@ Findings F1 and F2 come from review 6133061860 by `coderabbitai[bot]` (two inlin
 
 Findings F3 to F7 come from review 6134477853 by `da2ce7` (five inline comments: one Minor, four Nit), on the head of the commit `docs(pr-reviews): [#2993] record the review round 1 of the pull request 3110`.
 
+Findings F8 to F10 come from review 6134928476 by `da2ce7` (three inline comments: one Minor, two Nit), on the head of the commit `docs(pr-reviews): [#2993] record the review round 2 of the pull request 3110`.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3110-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3110-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F3 | review-finding:pr-3110-f3 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3110-f4 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3110-f5 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3110-f6 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3110-f7 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F3 | review-finding:pr-3110-f3 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3110-f4 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3110-f5 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3110-f6 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3110-f7 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3110-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3110-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3110-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -149,12 +154,52 @@ Findings F3 to F7 come from review 6134477853 by `da2ce7` (five inline comments:
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3110#discussion_r4756654097
 
+### F8 - The description still lists #3055 among the open points
+
+- PR number: 3110
+- Source review ID: 6134928476
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3110#discussion_r4756935876
+- Concern: The PR description says the Outcome section names #3055 among the open points, but the EPIC now records #3055 as fixed by pull request 3104; the merge commit would copy the stale clause.
+- Solution: The finding is valid, and the round 2 sweep missed the description. The description was edited at 16:00:18 UTC: the clause now names M4b and M6b, the v1 `500` replies that belong to EPIC #144, and the CI-tools draft.
+- Current-tree verification: `gh-bot pr view 3110 --repo torrust/torrust-tracker --json body --jq .body | grep -c 3055` prints 0.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3110#discussion_r4757008285
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3110#discussion_r4757008285
+
+### F9 - One new row uses a category outside the skill's list
+
+- PR number: 3110
+- Source review ID: 6134928476
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3110#discussion_r4756935892
+- Concern: The F4 row used the category `process`, which process-pr-review does not define.
+- Solution: The finding is valid. The F4 row now uses `documentation`.
+- Current-tree verification: `grep -n '^| F4' docs/pr-reviews/pr-3110-review/PR-REVIEW.md` shows `documentation`.
+- Resolution reference: docs(pr-reviews): [#2993] use a defined category for the stamp finding of the pull request 3110
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3110#discussion_r4757008983
+
+### F10 - The new rows record OPEN for threads the pull request author can resolve
+
+- PR number: 3110
+- Source review ID: 6134928476
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3110#discussion_r4756935902
+- Concern: The rows F3 to F7 recorded `Thread state=OPEN`, but the bot identity can resolve the da2ce7 threads, and the reviewer questioned the `viewerCanResolve` statement of the 14:24 entry.
+- Solution: The finding is valid for F3 to F7: GraphQL returns `viewerCanResolve: true` for the bot on the da2ce7 threads, so they were resolved after the validator run and now record `RESOLVED`. The 14:24 statement is about the coderabbitai[bot] threads of F1 and F2, where GraphQL still returns `viewerCanResolve: false` for this identity, so it stays as written.
+- Current-tree verification: The GraphQL `reviewThreads` query of pull request 3110 shows the threads of F1 to F10 resolved.
+- Resolution reference: docs(pr-reviews): [#2993] record the review round 3 of the pull request 3110
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3110#discussion_r4757009857
+
 ## Processing Log
 
 - 2026-12-01 14:21 UTC - Review 6133061860 by `coderabbitai[bot]` (two findings) arrived at 14:16 UTC. Both were checked against the tree and are valid. Fixed both in one signed commit and pushed it before replying (push output at 14:21:24 UTC); replied on the F1 and F2 threads at 14:21:38 and 14:21:40 UTC (GitHub `created_at`), and updated the PR body to say two checkpoints stay open. This audit record follows in its own commit, so the pushed head never shows a reply URL as `PENDING`.
 - 2026-12-01 14:24 UTC - Ran the validator (2 rows, 0 failures). Refreshed the thread data with GraphQL: both threads are resolved, by `coderabbitai[bot]` (`viewerCanResolve` is `false` for the bot identity on them), so I resolved none myself. No unresolved thread remains.
 - 2026-12-01 15:39 UTC - Correction (F4): the entry above stamped 14:24 UTC was written before the commit that carries it (14:22:25 UTC), so before the validator run and thread refresh it reports. Those results hold at that head, but the stamp is wrong; this entry records it instead of editing the one above.
 - 2026-12-01 15:39 UTC - Review 6134477853 by `da2ce7` (five findings) arrived at 15:33 UTC. All five were checked against the tree and `develop` and are valid. Fixed F3, F5 and F6 in one signed commit and pushed it before replying (push output at 15:38:42 UTC); updated the PR description for F7 at 15:39:02 UTC; replied on the five threads. The threads stay open for the reviewer. This audit record follows in its own commit.
+- 2026-12-01 16:03 UTC - Review 6134928476 by `da2ce7` (three findings) arrived at 15:57 UTC. All three were checked and are valid (F10 for the rows F3 to F7; the 14:24 statement about the coderabbitai[bot] threads holds). Edited the description for F8 at 16:00:18 UTC; committed the F9 category fix and pushed it before replying (push output at 16:03:04 UTC); replied on the three threads by 16:03:18 UTC (`date -u`). GraphQL returns `viewerCanResolve: true` for the bot on the da2ce7 threads, so the rows F3 to F10 record `RESOLVED`; the threads are resolved after the validator run on this record, and this entry does not report that run.
 
 ## Completion Rules
 
