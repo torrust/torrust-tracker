@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md
-last-updated-utc: "2026-12-01 21:04"
+last-updated-utc: "2026-12-01 21:20"
 ---
 
 # Manual Verification Evidence
@@ -115,6 +115,8 @@ All with `cargo test -q --test lifecycle-shutdown-policy it_should_answer_503` (
 5. Restored `src/app.rs` after each mutation, and ran the whole file once more on the restored code.
 
 Round 2 repeat (CodeRabbit finding on pull request 3129): the test now sends a second request to the health check, on a new connection, before releasing the held connection, so that a listener which stops early cannot pass when the first `503` lands in the short gap between the not-ready mark and the cancellation. The gap itself cannot be forced from outside; the repeat shows that the test as changed is still green on the real code and red for the mutations. Results of the repeat: unmodified 10 of 10 green and the whole file 36 passed; mutation A 3 of 3 failed with the same deadline message; mutation B 3 of 3 failed with the same refused connection on the first poll (so the second request was not what failed it); the swap C 3 of 3 green.
+
+Round 3 repeat (CodeRabbit follow-up on pull request 3129, which said the second request narrows the timing gap without closing it and that its 1 s timeout was not tied to the drain budget): one absolute deadline, 1.5 s after the signal and below the 2 s HTTP drain, now bounds the polling, the body read and the second request, and the second request waits 300 ms first, so the cancellation is long observed whatever the schedule. This bounds the gap; it does not prove it away from outside, and the stop order is asserted deterministically in process by the stop-order test in `src/app.rs`. Results of the repeat on the test as committed: unmodified 10 of 10 green and the whole file 36 passed; mutation A 3 of 3 failed; mutation B 3 of 3 failed; the swap C 3 of 3 green.
 
 #### Observed Result
 
