@@ -163,7 +163,7 @@ The issue is delivered as several pull requests of this one issue: the tasks are
 | T6 | DONE | Startup-failure record and exit codes (D5) | 3 | Tests first. One record, `exit_code()` mapping, `invalid_sources.rs` to exit `2`. |
 | T7 | DONE | Argument errors and help as JSON; panic hook (D6) | 3 | Tests first. |
 | T8 | DONE | `docs/logging.md` and the review of the other documents (D7) | 4 | The page, the corrected examples, the "Changes in 4.0.0" section. |
-| T9 | DONE | Run the tracker locally and in a container | 4 | M1 to M5 recorded in `manual-verification-evidence.md`. |
+| T9 | BLOCKED | Run the tracker locally and in a container | 4 | M1 to M5 recorded in `manual-verification-evidence.md`; M3 `FAILED` (entry script trace, #3125) and M5 `BLOCKED` (no panic trigger in the shipped binary), so the task stays open for the reviewer. |
 | T10 | DONE | File the follow-ups | 4 | Issue for `tracker_client` and the shared crate; final report to the coordinator of EPIC #2758. |
 
 ## Commit Points
@@ -274,7 +274,7 @@ Manual verification is mandatory even when automated tests pass. Record actual c
 | AC5 | DONE | `docs/logging.md`, with the other documents corrected in the fourth pull request. |
 | AC6 | DONE | R0d and V2c: `--help` exit 0, `--unknown` and `-c ""` exit 2, stdout empty. |
 | AC7 | DONE | V4: `full`, `pretty` and `compact` write text without colour codes on stderr; the first record and the failure records are JSON. |
-| AC8 | DONE | V5 (the hook writes one `panic` record, with a backtrace when requested) and the unit tests of `exit_code_after`. No run panics through the tracker binary. |
+| AC8 | TODO | Partial evidence: V5 (the hook writes one `panic` record, with a backtrace when requested) and the unit tests of `exit_code_after`. No run panics through the tracker binary (M5 is `BLOCKED`), so the criterion is not shown yet. |
 | AC9 | DONE | Pull request 3083: no `tracing-subscriber` dependency in the configuration crate, no `setup` or `tracing_init` function. |
 | AC10 | DONE | The ADR `20261127063102_write_the_daemon_logs_as_json_on_stderr_by_default.md`; follow-ups #3122 and #3124 (and #3125 from V3). |
 
