@@ -161,10 +161,15 @@ openssl req -x509 -out .tmp/localhost.crt -keyout .tmp/localhost.key \
 1. Start the tracker with the temporary configuration:
 
 ```bash
-cargo run --bin torrust-tracker -- --config-toml-path "$PWD/.tmp/local-tls.toml"
+cargo run --bin torrust-tracker -- --config-toml-path "$PWD/.tmp/local-tls.toml" 2> .tmp/local-tls.log
 ```
 
-Read the startup log (standard error; `jq -rR 'fromjson? | select(.message | startswith("Started on")) | .message'` prints the addresses; `-R 'fromjson?'` skips the status lines that `cargo run` writes on the same stream) to obtain the final port assigned to a `:0` binding.
+In another terminal, read the startup log (standard error, captured in `.tmp/local-tls.log`) to obtain the final port assigned to a `:0` binding. `-R 'fromjson?'` skips the status lines that `cargo run` writes on the same stream:
+
+```bash
+jq -rR 'fromjson? | select(.message | startswith("Started on")) | .message' .tmp/local-tls.log
+```
+
 It will report an `https://` URL when TLS is enabled.
 
 1. Probe the listener. `--insecure` is appropriate only for this temporary
