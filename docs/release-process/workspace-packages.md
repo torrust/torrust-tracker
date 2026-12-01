@@ -70,13 +70,14 @@ Whenever a workspace crate's version changes. Examples:
    new version.
 2. The version bump and the changelog entry (when the package keeps one) are merged. **The
    commit that gets published is the merged commit that carries both.**
-   - In the same PR, raise the `version` requirement of the crate in **every manifest that
-     depends on it** (the root `Cargo.toml` and the packages that list it, for example
-     `torrust-tracker-primitives = { version = "3.0.0", path = "..." }`). Cargo checks the
-     `version` of a path dependency against the local package, so an incompatible bump does
-     not build until every dependent is updated. A dependent that starts using a newer API
-     must raise its requirement before it is published. For a compatible bump that no
-     dependent needs, the update is optional. Keep each `path = "..."`.
+   - For a workspace package, raise in the same PR the `version` requirement of the crate in
+     **every manifest that depends on it** (the root `Cargo.toml` and the packages that list
+     it, for example `torrust-tracker-primitives = { version = "3.0.0", path = "..." }`).
+     Cargo checks the `version` of a path dependency against the local package, so an
+     incompatible bump does not build until every dependent is updated. A dependent that
+     starts using a newer API must raise its requirement before it is published. For a
+     compatible bump that no dependent needs, the update is optional. Keep each
+     `path = "..."`.
 3. Tests pass:
 
    ```sh
