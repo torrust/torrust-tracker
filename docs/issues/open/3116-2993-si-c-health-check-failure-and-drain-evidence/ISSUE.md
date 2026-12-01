@@ -67,7 +67,7 @@ The behaviour comes from #2697 and SI-B did not change it. `begin_shutdown` in `
 
 The module `readiness` of the contract tests covers this in process: `it_should_answer_503_without_probing_any_service_when_the_application_is_not_ready` and `it_should_answer_503_on_every_request_after_the_transition_and_never_return_to_ready`. **Gap:** no test calls `/health_check` on the real binary during the drain, so nothing checks that the binary wires `begin_shutdown` and the stop-last order together.
 
-`tests/lifecycle/shutdown_policy.rs` already has the harness for it: it starts the real binary with configured shutdown budgets (`NativeTrackerShutdownBudgets`), holds a partial request open on the HTTP tracker so the HTTP drain lasts (`hold_partial_request_open`), signals the exact PID (`send_signal`), and `NativeTracker::health_check_address` gives the health-check address. Unlike case 1, a manual run of case 2 is also practical: hold a partial request with a shell, send `SIGTERM` and call `curl` during the default 15 s HTTP drain.
+`tests/lifecycle/shutdown_policy.rs` already has the harness for it: it starts the real binary with configured shutdown budgets (`NativeTrackerShutdownBudgets`), holds a partial request open on the HTTP tracker so the HTTP drain lasts (`hold_partial_request_open`), signals the exact PID (`send_signal`), and `NativeTracker::health_check_address` gives the health-check address. Unlike case 1, a manual run of case 2 is also practical: hold a partial request with a shell, send `SIGTERM` and call `curl` before the held connection ends. The HTTP listener closes a connection that has not sent a complete first request after 5 s (`first_request` and `http1_header_read` in `packages/axum-server/src/custom_axum_server.rs`), so the window is about 5 s whatever the drain budget; the three steps run as one scripted line.
 
 ### M4b: why it stays outside this sub-issue
 
@@ -81,7 +81,7 @@ The module `readiness` of the contract tests covers this in process: `it_should_
 - One executable-boundary test in `tests/lifecycle/shutdown_policy.rs`: during the drain of the real binary, `GET /health_check` answers `503` with the message `shutting down`.
 - One manual run of M6b case 2 on the tracker binary, recorded in this issue's `manual-verification-evidence.md`.
 - Amend the archived SI-B specification (`docs/issues/closed/3000-2993-si-b-client-error-text-policy/ISSUE.md`): row M6b gets its evidence and the status `DONE`; row M4b keeps `BLOCKED` and points at the standalone database issue; the AC2b evidence names the new test.
-- Update the EPIC: a row for this sub-issue in the Subissues table, the AC6 evidence, and the "Left open" list of the Outcome.
+- Update the EPIC: a row for this sub-issue in the Subissues table (added by the spec-only pull request, status `TODO`), then the AC6 evidence and the "Left open" list of the Outcome (T4).
 
 ### Out of Scope
 
@@ -110,7 +110,7 @@ Proposed in this specification; the maintainer approves or changes them when he 
 | Decision | Add `it_should_answer_503_shutting_down_on_the_health_check_while_the_tracker_drains` (final name chosen in the test-design review) to `tests/lifecycle/shutdown_policy.rs`. |
 | Pros | Closes the real gap: the only test of the real binary that calls `/health_check` after the signal. Guards the stop-last order and the readiness wiring against regressions. Small: it reuses `ready_tracker`, `hold_partial_request_open`, `send_signal` and `health_check_address`. |
 | Cons | One more test that starts the real binary (a few seconds of CI time). Unix only, like the rest of the file. A wrong design could make it timing dependent (see the Design and Ownership Review). |
-| Alternative | Rely on the in-process `readiness` tests. Rejected: they set readiness by hand and never run `begin_shutdown` or the job manager. |
+| Alternative | Rely on the in-process `readiness` tests. Rejected: they set readiness by hand and never run `begin_shutdown` or the job manager. The in-process tests in `src/app.rs` guard the order inside the process: `it_should_mark_the_application_not_ready_before_any_component_observes_its_cancellation` (mark before cancel) and `it_should_stop_every_started_component_cooperatively_and_each_producer_before_its_listeners_when_the_manager_is_cancelled` (stop order). Neither calls `/health_check` on the real binary, which is the gap D2 closes. |
 
 ### D3: also run M6b case 2 by hand
 
@@ -143,9 +143,9 @@ The test of a stopped MySQL or PostgreSQL database is the main evidence of the s
 The new test drives a child process and network readiness.
 
 - **Responsibilities.** `NativeTracker` owns the child process, its output and its exit; the test owns the held TCP connection; `reqwest` owns each `GET`. The test adds no fixture type; a named helper is allowed only to hide incidental mechanics (for example, polling until the first non-`200` answer).
-- **Normal path.** Start a ready tracker with `BUDGETS_THAT_END_A_HELD_CONNECTION` (or a variant with a longer HTTP drain if the review finds 2 s too tight), hold a partial request on the HTTP tracker, send `SIGTERM`, call `/health_check` until it answers something other than `200`, assert `503`, `Content-Type: application/json`, status `error` and message `shutting down`. Then drop the held connection and wait for the exit.
+- **Normal path.** Start a ready tracker with `BUDGETS_THAT_END_A_HELD_CONNECTION` (the 5 s header-read cap of the held connection bounds the window, so a longer drain budget gains nothing), hold a partial request on the HTTP tracker, send `SIGTERM`, call `/health_check` until it answers something other than `200`, assert `503`, `Content-Type: application/json`, status `error` and message `shutting down`. Then drop the held connection and wait for the exit.
 - **Failure and drop paths.** The held connection is a local `TcpStream`, closed on drop; `NativeTracker` kills its child on drop. A failed assertion therefore leaks neither the process nor the socket.
-- **Deadlines.** Startup readiness is bounded by `wait_until_ready`. The poll after the signal is bounded by one absolute deadline shorter than the HTTP drain budget, so a tracker that never answers `503` fails the test instead of hanging; each `GET` has its own timeout. `wait_for_exit` is bounded by the configured process deadline.
+- **Deadlines.** Startup readiness is bounded by `wait_until_ready`. The poll after the signal is bounded by one absolute deadline shorter than the window (the HTTP drain budget or the 5 s header-read cap of the held connection, whichever is shorter), so a tracker that never answers `503` fails the test instead of hanging; each `GET` has its own timeout. `wait_for_exit` is bounded by the fixture's own 30 s `SHUTDOWN_DEADLINE` (`tests/common/native_tracker/mod.rs`), after which it kills and reaps the child; the configured process deadline bounds the tracker itself.
 - **Race.** The signal handler marks the application not ready shortly after the signal, not at once. The test must not send one `GET` and expect `503`: it polls until the first non-`200` answer within the deadline and asserts on that answer. The held connection keeps the HTTP drain running, so the health-check API, which stops last, is still up while the test polls.
 - **Checkpoint.** After the test first passes, stop for a design review (prose-first Arrange-Act-Assert comparison) before the commit.
 
@@ -155,7 +155,7 @@ Not applicable: no behaviour is broken; the issue adds missing evidence.
 
 ## Regression Test Strategy
 
-Not applicable (not a bug). The new test is a guard for existing behaviour; to show it can fail, the implementation records one mutation run (for example, calling `job_manager.cancel()` before `mark_not_ready()` in `begin_shutdown`, or dropping the stop-last reservation) in `manual-verification-evidence.md`, then reverts it.
+Not applicable (not a bug). The new test is a guard for existing behaviour; to show it can fail, the implementation records one mutation run (for example, removing the `mark_not_ready()` call from `begin_shutdown`, or reserving the health-check API with `reserve` instead of `reserve_stop_last`; swapping `cancel()` and `mark_not_ready()` would leave the test green, because readiness is still marked within the same synchronous call and the order is guarded by the `src/app.rs` test named in D2) in `manual-verification-evidence.md`, then reverts it.
 
 ## Implementation Plan
 
@@ -166,7 +166,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1 | TODO | Add the executable-boundary drain test | The test of D2 in `tests/lifecycle/shutdown_policy.rs` passes with `cargo test --test lifecycle-shutdown-policy`; design review recorded; one red mutation run recorded and reverted. Depends on nothing. |
 | T2 | TODO | Run M6b case 2 by hand | Scenario M1 run on the binary built from the branch; commands, output and log lines in `manual-verification-evidence.md`. Depends on nothing. |
 | T3 | TODO | Amend the archived SI-B specification | Rows M6b and M4b, AC2b evidence and a progress-log entry, as D1 and D4 describe. Depends on T1 and T2 (their evidence) and on the standalone issue's number. |
-| T4 | TODO | Update the EPIC specification | Subissues row, AC6 evidence and "Left open" of the Outcome. Depends on T3. |
+| T4 | TODO | Update the EPIC specification | Subissues row status, AC6 evidence and "Left open" of the Outcome (the row itself is added by the spec-only pull request). Depends on T3. |
 | T5 | TODO | Final verification and review | `linter all`, the lifecycle tests, AC review and completion review. Depends on T1 to T4. |
 
 ## Commit Points
@@ -207,7 +207,7 @@ The spec-only pull request has one commit point of its own: this specification.
 ## Acceptance Criteria
 
 - [ ] AC1: The archived SI-B specification's row M6b is `DONE`. Its evidence names the four failed-probe contract tests (case 1, waived manual run, decision D1), the new executable-boundary test, and scenario M1 of this issue (case 2).
-- [ ] AC2: A test in `tests/lifecycle/shutdown_policy.rs` starts the real binary, sends `SIGTERM` while a request is held open, and asserts that `GET /health_check` answers `503` with the JSON message `shutting down`. A recorded mutation run shows the test fails when the application is not marked not-ready before the drain.
+- [ ] AC2: A test in `tests/lifecycle/shutdown_policy.rs` starts the real binary, sends `SIGTERM` while a request is held open, and asserts that `GET /health_check` answers `503` with the JSON message `shutting down`. A recorded mutation run shows the test fails when `begin_shutdown` does not mark the application not ready, or when the health-check API is reserved with `reserve` instead of `reserve_stop_last`.
 - [ ] AC3: The archived SI-B specification's row M4b names the standalone database issue as the place where it is closed, and states that it was not run.
 - [ ] AC4: The EPIC lists this sub-issue in its Subissues table, and its AC6 evidence and "Left open" list reflect AC1 and AC3.
 - [ ] AC5: No production code changes.
@@ -232,7 +232,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | Health check during shutdown (SI-B M6b case 2) | Start the tracker binary with the default development configuration. `curl -i http://127.0.0.1:1313/health_check`. Hold a partial request on the HTTP tracker (`exec 3<>/dev/tcp/127.0.0.1/7070; printf 'GET /health_check HTTP/1.1\r\nHost: tracker\r\n' >&3`). Send `SIGTERM` to the tracker PID. Within the 15 s HTTP drain, `curl -i http://127.0.0.1:1313/health_check` again. Close the held connection (`exec 3>&-`). | Before the signal: `200` with status `Ok`. During the drain: `503`, `Content-Type: application/json`, message `shutting down`, no service details. The tracker exits after the held connection closes or the drain budget ends. | TODO | `manual-verification-evidence.md` section V1 |
+| M1 | Health check during shutdown (SI-B M6b case 2) | Start the tracker binary with the default development configuration. `curl -i http://127.0.0.1:1313/health_check`. In one scripted line, hold a partial request on the HTTP tracker (`exec 3<>/dev/tcp/127.0.0.1/7070; printf 'GET /health_check HTTP/1.1\r\nHost: tracker\r\n' >&3`), send `SIGTERM` to the tracker PID and `curl -i http://127.0.0.1:1313/health_check` again; the held connection ends after about 5 s, so typed one command at a time the tracker has usually exited. Close the held connection (`exec 3>&-`). | Before the signal: `200` with status `Ok`. During the drain: `503`, `Content-Type: application/json`, message `shutting down`, no service details. The tracker exits when the held connection ends (about 5 s) or the drain budget ends. | TODO | `manual-verification-evidence.md` section V1 |
 | M2 | Failed probe on a running tracker (SI-B M6b case 1) | Waived (decision D1). | The four contract tests pass. | TODO | `manual-verification-evidence.md` section V2 (test run output) |
 
 ### Acceptance Verification
