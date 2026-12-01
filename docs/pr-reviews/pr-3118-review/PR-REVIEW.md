@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Findings F1 to F4 come from review 6137584495 by `da2ce7` (four inline comments: two Minor, one Nit, one Suggestion), approved with `ACK f9eb2aa9e32b31b31f980b45d7934b64e934eaff`, on the head of the commit `docs(issues): [#3116] add issue specification for SI-C of EPIC #2993`. The `claude[bot]` review (6137157155, automated review is disabled for fork pull requests) and the `coderabbitai[bot]` status comment (7320477967, a review-limit notice) hold no actionable assertion and have no row.
+Findings F1 to F4 come from review 6137584495 by `da2ce7` (four inline comments: two Minor, one Nit, one Suggestion), approved with an ACK of that head, on the head of the commit `docs(issues): [#3116] add issue specification for SI-C of EPIC #2993`. The `claude[bot]` review (6137157155, automated review is disabled for fork pull requests) and the `coderabbitai[bot]` status comment (7320477967, a review-limit notice) hold no actionable assertion and have no row.
 
 Findings F5 to F7 come from review 6137758436 by `coderabbitai[bot]` (three inline comments, each labelled Minor), on the head of the commit `docs(issues): [#2993] list SI-C (#3116) in the EPIC Subissues table`.
 
@@ -144,7 +144,7 @@ Findings F5 to F7 come from review 6137758436 by `coderabbitai[bot]` (three inli
 
 ## Processing Log
 
-- 2026-12-01 18:35 UTC - Review 6137584495 by `da2ce7` approved the head and wrote `ACK f9eb2aa9e32b31b31f980b45d7934b64e934eaff`.
+- 2026-12-01 18:35 UTC - Review 6137584495 by `da2ce7` approved the head and wrote an ACK of it (since superseded by the head moving).
 - 2026-12-01 18:41 UTC - Started audit after verifying the four claims against the tree; replied on the four threads at 18:41:48 to 18:41:56 UTC, after the fix commits were pushed (committed 18:38 UTC).
 - 2026-12-01 18:42 UTC - Ran `validate-audit-record.py` (0 failures) and resolved the four threads; GraphQL shows no unresolved thread. The audit commit makes the `ACK` of 18:35 UTC stale: the head needs new `ACK`s.
 - 2026-12-01 18:46 UTC - Review 6137758436 by `coderabbitai[bot]` arrived with three inline comments. Verified each against the tree and fixed them in three commits (committed 18:47:28, 18:48:07 and 18:51:12 UTC). Replied on the first two threads at 18:50:46 and 18:50:48 UTC, after the first two commits were pushed, and found the third thread only then; replied on it at 18:53:59 UTC, after its commit was pushed.
