@@ -312,7 +312,8 @@ mod tests {
 
     #[rstest]
     #[case::agent_skill(".claude/skills/example/SKILL.md", DocumentOwnership::External)]
-    #[case::agent_profile_name_is_repository(".claude/agents/implementer.md", DocumentOwnership::Repository)]
+    #[case::agent_file_is_repository(".claude/agents/implementer.md", DocumentOwnership::Repository)]
+    #[case::former_agent_profile_suffix(".github/agents/implementer.agent.md", DocumentOwnership::Repository)]
     #[case::root_agent_skill("SKILL.md", DocumentOwnership::External)]
     #[case::repository_document("docs/issues/open/1-example/ISSUE.md", DocumentOwnership::Repository)]
     #[case::skill_named_directory("docs/SKILL.md/notes.md", DocumentOwnership::Repository)]
