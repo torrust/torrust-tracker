@@ -46,13 +46,13 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3120-f1 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3120-f1 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3120-f2 | da2ce7 | Minor | documentation | ORIGINAL | NO_ACTION | OPEN |
-| F3 | review-finding:pr-3120-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3120-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3120-f5 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3120-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3120-f7 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
+| F3 | review-finding:pr-3120-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3120-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3120-f5 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3120-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3120-f7 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -67,7 +67,7 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - Current-tree verification: `grep -n "status: done" docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md` finds line 5
 - Resolution reference: docs(issues): [#2904] answer the first review round of the close-out
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4760391161
 
 ### F2 - The box says the issue is closed but the description says `Related to`
 
@@ -78,9 +78,9 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - Concern: The checkpoint 'Issue closed' stays untrue after the merge, because the description links #2904 with `Related to`; the reviewer suggests `Closes #2904`.
 - Solution: No change to the keyword: this contributor's instructions use `Related to #N` and no closing keyword, and the maintainer closes the issue. The progress log now says that the checkpoint becomes true when the maintainer closes it, and the maintainer is told in one line.
 - Current-tree verification: `grep -n "stays open and the checkpoint" docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md` finds the note
-- Resolution reference: REPLY
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4760391744
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4760391744
 
 ### F3 - An edited verbatim record
 
@@ -93,7 +93,7 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - Current-tree verification: `grep -n "issues/open/2904-2003" docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/evidence/m3-run-records.md` finds line 320
 - Resolution reference: docs(issues): [#2904] answer the first review round of the close-out
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4760392358
 
 ### F4 - Stand-ins not recorded
 
@@ -106,7 +106,7 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - Current-tree verification: `grep -n "claims none" docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/implementation-retrospective.md` finds the scoped sentence
 - Resolution reference: docs(issues): [#2904] answer the first review round of the close-out
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4760392895
 
 ### F5 - The times of the T12 review disagree
 
@@ -119,7 +119,7 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - Current-tree verification: `grep -n "Times of the T12 review" docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md` finds the note
 - Resolution reference: docs(issues): [#2904] answer the first review round of the close-out
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4760393639
 
 ### F6 - Three retrospective statements differ from the evidence
 
@@ -132,7 +132,7 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - Current-tree verification: `grep -n "two models" docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/implementation-retrospective.md` finds the sentence
 - Resolution reference: docs(issues): [#2904] answer the first review round of the close-out
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4760394224
 
 ### F7 - `last-updated-utc` not refreshed
 
@@ -145,11 +145,12 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - Current-tree verification: `git grep -n "last-updated-utc" -- docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/manual-verification-evidence.md` shows the new values
 - Resolution reference: docs(issues): [#2904] answer the first review round of the close-out
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4760394751
 
 ## Processing Log
 
-- 2026-12-01 20:20 UTC - Started audit. Review 6138878689 of `da2ce7` (seven inline comments, F1 to F7) on the head named above; the other reviews are the `claude[bot]` notice (automated review disabled on fork pull requests) and the CodeRabbit summary comment, which carry no findings. A listing of the review threads shows seven, all from this review. F2 is a no-change finding about the closing keyword (the maintainer is told); the other six are fixed in one commit, and the replies follow the push.
+- 2026-12-01 20:14 UTC - Started audit. Review 6138878689 of `da2ce7` (seven inline comments, F1 to F7) on the head named above; the other reviews are the `claude[bot]` notice (automated review disabled on fork pull requests) and the CodeRabbit summary comment, which carry no findings. A listing of the review threads shows seven, all from this review. F2 is a no-change finding about the closing keyword (the maintainer is told); the other six are fixed in one commit, and the replies follow the push.
+- 2026-12-01 20:19 UTC - Pushed the fixes and the audit record, replied on the seven threads (F2 explained, thread left open for the reviewer), resolved the six fixed threads, and recorded the reply URLs and thread states with this commit.
 
 ## Completion Rules
 
