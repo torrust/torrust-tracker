@@ -177,8 +177,8 @@ M2 passed. The hook's static `STEPS` array also has the same thirteen executable
 ### V3 - New links lead where they say
 
 - Goal: open each changed file on the pushed branch and follow every link and anchor this implementation adds.
-- Initial state: the branch has not been published.
-- Status: `BLOCKED` pending publication and observation.
+- Initial state: the implementation branch was published with the same tree as this checkout's prepared tip.
+- Status: `DONE` for rendered pages and destinations, with the method limit below.
 
 Once the branch is published, open each of the thirty file pages below at the published branch tip. Follow every one of the 37 link occurrences listed below from its source page. A relative link passes when it opens the named file and its anchor selects the heading or passage the source sentence names; the external link passes when its destination opens. Record the published ref, observation time, each source and destination, and any failure. A later branch change that adds or alters a link requires repeating the affected observation.
 
@@ -255,7 +255,7 @@ Pages to open on the published branch:
 | `docs/skills/semantic-skill-link-convention.md:307` | `#issue-spec-lifecycle` |
 | `docs/templates/ISSUE.md:148` | `../agents/orchestration.md#agents-and-artifacts` |
 
-The local path-and-heading check passed for all 36 relative occurrences. This does not substitute for the published-branch observation. No pull request needs to exist for this scenario's pushed-branch observation, but the branch must be published before it can be marked `DONE`.
+At 2026-12-01 22:33:49 UTC, the published branch's rendered pages were read through the forge API at the tree of `docs(issues): [#3073] record implementation verification evidence`. All thirty changed file pages were served. The 37 link occurrences above were resolved from their source paths: all 36 relative destinations were served, and their named anchors appeared in the rendered pages with the expected heading text; the external destination answered HTTP 200. The source and destination for each occurrence are in the observation record. This method fetched rendered pages and resolved destinations directly through the API; nobody clicked links in a browser. It establishes the destination and heading checks in M3 at the published tree, with that interaction limit. The line numbers above were checked against this same tree: all 37 lines still contain their listed destinations.
 
 ## Automatic Verification
 
@@ -281,10 +281,33 @@ Both report-contract runs printed `Agent review report contract check passed.` T
 2026-12-01T18:49:27.017831Z  INFO torrust_linting::cli: All linters passed
 ```
 
-The node data records hook runs at only the two commits used for M2; it does not establish a hook
-run before every prepared commit as the verification plan requests. It also does not include a
-pre-push check or a check of this evidence commit's two changed files. Those results remain to be
-obtained after this commit is recreated on the node.
+On 2026-12-01, the node ran `TORRUST_GIT_HOOKS_LOG_DIR=.tmp ./contrib/dev-tools/git/hooks/pre-commit.sh` in a clean checkout for each of the other fifteen prepared commits, with that commit's change staged on its parent. All fifteen runs printed thirteen passing checks and exited 0. The runtime was `rustc 1.102.0-nightly (75a3786af 2026-11-30)`, `cargo 1.102.0-nightly (39eba940b 2026-11-27)` and `linter 0.2.0`. The cgroup samples in the node log cover a shared cgroup and are not measurements of individual runs.
+
+| Staged change named by subject | UTC interval on 2026-12-01 | Wall | Exit |
+| --- | --- | --- | --- |
+| `docs(skills): [#3073] align process-pr-review and the audit template with the rules they rely on` | 21:57:27–21:59:52 | 145 s | 0 |
+| `docs(skills): [#3073] align review-pr with issue links and review records` | 21:59:52–22:01:07 | 75 s | 0 |
+| `docs(skills): [#3073] require a pushed fix and a reply before resolve-review-threads resolves one thread` | 22:01:07–22:02:13 | 66 s | 0 |
+| `docs(skills): [#3073] correct the commit-id check and the issue-linking forms in open-pull-request` | 22:02:13–22:03:27 | 74 s | 0 |
+| `docs(agents): [#3073] name [workspace.lints] in Cargo.toml as the home of the lint levels` | 22:03:27–22:04:24 | 57 s | 0 |
+| `docs(skills): [#3073] align create-issue and reopen-issue with the rules they restate` | 22:04:24–22:06:24 | 120 s | 0 |
+| `docs(templates): [#3073] state the review, ticking and progress-log rules in the spec templates` | 22:06:24–22:07:54 | 90 s | 0 |
+| `docs(templates): [#3073] prompt for the owning document and durable commit names in record templates` | 22:07:55–22:09:29 | 94 s | 0 |
+| `docs(skills): [#3073] complete the archive steps and the PR body of cleanup-completed-issues` | 22:09:29–22:10:41 | 72 s | 0 |
+| `docs(skills): [#3073] link the issue-spec rule and state skill frontmatter placement in the link convention` | 22:10:41–22:14:52 | 251 s | 0 |
+| `docs(skills): [#3073] make update-github-workflow-actions agree with its own conditions and the PR body rule` | 22:14:52–22:16:28 | 96 s | 0 |
+| `docs(skills): [#3073] correct the stopped-clock default and align fix-bug and add-new-skill with their owners` | 22:16:28–22:19:40 | 192 s | 0 |
+| `docs: [#3073] bring the tests guide, discussions guide, testing-features ADR and package release notes up to date` | 22:19:40–22:21:32 | 112 s | 0 |
+| `docs(skills): [#3073] correct the dictionary formatter path in run-linters` | 22:21:32–22:22:57 | 85 s | 0 |
+| `docs(issues): [#3073] record implementation verification evidence` | 22:22:57–22:24:11 | 74 s | 0 |
+
+For `docs(templates): [#3073] state the review, ticking and progress-log rules in the spec templates`, the staged frontmatter check was step 4 of 13 and passed in 1 s. That run exited 0, so the T8 staged result is established.
+
+At the published tip titled `docs(issues): [#3073] record implementation verification evidence`, the node ran `TORRUST_GIT_HOOKS_LOG_DIR=.tmp ./contrib/dev-tools/git/hooks/pre-push.sh` on 2026-12-01 22:24:11–22:24:31 UTC (wall 20 s). Its first four nightly checks passed: format, workspace check, documentation build and library documentation build. Step 5, packaging every workspace crate, could not start because `cargo +stable` tried to synchronize the unavailable stable toolchain and could not create a temporary file under `/usr/local/rustup/tmp/` (permission denied). The hook exited 1 before step 6; the pre-push hook did not pass.
+
+The node then ran the two unstarted checks separately at that same titled tip with its installed nightly toolchain (`rustc 1.102.0-nightly (75a3786af 2026-11-30)`; `cargo 1.102.0-nightly (39eba940b 2026-11-27)`). `cargo package --workspace --no-verify --allow-dirty` ran 2026-12-01 22:27:33–22:28:01 UTC (wall 28 s), exit 0. `cargo test --tests --benches --examples --workspace --all-targets --all-features` ran 22:28:01–22:31:56 UTC (wall 235 s), exit 0. These runs do not establish that the pre-push hook passes with its required stable toolchain.
+
+The pre-commit hook on this follow-up evidence change has not run on the node. Its result remains to be obtained after this commit is recreated there.
 
 ## File-set assessment
 
@@ -294,7 +317,7 @@ No implementation retrospective is presently required: the row changes remain su
 
 ## Failures and Follow-up
 
-V3 awaits published-branch link observations. The node's final lint result applies to the prepared
-sixteen-commit tip; the new evidence and specification edits have not yet been checked there.
-Hook results for the other prepared commits and pre-push checks remain unrecorded. No reviewer
-artifact was required by this work.
+M3 passed for the rendered published pages and anchors by the API method stated above. The
+pre-push hook exited 1 at the stable-toolchain step; the separate packaging and test commands
+passed with the node's nightly toolchain. The node's hook and lint results do not cover this
+follow-up evidence change. No reviewer artifact was required by this work.
