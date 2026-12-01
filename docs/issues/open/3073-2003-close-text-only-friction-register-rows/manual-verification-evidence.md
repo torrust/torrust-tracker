@@ -1,0 +1,300 @@
+---
+doc-type: manual-verification-evidence
+issue-spec: docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
+last-updated-utc: "2026-12-01 19:06"
+---
+
+# Manual Verification Evidence
+
+## Purpose
+
+Record what the prepared implementation branch establishes for the issue's manual scenarios. Results that require the published branch or the repository checks remain open.
+
+## Environment and Prerequisites
+
+- Date and time (UTC): 2026-12-01 18:24–18:39.
+- Artifact under test: the sixteen prepared implementation commits, through `docs(skills): [#3073] correct the dictionary formatter path in run-linters`.
+- Environment: local repository checkout based on `develop` `c2d60c0bc`.
+- Prerequisites: the merged issue specification and the sixteen prepared changes were available locally.
+
+## Verification Processes
+
+### V1 - Every change rests on its basis
+
+- Goal: compare every planned change with the passage, code, or history cited in its commit body.
+- Initial state: the sixteen commits had been replayed on current `develop`; one template conflict was resolved against the current reply-file convention.
+- Status: `DONE`
+
+#### Steps Performed
+
+1. Read the 72 labels in the merged specification and the `Friction:` and `Basis:` pairs in `git log --format=%B refs/remotes/work/develop..HEAD`. The two sets contain the same 72 labels, once each.
+2. For each `path:line` basis, read that line from the prepared branch head with `git show HEAD:<path>`; for each revision-qualified basis, read the named revision with `git show <revision>:<path>`; read the cited historical commits where the basis names practice.
+3. Compare the prepared changes with the merged specification's planned passages, including the four files that changed on `develop` after the branch base. The current reviewer-artifact heading is `Agents and Artifacts`, so the T8 pointer and its basis name that section.
+
+#### Observed Result
+
+The cited passages support the corresponding changed text. No planned row was already satisfied by current `develop`; each of the 72 has a change in its planned file family. The formatter-path correction is separate and carries no `Friction:` label.
+
+<!-- cspell:ignore reearned unexcluded unsourced -->
+
+| Label | Changed file(s) | Basis at the prepared head or named revision | Result |
+| --- | --- | --- | --- |
+| `process-pr-review-validator-limit-sentence-inverted` | `.claude/skills/process-pr-review/SKILL.md` | .claude/skills/process-pr-review/SKILL.md:147 - Stamp an event only after it | Verified |
+| `audit-validator-concern-unchecked-against-source` | `.claude/skills/process-pr-review/SKILL.md` | .claude/skills/process-pr-review/scripts/validate-audit-record.py:166 check_row reads only fixed fields | Verified |
+| `process-pr-review-fix-reply-deferred-to-resolution` | `.claude/skills/process-pr-review/SKILL.md` | .claude/skills/wait-for-pr-review/SKILL.md:178 - If you fixed something, commit, push, | Verified |
+| `process-pr-review-author-reply-reviews-unexcluded` | `.claude/skills/process-pr-review/SKILL.md` | .claude/skills/wait-for-pr-review/SKILL.md:165 Process each review, other than your own | Verified |
+| `process-pr-review-pr-body-refresh-unruled` | `.claude/skills/process-pr-review/SKILL.md` | .claude/skills/open-pull-request/SKILL.md:308 - [ ] PR body still matches | Verified |
+| `audit-validator-requires-repository-root` | `.claude/skills/process-pr-review/SKILL.md` | .claude/skills/process-pr-review/scripts/validate-audit-record.py:79 default audit path is relative | Verified |
+| `audit-validator-comments-file-capture-point-unstated` | `.claude/skills/process-pr-review/SKILL.md` | .claude/skills/process-pr-review/scripts/validate-audit-record.py:103 if args.comments_file: | Verified |
+| `process-pr-review-checklist-omits-commit-id-check` | `.claude/skills/process-pr-review/SKILL.md` | .claude/skills/open-pull-request/SKILL.md:80 the next rebase. Run this check from | Verified |
+| `pr-review-template-reviewer-id-placeholder-lacks-na` | `docs/templates/PR-REVIEW-TEMPLATE.md` | .claude/skills/process-pr-review/SKILL.md:272 the original ID when reassigned; otherwise use | Verified |
+| `pr-review-template-log-append-point-ambiguous` | `docs/templates/PR-REVIEW-TEMPLATE.md` | docs/templates/PR-REVIEW-TEMPLATE.md:126 Completion Rules follows Processing Log | Verified |
+| `pr-review-template-resolution-reference-cell-grammar-unstated` | `docs/templates/PR-REVIEW-TEMPLATE.md` | .claude/skills/process-pr-review/scripts/validate-audit-record.py:204 resolution references split on semicolons | Verified |
+| `pr-review-template-review-id-placeholder-unexplained` | `docs/templates/PR-REVIEW-TEMPLATE.md` | .claude/skills/process-pr-review/scripts/validate-audit-record.py:181 review ID compared as a whole string | Verified |
+| `review-pr-description-item-unanchored` | `.claude/skills/review-pr/SKILL.md` | .claude/skills/open-pull-request/SKILL.md:180 PR body content requirements | Verified |
+| `review-pr-issue-link-forms-omit-related-to` | `.claude/skills/review-pr/SKILL.md` | .claude/skills/open-pull-request/SKILL.md:199 spec-only PR uses Related to | Verified |
+| `review-pr-closes-keyword-vs-spec-state-unchecked` | `.claude/skills/review-pr/SKILL.md` | .claude/skills/open-pull-request/SKILL.md:203 closing requires full resolution | Verified |
+| `review-pr-ack-not-reearned-after-force-push` | `.claude/skills/review-pr/SKILL.md` | .claude/skills/merge-pull-request/SKILL.md:80 ACK names one head commit | Verified |
+| `review-pr-discussion-round-mode-missing` | `.claude/skills/review-pr/SKILL.md` | docs/discussions/AGENTS.md:69 opening-round block criteria | Verified |
+| `review-pr-unwrap-rule-unsourced` | `.claude/skills/review-pr/SKILL.md` | .claude/skills/handle-errors-in-code/SKILL.md:146 unwrap policy distinguishes production | Verified |
+| `review-pr-log-correction-form-unpointed` | `.claude/skills/review-pr/SKILL.md` | docs/templates/PR-REVIEW-TEMPLATE.md:120 append-only Processing Log correction | Verified |
+| `resolve-review-threads-resolve-before-push-unchecked` | `.claude/skills/resolve-review-threads/SKILL.md` | .claude/skills/resolve-review-threads/SKILL.md:3 description: Resolve a pull request's review threads | Verified |
+| `resolve-review-threads-single-resolve-skips-reply-check` | `.claude/skills/resolve-review-threads/SKILL.md` | .claude/skills/resolve-review-threads/SKILL.md:78 only proceed with all_replied | Verified |
+| `open-pull-request-commit-id-check-blob-stderr` | `.claude/skills/open-pull-request/SKILL.md` | 66c12ffe1:.claude/skills/open-pull-request/SKILL.md:95 empty output means no branch commit id | Verified |
+| `open-pull-request-id-check-exit-123-when-clean` | `.claude/skills/open-pull-request/SKILL.md` | 66c12ffe1:.claude/skills/open-pull-request/SKILL.md:95 empty output means no branch commit id | Verified |
+| `open-pull-request-commit-id-check-stale-develop` | `.claude/skills/open-pull-request/SKILL.md` | 66c12ffe1:.claude/skills/open-pull-request/SKILL.md:90 comparison uses the remote develop | Verified |
+| `open-pull-request-link-table-lacks-informing-form` | `.claude/skills/open-pull-request/SKILL.md` | .claude/skills/open-pull-request/SKILL.md:203 closing requires full resolution | Verified |
+| `open-pull-request-type-table-closes-sliced-issue` | `.claude/skills/open-pull-request/SKILL.md` | .claude/skills/open-pull-request/SKILL.md:203 closing requires full resolution | Verified |
+| `open-pull-request-closing-keyword-adjective-unwarned` | `.claude/skills/open-pull-request/SKILL.md` | .claude/skills/open-pull-request/SKILL.md:220 pattern includes closed | Verified |
+| `commit-changes-subject-reword-unnamed` | `.claude/skills/open-pull-request/SKILL.md` | .claude/skills/open-pull-request/SKILL.md:128 Other rewrites permit rewording | Verified |
+| `commit-changes-hook-step-list-stale` | `.claude/skills/commit-changes/SKILL.md` | contrib/dev-tools/git/hooks/pre-commit.sh:51 declare -a STEPS=( | Verified |
+| `commit-changes-format-project-words-path-stale` | `.claude/skills/commit-changes/SKILL.md` | contrib/dev-tools/git/hooks/pre-commit.sh:52 hook invokes the checks path | Verified |
+| `agents-md-commit-scope-reads-mandatory` | `AGENTS.md` | .claude/skills/commit-changes/SKILL.md:34 scope is optional | Verified |
+| `agents-md-commit-type-list-diverges` | `AGENTS.md` | .claude/skills/commit-changes/SKILL.md:43 ### Commit Types | Verified |
+| `git-hook-setup-section-copied-in-four-skills` | `.claude/skills/commit-changes/SKILL.md`, `.claude/skills/push-changes/SKILL.md` | AGENTS.md:113 6. Documentation single source of truth: do | Verified |
+| `pre-push-step-list-copied-in-four-guides` | `.claude/skills/push-changes/SKILL.md`, `.claude/skills/run-pre-commit-checks/SKILL.md` | AGENTS.md:113 6. Documentation single source of truth: do | Verified |
+| `pre-commit-linter-binary-unexplained` | `.claude/skills/run-pre-commit-checks/SKILL.md`, `contrib/dev-tools/git/hooks/pre-commit.sh` | .claude/skills/install-linter/SKILL.md:11 The project uses a unified linter binary | Verified |
+| `run-pre-commit-checks-gate-example-double-run` | `.claude/skills/run-pre-commit-checks/SKILL.md` | .claude/skills/run-pre-commit-checks/SKILL.md:29 installed hook runs automatically | Verified |
+| `run-pre-commit-checks-git-index-file-unmentioned` | `.claude/skills/run-pre-commit-checks/SKILL.md` | contrib/dev-tools/checks/frontmatter-validator/src/bin/frontmatter-validator/git.rs:50 /// Variables that can redirect a Git | Verified |
+| `run-linters-lint-config-location-stale` | `.claude/skills/run-linters/references/linters.md`, `.claude/skills/run-linters/SKILL.md` | Cargo.toml:224 [workspace.lints.rust] | Verified |
+| `agents-md-rustflags-location-stale` | `AGENTS.md` | Cargo.toml:224 [workspace.lints.rust] | Verified |
+| `create-issue-bug-rule-lacks-observed-qualifier` | `.claude/skills/create-issue/SKILL.md` | .claude/skills/fix-bug/SKILL.md:20 Use this skill whenever the requested work | Verified |
+| `create-issue-bug-draft-checklist-omits-reproduction` | `.claude/skills/create-issue/SKILL.md` | .claude/skills/fix-bug/SKILL.md:135 ### Reproduce Before Review | Verified |
+| `create-issue-init-list-omits-conditional-sections` | `.claude/skills/create-issue/SKILL.md` | docs/templates/ISSUE.md:69 Write Not applicable when these concerns do | Verified |
+| `create-issue-branch-key-vs-epic-template` | `.claude/skills/create-issue/SKILL.md` | docs/skills/semantic-skill-link-convention.md:173 Required metadata fields for EPIC specs: | Verified |
+| `create-issue-open-status-value-unnamed` | `.claude/skills/create-issue/SKILL.md` | contrib/dev-tools/checks/frontmatter-validator/README.md:97 2. Use a lifecycle status that fits | Verified |
+| `create-issue-move-skips-old-path-search` | `.claude/skills/create-issue/SKILL.md` | .claude/skills/create-issue/SKILL.md:410 3. Search for live references to the | Verified |
+| `create-issue-autolink-check-cross-repo-unstated` | `.claude/skills/create-issue/SKILL.md` | .claude/skills/write-markdown-docs/SKILL.md:61 owner/repo#42 → cross-repo issue link | Verified |
+| `closing-keyword-rule-restated-without-scan` | `.claude/skills/create-issue/SKILL.md`, `.claude/skills/reopen-issue/SKILL.md` | .claude/skills/open-pull-request/SKILL.md:206 The keyword closes the issue wherever it | Verified |
+| `reopen-issue-issue-body-link-timing-unstated` | `.claude/skills/reopen-issue/SKILL.md` | .claude/skills/reopen-issue/SKILL.md:131 Step 6 commits and opens the PR | Verified |
+| `issue-template-retrospective-trigger-mismatch` | `docs/templates/ISSUE.md` | .claude/skills/create-issue/SKILL.md:166 - An evidence-based implementation completion review that | Verified |
+| `issue-template-independent-reviewer-undefined` | `docs/templates/ISSUE.md` | docs/agents/orchestration.md:100 ## Agents and Artifacts | Verified |
+| `issue-template-progress-log-stamp-source-unstated` | `docs/templates/ISSUE.md` | .claude/skills/process-pr-review/SKILL.md:147 event stamps use observed times | Verified |
+| `issue-template-ac-ticking-authority-unstated` | `docs/templates/ISSUE.md` | .claude/skills/implement-task/SKILL.md:72 - Do not verify your own acceptance | Verified |
+| `epic-template-log-append-point-ambiguous` | `docs/templates/EPIC.md` | docs/templates/EPIC.md:90 and docs/templates/EPIC.md:97 Progress Log heading and list entry | Verified |
+| `implementation-retrospective-lesson-scope-unprompted` | `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` | AGENTS.md:113 6. Documentation single source of truth: do | Verified |
+| `agent-review-reports-vs-branch-commit-id-rule` | `docs/templates/AGENT-REVIEW-REPORTS.md` | .claude/skills/open-pull-request/SKILL.md:74 Because a rebase rewrites the branch's commit | Verified |
+| `cleanup-completed-issues-supplementary-stamp-bump-misplaced` | `.claude/skills/cleanup-completed-issues/SKILL.md` | .claude/skills/cleanup-completed-issues/SKILL.md:221 affected frontmatter gets current timestamp | Verified |
+| `cleanup-completed-issues-archive-log-entry-placement` | `.claude/skills/cleanup-completed-issues/SKILL.md` | docs/templates/ISSUE.md:152 ### Progress Log | Verified |
+| `cleanup-completed-issues-pr-body-omits-required-items` | `.claude/skills/cleanup-completed-issues/SKILL.md` | .claude/skills/open-pull-request/SKILL.md:180 PR body must include: | Verified |
+| `issues-closed-readme-legacy-skill-paths` | `docs/issues/closed/README.md` | .github/skills/README.md:3 The agent skills moved to [.claude/skills/](../../../../.claude/skills/README.md) in | Verified |
+| `link-convention-issue-spec-rule-restated-thrice` | `docs/skills/semantic-skill-link-convention.md` | AGENTS.md:113 6. Documentation single source of truth: do | Verified |
+| `semantic-link-convention-skill-placement-unstated` | `docs/skills/semantic-skill-link-convention.md` | contrib/dev-tools/checks/frontmatter-validator/src/lib.rs:127 /// Repository-owned documents validate top-level semantic-links. Externally | Verified |
+| `write-markdown-docs-checklist-requires-optional-frontmatter` | `.claude/skills/write-markdown-docs/SKILL.md` | .claude/skills/write-markdown-docs/SKILL.md:66 Frontmatter use in docs/ varies by document | Verified |
+| `actions-update-commit-allowlist-condition-conflict` | `.claude/skills/update-github-workflow-actions/SKILL.md` | .claude/skills/update-github-workflow-actions/SKILL.md:31 - When an organization allowed-actions policy update | Verified |
+| `actions-update-skill-link-step-reads-as-add` | `.claude/skills/update-github-workflow-actions/SKILL.md` | .github/workflows/labels.yaml:2 # skill-link: update-github-workflow-actions | Verified |
+| `actions-update-pr-text-refresh-unruled` | `.claude/skills/update-github-workflow-actions/SKILL.md` | .claude/skills/open-pull-request/SKILL.md:308 - [ ] PR body still matches | Verified |
+| `write-unit-test-stopped-clock-default-misstated` | `.claude/skills/write-unit-test/SKILL.md` | ecbc59d44^:packages/clock/src/clock/stopped/mod.rs:181 non-test default uses application start time | Verified |
+| `fix-bug-plan-vs-mutate-then-restore` | `.claude/skills/fix-bug/SKILL.md` | .claude/skills/fix-bug/SKILL.md:45 mutate-then-restore is allowed for an existing fix | Verified |
+| `add-new-skill-governance-review-unreferenced` | `.claude/skills/add-new-skill/SKILL.md` | docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md:106 ### Review cadence | Verified |
+| `tests-agents-md-structure-tree-stale` | `tests/AGENTS.md` | tests/CLAUDE.md:1 tracked adapter loads AGENTS.md | Verified |
+| `discussions-index-registration-step-missing` | `docs/discussions/AGENTS.md` | 6e7303576 docs/index.md adds the opening discussion row; 1e9f5e73f, 1caf9e66a, cdf376df9, b2b43920b do the same | Verified |
+| `testing-features-adr-build-check-unnamed` | `docs/adrs/20261021190318_share_workspace_test_support_through_testing_features.md` | .github/workflows/testing.yaml:187 workflow runs shipped feature check | Verified |
+| `workspace-packages-shared-precondition-workspace-only` | `docs/release-process/workspace-packages.md` | docs/release-process/workspace-packages.md:37 The pkg/<crate-name>/ prefix only tells workspace crates | Verified |
+
+#### Conclusion
+
+All 72 planned row changes are carried by their cited basis at the prepared head or at the named revision. The current `Agents and Artifacts` heading replaces the older heading named by the T8 plan.
+
+### V2 - The hook runs the same steps
+
+- Goal: compare the pre-commit hook immediately before T5 with T5's commit.
+- Initial state: each command ran in a clean checkout of the named commit on the compute node.
+- Status: `DONE`
+- Runtime: `rustc 1.102.0-nightly (75a3786af 2026-11-30)`; `cargo 1.102.0-nightly (39eba940b 2026-11-27)`; `linter 0.2.0`.
+
+#### Steps Performed
+
+1. At the commit titled `docs(skills): [#3073] link the hook steps and commit rules instead of copying them`, run `TORRUST_GIT_HOOKS_LOG_DIR=.tmp ./contrib/dev-tools/git/hooks/pre-commit.sh`. The node log stamps it 2026-12-01 18:46:47–18:48:01 UTC, wall 74 s, exit 0.
+2. At the following commit titled `docs(skills): [#3073] point the commit and push skills at the hook check skills`, run the same command. The node log stamps it 2026-12-01 18:48:01–18:48:52 UTC, wall 50 s, exit 0.
+
+#### Observed Result
+
+Before T5, the hook printed:
+
+```text
+[Step 1/13] Formatting project dictionary ... PASS (0s)
+[Step 2/13] Checking documented Clippy allows ... PASS (1s)
+[Step 3/13] Checking that errors record no source locations ... PASS (3s)
+[Step 4/13] Checking staged Markdown frontmatter ... PASS (2s)
+[Step 5/13] Checking the agent skill layout ... PASS (0s)
+[Step 6/13] Checking the agent skill descriptions ... PASS (0s)
+[Step 7/13] Checking agent reply files ... PASS (1s)
+[Step 8/13] Checking for unused dependencies (cargo machete --with-metadata) ... PASS (7s)
+[Step 9/13] Checking workspace layer boundary bans (cargo deny check bans) ... PASS (1s)
+[Step 10/13] Checking nightly Rust formatting ... PASS (1s)
+[Step 11/13] Running all linters ... PASS (39s)
+[Step 12/13] Linting Containerfile with hadolint ... PASS (0s)
+[Step 13/13] Running documentation tests ... PASS (19s)
+SUCCESS: All pre-commit checks passed! (1m 14s)
+```
+
+At T5, it printed:
+
+```text
+[Step 1/13] Formatting project dictionary ... PASS (0s)
+[Step 2/13] Checking documented Clippy allows ... PASS (0s)
+[Step 3/13] Checking that errors record no source locations ... PASS (2s)
+[Step 4/13] Checking staged Markdown frontmatter ... PASS (0s)
+[Step 5/13] Checking the agent skill layout ... PASS (0s)
+[Step 6/13] Checking the agent skill descriptions ... PASS (1s)
+[Step 7/13] Checking agent reply files ... PASS (0s)
+[Step 8/13] Checking for unused dependencies (cargo machete --with-metadata) ... PASS (6s)
+[Step 9/13] Checking workspace layer boundary bans (cargo deny check bans) ... PASS (1s)
+[Step 10/13] Checking nightly Rust formatting ... PASS (1s)
+[Step 11/13] Running all linters ... PASS (33s)
+[Step 12/13] Linting Containerfile with hadolint ... PASS (0s)
+[Step 13/13] Running documentation tests ... PASS (6s)
+SUCCESS: All pre-commit checks passed! (50s)
+```
+
+The two lists name the same thirteen checks in the same order, and both commands exited 0. The source log includes cgroup samples from a cgroup shared by all sessions on the node; those samples do not measure either run's own resource use.
+
+#### Conclusion
+
+M2 passed. The hook's static `STEPS` array also has the same thirteen executable entries as current `develop`.
+
+### V3 - New links lead where they say
+
+- Goal: open each changed file on the pushed branch and follow every link and anchor this implementation adds.
+- Initial state: the branch has not been published.
+- Status: `BLOCKED` pending publication and observation.
+
+Once the branch is published, open each of the thirty file pages below at the published branch tip. Follow every one of the 37 link occurrences listed below from its source page. A relative link passes when it opens the named file and its anchor selects the heading or passage the source sentence names; the external link passes when its destination opens. Record the published ref, observation time, each source and destination, and any failure. A later branch change that adds or alters a link requires repeating the affected observation.
+
+Pages to open on the published branch:
+
+- `.claude/skills/add-new-skill/SKILL.md`
+- `.claude/skills/cleanup-completed-issues/SKILL.md`
+- `.claude/skills/commit-changes/SKILL.md`
+- `.claude/skills/create-issue/SKILL.md`
+- `.claude/skills/fix-bug/SKILL.md`
+- `.claude/skills/open-pull-request/SKILL.md`
+- `.claude/skills/process-pr-review/SKILL.md`
+- `.claude/skills/push-changes/SKILL.md`
+- `.claude/skills/reopen-issue/SKILL.md`
+- `.claude/skills/resolve-review-threads/SKILL.md`
+- `.claude/skills/review-pr/SKILL.md`
+- `.claude/skills/run-linters/SKILL.md`
+- `.claude/skills/run-linters/references/linters.md`
+- `.claude/skills/run-pre-commit-checks/SKILL.md`
+- `.claude/skills/update-github-workflow-actions/SKILL.md`
+- `.claude/skills/write-markdown-docs/SKILL.md`
+- `.claude/skills/write-unit-test/SKILL.md`
+- `AGENTS.md`
+- `contrib/dev-tools/git/hooks/pre-commit.sh`
+- `docs/adrs/20261021190318_share_workspace_test_support_through_testing_features.md`
+- `docs/discussions/AGENTS.md`
+- `docs/issues/closed/README.md`
+- `docs/release-process/workspace-packages.md`
+- `docs/skills/semantic-skill-link-convention.md`
+- `docs/templates/AGENT-REVIEW-REPORTS.md`
+- `docs/templates/EPIC.md`
+- `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md`
+- `docs/templates/ISSUE.md`
+- `docs/templates/PR-REVIEW-TEMPLATE.md`
+- `tests/AGENTS.md`
+
+| Source at prepared tip | Link destination |
+| --- | --- |
+| `.claude/skills/add-new-skill/SKILL.md:166` | `../../../docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md#review-cadence` |
+| `.claude/skills/commit-changes/SKILL.md:118` | `../run-pre-commit-checks/SKILL.md#git-hook-recommended-setup` |
+| `.claude/skills/commit-changes/SKILL.md:135` | `../run-pre-commit-checks/SKILL.md` |
+| `.claude/skills/create-issue/SKILL.md:60` | `../open-pull-request/SKILL.md#issue-linking-rules` |
+| `.claude/skills/create-issue/SKILL.md:206` | `../fix-bug/SKILL.md#reproduce-before-review` |
+| `.claude/skills/create-issue/SKILL.md:314` | `../../../contrib/dev-tools/checks/frontmatter-validator/README.md#migrating-a-legacy-spec-to-v1` |
+| `.claude/skills/create-issue/SKILL.md:354` | `../open-pull-request/SKILL.md#issue-linking-rules` |
+| `.claude/skills/process-pr-review/SKILL.md:62` | `../wait-for-pr-review/SKILL.md#the-review-loop` |
+| `.claude/skills/process-pr-review/SKILL.md:106` | `../open-pull-request/SKILL.md#post-creation-validation` |
+| `.claude/skills/process-pr-review/SKILL.md:110` | `../wait-for-pr-review/SKILL.md#the-review-loop` |
+| `.claude/skills/process-pr-review/SKILL.md:337` | `#statements-in-your-own-records` |
+| `.claude/skills/process-pr-review/SKILL.md:394` | `../open-pull-request/SKILL.md` |
+| `.claude/skills/push-changes/SKILL.md:45` | `../run-pre-push-checks/SKILL.md#git-hook-recommended-setup` |
+| `.claude/skills/push-changes/SKILL.md:65` | `../run-pre-push-checks/SKILL.md#automated-checks` |
+| `.claude/skills/push-changes/SKILL.md:71` | `../run-pre-commit-checks/SKILL.md#automated-checks` |
+| `.claude/skills/reopen-issue/SKILL.md:143` | `../open-pull-request/SKILL.md#issue-linking-rules` |
+| `.claude/skills/resolve-review-threads/SKILL.md:57` | `#batch-pattern` |
+| `.claude/skills/review-pr/SKILL.md:17` | `../../../docs/discussions/AGENTS.md#merge-gate-for-a-round` |
+| `.claude/skills/review-pr/SKILL.md:20` | `../../../docs/discussions/AGENTS.md#decision-round` |
+| `.claude/skills/review-pr/SKILL.md:38` | `../open-pull-request/SKILL.md#title-and-description-convention` |
+| `.claude/skills/review-pr/SKILL.md:41` | `../open-pull-request/SKILL.md#issue-linking-rules` |
+| `.claude/skills/review-pr/SKILL.md:173` | `../../../docs/templates/PR-REVIEW-TEMPLATE.md` |
+| `.claude/skills/review-pr/SKILL.md:175` | `../process-pr-review/SKILL.md` |
+| `.claude/skills/review-pr/SKILL.md:186` | `../merge-pull-request/SKILL.md#an-ack-names-one-commit` |
+| `.claude/skills/run-pre-commit-checks/SKILL.md:94` | `../install-linter/SKILL.md` |
+| `.claude/skills/run-pre-commit-checks/SKILL.md:120` | `#git-hook-recommended-setup` |
+| `.claude/skills/run-pre-commit-checks/SKILL.md:210` | `../run-pre-push-checks/SKILL.md#automated-checks` |
+| `.claude/skills/update-github-workflow-actions/SKILL.md:86` | `../../../docs/templates/GITHUB-WORKFLOW-ACTIONS-UPDATE-PR.md` |
+| `.claude/skills/update-github-workflow-actions/SKILL.md:86` | `../open-pull-request/SKILL.md#post-creation-validation` |
+| `.claude/skills/write-markdown-docs/SKILL.md:132` | `#frontmatter` |
+| `AGENTS.md:169` | `https://www.conventionalcommits.org/` |
+| `docs/discussions/AGENTS.md:44` | `../index.md#discussions` |
+| `docs/issues/closed/README.md:36` | `../../../.claude/skills/cleanup-completed-issues/SKILL.md` |
+| `docs/issues/closed/README.md:37` | `../../../.claude/skills/reopen-issue/SKILL.md` |
+| `docs/skills/semantic-skill-link-convention.md:28` | `#issue-spec-lifecycle` |
+| `docs/skills/semantic-skill-link-convention.md:307` | `#issue-spec-lifecycle` |
+| `docs/templates/ISSUE.md:148` | `../agents/orchestration.md#agents-and-artifacts` |
+
+The local path-and-heading check passed for all 36 relative occurrences. This does not substitute for the published-branch observation. No pull request needs to exist for this scenario's pushed-branch observation, but the branch must be published before it can be marked `DONE`.
+
+## Automatic Verification
+
+The node reported the following results for clean checkouts of the prepared commits. Its Rust toolchain was `rustc 1.102.0-nightly (75a3786af 2026-11-30)` and `cargo 1.102.0-nightly (39eba940b 2026-11-27)`; the linter was version `0.2.0`.
+
+| Checkout named by subject | Command | UTC interval | Wall | Exit |
+| --- | --- | --- | --- | --- |
+| `docs(skills): [#3073] align process-pr-review and the audit template with the rules they rely on` | `cargo run --quiet --package agent-review-report-contract` | 18:48:52–18:48:52 | 0 s | 0 |
+| `docs(templates): [#3073] prompt for the owning document and durable commit names in record templates` | `cargo run --quiet --package agent-review-report-contract` | 18:48:52–18:48:52 | 0 s | 0 |
+| `docs(skills): [#3073] correct the dictionary formatter path in run-linters` | `linter all` | 18:48:52–18:49:27 | 35 s | 0 |
+
+Both report-contract runs printed `Agent review report contract check passed.` The final lint run printed:
+
+```text
+2026-12-01T18:49:09.512191Z  INFO markdown: All markdown files passed linting! (16.537s)
+2026-12-01T18:49:09.588869Z  INFO lychee: All local Markdown links passed checking! (0.076s)
+2026-12-01T18:49:09.932871Z  INFO yaml: All YAML files passed linting! (0.343s)
+2026-12-01T18:49:10.013111Z  INFO toml: All TOML files passed linting and formatting checks! (0.079s)
+2026-12-01T18:49:24.494230Z  INFO cspell: All files passed spell checking! (14.480s)
+2026-12-01T18:49:24.900451Z  INFO clippy: Clippy linting completed successfully! (0.406s)
+2026-12-01T18:49:25.731757Z  INFO rustfmt: Rust formatting check passed! (0.831s)
+2026-12-01T18:49:27.017812Z  INFO shellcheck: shellcheck passed (1.286s)
+2026-12-01T18:49:27.017831Z  INFO torrust_linting::cli: All linters passed
+```
+
+The node data records hook runs at only the two commits used for M2; it does not establish a hook
+run before every prepared commit as the verification plan requests. It also does not include a
+pre-push check or a check of this evidence commit's two changed files. Those results remain to be
+obtained after this commit is recreated on the node.
+
+## File-set assessment
+
+The sixteen prepared commits change exactly the thirty files planned under T1 to T15. The hook changes by one comment in `STEPS`, with its thirteen executable entries unchanged. This evidence file and the issue specification will make the base plan 32 files when T16 is committed.
+
+No implementation retrospective is presently required: the row changes remain supported by their bases, no specification decision changed, and the replay produced no reusable lesson. No independent reviewer reply has been received in this work, so no issue-local reply file or legacy review report is presently required. Add each such file only if its condition occurs.
+
+## Failures and Follow-up
+
+V3 awaits published-branch link observations. The node's final lint result applies to the prepared
+sixteen-commit tip; the new evidence and specification edits have not yet been checked there.
+Hook results for the other prepared commits and pre-push checks remain unrecorded. No reviewer
+artifact was required by this work.
