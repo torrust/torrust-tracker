@@ -1,7 +1,7 @@
 ---
 doc-type: decision-record
 issue-spec: docs/issues/open/2387-review-tracker-lifecycle-logs/EPIC.md
-last-updated-utc: "2026-11-24 12:46"
+last-updated-utc: "2026-12-01 19:49"
 ---
 
 # Decisions of EPIC #2387
@@ -377,7 +377,7 @@ The need: when logs of several runs are in one place (a restart loop, two contai
 **Decision:** C.
 
 - One new logging ADR in `docs/adrs/` with the decisions and reasons (SI-2).
-- A new `docs/logging.md`, linked from `docs/index.md`: glossary, targets, canonical fields, levels, and the catalogue of lifecycle lines (SI-2, extended by each sub-issue that changes a line).
+- `docs/logging.md`, created by #2766 (its decision D7) and linked from `docs/index.md`; SI-2 extends it with the glossary, targets, canonical fields, levels and the catalogue of lifecycle lines, and each sub-issue that changes a line extends it again.
 - The skill `structured-runtime-logging` is extended with links, not copies (SI-2).
 - Rustdoc on the target constants and on the display helper.
 - An automated check (SI-20): a test starts the tracker, stops it, and asserts no `WARN` or `ERROR` on a clean run, no `Debug` patterns such as `{ … }` or `Some(`, and a named target from the list on every lifecycle line.
@@ -395,4 +395,4 @@ The need: when logs of several runs are in one place (a restart loop, two contai
 
 **Reason:** version 4.0.0 is the right moment to break. The cost for operators is paid once, with a document that tells them what changed.
 
-**Changelog:** the project has no general `CHANGELOG` yet; the maintainer plans one after 4.0.0. This EPIC keeps its own list of operator-visible changes: targets renamed, fields renamed or removed, messages changed, lines added or removed, levels changed. It is the section "Changes in 4.0.0" of `docs/logging.md`, created by SI-2. Every sub-issue that changes a line adds its entries in the same pull request. It lives in `docs/logging.md` and not in this folder because this folder moves to `docs/issues/closed/` at the end, where an operator does not look.
+**Changelog:** the project has no general `CHANGELOG` yet; the maintainer plans one after 4.0.0. This EPIC keeps its own list of operator-visible changes: targets renamed, fields renamed or removed, messages changed, lines added or removed, levels changed. It is the section "Changes in 4.0.0" of `docs/logging.md`, created by #2766 and extended by every sub-issue of this EPIC. Every sub-issue that changes a line adds its entries in the same pull request. It lives in `docs/logging.md` and not in this folder because this folder moves to `docs/issues/closed/` at the end, where an operator does not look.
