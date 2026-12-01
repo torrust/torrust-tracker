@@ -9,7 +9,7 @@ github-issue: 3116
 spec-path: docs/issues/open/3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md
 branch: "3116-si-c-health-check-failure-and-drain-evidence-spec"
 related-pr: null
-last-updated-utc: "2026-12-01 18:03"
+last-updated-utc: "2026-12-01 19:17"
 semantic-links:
   skill-links:
     - create-issue
@@ -203,6 +203,9 @@ The spec-only pull request has one commit point of its own: this specification.
 
 - 2026-12-01 17:59 UTC - Claude Code (Claude Opus 5.5), SI-C session - Drafted the specification from the SI-B hand-over research, rechecked against `develop` `aa0f6d7ce`: the four failed-probe contract tests, `begin_shutdown`, the stop-last reservation, and the `shutdown_policy.rs` harness. Not approved; no GitHub issue created.
 - 2026-12-01 18:03 UTC - Claude Code (Claude Fable 5.2), SI-C session - The maintainer approved the draft in the session. Created #3116 as `josecelano-bot` and moved the specification to `docs/issues/open/`. The standalone database issue still has no number; the placeholder stays until the maintainer or the coordinator gives it. Spec-only pull request; no code.
+- 2026-12-01 18:38 UTC - Claude Code (Claude Fable 5.2), SI-C session - Review round 1 of pull request 3118 (`da2ce7`): the Background, the Design and Ownership Review and M1 state the 5 s life of the held connection; AC2 and the Regression Test Strategy name mutations the planned test catches, and D2 cites the in-process order tests; the Deadlines bullet names the fixture's 30 s bound; T4 and Scope say the EPIC row was added by the spec-only pull request.
+- 2026-12-01 18:51 UTC - Claude Code (Claude Fable 5.2), SI-C session - Review round 2 (`coderabbitai[bot]`): T1 and T5 carry the maintainer stop and the Task Reviewer stop; M1 polls for the first non-`200` answer.
+- 2026-12-01 19:17 UTC - Claude Code (Claude Fable 5.2), SI-C session - Review round 3 (`da2ce7`): the audit record no longer quotes a branch commit id, the EPIC checkpoints match its reopened AC1, and this log and date are brought up to date.
 
 ## Acceptance Criteria
 
