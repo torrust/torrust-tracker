@@ -468,7 +468,7 @@ mechanism; the behaviour is that of Claude Code 2.1.318.
 - Method: a round is one processing round that pushed fixes, the first definition of
   `wait-for-pr-review` (Round Limit): "A round is one push of fixes made in response to a review
   event". A round can answer several reviews, when they arrive before its push; a push that
-  carries only the audit record adds no round. This is how the baseline was counted: the 14
+  fixes none of the round's findings adds no round. This is how the baseline was counted: the 14
   rounds of pull request #2851 are the 14 rounds of its audit record
   (`docs/pr-reviews/pr-2851-review/PR-REVIEW.md`, section Findings), each ending in one commit
   "record round N in the review audit of PR #2851", and rounds 1, 5, 6, 8 and 10 answer two
@@ -478,13 +478,16 @@ mechanism; the behaviour is that of Claude Code 2.1.318.
   have a `FIXED` finding), and the reviews listed below for each pull request. The model of a
   round is the one in its agent's transcript. The count of a pull request is final when it
   merges. The `model` lines of each round's agent transcripts are stored in
-  [`evidence/m3-run-records.md`](evidence/m3-run-records.md), with the command that printed them.
+  [`evidence/m3-run-records.md`](evidence/m3-run-records.md) for #2963 and in
+  [`evidence/m6-run-records.md`](evidence/m6-run-records.md) for #3002 and #3049 (the agent runs and,
+  for the rounds that the owning session ran, the models of its transcript in the round's window),
+  each with the command that printed them.
 - Status: `DONE` (three pull requests, all merged)
 
 | Pull request | Rounds with fixes | Model of each round | Count final |
 | --- | --- | --- | --- |
 | #2963 (T4) | 4, answering 5 reviews with a `FIXED` finding. Round 1: review `5972182565`, F1 to F6, all fixed (see V3). Round 2: review `5974337471`, F8 to F13, five fixed and F8 with no change. Round 3: reviews `5974503813` and `5974634671`, F14 to F18, all fixed. Round 4: review `5976833863`, F20, fixed | Round 1: `claude-opus-5-5` (three runs). Round 2: `claude-opus-5-5`. Round 3: `claude-opus-5-5` (two runs). Round 4: `claude-opus-5-5` (two runs) | Yes, merged on 2026-11-19 |
-| #3002 (specification of the T5 stop hook) | 5, answering 17 reviews with a `FIXED` finding (52 findings, 47 `FIXED`, 5 `NO_ACTION`). Rounds 1, 3, 4, 5 and 7 pushed fixes. Rounds 2 and 6 each answered one inline comment (F12, F51) whose concern an earlier push had already fixed, so they pushed only the audit record and add no round | Round 1: `claude-opus-5-5`, run by `pr-review-handler`. Round 3 and round 4: `claude-opus-5-5`, run by `pr-review-handler`. Rounds 5 and 7: the session that owned the pull request, `claude-opus-5-5` (its transcript shows no other model on 2026-11-23), without the agent. Rounds 2 and 6 (no push of fixes): the same session, on the same model | Yes, merged on 2026-11-24 |
+| #3002 (specification of the T5 stop hook) | 5, answering 17 reviews with a `FIXED` finding (52 findings, 47 `FIXED`, 5 `NO_ACTION`). Rounds 1, 3, 4, 5 and 7 pushed fixes. Rounds 2 and 6 each answered one inline comment (F12, F51) whose concern an earlier push had already fixed, so their push fixed none of their findings and adds no round | Round 1: `claude-opus-5-5`, run by `pr-review-handler`. Round 3 and round 4: `claude-opus-5-5`, run by `pr-review-handler`. Rounds 5 and 7: the session that owned the pull request, `claude-opus-5-5` (its transcript shows no other model on 2026-11-23), without the agent. Rounds 2 and 6 (no push of fixes): the same session, on the same model | Yes, merged on 2026-11-24 |
 | #3049 (T5) | 7, answering 10 reviews with a `FIXED` finding (29 findings, 26 `FIXED`, 3 `NO_ACTION`). Every round pushed fixes | Rounds 1 to 3: `claude-sonnet-5-5`, run by a `general-purpose` agent told to read `.claude/agents/pr-review-handler.md` and follow it, because the session had started before that agent file existed and `pr-review-handler` was not a known agent type ("Agent type 'pr-review-handler' not found"). Rounds 4 to 7: the session that owned the pull request, `claude-sonnet-5-5`, without an agent | Yes, merged on 2026-11-26 |
 
 #### Results
@@ -528,7 +531,7 @@ What the numbers do not show, and what a reader should not read into them:
   the audit record, though the audit records both findings as `FIXED`) and 18 in all, against 14
   for #2851 alone, whose 14 rounds each pushed a fix.
 - The round definition is the one of the baseline (one push of fixes per processing round), so a
-  push that carries only the audit record is not a round, and a round can answer several reviews.
+  push that fixes none of the round's findings is not a round, and a round can answer several reviews.
 
 #### Measuring again
 
@@ -536,7 +539,7 @@ The count can be repeated for any later pull request from its audit record
 (`docs/pr-reviews/pr-<number>-review/PR-REVIEW.md`) and the commits of its branch: a round is one
 push of fixes, so list the branch commits with
 `git log --reverse --format='%h %ci %s' <merge>^1..<merge>^2` and the rounds of its Processing Log,
-leave out the rounds that pushed only the audit record, and take the model and the runner of each
+leave out the rounds whose push fixed none of their findings, and take the model and the runner of each
 round from the agent's transcript. Later rows go into the table of this section, with their runner
 (`pr-review-handler`, a substitute or the owning session) in the third column.
 
