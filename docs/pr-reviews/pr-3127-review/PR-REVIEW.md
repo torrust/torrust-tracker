@@ -64,6 +64,8 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 | F16 | review-finding:pr-3127-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3127-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3127-f18 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F19 | review-finding:pr-3127-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F20 | review-finding:pr-3127-f20 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -301,6 +303,32 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#issuecomment-7326922154
 
+### F19 - The address filter drops the service name
+
+- PR number: 3127
+- Source review ID: 6140898957
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761603559
+- Concern: If both the tracker and the API use TLS, the command prints two HTTPS addresses without saying which service each belongs to.
+- Solution: The filter prints the `target` with each message, in the skill and in the recipe of `docs/logging.md`.
+- Current-tree verification: The filter run on a real log prints `UDP TRACKER: Started on: udp://127.0.0.1:...` and the other services the same way.
+- Resolution reference: docs(logging): [#2766] print the service name with each started address in the jq examples
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4761603559
+
+### F20 - The README redirection uses a binary the preceding steps do not build
+
+- PR number: 3127
+- Source review ID: 6140898957
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761603572
+- Concern: On a fresh checkout `target/release/torrust-tracker` does not exist after the README's `cargo test` and `cargo run`.
+- Solution: The README example is `cargo run 2> tracker.log`, with a note that cargo's own status lines go to the same stream and that `jq -R 'fromjson?'` skips them.
+- Current-tree verification: `grep -n "cargo run 2> tracker.log" README.md` finds it.
+- Resolution reference: docs(readme): [#2766] show the log redirection with cargo run
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4761603572
+
 ## Processing Log
 
 - 2026-12-01 20:15 UTC - Review 6139298747 (`claude[bot]`) and CodeRabbit's comment 7324354886 arrived; neither has a finding.
@@ -310,6 +338,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - 2026-12-01 21:00 UTC - CodeRabbit's review 6140043278 arrived with F10; committed the fix and added the row before the reply.
 - 2026-12-01 21:23 UTC - Correction of the entry of 20:58 UTC: CodeRabbit's review 6140043278 opened five inline threads, not one; F11 to F14 are the four that were missed. da2ce7's review 6140337941 (F15 to F17) pointed this out. Committed the fixes for F11 to F14, F16 and F17 and added the rows before the replies.
 - 2026-12-01 21:49 UTC - da2ce7's approval 6140722053 of head 7091f06d1 arrived with F18 in its body (a Minor, no inline thread), and his ACK in comment 7326751422. Committed the fix and added the row before the reply; the new commits make that ACK stale.
+- 2026-12-01 22:01 UTC - CodeRabbit's review 6140898957 arrived with two inline findings (F19, F20); committed the fixes and added the rows before the replies.
 
 ## Completion Rules
 
