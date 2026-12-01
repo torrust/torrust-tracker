@@ -299,7 +299,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -n "^| T9 \|^| AC8 " docs/issues/open/2766-2758-daemon-json-logging/ISSUE.md` shows `BLOCKED` and `TODO`.
 - Resolution reference: docs(issues): [#2766] keep T9 blocked and AC8 open while M5 has no run through the binary
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F18
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#issuecomment-7326922154
 
 ## Processing Log
 
