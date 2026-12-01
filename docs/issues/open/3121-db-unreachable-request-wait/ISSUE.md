@@ -144,11 +144,13 @@ so, because the pool timeout of point 1 would shorten them to 3 seconds:
   does not retry, be lost: the fix would turn a recoverable short outage into lost counts. These writes keep the 30
   second wait. A write that is still failing after it is dropped with an `ERROR`, as today.
 
-Both use one bounded retry of the connection failure, with the period a constant in this issue (not a new key) that a
-test can inject. The pool timeout of point 1 then applies only to requests. The implementer chooses the mechanism (a
-bounded retry around the startup calls and around the writer's calls is the expected one). The retry must be limited
-to failures that happen before a statement has run (a connection that cannot be acquired), so a retry can never apply a
-write twice, and must not retry migration or legacy-schema errors.
+Both repeat the connection attempt until a fixed 30 second deadline, counted from the first attempt, not once: each
+attempt is bounded by the pool timeout of point 1 (3 seconds by default), so a database that returns after 10 seconds
+is still reached. The deadline is a constant in this issue (not a new key) that a test can inject. The pool timeout of
+point 1 then applies only to requests. The implementer chooses the mechanism (a loop around the startup calls and around
+the writer's calls is the expected one). A repeat must be limited to failures that happen before a statement has run (a
+connection that cannot be acquired), so a statement is never applied twice, and must not repeat migration or
+legacy-schema errors.
 
 ### 3. The reply text stays
 
@@ -402,7 +404,7 @@ because the client is thirty lines of socket code that the manual run needs once
   log line says the pool timed out. The reply cannot tell the two causes apart, by design (ADR).
 - **A value of 5 or more hides the reply on HTTP and REST.** Documented, not enforced. Rejecting values at or above the
   5 second request timeout would couple the database configuration to the server timeouts; this issue does not.
-- **Startup and background-write wait implemented outside the pool.** A bounded retry must only retry connection
+- **Startup and background-write wait implemented outside the pool.** The repeated attempts must only retry connection
   failures, never a migration or legacy-schema error, or it would hide real startup problems for 30 seconds. For the
   completed-count writes it must also retry only a failure that happens before a statement has run, so a write is never
   applied twice. Tests cover both. While a write waits, the single sequential listener is busy for up to 30 seconds per
