@@ -11,6 +11,7 @@ use axum_client_ip::ClientIpSource;
 use hyper::{Request, StatusCode};
 use torrust_net_primitives::service_binding::ServiceBinding;
 use torrust_server_lib::logging::Latency;
+use torrust_tracker_axum_server::request_id::scope_from_header;
 use torrust_tracker_axum_server::request_log::{RedactedMakeSpan, redact_uri};
 use torrust_tracker_http_core::container::HttpTrackerCoreContainer;
 use tower::ServiceBuilder;
@@ -76,6 +77,7 @@ fn with_request_layers(router: Router, server_service_binding: &ServiceBinding) 
     router
         // Add extension to get the client IP from the connection info
         .layer(ClientIpSource::ConnectInfo.into_extension())
+        .layer(axum::middleware::from_fn(scope_from_header))
         .layer(CompressionLayer::new())
         .layer(SetRequestIdLayer::x_request_id(MakeRequestUuid))
         .layer(PropagateHeaderLayer::new(HeaderName::from_static("x-request-id")))
@@ -104,7 +106,7 @@ fn with_request_layers(router: Router, server_service_binding: &ServiceBinding) 
                         "request"
                     );
                 })
-                .on_response(move |response: &Response, latency: Duration, span: &Span| {
+                .on_response(move |response: &Response, latency: Duration, _span: &Span| {
                     let latency_ms = latency.as_millis();
                     let status_code = response.status();
                     let request_id = response
@@ -112,8 +114,6 @@ fn with_request_layers(router: Router, server_service_binding: &ServiceBinding) 
                         .get("x-request-id")
                         .map(|v| v.to_str().unwrap_or_default())
                         .unwrap_or_default();
-
-                    span.record("request_id", request_id);
 
                     if status_code.is_server_error() {
                         tracing::event!(
