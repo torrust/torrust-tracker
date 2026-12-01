@@ -63,9 +63,12 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 | F15 | review-finding:pr-3127-f15 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3127-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3127-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
-| F18 | review-finding:pr-3127-f18 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F18 | review-finding:pr-3127-f18 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3127-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F20 | review-finding:pr-3127-f20 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F21 | review-finding:pr-3127-f21 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F22 | review-finding:pr-3127-f22 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F23 | review-finding:pr-3127-f23 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -295,7 +298,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - PR number: 3127
 - Source review ID: 6140722053
 - Reviewer finding ID: N/A
-- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#pullrequestreview-6140722053
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761456830
 - Concern: The acceptance-criteria status and the task status still read DONE where they rest on M5, which is `BLOCKED` (and M3, which is `FAILED`).
 - Solution: T9 is `BLOCKED` and AC8 is `TODO` in `ISSUE.md`, each with the reason; the reviewer decides when they close.
 - Current-tree verification: `grep -n "^| T9 \|^| AC8 " docs/issues/open/2766-2758-daemon-json-logging/ISSUE.md` shows `BLOCKED` and `TODO`.
@@ -329,6 +332,45 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761662360
 
+### F21 - The F18 row says the finding had no inline thread
+
+- PR number: 3127
+- Source review ID: 6141280553
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761910781
+- Concern: Review 6140722053 carried F18 as inline comment 4761456830, which is resolved; the row recorded the review as its source, `NON_RESOLVABLE`, and the log said "no inline thread".
+- Solution: The `Source URL` of F18 is the discussion of comment 4761456830 and its thread state is `RESOLVED`; a correction entry in the Processing Log names the earlier entry that said otherwise.
+- Current-tree verification: `grep -n "discussion_r4761456830" docs/pr-reviews/pr-3127-review/PR-REVIEW.md` finds the source of F18.
+- Resolution reference: docs(pr-reviews): [#2766] correct the source and the commit reference of earlier rows of the review audit of pull request 3127
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4761910781
+
+### F22 - An entry cites the branch commit 7091f06d1
+
+- PR number: 3127
+- Source review ID: 6141280553
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761910802
+- Concern: A Processing Log entry names a head by a branch commit id, which becomes a wrong reference after a rebase.
+- Solution: The log is append-only, so a correction entry says to read that id as "the head of review 6140722053"; no new text names a branch commit id.
+- Current-tree verification: The correction entry is the last one of the log and cites no commit id.
+- Resolution reference: docs(pr-reviews): [#2766] correct the source and the commit reference of earlier rows of the review audit of pull request 3127
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4761910802
+
+### F23 - The description says T9 and AC8 are DONE
+
+- PR number: 3127
+- Source review ID: 6141280553
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#pullrequestreview-6141280553
+- Concern: The description said `ISSUE.md` had T8 to T10 and the acceptance criteria marked DONE with evidence, which no longer holds for T9 and AC8; the merge tool copies the description into the merge commit.
+- Solution: The description says T8 and T10 are DONE, T9 is `BLOCKED` and AC8 is `TODO`, with the reason.
+- Current-tree verification: `gh api repos/torrust/torrust-tracker/pulls/3127 --jq .body | grep "T9 is"` prints the corrected sentence.
+- Resolution reference: PENDING_F23
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_F23
+
 ## Processing Log
 
 - 2026-12-01 20:15 UTC - Review 6139298747 (`claude[bot]`) and CodeRabbit's comment 7324354886 arrived; neither has a finding.
@@ -339,6 +381,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - 2026-12-01 21:23 UTC - Correction of the entry of 20:58 UTC: CodeRabbit's review 6140043278 opened five inline threads, not one; F11 to F14 are the four that were missed. da2ce7's review 6140337941 (F15 to F17) pointed this out. Committed the fixes for F11 to F14, F16 and F17 and added the rows before the replies.
 - 2026-12-01 21:49 UTC - da2ce7's approval 6140722053 of head 7091f06d1 arrived with F18 in its body (a Minor, no inline thread), and his ACK in comment 7326751422. Committed the fix and added the row before the reply; the new commits make that ACK stale.
 - 2026-12-01 22:01 UTC - CodeRabbit's review 6140898957 arrived with two inline findings (F19, F20); committed the fixes and added the rows before the replies.
+- 2026-12-01 22:27 UTC - Correction of the entry of 21:49 UTC: F18 came as inline comment 4761456830 of review 6140722053 (now resolved), not without a thread; its row now names that discussion. Correction of the entries that name a head by a branch commit id: read them as "the head of review 6140722053". da2ce7's approval 6141280553 of the current head arrived with F21 to F23; the description was edited and the rows were added before the replies.
 
 ## Completion Rules
 
