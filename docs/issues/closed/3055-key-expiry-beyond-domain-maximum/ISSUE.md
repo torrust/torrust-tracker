@@ -9,7 +9,7 @@ github-issue: 3055
 spec-path: docs/issues/closed/3055-key-expiry-beyond-domain-maximum/ISSUE.md
 branch: "3055-key-expiry-beyond-domain-maximum"
 related-pr: 3104
-last-updated-utc: "2026-12-01 14:12"
+last-updated-utc: "2026-12-01 14:40"
 semantic-links:
   skill-links:
     - create-issue
@@ -212,7 +212,7 @@ commit.
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Implementation completion review recorded
-- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Committer verified spec progress is up to date before commit
 - [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
@@ -225,22 +225,23 @@ commit.
 - 2026-12-01 09:51 UTC - Claude Code (Claude Fable 5.2) - T4 done: the ten steps of V1 repeated on the fixed build: `400` on the six requests, only the control key stored, no panic; test-design review written - [evidence](manual-verification-evidence.md) section V3, [test-design review](test-design-review.md)
 - 2026-12-01 09:51 UTC - Claude Code (Claude Fable 5.2) - Completion review: the result matches the Decision table. Small differences, none material: the driver test is a separate entry point (`run_maximum_key_expiry_test`) and not a line of `run_tests`, so MySQL can leave it out; the rule counts whole seconds; a test-only `InMemoryKeyRepository::is_empty`; a notice of the limit in the REST API docs of the auth key context. No retrospective needed
 - 2026-12-01 14:12 UTC - Claude Code (Claude Fable 5.2) - T5 done: fix PR #3104 merged (one round of review fixes; approved by `da2ce7`, maintainer ACK on its head commit) and issue #3055 closed on GitHub; spec archived to `docs/issues/closed/`. The MySQL call to `run_maximum_key_expiry_test` stays with #3093
+- 2026-12-01 14:40 UTC - Claude Code (Claude Fable 5.2) - Review of the archive PR #3111: the archive commit had ticked the reviewer checkpoint and the acceptance criteria, which the author of the work must not do. They are unticked again: no reviewer recorded a criterion-level validation, and the approval and the ACK of #3104 name a commit. The Acceptance Verification table holds the author's evidence for each criterion
 
 ## Acceptance Criteria
 
-- [x] AC1: `key::MAX_KEY_EXPIRY` exists, equals the largest `chrono` UTC date in seconds, and is documented.
-- [x] AC2: `key::generate_key` accepts an expiry equal to the maximum and returns `DurationOverflow` above it.
-- [x] AC3: `KeysHandler::add_peer_key` (random and pre-generated) and `generate_expiring_peer_key` return
+- [ ] AC1: `key::MAX_KEY_EXPIRY` exists, equals the largest `chrono` UTC date in seconds, and is documented.
+- [ ] AC2: `key::generate_key` accepts an expiry equal to the maximum and returns `DurationOverflow` above it.
+- [ ] AC3: `KeysHandler::add_peer_key` (random and pre-generated) and `generate_expiring_peer_key` return
       `PeerKeyError::DurationOverflow` above the maximum, and store nothing.
-- [x] AC4: the three REST paths answer `400` "invalid auth key duration" for 10^13 and 2^63 seconds, with no
+- [ ] AC4: the three REST paths answer `400` "invalid auth key duration" for 10^13 and 2^63 seconds, with no
       panic and no key stored.
-- [x] AC5: a key expiring at the maximum is stored and loaded unchanged by SQLite and PostgreSQL (MySQL: see
+- [ ] AC5: a key expiring at the maximum is stored and loaded unchanged by SQLite and PostgreSQL (MySQL: see
       Risks).
-- [x] `linter all` exits with code `0`
-- [x] Relevant tests pass
-- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [x] Documentation is updated when behavior/workflow changes
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
