@@ -290,7 +290,7 @@ mod tests {
         const ONE_SECOND: Duration = Duration::from_secs(1);
 
         #[test]
-        fn the_maximum_key_expiry_should_be_the_last_second_that_has_a_calendar_date() {
+        fn it_should_pin_the_maximum_key_expiry_to_the_last_second_that_has_a_calendar_date() {
             let last_date_in_seconds = u64::try_from(DateTime::<Utc>::MAX_UTC.timestamp()).unwrap();
 
             assert_eq!(MAX_KEY_EXPIRY, Duration::from_secs(last_date_in_seconds));

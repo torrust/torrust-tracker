@@ -245,8 +245,13 @@ were compared with the copy afterwards.
 | M2  | compares the lifetime, not the expiry, with the maximum                          | the expiry is what is limited        | 365 passed, 1 failed | `it_should_compare_the_expiry_with_the_maximum_and_not_the_lifetime`                                                |
 | M3  | `<` in place of `<=`                                                             | the maximum itself is allowed        | 362 passed, 4 failed | `it_should_generate_a_key_that_expires_exactly_at_the_maximum`, `it_should_give_a_key_that_expires_at_the_maximum_an_expiry_date`, `it_should_compare_the_expiry_...`, `it_should_ignore_the_fraction_of_a_second_which_no_store_keeps` |
 | M4  | compares the whole `Duration`, with its fraction of a second                     | whole seconds count                  | 365 passed, 1 failed | `it_should_ignore_the_fraction_of_a_second_which_no_store_keeps`                                                    |
-| M5  | `MAX_KEY_EXPIRY` one second larger (8210266876800)                               | the maximum is the last calendar date | 363 passed, 3 failed | `the_maximum_key_expiry_should_be_the_last_second_that_has_a_calendar_date`, `it_should_give_a_key_that_expires_at_the_maximum_an_expiry_date` (panic in the date conversion), `it_should_ignore_the_fraction_...` |
+| M5  | `MAX_KEY_EXPIRY` one second larger (8210266876800)                               | the maximum is the last calendar date | 363 passed, 3 failed | `it_should_pin_the_maximum_key_expiry_to_the_last_second_that_has_a_calendar_date`, `it_should_give_a_key_that_expires_at_the_maximum_an_expiry_date` (panic in the date conversion), `it_should_ignore_the_fraction_...` |
 | M6  | the pre-generated branch of `add_peer_key` uses its own `now_add` check again    | every path uses the one rule         | 364 passed, 2 failed | the two cases of `it_should_not_add_a_pre_generated_key`                                                            |
+
+The table names the constant's test by its current name,
+`it_should_pin_the_maximum_key_expiry_to_the_last_second_that_has_a_calendar_date`. When the mutations ran it was
+called `the_maximum_key_expiry_should_be_the_last_second_that_has_a_calendar_date`; a review of PR 3104 asked for
+the `it_should_` prefix and only the name changed.
 
 M1 is the bug itself: with it the six `KeysHandler` cases fail as in V2b. M6 shows that the random-key tests alone
 would not have caught a fix that forgot the pre-generated branch.

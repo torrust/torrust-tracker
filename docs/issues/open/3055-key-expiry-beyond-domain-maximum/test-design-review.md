@@ -24,7 +24,7 @@ the `write-unit-test` skill asks.
 Module `when_the_key_would_expire_after_the_maximum_key_expiry`. Every test stops the clock, so the expiry is
 exact.
 
-- `the_maximum_key_expiry_should_be_the_last_second_that_has_a_calendar_date`
+- `it_should_pin_the_maximum_key_expiry_to_the_last_second_that_has_a_calendar_date`
   - Arrange: the timestamp of `chrono::DateTime::<Utc>::MAX_UTC`.
   - Assert: the constant equals it. The constant is a literal, so a `chrono` change fails this test and does not
     move the limit silently.

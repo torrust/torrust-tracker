@@ -263,7 +263,7 @@ The M3 recheck runs after the last production change, including changes made for
 
 | AC ID | Status | Evidence |
 | ----- | ------ | -------- |
-| AC1   | DONE   | `key::MAX_KEY_EXPIRY` and its doc; test `the_maximum_key_expiry_should_be_the_last_second_that_has_a_calendar_date`; mutation M5 (evidence V2c) |
+| AC1   | DONE   | `key::MAX_KEY_EXPIRY` and its doc; test `it_should_pin_the_maximum_key_expiry_to_the_last_second_that_has_a_calendar_date`; mutation M5 (evidence V2c) |
 | AC2   | DONE   | `generate_key` tests in `when_the_key_would_expire_after_the_maximum_key_expiry`; mutations M1 to M4 (evidence V2c) |
 | AC3   | DONE   | The six `KeysHandler` cases: red in evidence V2b, green in V2c; mutations M1 and M6 |
 | AC4   | DONE   | The six REST contract cases: red in V2b, green in V2c; the real tracker in V3 |
