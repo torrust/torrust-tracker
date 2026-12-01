@@ -42,6 +42,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
+Finding F4 comes from review 6140480421 by `coderabbitai[bot]` (one inline comment, Minor), on the head of the commit `docs(pr-reviews): [#3116] record the review round 3 of the pull request 3129`.
+
 Finding F3 comes from review 6140096652 by `coderabbitai[bot]` (one inline comment, Minor), on the head of the commit `docs(issues): [#3116] align the EPIC AC1 evidence with the SI-C status and say who ticked the criteria`.
 
 Findings F1 and F2 come from review 6139948599 by `da2ce7` (two inline comments, both Nit), approved, on the head of the commit `docs(issues): [#3116] record the task review of SI-C and correct the evidence it questioned`. The `claude[bot]` review (6139585525, automated review is disabled for fork pull requests) and the `coderabbitai[bot]` status comment (7324828415, a review-limit notice) hold no actionable assertion and have no row.
@@ -51,6 +53,7 @@ Findings F1 and F2 come from review 6139948599 by `da2ce7` (two inline comments,
 | F1 | review-finding:pr-3129-f1 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3129-f2 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3129-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3129-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -91,12 +94,25 @@ Findings F1 and F2 come from review 6139948599 by `da2ce7` (two inline comments,
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3129#discussion_r4761010065
 
+### F4 - The settling pause can push the second health check past its deadline
+
+- PR number: 3129
+- Source review ID: 6140480421
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3129#discussion_r4761255837
+- Concern: the 300 ms pause runs after the first body read and is not bounded by the deadline, so a first body that completes late can start the second request after the deadline has expired and fail a correctly working health check.
+- Solution: the pause is measured from the signal (`sleep_until` 300 ms after it), so it never uses the time the second request needs; the deadline is unchanged.
+- Current-tree verification: the test passed 10 of 10 runs and the whole file (36 tests); mutations A and B failed 3 of 3 runs each and the swap stayed green 3 of 3 (`manual-verification-evidence.md` V3, round 4 repeat). `grep -n 'sleep_until' tests/lifecycle/shutdown_policy.rs` shows the pause measured from `signalled_at`.
+- Resolution reference: test(torrust-tracker): [#3116] measure the drain test settle pause from the signal
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3129#discussion_r4761321423
+
 ## Processing Log
 
 - 2026-12-01 20:51 UTC - Review 6139948599 by `da2ce7` approved the head with two Nit comments.
 - 2026-12-01 20:56 UTC - Started audit after verifying both findings against the tree; the fix commit was pushed before replying, and the replies on the two threads were posted at 20:56:20 and 20:56:22 UTC.
 - 2026-12-01 21:01 UTC - Review 6140096652 by `coderabbitai[bot]` arrived with one inline comment on the previous head. Verified it against the code, fixed it and the evidence in two commits, pushed, and replied at 21:08:02 UTC, after the push.
 - 2026-12-01 21:17 UTC - Review 6140312301 by `coderabbitai[bot]` arrived as a reply on the thread of F3, which I had resolved. Verified both of its points against the test, fixed what could be fixed in two commits, pushed, and replied at 21:24:41 UTC, after the push. Recorded inside F3 and not as a new row (see its details).
+- 2026-12-01 21:28 UTC - Review 6140480421 by `coderabbitai[bot]` arrived with one inline comment on the previous head. Verified it against the code, fixed it and the evidence in two commits, pushed, and replied at 21:34:36 UTC, after the push.
 
 ## Completion Rules
 
