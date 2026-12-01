@@ -140,7 +140,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1 | DONE | Reproduce and classify | Before-count (V1); table of failing tests with their class; package order, naming and remaining SQLite start-up coverage approved by the maintainer. |
 | T2 | DONE | Migrate one package | First pull request (`udp-server`). The pattern review was meant to finish before T3; the maintainer merged PR 3082 with that review pending, so T3 starts without it (progress log, 2026-11-30 16:05 UTC). |
 | T3 | IN_PROGRESS | Migrate the remaining packages | One pull request per package; each records its package count. |
-| T4 | TODO | Default to no database | `ephemeral*()` set no database; `ephemeral_sqlite_database()` removed; `ephemeral_with_no_services()` renamed to `ephemeral_without_services()` in every caller. |
+| T4 | DONE | Default to no database | `ephemeral*()` set no database; `ephemeral_sqlite_database()` removed; `ephemeral_with_no_services()` renamed to `ephemeral_without_services()` in every caller. |
 | T5 | TODO | Recheck | Fresh `TMPDIR` has no SQLite database file or directory after the suite (V2); `linter all` passes. |
 
 ## T1 Findings and Proposals
@@ -336,6 +336,14 @@ on the other groups above. The maintainer approved this list (record: https://gi
   persistence take their configuration from `ephemeral_with_sqlite_database()` (a local guard in
   each test). With this pull request every package of T3 is migrated; T4 follows. Evidence:
   section "T3: torrust-tracker (root, `src/app.rs`)".
+- 2026-12-01 18:00 UTC - Claude Code (Claude Sonnet 5.5), #2925 implementer - PR 3113 (`torrust-tracker`)
+  merged; every package of T3 is migrated. T4 (pull request pending): `ephemeral()` sets no database,
+  `ephemeral_sqlite_database()` is removed, `ephemeral_with_no_services()` is renamed
+  `ephemeral_without_services()` in every caller (`axum-health-check-api-server` and `src/bootstrap/jobs/http_tracker.rs`). The first full run left 0 entries but 6 tests failed:
+  three tests added by another pull request (#3055) after the `axum-rest-api-server` migration need
+  persistence; they take a guard now. The second full run passes and leaves 0 entries (V2). T5 (the close-out
+  recheck on `develop`, the acceptance review and the completion review) follows the merge. Evidence:
+  section "T4 and V2".
 
 ## Acceptance Criteria
 
@@ -362,7 +370,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | V1 | Reproduce | `TMPDIR=$(mktemp -d) cargo +stable test --tests --benches --examples --workspace --all-targets --all-features`, then count the files | Leaked files counted | DONE (249) | `manual-verification-evidence.md` |
-| V2 | Recheck | Same command after T4 | No `data_*.db` file and no leftover guard directory, with or without its `data.db` file; no entry at all once #2907 is done | TODO | `manual-verification-evidence.md` |
+| V2 | Recheck | Same command after T4 | No `data_*.db` file and no leftover guard directory, with or without its `data.db` file; no entry at all once #2907 is done | DONE (0 entries, on the T4 branch) | `manual-verification-evidence.md` |
 
 Evidence policy: every recorded command result names the toolchain that produced it, and the
 evidence file is created from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`.
