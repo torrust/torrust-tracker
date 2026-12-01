@@ -317,7 +317,7 @@ The agent did not touch the ACK, request reviewers, approve workflow runs, or re
 
 Files, in `<checkout>/docs/`:
 - `pr-reviews/pr-2963-review/PR-REVIEW.md`
-- `issues/open/2904-2003-migrate-custom-agents-to-claude-code/evidence/m1m2-run-records.md`
+- `issues/closed/2904-2003-migrate-custom-agents-to-claude-code/evidence/m1m2-run-records.md`
 ```
 
 ## The second run of round 3 and the runs of round 4

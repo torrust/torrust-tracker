@@ -6,7 +6,7 @@ status: in-progress
 priority: p1
 epic: 2003
 github-issue: 2904
-spec-path: docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md
+spec-path: docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md
 branch: "2904-t10-end-of-github-agents"
 related-pr: null
 last-updated-utc: "2026-12-01 09:42"
@@ -710,7 +710,7 @@ a Conventional Commit message with the narrow affected scope, and sign every com
 - [x] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Independent reviewer reports recorded in issue-local `agent-review-reports.md` when reviewers received this folder-style specification (from the review of T5 a reply file in `agent-replies/` satisfies this; see D18)
 - [x] Spec progress verified as up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -763,7 +763,7 @@ a Conventional Commit message with the narrow affected scope, and sign every com
 - 2026-12-01 16:47 UTC - Claude Code (Claude Sonnet 5.5) - Pull request #3112, review round 1 (`coderabbitai[bot]`, two findings). Finding F1: AC9 counts a pull request that `pr-review-handler` did not wholly run. The maintainer decided to keep #2963, #3002 and #3049 with the scope stated in V6 (the agent ran 7 of the 16 rounds), as long as the rounds of later pull requests can be measured again; V6 now records the decision and a "Measuring again" method. Finding F2: the sentence on reviews with a `FIXED` finding is corrected (all three counts are lower than 19). The entry of 2026-11-25 13:47 UTC no longer says that the agent ran round 2 of #3049.
 - 2026-12-01 16:53 UTC - Claude Code (Claude Sonnet 5.5) - Pull request #3112, review round 2 (`da2ce7`, six findings). The `created-utc` of the two reply files `task-reviewer-t11-r1.json` (16:15) and `task-reviewer-t11-r2.json` (16:25) is later than the commit that adds each (16:14:28 and 16:15:37 UTC by `git log`); the reviewer wrote the value itself and the cause is not established, and a reply file is never edited, so these times are the ones recorded: the commits of T11 and its review are those of `git log` for the branch. The models of #3002 and #3049 are stored in `evidence/m6-run-records.md`, the round rule of V6 now reads "a push that fixes none of the round's findings is not a round", and the log entry of 13:47 UTC of 2026-11-25 names the `general-purpose` agent (see the entry above).
 - 2026-12-01 19:03 UTC - Claude Code (Claude Sonnet 5.5) - Pull request #3112 (T11) merged. All its findings were answered and its threads resolved; the maintainer and `da2ce7` acknowledged the final head.
-- 2026-12-01 19:29 UTC - Claude Code (Claude Sonnet 5.5) - Task T12: added `implementation-retrospective.md` (material discoveries: stand-in agents, the definition of a round, a missed review found through the thread list). Task review of T12, round 1: `REVIEW_FAILED` on one point only, the progress log lacked the entries for the merge of #3112, the retrospective and this review; the other checkpoints and the definition-of-done boxes were verified and ticked by the reviewer (`linter all` and the tests of the validator crates passed). The entries are added here and the T12 row is `DONE`; round 2: `REVIEW_PASSED`.
+- 2026-12-01 19:27 UTC - Claude Code (Claude Sonnet 5.5) - Task T12: added `implementation-retrospective.md` (material discoveries: stand-in agents, the definition of a round, a missed review found through the thread list). Task review of T12, round 1: `REVIEW_FAILED` on one point only, the progress log lacked the entries for the merge of #3112, the retrospective and this review; the other checkpoints and the definition-of-done boxes were verified and ticked by the reviewer (`linter all` and the tests of the validator crates passed). The entries are added here and the T12 row is `DONE`; round 2: `REVIEW_PASSED`.
 
 ## Acceptance Criteria
 
