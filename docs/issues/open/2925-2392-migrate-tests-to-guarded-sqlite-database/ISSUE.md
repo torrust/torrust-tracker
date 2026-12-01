@@ -324,6 +324,13 @@ on the other groups above. The maintainer approved this list (record: https://gi
   integration tests that use keys or the whitelist take their configuration from
   `ephemeral_with_sqlite_database()` (a local guard in each test, a last field in
   `PrivateListedTracker`). Evidence: section "T3: axum-http-server".
+- 2026-12-01 10:42 UTC - Claude Code (Claude Sonnet 5.5), #2925 implementer - PR 3100 (`axum-http-server`)
+  merged. Next package: `axum-rest-api-server` (pull request pending). The contract tests that start
+  a private or listed tracker, the persisted-metric test and the two lib route tests that need
+  persistence take their configuration from `ephemeral_with_sqlite_database()` (a local guard in
+  each test). The lib cases named "a public tracker with persistence" are renamed "a public
+  tracker": the answer does not depend on persistence. Evidence: section "T3:
+  axum-rest-api-server".
 
 ## Acceptance Criteria
 

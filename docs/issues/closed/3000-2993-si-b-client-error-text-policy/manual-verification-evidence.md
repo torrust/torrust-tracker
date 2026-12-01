@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3000-2993-si-b-client-error-text-policy/ISSUE.md
-last-updated-utc: "2026-11-26 17:40"
+issue-spec: docs/issues/closed/3000-2993-si-b-client-error-text-policy/ISSUE.md
+last-updated-utc: "2026-12-01 09:19"
 ---
 
 # Manual Verification Evidence
@@ -18,7 +18,7 @@ after the last production change.
 
 - [`evidence/reproduce.sh`](evidence/reproduce.sh): the script that ran every request below. It
   writes the tracker configurations it uses. It reuses the UDP probe of the EPIC #2993 evidence
-  (`../2993-secrets-and-client-error-text/evidence/udp_probe.py`).
+  (`../../open/2993-secrets-and-client-error-text/evidence/udp_probe.py`).
 - [`evidence/baseline-output.txt`](evidence/baseline-output.txt): the complete output of the
   baseline run. The scratch work directory is shown as `<work-dir>`, and a first line with a spell-checker directive was added.
 

@@ -78,7 +78,7 @@ fn strip_yaml_comment(value: &str) -> &str {
 pub enum DocumentOwnership {
     /// Repository-owned or unknown documents use the top-level universal extension.
     Repository,
-    /// Agent Skills and agent profiles use only the nested metadata extension.
+    /// Agent Skills use only the nested metadata extension.
     External,
 }
 
@@ -398,20 +398,6 @@ mod tests {
                 related_artifacts: Some(vec![String::from("docs/AGENTS.md")]),
             })
         );
-    }
-
-    #[test]
-    fn it_should_ignore_top_level_semantic_links_for_an_agent_profile_without_metadata() {
-        // Arrange: an externally governed agent profile has only a legacy top-level extension.
-        let markdown = "---\nname: Implementer\ndescription: Implements repository changes.\ntools: [execute, read]\nsemantic-links: invalid\n---\n# Agent\n";
-
-        // Act: extract the agent-profile envelope.
-        let frontmatter = extract_with_ownership(markdown, DocumentOwnership::External)
-            .unwrap()
-            .unwrap();
-
-        // Assert: external top-level metadata remains outside the v1 validator's ownership.
-        assert_eq!(frontmatter.semantic_links, None);
     }
 
     #[test]

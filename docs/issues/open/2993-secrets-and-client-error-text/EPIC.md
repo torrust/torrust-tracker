@@ -1,12 +1,12 @@
 ---
 schema-version: 1
 doc-type: epic
-status: planned
+status: in-progress
 epic: null
 github-issue: 2993
 spec-path: docs/issues/open/2993-secrets-and-client-error-text/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-11-25 13:29"
+last-updated-utc: "2026-12-01 15:35"
 semantic-links:
   skill-links:
     - create-issue
@@ -18,6 +18,7 @@ semantic-links:
     - .claude/skills/handle-errors-in-code/SKILL.md
     - docs/adrs/20260822094338_adopt_secrecy_for_sensitive_values.md
     - docs/adrs/20261118045443_errors_do_not_record_source_locations.md
+    - docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md
     - docs/issues/open/2912-remove-source-locations-from-errors/EPIC.md
     - docs/issues/closed/2916-2912-si-4-tracker-core/ISSUE.md
     - docs/issues/closed/384-2912-si-7-strip-location-from-errors-sent-to-clients/ISSUE.md
@@ -145,7 +146,7 @@ Event payloads. `packages/udp-server/src/event.rs:114-153` `ErrorKind` holds `.t
 | Security docs | `SECURITY.md`, `docs/security/README.md`, `vulnerability-remediation.md`, `public-scanner-findings.md` | reporting and triage process | not code guidance |
 | User doc | `docs/containers.md` | configuration through environment variables | teaches `?token=` URLs and a clear database URL |
 | History | `docs/issues/closed/2079-adopt-secrecy-for-sensitive-configuration/`, `docs/issues/closed/1490-1978-decompose-database-configuration/` | how config secrets were migrated | none |
-| Incidental | skills `implement-workflow`, `merge-pull-request`, `triage-github-security-findings`, `check-runner-health`; `.github/agents/committer.agent.md`, `clippy-fixer.agent.md` | CI, runner and commit-hygiene credentials | not about code secrets |
+| Incidental | skills `implement-workflow`, `merge-pull-request`, `triage-github-security-findings`, `check-runner-health`; the skill `commit-changes` (the profiles `committer.agent.md` and `clippy-fixer.agent.md` were removed by issue #2904) | CI, runner and commit-hygiene credentials | not about code secrets |
 
 There is no ADR on peer-key handling, request-log redaction or client-facing error text.
 
@@ -192,7 +193,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Order | Issue | Local Spec | Status | Notes |
 | --- | --- | --- | --- | --- |
 | 1 | #2999 - SI-A Keep secrets out of errors, logs and output | [`2999-2993-si-a-keep-secrets-out-of-errors-and-logs/ISSUE.md`](../../closed/2999-2993-si-a-keep-secrets-out-of-errors-and-logs/ISSUE.md) | DONE | A bug class with the listed cases A1 to A10 and A12. Was to start after SI-5 of EPIC #2912 (#3001) merged; it merged on 2026-11-23 |
-| 2 | #3000 - SI-B Define and apply the client error text policy | [`3000-2993-si-b-client-error-text-policy/ISSUE.md`](../3000-2993-si-b-client-error-text-policy/ISSUE.md) | TODO | Starts with an ADR; implementation after the maintainer accepts the ADR. May start in parallel with SI-A, but it touches the same error types, so run them one after the other |
+| 2 | #3000 - SI-B Define and apply the client error text policy | [`3000-2993-si-b-client-error-text-policy/ISSUE.md`](../../closed/3000-2993-si-b-client-error-text-policy/ISSUE.md) | DONE | Starts with an ADR; implementation after the maintainer accepts the ADR. May start in parallel with SI-A, but it touches the same error types, so run them one after the other |
 
 Both sub-issue specifications were approved by the maintainer on 2026-11-23 and their GitHub issues created, #2999 (SI-A) and #3000 (SI-B).
 
@@ -214,12 +215,12 @@ For each subissue implementation in this EPIC, the default completion policy is:
 
 ### Phase 1: secrets
 
-- Outcome: SI-A merged.
+- Outcome: SI-A merged (pull request 3042, 2026-11-25; close-out 3050). Done.
 - Exit criteria: no log line produced by a real request holds a peer key or an admin token (shown on a running tracker); no error value or message holds one; the skill and ADR text cover the peer key.
 
 ### Phase 2: client text
 
-- Outcome: the SI-B ADR accepted and applied.
+- Outcome: the SI-B ADR accepted (pull request 3063, 2026-11-26) and applied (pull request 3089, 2026-12-01; close-out 3102). Done.
 - Exit criteria: the replies of the three protocols for each error family match the ADR; no database driver text reaches a client.
 
 ## Progress Tracking
@@ -229,13 +230,13 @@ For each subissue implementation in this EPIC, the default completion policy is:
 - [x] Epic spec drafted in `docs/issues/drafts/` and moved to `docs/issues/open/`
 - [x] Epic spec reviewed and approved by user/maintainer
 - [x] GitHub epic issue created and issue number added to this spec
-- [x] Subissues created and linked in this spec (GitHub sub-issue links wait for the maintainer; the bot account cannot add them)
-- [ ] Subissue statuses kept up to date in the `Subissues` table
-- [ ] For each implemented subissue: automatic checks completed and recorded
-- [ ] For each implemented subissue: manual verification completed and recorded
-- [ ] For each implemented subissue: acceptance criteria reviewed post-implementation
-- [ ] For each implemented subissue: implementation completion review recorded
-- [ ] Epic acceptance criteria reviewed and checked off
+- [x] Subissues created and linked in this spec (#2999 and #3000 are linked as GitHub sub-issues of #2993, checked on 2026-12-01)
+- [x] Subissue statuses kept up to date in the `Subissues` table
+- [x] For each implemented subissue: automatic checks completed and recorded
+- [ ] For each implemented subissue: manual verification completed and recorded (SI-A: all scenarios run. SI-B: M4b and M6b not run on a tracker, see AC6 and the Outcome)
+- [x] For each implemented subissue: acceptance criteria reviewed post-implementation
+- [x] For each implemented subissue: implementation completion review recorded
+- [x] Epic acceptance criteria reviewed and checked off
 - [ ] Epic issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
@@ -245,6 +246,7 @@ For each subissue implementation in this EPIC, the default completion policy is:
 - 2026-11-23 11:06 UTC - Claude Code (Claude Sonnet 5.5) - The maintainer approved both sub-issue specifications. Created #2999 (SI-A) and #3000 (SI-B) as `josecelano-bot`, moved the specifications from `docs/issues/drafts/` to `docs/issues/open/`, set their `github-issue`, `spec-path`, `branch` and status, and linked them in the Subissues table. The GitHub sub-issue links of #2993 wait for the maintainer.
 - 2026-11-23 18:08 UTC - Claude Code (Claude Opus 5.5), EPIC coordinator session - Rechecked the three specifications against `develop` `6bc417424` before starting any sub-issue: nothing in the inventory is fixed. Corrected the A2, A6 and A9 rows, the REST client description, two rows of section B and the SI-5 relation; added the cases the first inventory missed; recorded the maintainer's answers of 2026-11-23 under "Maintainer Decisions". Spec-only pull request; no code.
 - 2026-11-24 12:38 UTC - Claude Code (Claude Opus 5.5), EPIC coordinator session - Corrected two statements that EPIC #2387 made stale, reported by its coordinator: the overlap line (its SI-19 edits the `TraceLayer` blocks of SI-A T5; SI-A goes first, decided 2026-11-24) and the private-mode UDP fact (its SI-3 makes that configuration fail at startup). Removed the reproduction script's dead private-mode UDP check. Spec-only pull request; no code.
+- 2026-12-01 14:06 UTC - Claude Code (Claude Opus 5.5), EPIC coordinator session - Both sub-issues are done. SI-A (#2999): pull request 3042 merged on 2026-11-25 at 13:28 UTC (`cad54cb9b`), close-out 3050 at 17:42 UTC (`ebe9e42b9`). SI-B (#3000): the ADR (pull request 3063) merged on 2026-11-26 at 17:30 UTC (`a8cfc186f`), the implementation (3089) on 2026-12-01 at 09:17 UTC (`d5964ca86`), close-out 3102 at 14:03 UTC (`12c911240`). Reviewed the EPIC acceptance criteria against the two archived specifications and recorded the evidence, added the Outcome section with the changes for the release notes and the open points, and corrected the stale "no overlap" note on EPIC #144. The EPIC stays open: closing it and moving the specification to `docs/issues/closed/` waits for the maintainer. Spec-only pull request; no code.
 
 ## Maintainer Decisions
 
@@ -285,37 +287,58 @@ The REST API messages for an uploaded key (A2) follow the same pattern: the leng
 
 ## Acceptance Criteria
 
-- [ ] All required subissues are created and linked.
-- [ ] Implementation order is explicit and justified.
-- [ ] Dependencies and blockers are documented and current.
-- [ ] Epic status reflects actual state of linked subissues.
-- [ ] Every completed subissue includes automated verification evidence.
-- [ ] Every completed subissue includes manual verification evidence.
-- [ ] Every completed subissue includes post-implementation acceptance criteria review.
-- [ ] Every completed subissue includes an implementation completion review.
-- [ ] Documentation and governance updates are included when required.
-- [ ] No error value keeps a peer key or an admin token, and no message prints one (A1, A2, A6, A10, A12).
-- [ ] No log line written for a real request on the HTTP tracker, the REST API or the health-check API holds a peer key or an admin token, shown on a running tracker (A3, A4, A5).
-- [ ] The `handle-secrets` skill, and an ADR, state how the peer key is handled (A7), and `docs/containers.md` no longer teaches a pattern that logs a secret (A9).
-- [ ] An accepted ADR defines the client text policy, and the replies of the HTTP tracker, the UDP tracker and the REST API follow it, shown on a running tracker.
+- [x] All required subissues are created and linked.
+- [x] Implementation order is explicit and justified.
+- [x] Dependencies and blockers are documented and current.
+- [x] Epic status reflects actual state of linked subissues.
+- [x] Every completed subissue includes automated verification evidence.
+- [x] Every completed subissue includes manual verification evidence.
+- [x] Every completed subissue includes post-implementation acceptance criteria review.
+- [x] Every completed subissue includes an implementation completion review.
+- [x] Documentation and governance updates are included when required.
+- [x] No error value keeps a peer key or an admin token, and no message prints one (A1, A2, A6, A10, A12).
+- [x] No log line written for a real request on the HTTP tracker, the REST API or the health-check API holds a peer key or an admin token, shown on a running tracker (A3, A4, A5).
+- [x] The `handle-secrets` skill, and an ADR, state how the peer key is handled (A7), and `docs/containers.md` no longer teaches a pattern that logs a secret (A9).
+- [x] An accepted ADR defines the client text policy, and the replies of the HTTP tracker, the UDP tracker and the REST API follow it, shown on a running tracker.
 
 ### Acceptance Verification
 
+Reviewed on 2026-12-01 by the EPIC coordinator against the archived specifications of SI-A (`docs/issues/closed/2999-2993-si-a-keep-secrets-out-of-errors-and-logs/`) and SI-B (`docs/issues/closed/3000-2993-si-b-client-error-text-policy/`). The paths in the table are relative to those folders.
+
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | {issue/spec/PR links} |
-| AC2 | TODO | {issue/spec/PR links} |
-| AC3 | TODO | {issue/spec/PR links} |
-| AC4 | TODO | {issue/spec/PR links} |
-| AC5 | TODO | {issue/spec/PR links} |
-| AC6 | TODO | {issue/spec/PR links} |
-| AC7 | TODO | {issue/spec/PR links} |
-| AC8 | TODO | {issue/spec/PR links} |
-| AC9 | TODO | {issue/spec/PR links} |
-| AC10 | TODO | {issue/spec/PR links} |
-| AC11 | TODO | {issue/spec/PR links} |
-| AC12 | TODO | {issue/spec/PR links} |
-| AC13 | TODO | {issue/spec/PR links} |
+| AC1 | DONE | #2999 and #3000 are created and linked as GitHub sub-issues of #2993, and listed in the Subissues table. |
+| AC2 | DONE | Delivery Strategy: SI-A first (a bug class with known cases), then SI-B (ADR before code); one session at a time (decision 7 of 2026-11-23). |
+| AC3 | DONE | Relation to EPIC #2912 and References: #2912 SI-4 and SI-5 merged first; the overlap with EPIC #2387 (SI-19 after SI-A) and the inputs for EPIC #144 are recorded. |
+| AC4 | DONE | Both rows of the Subissues table are `DONE`; #2999 and #3000 are closed. |
+| AC5 | DONE | SI-A: `ISSUE.md` checkpoints and `manual-verification-evidence.md` sections T3 to T7b (red runs and mutations). SI-B: `manual-verification-evidence.md` T4 to T7b; `linter all` and the workspace tests pass in both. |
+| AC6 | DONE | SI-A: scenarios M1 to M7 all `DONE` (`manual-verification-evidence.md` T9). SI-B: M1, M2, M3, M4a, M5 and M6a `DONE`; M4b (database down on MySQL or PostgreSQL) and M6b (failed probe and shutting down of the health-check API) are `BLOCKED`, covered only by the driver unit tests and the T7b contract tests (see Outcome). |
+| AC7 | DONE | The Acceptance Verification table of each `ISSUE.md`, each row with its evidence. SI-B's checkpoint "Reviewer validated acceptance criteria" stays unticked: the review was the author's (its progress log, 2026-12-01 09:19 UTC). |
+| AC8 | DONE | The Implementation Completion Review of each `ISSUE.md`: no retrospective needed, with the reason. |
+| AC9 | DONE | The secrecy ADR amendment, `handle-secrets` 1.3, `docs/containers.md`, the skills and rustdoc without `?token=` (SI-A T8); the new client error text ADR and `handle-errors-in-code` 1.1 (SI-B). |
+| AC10 | DONE | SI-A AC1, AC7 and AC9: `manual-verification-evidence.md` T3, T6, T7, T7b and T9 (M1, M2, M5, M7). |
+| AC11 | DONE | SI-A AC3: the three `request_logging` test binaries (T5) and scenario M3 on a running tracker with `trace_filter = "debug"` (T9). SI-A AC4 for the generated key (A5): the generated-key tests (T5) and scenario M4 (T9). |
+| AC12 | DONE | SI-A AC8: `manual-verification-evidence.md` T8. |
+| AC13 | DONE | SI-B AC1 (the ADR, pull request 3063), AC2 and AC4: replies of the three protocols shown on a running tracker in `manual-verification-evidence.md` T9 (scenarios M1, M2, M3, M4a and M5) against the baseline V0. M4b (MySQL or PostgreSQL down) was not run. |
+
+## Outcome
+
+Both phases are done. A peer key or an admin token is no longer kept in an error, printed in a message or written in a request log, and a client of the HTTP tracker, the UDP tracker, the REST API and the health-check API now gets one sentence it can act on, while the failure detail stays in a server `ERROR` event with the request id of the reply.
+
+### For the release notes
+
+- The REST client sends the admin token only in the `Authorization` header, never as `?token=` (SI-A). The server still accepts both.
+- Public API changes in workspace crates (SI-A): `ConnectionInfo::api_token` is `Option<SecretString>` and `ConnectionInfo` is no longer `Clone`; `UnableToReadKey`, `PeerKeyError::InvalidKey` and `AuthKeyError::InvalidKey` no longer have a `key` field; `Key` prints `Key([REDACTED])` in `Debug`; `PeerKey`'s `Display` no longer prints the key.
+- Request logs of the HTTP tracker, the REST API and the health-check API show `***` in place of the peer key path segment and of the `token` query parameter, and the generated key is no longer logged (SI-A).
+- Client error texts changed on every protocol, as listed in the ADR `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md` (SI-B). A client that matched on the old text must be updated. On the HTTP tracker and the UDP tracker, an internal failure reads `Internal tracker error: the <operation> could not be completed, try again later (request id: <id>)`; on the REST API v1, the reason reads `failed to <operation>: internal tracker error (request id: <id>)` (ADR rule 2). Status codes and body shapes are unchanged.
+- A database error raised by the server is now `ServerError` in tracker-core, not `InvalidQuery` (SI-B).
+
+### Left open
+
+- SI-B scenarios M4b and M6b were not run on a tracker (see AC6). A manual run closes them.
+- The v1 statuses stay as they were (ADR rule 10). The client mistakes still answered with `500`, such as a duplicate key (`409` in v2) and admin-token failures, are inputs for API v2, EPIC #144 (recorded there by pull request 3075). Issue #3055 (a key duration above `i64::MAX` returned `500`) was of the same class; pull request 3104 fixed it (merged 2026-12-01 14:10 UTC), and such a key now gets `400`.
+- The CI tools under `src/console/ci/` that log secrets (decision 6 of 2026-11-23): the draft `docs/issues/drafts/ci-tools-keep-secrets-out-of-logs/ISSUE.md` waits for the maintainer's approval before its issue is created.
+- Closing #2993 and moving this specification to `docs/issues/closed/`.
 
 ## Risks and Trade-offs
 
@@ -328,9 +351,10 @@ The REST API messages for an uploaded key (A2) follow the same pattern: the leng
 ## References
 
 - Related issues: #2912 (EPIC, source locations), #2916 (SI-4, where the finding arose), #384 (original client-exposure report, SI-7 of #2912), #2079 (adopt `secrecy`, closed), #144 (API v2)
-- Related PRs: #2991 (SI-4), #3001 (SI-5 of EPIC #2912), #3012 (#3004, tracker key in `tracker_client` output)
-- Related ADRs: `docs/adrs/20260822094338_adopt_secrecy_for_sensitive_values.md`, `docs/adrs/20261118045443_errors_do_not_record_source_locations.md`
+- Related PRs: #2991 (SI-4), #3001 (SI-5 of EPIC #2912), #3012 (#3004, tracker key in `tracker_client` output), #3042 and #3050 (SI-A), #3063, #3089 and #3102 (SI-B), #3075 (the SI-B inputs recorded in EPIC #144)
+- Related ADRs: `docs/adrs/20260822094338_adopt_secrecy_for_sensitive_values.md` (amended by SI-A), `docs/adrs/20261118045443_errors_do_not_record_source_locations.md`, `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md` (SI-B)
 - Overlap with EPIC #2387 (lifecycle logs), found by its coordinator on 2026-11-24: its SI-19 (draft `docs/issues/drafts/2387-si-19-request-log-latency-field/ISSUE.md`) renames `latency_ms` in the same three `TraceLayer` blocks that SI-A T5 rewrites (`packages/axum-http-server/src/v1/routes.rs`, `packages/axum-rest-api-server/src/routes.rs`, `packages/axum-health-check-api-server/src/server.rs`). Maintainer decision of 2026-11-24: SI-A (#2999) goes first, and SI-19 comes after it and adapts to its code. Its SI-3 changes the private-mode UDP behaviour noted in section A. Otherwise #2387 points request-log levels to #1166, an open discussion about `tracing` levels (for example ERROR for a wrong UDP connection id), not about what a log line may contain.
-- Checked for overlap and found none: #2411 (spam and abuse resistance) does not cover log redaction; EPIC #144 defines the error body and status codes of API v2 only, so SI-B covers v1 text and the two trackers
+- Checked for overlap and found none: #2411 (spam and abuse resistance) does not cover log redaction.
+- EPIC #144 (API v2) defines the error body and status codes of API v2, so SI-B changed v1 text only. SI-B handed it the v1 client mistakes still answered with `500` (pull request 3075). Issue #3055, one of them, was fixed by pull request 3104.
 - Related drafts: `docs/issues/drafts/generalize-error-events/EPIC.md`
 - Skills: `.claude/skills/handle-secrets/SKILL.md`, `.claude/skills/handle-errors-in-code/SKILL.md`

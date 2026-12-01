@@ -1,14 +1,6 @@
 ---
 semantic-links:
   related-artifacts:
-    - .github/agents/copilot-suggestions-handler.agent.md
-    - .github/agents/task-reviewer.agent.md
-    - .github/agents/complexity-auditor.agent.md
-    - .github/agents/implementer.agent.md
-    - .github/agents/committer.agent.md
-    - .github/agents/planner.agent.md
-    - .github/agents/pr-reviewer.agent.md
-    - .github/agents/researcher.agent.md
     - .claude/agents/pr-review-handler.md
     - .claude/agents/task-reviewer.md
     - .claude/agents/implementer.md
@@ -21,6 +13,9 @@ semantic-links:
     - .claude/skills/review-pr/SKILL.md
     - .claude/skills/research-external-evidence/SKILL.md
     - .claude/skills/create-issue/SKILL.md
+    - .claude/skills/fix-clippy-warnings/SKILL.md
+    - .claude/skills/link-subissue-to-parent-issue/SKILL.md
+    - .claude/agents/orchestrator.md
 ---
 
 # Rules of the Removed Copilot Profiles
@@ -32,9 +27,13 @@ file, only for a rule about the role itself (its identity, tools, inputs or repo
 nowhere, with the reason it is dropped. A rule whose destination already held it before this issue
 says so.
 
-Task T4 created this file with the rows of `copilot-suggestions-handler`. Each of T5 to T9 adds the
-rows of the profiles its agent replaces, and T10 completes it before it removes the profiles. Task T6
+Task T4 created this file with the rows of `copilot-suggestions-handler`. Each of T5 to T8 adds the
+rows of the profiles its agent replaces, task T9 added none (the `orchestrator` replaces no profile;
+its agent file is the destination of the rows that name it), and T10 completes it before it removes
+the profiles. Task T6
 adds `implementer`, `committer` and `planner`, task T7 adds `pr-reviewer`, and task T8 adds `researcher`.
+
+The removed files can be read at the last revision that has them, the merge base of this task's branch, with `git show 973477c1f:.github/agents/<name>.agent.md` (the `README.md` the same way).
 
 ## `copilot-suggestions-handler`
 
@@ -142,9 +141,9 @@ starts the reviewer (task T9), and the implementer commits itself (decision D14)
 | Step 5: a retrospective needs a folder-style specification; migrate a touched legacy single-file specification first, and `ISSUE.md` and `EPIC.md` are the allowed primary files. | Skill `review-task`, workflow step 7, and skill `create-issue`, "Migrating Legacy Specifications" (already held it) | |
 | Step 5: review the collaborators, the resource ownership, the deadlines and the passive infrastructure of fixtures with child processes, asynchronous I/O or network readiness. | Skill `create-issue`, the design-review checkpoint it requires of such specifications (already held it) | |
 | Step 5: perform the manual scenarios against the finished artifact before the independent verification and record the commands, output, logs and conclusions in `manual-verification-evidence.md`; for a bug, the first reproduction and the final recheck; test output is not a substitute. | Skill `implement-task`, step 5; skills `create-issue` and `fix-bug` (already held it) | |
-| Step 6: invoke the Task Reviewer with the specification path, the criteria, a summary of what changed per criterion, and a request to tick the verified items; wait for its report. | Dropped from the implementer | The orchestrator starts the task reviewer (decision D3, task T9) and gives it these inputs; the implementer reports what it changed in its reply. |
+| Step 6: invoke the Task Reviewer with the specification path, the criteria, a summary of what changed per criterion, and a request to tick the verified items; wait for its report. | Agent file `.claude/agents/orchestrator.md` ("The loop of a task") | The orchestrator starts the task reviewer (decision D3, task T9) and gives it these inputs; the implementer reports what it changed in its reply. |
 | Step 6: include the reviewer's report and checkbox changes in the change set for the Committer; a failed report may be committed as durable evidence. | Skill `review-task`, "Recording The Review" (already held it) | The caller commits the reply file with the work it describes. |
-| Step 6: when the reviewer reports gaps, address them and ask for review again. | Dropped from the implementer | The orchestrator loops, with the round limit of 3 (decision D18, task T9). |
+| Step 6: when the reviewer reports gaps, address them and ask for review again. | Agent file `.claude/agents/orchestrator.md` ("The loop of a task", item 3) | The orchestrator loops, with the round limit of 3 (decision D18, task T9). |
 | Step 7: after the reviewer approves, invoke the Committer; never commit directly. | Dropped | Decision D14: there is no `committer` agent; the implementer commits under the skill `commit-changes`. |
 | Do not do more than was asked: scope creep is a defect. | Skill `implement-task`, "Boundaries" | |
 | Do not suppress a warning or a Clippy lint without a documented reason. | `AGENTS.md`, "Code Style" (already held it) | |
@@ -201,7 +200,7 @@ profile held, and the orchestrator (task T9) takes the delegation.
 | Responsibility 2 and workflow 4: classify the issue as `task`, `bug` or `feature`, with one sentence of reason. | Skill `create-issue`, "Plan The Work" 1 | Moved by task T6. |
 | Responsibility 3 and workflow 5: choose the strategy by risk and coupling (parallel streams, progressive implementation, a spike first) and say why. | Skill `create-issue`, "Plan The Work" 2 | Moved by task T6. |
 | Responsibility 4 and workflow 6 and 7: break the work into coarse tasks of about a day, each with a deliverable, and define for each its intent, output, verification and dependencies. | Skill `create-issue`, "Plan The Work" 3 | Moved by task T6. |
-| Responsibility 5 and workflow 8: delegate the tasks to the implementer in an order, with a precise scope and success criteria. | Dropped | The orchestrator starts the implementer and gives it the scope (decision D3, task T9). |
+| Responsibility 5 and workflow 8: delegate the tasks to the implementer in an order, with a precise scope and success criteria. | Agent file `.claude/agents/orchestrator.md` ("Before you start an agent") | The orchestrator starts the implementer and gives it the scope (decision D3, task T9). |
 | Workflow 1 and 2: clarify the objective, constraints and success criteria; inspect the repository and the existing specifications. | Skill `create-issue`, steps 1 and 2 (draft, then the user reviews) | |
 | Ensure the plans are aligned with the repository's quality standards and workflow expectations. | `AGENTS.md`, "Engineering Policies" and "Collaboration Principles"; skill `create-issue` (already held it) | |
 | Workflow 3: the specification holds the problem, the scope, the acceptance criteria, and the risks and assumptions. | The issue template; skill `create-issue`, "Plan The Work" 4 | Moved by task T6 for the risks and assumptions. |
@@ -213,7 +212,7 @@ profile held, and the orchestrator (task T9) takes the delegation.
 | Output format: classification, planning summary, strategy, task breakdown, delegation plan, open questions and risks. | Dropped | The drafted specification is the output; there is no delegation plan to print. |
 | Do not implement production code while planning. | Dropped | There is no planner role to restrict. |
 | Do not leave acceptance criteria ambiguous, do not decompose into vague units, and do not bypass the conventions. | Skill `create-issue`, "Plan The Work"; `AGENTS.md` | Moved by task T6 for the first two. |
-| Do not delegate without an explicit scope and success criteria. | Dropped | The orchestrator briefs the implementer (task T9). |
+| Do not delegate without an explicit scope and success criteria. | Agent file `.claude/agents/orchestrator.md` ("Before you start an agent") | The orchestrator briefs the implementer (task T9). |
 | Answer the implementer's clarifying questions promptly and update the specification before implementation resumes. | Skill `create-issue`, "Plan The Work" (last paragraph) | Moved by task T6. The orchestrator relays the question to the contributor (decision D3). |
 | Tools: `execute`, `read`, `search`, `edit`, `todo`, `agent`; `argument-hint`; `user-invocable` and `disable-model-invocation`. | Dropped | There is no agent. |
 
@@ -285,3 +284,44 @@ preloads it, as the implementer preloads `implement-task`.
 | Prefer shallow clones (`--depth 1`). | Skill `research-external-evidence`, "Workflow" step 3 and "Boundaries" | |
 | Tools: `execute`, `read`, `search`, `todo`. | Agent file (tools) | `Bash`, `Read`, `Write`, `Grep`, `Glob`, `WebFetch` and `WebSearch`. `Write` is for the reply file only; the web tools are what the workflow needs to read documentation; `todo` has no use in one research question. |
 | `argument-hint`; `user-invocable: true` and `disable-model-invocation: false`. | Agent file ("Inputs", `description`) | The hint becomes the "Inputs" section. The visibility keys have no Claude Code meaning. |
+
+## `github-operator`
+
+Not ported as an agent (task T10): it only kept GitHub work out of the caller's context, and the
+skills it pointed to already hold the procedures. The contributor account and its wrappers
+(`gh-bot`, `git-bot-push`) are a rule of the session, not of an agent.
+
+| Rule of the profile | Destination | Notes |
+| --- | --- | --- |
+| It is the GitHub workflow specialist: issues, comments, sub-issue links, pull-request discussions. | Dropped | No agent; the session or the `orchestrator` runs the skills below. |
+| Tool preference: official GitHub MCP tools, then `gh`, then raw `gh api`. | Skill `link-subissue-to-parent-issue` (already held it for sub-issues: "prefer the dedicated sub-issue tool over raw API calls"); dropped as a general order | `open-pull-request` says the opposite for pull requests ("Inner loop: prefer GitHub CLI"; MCP tools for cross-system coordination), and `create-feature-branch` sets no order. The repository's skills decide per task; the contributor's sessions use `gh-bot`, which is `gh`, so a general MCP-first rule would not be followed. |
+| Workflow: identify the target, read the context, load the skill, execute with the fewest calls, verify the result, report identifiers. | Dropped | Generic; the skills it names hold the specific steps. |
+| For a pull-request description, reconcile the body with the branch diff and commit list before applying it. | Skill `open-pull-request` (already held it: the body claims are aligned with the commit range) | |
+| Use `create-issue`, `link-subissue-to-parent-issue`, `fetch-review-threads` and `resolve-review-threads`. | Those skills (already held them) | The profile pointed to `.github/skills/` paths that no longer exist. |
+| Do not guess repository names, labels, issue or pull-request numbers, or comment IDs. | `AGENTS.md`, "Collaboration Principles" (ask instead of a random choice) | |
+| The sub-issues REST API needs the child's internal GitHub ID, not its visible number. | Skill `link-subissue-to-parent-issue` (already held it) | |
+| Do not create a GitHub issue without an approved local specification. | Skill `create-issue` (already held it: "spec-first", stop for approval) | |
+| A review comment that needs code changes: stop after identifying it and hand back. | Skill `process-pr-review` and the `pr-review-handler` agent (already held it) | The handler fixes in its round. |
+| Do not claim pull-request changes that are not in the current HEAD diff. | Skill `open-pull-request` (already held it: the body claims must match the commit range) | |
+| `argument-hint`: describe the task, the repository, the numbers and the expected outcome, and say whether to draft a message for review first. | Dropped | A Copilot picker key; a caller writes the task in its own words. The "draft first" choice is the contributor's, asked by `create-issue` (stop for approval). |
+| Do not mix GitHub work with unrelated code changes; keep it deterministic. | Dropped | Not a rule that a check or a skill needs. |
+| Output: what changed, identifiers, blockers, and the commit range for a body update. | Dropped | Each skill states what it reports. |
+| Tools: `execute`, `read`, `search`, `todo`; `user-invocable: true`, `disable-model-invocation: false`. | Dropped | No agent; the keys have no Claude Code meaning. |
+
+## `clippy-fixer`
+
+Not ported as an agent (task T10): `fix-clippy-warnings` already holds the procedure, and the
+repository checks enforce the rule about allowances.
+
+| Rule of the profile | Destination | Notes |
+| --- | --- | --- |
+| Follow `AGENTS.md`. | `AGENTS.md` (already held it) | |
+| Prefer applying clippy's suggestion over an `#[allow(...)]`. | Skill `fix-clippy-warnings`, "Clippy Philosophy" (already held it) | |
+| A new or changed `#[allow(clippy::...)]` needs a specific native `reason = "..."`, with an issue or a removal condition when temporary. | Skill `fix-clippy-warnings`, "How to Document Exceptions" (already held it) | The `clippy-allow-reasons` check enforces it on changed attributes. |
+| Make one atomic commit for each clippy lint type, and link the warning in the message. | Skill `fix-clippy-warnings`, "Clippy Workflow" | Moved by task T10; the skill had no commit rule. |
+| Use the `Committer` agent for the commits. | Skill `commit-changes` | Decision D14: there is no `committer` agent. |
+| Workflow: analyse the output, identify fixable warnings, apply, document exceptions, commit, verify with `linter all`. | Skill `fix-clippy-warnings`, "Clippy Workflow" (already held it) | |
+| Consult the official Clippy catalog for the recommended fix. | Skill `fix-clippy-warnings` (links the catalog) | Added in the same edit. |
+| Do not bypass failing checks, do not add allowances without justification, do not touch unrelated code, do not commit secrets, accidental files or empty commits, do not break functionality. | `AGENTS.md` (Essential Rules, Collaboration Principles) and skill `commit-changes` (already held them) | |
+| Output format: analysis, plan, changes, commit plan, verification. | Dropped | No agent; the example of the profile is not a rule. |
+| Tools: `execute`, `read`, `search`, `edit`, `todo`; `user-invocable: true`, `disable-model-invocation: false`. | Dropped | No agent; the keys have no Claude Code meaning. |

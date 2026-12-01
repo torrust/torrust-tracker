@@ -1,0 +1,77 @@
+running 6 tests
+2026-12-01T09:43:17.869657Z ERROR API: the request failed inside the tracker request_id=11f65547-e9b1-477c-8911-1648ff3cc58d operation="add key" error=Malformed Sqlite3 database record: number too large to fit in target type
+2026-12-01T09:43:17.869684Z ERROR API: response latency_ms=0 status_code=500 Internal Server Error server_socket_addr=127.0.0.1:35503 service_binding=http://127.0.0.1:35503/ request_id=11f65547-e9b1-477c-8911-1648ff3cc58d
+2026-12-01T09:43:17.869700Z ERROR API: response failed failure_classification=Status code: 500 Internal Server Error latency=0 ms server_socket_addr=127.0.0.1:35503 service_binding=http://127.0.0.1:35503/
+2026-12-01T09:43:17.869686Z ERROR API: the request failed inside the tracker request_id=07887b42-c686-4020-af98-ca63d8cb4d08 operation="generate key" error=Malformed Sqlite3 database record: number too large to fit in target type
+2026-12-01T09:43:17.869719Z ERROR API: response latency_ms=0 status_code=500 Internal Server Error server_socket_addr=127.0.0.1:38471 service_binding=http://127.0.0.1:38471/ request_id=07887b42-c686-4020-af98-ca63d8cb4d08
+2026-12-01T09:43:17.869727Z ERROR API: response failed failure_classification=Status code: 500 Internal Server Error latency=0 ms server_socket_addr=127.0.0.1:38471 service_binding=http://127.0.0.1:38471/
+2026-12-01T09:43:17.869909Z ERROR API: the request failed inside the tracker request_id=7d365388-fdfb-4ce3-ad96-4103d5ce279a operation="add key" error=Malformed Sqlite3 database record: number too large to fit in target type
+2026-12-01T09:43:17.869925Z ERROR API: response latency_ms=0 status_code=500 Internal Server Error server_socket_addr=127.0.0.1:36929 service_binding=http://127.0.0.1:36929/ request_id=7d365388-fdfb-4ce3-ad96-4103d5ce279a
+2026-12-01T09:43:17.869933Z ERROR API: response failed failure_classification=Status code: 500 Internal Server Error latency=0 ms server_socket_addr=127.0.0.1:36929 service_binding=http://127.0.0.1:36929/
+test server::v1::contract::context::auth_key::should_fail_uploading_an_auth_key_that_would_expire_after_the_maximum_key_expiry::case_2_more_than_the_database_holds ... FAILED
+test server::v1::contract::context::auth_key::deprecated_generate_key_endpoint::should_fail_generating_an_auth_key_that_would_expire_after_the_maximum_key_expiry::case_2_more_than_the_database_holds ... FAILED
+test server::v1::contract::context::auth_key::should_fail_adding_a_random_auth_key_that_would_expire_after_the_maximum_key_expiry::case_2_more_than_the_database_holds ... FAILED
+test server::v1::contract::context::auth_key::should_fail_adding_a_random_auth_key_that_would_expire_after_the_maximum_key_expiry::case_1_no_calendar_date ... FAILED
+test server::v1::contract::context::auth_key::should_fail_uploading_an_auth_key_that_would_expire_after_the_maximum_key_expiry::case_1_no_calendar_date ... FAILED
+test server::v1::contract::context::auth_key::deprecated_generate_key_endpoint::should_fail_generating_an_auth_key_that_would_expire_after_the_maximum_key_expiry::case_1_no_calendar_date ... FAILED
+
+failures:
+
+---- server::v1::contract::context::auth_key::should_fail_uploading_an_auth_key_that_would_expire_after_the_maximum_key_expiry::case_2_more_than_the_database_holds stdout ----
+
+thread 'server::v1::contract::context::auth_key::should_fail_uploading_an_auth_key_that_would_expire_after_the_maximum_key_expiry::case_2_more_than_the_database_holds' (1377875) panicked at packages/axum-rest-api-server/tests/server/v1/asserts.rs:69:5:
+assertion `left == right` failed
+  left: 500
+ right: 400
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- server::v1::contract::context::auth_key::deprecated_generate_key_endpoint::should_fail_generating_an_auth_key_that_would_expire_after_the_maximum_key_expiry::case_2_more_than_the_database_holds stdout ----
+
+thread 'server::v1::contract::context::auth_key::deprecated_generate_key_endpoint::should_fail_generating_an_auth_key_that_would_expire_after_the_maximum_key_expiry::case_2_more_than_the_database_holds' (1377871) panicked at packages/axum-rest-api-server/tests/server/v1/asserts.rs:69:5:
+assertion `left == right` failed
+  left: 500
+ right: 400
+
+---- server::v1::contract::context::auth_key::should_fail_adding_a_random_auth_key_that_would_expire_after_the_maximum_key_expiry::case_2_more_than_the_database_holds stdout ----
+
+thread 'server::v1::contract::context::auth_key::should_fail_adding_a_random_auth_key_that_would_expire_after_the_maximum_key_expiry::case_2_more_than_the_database_holds' (1377873) panicked at packages/axum-rest-api-server/tests/server/v1/asserts.rs:69:5:
+assertion `left == right` failed
+  left: 500
+ right: 400
+
+---- server::v1::contract::context::auth_key::should_fail_adding_a_random_auth_key_that_would_expire_after_the_maximum_key_expiry::case_1_no_calendar_date stdout ----
+
+thread 'server::v1::contract::context::auth_key::should_fail_adding_a_random_auth_key_that_would_expire_after_the_maximum_key_expiry::case_1_no_calendar_date' (1377872) panicked at ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/torrust-clock-3.0.0/src/conv/mod.rs:48:6:
+called `Option::unwrap()` on a `None` value
+
+thread 'server::v1::contract::context::auth_key::should_fail_adding_a_random_auth_key_that_would_expire_after_the_maximum_key_expiry::case_1_no_calendar_date' (1377872) panicked at packages/axum-rest-api-server/tests/server/v1/contract/context/auth_key.rs:422:10:
+the tracker should answer the request: TransportError(reqwest::Error { kind: Request, source: hyper_util::client::legacy::Error(SendRequest, hyper::Error(IncompleteMessage)) })
+
+---- server::v1::contract::context::auth_key::should_fail_uploading_an_auth_key_that_would_expire_after_the_maximum_key_expiry::case_1_no_calendar_date stdout ----
+
+thread 'server::v1::contract::context::auth_key::should_fail_uploading_an_auth_key_that_would_expire_after_the_maximum_key_expiry::case_1_no_calendar_date' (1377874) panicked at ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/torrust-clock-3.0.0/src/conv/mod.rs:48:6:
+called `Option::unwrap()` on a `None` value
+
+thread 'server::v1::contract::context::auth_key::should_fail_uploading_an_auth_key_that_would_expire_after_the_maximum_key_expiry::case_1_no_calendar_date' (1377874) panicked at packages/axum-rest-api-server/tests/server/v1/contract/context/auth_key.rs:453:10:
+the tracker should answer the request: TransportError(reqwest::Error { kind: Request, source: hyper_util::client::legacy::Error(SendRequest, hyper::Error(IncompleteMessage)) })
+
+---- server::v1::contract::context::auth_key::deprecated_generate_key_endpoint::should_fail_generating_an_auth_key_that_would_expire_after_the_maximum_key_expiry::case_1_no_calendar_date stdout ----
+
+thread 'server::v1::contract::context::auth_key::deprecated_generate_key_endpoint::should_fail_generating_an_auth_key_that_would_expire_after_the_maximum_key_expiry::case_1_no_calendar_date' (1377870) panicked at ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/torrust-clock-3.0.0/src/conv/mod.rs:48:6:
+called `Option::unwrap()` on a `None` value
+
+thread 'server::v1::contract::context::auth_key::deprecated_generate_key_endpoint::should_fail_generating_an_auth_key_that_would_expire_after_the_maximum_key_expiry::case_1_no_calendar_date' (1377870) panicked at packages/axum-rest-api-server/tests/server/v1/contract/context/auth_key.rs:909:14:
+the tracker should answer the request: TransportError(reqwest::Error { kind: Request, source: hyper_util::client::legacy::Error(SendRequest, hyper::Error(IncompleteMessage)) })
+
+
+failures:
+    server::v1::contract::context::auth_key::deprecated_generate_key_endpoint::should_fail_generating_an_auth_key_that_would_expire_after_the_maximum_key_expiry::case_1_no_calendar_date
+    server::v1::contract::context::auth_key::deprecated_generate_key_endpoint::should_fail_generating_an_auth_key_that_would_expire_after_the_maximum_key_expiry::case_2_more_than_the_database_holds
+    server::v1::contract::context::auth_key::should_fail_adding_a_random_auth_key_that_would_expire_after_the_maximum_key_expiry::case_1_no_calendar_date
+    server::v1::contract::context::auth_key::should_fail_adding_a_random_auth_key_that_would_expire_after_the_maximum_key_expiry::case_2_more_than_the_database_holds
+    server::v1::contract::context::auth_key::should_fail_uploading_an_auth_key_that_would_expire_after_the_maximum_key_expiry::case_1_no_calendar_date
+    server::v1::contract::context::auth_key::should_fail_uploading_an_auth_key_that_would_expire_after_the_maximum_key_expiry::case_2_more_than_the_database_holds
+
+test result: FAILED. 0 passed; 6 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.06s
+
+error: test failed, to rerun pass `-p torrust-tracker-axum-rest-api-server --test integration`

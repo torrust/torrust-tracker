@@ -8,8 +8,6 @@ semantic-links:
     - .claude/agents/pr-review-handler.md
     - .claude/agents/pr-reviewer.md
     - .claude/agents/researcher.md
-    - .github/agents/
-    - .github/agents/README.md
     - .claude/skills/
     - docs/agents/README.md
     - docs/schemas/agent-reply-v1.schema.json
@@ -224,7 +222,6 @@ mechanism. Issue #2155 deliberately does not make that selection.
 ## References
 
 - [Orchestrator agent](../../.claude/agents/orchestrator.md)
-- [Repository agent profiles](../../.github/agents/README.md) (the Copilot setup, until issue #2904 removes it)
 - [AI agent documentation index](README.md)
 - [Issue #2155 specification](../issues/closed/2155-2003-document-ai-agent-orchestration/ISSUE.md)
 - [Issue #2160 specification](../issues/closed/2160-2003-persist-independent-agent-review-reports/ISSUE.md)

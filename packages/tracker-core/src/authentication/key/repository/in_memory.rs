@@ -54,6 +54,12 @@ impl InMemoryKeyRepository {
         self.keys.read().await.get(key).cloned()
     }
 
+    /// Whether the repository holds no key.
+    #[cfg(test)]
+    pub(crate) async fn is_empty(&self) -> bool {
+        self.keys.read().await.is_empty()
+    }
+
     /// Clears all authentication keys from the repository.
     ///
     /// This function acquires a write lock on the internal storage and removes

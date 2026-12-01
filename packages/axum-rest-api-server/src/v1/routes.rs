@@ -80,7 +80,7 @@ mod tests {
     use axum::http::{Method, Request, StatusCode};
     use rstest::rstest;
     use torrust_tracker_configuration::v3_0_0::Configuration;
-    use torrust_tracker_test_helpers::configuration::ephemeral;
+    use torrust_tracker_test_helpers::configuration::{SqliteDatabaseGuard, ephemeral, ephemeral_with_sqlite_database};
     use tower::ServiceExt;
 
     use super::add;
@@ -100,6 +100,18 @@ mod tests {
         let mut configuration = ephemeral();
         configuration.core.listed = true;
         configuration
+    }
+
+    fn private_tracker_with_persistence() -> (Configuration, SqliteDatabaseGuard) {
+        let (mut configuration, database_guard) = ephemeral_with_sqlite_database();
+        configuration.core.private = true;
+        (configuration, database_guard)
+    }
+
+    fn listed_tracker_with_persistence() -> (Configuration, SqliteDatabaseGuard) {
+        let (mut configuration, database_guard) = ephemeral_with_sqlite_database();
+        configuration.core.listed = true;
+        (configuration, database_guard)
     }
 
     fn without_database(mut configuration: Configuration) -> Configuration {
@@ -125,7 +137,7 @@ mod tests {
 
     #[tokio::test]
     async fn it_should_serve_the_auth_key_routes_when_the_tracker_is_private_and_has_persistence() {
-        let configuration = private_tracker();
+        let (configuration, _database_guard) = private_tracker_with_persistence();
 
         let received = call(&configuration, Method::POST, KEY_PATH).await;
 
@@ -133,7 +145,7 @@ mod tests {
     }
 
     #[rstest]
-    #[case::a_public_tracker_with_persistence(ephemeral())]
+    #[case::a_public_tracker(ephemeral())]
     #[case::a_private_tracker_without_persistence_as_the_second_line_of_defense(without_database(private_tracker()))]
     #[tokio::test]
     async fn it_should_answer_conflict_on_the_auth_key_routes_when_the_private_capability_is_not_available(
@@ -153,7 +165,7 @@ mod tests {
 
     #[tokio::test]
     async fn it_should_serve_the_whitelist_routes_when_the_tracker_is_listed_and_has_persistence() {
-        let configuration = listed_tracker();
+        let (configuration, _database_guard) = listed_tracker_with_persistence();
 
         let received = call(&configuration, Method::GET, WHITELIST_RELOAD_PATH).await;
 
@@ -164,7 +176,7 @@ mod tests {
     }
 
     #[rstest]
-    #[case::a_public_tracker_with_persistence(ephemeral())]
+    #[case::a_public_tracker(ephemeral())]
     #[case::a_listed_tracker_without_persistence_as_the_second_line_of_defense(without_database(listed_tracker()))]
     #[tokio::test]
     async fn it_should_answer_conflict_on_the_whitelist_routes_when_the_listed_capability_is_not_available(

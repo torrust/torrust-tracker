@@ -115,9 +115,11 @@ pub enum WhitelistError {
 #[derive(thiserror::Error, Debug, Clone)]
 #[non_exhaustive]
 pub enum PeerKeyError {
-    /// Returned when the duration specified for the peer key exceeds the
-    /// maximum.
-    #[error("Invalid peer key duration: {seconds_valid:?}, is not valid")]
+    /// Returned when a key valid for the requested duration would expire after
+    /// the maximum key expiry
+    /// ([`MAX_KEY_EXPIRY`](authentication::key::MAX_KEY_EXPIRY)). A duration
+    /// that overflows the clock is the same case.
+    #[error("Invalid peer key duration: {seconds_valid} seconds, the key would expire after the maximum key expiry")]
     DurationOverflow { seconds_valid: u64 },
 
     /// Returned when the provided peer key is invalid. It keeps the parse

@@ -104,10 +104,10 @@ async fn assert_clean_stop_with_default_deadline(signal: Signal) {
 
     // Assert
     assert_exit_code(&exit, 0);
-    let output = exit.plain_output();
+    let output = exit.output.clone();
     assert!(output.contains(SUCCESS_MESSAGE), "tracker output:\n{output}");
     assert!(
-        output.contains("timeout_seconds=25"),
+        exit.has_field("timeout_seconds", 25),
         "the supervisor should wait under the default 25 s deadline; tracker output:\n{output}"
     );
 }
@@ -141,9 +141,9 @@ async fn it_should_apply_the_configured_process_deadline_when_the_tracker_stops(
 
     // Assert
     assert_exit_code(&exit, 0);
-    let output = exit.plain_output();
+    let output = exit.output.clone();
     assert!(
-        output.contains("timeout_seconds=7"),
+        exit.has_field("timeout_seconds", 7),
         "the supervisor should wait under the configured 7 s deadline; tracker output:\n{output}"
     );
 }
@@ -163,7 +163,7 @@ async fn assert_failed_exit_when_a_held_connection_outlasts_the_http_drain(signa
 
     // Assert
     assert_exit_code(&exit, 1);
-    let output = exit.plain_output();
+    let output = exit.output.clone();
     assert!(
         output.contains(INCOMPLETE_MESSAGE),
         "the incomplete shutdown should be reported; tracker output:\n{output}"
@@ -173,7 +173,7 @@ async fn assert_failed_exit_when_a_held_connection_outlasts_the_http_drain(signa
         "a failed shutdown must not be reported as successful; tracker output:\n{output}"
     );
     assert!(
-        output.contains("timeout_seconds=10"),
+        exit.has_field("timeout_seconds", 10),
         "the supervisor should wait under the configured 10 s deadline; tracker output:\n{output}"
     );
 }
@@ -214,9 +214,9 @@ async fn it_should_exit_with_code_one_and_apply_the_configured_deadline_when_a_s
 
     // Assert
     assert_exit_code(&exit, 1);
-    let output = exit.plain_output();
+    let output = exit.output.clone();
     assert!(
-        output.contains("timeout_seconds=7"),
+        exit.has_field("timeout_seconds", 7),
         "the cleanup after the failed start should wait under the configured 7 s deadline; tracker output:\n{output}"
     );
 }
@@ -237,7 +237,7 @@ async fn assert_rejected_before_any_service_starts(budgets: NativeTrackerShutdow
     // Assert
     assert_exit_code(&exit, 1);
     // An override from the environment names its key in upper case.
-    let output = exit.plain_output();
+    let output = exit.output;
     let lowercase_output = output.to_lowercase();
     for key in expected_keys {
         assert!(
@@ -301,7 +301,7 @@ async fn it_should_accept_budgets_whose_drains_leave_one_second_of_slack_in_the_
 
     // Assert
     assert_exit_code(&exit, 0);
-    let output = exit.plain_output();
+    let output = exit.output;
     assert!(output.contains(SUCCESS_MESSAGE), "tracker output:\n{output}");
 }
 

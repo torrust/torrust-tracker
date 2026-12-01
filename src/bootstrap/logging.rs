@@ -15,10 +15,12 @@
 //! created without it. The configuration is applied inside the spans of the application setup, so
 //! replacing the formatter at that point would panic for those two styles. Instead, one layer
 //! (`StyleLayers`) holds a formatter for every style. Until the style is applied it tells all of
-//! them about every span and writes the events in the `full` style; from then on it tells only the
+//! them about every span and writes the events in the `json` style; from then on it tells only the
 //! formatter of the applied style, which already knows the spans that are open, so a span is
 //! formatted once, as with a single formatter. Each formatter has its own field formatter, so the
 //! fields of a span are neither missing nor repeated. The style is applied once.
+mod record;
+
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::{Arc, OnceLock};
 
@@ -29,18 +31,19 @@ use tracing::{Event, Subscriber};
 use tracing_subscriber::field::RecordFields;
 use tracing_subscriber::fmt::format::{DefaultFields, FormatFields, Writer};
 use tracing_subscriber::fmt::writer::BoxMakeWriter;
-use tracing_subscriber::fmt::{self, TestWriter};
 use tracing_subscriber::layer::{Context, SubscriberExt as _};
 use tracing_subscriber::registry::LookupSpan;
 use tracing_subscriber::util::SubscriberInitExt as _;
-use tracing_subscriber::{Layer, Registry, reload};
+use tracing_subscriber::{Layer, Registry, fmt, reload};
+
+use self::record::{FlatJson, JsonFields};
 
 /// The position of every style in [`StyleLayers`].
 const FULL: u8 = 0;
 const PRETTY: u8 = 1;
 const COMPACT: u8 = 2;
 const JSON: u8 = 3;
-/// The style is not applied yet: the records are written in the `full` style.
+/// The style is not applied yet: the records are written in the `json` style.
 const STYLE_NOT_APPLIED: u8 = u8::MAX;
 
 const fn style_position(trace_style: &TraceStyle) -> u8 {
@@ -79,20 +82,25 @@ where
     S: Subscriber + for<'span> LookupSpan<'span>,
 {
     fn new(make_writer: &impl Fn() -> BoxMakeWriter, active: Arc<AtomicU8>) -> Self {
-        let full = fmt::layer().with_ansi(true).with_writer(make_writer()).boxed();
+        let full = fmt::layer().with_ansi(false).with_writer(make_writer()).boxed();
         let pretty = fmt::layer()
-            .with_ansi(true)
+            .with_ansi(false)
             .with_writer(make_writer())
             .pretty()
             .with_file(false)
             .boxed();
         let compact = fmt::layer()
             .fmt_fields(CompactFields::default())
-            .with_ansi(true)
+            .with_ansi(false)
             .with_writer(make_writer())
             .compact()
             .boxed();
-        let json = fmt::layer().with_ansi(true).with_writer(make_writer()).json().boxed();
+        let json = fmt::layer()
+            .fmt_fields(JsonFields::default())
+            .with_ansi(false)
+            .event_format(FlatJson)
+            .with_writer(make_writer())
+            .boxed();
 
         Self::from_layers([full, pretty, compact, json], active)
     }
@@ -113,10 +121,10 @@ impl<S> StyleLayers<S> {
         }
     }
 
-    /// The layer that writes the events: the `full` style until the style is applied.
+    /// The layer that writes the events: the `json` style until the style is applied.
     fn event_layer(&self) -> Option<&BoxedLayer<S>> {
         let position = match self.active.load(Ordering::Relaxed) {
-            STYLE_NOT_APPLIED => FULL,
+            STYLE_NOT_APPLIED => JSON,
             active => active,
         };
 
@@ -203,7 +211,7 @@ impl Controls {
 
 /// Builds the subscriber of the tracker process and the controls that change it.
 ///
-/// It starts at level `info`, in the `full` style. `make_writer` is called once for every style,
+/// It starts at level `info`, in the `json` style. `make_writer` is called once for every style,
 /// and every record is written to the writer of its style.
 fn build(make_writer: impl Fn() -> BoxMakeWriter) -> (impl Subscriber + Send + Sync + 'static, Controls) {
     let (level_layer, level) = reload::Layer::new(LevelFilter::INFO);
@@ -217,10 +225,10 @@ fn build(make_writer: impl Fn() -> BoxMakeWriter) -> (impl Subscriber + Send + S
 
 static INSTALLED: OnceLock<Controls> = OnceLock::new();
 
-/// Installs the logging of the process, writing to the same stream as the tracker always has
-/// (standard output). It does nothing when a subscriber is already installed.
+/// Installs the logging of the process, writing to standard error: standard output stays empty. It does
+/// nothing when a subscriber is already installed.
 pub fn install() {
-    let (subscriber, controls) = build(|| BoxMakeWriter::new(TestWriter::default));
+    let (subscriber, controls) = build(|| BoxMakeWriter::new(std::io::stderr));
 
     // `try_init` also sends the records of the `log` crate, which some dependencies use, to the
     // subscriber, with the level of this moment (`info`) as their maximum. Changing the level later
@@ -308,6 +316,11 @@ mod tests {
             text
         }
 
+        /// The bytes written, as they are, colour codes included.
+        fn raw(&self) -> String {
+            String::from_utf8(self.0.lock().expect("the capture is not poisoned").clone()).expect("the capture is UTF-8")
+        }
+
         fn lines(&self) -> Vec<String> {
             self.text().lines().map(str::to_owned).collect()
         }
@@ -342,6 +355,39 @@ mod tests {
             "written: {}",
             captured.text()
         );
+    }
+
+    #[test]
+    fn it_should_write_the_records_before_the_configuration_is_applied_as_json() {
+        // Arrange: nothing applied yet
+        // Act
+        let captured = written_by(|_controls| tracing::info!("a record before the configuration"));
+
+        // Assert
+        let record: serde_json::Value = serde_json::from_str(captured.raw().trim_end()).expect("the record is a JSON object");
+        assert_eq!(record["kind"], "log");
+        assert_eq!(record["message"], "a record before the configuration");
+    }
+
+    #[test]
+    fn it_should_not_write_ansi_colour_codes_in_any_style() {
+        for trace_style in [TraceStyle::Full, TraceStyle::Pretty, TraceStyle::Compact, TraceStyle::Json] {
+            // Arrange
+            let configuration = logging(Threshold::Info, trace_style.clone());
+
+            // Act
+            let captured = written_by(|controls| {
+                controls.apply(&configuration);
+                tracing::info!("a record");
+            });
+
+            // Assert
+            assert!(
+                !captured.raw().contains('\u{1b}'),
+                "style {trace_style}: {:?}",
+                captured.raw()
+            );
+        }
     }
 
     #[test]
@@ -557,7 +603,8 @@ mod tests {
             .find(|line| line.contains("a json record"))
             .expect("the record is written");
         let record: serde_json::Value = serde_json::from_str(line).expect("the record is a JSON object");
-        assert_eq!(record["fields"]["message"], "a json record");
+        assert_eq!(record["message"], "a json record");
+        assert_eq!(record["kind"], "log");
     }
 
     /// The style changes while a span that was created before the change is open.

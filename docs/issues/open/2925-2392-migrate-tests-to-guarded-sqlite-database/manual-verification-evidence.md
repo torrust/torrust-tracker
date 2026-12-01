@@ -209,6 +209,43 @@ After the change (the head of the branch):
 Per-package count for the table of T3: `axum-http-server` leaves 94 files before this change, 84
 after it and 0 after T4.
 
+## T3: axum-rest-api-server
+
+Artifact under test: the head of the `axum-rest-api-server` branch, `test(axum-rest-api-server):
+[#2925] give the tests that need persistence a guard-owned database` (the second commit of the
+branch is the documentation of this section), on `torrust/develop` at the merge of PR 3100, with
+`cargo +stable` 1.100.0, 2026-12-01 (UTC). One script ran the steps in order; every `TMPDIR` was
+fresh (`mktemp -d`) and exported. The command was
+`cargo +stable test -p torrust-tracker-axum-rest-api-server --all-targets --all-features --no-fail-fast`.
+
+Before the change (the parent commit, `packages/axum-rest-api-server` checked out from it):
+
+1. The T4 one-line change (`ephemeral()` sets no database) applied with a script, then the command
+   (10:40:49 to 10:41:15, exit 101): 35 tests fail, 2 in the lib and 33 in the integration binary
+   (V1b counted 31 integration tests; its test files changed since); `ls -A "$TMPDIR" | wc -l`
+   printed 0.
+2. The change restored with `git checkout packages/test-helpers/src/configuration.rs`, then the same
+   command with the current default (10:41:15 to 10:41:26, exit 0): all tests pass and the
+   `data_*.db` count is 67 (total entries 67).
+
+After the change (the head of the branch):
+
+1. `git diff --quiet HEAD -- packages` exited 0 (10:41:26, the package restored). The T4 change
+   applied again, then the command (10:41:26 to 10:41:38, exit 0): 179 lib tests, 2, 63 and 1 more
+   pass; the `TMPDIR` has 0 entries.
+2. `git checkout packages/test-helpers/src/configuration.rs`, then
+   `git diff --quiet HEAD -- packages` exited 0 (10:41:38). The same command with the current
+   default (10:41:38 to 10:41:49, exit 0): the same tests pass, the `data_*.db` count is 30 and
+   the total is 30, so no guard directory is left. The 30 files come from the tests that build their
+   configuration with `ephemeral_public()` or `ephemeral()` and never needed persistence; T4 removes
+   them.
+
+Per-package count for the table of T3: `axum-rest-api-server` leaves 67 files before this change,
+30 after it and 0 after T4. The change converts 37 configuration sites of the integration binary
+(23 in `auth_key`, 13 in `whitelist`, 1 in `stats`), which accounts for the drop of 37 files. The 2
+lib route tests that need persistence also take a guard, but they leave no file in either state,
+because `test_support::api_container` already moves the database into its own temporary directory.
+
 ## Failures and Follow-up
 
 No process failed. V1b was rerun once (see its steps) because the first run's directory was not

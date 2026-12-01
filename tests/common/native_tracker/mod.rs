@@ -54,31 +54,28 @@ pub struct NativeTrackerExit {
 }
 
 impl NativeTrackerExit {
-    /// The output without the ANSI color escapes that the tracker's log formatter writes around
-    /// field names, so assertions can match `name=value`.
-    // Only the shutdown-policy and statistics-disabled binaries match log fields.
+    /// The log records the tracker wrote: every output line that is a JSON object.
+    // Only the shutdown-policy and statistics-disabled binaries read log records.
     #[allow(dead_code)]
-    pub fn plain_output(&self) -> String {
-        strip_ansi_escapes(&self.output)
+    pub fn records(&self) -> Vec<serde_json::Value> {
+        parse_records(&self.output)
+    }
+
+    /// Whether a log record has the numeric field `name` with the value `value`.
+    // Only the shutdown-policy and statistics-disabled binaries read log fields.
+    #[allow(dead_code)]
+    pub fn has_field(&self, name: &str, value: u64) -> bool {
+        self.records().iter().any(|record| record[name] == value)
     }
 }
 
-fn strip_ansi_escapes(text: &str) -> String {
-    let mut plain = String::with_capacity(text.len());
-    let mut characters = text.chars();
-    while let Some(character) = characters.next() {
-        if character == '\u{1b}' {
-            // A color sequence is ESC, `[`, parameters, and a final letter such as `m`.
-            for skipped in characters.by_ref() {
-                if skipped.is_ascii_alphabetic() {
-                    break;
-                }
-            }
-        } else {
-            plain.push(character);
-        }
-    }
-    plain
+/// The JSON objects among the lines of a tracker output, in order.
+fn parse_records(output: &str) -> Vec<serde_json::Value> {
+    output
+        .lines()
+        .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+        .filter(serde_json::Value::is_object)
+        .collect()
 }
 
 /// A running tracker executable isolated in a temporary workspace.
@@ -428,28 +425,19 @@ impl Drop for NativeTracker {
 
 #[cfg(test)]
 mod tests {
-    use super::strip_ansi_escapes;
+    use super::parse_records;
 
     #[test]
-    fn it_should_remove_the_color_escapes_around_a_logged_field() {
+    fn it_should_read_the_json_objects_of_the_output_and_skip_the_other_lines() {
         // Arrange
-        // The formatter writes italic on, reset, dim on, `=`, and reset around a field name and value.
-        let line = [
-            "Waiting ",
-            "\u{1b}[3m",
-            "timeout_seconds",
-            "\u{1b}[0m",
-            "\u{1b}[2m",
-            "=",
-            "\u{1b}[0m",
-            "25",
-        ]
-        .concat();
+        let output = "{\"message\":\"a\",\"timeout_seconds\":25}\nnot a record\n[1,2]\n{\"message\":\"b\"}\n";
 
         // Act
-        let plain = strip_ansi_escapes(&line);
+        let records = parse_records(output);
 
         // Assert
-        assert_eq!(plain, "Waiting timeout_seconds=25");
+        assert_eq!(records.len(), 2);
+        assert_eq!(records[0]["timeout_seconds"], 25);
+        assert_eq!(records[1]["message"], "b");
     }
 }

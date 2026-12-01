@@ -95,8 +95,13 @@ impl PeerKey {
     ///
     /// # Panics
     ///
-    /// Panics if the key's timestamp overflows the internal `i64` type (this is
-    ///  extremely unlikely, happening roughly 292.5 billion years from now).
+    /// Panics if the key expires after
+    /// [`MAX_KEY_EXPIRY`](crate::authentication::key::MAX_KEY_EXPIRY), the
+    /// largest expiry that has a calendar date. A key made by
+    /// [`generate_key`](crate::authentication::key::generate_key) or by
+    /// [`KeysHandler`](crate::authentication::handler::KeysHandler) never
+    /// expires after it. A `PeerKey` built directly, or loaded from a database
+    /// row that holds a later expiry, can.
     #[must_use]
     pub fn expiry_time(&self) -> Option<chrono::DateTime<chrono::Utc>> {
         // We remove the fractions of seconds because we only store the seconds

@@ -13,8 +13,10 @@ semantic-links:
 
 - Status: Partly superseded by
   [Store Agent Skills Flat in `.claude/skills/`](20261116082711_store_agent_skills_flat_in_claude_skills.md):
-  the skills moved from `.github/skills/` to `.claude/skills/` (issue #2866). The other decisions
-  stand.
+  the skills moved from `.github/skills/` to `.claude/skills/` (issue #2866). Also partly superseded
+  by [Use Claude Code as the AI Harness and Prefer Open Agent Standards](20261201093816_use_claude_code_as_the_ai_harness_and_prefer_open_agent_standards.md): the custom agent
+  profiles under `.github/agents/` and the Copilot alignment were removed (issue #2904). The other
+  decisions stand.
 
 ## Description
 

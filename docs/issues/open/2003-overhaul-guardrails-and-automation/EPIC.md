@@ -13,7 +13,7 @@ semantic-links:
     - process-pr-review
   related-artifacts:
     - .claude/skills
-    - .github/agents
+    - .claude/agents
     - .github/workflows
     - .github/workflows/testing.yaml
     - .githooks

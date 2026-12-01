@@ -16,7 +16,8 @@ pub struct Logging {
     #[serde(default = "Logging::default_trace_filter")]
     pub trace_filter: Threshold,
 
-    /// Trace output style. Default is `Full`.
+    /// Trace output style. Possible values are: `json`, `full`, `pretty` and `compact`. Default is
+    /// `json`, the format the global CLI output contract asks for. The text styles are an opt-in.
     #[serde(default = "Logging::default_trace_style")]
     pub trace_style: TraceStyle,
 }
@@ -36,7 +37,7 @@ impl Logging {
     }
 
     const fn default_trace_style() -> TraceStyle {
-        TraceStyle::Full
+        TraceStyle::Json
     }
 }
 
@@ -62,11 +63,11 @@ pub enum Threshold {
 pub enum TraceStyle {
     /// Standard human-readable output.
     Full,
-    /// Pretty-printed output with colours.
+    /// Pretty-printed multi-line output.
     Pretty,
     /// Compact single-line output.
     Compact,
-    /// Structured JSON output.
+    /// One flat JSON object per line, with a `kind`. The default.
     Json,
 }
 
@@ -88,10 +89,10 @@ mod tests {
     use super::{Logging, Threshold, TraceStyle};
 
     #[test]
-    fn it_should_use_info_and_full_as_the_default_logging_configuration() {
+    fn it_should_use_info_and_json_as_the_default_logging_configuration() {
         // Arrange
         let expected_trace_filter = Threshold::Info;
-        let expected_trace_style = TraceStyle::Full;
+        let expected_trace_style = TraceStyle::Json;
 
         // Act
         let logging = Logging::default();

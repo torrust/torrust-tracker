@@ -9,7 +9,7 @@ github-issue: 2766
 spec-path: docs/issues/open/2766-2758-daemon-json-logging/ISSUE.md
 branch: "2766-daemon-json-logging"
 related-pr: null
-last-updated-utc: "2026-11-30 16:05"
+last-updated-utc: "2026-12-01 09:16"
 semantic-links:
   skill-links:
     - create-issue
@@ -159,7 +159,7 @@ The issue is delivered as several pull requests of this one issue: the tasks are
 | T2 | DONE | Write the ADR | 1 | ADR created with `create-adr`. The binary table of the contract ADR is not edited here (EPIC issue 11, #2770, updates the daemon's row). |
 | T3 | DONE | Record the real-artifact reproduction of a normal run and a bind failure | 1 | `manual-verification-evidence.md` R0 completed (it has only the configuration and argument cases). |
 | T4 | DONE | Move the logging setup to the application and install it first (D2, D3) | 1 | Tests first. Same text output and stream as today; "Loading … configuration" records now visible; configuration crate without `tracing-subscriber`; the other entry points and the package tests follow. |
-| T5 | TODO | JSON formatter, stderr, no colour codes, `json` default (D1, D4, D8, D9), with the readers | 2 | Tests first. `logs_parser.rs`, `Docker::logs`, `health.rs`, `shutdown_policy.rs` and the default configs change in the same pull request. |
+| T5 | DONE | JSON formatter, stderr, no colour codes, `json` default (D1, D4, D8, D9), with the readers | 2 | Tests first. `logs_parser.rs`, `Docker::logs`, `health.rs`, `shutdown_policy.rs` and the default configs change in the same pull request. |
 | T6 | TODO | Startup-failure record and exit codes (D5) | 3 | Tests first. One record, `exit_code()` mapping, `invalid_sources.rs` to exit `2`. |
 | T7 | TODO | Argument errors and help as JSON; panic hook (D6) | 3 | Tests first. |
 | T8 | TODO | `docs/logging.md` and the review of the other documents (D7) | 4 | The page, the corrected examples, the "Changes in 4.0.0" section. |
@@ -216,6 +216,7 @@ For the test-producing tasks (T4 to T7), use the `write-unit-test` skill and wor
 - 2026-11-26 19:20 UTC - Claude Code (Fable 5.2) - Addressed the first review round on PR 3081 (CodeRabbit and da2ce7, twelve findings, audit in `docs/pr-reviews/pr-3081-review/PR-REVIEW.md`): a panic that unwinds out of `main` exits `1`; the records that are not log records ignore `trace_filter`; the collision rule of the formatter is complete; the binary table of the contract ADR is left to issue #2770; three example records corrected.
 - 2026-11-27 06:46 UTC - Claude Code (Sonnet 5.5) - First pull request of the issue (tasks T2 to T4): the ADR, the reproduction of a normal run and a bind failure, and the move of the logging setup to the tracker application, which installs it first. The output of every style is unchanged, except that the records of the configuration loading are now written. The evidence is in `manual-verification-evidence.md` (R0b, R0c, R1).
 - 2026-11-30 16:05 UTC - Claude Code (Fable 5.2) - Correction of the entry of 2026-11-27 06:46, which said that the output of every style is unchanged: only the `full` style (the default) was rechecked. In it the lines are unchanged except that the records of the configuration loading are now written and that `Logging initialized` has the target of its new module. In `json`, `pretty` and `compact` the records written before the configuration is applied are in the `full` style until the second pull request of the issue. The four styles are recorded in section R1b of `manual-verification-evidence.md`; the review of pull request 3083 found the wrong claim.
+- 2026-12-01 09:16 UTC - Claude Code (Sonnet 5.5) - Second pull request of the issue (task T5): the `json` style writes one flat record per event (`timestamp`, `level`, `kind`, `target`, `message`, then the fields), every style writes to stderr without colour codes, the records before the configuration is applied are JSON, and the default style is `json`. The shipped configurations no longer set `trace_style`. The readers changed with it: `logs_parser.rs` reads JSON records, `Docker::logs` returns the container's stderr, and the native tracker tests read records and fields instead of text.
 
 ## Acceptance Criteria
 

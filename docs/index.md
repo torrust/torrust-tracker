@@ -73,8 +73,8 @@ complement ADRs, which record accepted architectural decisions.
 
 ## AI Agents
 
-Repository-owned documentation of the current workflows between custom AI-agent profiles. It does
-not replace profile definitions or technically enforce agent transitions.
+Repository-owned documentation of the current workflows between custom AI agents. It does
+not replace agent definitions or technically enforce agent transitions.
 
 | Document                                           | Description                                                                         |
 | -------------------------------------------------- | ----------------------------------------------------------------------------------- |

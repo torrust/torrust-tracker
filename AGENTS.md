@@ -22,7 +22,8 @@ external consumers need.
 - `share/default/` — Default configuration files and fixtures
 - `storage/` — Runtime data (git-ignored)
 - `.tmp/` — Workspace-local temp dir (git-ignored): hook logs and benchmark isolation dirs
-- `.github/workflows/`, `.github/agents/` — CI workflows, custom agents
+- `.github/workflows/` — CI workflows
+- `.claude/agents/` — custom agents
 - `.claude/skills/` — Agent Skills, one flat folder per skill
 
 ## 📦 Package Catalog
@@ -232,8 +233,8 @@ Running the image, volume mappings, ports and Docker Compose usage are in
 ## 🎯 Auto-Invoke Skills
 
 Agent Skills live under [`.claude/skills/`](.claude/skills/), listed by area in
-[`.claude/skills/README.md`](.claude/skills/README.md); custom agents are described in
-[`.github/agents/README.md`](.github/agents/README.md). Skills supplement (not replace) the rules in
+[`.claude/skills/README.md`](.claude/skills/README.md); custom agents live under
+[`.claude/agents/`](.claude/agents/) and are listed in [`docs/agents/README.md`](docs/agents/README.md). Skills supplement (not replace) the rules in
 this file: rules apply always, skills activate when their workflows are needed.
 
 ## 📚 Documentation

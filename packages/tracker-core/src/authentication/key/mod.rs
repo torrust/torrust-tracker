@@ -62,6 +62,20 @@ pub type ParseKeyError = peer_key::ParseKeyError;
 /// [`PeerKey`](crate::authentication::PeerKey).
 pub(crate) const AUTH_KEY_LENGTH: usize = 32;
 
+/// The latest time at which a key can expire: 8210266876799 seconds since the
+/// Unix epoch (`+262142-12-31 23:59:59 UTC`).
+///
+/// It is the largest expiry that has a calendar date, the last second of
+/// [`chrono::DateTime::<Utc>::MAX_UTC`](chrono::DateTime::MAX_UTC). Every
+/// expiring key has an expiry date ([`PeerKey::expiry_time`]), so the domain
+/// does not accept a later expiry. It is far below what a signed 64-bit
+/// database column holds, so every store must hold it.
+///
+/// [`generate_key`] and
+/// [`KeysHandler`](crate::authentication::handler::KeysHandler) return
+/// [`DurationOverflow`] for a key that would expire after it.
+pub const MAX_KEY_EXPIRY: DurationSinceUnixEpoch = Duration::from_secs(8_210_266_876_799);
+
 /// It generates a new permanent random key [`PeerKey`].
 #[cfg(test)]
 #[must_use]
@@ -73,7 +87,7 @@ pub(crate) fn generate_permanent_key() -> PeerKey {
 #[cfg(test)]
 #[must_use]
 pub(crate) fn generate_expiring_key(lifetime: Duration) -> PeerKey {
-    generate_key(Some(lifetime)).expect("the lifetime of a test key must not overflow the clock")
+    generate_key(Some(lifetime)).expect("a test key must not expire after the maximum key expiry")
 }
 
 /// Generates a new random 32-character authentication key (`PeerKey`).
@@ -83,8 +97,9 @@ pub(crate) fn generate_expiring_key(lifetime: Duration) -> PeerKey {
 ///
 /// # Errors
 ///
-/// Returns [`DurationOverflow`] if adding the lifetime to the current time
-/// overflows the clock. A permanent key (`None`) never fails.
+/// Returns [`DurationOverflow`] if the key would expire after
+/// [`MAX_KEY_EXPIRY`], which includes a lifetime that overflows the clock when
+/// added to the current time. A permanent key (`None`) never fails.
 ///
 /// # Arguments
 ///
@@ -103,16 +118,12 @@ pub(crate) fn generate_expiring_key(lifetime: Duration) -> PeerKey {
 /// // Generate a permanent key.
 /// let permanent_key = key::generate_key(None).unwrap();
 ///
-/// // A lifetime that overflows the clock is an error, not a panic.
+/// // A key that would expire after the maximum key expiry is an error, not a panic.
+/// assert!(key::generate_key(Some(key::MAX_KEY_EXPIRY)).is_err());
 /// assert!(key::generate_key(Some(Duration::MAX)).is_err());
 /// ```
 pub fn generate_key(lifetime: Option<Duration>) -> Result<PeerKey, DurationOverflow> {
-    let valid_until = match lifetime {
-        Some(lifetime) => Some(CurrentClock::now_add(&lifetime).ok_or(DurationOverflow {
-            seconds_valid: lifetime.as_secs(),
-        })?),
-        None => None,
-    };
+    let valid_until = lifetime.map(expiry_from_now).transpose()?;
 
     // The key is a secret: nothing logs it, so the log says nothing about the generation.
     Ok(PeerKey {
@@ -121,10 +132,30 @@ pub fn generate_key(lifetime: Option<Duration>) -> Result<PeerKey, DurationOverf
     })
 }
 
-/// Returned by [`generate_key`] when the lifetime added to the current time
-/// overflows the clock.
+/// Computes when a key that is valid for `lifetime` from now expires.
+///
+/// It is the one place that decides whether an expiry is allowed. Only whole
+/// seconds count: the stores keep no fractions of a second.
+///
+/// # Errors
+///
+/// Returns [`DurationOverflow`] if the key would expire after
+/// [`MAX_KEY_EXPIRY`], or if adding the lifetime to the current time overflows
+/// the clock.
+pub(crate) fn expiry_from_now(lifetime: Duration) -> Result<DurationSinceUnixEpoch, DurationOverflow> {
+    match CurrentClock::now_add(&lifetime) {
+        Some(expiry) if expiry.as_secs() <= MAX_KEY_EXPIRY.as_secs() => Ok(expiry),
+        _ => Err(DurationOverflow {
+            seconds_valid: lifetime.as_secs(),
+        }),
+    }
+}
+
+/// Returned by [`generate_key`] when the key would expire after
+/// [`MAX_KEY_EXPIRY`]. A lifetime that overflows the clock when added to the
+/// current time is the same case.
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
-#[error("Invalid peer key duration: {seconds_valid:?}, is not valid")]
+#[error("Invalid peer key duration: {seconds_valid} seconds, the key would expire after the maximum key expiry")]
 pub struct DurationOverflow {
     /// The requested lifetime, in seconds.
     pub seconds_valid: u64,
@@ -239,7 +270,97 @@ mod tests {
         fn it_should_state_the_requested_seconds_in_the_error_message() {
             let error = DurationOverflow { seconds_valid: 100 };
 
-            assert_eq!(error.to_string(), "Invalid peer key duration: 100, is not valid");
+            assert_eq!(
+                error.to_string(),
+                "Invalid peer key duration: 100 seconds, the key would expire after the maximum key expiry"
+            );
+        }
+    }
+
+    mod when_the_key_would_expire_after_the_maximum_key_expiry {
+        use std::time::Duration;
+
+        use chrono::{DateTime, Utc};
+        use rstest::rstest;
+        use torrust_clock::clock;
+        use torrust_clock::clock::stopped::Stopped;
+
+        use crate::authentication::key::{DurationOverflow, MAX_KEY_EXPIRY, generate_key};
+
+        const ONE_SECOND: Duration = Duration::from_secs(1);
+
+        #[test]
+        fn it_should_pin_the_maximum_key_expiry_to_the_last_second_that_has_a_calendar_date() {
+            let last_date_in_seconds = u64::try_from(DateTime::<Utc>::MAX_UTC.timestamp()).unwrap();
+
+            assert_eq!(MAX_KEY_EXPIRY, Duration::from_secs(last_date_in_seconds));
+        }
+
+        #[test]
+        fn it_should_generate_a_key_that_expires_exactly_at_the_maximum() {
+            clock::Stopped::local_set(&Duration::ZERO);
+
+            let key = generate_key(Some(MAX_KEY_EXPIRY)).unwrap();
+
+            assert_eq!(key.valid_until, Some(MAX_KEY_EXPIRY));
+        }
+
+        #[test]
+        fn it_should_give_a_key_that_expires_at_the_maximum_an_expiry_date() {
+            clock::Stopped::local_set(&Duration::ZERO);
+            let key = generate_key(Some(MAX_KEY_EXPIRY)).unwrap();
+
+            let expiry_time = key.expiry_time();
+
+            assert_eq!(
+                expiry_time.map(|date| date.to_string()).as_deref(),
+                Some("+262142-12-31 23:59:59 UTC")
+            );
+        }
+
+        #[rstest]
+        #[case::one_second_after_the_maximum(MAX_KEY_EXPIRY + ONE_SECOND)]
+        #[case::more_seconds_than_a_signed_64_bit_integer_holds(Duration::from_secs(1 << 63))]
+        fn it_should_return_an_error_with_the_requested_seconds(#[case] lifetime: Duration) {
+            clock::Stopped::local_set(&Duration::ZERO);
+
+            let result = generate_key(Some(lifetime));
+
+            assert_eq!(
+                result.unwrap_err(),
+                DurationOverflow {
+                    seconds_valid: lifetime.as_secs()
+                }
+            );
+        }
+
+        #[test]
+        fn it_should_compare_the_expiry_with_the_maximum_and_not_the_lifetime() {
+            let now = Duration::from_secs(100);
+            clock::Stopped::local_set(&now);
+            let lifetime_that_ends_at_the_maximum = MAX_KEY_EXPIRY.checked_sub(now).unwrap();
+
+            let at_the_maximum = generate_key(Some(lifetime_that_ends_at_the_maximum));
+            let after_the_maximum = generate_key(Some(lifetime_that_ends_at_the_maximum + ONE_SECOND));
+
+            assert_eq!(at_the_maximum.unwrap().valid_until, Some(MAX_KEY_EXPIRY));
+            assert_eq!(
+                after_the_maximum.unwrap_err(),
+                DurationOverflow {
+                    seconds_valid: lifetime_that_ends_at_the_maximum.as_secs() + 1
+                }
+            );
+        }
+
+        #[test]
+        fn it_should_ignore_the_fraction_of_a_second_which_no_store_keeps() {
+            let half_a_second = Duration::from_millis(500);
+            clock::Stopped::local_set(&half_a_second);
+
+            let key = generate_key(Some(MAX_KEY_EXPIRY)).unwrap();
+
+            assert_eq!(key.valid_until, Some(MAX_KEY_EXPIRY + half_a_second));
+            assert!(key.expiry_time().is_some());
         }
     }
 
