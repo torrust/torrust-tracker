@@ -139,7 +139,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- | --- |
 | T1 | DONE | Reproduce and classify | Before-count (V1); table of failing tests with their class; package order, naming and remaining SQLite start-up coverage approved by the maintainer. |
 | T2 | DONE | Migrate one package | First pull request (`udp-server`). The pattern review was meant to finish before T3; the maintainer merged PR 3082 with that review pending, so T3 starts without it (progress log, 2026-11-30 16:05 UTC). |
-| T3 | IN_PROGRESS | Migrate the remaining packages | One pull request per package; each records its package count. |
+| T3 | DONE | Migrate the remaining packages | One pull request per package; each records its package count. |
 | T4 | DONE | Default to no database | `ephemeral*()` set no database; `ephemeral_sqlite_database()` removed; `ephemeral_with_no_services()` renamed to `ephemeral_without_services()` in every caller. |
 | T5 | TODO | Recheck | Fresh `TMPDIR` has no SQLite database file or directory after the suite (V2); `linter all` passes. |
 
@@ -344,6 +344,10 @@ on the other groups above. The maintainer approved this list (record: https://gi
   persistence; they take a guard now. The second full run passes and leaves 0 entries (V2). T5 (the close-out
   recheck on `develop`, the acceptance review and the completion review) follows the merge. Evidence:
   section "T4 and V2".
+- 2026-12-01 18:51 UTC - Claude Code (Claude Sonnet 5.5), #2925 implementer - Correction after review of PR 3117: the
+  previous entry says the three tests came from "another pull request (#3055)". #3055 is the issue; the tests
+  came with #3104, which reached `develop` before #3108 merged but after the #3108 branch was measured. The
+  earlier entry is kept. The T3 row of the task table is `DONE`, as the entry before it says.
 
 ## Acceptance Criteria
 

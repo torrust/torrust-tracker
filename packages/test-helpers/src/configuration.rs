@@ -23,10 +23,6 @@ use torrust_tracker_configuration::v3_0_0::udp_tracker::UdpTracker;
 /// > **NOTICE**: You can change the log threshold to `debug` to see the logs of the
 /// > tracker while running the tests. That can be particularly useful when
 /// > debugging tests.
-///
-/// # Panics
-///
-/// Will panic if it can't convert the temp file path to string
 #[must_use]
 pub fn ephemeral() -> Configuration {
     // todo: disable services that are not needed.
@@ -132,8 +128,7 @@ impl Default for SqliteDatabaseGuard {
 /// Like [`ephemeral`], but the `SQLite` database lives in a directory owned by
 /// the returned guard, so it is removed when the guard is dropped.
 ///
-/// [`ephemeral`] is unchanged: it still points at a file in the system temp
-/// directory that nobody deletes.
+/// [`ephemeral`] sets no database.
 #[must_use]
 pub fn ephemeral_with_sqlite_database() -> (Configuration, SqliteDatabaseGuard) {
     let guard = SqliteDatabaseGuard::new();
