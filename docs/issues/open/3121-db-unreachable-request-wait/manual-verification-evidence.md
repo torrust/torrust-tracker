@@ -123,12 +123,15 @@ Conclusion: the UDP client waits 30 seconds on both databases. This is the defec
 - Goal: time an HTTP announce and scrape for a torrent that is not in memory.
 - Status: `DONE`
 
-Steps (database stopped as in R1):
+Steps (database stopped as in R1). `IH` is the 20-byte info-hash `3b245504cf5f11bbdbe1201cea6a6bf45aee1bc2`,
+percent-encoded; each run used a different last byte (`%C0` to `%D8` across the runs) so that the torrent was not in memory:
 
 ```bash
-curl -s -m 100 -w '\n[%{time_total}s http=%{http_code}]\n' "http://127.0.0.1:27070/announce?info_hash=<20 bytes>&peer_id=-qB00000000000000003&port=17548&left=100&event=started&compact=1"
-curl -s -m 100 -w '\n[%{time_total}s http=%{http_code}]\n' "http://127.0.0.1:27070/announce?...&left=0&event=completed&compact=1"
-curl -s -m 100 -w '\n[%{time_total}s http=%{http_code}]\n' "http://127.0.0.1:27070/scrape?info_hash=<20 bytes>"
+IH=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C2
+a() { curl -s -m 100 -w '\n[%{time_total}s http=%{http_code}]\n' "http://127.0.0.1:27070/announce?info_hash=$IH&peer_id=-qB0000000000000000$1&port=17548&left=$2&event=$3&compact=1"; }
+a 3 100 started
+a 3 0 completed
+curl -s -m 100 -w '\n[%{time_total}s http=%{http_code}]\n' "http://127.0.0.1:27070/scrape?info_hash=$IH" | strings
 ```
 
 Observed (MySQL; PostgreSQL gave `[5.002168s http=408]` for announce and `[5.001591s http=408]` for scrape):
@@ -159,12 +162,28 @@ does not say why.
 - Initial state: MySQL, private mode (the config above with `private = true`), a key generated while the database was
   up; `docker stop dbwait-mysql` at 18:07:55.
 
-Steps and observed result:
+Steps (`K` is the key generated while the database was up, `KEY` its value, `IH` a new info-hash):
+
+```bash
+A='Authorization: Bearer MyAccessToken'
+t() { curl -s -m 100 -w '\n[%{time_total}s http=%{http_code}]\n' "$@"; }
+K=$(curl -s -m 10 -X POST -H "$A" http://127.0.0.1:21212/api/v1/key/3600)
+KEY=$(echo "$K" | python3 -c 'import sys,json; print(json.load(sys.stdin)["key"])')
+IH=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%D8
+docker stop dbwait-mysql
+t -X POST -H "$A" http://127.0.0.1:21212/api/v1/key/60
+t -X POST -H "$A" -H 'Content-Type: application/json' -d '{"key":"abcdefghijklmnopqrstuvwxyz012345","seconds_valid":60}' http://127.0.0.1:21212/api/v1/keys
+t -X DELETE -H "$A" http://127.0.0.1:21212/api/v1/key/$KEY
+t -H "$A" http://127.0.0.1:21212/api/v1/keys/reload
+t "http://127.0.0.1:27070/announce/$KEY?info_hash=$IH&peer_id=-qB00000000000000001&port=17548&left=100&event=started&compact=1"
+```
+
+Observed result:
 
 ```text
 --- generate key   POST /api/v1/key/60           [5.001335s http=408]
 --- add key        POST /api/v1/keys            [5.001168s http=408]
---- delete key     DELETE /api/v1/key/<key>     [5.000593s http=408]
+--- delete key     DELETE /api/v1/key/<KEY>     [5.000593s http=408]
 --- reload keys    GET /api/v1/keys/reload      [5.001942s http=408]
 --- private announce with a valid key, new torrent   [5.001620s http=408]
 ```
