@@ -41,7 +41,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 to F3 come from CodeRabbit's review 6137042471 (COMMENTED on the first head, "docs(issues): [#2387] sync the drafts with the JSON logs of #2766"), in source order. CodeRabbit is a bot other than Copilot, so its author class is `Unknown`; severities are CodeRabbit's own labels. F4 to F11 come from da2ce7's review 6137569881 (APPROVED on the head "docs(pr-reviews): [#2387] record the review audit of PR 3115", with eight inline comments), in source order. da2ce7's reviews may come from the maintainer's AI agent, so the author class is `Human` for the account. The `claude[bot]` review 6136952402 only says automated review is disabled for forks and has no findings.
+F1 to F3 come from CodeRabbit's review 6137042471 (COMMENTED on the first head, "docs(issues): [#2387] sync the drafts with the JSON logs of #2766"), in source order. CodeRabbit is a bot other than Copilot, so its author class is `Unknown`; severities are CodeRabbit's own labels. F4 to F11 come from da2ce7's review 6137569881 (APPROVED on the head "docs(pr-reviews): [#2387] record the review audit of PR 3115", with eight inline comments), in source order. da2ce7's reviews may come from the maintainer's AI agent, so the author class is `Human` for the account. F12 to F15 come from da2ce7's review 6139253121 (APPROVED on the head "docs(pr-reviews): [#2387] record round 2 of the review audit of PR 3115", with four inline comments). The `claude[bot]` review 6136952402 only says automated review is disabled for forks and has no findings.
 
 | Finding ID | Review finding reference | Author class | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | ------------ | -------- | -------- | ------------ | ----------- | ------------ |
@@ -56,6 +56,10 @@ F1 to F3 come from CodeRabbit's review 6137042471 (COMMENTED on the first head, 
 | F9 | review-finding:pr-3115-f9 | Human | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3115-f10 | Human | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3115-f11 | Human | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3115-f12 | Human | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3115-f13 | Human | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3115-f14 | Human | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3115-f15 | Human | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -202,12 +206,66 @@ F1 to F3 come from CodeRabbit's review 6137042471 (COMMENTED on the first head, 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3115#discussion_r4760071105
 
+### F12 - the audit log still cites a branch commit id
+
+- PR number: 3115
+- Source review ID: 6139253121
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3115#discussion_r4760314997
+- Concern: da2ce7 noted that the processing log still names the branch commit a1887db17 in two lines, which the `open-pull-request` commit-id check reports.
+- Solution: Both lines name the audit commit by its subject, not by an id.
+- Current-tree verification: `grep -n "audit commit" docs/pr-reviews/pr-3115-review/PR-REVIEW.md` shows both lines.
+- Resolution reference: docs(pr-reviews): [#2387] record round 3 of the review audit of PR 3115
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3115#discussion_r4760384009
+
+### F13 - the job field is read from the abort records
+
+- PR number: 3115
+- Source review ID: 6139253121
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3115#discussion_r4760315008
+- Concern: da2ce7 noted that the SI-13 bullet says the `job` field comes from the final error record, while `assert_aborted_after_the_deadline` reads it from each abort record and only `incomplete_components` comes from the final error line.
+- Solution: The bullet says the `job` field of each `Job was aborted after the shutdown deadline` record and the `incomplete_components` field of the final error record.
+- Current-tree verification: `grep -n "final error record" docs/issues/drafts/2387-si-13-*/ISSUE.md` shows it.
+- Resolution reference: docs(issues): [#2387] correct three recheck bullets after the review of PR 3115
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3115#discussion_r4760384598
+
+### F14 - the SI-9 scope still names timeout_seconds text
+
+- PR number: 3115
+- Source review ID: 6139253121
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3115#discussion_r4760315019
+- Concern: da2ce7 noted that the In Scope item of SI-9 still says tests that read `timeout_seconds=`, while the tests use `has_field("timeout_seconds", …)`.
+- Solution: The scope item names the `timeout_seconds` field and the `has_field` call.
+- Current-tree verification: `grep -n "has_field" docs/issues/drafts/2387-si-9-*/ISSUE.md` shows the item.
+- Resolution reference: docs(issues): [#2387] correct three recheck bullets after the review of PR 3115
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3115#discussion_r4760385198
+
+### F15 - the one place to add a field is flat_record
+
+- PR number: 3115
+- Source review ID: 6139253121
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3115#discussion_r4760315025
+- Concern: da2ce7 noted that since PR 3114 `FlatJson::format_event` and `standalone_record` both build records through `flat_record`, so a field added in `FlatJson` alone would miss the help, usage-error, startup-failure and panic records.
+- Solution: SI-22 names `flat_record` as the one place and says why.
+- Current-tree verification: `grep -n "flat_record" docs/issues/drafts/2387-si-22-*/ISSUE.md` shows it.
+- Resolution reference: docs(issues): [#2387] correct three recheck bullets after the review of PR 3115
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3115#discussion_r4760385696
+
 ## Processing Log
 
 - 2026-12-01 18:03 UTC - The poller returned CodeRabbit's review 6137042471 (COMMENTED, submitted 18:02:32Z) with three inline findings, F1 to F3, on the first head. Two earlier returns of the poller were a `claude[bot]` fork notice and a CodeRabbit "review in progress" comment, neither with a finding.
 - 2026-12-01 18:09 UTC - Fixed F1 to F3 in two commits, pushed them (pre-push hook passed; the head was the second fix commit), replied on the three threads (replies posted by 18:08:42 UTC by `date -u`) and resolved them (`resolveReviewThread` returned `true` for each). The audit was written after the replies and the resolutions, against the skill's order, because the reply URLs are needed in the rows; it rides in the next push.
-- 2026-12-01 18:34 UTC - da2ce7's review 6137569881 (APPROVED, submitted 18:34:24Z, head a1887db17) carried eight inline comments, F4 to F11. The poller reported the approval and I did not read the inline comments until the maintainer asked whether the PR was ready (about 19:40 UTC), so the findings waited about an hour.
-- 2026-12-01 19:54 UTC - Fixed F4 to F11 in two commits, pushed them (pre-push hook passed), replied on the eight threads (replies posted by 19:54:37 UTC by `date -u`) and resolved them. This commit also corrects F6. Their ACK of a1887db17 does not cover the new head.
+- 2026-12-01 18:34 UTC - da2ce7's review 6137569881 (APPROVED, submitted 18:34:24Z, on the head of the first audit commit) carried eight inline comments, F4 to F11. The poller reported the approval and I did not read the inline comments until the maintainer asked whether the PR was ready (about 19:40 UTC), so the findings waited about an hour.
+- 2026-12-01 19:54 UTC - Fixed F4 to F11 in two commits, pushed them (pre-push hook passed), replied on the eight threads (replies posted by 19:54:37 UTC by `date -u`) and resolved them. This commit also corrects F6. Their ACK of the first audit commit does not cover the new head.
+- 2026-12-01 20:12 UTC - da2ce7's review 6139253121 (APPROVED, submitted 20:12:56Z, on the head of the second audit commit) carried four inline comments, F12 to F15, in the same minute as the maintainer's ACK of that head. The poller returned the maintainer's comment first; I read the inline comments from the poller's next return.
+- 2026-12-01 20:18 UTC - Fixed F13 to F15 in one commit and pushed it (pre-push hook passed), replied on the four threads (replies posted by 20:18:32 UTC by `date -u`) and resolved them. This commit also fixes F12. The ACKs of the earlier heads do not cover the new head.
 
 ## Completion Rules
 
