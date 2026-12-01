@@ -11,8 +11,8 @@ last-updated-utc: "2026-12-01 19:47"
 ## Purpose
 
 Record real verification of the behaviour this issue fixes. Part 1 is the **reproduction before the fix** (sections
-R1 to R9, performed on 2026-12-01). Part 2 is the **recheck after the fix** (sections V1 to V8, one per scenario
-M1 to M8 of the specification) and is still empty. Nothing below was invented: the commands are the ones that ran, and
+R1 to R9, performed on 2026-12-01). Part 2 is the **recheck after the fix** (sections V1 to V9, one per scenario
+M1 to M9 of the specification) and is still empty. Nothing below was invented: the commands are the ones that ran, and
 the output is copied from the terminal.
 
 Outcome of the reproduction (see `fix-bug`): **Reproduced.** The wrong outcome itself was observed on a real tracker
@@ -320,10 +320,10 @@ and keeps at most 50 active requests (`udp-server/src/server/request_buffer.rs`)
 
 ## Part 2 - Recheck after the fix
 
-Empty until the implementation. Sections V1 to V8 repeat M1 to M8 of the specification on the final build and name the
+Empty until the implementation. Sections V1 to V9 repeat M1 to M9 of the specification on the final build and name the
 commit subject they ran on.
 
-### V1 to V8
+### V1 to V9
 
 - Status: `TODO`
 

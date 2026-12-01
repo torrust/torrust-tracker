@@ -38,7 +38,8 @@ left `BLOCKED` and this behaviour was found. Not a subissue of the EPIC.
 
 A request that needs the database gets its answer, or a clear failure, within a short and configurable time when the
 database server of a MySQL or PostgreSQL tracker is unreachable, on all of HTTP, UDP and the REST API, and the tracker
-still waits for a database that is only starting when the tracker itself starts.
+still waits for a database that is only starting when the tracker itself starts, and for the background writes of
+completed-download counts that a short outage would otherwise lose.
 
 ## Background
 
@@ -129,14 +130,25 @@ drafter's recommendations, for review.
   for a free pooled connection when all are busy. It also says that a value of 5 or more brings back the empty 408 for
   HTTP and REST, because the tracker's own request timeout fires first.
 
-### 2. Keep the wait at startup
+### 2. Keep the existing 30 second wait at startup and for the background completed-count writes
 
-The startup path (`create_database_tables()` and the loads that follow in `initialize_database_from_configuration`)
-keeps waiting up to 30 seconds for a database that is not ready yet, as today, by retrying the connection failure for a
-bounded startup period instead of relying on the pool. The pool timeout of point 1 then applies only to requests. The
-startup period is a constant in this issue, not a new key, and a test can inject a short one. The implementer chooses
-the mechanism (a bounded retry around the startup calls is the expected one). A tracker started with the database still
-down after the startup period fails as it does today.
+Two paths wait today, by accident of the pool default, for a database that is not ready yet, and both must keep doing
+so, because the pool timeout of point 1 would shorten them to 3 seconds:
+
+- **Startup.** The startup path (`create_database_tables()` and the loads that follow in
+  `initialize_database_from_configuration`) keeps waiting up to 30 seconds, as today. A tracker started with the
+  database still down after that period fails as it does today.
+- **Completed-download writes.** The listener that persists `event=completed` counts is a background task with no
+  client waiting on it, and today a write issued during an outage shorter than 30 seconds is applied (R8: count 1 to 2
+  after a short outage). With a 3 second pool timeout such a write would fail at 3 seconds and, because the listener
+  does not retry, be lost: the fix would turn a recoverable short outage into lost counts. These writes keep the 30
+  second wait. A write that is still failing after it is dropped with an `ERROR`, as today.
+
+Both use one bounded retry of the connection failure, with the period a constant in this issue (not a new key) that a
+test can inject. The pool timeout of point 1 then applies only to requests. The implementer chooses the mechanism (a
+bounded retry around the startup calls and around the writer's calls is the expected one). The retry must be limited
+to failures that happen before a statement has run (a connection that cannot be acquired), so a retry can never apply a
+write twice, and must not retry migration or legacy-schema errors.
 
 ### 3. The reply text stays
 
@@ -168,7 +180,7 @@ first, in its own issue.
 - The `acquire_timeout_in_secs` key for MySQL and PostgreSQL, its default, validation and documentation, including the
   example and container configuration files where the database section is shown.
 - Applying it to the MySQL and PostgreSQL pools.
-- Keeping the startup wait at 30 seconds.
+- Keeping the 30 second wait at startup and for the background completed-count writes.
 - The tests above and the manual verification of M4b of #3000 on MySQL and PostgreSQL.
 
 ### Out of Scope
@@ -218,8 +230,8 @@ Follows [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
    `manual-verification-evidence.md`).
 3. **Regression boundary.** A driver-level test with a closed port (see "Regression Test Strategy").
 4. **Red.** Run that test against the unchanged drivers and record the 30 second wait.
-5. **Fix.** Config key, pool option, startup wait.
-6. **Green and recheck.** Rerun the test, then repeat R1 to R7 like for like on the final build as V1 to V8, after the
+5. **Fix.** Config key, pool option, the kept 30 second wait at startup and for the completed-count writes.
+6. **Green and recheck.** Rerun the test, then repeat R1 to R8 like for like on the final build as V1 to V9, after the
    last production change including review fixes.
 
 ## Regression Test Strategy
@@ -240,10 +252,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1  | TODO   | Failing driver tests (MySQL, PostgreSQL)      | Closed-port test per driver, red against `develop`, output recorded.                                                         |
 | T2  | TODO   | Configuration key                             | `ConnectionInfo` field, default 3, `0` rejected, SQLite rejects it, serialization, tests.                                    |
 | T3  | TODO   | Apply the timeout in the drivers              | Drivers take the timeout and set `acquire_timeout`; T1 tests green; vertical-slice design review after MySQL.                |
-| T4  | TODO   | Startup wait                                  | Bounded 30 second retry in the startup path, injectable period, tests for reachable-in-time and not-reachable.               |
+| T4  | TODO   | Startup and background-write wait             | Bounded 30 second retry for the startup path and the completed-count writer, injectable period, tests for both.            |
 | T5  | TODO   | Container test under `db-compatibility-tests` | Stop, bounded error, start, recovery (or recorded limitation).                                                               |
 | T6  | TODO   | Documentation                                 | Key documented where the database configuration is documented and in the default and container configuration examples.      |
-| T7  | TODO   | Manual verification and evidence              | M1 to M8 on MySQL and PostgreSQL, like-for-like recheck on the final build.                                                  |
+| T7  | TODO   | Manual verification and evidence              | M1 to M9 on MySQL and PostgreSQL, like-for-like recheck on the final build.                                                  |
 | T8  | TODO   | Close-out of #3000 M4b                        | Coordinate with the EPIC #2993 coordinator before editing the archived #3000 spec; point its M4b row at this issue.          |
 
 ## Commit Points
@@ -253,7 +265,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1   | The two failing closed-port tests                          | Commit after focused validation and required review. |
 | T2   | The configuration key with its tests                       | Commit after focused validation and required review. |
 | T3   | The drivers apply the timeout (T1 tests turn green)        | Commit after focused validation and required review. |
-| T4   | The startup wait with its tests                            | Commit after focused validation and required review. |
+| T4   | The startup and background-write wait with its tests       | Commit after focused validation and required review. |
 | T5   | The container test                                         | Commit after focused validation and required review. |
 | T6   | The documentation and configuration examples               | Commit after focused validation and required review. |
 | T7   | The verification evidence                                  | Commit after the final recheck.                      |
@@ -313,6 +325,9 @@ verification, the commit and the pull request. Use Conventional Commit messages 
       check.
 - [ ] AC8: A maintained test fails on the unchanged drivers (a wait of about 30 seconds) and passes after the fix, for
       MySQL and PostgreSQL.
+- [ ] AC9: A completed-download write issued while the database is unreachable is still persisted when the database
+      returns within 30 seconds (the behaviour of R8 on `develop`), and is dropped with an `ERROR` only after that
+      period, as today.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -332,8 +347,8 @@ verification, the commit and the pull request. Use Conventional Commit messages 
 ### Manual Verification Scenarios
 
 Run on MySQL 8.0 and PostgreSQL 16 in containers, with `persistent_torrent_completed_stat = true`, a tracker started
-from the binary, and the outage made with `docker stop` (and once with `docker pause`). M1 to M6 and M8 repeat the
-reproduction R1 to R7 of the evidence file after the fix; M7 is new.
+from the binary, and the outage made with `docker stop` (and once with `docker pause`). M1 to M6, M8 and M9 repeat the
+reproduction R1 to R8 of the evidence file after the fix; M7 is new.
 
 Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
@@ -347,6 +362,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | M6  | Startup before the database                                                      | Stop the database, start the tracker, start the database 10 s later; then repeat with no database     | Starts when the database is up within 30 s; fails after that as today           | TODO   | `manual-verification-evidence.md` section V6    |
 | M7  | The configured value is honored                                                  | Set the key to 1, and to 8; repeat M1 and M2                                                          | UDP answers after 1 s and 8 s; HTTP answers after 1 s and `408` after 5 s       | TODO   | `manual-verification-evidence.md` section V7    |
 | M8  | Frozen database (`docker pause`)                                                 | Pause the container, repeat M1 and M2, unpause, repeat M5                                              | Same bounds as M1 and M2; recovers                                               | TODO   | `manual-verification-evidence.md` section V8    |
+| M9  | Short outage during a completed event                                            | Stop the database, announce `completed` for an in-memory torrent, start the database within 15 s     | Persisted completed count increases after recovery (R8 baseline: 1 to 2)         | TODO   | `manual-verification-evidence.md` section V9    |
 
 Notes:
 
@@ -376,6 +392,7 @@ because the client is thirty lines of socket code that the manual run needs once
 | AC6   | TODO                   |          |
 | AC7   | TODO                   |          |
 | AC8   | TODO                   |          |
+| AC9   | TODO                   |          |
 
 ## Risks and Trade-offs
 
@@ -385,8 +402,11 @@ because the client is thirty lines of socket code that the manual run needs once
   log line says the pool timed out. The reply cannot tell the two causes apart, by design (ADR).
 - **A value of 5 or more hides the reply on HTTP and REST.** Documented, not enforced. Rejecting values at or above the
   5 second request timeout would couple the database configuration to the server timeouts; this issue does not.
-- **Startup wait implemented outside the pool.** A bounded retry must only retry connection failures, never a
-  migration or legacy-schema error, or it would hide real startup problems for 30 seconds. Tests cover both.
+- **Startup and background-write wait implemented outside the pool.** A bounded retry must only retry connection
+  failures, never a migration or legacy-schema error, or it would hide real startup problems for 30 seconds. For the
+  completed-count writes it must also retry only a failure that happens before a statement has run, so a write is never
+  applied twice. Tests cover both. While a write waits, the single sequential listener is busy for up to 30 seconds per
+  event, as today; this issue does not change that.
 - **Scope the spec does not fix.** The dropped completed-count writes, the UDP ring aborts and the missing 408 log line
   remain. They are named so the maintainer can open follow-ups; the fix here shortens each wait from 30 to about 3
   seconds, which reduces but does not remove them.
