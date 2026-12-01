@@ -289,7 +289,7 @@ The REST API messages for an uploaded key (A2) follow the same pattern: the leng
 
 ## Acceptance Criteria
 
-- [x] All required subissues are created and linked.
+- [ ] All required subissues are created and linked. (SI-C, #3116, is created; its GitHub sub-issue link is the maintainer's to add.)
 - [x] Implementation order is explicit and justified.
 - [x] Dependencies and blockers are documented and current.
 - [x] Epic status reflects actual state of linked subissues.
@@ -309,7 +309,7 @@ Reviewed on 2026-12-01 by the EPIC coordinator against the archived specificatio
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | DONE | #2999 and #3000 are created and linked as GitHub sub-issues of #2993, and listed in the Subissues table. SI-C (#3116) was added on 2026-12-01 as row 3; it is `TODO` and its GitHub sub-issue link is the maintainer's to set. |
+| AC1 | TODO | #2999 and #3000 are created and linked as GitHub sub-issues of #2993, and listed in the Subissues table. SI-C (#3116) was added on 2026-12-01 as row 3; it is `TODO` and its GitHub sub-issue link is the maintainer's to set; AC1 stays open until the link exists. |
 | AC2 | DONE | Delivery Strategy: SI-A first (a bug class with known cases), then SI-B (ADR before code); one session at a time (decision 7 of 2026-11-23). |
 | AC3 | DONE | Relation to EPIC #2912 and References: #2912 SI-4 and SI-5 merged first; the overlap with EPIC #2387 (SI-19 after SI-A) and the inputs for EPIC #144 are recorded. |
 | AC4 | DONE | Rows 1 and 2 of the Subissues table (#2999 and #3000) are `DONE` and closed; row 3 (SI-C, #3116) is `TODO`, so the EPIC stays open until it is done. |
