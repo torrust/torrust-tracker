@@ -277,6 +277,16 @@ async fn it_should_answer_503_shutting_down_on_the_health_check_while_the_tracke
         .expect("the 503 body should be a JSON report");
     assert_eq!(report["status"], "Error");
     assert_eq!(report["message"], "shutting down");
+    // The health-check API stops last: it still answers, on a new connection, while the held connection
+    // keeps the drain open. A listener that stops early, with the other components, would refuse it.
+    let still_draining = tokio::time::timeout(
+        std::time::Duration::from_secs(1),
+        reqwest::get(format!("http://{health_check_address}/health_check")), // DevSkim: ignore DS137138
+    )
+    .await
+    .expect("the health-check API should answer a second request while the tracker drains")
+    .expect("the health-check API should still be serving while the held connection keeps the drain open");
+    assert_eq!(still_draining.status(), reqwest::StatusCode::SERVICE_UNAVAILABLE);
 
     drop(held_connection);
     tracker.wait_for_exit().await.expect("tracker should exit after SIGTERM");
