@@ -8,7 +8,6 @@ semantic-links:
     - docs/adrs/20260420200013_adopt_custom_github_copilot_aligned_agent_framework.md
     - docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md
     - docs/adrs/20261116082711_store_agent_skills_flat_in_claude_skills.md
-    - docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md
     - "issue #2904"
 ---
 
