@@ -9,7 +9,7 @@ BIN=$(realpath "$1") || exit 1
 mkdir -p "$2" || exit 1
 W=$(realpath "$2")
 cd "$W" || exit 1
-PROBE="$HERE/../../2993-secrets-and-client-error-text/evidence/udp_probe.py"
+PROBE="$HERE/../../../open/2993-secrets-and-client-error-text/evidence/udp_probe.py"
 strip(){ sed 's/\x1b\[[0-9;]*m//g'; }
 hdr='[metadata]
 app = "torrust-tracker"
