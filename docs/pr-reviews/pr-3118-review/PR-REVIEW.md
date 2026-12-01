@@ -44,12 +44,17 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 Findings F1 to F4 come from review 6137584495 by `da2ce7` (four inline comments: two Minor, one Nit, one Suggestion), approved with `ACK f9eb2aa9e32b31b31f980b45d7934b64e934eaff`, on the head of the commit `docs(issues): [#3116] add issue specification for SI-C of EPIC #2993`. The `claude[bot]` review (6137157155, automated review is disabled for fork pull requests) and the `coderabbitai[bot]` status comment (7320477967, a review-limit notice) hold no actionable assertion and have no row.
 
+Findings F5 to F7 come from review 6137758436 by `coderabbitai[bot]` (three inline comments, each labelled Minor), on the head of the commit `docs(issues): [#2993] list SI-C (#3116) in the EPIC Subissues table`.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3118-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3118-f2 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3118-f3 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3118-f4 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3118-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3118-f6 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3118-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -101,11 +106,48 @@ Findings F1 to F4 come from review 6137584495 by `da2ce7` (four inline comments:
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3118#discussion_r4759115427
 
+### F5 - Keep AC1 open until SI-C is linked
+
+- PR number: 3118
+- Source review ID: 6137758436
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3118#discussion_r4759168556
+- Concern: The EPIC marks AC1 (all required sub-issues created and linked) done while #3116 has no GitHub sub-issue link; the evidence itself says the maintainer still adds it.
+- Solution: AC1 is unchecked with status `TODO` in the EPIC and says it stays open until the link exists; the sub-issue details are unchanged.
+- Current-tree verification: `grep -n 'AC1' docs/issues/open/2993-secrets-and-client-error-text/EPIC.md` shows the unchecked box and the `TODO` row.
+- Resolution reference: docs(issues): [#2993] keep AC1 open until SI-C (#3116) is linked as a sub-issue
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3118#discussion_r4759224714
+
+### F6 - Add the required test-review stops to the plan
+
+- PR number: 3118
+- Source review ID: 6137758436
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3118#discussion_r4759168578
+- Concern: The plan has a design review before the T1 commit but not the maintainer review after the final test increment or the independent Task Reviewer before the PR that `create-issue` requires for test-producing work.
+- Solution: T1 requires the maintainer stop before final verification, commit or pull request; T5 names the independent Task Reviewer; the design review is kept.
+- Current-tree verification: `.claude/skills/create-issue/SKILL.md` requires both stops; rows T1 and T5 of the spec carry them.
+- Resolution reference: docs(issues): [#3116] add the maintainer and Task Reviewer stops to the SI-C plan
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3118#discussion_r4759225172
+
+### F7 - Wait for the shutdown response in M1
+
+- PR number: 3118
+- Source review ID: 6137758436
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3118#discussion_r4759168588
+- Concern: Scenario M1 sends one request right after `SIGTERM`; the signal handler marks not ready shortly after, so it can return `200` although shutdown works.
+- Solution: M1 polls every 100 ms for at most 3 s until the first non-`200` answer and expects `503` there; the pre-signal check and the held-connection setup are unchanged.
+- Current-tree verification: The M1 row of the spec states the poll, its interval and its deadline.
+- Resolution reference: docs(issues): [#3116] poll for the first non-200 answer in the manual scenario M1
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3118#discussion_r4759265322
+
 ## Processing Log
 
 - 2026-12-01 18:35 UTC - Review 6137584495 by `da2ce7` approved the head and wrote `ACK f9eb2aa9e32b31b31f980b45d7934b64e934eaff`.
 - 2026-12-01 18:41 UTC - Started audit after verifying the four claims against the tree; replied on the four threads at 18:41:48 to 18:41:56 UTC, after the fix commits were pushed (committed 18:38 UTC).
 - 2026-12-01 18:42 UTC - Ran `validate-audit-record.py` (0 failures) and resolved the four threads; GraphQL shows no unresolved thread. The audit commit makes the `ACK` of 18:35 UTC stale: the head needs new `ACK`s.
+- 2026-12-01 18:46 UTC - Review 6137758436 by `coderabbitai[bot]` arrived with three inline comments. Verified each against the tree and fixed them in three commits (committed 18:47:28, 18:48:07 and 18:51:12 UTC). Replied on the first two threads at 18:50:46 and 18:50:48 UTC, after the first two commits were pushed, and found the third thread only then; replied on it at 18:53:59 UTC, after its commit was pushed.
 
 ## Completion Rules
 
