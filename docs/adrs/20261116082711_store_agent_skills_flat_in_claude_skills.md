@@ -58,7 +58,7 @@ A folder level between `skills/` and the skill folder is not discovered either. 
   also has a root `CLAUDE.md` that only imports `AGENTS.md` (see
   [`20261201093816_use_claude_code_as_the_ai_harness_and_prefer_open_agent_standards.md`](20261201093816_use_claude_code_as_the_ai_harness_and_prefer_open_agent_standards.md)).
 
-This supersedes the skills location of ADR `20260420200013`; its other decisions stand.
+This supersedes the skills location of ADR `20260420200013`. The later ADR [`20261201093816_use_claude_code_as_the_ai_harness_and_prefer_open_agent_standards.md`](20261201093816_use_claude_code_as_the_ai_harness_and_prefer_open_agent_standards.md) also supersedes that ADR's alignment of the agents with GitHub Copilot; the decisions of ADR `20260420200013` that neither supersedes stand.
 
 ### Alternatives Considered
 
