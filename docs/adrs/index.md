@@ -81,3 +81,4 @@ A `- Status:` header appears in an ADR file only for special terminal states, fo
 - `- Status: Superseded by [ADR link]` — this decision has been replaced by a newer ADR.
 
 Additional states (e.g. `Deprecated`) may be introduced as needed.
+| [20261201093816](20261201093816_use_claude_code_as_the_ai_harness_and_prefer_open_agent_standards.md) | 2026-12-01 | Use Claude Code as the AI harness and prefer open agent standards | Claude Code is the one AI harness and `.github/agents/` is removed; open standards (`AGENTS.md`, Agent Skills) come first, `.claude/agents/` is the one harness-specific place, and harness-specific files only point to the source of truth. |

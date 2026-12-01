@@ -76,11 +76,11 @@ impl RepositoryFiles {
     }
 }
 
-/// Agent Skills and agent profiles have an externally governed top-level schema.
+/// Agent Skills have an externally governed top-level schema.
 #[must_use]
 pub fn ownership(path: &str) -> DocumentOwnership {
     let file_name = file_name(path);
-    if file_name == "SKILL.md" || file_name.ends_with(".agent.md") {
+    if file_name == "SKILL.md" {
         DocumentOwnership::External
     } else {
         DocumentOwnership::Repository
@@ -312,7 +312,7 @@ mod tests {
 
     #[rstest]
     #[case::agent_skill(".claude/skills/example/SKILL.md", DocumentOwnership::External)]
-    #[case::agent_profile(".github/agents/implementer.agent.md", DocumentOwnership::External)]
+    #[case::agent_profile_name_is_repository(".claude/agents/implementer.md", DocumentOwnership::Repository)]
     #[case::root_agent_skill("SKILL.md", DocumentOwnership::External)]
     #[case::repository_document("docs/issues/open/1-example/ISSUE.md", DocumentOwnership::Repository)]
     #[case::skill_named_directory("docs/SKILL.md/notes.md", DocumentOwnership::Repository)]
