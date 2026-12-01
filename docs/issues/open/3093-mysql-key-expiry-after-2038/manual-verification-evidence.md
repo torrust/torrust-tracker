@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3093-mysql-key-expiry-after-2038/ISSUE.md
-last-updated-utc: "2026-12-01 16:10"
+last-updated-utc: "2026-12-01 16:36"
 ---
 
 <!-- cspell:ignore ptest -->
@@ -179,7 +179,7 @@ migration keeps existing rows.
   the test code of the commit `test(tracker-core): [#3093] cover authentication keys that expire after 2038`, checked
   out into the working tree with the MySQL migration file removed (neither is committed again; see step 1). Green
   runs on the commit `fix(tracker-core): [#3093] widen the MySQL keys.valid_until column to BIGINT`, and for MySQL
-  again on the last test commit of the branch (round 1 of the review of the pull request).
+  again on the commit `test(tracker-core): [#3093] name the largest expiry of the legacy MySQL key column` (round 1 of the review of the pull request) and on the merged tree (below).
 - Status: `DONE` (outcome: **Verified**)
 
 #### Steps Performed
@@ -221,7 +221,7 @@ assertion `left == right` failed: keys.valid_until should be bigint
 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 354 filtered out; finished in 7.87s
 ```
 
-Green, step 3 (the MySQL row is the run on the last test commit of the branch; the PostgreSQL and default rows were run on the fix commit, and the commits after it change only the MySQL test):
+Green, step 3 (the MySQL row is the run on the commit `test(tracker-core): [#3093] name the largest expiry of the legacy MySQL key column`; the PostgreSQL and default rows were run on the fix commit, and the commits after it up to then change only the MySQL test; the merged tree is below):
 
 | Run                                         | Result                                                              |
 | ------------------------------------------- | ------------------------------------------------------------------- |
@@ -236,8 +236,9 @@ MySQL 8.4 (step 4) did not run: Docker could not pull the image, with `Head "htt
 Compatibility workflow runs the test on 8.4 for this PR. Its `Database Compatibility MySQL (8.4)` job passed at the
 first head of the PR (job `142567836321`, completed 2026-12-01 10:38 UTC, before the test commits of review round 1)
 and on the commit `docs(pr-reviews): [#3093] record the second review round of PR 3106 in the audit record` (job `142624742084`, completed 2026-12-01 12:07 UTC), which
-carries all the test code of the branch; the commits after it change only documents. The `MySQL (8.0)` job passed
-on both too (jobs `142567836317` and `142624742642`).
+was the last one before the merge of `develop` and the call of the maximum key expiry test on MySQL, and on the
+commit `docs(issues): [#3093] record the merge of develop and the maximum key expiry run on MySQL` (job `142791421357`, completed 2026-12-01 16:18 UTC), which has both. The
+`MySQL (8.0)` job passed on the three too (jobs `142567836317`, `142624742642` and `142791421489`).
 
 #### Conclusion
 
@@ -322,4 +323,4 @@ including the `NULL`. The two requests that answered `500` in V2 (2 and 3) answe
 ## Failures and Follow-up
 
 - MySQL 8.4 could not be run locally (Docker Hub rejected the stored credentials when pulling `mysql:8.4`); the
-  Database Compatibility workflow of the PR covers it (its 8.4 job passed on the first head and on the commit that carries all the test code; see V3).
+  Database Compatibility workflow of the PR covers it (its 8.4 job passed on the first head, before the merge of `develop`, and after it on the commit `docs(issues): [#3093] record the merge of develop and the maximum key expiry run on MySQL`; see V3).
