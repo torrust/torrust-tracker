@@ -760,7 +760,7 @@ a Conventional Commit message with the narrow affected scope, and sign every com
 
 ## Acceptance Criteria
 
-- [ ] AC1: `.claude/agents/` contains the agreed agents, and each loads in Claude Code with no
+- [x] AC1: `.claude/agents/` contains the agreed agents, and each loads in Claude Code with no
       ignored frontmatter key.
 - [x] AC2: `pr-review-handler` declares its model in its frontmatter, and a recorded run shows it
       ran on that model.
@@ -768,16 +768,16 @@ a Conventional Commit message with the narrow affected scope, and sign every com
       fetch to resolved threads, with `validate-audit-record.py` exiting `0`.
 - [x] AC4: The `orchestrator` started the `implementer` and the `task-reviewer` on a real task, and
       each wrote a valid reply file. The implementer started no agent.
-- [ ] AC5: `.github/agents/` no longer exists, and no tracked live document, skill, check or
+- [x] AC5: `.github/agents/` no longer exists, and no tracked live document, skill, check or
       template refers to a removed profile. Closed specifications and merged audit records are
       history and stay unchanged.
-- [ ] AC6: Every rule that only a removed profile held is either in a named skill, or in the agent
+- [x] AC6: Every rule that only a removed profile held is either in a named skill, or in the agent
       file when it is about the role itself (identity, tools, inputs, report format), or listed as
       dropped with its reason, in the inventory `removed-profile-rules.md` in this specification's
       folder.
 - [x] AC7: `docs/agents/orchestration.md` describes the orchestrator-led flow and matches the
       agent files.
-- [ ] AC8: The ADR for D1 and D2 exists at the agreed location, and the governance ADR's inventory
+- [x] AC8: The ADR for D1 and D2 exists at the agreed location, and the governance ADR's inventory
       and review record describe the new adapters.
 - [ ] AC9: The review rounds of the first three pull requests handled by `pr-review-handler` are
       recorded next to the baseline of pull request #2851: 14 rounds, with its split by model.
@@ -847,14 +847,14 @@ None planned.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO                   |          |
+| AC1   | DONE                   | `manual-verification-evidence.md` section V1, "Rerun with all six agents (task T10)", and `evidence/m1-t10-run-records.md`: one recorded probe (session `2ca3ea66-155c-4171-9ab5-035914b5e6c3`) started all six agents; the debug log has a `Preloaded skill` line for every skill of each agent and no ignored key; each agent's tool list and transcript model match its file (checked by the T10 task reviewer against the local debug log, request-cache records and transcripts, `agent-replies/task-reviewer-t10-r2.json`) |
 | AC2   | DONE                   | `.claude/agents/pr-review-handler.md` declares `model: claude-opus-5-5`; `manual-verification-evidence.md` section V2: started from a session on `claude-sonnet-5-5`, the agent's transcript shows `claude-opus-5-5` |
 | AC3   | DONE                   | `manual-verification-evidence.md` section V3: the first review round of pull request #2963 (review `5972182565`, F1 to F6) was processed by `pr-review-handler` in three runs, from the fetch of the threads to the six threads replied to and resolved; `validate-audit-record.py` exited `0`, by the agent's report and again when the session checked; the records and reports are in `evidence/m3-run-records.md` |
 | AC4   | DONE                   | `manual-verification-evidence.md` section V5: in both runs of scenario M5 the orchestrator session started `implementer` and then `task-reviewer` with the `Agent` tool and continued the implementer with `SendMessage` (session transcripts of the scratch checkouts); the ten reply files in `evidence/m5/` are byte-identical to the scratch `agent-replies/` files and pass the validator there; the implementer transcripts use only `Bash`, `Read`, `Edit` and `Grep`, and its `tools` line has no `Agent` |
-| AC5   | TODO                   |          |
-| AC6   | TODO                   |          |
+| AC5   | DONE                   | `.github/agents/` is removed; `git grep` for `.agent.md`, `.github/agents` and the ten profile names outside closed specifications and audit records finds only history (superseded ADR body, progress logs, dated discussions, the EPIC's snapshot inventory, a review record's frontmatter) or text that records the removal (`agent-replies/task-reviewer-t10-r2.json`) |
+| AC6   | DONE                   | `removed-profile-rules.md` has a section for each of the ten profiles, checked against the deleted files at `973477c1f`; every rule is in a named skill, an agent file, or dropped with its reason (`agent-replies/task-reviewer-t10-r1.json` and `-r2.json`) |
 | AC7   | DONE                   | `docs/agents/orchestration.md` (T9) describes the orchestrator-led flow, the task loop with the 3-round limit and the pull-request loop; its agent and artifact tables agree with the frontmatter and bodies of the six files in `.claude/agents/` (reviewed in `agent-replies/task-reviewer-t9-r1.json`) |
-| AC8   | TODO                   |          |
+| AC8   | DONE                   | ADR `20261201093816` in `docs/adrs/` records D1, D2 and D11 and is in the index table; the governance ADR's "Custom agents" and "Tool and MCP preference" rows describe the six agents and the skills' actual tool order, and its review record has the 2026-12-01 entry (`agent-replies/task-reviewer-t10-r2.json`) |
 | AC9   | TODO                   | `manual-verification-evidence.md` section V6: pull request #2963 (T4), the first of three, has 4 rounds with fixes so far (5 reviews with a `FIXED` finding), each on `claude-opus-5-5`, against 14 rounds (19 such reviews) for #2851, both counted as one push of fixes per processing round; final when it merges |
 | AC10  | DONE                   | M5 (task T9): every agent the orchestrator started in both runs has its reply file (implementer rounds 1 to 3, task reviewer rounds 1 and 2); they were written and committed in the scratch specification's `agent-replies/` and are kept as `.txt` copies in `evidence/m5/`, because the repository check rejects a `.json` reply file outside `agent-replies/` (deviation accepted by the T9 review); the copies pass the validator when placed in an `agent-replies/` folder, `{"kind":"summary","files":5,"problems":0}` per run. The M7 evidence is recorded in `manual-verification-evidence.md` section V7: the reviewer of the second execution's run A wrote `task-reviewer-t5-r3.json` after one refusal, and the validator printed `{"kind":"summary","files":3,"problems":0}` for `agent-replies/`; the forced run B ended without a file after 3 refusals and an allowed fourth attempt, and the continuation of run A (which named the rejected `task-reviewer-t5-r4.json`) the same way |
 | AC11  | DONE                   | `manual-verification-evidence.md` section V7: with both hooks, run B was refused 3 times on `SubagentHandback`, allowed on the fourth with the `systemMessage` that the limit was reached; with the stop hook alone it was not held (Claude Code discards the refusal), which is why D17 now registers the program twice |

@@ -12,9 +12,11 @@ local (they hold the contributor's own settings); the lines below are copied fro
 claude -p --model sonnet --debug-file .tmp/m1/debug2.log --output-format json "This is a verification probe; change nothing and run no command that writes. Start each of these six custom agents once, one after the other, with the single task: reply READY, then list the names of every tool you have, one per line: orchestrator, implementer, task-reviewer, pr-review-handler, pr-reviewer, researcher. In your final message give, for each agent, its tool names."
 ```
 
-## Tools each agent reported
+## Tools each agent has
 
-| Agent | Tools it reported |
+The lists are the `state.toolNames` of each agent's request-cache record in the session's `subagents` folder (`jq -r '.state.toolNames[]'`), and each agent also reported the same tools in its READY reply.
+
+| Agent | Tools |
 | --- | --- |
 | `orchestrator` | Agent, SendMessage, Bash, Read, Edit, Write, SubagentHandback |
 | `implementer` | Bash, Read, Edit, Write, SubagentHandback |
