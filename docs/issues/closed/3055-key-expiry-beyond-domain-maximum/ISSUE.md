@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: in-progress
+status: done
 priority: p1
 epic: null
 github-issue: 3055
-spec-path: docs/issues/open/3055-key-expiry-beyond-domain-maximum/ISSUE.md
+spec-path: docs/issues/closed/3055-key-expiry-beyond-domain-maximum/ISSUE.md
 branch: "3055-key-expiry-beyond-domain-maximum"
-related-pr: null
-last-updated-utc: "2026-12-01 09:51"
+related-pr: 3104
+last-updated-utc: "2026-12-01 14:40"
 semantic-links:
   skill-links:
     - create-issue
@@ -185,7 +185,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2  | DONE   | Run them red and record the output                                                     | `Ok` or `DatabaseError` in place of `DurationOverflow`; empty reply and `500`. Evidence V2b. |
 | T3  | DONE   | Fix: `MAX_KEY_EXPIRY`, the shared expiry function, both callers, messages and docs; add the `generate_key`, constant and driver tests | Mutate-then-restore proves the new unit tests. Evidence V2c. |
 | T4  | DONE   | Green run, `linter all`, like-for-like recheck against a real tracker                  | The ten steps of V1: `400` for requests 2 to 7, nothing stored. Evidence V3.   |
-| T5  | IN_PROGRESS | Review loop, completion review                                                         | Checks green, reviews addressed.                                               |
+| T5  | DONE        | Review loop, completion review                                                         | Checks green, reviews addressed.                                               |
 
 ## Commit Points
 
@@ -213,8 +213,8 @@ commit.
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Committer verified spec progress is up to date before commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Committer verified spec progress is up to date before commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -224,6 +224,8 @@ commit.
 - 2026-12-01 09:50 UTC - Claude Code (Claude Fable 5.2) - T3 done: `MAX_KEY_EXPIRY` and `expiry_from_now`, used by `generate_key` and the pre-generated branch; the affected packages and the three driver suites pass; six mutations each fail the expected tests - [evidence](manual-verification-evidence.md) section V2c
 - 2026-12-01 09:51 UTC - Claude Code (Claude Fable 5.2) - T4 done: the ten steps of V1 repeated on the fixed build: `400` on the six requests, only the control key stored, no panic; test-design review written - [evidence](manual-verification-evidence.md) section V3, [test-design review](test-design-review.md)
 - 2026-12-01 09:51 UTC - Claude Code (Claude Fable 5.2) - Completion review: the result matches the Decision table. Small differences, none material: the driver test is a separate entry point (`run_maximum_key_expiry_test`) and not a line of `run_tests`, so MySQL can leave it out; the rule counts whole seconds; a test-only `InMemoryKeyRepository::is_empty`; a notice of the limit in the REST API docs of the auth key context. No retrospective needed
+- 2026-12-01 14:12 UTC - Claude Code (Claude Fable 5.2) - T5 done: fix PR #3104 merged (one round of review fixes; approved by `da2ce7`, maintainer ACK on its head commit) and issue #3055 closed on GitHub; spec archived to `docs/issues/closed/`. The MySQL call to `run_maximum_key_expiry_test` stays with #3093
+- 2026-12-01 14:40 UTC - Claude Code (Claude Fable 5.2) - Review of the archive PR #3111: the archive commit had ticked the reviewer checkpoint and the acceptance criteria, which the author of the work must not do. They are unticked again: no reviewer recorded a criterion-level validation, and the approval and the ACK of #3104 name a commit. The Acceptance Verification table holds the author's evidence for each criterion
 
 ## Acceptance Criteria
 
