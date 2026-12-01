@@ -331,6 +331,11 @@ on the other groups above. The maintainer approved this list (record: https://gi
   each test). The lib cases named "a public tracker with persistence" are renamed "a public
   tracker": the answer does not depend on persistence. Evidence: section "T3:
   axum-rest-api-server".
+- 2026-12-01 16:36 UTC - Claude Code (Claude Sonnet 5.5), #2925 implementer - PR 3108 (`axum-rest-api-server`)
+  merged. Last package: `torrust-tracker` (pull request pending). The 3 `app` tests that need
+  persistence take their configuration from `ephemeral_with_sqlite_database()` (a local guard in
+  each test). With this pull request every package of T3 is migrated; T4 follows. Evidence:
+  section "T3: torrust-tracker (root, `src/app.rs`)".
 
 ## Acceptance Criteria
 
