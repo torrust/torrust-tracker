@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-20-automated-lifecycle-log-check/ISSUE.md
 branch: "{issue-number}-2387-si-20-automated-lifecycle-log-check-spec"
 related-pr: null
-last-updated-utc: "2026-12-01 17:51"
+last-updated-utc: "2026-12-01 19:49"
 semantic-links:
   skill-links:
     - create-issue
@@ -69,6 +69,8 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 - The native fixture configures one HTTP tracker and the health check API only (`tests/common/native_tracker/command.rs:19-34`); "every service enabled" needs a new configuration. Test targets are explicit `[[test]]` entries in `Cargo.toml`. The lifecycle tests are `cfg(unix)`. The fixture merges stdout and stderr (`output.rs`); #2766 moves the logs to stderr. Workspace tests also run inside the container build.
 - The rule "no duration value with a unit suffix" also covers request lines once SI-19 is merged (it renames the `response failed` latency too). Scope and Out of Scope above say how the test checks them.
 - The test-only executable `packages/hung-component-tracker` runs the same lines; the specification decides whether the check covers it.
+
+The bullets below come from the recheck of 2026-12-01 against `develop` `c5d7f8017`, after the JSON logs of #2766 (PRs 3083, 3103 and 3114).
 
 - The JSON record has no span fields (see the finding of SI-12): a line that gets `service_role` and `instance_index` only from a span does not carry them in the default output. The specification of this issue does not rely on a span for them until SI-12 decides.
 
@@ -144,6 +146,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
 - 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
+- 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): dated the lead-in of the recheck bullets.
 
 ## Acceptance Criteria
 

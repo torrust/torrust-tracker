@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-11-read-service-urls-from-structured-fields/ISSUE.md
 branch: "{issue-number}-2387-si-11-read-service-urls-from-structured-fields-spec"
 related-pr: null
-last-updated-utc: "2026-12-01 17:51"
+last-updated-utc: "2026-12-01 19:49"
 semantic-links:
   skill-links:
     - create-issue
@@ -71,7 +71,9 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 - Readers that match a message without reading a value, for the catalogue: `Tracker shutdown signal handlers installed.` (`tests/common/native_tracker/mod.rs:47`, `packages/hung-component-tracker/tests/common/mod.rs:17`), ` panicked at ` (`src/console/ci/e2e/tracker_container.rs:125`).
 - The signal name read from `Torrust tracker shutting down (SIGTERM) ...` is SI-18's (maintainer, 2026-11-24).
 
-- #2766 already moved the readers to the JSON records (PR 3103): `src/console/ci/e2e/logs_parser.rs`, `Docker::logs`, `tests/common/native_tracker/health.rs` (including `parse_started_udp_address`, added by SI-1) and `shutdown_policy.rs` read the `message` field and match `Started on: …`. The record is flat, so a field is a top-level key. This issue replaces those matches with the `service_binding` field.
+The bullets below come from the recheck of 2026-12-01 against `develop` `c5d7f8017`, after the JSON logs of #2766 (PRs 3083, 3103 and 3114).
+
+- #2766 already moved the readers to the JSON records (PR 3103). `src/console/ci/e2e/logs_parser.rs` and `tests/common/native_tracker/health.rs` (including `parse_started_udp_address`, added by SI-1) read the `message` field and match `Started on: …`. `Docker::logs` (`src/console/ci/e2e/docker.rs`) only returns the container's stderr, `parse_records` in `tests/common/native_tracker/mod.rs` parses the records for the native fixture, and `tests/lifecycle/shutdown_policy.rs` asserts that `Started on:` is absent from the raw output. The record is flat, so a field is a top-level key. This issue replaces the matches of the first two readers with the `service_binding` field and changes that assertion.
 
 ## Architectural Decisions
 
@@ -143,6 +145,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
 - 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
+- 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): named the readers that read `message`, those that do not, and the parser risk.
 
 ## Acceptance Criteria
 
@@ -195,7 +198,7 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 ## Risks and Trade-offs
 
 - A reader outside the repository parses `Started on:` (deployment scripts, the demo). Mitigation: listed in "Changes in 4.0.0" with the replacement.
-- The parser depends on the shape of the JSON record that #2766 defines (top-level keys, flat, as #2766 defines it). Mitigation: it reads each field by name through the one parser #2766 provides.
+- The readers depend on the shape of the JSON record (top-level keys, flat; `src/bootstrap/logging/record.rs`). Mitigation: each reads a field by name, through `logs_parser.rs`, `parse_records` or `health.rs`, the readers that #2766 left.
 
 ## Implementation Completion Review
 

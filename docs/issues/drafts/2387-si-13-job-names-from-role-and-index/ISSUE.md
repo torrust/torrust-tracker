@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-13-job-names-from-role-and-index/ISSUE.md
 branch: "{issue-number}-2387-si-13-job-names-from-role-and-index-spec"
 related-pr: null
-last-updated-utc: "2026-12-01 17:51"
+last-updated-utc: "2026-12-01 19:49"
 semantic-links:
   skill-links:
     - create-issue
@@ -50,7 +50,7 @@ Service jobs are named `udp_instance_0_0.0.0.0:6868` and `http_instance_1_0.0.0.
 - Name UDP and HTTP tracker jobs `<service_role>_<instance_index>`.
 - Check the other job names (`http_api`, `health_check_api`, listeners, periodic jobs) for coherence with the service roles and propose renames in the specification pull request. The REST API's role string is `tracker_rest_api` (`packages/primitives/src/service_role.rs:32`) and its target will be `REST_API` (D2), so `http_api` has no single obvious new name.
 - Let the job manager know the identity of a service job, and add `service_role` and `instance_index` to its lines about that job. Today it logs nothing when a job is reserved or spawned; its lines about a job are the shutdown plan, the release, never-asked and the outcome.
-- Update the tests that match job names: the tests in `src/app.rs` and `src/bootstrap/jobs/manager.rs`, and `packages/hung-component-tracker/tests/hung_component_abort.rs:73-80`. `tests/lifecycle/signals.rs` matches no job name.
+- Update the tests that match job names: the tests in `src/app.rs` and `src/bootstrap/jobs/manager.rs`, and `packages/hung-component-tracker/tests/hung_component_abort.rs`. `tests/lifecycle/signals.rs` matches no job name.
 - Update the catalogue of lifecycle lines and the section "Changes in 4.0.0" in `docs/logging.md` for every line this issue changes.
 
 ### Out of Scope
@@ -65,7 +65,9 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 - The 14 job names (`src/app.rs`): `health_check_api` (`:320`); five event listeners (`:402-461`); `udp_server_stats_event_listener`, `udp_server_banning_event_listener`, `udp_ban_cleanup` (`:510-533`); `udp_instance_{idx}_{bind_address}` (`:637`); `http_instance_{idx}_{bind_address}` (`:705`); `http_api` (`:734`); `torrent_cleanup` (`:765`); `peers_inactivity_update` (`:783`).
 - Job names also travel in the fields `waiting_for`, `last_completed_job` and `incomplete_components` (`src/app.rs:178`) and in the text of `SpawnError`.
 - The manager's API is `reserve<N: Into<String>>` and `JobIdentity { id, name }` (`src/bootstrap/jobs/manager.rs:603,677`). `ConfigurationInstanceId` is in `torrust-tracker-primitives`, so the manager can take it without depending on a service package.
-- Tests that match job names: `src/app.rs:1006,1072,1269-1343`, `src/bootstrap/jobs/manager.rs:1828-1897`, `packages/hung-component-tracker/tests/hung_component_abort.rs:73-80` (`job=health_check_api`, `job=hung_component`, sorted `incomplete_components`).
+- Tests that match job names: `src/app.rs:1006,1072,1269-1343`, `src/bootstrap/jobs/manager.rs:1828-1897`, `packages/hung-component-tracker/tests/hung_component_abort.rs:73-80` (the `job` field of the final error record and the sorted `incomplete_components` field).
+
+The bullets below come from the recheck of 2026-12-01 against `develop` `c5d7f8017`, after the JSON logs of #2766 (PRs 3083, 3103 and 3114).
 
 - The JSON record has no span fields (see the finding of SI-12): a line that gets `service_role` and `instance_index` only from a span does not carry them in the default output. The specification of this issue does not rely on a span for them until SI-12 decides.
 
@@ -139,6 +141,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
 - 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
+- 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): the job-name tests are described as reading JSON fields.
 
 ## Acceptance Criteria
 

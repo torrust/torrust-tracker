@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-8-single-listener-identity-field/ISSUE.md
 branch: "{issue-number}-2387-si-8-single-listener-identity-field-spec"
 related-pr: null
-last-updated-utc: "2026-12-01 17:51"
+last-updated-utc: "2026-12-01 19:49"
 semantic-links:
   skill-links:
     - create-issue
@@ -69,7 +69,9 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 - A listener named only in message text: `packages/axum-server/src/signals.rs:33,41,54`, with messages built by the callers (`packages/axum-http-server/src/server.rs:292`, `packages/axum-rest-api-server/src/server.rs:230`, `packages/axum-health-check-api-server/src/server.rs:105`), and `Stopped server running on: http://{}` (`src/bootstrap/jobs/health_check_api.rs:67`).
 - AC3 needs the identity in spawned tasks: the UDP receive loop (`run_udp_server_main`) and the shared HTTP shutdown (`graceful_shutdown_on_cancellation`) run in root spans without `service_role` and `instance_index`. `signals.rs` takes a `SocketAddr`, and `packages/axum-server` depends on neither primitives package.
 
-- The JSON record owns the keys `timestamp`, `level`, `kind`, `target` and `message`, and writes an event field with one of those names as `field_<name>` (`src/bootstrap/logging/record.rs`). A field name of this issue must not be one of them.
+The bullets below come from the recheck of 2026-12-01 against `develop` `c5d7f8017`, after the JSON logs of #2766 (PRs 3083, 3103 and 3114).
+
+- The JSON record owns the keys `timestamp`, `level`, `kind` and `target`, and writes an event field with one of those names as `field_<name>` (and a name that an earlier field took, repeated until it is free); the event's own `message` field is the record's `message` and is not renamed (`src/bootstrap/logging/record.rs`). A field name of this issue must not be one of them.
 
 ## Architectural Decisions
 
@@ -139,6 +141,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
 - 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
+- 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): said that `message` is not renamed.
 
 ## Acceptance Criteria
 
