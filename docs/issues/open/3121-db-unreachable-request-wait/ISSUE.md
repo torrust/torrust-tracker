@@ -287,11 +287,15 @@ passing increment. Use Conventional Commit messages with the narrow scope, signe
 
 - [ ] AC1: With MySQL or PostgreSQL stopped, a UDP announce or scrape that needs the database receives the ADR sentence
       within the configured timeout plus 2 seconds (about 3 seconds by default), instead of after 30 seconds.
-- [ ] AC2: In the same situation an HTTP tracker announce or scrape receives a `failure reason` with the ADR sentence
-      (HTTP `200`, as every HTTP tracker failure) within the same bound, not an empty `408`, and the log holds an
-      `ERROR` with the same request id.
-- [ ] AC3: In the same situation a REST key request (private mode) receives its `500` reply with the ADR reason and a
-      request id within the same bound, not an empty `408`.
+- [ ] AC2: In the same situation, with the default timeout or any configured value below the 5 second request timeout
+      of the HTTP tracker, an HTTP tracker announce or scrape receives a `failure reason` with the ADR sentence (HTTP
+      `200`, as every HTTP tracker failure) within the same bound, not an empty `408`, and the log holds an `ERROR`
+      with the same request id. With a configured value of 5 seconds or more the tracker's own timeout fires first and
+      the client receives the empty `408` after 5 seconds, as today (documented, see AC4).
+- [ ] AC3: In the same situation, with the default timeout or any configured value below the 5 second request timeout
+      of the REST API, a REST key request (private mode) receives its `500` reply with the ADR reason and a request id
+      within the same bound, not an empty `408`. With a configured value of 5 seconds or more it receives the empty
+      `408` after 5 seconds, as today.
 - [ ] AC4: `acquire_timeout_in_secs` (or the name the maintainer picks) is an optional key of `[core.database]` for
       MySQL and PostgreSQL with default 3, rejects `0`, is rejected for SQLite, and is documented, including the
       effect of a value of 5 or more.
