@@ -86,8 +86,8 @@ jq -c 'select(.level == "WARN" or .level == "ERROR")' tracker.log
 # Why did the tracker not start?
 jq -c 'select(.kind == "startup_failure")' tracker.log
 
-# The address of every started service.
-jq -r 'select(.message | startswith("Started on")) | .message' tracker.log
+# The address of every started service, with the service name.
+jq -r 'select(.message | startswith("Started on")) | "\(.target): \(.message)"' tracker.log
 ```
 
 ## Exit codes
