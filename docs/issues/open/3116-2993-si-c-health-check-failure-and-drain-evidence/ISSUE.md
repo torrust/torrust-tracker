@@ -163,11 +163,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | TODO | Add the executable-boundary drain test | The test of D2 in `tests/lifecycle/shutdown_policy.rs` passes with `cargo test --test lifecycle-shutdown-policy`; design review recorded; one red mutation run recorded and reverted. Depends on nothing. |
+| T1 | TODO | Add the executable-boundary drain test | The test of D2 in `tests/lifecycle/shutdown_policy.rs` passes with `cargo test --test lifecycle-shutdown-policy`; design review recorded; one red mutation run recorded and reverted; stop for maintainer review after the final test increment, before final verification, commit or pull request. Depends on nothing. |
 | T2 | TODO | Run M6b case 2 by hand | Scenario M1 run on the binary built from the branch; commands, output and log lines in `manual-verification-evidence.md`. Depends on nothing. |
 | T3 | TODO | Amend the archived SI-B specification | Rows M6b and M4b, AC2b evidence and a progress-log entry, as D1 and D4 describe. Depends on T1 and T2 (their evidence) and on the standalone issue's number. |
 | T4 | TODO | Update the EPIC specification | Subissues row status, AC6 evidence and "Left open" of the Outcome (the row itself is added by the spec-only pull request). Depends on T3. |
-| T5 | TODO | Final verification and review | `linter all`, the lifecycle tests, AC review and completion review. Depends on T1 to T4. |
+| T5 | TODO | Final verification and review | `linter all`, the lifecycle tests, AC review and completion review; the independent Task Reviewer does the final pre-PR review of the completed issue. Depends on T1 to T4. |
 
 ## Commit Points
 
