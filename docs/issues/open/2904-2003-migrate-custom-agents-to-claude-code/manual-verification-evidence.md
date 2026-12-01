@@ -497,9 +497,16 @@ mechanism; the behaviour is that of Claude Code 2.1.318.
 | #3049 | 7 | 10 |
 
 The three pull requests took 4, 5 and 7 rounds with fixes against 14 for the baseline: 16 rounds
-in all, 5.3 on average, and the largest is half of the baseline. Reviews with a `FIXED` finding
-are not lower for every pull request (17 for #3002 against 19), because #3002 got several
-reviews per push while it was open, from four reviewers (CodeRabbit, `da2ce7`, Copilot and Greptile).
+in all, 5.3 on average, and the largest is half of the baseline. The count of reviews with a
+`FIXED` finding is lower than the baseline's 19 for all three (5, 17 and 10), but #3002's 17 is
+close to it, because #3002 got several reviews per push while it was open, from four reviewers
+(CodeRabbit, `da2ce7`, Copilot and Greptile).
+
+Decision of the maintainer, 2026-12-01 (pull request #3112, review of CodeRabbit): the rounds that
+a substitute ran count for AC9, because the substitute followed the agent's file and the split is
+stated above (the agent ran 7 of the 16 rounds). Only #2963 was handled wholly by the agent. The
+measurement is to be repeated on later pull requests, which the agent handles from now on; see
+"Measuring again" below.
 
 What the numbers do not show, and what a reader should not read into them:
 
@@ -522,6 +529,16 @@ What the numbers do not show, and what a reader should not read into them:
   for #2851 alone, whose 14 rounds each pushed a fix.
 - The round definition is the one of the baseline (one push of fixes per processing round), so a
   push that carries only the audit record is not a round, and a round can answer several reviews.
+
+#### Measuring again
+
+The count can be repeated for any later pull request from its audit record
+(`docs/pr-reviews/pr-<number>-review/PR-REVIEW.md`) and the commits of its branch: a round is one
+push of fixes, so list the branch commits with
+`git log --reverse --format='%h %ci %s' <merge>^1..<merge>^2` and the rounds of its Processing Log,
+leave out the rounds that pushed only the audit record, and take the model and the runner of each
+round from the agent's transcript. Later rows go into the table of this section, with their runner
+(`pr-review-handler`, a substitute or the owning session) in the third column.
 
 ### V8 - The transcript shows each request's line (scenario M8)
 
