@@ -19,7 +19,8 @@ semantic-links:
 
 Repository-level. It governs where the repository keeps the definitions of its custom AI agents and
 its agent instructions. It belongs to the AI harness, not to the tracker, and sits in this
-collection until the harness has its own workspace (decision D10 of issue #2904).
+collection for now. Whether the AI-harness ADRs move to a harness workspace is open: the harness
+workspace draft decides it (decision D10 of issue #2904).
 
 ## Description
 
