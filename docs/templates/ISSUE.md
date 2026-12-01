@@ -141,9 +141,11 @@ with the narrow affected scope, and sign every commit with GPG.
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
+- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
+      when reviewers received this folder-style specification (the independent reviewers are
+      named in [Agents and Artifacts](../agents/orchestration.md#agents-and-artifacts))
 - [ ] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
@@ -153,9 +155,16 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 agent, for example `GitHub Copilot (Claude Opus 5.5)`, so later reviews can relate outcomes to
 the model that produced them.
 
+Spec progress logs follow the rules in "Statements in Your Own Records" of
+`.claude/skills/process-pr-review/SKILL.md`, including when to write an entry about a push, reply
+or resolution and where its time comes from.
+
 - YYYY-MM-DD HH:MM UTC - {Role/Agent (model)} - {Update summary} - {Links to evidence}
 
 ## Acceptance Criteria
+
+A reviewer ticks a criterion once it is verified, for example the task reviewer of the
+`review-task` skill; the author of the work leaves the criteria unticked.
 
 - [ ] AC1: {Behavior/outcome that must be true}
 - [ ] AC2: {Behavior/outcome that must be true}
