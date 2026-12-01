@@ -415,9 +415,10 @@ because the client is thirty lines of socket code that the manual run needs once
   completed-count writes it must also retry only a failure that happens before a statement has run, so a write is never
   applied twice. Tests cover both. While a write waits, the single sequential listener is busy for up to 30 seconds per
   event, as today; this issue does not change that.
-- **Scope the spec does not fix.** The dropped completed-count writes, the UDP ring aborts and the missing 408 log line
-  remain. They are named so the maintainer can open follow-ups; the fix here shortens each wait from 30 to about 3
-  seconds, which reduces but does not remove them.
+- **Scope the spec does not fix.** The UDP ring aborts, the missing 408 log line and a completed-count write that is
+  still failing after 30 seconds remain. They are named so the maintainer can open follow-ups. For requests, the fix
+  shortens the wait from 30 to about 3 seconds, which reduces but does not remove the ring aborts; the background
+  completed-count writes keep their 30 second wait (section 2 of the Design), so the 3 seconds does not apply to them.
 - **Assumption.** `sqlx` 0.8.6 keeps its retry semantics. A `sqlx` upgrade can change the default or the loop; the
   closed-port test would catch it.
 
