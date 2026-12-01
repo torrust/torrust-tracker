@@ -134,7 +134,7 @@ impl Docker {
         }
     }
 
-    /// Fetches logs from a Docker container.
+    /// Fetches the logs of a Docker container: what the tracker wrote on stderr, one JSON record per line.
     ///
     /// # Errors
     ///
@@ -143,7 +143,9 @@ impl Docker {
         let output = Command::new("docker").args(["logs", container]).output()?;
 
         if output.status.success() {
-            Ok(String::from_utf8_lossy(&output.stdout).to_string())
+            // The tracker writes its logs on stderr and nothing on stdout, and `docker logs` writes the
+            // stderr of the container on its own stderr.
+            Ok(String::from_utf8_lossy(&output.stderr).to_string())
         } else {
             Err(io::Error::other(format!(
                 "Failed to fetch logs from Docker container {container}"

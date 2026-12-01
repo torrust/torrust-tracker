@@ -42,7 +42,7 @@ pub struct ShutdownBudgets {
 pub struct ChildExit {
     pub status: ExitStatus,
     pub elapsed_since_signal: Duration,
-    /// The child's stdout and stderr, without the ANSI color escapes of the log formatter.
+    /// The child's stdout and stderr: the tracker writes one JSON log record per line on stderr.
     pub output: String,
 }
 
@@ -151,7 +151,7 @@ impl HungComponentTracker {
         ChildExit {
             status,
             elapsed_since_signal,
-            output: strip_ansi_escapes(&self.output()),
+            output: self.output(),
         }
     }
 
@@ -254,24 +254,4 @@ where
             output.push('\n');
         }
     })
-}
-
-/// Removes the ANSI color escapes the log formatter writes around field names, so assertions can
-/// match `name=value`.
-fn strip_ansi_escapes(text: &str) -> String {
-    let mut plain = String::with_capacity(text.len());
-    let mut characters = text.chars();
-    while let Some(character) = characters.next() {
-        if character == '\u{1b}' {
-            // A color sequence is ESC, `[`, parameters, and a final letter such as `m`.
-            for skipped in characters.by_ref() {
-                if skipped.is_ascii_alphabetic() {
-                    break;
-                }
-            }
-        } else {
-            plain.push(character);
-        }
-    }
-    plain
 }
