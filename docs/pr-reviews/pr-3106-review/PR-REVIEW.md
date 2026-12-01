@@ -32,7 +32,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads, F7 is an assertion of its body) and coderabbitai[bot] 6130714112 (F8 and F9, its two inline threads; the body of the review only repeats them as a prompt), then da2ce7 6131128416 (APPROVED; F10 to F14 are its inline comments, F15 is an assertion of its body). Review 6130847251 of coderabbitai[bot] holds only its reply in the thread of F9, withdrawing that finding: no finding and no row. Review 6129277213 (claude[bot], fork notice) and CodeRabbit's rate-limit comment contain no finding and have no row; the account `claude[bot]` is not on the list of reviewers whose findings are processed.
+Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads, F7 is an assertion of its body) and coderabbitai[bot] 6130714112 (F8 and F9, its two inline threads; the body of the review only repeats them as a prompt), then da2ce7 6131128416 (APPROVED; F10 to F14 are its inline comments, F15 is an assertion of its body). Review 6130847251 of coderabbitai[bot] holds only its reply in the thread of F9, withdrawing that finding: no finding and no row. Then da2ce7 6135571191 (APPROVED on the head after the merge of `develop`; F16 is its inline comment). Review 6129277213 (claude[bot], fork notice) and CodeRabbit's rate-limit comment contain no finding and have no row; the account `claude[bot]` is not on the list of reviewers whose findings are processed.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -51,6 +51,7 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 | F13 | review-finding:pr-3106-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3106-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3106-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F16 | review-finding:pr-3106-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -249,6 +250,19 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#issuecomment-7311149690
 
+### F16 - The MySQL 8.4 run cited in the evidence no longer covers all the test code
+
+- PR number: 3106
+- Source review ID: 6135571191
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4757461381
+- Concern: The evidence said the commit whose MySQL 8.4 run it cites carries all the test code of the branch, with only documents after it; the merge of `develop` and the call of the maximum key expiry test on MySQL made that untrue. Lines that said "the last test commit of the branch" also named a later commit than the one the 10.71 s run used.
+- Solution: Named the three commits the 8.4 and 8.0 jobs ran on (the first head, the last one before the merge, and the one after the merge: 8.4 job 142791421357, `success`), said that the first two predate the maximum key expiry call, named the commit of the 10.71 s run by subject, and made the T3 row and the acceptance line of the specification say the same.
+- Current-tree verification: Read V3 (initial state, the step 3 heading, the paragraph on MySQL 8.4) and the failures list of the evidence, and the T3 row and acceptance line of the specification; the job results were read with `gh-bot api repos/torrust/torrust-tracker/commits/<head>/check-runs`: 8.4 and 8.0 `success` on the merged head.
+- Resolution reference: docs(issues): [#3093] say which commits the MySQL 8.4 results ran on after the merge of develop
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4757526985
+
 ## Processing Log
 
 - 2026-12-01 11:44 UTC - Started audit: review 6130430465 of da2ce7 (submitted 2026-12-01 11:36 UTC, APPROVED) has six inline findings (F1 to F6) and one finding in its body (F7), all recorded and decided against the current tree.
@@ -259,6 +273,8 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 - 2026-12-01 11:58 UTC - Review 6130714112 of coderabbitai[bot] (submitted 11:53 UTC, on the head that precedes the commit `docs(pr-reviews): [#3093] record the first review round of PR 3106 in the audit record`): F8 and F9 recorded. Pushed the fix of F8 (`docs(issues): [#3093] state which MySQL 8.4 result exists in the spec and the evidence`), then replied on both threads and resolved them; GraphQL shows 0 unresolved. F9 was already fixed by the commit that follows the head the review read.
 - 2026-12-01 12:22 UTC - Correction: in review round 3 the short commit ids in the entries of 11:48 UTC and 11:58 UTC of this log, and in the Solution of F9 and the verification of F3, were replaced by commit subjects or descriptions, because a branch commit id is not a stable reference (review 6131128416, F10). No other content of those entries changed.
 - 2026-12-01 12:28 UTC - Review 6131128416 of da2ce7 (approved, submitted 12:19 UTC): F10 to F15 recorded. Pushed the fixes (the two commits `docs(issues): [#3093] record the MySQL 8.4 result by commit, quote the log lines whole and fix a doubled word` and `docs(pr-reviews): [#3093] cite commits by subject in the audit record and add the completion rules`), replied on the five threads, edited the PR description and posted the consolidated response (12:27 UTC); resolved the threads, GraphQL shows 0 unresolved.
+- 2026-12-01 16:11 UTC - The branch conflicted with `develop`; merged (the last commit of that group was made at 16:11 UTC) `develop` into it and enabled the maximum key expiry test on MySQL (the commits `Merge torrust/develop into 3093-mysql-key-expiry-after-2038` and `test(tracker-core): [#3093] run the maximum key expiry test on MySQL`), with the commit `docs(issues): [#3093] record the merge of develop and the maximum key expiry run on MySQL`, then pushed. No review finding was involved.
+- 2026-12-01 16:40 UTC - Review 6135571191 of da2ce7 (approved, submitted 16:35 UTC): F16 recorded. Pushed the fix (the commit `docs(issues): [#3093] say which commits the MySQL 8.4 results ran on after the merge of develop`), replied on the thread (16:40 UTC) and resolved it; GraphQL shows 0 unresolved.
 
 ## Completion Rules
 
