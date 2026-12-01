@@ -156,7 +156,7 @@ legacy-schema errors.
 
 ### 3. The reply text stays
 
-The ADR sentence stays. Naming the database ("database not available") is the second option the ADR rejected: the
+The ADR sentence stays. Naming the database (the second option the ADR rejected, "could not read the database") is not done: the
 client can do nothing different, and the text would tie the reply to an implementation detail. The sentence already says
 "try again later", and the request id lets the operator find the cause. The shorter timeout is what makes HTTP and REST
 clients receive it. No ADR is amended. If the maintainer prefers a database-specific text, that is an ADR amendment
