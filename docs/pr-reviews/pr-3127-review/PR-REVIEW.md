@@ -69,6 +69,10 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 | F21 | review-finding:pr-3127-f21 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F22 | review-finding:pr-3127-f22 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F23 | review-finding:pr-3127-f23 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F24 | review-finding:pr-3127-f24 | coderabbitai[bot] | Major | documentation | ORIGINAL | FIXED | OPEN |
+| F25 | review-finding:pr-3127-f25 | coderabbitai[bot] | Major | documentation | ORIGINAL | FIXED | OPEN |
+| F26 | review-finding:pr-3127-f26 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F27 | review-finding:pr-3127-f27 | coderabbitai[bot] | Major | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -345,7 +349,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761949494
 
-### F22 - An entry cites the branch commit 7091f06d1
+### F22 - An entry cites a branch commit by id
 
 - PR number: 3127
 - Source review ID: 6141280553
@@ -371,6 +375,58 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#issuecomment-7327965359
 
+### F24 - F18's reply URL points to an issue comment
+
+- PR number: 3127
+- Source review ID: 6141400110
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761995900
+- Concern: The row of F18 cites an inline discussion but its reply URL was an issue comment.
+- Solution: The reply URL of F18 is the reply on discussion 4761456830, added in the fourth-round commit before this review was posted.
+- Current-tree verification: `grep -n "discussion_r4761959971" docs/pr-reviews/pr-3127-review/PR-REVIEW.md` finds it; the validator passes.
+- Resolution reference: docs(pr-reviews): [#2766] record the reply URLs of the fourth round of the review audit of pull request 3127
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4761995900
+
+### F25 - F21 and F22 still have PENDING reply URLs
+
+- PR number: 3127
+- Source review ID: 6141400110
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761995915
+- Concern: The rows of F21 and F22 held `PENDING` instead of their reply URLs.
+- Solution: Both rows hold the URLs of their replies, added in the fourth-round commit before this review was posted.
+- Current-tree verification: `grep -c PENDING docs/pr-reviews/pr-3127-review/PR-REVIEW.md` prints 0.
+- Resolution reference: docs(pr-reviews): [#2766] record the reply URLs of the fourth round of the review audit of pull request 3127
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4761995915
+
+### F26 - The audit cites a branch commit id
+
+- PR number: 3127
+- Source review ID: 6141400110
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761995924
+- Concern: The F22 heading and an earlier log entry contain the id of a branch commit, which the pre-push scan reports.
+- Solution: Both places say "its head" and name the review instead of the id; a log correction names the edited entry.
+- Current-tree verification: The commit-id check of `open-pull-request` prints nothing for the record.
+- Resolution reference: docs(pr-reviews): [#2766] remove the branch commit id from the review audit of pull request 3127
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4761995924
+
+### F27 - F23's resolution reference is a placeholder
+
+- PR number: 3127
+- Source review ID: 6141400110
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761995932
+- Concern: The F23 row still held `PENDING_F23`; a fix outside the tree cites the URL of the conversation response that states it.
+- Solution: The row cites the conversation comment that states the description edit, added in the fourth-round commit before this review was posted.
+- Current-tree verification: `grep -n "issuecomment-7327965359" docs/pr-reviews/pr-3127-review/PR-REVIEW.md` finds it in the resolution reference of F23.
+- Resolution reference: docs(pr-reviews): [#2766] record the reply URLs of the fourth round of the review audit of pull request 3127
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4761995932
+
 ## Processing Log
 
 - 2026-12-01 20:15 UTC - Review 6139298747 (`claude[bot]`) and CodeRabbit's comment 7324354886 arrived; neither has a finding.
@@ -379,9 +435,10 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - 2026-12-01 20:50 UTC - Pushed the fixes and the record, replied on the nine threads and resolved them.
 - 2026-12-01 21:00 UTC - CodeRabbit's review 6140043278 arrived with F10; committed the fix and added the row before the reply.
 - 2026-12-01 21:23 UTC - Correction of the entry of 20:58 UTC: CodeRabbit's review 6140043278 opened five inline threads, not one; F11 to F14 are the four that were missed. da2ce7's review 6140337941 (F15 to F17) pointed this out. Committed the fixes for F11 to F14, F16 and F17 and added the rows before the replies.
-- 2026-12-01 21:49 UTC - da2ce7's approval 6140722053 of head 7091f06d1 arrived with F18 in its body (a Minor, no inline thread), and his ACK in comment 7326751422. Committed the fix and added the row before the reply; the new commits make that ACK stale.
+- 2026-12-01 21:49 UTC - da2ce7's approval 6140722053 of its head arrived with F18 in its body (a Minor, no inline thread), and his ACK in comment 7326751422. Committed the fix and added the row before the reply; the new commits make that ACK stale.
 - 2026-12-01 22:01 UTC - CodeRabbit's review 6140898957 arrived with two inline findings (F19, F20); committed the fixes and added the rows before the replies.
 - 2026-12-01 22:27 UTC - Correction of the entry of 21:49 UTC: F18 came as inline comment 4761456830 of review 6140722053 (now resolved), not without a thread; its row now names that discussion. Correction of the entries that name a head by a branch commit id: read them as "the head of review 6140722053". da2ce7's approval 6141280553 of the current head arrived with F21 to F23; the description was edited and the rows were added before the replies.
+- 2026-12-01 22:36 UTC - CodeRabbit's review 6141400110 arrived with F24 to F27, written against an earlier snapshot: three were already fixed in the fourth-round commit. The fourth (F26) is a branch commit id in the F22 heading and in the entry of 21:49 UTC; both were edited in place to remove the id, which this entry discloses. Rows added before the replies.
 
 ## Completion Rules
 
