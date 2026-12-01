@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3093-mysql-key-expiry-after-2038/ISSUE.md
-last-updated-utc: "2026-12-01 11:55"
+last-updated-utc: "2026-12-01 12:22"
 ---
 
 <!-- cspell:ignore ptest -->
@@ -175,7 +175,7 @@ migration keeps existing rows.
 ### V3 - Regression tests, red before the fix and green after it
 
 - Goal: show that each regression test fails for the defect and passes for the fix, on the databases it targets.
-- Initial state: branch `3093-mysql-key-expiry-after-2038`, cut from `torrust/develop` at `162e74007`. Red runs on the
+- Initial state: branch `3093-mysql-key-expiry-after-2038`, cut from `torrust/develop` at `162e74007`. Red runs on
   the test code of the commit `test(tracker-core): [#3093] cover authentication keys that expire after 2038`, checked
   out into the working tree with the MySQL migration file removed (neither is committed again; see step 1). Green
   runs on the commit `fix(tracker-core): [#3093] widen the MySQL keys.valid_until column to BIGINT`, and for MySQL
@@ -231,16 +231,17 @@ Green, step 3 (the MySQL row is the run on the last test commit of the branch; t
 
 MySQL 8.4 (step 4) did not run: Docker could not pull the image, with `Head "https://registry-1.docker.io/v2/library/mysql/manifests/8.4": unauthorized: incorrect username or password`
 (a stale Docker Hub credential on this machine; the pull of `8.0` worked from the local cache). The Database
-Compatibility workflow runs the test on 8.4 for this PR: its `Database Compatibility MySQL (8.4)` job passed at the
-first head of the PR (job `142567836321`, completed 2026-12-01 10:38 UTC, before the test commits of review round 1).
-The run at the current head was still queued when this was written; its result is recorded in the progress log of the
-specification when it finishes.
+Compatibility workflow runs the test on 8.4 for this PR. Its `Database Compatibility MySQL (8.4)` job passed at the
+first head of the PR (job `142567836321`, completed 2026-12-01 10:38 UTC, before the test commits of review round 1)
+and on the commit `docs(pr-reviews): [#3093] record the second review round of PR 3106 in the audit record` (job `142624742084`, completed 2026-12-01 12:07 UTC), which
+carries all the test code of the branch; the commits after it change only documents. The `MySQL (8.0)` job passed
+on both too (jobs `142567836317` and `142624742642`).
 
 #### Conclusion
 
 The shared scenario fails at the insert for the reason of the bug (`22003`), and the upgrade test fails at the column
 type, both before the migration exists. With the migration, both pass on MySQL 8.0, and the shared scenario passes on
-PostgreSQL (a comment-only migration is accepted) and on SQLite. MySQL 8.4 was not run locally; it passed in CI at the first head of the PR, and the run at the current head is pending.
+PostgreSQL (a comment-only migration is accepted) and on SQLite. MySQL 8.4 was not run locally; its Database Compatibility job passed in CI (see above).
 
 ### V4 - Like-for-like recheck on a real tracker, after the fix
 
@@ -301,13 +302,13 @@ VERSION()
 ```
 
 The tracker log has no `ERROR` line, and four `API: response ... status_code=200 OK` lines, in the order of the
-requests (colour codes removed):
+requests (colour codes removed, the lines quoted whole):
 
 ```text
-2026-12-01T10:12:27.089172Z  INFO request{method=POST uri=/api/v1/keys?token=***}: API: response latency_ms=1 status_code=200 OK
-2026-12-01T10:12:27.097430Z  INFO request{method=POST uri=/api/v1/keys?token=***}: API: response latency_ms=1 status_code=200 OK
-2026-12-01T10:12:27.106612Z  INFO request{method=POST uri=/api/v1/key/***?token=***}: API: response latency_ms=1 status_code=200 OK
-2026-12-01T10:12:27.114552Z  INFO request{method=POST uri=/api/v1/keys?token=***}: API: response latency_ms=1 status_code=200 OK
+2026-12-01T10:12:27.089172Z  INFO request{method=POST uri=/api/v1/keys?token=*** version=HTTP/1.1 request_id="0942187a-e087-4cc0-8190-d35c11f00fd0"}: API: response latency_ms=1 status_code=200 OK server_socket_addr=127.0.0.1:41293 service_binding=http://127.0.0.1:41293/ request_id=0942187a-e087-4cc0-8190-d35c11f00fd0
+2026-12-01T10:12:27.097430Z  INFO request{method=POST uri=/api/v1/keys?token=*** version=HTTP/1.1 request_id="7e79865b-72eb-442c-a5cc-285eb2b5426c"}: API: response latency_ms=1 status_code=200 OK server_socket_addr=127.0.0.1:41293 service_binding=http://127.0.0.1:41293/ request_id=7e79865b-72eb-442c-a5cc-285eb2b5426c
+2026-12-01T10:12:27.106612Z  INFO request{method=POST uri=/api/v1/key/***?token=*** version=HTTP/1.1 request_id="61818b43-6020-4322-bc55-ee54d0744a96"}: API: response latency_ms=1 status_code=200 OK server_socket_addr=127.0.0.1:41293 service_binding=http://127.0.0.1:41293/ request_id=61818b43-6020-4322-bc55-ee54d0744a96
+2026-12-01T10:12:27.114552Z  INFO request{method=POST uri=/api/v1/keys?token=*** version=HTTP/1.1 request_id="08552c29-29c5-4740-af3e-4e333893c916"}: API: response latency_ms=1 status_code=200 OK server_socket_addr=127.0.0.1:41293 service_binding=http://127.0.0.1:41293/ request_id=08552c29-29c5-4740-af3e-4e333893c916
 ```
 
 #### Conclusion
@@ -319,4 +320,4 @@ including the `NULL`. The two requests that answered `500` in V2 (2 and 3) answe
 ## Failures and Follow-up
 
 - MySQL 8.4 could not be run locally (Docker Hub rejected the stored credentials when pulling `mysql:8.4`); the
-  Database Compatibility workflow of the PR covers it (passed at the first head, pending at the current one; see V3).
+  Database Compatibility workflow of the PR covers it (its 8.4 job passed on the first head and on the commit that carries all the test code; see V3).

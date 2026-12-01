@@ -9,7 +9,7 @@ github-issue: 3093
 spec-path: docs/issues/open/3093-mysql-key-expiry-after-2038/ISSUE.md
 branch: "3093-mysql-key-expiry-after-2038"
 related-pr: 3106
-last-updated-utc: "2026-12-01 11:55"
+last-updated-utc: "2026-12-01 12:22"
 semantic-links:
   skill-links:
     - create-issue
@@ -181,7 +181,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T0  | DONE   | Analyze and reproduce at the store seam and on a real tracker                          | Evidence file sections V1 and V2.                                                                                         |
 | T1  | DONE   | Write the two regression tests                                                         | The tests compile; no production change yet.                                                                              |
 | T2  | DONE   | Run them red on MySQL 8.0 and record the output                                        | Shared scenario fails with `22003`; upgrade test fails at the column type. Output in the evidence file (V3).              |
-| T3  | DONE   | Fix: the migration files in the three backend folders; the migration counts in the tests | `run_mysql_driver_tests` green on MySQL 8.0 locally; on MySQL 8.4 it passed in the Database Compatibility workflow at the first head of the PR, and the run at the current head is pending (V3). `run_postgres_driver_tests` and the SQLite tests green (V3). |
+| T3  | DONE   | Fix: the migration files in the three backend folders; the migration counts in the tests | `run_mysql_driver_tests` green on MySQL 8.0 locally; on MySQL 8.4 its Database Compatibility job passed at the first head of the PR and on the commit `docs(pr-reviews): [#3093] record the second review round of PR 3106 in the audit record` (V3). `run_postgres_driver_tests` and the SQLite tests green (V3). |
 | T4  | DONE   | `linter all`, then the like-for-like recheck on a real tracker                         | On the database state of V2 (an `INT` column with rows), the fixed tracker migrates at startup, keeps both rows, and requests 2 and 3 of V2 answer `200` (V4). |
 | T5  | IN_PROGRESS   | Review loop, completion review                                                         | Checks green, reviews addressed.                                                                                          |
 
@@ -234,7 +234,7 @@ each passing increment is recorded in `test-design-review.md` in this folder, be
       endpoint with the same duration answer `200`.
 - [x] AC5: No migration file that `develop` already has is modified.
 - [x] `linter all` exits with code `0`
-- [x] Relevant tests pass (MySQL 8.4: passed in the Database Compatibility workflow at the first head of the PR, not run locally; the run at the current head is pending, see V3)
+- [x] Relevant tests pass (MySQL 8.4: not run locally; its Database Compatibility job passed at the first head of the PR and on the commit `docs(pr-reviews): [#3093] record the second review round of PR 3106 in the audit record`, see V3)
 - [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 - [x] Documentation is updated when behavior/workflow changes (none needed: the migration runs at startup and no setting changes)
