@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-13-job-names-from-role-and-index/ISSUE.md
 branch: "{issue-number}-2387-si-13-job-names-from-role-and-index-spec"
 related-pr: null
-last-updated-utc: "2026-12-01 19:49"
+last-updated-utc: "2026-12-01 20:14"
 semantic-links:
   skill-links:
     - create-issue
@@ -65,7 +65,7 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 - The 14 job names (`src/app.rs`): `health_check_api` (`:320`); five event listeners (`:402-461`); `udp_server_stats_event_listener`, `udp_server_banning_event_listener`, `udp_ban_cleanup` (`:510-533`); `udp_instance_{idx}_{bind_address}` (`:637`); `http_instance_{idx}_{bind_address}` (`:705`); `http_api` (`:734`); `torrent_cleanup` (`:765`); `peers_inactivity_update` (`:783`).
 - Job names also travel in the fields `waiting_for`, `last_completed_job` and `incomplete_components` (`src/app.rs:178`) and in the text of `SpawnError`.
 - The manager's API is `reserve<N: Into<String>>` and `JobIdentity { id, name }` (`src/bootstrap/jobs/manager.rs:603,677`). `ConfigurationInstanceId` is in `torrust-tracker-primitives`, so the manager can take it without depending on a service package.
-- Tests that match job names: `src/app.rs:1006,1072,1269-1343`, `src/bootstrap/jobs/manager.rs:1828-1897`, `packages/hung-component-tracker/tests/hung_component_abort.rs:73-80` (the `job` field of the final error record and the sorted `incomplete_components` field).
+- Tests that match job names: `src/app.rs:1006,1072,1269-1343`, `src/bootstrap/jobs/manager.rs:1828-1897`, `packages/hung-component-tracker/tests/hung_component_abort.rs:73-80` (the `job` field of each `Job was aborted after the shutdown deadline` record and the sorted `incomplete_components` field of the final error record).
 
 The bullets below come from the recheck of 2026-12-01 against `develop` `c5d7f8017`, after the JSON logs of #2766 (PRs 3083, 3103 and 3114).
 
@@ -142,6 +142,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
 - 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
 - 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): the job-name tests are described as reading JSON fields.
+- 2026-12-01 20:14 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 3 of PR 3115 (da2ce7): the `job` field is read from the abort records.
 
 ## Acceptance Criteria
 

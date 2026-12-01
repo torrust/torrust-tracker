@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-22-run-id-on-every-record/ISSUE.md
 branch: "{issue-number}-2387-si-22-run-id-on-every-record-spec"
 related-pr: null
-last-updated-utc: "2026-12-01 19:49"
+last-updated-utc: "2026-12-01 20:14"
 semantic-links:
   skill-links:
     - create-issue
@@ -66,7 +66,7 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 
 The bullets below come from the recheck of 2026-12-01 against `develop` `c5d7f8017`, after the JSON logs of #2766 (PRs 3083, 3103 and 3114).
 
-- The JSON record is built in one place (`FlatJson` in `src/bootstrap/logging/record.rs`), where the field is added. The `full`, `pretty` and `compact` styles use the stock formatters of `tracing-subscriber`, so the text styles do not show a field added there; the specification says which styles show `run_id` (open in the `decisions.md` of #2766, section Consequences). `run_id` is not a reserved key.
+- The JSON record is built in one place, `flat_record` in `src/bootstrap/logging/record.rs`, which `FlatJson::format_event` and `standalone_record` (the help, usage-error, startup-failure and panic records) both call; a field added in `FlatJson` alone would miss those four kinds, and `run_id` goes on every record. The `full`, `pretty` and `compact` styles use the stock formatters of `tracing-subscriber`, so the text styles do not show a field added there; the specification says which styles show `run_id` (open in the `decisions.md` of #2766, section Consequences). `run_id` is not a reserved key.
 
 ## Architectural Decisions
 
@@ -135,6 +135,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
 - 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
 - 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): dated the lead-in of the recheck bullets.
+- 2026-12-01 20:14 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 3 of PR 3115 (da2ce7): the one place is `flat_record`.
 
 ## Acceptance Criteria
 

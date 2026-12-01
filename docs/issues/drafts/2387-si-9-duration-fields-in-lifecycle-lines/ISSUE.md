@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-9-duration-fields-in-lifecycle-lines/ISSUE.md
 branch: "{issue-number}-2387-si-9-duration-fields-in-lifecycle-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-01 19:49"
+last-updated-utc: "2026-12-01 20:14"
 semantic-links:
   skill-links:
     - create-issue
@@ -52,7 +52,7 @@ The same kind of value appears as `timeout_seconds=25`, `drain_timeout=15s`, `re
 - Rule 2: the suffix `_in_secs` or `_in_ms`.
 - Rule 3: a configured duration uses its configuration key, prefixed with its section when ambiguous: `shutdown_deadline_in_secs`, `http_drain_in_secs`, `udp_request_drain_in_secs`, `event_listener_drain_in_secs`, `cookie_lifetime_in_secs`, `ip_bans_reset_interval_in_secs`. Three keys have no unit yet (`max_peer_timeout`, `inactive_peer_cleanup_interval` and the UDP tracker's `cookie_lifetime`); for them the log uses the name SI-4 gives them (`max_peer_timeout_in_secs`, `inactive_peer_cleanup_interval_in_secs`, `cookie_lifetime_in_secs`). This is the one exception to rule 3, recorded in D6.
 - Rule 4: a measured duration is `elapsed_in_ms`, an integer. This issue renames existing measured durations in lifecycle lines; new ones come with SI-17 and SI-18.
-- Update the tests that read `timeout_seconds=` (`tests/lifecycle/shutdown_policy.rs`, `tests/common/native_tracker/mod.rs`).
+- Update the tests that read the `timeout_seconds` field (`has_field("timeout_seconds", …)`) (`tests/lifecycle/shutdown_policy.rs`, `tests/common/native_tracker/mod.rs`).
 - Update the catalogue of lifecycle lines and the section "Changes in 4.0.0" in `docs/logging.md` for every line this issue changes.
 
 ### Out of Scope
@@ -148,6 +148,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
 - 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
 - 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): said that `message` is not renamed and that the readers of `timeout_seconds` read a JSON field.
+- 2026-12-01 20:14 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 3 of PR 3115 (da2ce7): the scope names the field, not the text.
 
 ## Acceptance Criteria
 
