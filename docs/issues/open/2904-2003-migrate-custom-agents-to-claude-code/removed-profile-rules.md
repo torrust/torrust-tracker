@@ -1,16 +1,6 @@
 ---
 semantic-links:
   related-artifacts:
-    - .github/agents/copilot-suggestions-handler.agent.md
-    - .github/agents/task-reviewer.agent.md
-    - .github/agents/complexity-auditor.agent.md
-    - .github/agents/implementer.agent.md
-    - .github/agents/committer.agent.md
-    - .github/agents/planner.agent.md
-    - .github/agents/pr-reviewer.agent.md
-    - .github/agents/researcher.agent.md
-    - .github/agents/github-operator.agent.md
-    - .github/agents/clippy-fixer.agent.md
     - .claude/agents/pr-review-handler.md
     - .claude/agents/task-reviewer.md
     - .claude/agents/implementer.md

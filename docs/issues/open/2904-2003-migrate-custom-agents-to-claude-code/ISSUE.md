@@ -7,9 +7,9 @@ priority: p1
 epic: 2003
 github-issue: 2904
 spec-path: docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md
-branch: "2904-t9-orchestrator"
+branch: "2904-t10-end-of-github-agents"
 related-pr: null
-last-updated-utc: "2026-11-30 17:04"
+last-updated-utc: "2026-12-01 09:42"
 semantic-links:
   skill-links:
     - create-issue
@@ -22,8 +22,8 @@ semantic-links:
     - .claude/skills/review-pr/SKILL.md
     - .claude/skills/commit-changes/SKILL.md
     - .claude/skills/fix-clippy-warnings/SKILL.md
-    - .github/agents
-    - .github/agents/README.md
+    - .claude/agents
+    - docs/agents/README.md
     - AGENTS.md
     - docs/agents/README.md
     - docs/agents/orchestration.md
@@ -645,7 +645,7 @@ on are merged.
 | T7  | DONE   | `pr-reviewer` | The agent file with the pinned model; the reply rule in `review-pr` |
 | T8  | DONE   | `researcher` | The agent file, which preloads the new skill `research-external-evidence` (the workflow, the report and the boundaries, which no skill held) |
 | T9  | DONE   | `orchestrator` | The agent file; `docs/agents/orchestration.md` rewritten for the orchestrator-led flow, with the 3-round limit; the issue template checkpoints; scenario M5 recorded |
-| T10 | TODO   | End of `.github/agents/` | `.github/agents/` removed, with the rules of the `agent-review-report-contract` check that name the profiles and `docs/templates/AGENT-REVIEW-REPORTS.md`; the rest of that check kept and passing; the one-commit-per-lint rule in `fix-clippy-warnings`; the inventory `removed-profile-rules.md` completed for all ten profiles (AC6); `AGENTS.md`, `docs/agents/README.md`, `docs/templates/AGENT-REVIEW-REPORTS.md`, the `frontmatter-validator` rule and the governance ADR updated, with the line of ADR `20261116082711` that says there is no repository `CLAUDE.md`, which T2 made untrue; the new ADR, and the ADR-move item added to the scope of the harness-workspace draft (D10) |
+| T10 | DONE   | End of `.github/agents/` | `.github/agents/` removed, with the rules of the `agent-review-report-contract` check that name the profiles and `docs/templates/AGENT-REVIEW-REPORTS.md`; the rest of that check kept and passing; the one-commit-per-lint rule in `fix-clippy-warnings`; the inventory `removed-profile-rules.md` completed for all ten profiles (AC6); `AGENTS.md`, `docs/agents/README.md`, `docs/templates/AGENT-REVIEW-REPORTS.md`, the `frontmatter-validator` rule and the governance ADR updated, with the line of ADR `20261116082711` that says there is no repository `CLAUDE.md`, which T2 made untrue; the new ADR, and the ADR-move item added to the scope of the harness-workspace draft (D10) |
 | T11 | TODO   | Measurement | Review rounds recorded for the first three pull requests handled by `pr-review-handler` (scenario M6); the pull requests of this issue count |
 | T12 | TODO   | Close-out pull request | Completion review, specification moved to `docs/issues/closed/`, EPIC row `DONE` |
 
@@ -755,6 +755,7 @@ a Conventional Commit message with the narrow affected scope, and sign every com
 - 2026-11-26 16:17 UTC - Claude Code (Claude Sonnet 5.5) - Pull request #3070 merged on 2026-11-26 at 16:16 UTC (task T7). Task T8 implemented on its own branch: the agent `researcher` (model `inherit`, tools `Bash`, `Read`, `Write`, `Grep`, `Glob`, `WebFetch` and `WebSearch`, no agent started, reply file `researcher-<subject>-r<round>.json` with the verdicts `DONE`, `QUESTION` and `BLOCKED`) and the new skill `research-external-evidence`. Decision of the task, on the model of the one taken for the implementer in task T6: the specification lists only the agent file for T8, but no skill held the research workflow, and the first reviews of T6 and T7 failed on workflow text that lived only in an agent file (proposal P2, policy 7 of `AGENTS.md`), so the workflow, the report and the boundaries are in a skill that the agent preloads. `removed-profile-rules.md` has the rows of `researcher`.
 - 2026-11-26 16:23 UTC - Claude Code (Claude Sonnet 5.5) - Task review of T8, round 1 (`REVIEW_PASSED`, four minor findings, two nits and one suggestion, none blocking): the clones are deleted before the report, the read-only boundary names the reply file and the clones in `.tmp/` as its exceptions, the dropped `create-issue` link and the index table are fixed, the Explore pointer has an inventory row, and the skill points to `docs/research/AGENTS.md`. Open check, for scenario M1 of AC1 in the task that reruns it: that `WebFetch` and `WebSearch` load for the `researcher` agent, because a tool missing from a started agent is dropped without a message (section V1 of `manual-verification-evidence.md`); if they do not, `ToolSearch` is added to the agent's tools. Reply: `agent-replies/task-reviewer-t8-r1.json`.
 - 2026-11-30 17:04 UTC - Claude Code (Claude Sonnet 5.5) - Task T9: added `.claude/agents/orchestrator.md`, rewrote `docs/agents/orchestration.md` for the orchestrator-led flow and changed the checkpoints of `docs/templates/ISSUE.md` to name the reply files; scenario M5 ran twice on a scratch task (`claude --agent orchestrator`, and a normal session told to take the role), each time with the planted question relayed to the contributor, an implementer and a task reviewer reply file for every round, and the review passing in round 2; this session played the contributor; recorded in `manual-verification-evidence.md` section V5, with the reply files in `evidence/m5/`. The completion review found no lesson beyond the T9 findings, so no `implementation-retrospective.md` is needed. The independent task review of T9 (`task-reviewer-t9-r1.json`) passed with five minor findings, fixed in the same pull request: the guide no longer says the stop hook guarantees the file, who commits the reply files and who owns each record is stated, a question round counts toward the limit, one pull request for each task is covered, and V5 records the sessions.
+- 2026-12-01 09:42 UTC - Claude Code (Claude Sonnet 5.5) - Task T10: pull request #3094 (T9) merged; removed `.github/agents/` and completed the inventory `removed-profile-rules.md` with `github-operator` and `clippy-fixer` (the four rows that waited for the orchestrator now name its agent file); the one-commit-per-lint rule moved into `fix-clippy-warnings`; the `agent-review-report-contract` check lost its rules about the profiles and `docs/templates/AGENT-REVIEW-REPORTS.md` and still passes, and the `frontmatter-validator` rule for `.agent.md` files is gone; `AGENTS.md`, `docs/agents/README.md` (now the agent catalog), the orchestration guide, the review-report template, the governance ADR (inventory row, references and a review record) and the skills ADR (the line about a repository `CLAUDE.md`) are updated; the new ADR `20261201093816` records D1 and D2 and supersedes the Copilot-alignment part of ADR `20260420200013`; the harness-workspace draft lists moving the harness ADRs (D10); scenario M1 was rerun for all six agents and settles the open check of T8 (`WebFetch` and `WebSearch` load for `researcher`), recorded in V1. The completion review found no lesson beyond these records, so no `implementation-retrospective.md` is needed. The independent task review of T10 is next.
 
 ## Acceptance Criteria
 
