@@ -30,6 +30,12 @@ torrust-tracker > tracker.log 2>&1
 docker logs <container>
 ```
 
+Run the built binary to keep the stream clean: `cargo run` writes its own status lines (`Compiling`,
+`Finished`, `Running`) on standard error before the first record. In a container, the entry script
+writes a shell trace (lines that start with a plus sign) on the same stream before the tracker starts
+(issue #3125). To read such a stream, let `jq` skip the lines that are not JSON:
+`jq -cR 'fromjson?' <file>`.
+
 journald, the logging drivers of a container runtime and `docker logs` capture both streams, so most deployments see no difference.
 
 ## Record shape
@@ -71,7 +77,7 @@ The last four kinds are always JSON, whatever `trace_style` says, and they are w
 The records are line-oriented, so `jq` reads them directly:
 
 ```bash
-# Every record must parse.
+# Every record must parse (use `jq -cR 'fromjson?'` when the file has other lines).
 jq . tracker.log > /dev/null
 
 # Only the warnings and errors.
@@ -120,7 +126,7 @@ lines, so it cannot be read line by line. The text styles are for a person readi
 default is for everything else.
 
 ```text
-{"timestamp":"…","level":"INFO","kind":"log","target":"torrust_tracker_configuration","message":"Loading base configuration from explicit configuration file","path":"tracker.toml"}
+{"timestamp":"…","level":"INFO","kind":"log","target":"torrust_tracker_configuration","message":"Loading base configuration from explicit configuration file","path":"\"tracker.toml\""}
 2026-11-26T10:00:00.123456Z  INFO HTTP TRACKER: Started on: http://0.0.0.0:7070
 ```
 
@@ -135,10 +141,11 @@ Operators upgrading from 3.x should check these points:
    `trace_style = "full"` with `2>&1` gives back the old text lines, without colour codes. It is not
    a text-only stream: see [Text styles](#text-styles).
 3. **No colour codes** in any style.
-4. **A configuration error exits with `2`**, not `1`. A runtime failure still exits with `1`.
-5. **Usage errors, `--help` and a startup failure are JSON records on stderr**, not plain text.
+4. **A configuration error exits with `2`.** The 3.0.0 release panicked on one (exit `101`); the development line before 4.0.0 exited `1`. A runtime failure exits with `1`.
+5. **Usage errors, `--help` and a startup failure are JSON records on stderr.** The 3.0.0 release parsed no arguments at all; the development line before 4.0.0 printed these as plain text.
 6. **A panic is one `panic` record**, and a panic that ends the application exits with `1`.
 7. **The tracker installs its logging before it loads the configuration**, so the records of the
    configuration loading are visible. A third-party project that called the removed
-   `logging::setup` of the configuration crate must install its own subscriber; see
+   `logging::setup` of the configuration crate must install its own subscriber; see the
+   section "The configuration crate no longer installs a subscriber" of
    `packages/configuration/docs/migrate-v2-to-v3.md`.
