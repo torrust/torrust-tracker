@@ -178,9 +178,9 @@ M2 passed. The hook's static `STEPS` array also has the same thirteen executable
 
 - Goal: open each changed file on the pushed branch and follow every link and anchor this implementation adds.
 - Initial state: the implementation branch was published with the same tree as this checkout's prepared tip.
-- Status: `DONE` for rendered pages and destinations, with the method limit below.
+- Status: `IN_PROGRESS`; rendered-page and destination checks passed through the forge API, while browser navigation remains outstanding.
 
-Once the branch is published, open each of the thirty file pages below at the published branch tip. Follow every one of the 37 link occurrences listed below from its source page. A relative link passes when it opens the named file and its anchor selects the heading or passage the source sentence names; the external link passes when its destination opens. Record the published ref, observation time, each source and destination, and any failure. A later branch change that adds or alters a link requires repeating the affected observation.
+On the published branch, open each of the thirty-two changed file pages below in a browser. Follow every one of the 37 link occurrences listed below from its source page. A relative link passes when it opens the named file and its anchor selects the heading or passage the source sentence names; the external link passes when its destination opens. Record the published ref, observation time, each source and destination, and any failure. A later branch change that adds or alters a link requires repeating the affected observation.
 
 Pages to open on the published branch:
 
@@ -206,6 +206,8 @@ Pages to open on the published branch:
 - `docs/adrs/20261021190318_share_workspace_test_support_through_testing_features.md`
 - `docs/discussions/AGENTS.md`
 - `docs/issues/closed/README.md`
+- `docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md`
+- `docs/issues/open/3073-2003-close-text-only-friction-register-rows/manual-verification-evidence.md`
 - `docs/release-process/workspace-packages.md`
 - `docs/skills/semantic-skill-link-convention.md`
 - `docs/templates/AGENT-REVIEW-REPORTS.md`
@@ -255,7 +257,7 @@ Pages to open on the published branch:
 | `docs/skills/semantic-skill-link-convention.md:307` | `#issue-spec-lifecycle` |
 | `docs/templates/ISSUE.md:148` | `../agents/orchestration.md#agents-and-artifacts` |
 
-At 2026-12-01 22:33:49 UTC, the published branch's rendered pages were read through the forge API at the tree of `docs(issues): [#3073] record implementation verification evidence`. All thirty changed file pages were served. The 37 link occurrences above were resolved from their source paths: all 36 relative destinations were served, and their named anchors appeared in the rendered pages with the expected heading text; the external destination answered HTTP 200. The source and destination for each occurrence are in the observation record. This method fetched rendered pages and resolved destinations directly through the API; nobody clicked links in a browser. It establishes the destination and heading checks in M3 at the published tree, with that interaction limit. The line numbers above were checked against this same tree: all 37 lines still contain their listed destinations.
+At 2026-12-01 22:33:49 UTC, the published branch's rendered pages were read through the forge API at the tree of `docs(issues): [#3073] record implementation verification evidence`. All thirty planned row-file pages were served. The 37 link occurrences above were resolved from their source paths: all 36 relative destinations were served, and their named anchors appeared in the rendered pages with the reported heading text; the external destination answered HTTP 200. The source and destination for each occurrence are in the observation record. This method fetched rendered pages and resolved destinations directly through the API; nobody clicked links in a browser. It does not establish that browser navigation opens the named heading or passage. The line numbers above were checked against this same tree: all 37 lines still contain their listed destinations. The specification's link is unchanged from the base, and the link text quoted in this evidence file is inside a code span; neither issue-local file adds a rendered link. Browser navigation over the thirty-two pages and 37 link occurrences remains to be observed.
 
 ## Automatic Verification
 
@@ -307,7 +309,7 @@ At the published tip titled `docs(issues): [#3073] record implementation verific
 
 The node then ran the two unstarted checks separately at that same titled tip with its installed nightly toolchain (`rustc 1.102.0-nightly (75a3786af 2026-11-30)`; `cargo 1.102.0-nightly (39eba940b 2026-11-27)`). `cargo package --workspace --no-verify --allow-dirty` ran 2026-12-01 22:27:33–22:28:01 UTC (wall 28 s), exit 0. `cargo test --tests --benches --examples --workspace --all-targets --all-features` ran 22:28:01–22:31:56 UTC (wall 235 s), exit 0. These runs do not establish that the pre-push hook passes with its required stable toolchain.
 
-The pre-commit hook on this follow-up evidence change has not run on the node. Its result remains to be obtained after this commit is recreated there.
+The node subsequently reported that the pre-commit hook and full lint run passed after import of `docs(issues): [#3073] record published verification and staged checks`; their output and timing are not recorded here.
 
 ## File-set assessment
 
@@ -317,7 +319,6 @@ No implementation retrospective is presently required: the row changes remain su
 
 ## Failures and Follow-up
 
-M3 passed for the rendered published pages and anchors by the API method stated above. The
+M3's rendered-page and anchor checks passed by the API method stated above; browser navigation remains outstanding. The
 pre-push hook exited 1 at the stable-toolchain step; the separate packaging and test commands
-passed with the node's nightly toolchain. The node's hook and lint results do not cover this
-follow-up evidence change. No reviewer artifact was required by this work.
+passed with the node's nightly toolchain. No reviewer artifact was required by this work.

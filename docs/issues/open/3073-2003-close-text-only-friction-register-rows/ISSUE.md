@@ -9,7 +9,7 @@ github-issue: 3073
 spec-path: docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
 branch: "3073-close-text-only-friction-register-rows"
 related-pr: 3079
-last-updated-utc: "2026-12-01 23:06"
+last-updated-utc: "2026-12-01 23:08"
 semantic-links:
   skill-links:
     - create-issue
@@ -294,7 +294,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T13 | DONE | Other skills | The 3 T13 rows applied. Verified by `linter all`. No dependency. |
 | T14 | DONE | Guides, ADR and release notes | The 4 T14 rows applied. Verified by `linter all`. No dependency. |
 | T15 | DONE | Reviewer skill | The 7 T15 rows applied in the same implementation pull request, against the text merged by #3070. Verified by `linter all` and M1 on those rows. |
-| T16 | IN_PROGRESS | Verification and evidence | M1, M2 and M3 are recorded in `manual-verification-evidence.md`; M3 used the published branch's rendered pages through the forge API. The pre-push hook stopped at its stable-toolchain step on the node; the packaging and test commands passed separately with the node's nightly toolchain. This follow-up evidence change still needs its node checks. Acceptance criteria remain for a reviewer. `implementation-retrospective.md` is included if the completion-review conditions require it. Required agent replies use issue-local JSON files in `agent-replies/`; a review on a branch without the reviewer agent uses `agent-review-reports.md`. The implementation pull request's required review audit is a process artifact. Depends on T1 to T15. |
+| T16 | IN_PROGRESS | Verification and evidence | M1 and M2 are complete in `manual-verification-evidence.md`; M3 records the published branch's rendered pages through the forge API while browser navigation remains outstanding. The pre-push hook stopped at its stable-toolchain step on the node; the packaging and test commands passed separately with the node's nightly toolchain. The node reported passing pre-commit and full lint checks on the prior evidence update. Acceptance criteria remain for a reviewer. `implementation-retrospective.md` is included if the completion-review conditions require it. Required agent replies use issue-local JSON files in `agent-replies/`; a review on a branch without the reviewer agent uses `agent-review-reports.md`. The implementation pull request's required review audit is a process artifact. Depends on T1 to T15. |
 | T17 | TODO | Report to the register | One comment on #2003 listing each closed label with its file and line on `develop` and its landing commit. Depends on the implementation merge. |
 
 ## Commit Points
@@ -319,7 +319,7 @@ Each commit uses a Conventional Commit message with the narrow affected scope. N
 - [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -345,6 +345,7 @@ Each commit uses a Conventional Commit message with the narrow affected scope. N
 - 2026-12-01 18:53 UTC - Torrust Contributors - The pre-commit hook passed at the commits before and at T5 with the same thirteen checks in order; the report-contract check passed after T1 and T9, and `linter all` passed at the prepared tip. M1 and M2 are recorded. M3 remains blocked until publication; hook results for other prepared commits, the staged frontmatter result after T8, and pre-push checks are not in the supplied results. No retrospective is needed: the row edits stayed within their bases, no decision changed, and this work found no reusable lesson.
 - 2026-12-01 22:39 UTC - Torrust Contributors - Recorded fifteen further staged pre-commit runs, all exit 0, including the T8 frontmatter check. The published branch's rendered pages and link destinations were checked through the forge API, completing M3 with that method stated. The pre-push hook passed its first four checks but exited 1 when its stable-toolchain packaging step could not start on the node; packaging and workspace tests then passed separately with the node's nightly toolchain. T8 is done; T16 remains in progress pending the node checks on this evidence change and the unresolved stable-toolchain pre-push result. Acceptance criteria remain for a reviewer.
 - 2026-12-01 23:06 UTC - Torrust Contributors - While answering pull-request review, added the required review audit for PR #3130 to the allowed file set as one process artifact. The planned 32 implementation files are unchanged; the audit adds one conditional file when findings arrive.
+- 2026-12-01 23:08 UTC - Torrust Contributors - Corrected the 22:39 entry's M3 completion claim: the published-page observation fetched rendered pages and destinations through the forge API, without browser navigation. M3 is in progress until all thirty-two changed file pages and the 37 link occurrences are opened in a browser. The issue specification and evidence file add no rendered link; they remain pages to inspect. The node reported that the pre-commit hook and full lint run passed on the prior evidence update, without detailed output supplied here.
 
 ## Acceptance Criteria
 
@@ -379,7 +380,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1 | Every change rests on its basis | For each label, read the changed passage on the implementation branch next to its commit body's basis; an unqualified `path:line` resolves at the branch head, and an explicit `rev:path:line` resolves at that revision | Each change says nothing its basis does not; a label whose change goes further is reworded before review | DONE | `manual-verification-evidence.md` section V1, one row per label |
 | M2 | The hook runs the same steps | Run the pre-commit hook on the commit before T5 and on T5's commit, and compare the printed step lists and exit codes | The same thirteen steps in the same order, both runs exit `0` | DONE | `manual-verification-evidence.md` section V2 |
-| M3 | New links lead where they say | Open each changed file on the pushed branch on GitHub and follow every link and anchor the pull request adds | Each opens the heading or passage its sentence names | DONE | `manual-verification-evidence.md` section V3; rendered pages and destinations fetched through the forge API, without browser clicks |
+| M3 | New links lead where they say | Open each changed file on the pushed branch on GitHub and follow every link and anchor the pull request adds | Each opens the heading or passage its sentence names | IN_PROGRESS | `manual-verification-evidence.md` section V3; rendered pages and destinations fetched through the forge API, browser navigation outstanding |
 
 No disposable verification script is planned.
 
