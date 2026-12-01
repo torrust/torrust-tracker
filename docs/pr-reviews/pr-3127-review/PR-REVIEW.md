@@ -64,8 +64,8 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 | F16 | review-finding:pr-3127-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3127-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3127-f18 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F19 | review-finding:pr-3127-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F20 | review-finding:pr-3127-f20 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F19 | review-finding:pr-3127-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3127-f20 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -314,7 +314,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: The filter run on a real log prints `UDP TRACKER: Started on: udp://127.0.0.1:...` and the other services the same way.
 - Resolution reference: docs(logging): [#2766] print the service name with each started address in the jq examples
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4761603559
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761661819
 
 ### F20 - The README redirection uses a binary the preceding steps do not build
 
@@ -327,7 +327,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -n "cargo run 2> tracker.log" README.md` finds it.
 - Resolution reference: docs(readme): [#2766] show the log redirection with cargo run
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4761603572
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761662360
 
 ## Processing Log
 
