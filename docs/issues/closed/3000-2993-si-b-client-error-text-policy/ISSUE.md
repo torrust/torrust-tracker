@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: enhancement
-status: planned
+status: done
 priority: p2
 epic: 2993
 github-issue: 3000
-spec-path: docs/issues/open/3000-2993-si-b-client-error-text-policy/ISSUE.md
+spec-path: docs/issues/closed/3000-2993-si-b-client-error-text-policy/ISSUE.md
 branch: "3000-si-b-client-error-text-policy"
-related-pr: null
-last-updated-utc: "2026-11-26 18:13"
+related-pr: 3089
+last-updated-utc: "2026-12-01 09:19"
 semantic-links:
   skill-links:
     - create-issue
@@ -28,7 +28,7 @@ semantic-links:
 
 # Issue #3000 - SI-B Define and apply the client error text policy
 
-Parent EPIC: [Keep secrets out of errors, logs and client replies, and make client error text safe](../2993-secrets-and-client-error-text/EPIC.md) (#2993). Sub-issue SI-B.
+Parent EPIC: [Keep secrets out of errors, logs and client replies, and make client error text safe](../../open/2993-secrets-and-client-error-text/EPIC.md) (#2993). Sub-issue SI-B.
 
 ## Goal
 
@@ -36,7 +36,7 @@ An accepted ADR says what an error reply may tell a client of the HTTP tracker, 
 
 ## Background
 
-Section B of the EPIC inventory lists what each protocol sends today, reproduced on a running tracker (commands and output in the EPIC's [`manual-verification-evidence.md`](../2993-secrets-and-client-error-text/manual-verification-evidence.md)):
+Section B of the EPIC inventory lists what each protocol sends today, reproduced on a running tracker (commands and output in the EPIC's [`manual-verification-evidence.md`](../../open/2993-secrets-and-client-error-text/manual-verification-evidence.md)):
 
 - HTTP tracker: `Tracker announce error: Database error: <sqlx text>`; nested prefixes that mirror the Rust error tree; query parse texts that echo the client's own values.
 - UDP tracker: the full `Display` chain of the server error. A wrong connection id returns `cookie value is expired: <value>, expected > 1795353220.6572893` (the server clock and the decoded cookie); a short packet returns `error parsing request: SendableRequestParseError { message: "Couldn't parse action", ... }` (a Rust type name).
@@ -169,10 +169,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Evidence-based implementation completion review recorded
+- [x] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Committer verified spec progress is up to date before commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -188,6 +188,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-11-26 18:13 UTC - Claude Code (Claude Sonnet 5.5), SI-B session - T4 to T8 done and committed, one commit per area, each with its red and green runs and test-design review in `manual-verification-evidence.md`; the full workspace test run passes. Stopped at the maintainer checkpoint (T8b): the final recheck of the baseline reproduction (T9), the final commit and the pull request wait for review of the increments.
 - 2026-11-30 16:20 UTC - Claude Code (Claude Sonnet 5.5), SI-B session - Maintainer checkpoint T8b passed: the maintainer approved the increments T4 to T8 in the SI-B session chat ("Approved. Continue"). Rebased the branch on `develop`; the workspace tests and `linter all` pass. T9: repeated the baseline reproduction on the final build (`manual-verification-evidence.md`, `evidence/after-output.txt`); every changed text is the ADR sentence and the database failure replies carry a request id that matches the server's `ERROR` event. The recheck found one defect no test covered, the request id recorded twice in the REST request span, and fixed it. Acceptance criteria ticked with that evidence; the pull request comes next.
 - 2026-11-30 17:24 UTC - Claude Code (Claude Sonnet 5.5), SI-B session - Pull request 3089 opened; review round 1 (`coderabbitai[bot]`, five Minor findings) fixed in one push: the SQLite driver tests expect one error variant per case, the authentication refusal assertion of the HTTP tracker keeps its bencoded check, the health-check warnings of the HTTP tracker and the REST API record the source chain, and the reproduction script resolves its paths and keeps the logged events whole (the after output was captured again). Audit: `docs/pr-reviews/pr-3089-review/PR-REVIEW.md`.
+- 2026-12-01 09:19 UTC - Claude Code (Claude Sonnet 5.5), SI-B session - Pull request 3089 merged by the maintainer at 09:17 UTC (merge commit `d5964ca86`) after his `ACK` of its last head; the checks passed and the review round 1 findings (`coderabbitai[bot]`, six Minor) were fixed and answered. Issue #3000 closed as completed. Close-out: spec moved to `docs/issues/closed/`, frontmatter and links repaired, the reviewer checkpoints ticked on the strength of the maintainer's `ACK` of the pull request with the acceptance criteria and the evidence in it, and no retrospective (reason in the Implementation Completion Review). `evidence/reproduce.sh` is kept as the record of how the evidence was produced; it needs the UDP probe of the EPIC evidence folder.
 
 ## Acceptance Criteria
 
@@ -255,7 +256,7 @@ A short UDP probe (connect, announce, raw packet) is needed for M2 and M3, becau
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: none needed. The two lessons of this issue are recorded where they apply: the request id recorded twice in the REST request span (found only by the final recheck of the reproduction, and fixed with a note in `manual-verification-evidence.md`) and the audit record pushed with its reply URLs `PENDING` (pull request 3089 finding F6, in its audit record). Neither changes a skill or a process.
 - If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this directory; otherwise record in the progress log why none was needed.
 
 ## References
