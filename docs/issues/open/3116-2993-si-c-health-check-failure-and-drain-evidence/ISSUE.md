@@ -7,9 +7,9 @@ priority: p2
 epic: 2993
 github-issue: 3116
 spec-path: docs/issues/open/3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md
-branch: "3116-si-c-health-check-failure-and-drain-evidence-spec"
+branch: "3116-si-c-health-check-failure-and-drain-evidence"
 related-pr: null
-last-updated-utc: "2026-12-01 20:19"
+last-updated-utc: "2026-12-01 20:26"
 semantic-links:
   skill-links:
     - create-issue
@@ -192,10 +192,10 @@ The spec-only pull request has one commit point of its own: this specification.
 - [x] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
+- [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
 - [x] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
@@ -206,7 +206,8 @@ The spec-only pull request has one commit point of its own: this specification.
 - 2026-12-01 18:38 UTC - Claude Code (Claude Fable 5.2), SI-C session - Review round 1 of pull request 3118 (`da2ce7`): the Background, the Design and Ownership Review and M1 state the 5 s life of the held connection; AC2 and the Regression Test Strategy name mutations the planned test catches, and D2 cites the in-process order tests; the Deadlines bullet names the fixture's 30 s bound; T4 and Scope say the EPIC row was added by the spec-only pull request.
 - 2026-12-01 18:51 UTC - Claude Code (Claude Fable 5.2), SI-C session - Review round 2 (`coderabbitai[bot]`): T1 and T5 carry the maintainer stop and the Task Reviewer stop; M1 polls for the first non-`200` answer.
 - 2026-12-01 19:17 UTC - Claude Code (Claude Fable 5.2), SI-C session - Review round 3 (`da2ce7`): the audit record no longer quotes a branch commit id, the EPIC checkpoints match its reopened AC1, and this log and date are brought up to date.
-- 2026-12-01 20:19 UTC - Claude Code (Claude Fable 5.2), SI-C session - Pull request 3118 merged (19:54 UTC). Implemented on the branch `3116-si-c-health-check-failure-and-drain-evidence`: the drain test (maintainer approved it before the commit), the manual run M1 and the mutation runs (`manual-verification-evidence.md`), the amendment of the archived #3000 spec (M6b `DONE`, M4b pointing at #3121) and the EPIC update. Observation: with `mark_not_ready()` removed the test fails with a refused connection, not with a `200` until the deadline as this specification predicted; no design change. The independent Task Reviewer step and the pull request are next.
+- 2026-12-01 20:19 UTC - Claude Code (Claude Fable 5.2), SI-C session - Pull request 3118 merged (19:54 UTC). Implemented on the branch `3116-si-c-health-check-failure-and-drain-evidence`: the drain test (maintainer approved it before the commit), the manual run M1 and the mutation runs (`manual-verification-evidence.md`), the amendment of the archived #3000 spec (M6b `DONE`, M4b pointing at #3121) and the EPIC update. (The observation recorded here at 20:19 UTC about the failure mode of mutation A was withdrawn at the task review; see the entry below.) The independent Task Reviewer step and the pull request are next.
+- 2026-12-01 20:26 UTC - Claude Code (Claude Fable 5.2), SI-C session - Independent task review, round 1 (a general-purpose agent on Opus following the task-reviewer instructions, because the `task-reviewer` agent type was not registered in the session): `REVIEW_PASSED`, no blocker, reply file `agent-replies/task-reviewer-t5-r1.json`. Its minor finding was right: the test's 3 s poll deadline was longer than the 2 s drain budget, so the earlier statement that the specification had predicted the failure of mutation A wrongly was itself wrong. The deadline is now 1.5 s, the response body read has a 2 s timeout, the mutation runs were repeated (A now fails at the deadline as predicted, B and the swap as before) and the evidence, the EPIC AC4 evidence, the `branch` field and the generic checkpoints are corrected.
 
 ## Acceptance Criteria
 
@@ -215,11 +216,11 @@ The spec-only pull request has one commit point of its own: this specification.
 - [x] AC3: The archived SI-B specification's row M4b names the standalone database issue as the place where it is closed, and states that it was not run.
 - [x] AC4: The EPIC lists this sub-issue in its Subissues table, and its AC6 evidence and "Left open" list reflect AC1 and AC3.
 - [x] AC5: No production code changes.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -257,7 +258,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 ## Implementation Completion Review
 
-- Retrospective: Not needed. The implementation followed the plan; the one deviation (the failure mode of the first mutation, a refused connection instead of a `200` until the deadline) changed no design and is recorded in `manual-verification-evidence.md` V3 and in the progress log.
+- Retrospective: Not needed. The implementation followed the plan; the one deviation (a 3 s poll deadline longer than the 2 s drain budget, found by the task review) was fixed in the test and is recorded in `manual-verification-evidence.md` V3 and in the progress log.
 - If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this directory; otherwise add a progress-log entry explaining why none was needed.
 
 ## References

@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md
-last-updated-utc: "2026-12-01 20:20"
+last-updated-utc: "2026-12-01 20:26"
 ---
 
 # Manual Verification Evidence
@@ -60,6 +60,8 @@ Step 3: the process had exited by 20:12:20.976. The tracker log shows, in order 
 
 ```text
 20:12:16.946128Z INFO  torrust_tracker  Torrust tracker shutting down (SIGTERM) ...
+20:12:16.946264Z INFO  ... All connections closed, shutting down server in address 0.0.0.0:1212
+20:12:16.946231Z INFO  ... All connections closed, shutting down server in address 0.0.0.0:7171
 20:12:16.953518Z ERROR HEALTH CHECK API  response  status_code "503 Service Unavailable"
 20:12:17.946748Z INFO  ... All connections closed, shutting down server in address 0.0.0.0:7070
 20:12:17.946923Z INFO  ... All connections closed, shutting down server in address 127.0.0.1:1313
@@ -106,7 +108,7 @@ Met. The four tests of decision D1 pass; they assert status `200`, the message `
 
 All with `cargo test -q --test lifecycle-shutdown-policy it_should_answer_503` (stable Rust toolchain).
 
-1. Green on the unmodified code, once, then ten times in a loop.
+1. Green on the unmodified code, once, then ten times in a loop. These runs, and the mutation runs below, were first made with a 3 s poll deadline in the test. The independent task review found that 3 s is longer than the 2 s HTTP drain budget the test configures, against what the helper's comment said. The deadline was lowered to 1.5 s, a 2 s timeout was added to the read of the response body, and steps 1 to 5 were repeated on the test as committed; the results below are those repeats.
 2. Mutation A: removed the call `app_container.readiness.mark_not_ready();` from `begin_shutdown` in `src/app.rs` and kept the variable used (`let _ = &app_container.readiness;`). The first attempt, which deleted the line without keeping the variable used, did not compile (`unused variable: app_container`); that run is not evidence and was redone.
 3. Mutation B: changed `job_manager.reserve_stop_last("health_check_api")` to `job_manager.reserve("health_check_api")` in `src/app.rs`.
 4. Mutation C (the swap the spec says stays green): `job_manager.cancel();` before `app_container.readiness.mark_not_ready();`, three runs.
@@ -117,20 +119,22 @@ All with `cargo test -q --test lifecycle-shutdown-policy it_should_answer_503` (
 ```text
 1. unmodified: test result: ok. 1 passed (10 of 10 runs); whole file: ok. 36 passed; 0 failed
 2. mutation A: test result: FAILED. 0 passed; 1 failed
-     panicked at tests/lifecycle/shutdown_policy.rs:100:10: the health-check API should keep answering
-     while the tracker drains: reqwest::Error { ... ConnectionRefused ... }
+     panicked at tests/lifecycle/shutdown_policy.rs:100:10: the health-check API should answer
+     something other than 200 before the deadline: Elapsed(())
 3. mutation B: test result: FAILED. 0 passed; 1 failed
-     the same panic: the health-check API stopped with the other components
+     panicked at tests/lifecycle/shutdown_policy.rs:101:10: the health-check API should keep answering
+     while the tracker drains: reqwest::Error { ... ConnectionRefused ... }
 4. mutation C: test result: ok. 1 passed (3 of 3 runs)
 ```
 
 #### Conclusion
 
-Met. The test is green on the real code and red for both mutations of AC2, for the reason it exists: without the not-ready mark, or without the stop-last reservation, the health-check API stops serving while the tracker drains. The spec expected mutation A to leave `200` until the poll deadline; the observed failure is a refused connection, because the API answers `200` and then goes away inside the 3 s window. Mutation C stays green, as the specification says; the order it changes is guarded in process by `it_should_mark_the_application_not_ready_before_any_component_observes_its_cancellation`.
+Met. The test is green on the real code and red for both mutations of AC2, for the reason it exists: without the not-ready mark, or without the stop-last reservation, the health-check API stops serving while the tracker drains. Mutation A fails as the specification predicted (the API keeps answering `200` until the 1.5 s poll deadline). In the first runs, with a 3 s deadline, it failed with a refused connection instead, because the API answered `200` and went away at the end of the 2 s drain, before that deadline; the cause was the test's deadline, not the specification, and the deadline was lowered below the drain budget. Mutation B fails because the health-check API stops with the other components, so the poll gets a refused connection. Mutation C stays green, as the specification says; the order it changes is guarded in process by `it_should_mark_the_application_not_ready_before_any_component_observes_its_cancellation`.
 
 Design review of the test (prose-first Arrange-Act-Assert), done before the commit and approved by the maintainer: Arrange is "a tracker that drains because a partial request is held open on the HTTP tracker"; Act is "signal it and ask the health check until the first answer that is not `200`"; Assert is "that answer is `503`, JSON, status `Error`, message `shutting down`". The one causal difference is the held request; the fixture adds no type; the single helper (`first_health_check_answer_that_is_not_ok`) hides only the polling mechanics.
 
 ## Failures and Follow-up
 
 - The first form of mutation A did not compile and was redone (V3, step 2).
+- The task review found the 3 s poll deadline longer than the 2 s drain budget; the deadline was lowered and V3 repeated (V3, step 1).
 - No scenario failed. The exit code of the tracker in V1 was not captured; the log line `successfully shutdown` is the evidence of a clean stop.
