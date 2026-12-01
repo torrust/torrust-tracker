@@ -56,6 +56,13 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 | F8 | review-finding:pr-3127-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3127-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3127-f10 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3127-f11 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F12 | review-finding:pr-3127-f12 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F13 | review-finding:pr-3127-f13 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F14 | review-finding:pr-3127-f14 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F15 | review-finding:pr-3127-f15 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F16 | review-finding:pr-3127-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F17 | review-finding:pr-3127-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -189,6 +196,97 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760963544
 
+### F11 - The container scenario is marked DONE
+
+- PR number: 3127
+- Source review ID: 6140043278
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760892904
+- Concern: M3 was marked DONE although V3 records 66 shell-trace lines on the container's stderr, so the expected result (JSON lines) is not met by the whole stream.
+- Solution: M3 is `FAILED` in the status table and in V3, with the reason and #3125.
+- Current-tree verification: `grep -n "^| M3" docs/issues/open/2766-2758-daemon-json-logging/ISSUE.md` shows `FAILED`.
+- Resolution reference: docs(issues): [#2766] mark M3 as failed and M5 as blocked and record the commands and toolchain of the manual runs
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4760892904
+
+### F12 - The real-binary panic scenario is marked DONE
+
+- PR number: 3127
+- Source review ID: 6140043278
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760892917
+- Concern: M5 requires a panic through the tracker binary; V5 used a separate disposable program and says it did not exercise that path.
+- Solution: M5 is `BLOCKED` in the status table and in V5: the shipped binary has no panic trigger.
+- Current-tree verification: `grep -n "^| M5" docs/issues/open/2766-2758-daemon-json-logging/ISSUE.md` shows `BLOCKED`.
+- Resolution reference: docs(issues): [#2766] mark M3 as failed and M5 as blocked and record the commands and toolchain of the manual runs
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4760892917
+
+### F13 - The evidence omits the commands and the toolchain
+
+- PR number: 3127
+- Source review ID: 6140043278
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760892926
+- Concern: The evidence omitted the commands that create the configurations, occupy the port and stop the tracker, and the Rust toolchain.
+- Solution: A section "Setup, commands and toolchain" lists them, with the `rustc`, `cargo` and Docker versions.
+- Current-tree verification: `grep -n "Setup, commands and toolchain" docs/issues/open/2766-2758-daemon-json-logging/manual-verification-evidence.md` finds it.
+- Resolution reference: docs(issues): [#2766] mark M3 as failed and M5 as blocked and record the commands and toolchain of the manual runs
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4760892926
+
+### F14 - The JSON sentence of the crate docs holds only for the default style
+
+- PR number: 3127
+- Source review ID: 6140043278
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760892938
+- Concern: With `trace_style` set to a text style the tracker writes text records, not JSON.
+- Solution: The crate docs and the README say that JSON is the default `trace_style` and that `trace_style` can select a text style.
+- Current-tree verification: `grep -n "can select a text style" src/lib.rs README.md` finds both.
+- Resolution reference: docs(logging): [#2766] limit the JSON claim to the default style and correct the cookie error and subscriber examples
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4760892938
+
+### F15 - Four threads of review 6140043278 have no row and no reply
+
+- PR number: 3127
+- Source review ID: 6140337941
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761139586
+- Concern: Four of the five threads of CodeRabbit's review 6140043278 (F11 to F14) had no reply and no row, because the record held only the first.
+- Solution: Rows F11 to F14 are added and each thread has a reply; a log entry corrects the earlier one, which said the review had one finding.
+- Current-tree verification: `validate-audit-record.py --pr-number 3127` passes with 17 rows; `gh api graphql` shows no unresolved thread.
+- Resolution reference: docs(pr-reviews): [#2766] add the findings of the second round to the review audit of pull request 3127
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4761139586
+
+### F16 - A cookie error is a WARN record, hidden by trace_filter error
+
+- PR number: 3127
+- Source review ID: 6140337941
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761139610
+- Concern: `log_error` writes a cookie error with `tracing::warn!`, so the record is `WARN` and `trace_filter = "error"` hides it.
+- Solution: The sample shows `"level":"WARN"` and the note says it needs `warn` or a more verbose filter.
+- Current-tree verification: `grep -n "WARN" docs/benchmarking.md` finds the sample and the note.
+- Resolution reference: docs(logging): [#2766] limit the JSON claim to the default style and correct the cookie error and subscriber examples
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4761139610
+
+### F17 - The subscriber snippet needs the json feature
+
+- PR number: 3127
+- Source review ID: 6140337941
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761139624
+- Concern: `SubscriberBuilder::json()` exists only with the `json` feature of `tracing-subscriber`, which is not a default feature.
+- Solution: The guide names the dependency line with the `json` feature.
+- Current-tree verification: `grep -n 'features = \["json"\]' packages/configuration/docs/migrate-v2-to-v3.md` finds it.
+- Resolution reference: docs(logging): [#2766] limit the JSON claim to the default style and correct the cookie error and subscriber examples
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_4761139624
+
 ## Processing Log
 
 - 2026-12-01 20:15 UTC - Review 6139298747 (`claude[bot]`) and CodeRabbit's comment 7324354886 arrived; neither has a finding.
@@ -196,6 +294,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - 2026-12-01 20:46 UTC - Committed the fixes for F1 to F9 in four commits and created this record before the first reply.
 - 2026-12-01 20:50 UTC - Pushed the fixes and the record, replied on the nine threads and resolved them.
 - 2026-12-01 21:00 UTC - CodeRabbit's review 6140043278 arrived with F10; committed the fix and added the row before the reply.
+- 2026-12-01 21:23 UTC - Correction of the entry of 20:58 UTC: CodeRabbit's review 6140043278 opened five inline threads, not one; F11 to F14 are the four that were missed. da2ce7's review 6140337941 (F15 to F17) pointed this out. Committed the fixes for F11 to F14, F16 and F17 and added the rows before the replies.
 
 ## Completion Rules
 
