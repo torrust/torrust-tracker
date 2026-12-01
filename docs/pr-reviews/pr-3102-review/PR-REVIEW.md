@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Finding F1 comes from review 6128480347 by `coderabbitai[bot]` (one inline comment, labelled Minor). Findings F2 to F4 come from review 6130324724 by `da2ce7` (an approval with three inline comments: one Minor, two Nits). Findings F5 and F6 come from review 6130468429 by `coderabbitai[bot]` (two inline comments, each labelled Minor), which checked the head of the second push. Finding F7 comes from review 6130531878 by `coderabbitai[bot]` (one inline comment, labelled Minor), which checked the head of the first push of the round. Finding F8 comes from review 6130984727 by `da2ce7` (an approval with two inline Nits). The `claude[bot]` review (6128435390, automated review is disabled for fork pull requests) and the `coderabbitai[bot]` summary comment (7306720032) hold no actionable assertion and have no row.
+Finding F1 comes from review 6128480347 by `coderabbitai[bot]` (one inline comment, labelled Minor). Findings F2 to F4 come from review 6130324724 by `da2ce7` (an approval with three inline comments: one Minor, two Nits). Findings F5 and F6 come from review 6130468429 by `coderabbitai[bot]` (two inline comments, each labelled Minor), which checked the head of the second push. Finding F7 comes from review 6130531878 by `coderabbitai[bot]` (one inline comment, labelled Minor), which checked the head of the first push of the round. Findings F8 and F9 come from review 6130984727 by `da2ce7` (an approval with two inline Nits). The `claude[bot]` review (6128435390, automated review is disabled for fork pull requests) and the `coderabbitai[bot]` summary comment (7306720032) hold no actionable assertion and have no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -54,6 +54,7 @@ Finding F1 comes from review 6128480347 by `coderabbitai[bot]` (one inline comme
 | F6 | review-finding:pr-3102-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3102-f7 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3102-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3102-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -161,6 +162,19 @@ Finding F1 comes from review 6128480347 by `coderabbitai[bot]` (one inline comme
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3102#discussion_r4753903204
 
+### F9 - A log entry says the automated replies hold no further request
+
+- PR number: 3102
+- Source review ID: 6130984727
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3102#discussion_r4753861335
+- Concern: The entry of 11:49 UTC says that the two replies of the automated reviewer hold no further request, but one of them (comment 4753593331) asked to record the finding and its reply URL and to run the validator; the request was met, so the entry should say that, and the time of that comment is 11:46:51 UTC.
+- Solution: The Processing Log is append-only, so the entry is not rewritten: the audit commit that records F8 appends an entry that corrects it, with the right time and the statement that the request was met by the commit that records F4 to F6 and that the validator passes.
+- Current-tree verification: the log of this record has the correction entry, and `grep -c "4753593331" docs/pr-reviews/pr-3102-review/PR-REVIEW.md` finds both the original entry and the correction; the validator passes.
+- Resolution reference: docs(pr-reviews): [#3000] record finding F8 of the pull request 3102 review and correct a log entry
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3102#discussion_r4753947505
+
 ## Processing Log
 
 - 2026-12-01 09:30 UTC - Review 6128480347 (one finding) arrived at 09:30:02 UTC, three minutes after the pull request was opened (the head then was the archive commit `chore(issues): [#3000] archive the spec of issue 3000 to docs/issues/closed`). The finding was checked against the tree and is valid: the archive commit had ticked the reviewer checkpoint on the strength of the `ACK`. Statement sweep: the archive commit body says only "tick the three close-out checkboxes" (history, kept, the fix commit explains), and the pull request body says the reviewer checkpoint was ticked on the strength of the `ACK`, which is corrected in the same round.
@@ -172,6 +186,7 @@ Finding F1 comes from review 6128480347 by `coderabbitai[bot]` (one inline comme
 - 2026-12-01 11:49 UTC - Ran the validator (1 row per finding F1 to F6, 0 failures) and resolved the five threads of F2 to F6 at 11:49:12 UTC (the bot is the author of this pull request, so `viewerCanResolve` is `true` on them; the thread of F1 had been resolved by `coderabbitai[bot]`). Two replies of `coderabbitai[bot]` on the F5 and F6 threads (comments 4753601966 and 4753593331, 11:47 UTC) confirm that the split rows fix the findings; they hold no further request and have no row.
 - 2026-12-01 11:53 UTC - Review 6130531878 (one finding, F7, 11:42 UTC) was answered after the audit commit that fixes it was pushed (push output at 11:52:56 UTC); replied on its thread at 11:53:04 UTC (GitHub `created_at`), recorded F7, ran the validator (7 rows, 0 failures) and resolved the thread. Refreshed the thread data with GraphQL: no unresolved thread remains. The head of the pull request changed after the maintainer's `ACK`: the maintainer needs to `ACK` the new head.
 - 2026-12-01 12:13 UTC - Review 6130984727 by `da2ce7` (an approval of the head of the F7 commit, with two inline Nits, 12:09 UTC) arrived. Both were checked against the tree and are valid. The first (F8) was fixed in a signed commit and pushed (push output at 12:13:03 UTC); replied on its thread at 12:13:14 UTC (GitHub `created_at`), recorded it, ran the validator (8 rows, 0 failures) and resolved the thread. The second concerns the entry of 11:49 UTC of this log, which is not rewritten: this entry corrects it. That entry says the two replies of `coderabbitai[bot]` on the threads of F5 and F6 hold no further request. The comment 4753601966 (11:47:37 UTC) holds none, but the comment 4753593331 (posted 11:46:51 UTC, on the thread of F6) asked to record that finding and its reply URL in this record and to run the validator; that request was met by the commit `docs(pr-reviews): [#3000] record findings F4 to F6 of the pull request 3102 review and the thread resolutions` and the validator passes.
+- 2026-12-01 12:17 UTC - The second Nit of review 6130984727 (F9) was answered after the commit that fixes it was pushed (push output at 12:16:42 UTC); replied on its thread at 12:16:54 UTC (GitHub `created_at`), recorded F9, ran the validator (9 rows, 0 failures) and resolved the thread. Refreshed the thread data with GraphQL: no unresolved thread remains. The head of the pull request changed after the maintainer's `ACK` of the earlier head: the maintainer needs to `ACK` the new head.
 
 ## Completion Rules
 
