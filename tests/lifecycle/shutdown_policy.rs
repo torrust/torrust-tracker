@@ -85,11 +85,12 @@ async fn hold_partial_request_open(tracker: &NativeTracker) -> TcpStream {
 ///
 /// The shutdown signal handler marks the application not ready shortly after the signal, not at the
 /// same instant, so a single request sent right after the signal can still be answered `200`. The
-/// poll stops at an absolute deadline shorter than the window in which the held connection keeps the
-/// tracker draining, so a tracker that never reports `503` fails the test instead of hanging.
+/// poll stops at an absolute deadline of 1.5 s, shorter than the 2 s HTTP drain budget in which the held
+/// connection keeps the tracker draining, so a tracker that never reports `503` fails the test instead of
+/// hanging.
 #[cfg(unix)]
 async fn first_health_check_answer_that_is_not_ok(health_check_address: std::net::SocketAddr) -> reqwest::Response {
-    let deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(3);
+    let deadline = tokio::time::Instant::now() + std::time::Duration::from_millis(1500);
     loop {
         let response = tokio::time::timeout_at(
             deadline,
@@ -270,7 +271,10 @@ async fn it_should_answer_503_shutting_down_on_the_health_check_while_the_tracke
             .map(|value| value.to_str().unwrap_or_default()),
         Some("application/json")
     );
-    let report: serde_json::Value = response.json().await.expect("the 503 body should be a JSON report");
+    let report: serde_json::Value = tokio::time::timeout(std::time::Duration::from_secs(2), response.json())
+        .await
+        .expect("the 503 body should arrive within two seconds")
+        .expect("the 503 body should be a JSON report");
     assert_eq!(report["status"], "Error");
     assert_eq!(report["message"], "shutting down");
 
