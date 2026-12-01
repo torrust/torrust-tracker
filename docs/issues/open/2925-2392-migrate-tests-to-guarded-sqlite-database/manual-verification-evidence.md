@@ -246,6 +246,38 @@ Per-package count for the table of T3: `axum-rest-api-server` leaves 67 files be
 lib route tests that need persistence also take a guard, but they leave no file in either state,
 because `test_support::api_container` already moves the database into its own temporary directory.
 
+## T3: torrust-tracker (root, `src/app.rs`)
+
+Artifact under test: the head of the `tracker-app-guarded-sqlite-database` branch, `test(torrust-tracker): [#2925] give the
+app tests that need persistence a guard-owned database` (the second commit of the branch is the
+documentation of this section), on `torrust/develop` at the merge of PR 3108, with `cargo +stable`
+1.100.0, 2026-12-01 (UTC). One script ran the steps in order; every `TMPDIR` was fresh (`mktemp -d`)
+and exported. The command was
+`cargo +stable test -p torrust-tracker --all-targets --all-features --no-fail-fast`.
+
+Before the change (the parent commit, `src` checked out from it):
+
+1. The T4 one-line change (`ephemeral()` sets no database) applied with a script, then the command
+   (16:34:29 to 16:35:14, exit 101): 3 lib tests fail, the 3 `app::tests` of the V1b appendix;
+   `ls -A "$TMPDIR" | wc -l` printed 0.
+2. The change restored with `git checkout packages/test-helpers/src/configuration.rs`, then the same
+   command with the current default (16:35:14 to 16:35:41, exit 0): all tests pass and the
+   `data_*.db` count is 13 (total entries 13).
+
+After the change (the head of the branch):
+
+1. `git diff --quiet HEAD -- packages src` exited 0 (16:35:41). The T4 change applied again, then the
+   command (16:35:41 to 16:36:09, exit 0): all tests pass (217 in the lib) and the `TMPDIR` has 0
+   entries.
+2. `git checkout packages/test-helpers/src/configuration.rs`, then
+   `git diff --quiet HEAD -- packages src` exited 0 (16:36:09). The same command with the current
+   default (16:36:09 to 16:36:35, exit 0): the same tests pass, the `data_*.db` count is 10 and the
+   total is 10, so no guard directory is left. The 10 files come from tests that never needed
+   persistence and build their configuration with `ephemeral*()`; T4 removes them.
+
+Per-package count for the table of T3: `torrust-tracker` leaves 13 files before this change, 10
+after it and 0 after T4. The 3 files that disappear are the 3 converted tests.
+
 ## Failures and Follow-up
 
 No process failed. V1b was rerun once (see its steps) because the first run's directory was not

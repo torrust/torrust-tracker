@@ -825,7 +825,7 @@ mod tests {
     use torrust_tracker_configuration::v3_0_0::udp_tracker::UdpTracker;
     use torrust_tracker_primitives::peer::Peer;
     use torrust_tracker_swarm_coordination_registry::event::Event;
-    use torrust_tracker_test_helpers::configuration::ephemeral_public;
+    use torrust_tracker_test_helpers::configuration::{ephemeral_public, ephemeral_with_sqlite_database};
     use torrust_tracker_test_helpers::random;
 
     use super::{
@@ -1174,7 +1174,8 @@ mod tests {
     #[tokio::test]
     async fn it_should_retain_the_loader_error_when_initial_peer_key_loading_fails() {
         // Arrange
-        let configuration = torrust_tracker_test_helpers::configuration::ephemeral_private();
+        let (mut configuration, _database_guard) = ephemeral_with_sqlite_database();
+        configuration.core.private = true;
         let app_container = Arc::new(
             AppContainer::initialize(&configuration)
                 .await
@@ -1242,7 +1243,7 @@ mod tests {
     async fn it_should_stop_every_started_component_cooperatively_and_each_producer_before_its_listeners_when_the_manager_is_cancelled()
      {
         // Arrange
-        let mut configuration = ephemeral_public();
+        let (mut configuration, _database_guard) = ephemeral_with_sqlite_database();
         configuration.core.tracker_usage_statistics = true;
         configuration.core.tracker_policy.persistent_torrent_completed_stat = true;
         configuration.core.inactive_peer_cleanup_interval = 24 * 60 * 60;
@@ -1430,7 +1431,7 @@ mod tests {
         // Arrange
         // On a current-thread runtime a spawned listener task cannot run until the test awaits something
         // that yields, so a receiver that exists now was created by bootstrap, not by the listener task.
-        let mut configuration = ephemeral_public();
+        let (mut configuration, _database_guard) = ephemeral_with_sqlite_database();
         configuration.core.tracker_usage_statistics = true;
         configuration.core.tracker_policy.persistent_torrent_completed_stat = true;
         initialize_global_services(&configuration);
