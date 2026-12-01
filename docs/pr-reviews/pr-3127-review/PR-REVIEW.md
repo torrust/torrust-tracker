@@ -56,13 +56,13 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 | F8 | review-finding:pr-3127-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3127-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3127-f10 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F11 | review-finding:pr-3127-f11 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F12 | review-finding:pr-3127-f12 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F13 | review-finding:pr-3127-f13 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F14 | review-finding:pr-3127-f14 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F15 | review-finding:pr-3127-f15 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F16 | review-finding:pr-3127-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F17 | review-finding:pr-3127-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F11 | review-finding:pr-3127-f11 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3127-f12 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3127-f13 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3127-f14 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3127-f15 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3127-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3127-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -207,7 +207,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -n "^| M3" docs/issues/open/2766-2758-daemon-json-logging/ISSUE.md` shows `FAILED`.
 - Resolution reference: docs(issues): [#2766] mark M3 as failed and M5 as blocked and record the commands and toolchain of the manual runs
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4760892904
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761228284
 
 ### F12 - The real-binary panic scenario is marked DONE
 
@@ -220,7 +220,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -n "^| M5" docs/issues/open/2766-2758-daemon-json-logging/ISSUE.md` shows `BLOCKED`.
 - Resolution reference: docs(issues): [#2766] mark M3 as failed and M5 as blocked and record the commands and toolchain of the manual runs
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4760892917
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761228933
 
 ### F13 - The evidence omits the commands and the toolchain
 
@@ -233,7 +233,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -n "Setup, commands and toolchain" docs/issues/open/2766-2758-daemon-json-logging/manual-verification-evidence.md` finds it.
 - Resolution reference: docs(issues): [#2766] mark M3 as failed and M5 as blocked and record the commands and toolchain of the manual runs
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4760892926
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761229373
 
 ### F14 - The JSON sentence of the crate docs holds only for the default style
 
@@ -246,7 +246,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -n "can select a text style" src/lib.rs README.md` finds both.
 - Resolution reference: docs(logging): [#2766] limit the JSON claim to the default style and correct the cookie error and subscriber examples
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4760892938
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761229882
 
 ### F15 - Four threads of review 6140043278 have no row and no reply
 
@@ -259,7 +259,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `validate-audit-record.py --pr-number 3127` passes with 17 rows; `gh api graphql` shows no unresolved thread.
 - Resolution reference: docs(pr-reviews): [#2766] add the findings of the second round to the review audit of pull request 3127
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4761139586
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761230386
 
 ### F16 - A cookie error is a WARN record, hidden by trace_filter error
 
@@ -272,7 +272,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -n "WARN" docs/benchmarking.md` finds the sample and the note.
 - Resolution reference: docs(logging): [#2766] limit the JSON claim to the default style and correct the cookie error and subscriber examples
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4761139610
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761230798
 
 ### F17 - The subscriber snippet needs the json feature
 
@@ -285,7 +285,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -n 'features = \["json"\]' packages/configuration/docs/migrate-v2-to-v3.md` finds it.
 - Resolution reference: docs(logging): [#2766] limit the JSON claim to the default style and correct the cookie error and subscriber examples
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4761139624
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761231254
 
 ## Processing Log
 
