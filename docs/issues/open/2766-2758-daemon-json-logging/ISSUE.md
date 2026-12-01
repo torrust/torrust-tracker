@@ -194,7 +194,7 @@ For the test-producing tasks (T4 to T7), use the `write-unit-test` skill and wor
 - [ ] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -231,7 +231,7 @@ For the test-producing tasks (T4 to T7), use the `write-unit-test` skill and wor
 - [ ] AC7: A text style (`full`, `pretty`, `compact`) still works as an opt-in: the log records are text on stderr without ANSI codes, and the records of D1 that are always JSON are JSON.
 - [ ] AC8: A panic writes one `panic` record on stderr and no plain text, and a panic that unwinds out of `main` exits `1`; the record is also written with `trace_filter = "off"`.
 - [ ] AC9: `torrust-tracker-configuration` has no function that installs a subscriber and no `tracing-subscriber` dependency, and no package gained a dependency.
-- [x] AC10: The ADR exists and the follow-up issues are filed.
+- [ ] AC10: The ADR exists and the follow-up issues are filed.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
