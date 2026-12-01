@@ -1,0 +1,77 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-5",
+  "subject": "t9",
+  "round": 1,
+  "created-utc": "2026-11-30 17:11",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. Task T9 adds .claude/agents/orchestrator.md, rewrites docs/agents/orchestration.md for the orchestrator-led flow with the 3-round limit, updates the checkpoints and completion-review text of docs/templates/ISSUE.md, and records scenario M5. AC4, AC7 and AC10 are verified and ticked; the T9 parts of AC5 and AC6 pass, and the rest of both belongs to T10. The .txt extension of the M5 evidence copies is an acceptable deviation: the originals were written and committed in the scratch specification's agent-replies/ folder, the copies are byte-identical, and they validate when placed in an agent-replies/ folder. All checks pass. Seven non-blocking findings remain (five Minor, two Nit) plus two suggestions; the Minor ones are worth fixing before the pull request.",
+  "findings": [
+    {
+      "severity": "Minor",
+      "location": "docs/agents/orchestration.md, Purpose, last paragraph",
+      "description": "The text says the stop hook 'guarantees that file once the reviewer runs'. It does not: task-reviewer.md and D17 say the fourth attempt is allowed after 3 refusals, and the caller then finds no valid file. Remediation: say that the hook holds the reviewer until it writes a valid reply file, for up to 3 refusals, and that the orchestrator stops and asks when the file is missing."
+    },
+    {
+      "severity": "Minor",
+      "location": ".claude/agents/orchestrator.md, 'The loop of a task' step 4; docs/agents/orchestration.md, artifact table row 'Signed commits'",
+      "description": "Neither file says who commits the reply files and the orchestrator's progress-log entries. The agent files say 'the caller commits it', the guide lists only the Implementer and the PR Review Handler as committers, and in both M5 runs the orchestrator made those commits (5a7011dba, e744e5803, 5cb684dcc). Remediation: say in orchestrator.md that the orchestrator commits the reply files and its own specification records under commit-changes (signed), and add the orchestrator to the 'Signed commits' row of the guide."
+    },
+    {
+      "severity": "Minor",
+      "location": ".claude/agents/orchestrator.md, step 2 (REVIEW_FAILED) and step 4; .claude/skills/implement-task/SKILL.md step 6",
+      "description": "Ownership of the specification records is ambiguous. orchestrator.md says the progress log 'is yours to write' and REVIEW_FAILED findings go back to the implementer, while implement-task step 6 makes the implementer write the completion-review progress-log entry. V5 records the result: in both runs the orchestrator fixed some review findings on the specification itself, and run A also corrected timestamps. Remediation: state that the implementer writes the completion-review entry and the task status, the orchestrator writes the contributor's answers and the task-level progress, and that a review finding on a record is fixed by that record's owner."
+    },
+    {
+      "severity": "Minor",
+      "location": ".claude/agents/orchestrator.md, 'The pull request', first sentence",
+      "description": "'When the tasks of the issue are done and verified, open the pull request' assumes one pull request per issue. A specification whose Implementation Plan puts each task in its own pull request (this issue, decision D16) gets no rule. Remediation: open the pull request when the tasks that belong to it, as the Implementation Plan and the Commit Points say, are verified."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/manual-verification-evidence.md, section V5",
+      "description": "Two gaps in V5. (1) It does not record the actual interactions: the two prompts, the contributor's answer, the session IDs, and the Agent and SendMessage sequence. That sequence is the evidence that the orchestrator, and not the implementer, started the agents. I read it from the transcripts in ~/.claude/projects/*--tmp-m5-a and *--tmp-m5-b (sessions 108c7503 and 679c1e6d), which are local and disposable. (2) It does not mention that run B's implementer-t1-r2 carries created-utc 17:05, later than its own commit d12fd09a5 (16:57), than round 3 (17:00) and than the passing review (17:02), so a reader of the files alone sees the times out of order; the scratch specification records it but V5 does not. Remediation: add the prompts, the session IDs and the Agent/SendMessage sequence with the subagent tool counts (the implementers used no Agent tool), and note the wrong stamp of run B round 2."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md, progress log entry 2026-11-30 17:04",
+      "description": "The T9 entry does not say whether a retrospective is needed (implement-task step 6). M5 produced lessons: the orchestrator edited records itself, and an implementer estimated a future timestamp. Remediation: add one sentence that either points to the fixes above or says why no retrospective is needed."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/agents/README.md line 12; .github/agents/README.md lines 19-20",
+      "description": "docs/agents/README.md still says the profiles in .github/agents/ are the authoritative definitions, while the rewritten guide says .claude/agents/ is. .github/agents/README.md still describes the guide as documenting 'profile handoffs'. T10 updates or removes both. Remediation: leave this to T10, or fix the README sentence now since T9 already touched that file."
+    },
+    {
+      "severity": "Suggestion",
+      "location": "docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/removed-profile-rules.md, introduction and the planner/implementer rows deferred to T9",
+      "description": "T9 adds no rows, and that is correct: no profile in .github/agents/ is an orchestrator. The deferred rows (implementer step 6, planner responsibility 5 and its delegation rule) are covered by orchestrator.md: its inputs, the task loop and the round limit. Remediation for T10: say in the introduction that T9 added no rows, and consider changing the destination of those rows from 'Dropped' to 'Agent file .claude/agents/orchestrator.md (inputs)'."
+    },
+    {
+      "severity": "Suggestion",
+      "location": ".claude/agents/orchestrator.md, step 3 (Limit); task T10 scope",
+      "description": "A QUESTION round counts toward the implementer's 3 rounds, so one question and one failed review use up the limit. Both M5 runs ended at implementer round 3. Consider saying so in orchestrator.md so the orchestrator stops early instead of being surprised. Separately for T10 and AC5: 55 draft and open specifications still carry the old checkpoint 'Committer verified spec progress is up to date before commit' (git grep), so T10 must decide whether they count as live documents."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "git diff --stat 58155c853..HEAD: 16 files, all within T9 scope (agent file, orchestration guide, docs/agents/README.md row, template, specification, V5, evidence/m5); no scope creep.",
+    "linter all: exit 0 ('All linters passed').",
+    "cargo run -p agent-reply-validator --bin agent-reply-validator -- --all: {\"kind\":\"summary\",\"files\":8,\"problems\":0}, exit 0.",
+    "cargo run -p agent-review-report-contract: 'Agent review report contract check passed.'; cargo test -p agent-review-report-contract: 2 passed.",
+    "cargo run -p frontmatter-validator -- <the 16 changed .md files, including .claude/agents/orchestrator.md>: exit 0. With --all it exits 1, but only on legacy specifications T9 does not touch; the pre-commit hook runs --staged.",
+    "The M5 evidence copies were compared with cmp against .tmp/m5-a and .tmp/m5-b docs/issues/open/2904-2003-m5-scratch/agent-replies/*.json: all 10 files are byte-identical. Placed temporarily in docs/issues/open/9999-m5-review-run-{a,b}/agent-replies/ (removed afterwards), the validator printed {\"kind\":\"summary\",\"files\":5,\"problems\":0} for each run.",
+    "git log of 2904-m5-scratch-a and 2904-m5-scratch-b: both branch from 4bd36a07e, so orchestrator.md was the reviewed version (unchanged up to HEAD); each run made 3 commits after the scratch specification commit, and all five reply files of each run are committed.",
+    "Transcripts ~/.claude/projects/*--tmp-m5-a/108c7503*.jsonl and *--tmp-m5-b/679c1e6d*.jsonl: the orchestrator session (claude-sonnet-5-5) ran Agent implementer, SendMessage (the Q1 answer), Agent task-reviewer, SendMessage (the findings), Agent task-reviewer. Run A relayed Q1 to the contributor and stopped; the user turn 'Answer to Q1 from the contributor: yes...' resumed it. Subagents: implementers on claude-sonnet-5-5 used only Bash/Edit/Grep/Read; task reviewers on claude-opus-5-5.",
+    "The V5 claims match the files: implementer r1 QUESTION with one question in both runs, reviewer r1 REVIEW_FAILED with 4 findings (A) and 3 findings (B), reviewer r2 REVIEW_PASSED with one Nit about the branch field. Exception: run B implementer-t1-r2 has created-utc 17:05, which is out of order (see findings).",
+    "AC4 PASS: the orchestrator started the implementer and then the task-reviewer on a small task that made a real change to docs/templates/PR-REVIEW-TEMPLATE.md through the real agents, in both start modes. Each agent wrote a valid reply file, and the implementer started no agent: its tools line has no Agent, and its transcripts show no Agent call. The task lived in a scratch specification; I accept that as a real task for this scenario.",
+    "AC7 PASS: orchestration.md describes the orchestrator-led flow (diagram, task loop table, 3-round limit enforced by the validator on the file name, PR loop, optional paths, known gaps). Its agent table matches the frontmatter and bodies of all six .claude/agents files: tools (Agent only for the orchestrator), who asks the contributor, what each writes, and the reply file names. Minor wording gaps are reported as findings.",
+    "AC10 PASS: M5 has a reply file for every agent the orchestrator started in both runs (5 per run), each valid, and the round numbers give the sequence. The M7 part was recorded and verified earlier (V7). The .txt copies outside agent-replies/ are an acceptable deviation, because the originals lived in an agent-replies/ folder.",
+    "AC5 (T9 part) PASS: orchestrator.md, orchestration.md and the template name no removed profile; the 'Committer verified' checkpoint was removed from the template. The remaining references (.github/agents/README.md, docs/agents/README.md, the orchestration.md reference marked 'until issue #2904 removes it', drafts and open specifications) are T10 scope: PENDING until T10.",
+    "AC6 (T9 part) PASS: .github/agents/ contains no orchestrator profile (clippy-fixer, committer, complexity-auditor, copilot-suggestions-handler, github-operator, implementer, planner, pr-reviewer, researcher, task-reviewer), so T9 needs no inventory rows. The rows that point to the orchestrator (implementer step 6, planner responsibility 5 and its delegation rule) are covered by orchestrator.md. Completing the inventory for clippy-fixer and github-operator is T10 scope: PENDING until T10.",
+    "orchestrator.md quality: it does not contradict AGENTS.md (more than 5 rounds of review fixes or more than 5 failed head commits: stop and ask; never merge, never ACK, never request reviewers, never approve runs), task-reviewer.md, implementer.md, pr-review-handler.md, pr-reviewer.md, researcher.md, wait-for-pr-review or process-pr-review. Its full-body workflow text departs from P2 (thin agents), but D9 requires the body to be complete on its own, so I accept the duplication with orchestration.md.",
+    "Function length, nesting and test design: not applicable (no Rust code or tests changed).",
+    "Specification updates: ticked AC4, AC7 and AC10 and set their Acceptance Verification rows to DONE with evidence."
+  ]
+}

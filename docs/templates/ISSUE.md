@@ -143,8 +143,8 @@ with the narrow affected scope, and sign every commit with GPG.
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer reports recorded in issue-local `agent-review-reports.md` when reviewers received this folder-style specification
-- [ ] Committer verified spec progress is up to date before commit
+- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
+- [ ] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
@@ -241,10 +241,13 @@ findings, and reusable lessons.
 - If no retrospective is needed, add a concise progress-log entry explaining
   why the work had no material discovery.
 - When an independent reviewer receives this folder-style specification, it
-  records its result in `agent-review-reports.md` using
-  `docs/templates/AGENT-REVIEW-REPORTS.md`. Do not create that artifact for a
-  legacy standalone specification or when no folder-style specification was
-  supplied.
+  writes its result as a JSON reply file in the `agent-replies/` folder of the
+  specification, named `<agent>-<subject>-r<round>.json` and validated against
+  `docs/schemas/agent-reply-v1.schema.json`. A review made on a branch that does
+  not have the reviewer agent yet is recorded in `agent-review-reports.md`,
+  created from `docs/templates/AGENT-REVIEW-REPORTS.md`. Do not create either
+  artifact for a legacy standalone specification or when no folder-style
+  specification was supplied.
 
 ## References
 

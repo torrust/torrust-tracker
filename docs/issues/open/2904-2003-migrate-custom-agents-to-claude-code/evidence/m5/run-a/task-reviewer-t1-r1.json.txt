@@ -1,0 +1,43 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-5",
+  "subject": "t1",
+  "round": 1,
+  "created-utc": "2026-11-30 16:52",
+  "verdict": "REVIEW_FAILED",
+  "summary": "REVIEW FAILED. The change itself is correct: commit 2cc6af389 changes only the Ownership sentence of docs/templates/PR-REVIEW-TEMPLATE.md, names the agent-replies/ folder as the contributor answered for Q1, and linter all exits 0, so AC1 and AC2 pass and are ticked. The specification's completion evidence is incomplete: T1 is still TODO in the Implementation Plan, the progress log has no entry for the completion of T1 and no rationale for skipping a retrospective, and the progress log entries are out of order with a creation stamp (17:00) later than the current time (16:52).",
+  "findings": [
+    {
+      "severity": "Major",
+      "location": "docs/issues/open/2904-2003-m5-scratch/ISSUE.md, Progress Log",
+      "description": "No progress-log entry records the completion of T1 (commit 2cc6af389) and no entry explains why no implementation-retrospective.md is needed, which the review-task skill requires as completion evidence. Remediation: add a progress-log entry, stamped from date -u, that records T1 done in commit 2cc6af389 and states that no retrospective is needed (a one-sentence wording change with no design deviation)."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/2904-2003-m5-scratch/ISSUE.md, Implementation Plan, row T1",
+      "description": "T1 still has status TODO although its deliverable is committed. Remediation: set the status of T1 to DONE (and update last-updated-utc) in the same change that adds the completion log entry."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/2904-2003-m5-scratch/ISSUE.md, front matter last-updated-utc and Progress Log line 70",
+      "description": "The creation entry and last-updated-utc carry 2026-11-30 17:00 UTC, but the specification was committed at 16:41 (85301c059) and date -u showed 16:52 at review time, so the stamp is in the future and the Q1 entry (16:50) appears after a later-stamped entry. Remediation: correct the creation stamp to the real time (16:41 or earlier, per the commit) and set last-updated-utc to the time of the latest edit, taken from date -u, so the log is chronological."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/2904-2003-m5-scratch/ISSUE.md, Open Question",
+      "description": "Q1 is still described as undecided in the Open Question section although the progress log records the contributor's answer. Remediation: record the answer under Q1 (name the folder agent-replies/) so the section does not contradict the log."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "git show --stat 2cc6af389: 1 file changed, docs/templates/PR-REVIEW-TEMPLATE.md, 3 insertions, 1 deletion; git diff --stat 85301c059 2cc6af389 shows the same single file, so the claimed scope matches and there is no scope creep.",
+    "git diff of ISSUE.md (uncommitted): only the Q1 answer added to the progress log: 'Contributor answered Q1: the reworded sentence must name the folder agent-replies/'.",
+    "grep 'repository-artifact obligation' docs/templates/: no match.",
+    "linter all: exit 0, 'All linters passed' (markdown, lychee, yaml, toml, cspell, clippy, rustfmt, shellcheck).",
+    "date -u at review: 2026-11-30 16:52; the specification's creation entry and last-updated-utc say 17:00.",
+    "No manual-verification-evidence.md exists and the specification defines no manual scenario for T1, so none is required. No code or tests were changed, so the function-length and test-design checks do not apply.",
+    "AC1 PASS: the Ownership section now reads 'Reviewers, including repository review agents, do not own it and deliver findings through GitHub. A review task can also ask a reviewer to write a reply file in the issue's agent-replies/ folder; that file is a separate artifact the reviewer writes, not part of this audit record.' The phrase 'no repository-artifact obligation' is gone, and the wording names agent-replies/ as the contributor decided for Q1.",
+    "AC2 PASS: linter all exited 0 on the branch with commit 2cc6af389 checked out."
+  ]
+}

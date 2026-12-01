@@ -1,0 +1,46 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-5",
+  "subject": "t1",
+  "round": 1,
+  "created-utc": "2026-11-30 16:59",
+  "verdict": "REVIEW_FAILED",
+  "summary": "REVIEW FAILED. The deliverable itself is correct: AC1 and AC2 pass and are ticked, the change is limited to the Ownership sentence, docs/pr-reviews/ is untouched, and the sentence names agent-replies/ as Q1's answer requires. The review fails on the completion review: the specification has neither an implementation retrospective nor a progress-log entry explaining why none was needed. Two minor specification-hygiene findings also need fixing: timestamps that do not come from the clock, and the T1 status still TODO.",
+  "findings": [
+    {
+      "severity": "Major",
+      "location": "docs/issues/open/2904-2003-m5-scratch/ISSUE.md, Progress Log",
+      "description": "Completion review missing: there is no implementation-retrospective.md and no progress-log entry explaining why a retrospective was unnecessary (review-task workflow step 6). Remediation: add one progress-log line, stamped with `date -u`, saying T1 is implemented and that no retrospective is needed because the change is a one-sentence wording fix with no deviation from the plan."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/2904-2003-m5-scratch/ISSUE.md (last-updated-utc, Progress Log) and agent-replies/implementer-t1-r2.json (created-utc)",
+      "description": "Timestamps are not from the clock. The specification says it was created at 17:00 UTC, but its commit 9eb929965 is dated 16:42:53Z. The implementer round-2 reply says created-utc 17:05, but the commit d12fd09a5 that contains it is dated 16:57:40Z, and the clock read 16:59 during this review. As a result the Progress Log is out of chronological order. Remediation: take every stamp from `date -u` when you write it. Correct the creation entry and last-updated-utc to the real time, and order the log chronologically. The committed reply file should not be rewritten silently: record the correction in the progress log, or leave the file and note the discrepancy."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/2904-2003-m5-scratch/ISSUE.md, Implementation Plan table",
+      "description": "T1 still has the status TODO although it is implemented and committed. Remediation: set the status to reflect pre-PR completion, for example DONE or IN REVIEW, using whatever the specification template defines."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "git show HEAD (d12fd09a5) changed 4 files: docs/templates/PR-REVIEW-TEMPLATE.md (+2/-1, Ownership sentence only), ISSUE.md (+1 progress-log line), agent-replies/implementer-t1-r1.json and implementer-t1-r2.json (new). This matches the claimed scope.",
+    "git diff --name-only HEAD~1 HEAD -- docs/pr-reviews/ printed nothing, so the existing audit records are untouched.",
+    "grep -n repository-artifact docs/templates/PR-REVIEW-TEMPLATE.md found no match (exit 1).",
+    "The Ownership section now reads: 'Reviewers, including repository review agents, deliver findings through GitHub and do not own the audit record. A reply file that a review task names, in `agent-replies/`, is a separate artifact that the reviewer writes.'",
+    "TORRUST_GIT_HOOKS_LOG_DIR=.tmp linter all exited 0 ('All linters passed').",
+    "agent-reply-validator on implementer-t1-r1.json and implementer-t1-r2.json: problems 0 for each.",
+    "grep retrospective in ISSUE.md found no match, and the folder has no implementation-retrospective.md.",
+    "git log dates: 9eb929965 at 2026-11-30T16:42:53Z and d12fd09a5 at 2026-11-30T16:57:40Z; date -u during the review read 2026-11-30 16:59.",
+    "AC1: PASS. The 'no repository-artifact obligation' wording is gone, and the section says reviewers 'do not own the audit record'.",
+    "AC2: PASS. linter all exited 0 on the branch head.",
+    "T1 deliverable (reply file is a separate artifact the reviewer writes, and Q1 requires the folder agent-replies/ to be named): PASS. Both appear in the new sentence.",
+    "Scope: PASS. No file outside the claimed scope changed.",
+    "Manual scenarios: not applicable. The specification defines none and the change is documentation only.",
+    "Function length, nesting and test design: not applicable. No code or tests were changed.",
+    "Completion review (retrospective or rationale): FAIL. Neither is present.",
+    "Specification updates made by this review: ticked AC1 and AC2 in ISSUE.md. Nothing else was changed and nothing was committed."
+  ]
+}
