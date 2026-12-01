@@ -27,7 +27,9 @@ Do not suppress warnings with `#[allow(...)]` unless absolutely necessary.
 - `unused` — unused items are errors
 - `rust_2018_idioms` — enforces Rust 2018 idioms
 - `future_incompatible`
-- the clippy `all`, `pedantic`, `complexity`, `correctness`, `perf`, `style` and `suspicious` groups are denied; `nursery` warns
+- the clippy `all`, `pedantic`, `complexity`, `correctness`, `perf`, `style` and `suspicious` groups
+  are denied; `nursery` is configured as `warn`, but the higher-priority denied `warnings` group
+  makes its warnings errors
 
 ### rustfmt
 
