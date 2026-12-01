@@ -40,6 +40,14 @@ async fn main() -> ExitCode {
         Err(error) => return report_argument_error(&error),
     };
 
+    // Like the daemon, run the application in its own task: a panic ends the task, the hook has
+    // already written the `panic` record, and the process exits `1` instead of Rust's own `101`.
+    tokio::spawn(run(cli))
+        .await
+        .unwrap_or_else(|_| ExitCode::from(exit_code::RUNTIME_FAILURE))
+}
+
+async fn run(cli: Cli) -> ExitCode {
     match app::start_with_explicit_config_toml_path(cli.config_toml_path).await {
         Ok((app_container, mut jobs)) => {
             // The reservation's cancellation token is dropped unused: the component never stops.
