@@ -66,8 +66,8 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 | F18 | review-finding:pr-3127-f18 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3127-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F20 | review-finding:pr-3127-f20 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F21 | review-finding:pr-3127-f21 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F22 | review-finding:pr-3127-f22 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F21 | review-finding:pr-3127-f21 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F22 | review-finding:pr-3127-f22 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F23 | review-finding:pr-3127-f23 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
@@ -304,7 +304,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -n "^| T9 \|^| AC8 " docs/issues/open/2766-2758-daemon-json-logging/ISSUE.md` shows `BLOCKED` and `TODO`.
 - Resolution reference: docs(issues): [#2766] keep T9 blocked and AC8 open while M5 has no run through the binary
 - Follow-up PR URL: N/A
-- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#issuecomment-7326922154
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761959971
 
 ### F19 - The address filter drops the service name
 
@@ -343,7 +343,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -n "discussion_r4761456830" docs/pr-reviews/pr-3127-review/PR-REVIEW.md` finds the source of F18.
 - Resolution reference: docs(pr-reviews): [#2766] correct the source and the commit reference of earlier rows of the review audit of pull request 3127
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4761910781
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761949494
 
 ### F22 - An entry cites the branch commit 7091f06d1
 
@@ -356,7 +356,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: The correction entry is the last one of the log and cites no commit id.
 - Resolution reference: docs(pr-reviews): [#2766] correct the source and the commit reference of earlier rows of the review audit of pull request 3127
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4761910802
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761949928
 
 ### F23 - The description says T9 and AC8 are DONE
 
@@ -367,9 +367,9 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Concern: The description said `ISSUE.md` had T8 to T10 and the acceptance criteria marked DONE with evidence, which no longer holds for T9 and AC8; the merge tool copies the description into the merge commit.
 - Solution: The description says T8 and T10 are DONE, T9 is `BLOCKED` and AC8 is `TODO`, with the reason.
 - Current-tree verification: `gh api repos/torrust/torrust-tracker/pulls/3127 --jq .body | grep "T9 is"` prints the corrected sentence.
-- Resolution reference: PENDING_F23
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3127#issuecomment-7327965359
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F23
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#issuecomment-7327965359
 
 ## Processing Log
 
