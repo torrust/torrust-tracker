@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-progress
+status: done
 priority: p2
 epic: 1347
 github-issue: 2902
-spec-path: docs/issues/open/2902-1347-add-tests-tracker-core/ISSUE.md
+spec-path: docs/issues/closed/2902-1347-add-tests-tracker-core/ISSUE.md
 branch: "2902-1347-add-tests-tracker-core-final"
 related-pr: 3098
-last-updated-utc: "2026-11-30 17:28"
+last-updated-utc: "2026-12-01 10:30"
 semantic-links:
   skill-links:
     - create-issue
@@ -23,7 +23,7 @@ semantic-links:
     - docs/issues/closed/2637-1347-add-tests-axum-rest-api-server/ISSUE.md
     - docs/issues/closed/1349-1347-add-tests-http-core/ISSUE.md
     - docs/issues/closed/1348-1347-add-tests-udp-core/ISSUE.md
-    - docs/issues/open/2902-1347-add-tests-tracker-core/coverage-evidence.md
+    - docs/issues/closed/2902-1347-add-tests-tracker-core/coverage-evidence.md
     - packages/tracker-core
 ---
 
@@ -303,7 +303,7 @@ is the proposal for the maintainer's approval (questions Q5, Q6):
 | S2 | The SQLite persistence boundary: `sqlite/{auth_key_store,torrent_metrics_store,whitelist_store,mod,schema_migrator}.rs`, `databases/{error,setup}.rs`, `error.rs`, the extraction of `parse_valid_until` and the row mapping (Q4, F2), plus the `databases/traits` and `driver/mod.rs` no-change decisions | 8-17 | `2902-1347-add-tests-tracker-core-sqlite` | #3009 | DONE |
 | S3 | MySQL and PostgreSQL drivers: Docker-free error-path tests if non-flaky, otherwise no-change rows with the `db-compatibility` workflow as owner (Q3); the README and `packages/AGENTS.md` driver-test commands (Q2) | 18-27 | `2902-1347-add-tests-tracker-core-server-drivers` | #3036 | DONE |
 | S4 | Authentication and whitelist: failing-`Database` propagation, `Key` property decision (F3, F4 checks) | 28-39 | `2902-1347-add-tests-tracker-core-auth-whitelist` | #3056 | DONE |
-| S5 | `torrent/`, `announce_handler.rs`, `scrape_handler.rs`, `container.rs`, `lib.rs`, `test_helpers.rs`, `peer_tests.rs`, then T4-T6; updates the EPIC tables; the spec moves to `docs/issues/closed/` in a separate `cleanup-completed-issues` PR after the issue closes | 40-45 | `2902-1347-add-tests-tracker-core-final` | #3098 | IN_PROGRESS |
+| S5 | `torrent/`, `announce_handler.rs`, `scrape_handler.rs`, `container.rs`, `lib.rs`, `test_helpers.rs`, `peer_tests.rs`, then T4-T6; updates the EPIC tables; the spec moves to `docs/issues/closed/` in a separate `cleanup-completed-issues` PR after the issue closes | 40-45 | `2902-1347-add-tests-tracker-core-final` | #3098 | DONE |
 
 Rules: S0 to S4 use `Related to #2902`; only S5 uses `Closes #2902`. Do not stack branches; keep
 at most one implementation PR open. Titles follow the repository convention, for example
@@ -411,7 +411,7 @@ The first slice's record checks the grouping against `find packages/tracker-core
 - [x] Bounded mutation assessment in `mutation-evidence.md`.
 - [x] Independent reviewer reports in `agent-review-reports.md`: not used; the maintainer and the other reviewers of each slice pull request reviewed it.
 - [x] Acceptance criteria and implementation retrospective ([implementation-retrospective.md](implementation-retrospective.md)).
-- [ ] Issue closed (by the S5 PR); spec moved to `docs/issues/closed/` (separate PR after the close).
+- [x] Issue closed (by the S5 PR); spec moved to `docs/issues/closed/` (separate PR after the close).
 
 ### Progress Log
 
@@ -449,6 +449,7 @@ The first slice's record checks the grouping against `find packages/tracker-core
 - 2026-11-25 16:50 UTC - Claude Code (Sonnet 5.5) - First review of the S4 pull request (#3056): the rebased slice was measured again from clean builds at the head and at the base ([slice measurements](coverage-evidence.md#slice-measurements)): 45 new unit tests (304 to 349), unit-only lines 87.45% to 88.20%, aggregate 87.45% to 88.20%. The 16:17 entry's figures (88.17%, 88.19%) came from the earlier measurement and are superseded. The review also corrected the S2 and S3 slice rows to `DONE`, the test counts of rows 29 and 30, the plans that still described the pre-rebase tests, and the findings register (the overflow panic is F7, tracked as #3051; F4 is tracked as #3052). The commit body of `test(tracker-core): [#2902] adapt the key tests to keys counted in characters` says it drops the key error-text table, but `test(tracker-core): [#2902] pin the expiry boundary and the generated expiry of authentication keys` is the commit that changes `key/mod.rs`; history is not rewritten. Row 32 gains one assertion in `test(tracker-core): [#2902] pin the clearing of a key reset where it is owned`, and the two in-memory whitelist return-value tests take the `it_should_` prefix.
 - 2026-11-25 19:28 UTC - Claude Code (Sonnet 5.5) - S4 merged as #3056 (S1 to S4 are in `develop`). S5 (`torrent/`, handlers, container, lib, test support) started on `2902-1347-add-tests-tracker-core-final` from `develop` `082ad2452`: the baseline was measured again on that base (unit-only lines 88.20%, aggregate 88.20%, equal to the S4 head). The plans of rows 40 and 41 are written and wait for the maintainer's approval; the open CodeRabbit remark on the S4 evidence (the run behind each row) is fixed in the evidence file.
 - 2026-11-30 17:28 UTC - Claude Code (Sonnet 5.5) - T4-T6 done on `2902-1347-add-tests-tracker-core-final`, after the maintainer's review of the S5 test increments: final measurement (unit-only lines 88.87%, aggregate 88.87%, 387 unit tests), the bounded mutation run ([mutation evidence](mutation-evidence.md): 92 caught, 2 missed, 34 unviable; one miss led to one more test), the manual scenarios M1-M3 ([evidence](manual-verification-evidence.md)), the reconciliation (the slice table, the findings register with F4 and F7 fixed by #3061 and #3064 and F8 tracked as #3055, the acceptance table, both EPIC tables) and the [retrospective](implementation-retrospective.md). The S5 pull request closes #2902; the spec moves to `docs/issues/closed/` in a separate cleanup pull request.
+- 2026-12-01 10:30 UTC - Claude Code (Sonnet 5.5) - S5 merged as #3098 (2026-12-01 10:27 UTC) after one CodeRabbit round (two documentation findings, fixed); the pull request closed #2902. Spec archived to `docs/issues/closed/`, status `done`; slice S5 and AC10 `DONE`; the retrospective's S5 row filled (+2,058 lines, 16 commits, 5 review submissions, 16.9 h from open to merge); EPIC row 14 `DONE`; links repaired in the EPIC, #2583 and #3052.
 
 ## Open Design Questions
 
@@ -529,7 +530,7 @@ Reviewed against observed behavior after the last slice, before the issue is clo
 | AC7 | DONE | [`mutation-evidence.md`](mutation-evidence.md): 128 mutants, 92 caught, 2 missed (one killed by a new test, one recorded), 34 unviable. |
 | AC8 | DONE | This reconciliation: ledger, slice table, records, `coverage-evidence.md` and both EPIC tables carry the final figures (unit-only lines 88.87%, aggregate 88.87%). |
 | AC9 | DONE | The findings register (F1-F8), `lessons.md`, and the issues #3051, #3052 and #3055; F3 is recorded without a test by the maintainer's decision. |
-| AC10 | IN_PROGRESS | S0 to S4 merged (#2903, #2988, #3009, #3036 and the backfill #3022, #3056); S5 is the last pull request and closes the issue; pending its merge. |
+| AC10 | DONE | S0 to S5 merged (#2903, #2988, #3009, #3036 and the backfill #3022, #3056, #3098); #3098 closed the issue. |
 | AC11 | DONE | On 2026-11-30: `cargo test -p torrust-tracker-core` (385 unit, 15 integration and 18 doc tests pass), `cargo +nightly fmt --all -- --check`, `cargo machete --with-metadata`, and `linter all` and the pre-commit gate on every commit. |
 | AC12 | DONE | [`manual-verification-evidence.md`](manual-verification-evidence.md): M1 to M3 met. |
 

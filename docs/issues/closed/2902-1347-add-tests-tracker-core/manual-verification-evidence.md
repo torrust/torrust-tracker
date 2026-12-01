@@ -1,6 +1,6 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/2902-1347-add-tests-tracker-core/ISSUE.md
+issue-spec: docs/issues/closed/2902-1347-add-tests-tracker-core/ISSUE.md
 last-updated-utc: 2026-11-30 17:30
 ---
 

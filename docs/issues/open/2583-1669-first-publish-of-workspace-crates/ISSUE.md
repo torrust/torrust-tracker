@@ -9,7 +9,7 @@ github-issue: 2583
 spec-path: docs/issues/open/2583-1669-first-publish-of-workspace-crates/ISSUE.md
 branch: "2583-1669-first-publish-of-workspace-crates-spec"
 related-pr: null
-last-updated-utc: "2026-11-23 13:32"
+last-updated-utc: "2026-12-01 10:30"
 semantic-links:
   skill-links:
     - create-issue
@@ -98,9 +98,8 @@ State on 2026-11-18 (EPIC #1347 `Subissues` table and the GitHub state of each s
 prerequisite 3 is met:
 
 - **Testing gate met** (the crate's #1347 sub-issues are closed): `primitives` (#2824, #2876), `udp-core`
-  (#1348), `http-core` (#1349), `axum-http-server` (#2136, #2140), `udp-server` (#2149, #2283) and
-  `axum-rest-api-server` (#2637).
-- **Sub-issue open:** `core` (#2902, `TODO`).
+  (#1348), `http-core` (#1349), `axum-http-server` (#2136, #2140), `udp-server` (#2149, #2283),
+  `axum-rest-api-server` (#2637) and `core` (#2902).
 - **No #1347 sub-issue yet** (13 crates): `events`, `http-protocol`, `udp-protocol`,
   `rest-api-protocol`, `configuration`, `swarm-coordination-registry`, `client-lib`,
   `rest-api-application`, `rest-api-client`, `axum-server`, `test-helpers`,
@@ -351,7 +350,7 @@ when a #1347 sub-issue is created or closed; EPIC #1347 owns the sub-issues them
 | 11 | 2 | `torrust-tracker-axum-server` | configuration | - | `NONE`: no sub-issue (OQ1) | 0.1.0 | - | BLOCKED |
 | 12 | 2 | `torrust-tracker-test-helpers` | client-lib, configuration, http-protocol, primitives, udp-protocol | - | `NONE`: no sub-issue (OQ1, OQ4) | 4.0.0 (probably) | Published 3.0.0. Major probably owed after #2482; decided in T4 against the published API. Dev-dependency of 6 crates below and of the root crate. | BLOCKED |
 | 13 | 2 | `torrust-tracker-client` | client-lib, http-protocol, udp-protocol | - | - | - | Console CLI. Not published here: its first publish comes from its own repository in the client-extraction issue. | DEFERRED |
-| 14 | 3 | `torrust-tracker-core` | configuration, events, primitives, swarm-coordination-registry | test-helpers | `OPEN`: [#2902](../2902-1347-add-tests-tracker-core/ISSUE.md) open (`TODO`) | 0.1.0 | #2482, which could change its `Mock*` types, is closed. | BLOCKED |
+| 14 | 3 | `torrust-tracker-core` | configuration, events, primitives, swarm-coordination-registry | test-helpers | `MET`: [#2902](../../closed/2902-1347-add-tests-tracker-core/ISSUE.md) closed | 0.1.0 | #2482, which could change its `Mock*` types, is closed. | BLOCKED |
 | 15 | 4 | `torrust-tracker-http-core` | configuration, core, events, http-protocol, primitives, swarm-coordination-registry | test-helpers | `MET`: [#1349](../../closed/1349-1347-add-tests-http-core/ISSUE.md) closed | 0.1.0 | - | BLOCKED |
 | 16 | 4 | `torrust-tracker-udp-core` | configuration, core, events, primitives, swarm-coordination-registry, udp-protocol | - | `MET`: [#1348](../../closed/1348-1347-add-tests-udp-core/ISSUE.md) closed | 0.1.0 | - | BLOCKED |
 | 17 | 5 | `torrust-tracker-axum-http-server` | axum-server, configuration, core, http-core, http-protocol, primitives, swarm-coordination-registry | client-lib, test-helpers | `MET`: [#2136](../../closed/2136-1347-add-tests-axum-http-server/ISSUE.md) and [#2140](../../closed/2140-1347-review-axum-http-server-integration-tests/ISSUE.md) closed | 0.1.0 | #2482 and EPIC #1488 changed its public `testing`/`environment` module; both are closed. EPIC #1488 SI-25 (#2844) removed three unused public `Error` variants with no version bump: for the release notes of this first publish. | BLOCKED |

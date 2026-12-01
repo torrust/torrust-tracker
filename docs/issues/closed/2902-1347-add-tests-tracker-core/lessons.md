@@ -8,7 +8,7 @@ package: torrust-tracker-core
 
 Candidate lessons collected while working on Issue #2902. Promoting any of them into `docs/testing/`, the
 skills or a production change is a separate decision after this issue, per the
-[subissue guidelines](../1347-overhaul-packages-testing/subissue-spec-guidelines.md). The
+[subissue guidelines](../../open/1347-overhaul-packages-testing/subissue-spec-guidelines.md). The
 [findings register](ISSUE.md#findings-register) holds each finding's text and owner; this file records the lesson
 and the issue that owns the work.
 

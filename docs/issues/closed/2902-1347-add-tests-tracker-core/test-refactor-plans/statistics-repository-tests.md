@@ -11,7 +11,7 @@ semantic-links:
     - packages/tracker-core/src/statistics/mod.rs
     - packages/tracker-core/src/statistics/persisted/mod.rs
     - packages/tracker-core/src/statistics/event/handler.rs
-    - docs/issues/open/2902-1347-add-tests-tracker-core/coverage-evidence.md
+    - docs/issues/closed/2902-1347-add-tests-tracker-core/coverage-evidence.md
 ---
 
 # Statistics Repository File Test Plan
