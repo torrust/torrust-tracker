@@ -55,6 +55,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 | F7 | review-finding:pr-3127-f7 | da2ce7 | Minor | other | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3127-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3127-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3127-f10 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -175,12 +176,26 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760795877
 
+### F10 - The jq command of the local TLS run has no input
+
+- PR number: 3127
+- Source review ID: 6140043278
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760892887
+- Concern: The `jq` command shown after `cargo run` reads its own standard input, not the tracker's logs, so it cannot print the assigned port.
+- Solution: The tracker's standard error is captured in `.tmp/local-tls.log`, and the `jq` command reads that file.
+- Current-tree verification: `grep -n "local-tls.log" .claude/skills/run-tracker-locally/SKILL.md` finds the redirection and the `jq` command.
+- Resolution reference: fix(skills): [#2766] capture the log of the local TLS run before reading it with jq
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_F10
+
 ## Processing Log
 
 - 2026-12-01 20:15 UTC - Review 6139298747 (`claude[bot]`) and CodeRabbit's comment 7324354886 arrived; neither has a finding.
 - 2026-12-01 20:40 UTC - da2ce7's review 6139753239 arrived with F1 to F9, each on an inline thread (one Major, six Minor, two Nits).
 - 2026-12-01 20:46 UTC - Committed the fixes for F1 to F9 in four commits and created this record before the first reply.
 - 2026-12-01 20:50 UTC - Pushed the fixes and the record, replied on the nine threads and resolved them.
+- 2026-12-01 21:00 UTC - CodeRabbit's review 6140043278 arrived with F10; committed the fix and added the row before the reply.
 
 ## Completion Rules
 
