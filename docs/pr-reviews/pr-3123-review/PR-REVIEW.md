@@ -63,6 +63,8 @@ Review 6138890333 (`claude[bot]`) has no finding: it only says that automated re
 | F15 | review-finding:pr-3123-f15 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3123-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3123-f17 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3123-f18 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3123-f19 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -287,6 +289,32 @@ Review 6138890333 (`claude[bot]`) has no finding: it only says that automated re
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760927912
 
+### F18 - The Processing Log cites a branch commit by id
+
+- PR number: 3123
+- Source review ID: 6140332313
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4761134654
+- Concern: The log entry named the head of the earlier round by its commit id, which a rebase orphans and which the record's own Completion Rules and the commit-id check of `open-pull-request` keep out of durable records.
+- Solution: The entry names the head by the `ACK` comment 7325344447 for it; the commit-id check over the files of the branch prints no id.
+- Current-tree verification: `git diff -z --name-only --diff-filter=d <develop>...HEAD | xargs -0 -r grep -IohE '\b[0-9a-f]{7,40}\b'` followed by the check of `open-pull-request` prints nothing at this head.
+- Resolution reference: docs(pr-reviews): [#3121] name the earlier head by its ACK comment, not by commit id
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4761209502
+
+### F19 - M9 does not say which client sends the completed event
+
+- PR number: 3123
+- Source review ID: 6140332313
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4761134679
+- Concern: `evidence/udp.py` draws a new peer id on every run, and the registry counts a completion only for a peer it already knows, so M9 run with it would show no count change and read as the lost write AC9 guards against.
+- Solution: The M9 row says the started and the completed announce share one peer id, and the notes under the scenario table say to send them through the HTTP helper of R2 and explain why.
+- Current-tree verification: `grep -n "one peer id" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md` finds the M9 row and the note.
+- Resolution reference: docs(issues): [#3121] say that M9 sends its two announces with one peer id
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4761210000
+
 ## Processing Log
 
 - 2026-12-01 19:52 UTC - Review 6138890333 (`claude[bot]`) arrived; it has no finding (automated review is disabled for a pull request from a fork).
@@ -302,6 +330,8 @@ Review 6138890333 (`claude[bot]`) has no finding: it only says that automated re
 - 2026-12-01 20:30 UTC - CodeRabbit's review 6139566813 (comment 4760540104) on the thread of F1 contains no new request: it says it could not run the audit validator and takes no resolution action; the validator exits 0 here and the thread is already resolved. No row and no reply.
 - 2026-12-01 20:50 UTC - da2ce7's review 6139923653 arrived with F10 to F17, each on an inline thread, and the `ACK` comment 7325344447 for the head of that time; the pushes that follow make that `ACK` stale. The review is `APPROVED` and says none of the findings blocks; all are addressed as for any listed reviewer.
 - 2026-12-01 21:01 UTC - Pushed the eight fix commits for F10 to F17, replied on the eight threads and resolved them; added F10 to F17 to this record.
+- 2026-12-01 21:18 UTC - da2ce7's review 6140332313 (`APPROVED`) arrived with F18 and F19, each on an inline thread, and an `ACK` comment for the head of the fourth round; it says none of the findings blocks.
+- 2026-12-01 21:25 UTC - Pushed the two fix commits for F18 and F19, replied on both threads and resolved them; added F18 and F19 to this record.
 
 ## Completion Rules
 
