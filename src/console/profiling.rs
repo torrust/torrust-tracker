@@ -197,7 +197,8 @@ impl Error {
 ///
 /// # Errors
 ///
-/// Returns an error if initial tracker startup fails.
+/// Returns [`Error::Usage`] if the arguments are wrong (the wrong count, or a duration that does
+/// not parse), and an error if initial tracker startup fails.
 pub async fn run() -> Result<(), Error> {
     logging::install();
     logging::install_panic_hook();
