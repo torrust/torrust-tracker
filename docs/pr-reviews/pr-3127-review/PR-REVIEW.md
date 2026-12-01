@@ -69,7 +69,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: The two filters were run against the log of a real 4-second run and printed the cleanup records, the `peers` record and the job completion record.
 - Resolution reference: fix(skills): [#2766] read the JSON records in the cleanup skill and correct the API address
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4760670853
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760791705
 
 ### F2 - The jq hint fails on cargo run output
 
@@ -82,7 +82,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -n "fromjson" docs/logging.md .claude/skills/run-tracker-locally/SKILL.md` finds the filter and the explanation.
 - Resolution reference: docs(logging): [#2766] correct the logging page for cargo run, the container trace, the path field and the 3.0.0 baseline
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4760670863
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760792182
 
 ### F3 - The path value in the example is not what the code writes
 
@@ -95,7 +95,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: A real run printed `"path":"\".tmp/v/cleanup.toml\""` (evidence R0 and the run of 2026-12-01).
 - Resolution reference: docs(logging): [#2766] correct the logging page for cargo run, the container trace, the path field and the 3.0.0 baseline
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4760670872
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760792666
 
 ### F4 - In a container the stream is not only JSON yet
 
@@ -108,7 +108,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -n "3125" docs/logging.md` finds the paragraph.
 - Resolution reference: docs(logging): [#2766] correct the logging page for cargo run, the container trace, the path field and the 3.0.0 baseline
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4760670877
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760793171
 
 ### F5 - Text log samples remain in the profiling and benchmarking guides
 
@@ -121,7 +121,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -n "Loading configuration file" docs/profiling.md` prints nothing; the benchmarking sample is the JSON form of `handlers/error.rs`.
 - Resolution reference: docs(logging): [#2766] correct the remaining text log samples and document the removed subscriber setup
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4760670886
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760793776
 
 ### F6 - The pointer to the migration guide leads nowhere
 
@@ -134,7 +134,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -n "no longer installs a subscriber" packages/configuration/docs/migrate-v2-to-v3.md docs/logging.md` finds both.
 - Resolution reference: docs(logging): [#2766] correct the remaining text log samples and document the removed subscriber setup
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4760670893
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760794268
 
 ### F7 - AC10 is ticked by the change that implements it
 
@@ -147,7 +147,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -c "\[x\] AC10" docs/issues/open/2766-2758-daemon-json-logging/ISSUE.md` prints 0.
 - Resolution reference: docs(issues): [#2766] leave the acceptance criteria to the reviewer
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4760670904
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760794846
 
 ### F8 - Items 4 and 5 describe the develop line, not the 3.0.0 release
 
@@ -160,7 +160,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `git show v3.0.0:src/bootstrap/config.rs | grep -n expect` finds the `expect` calls; the section names 3.0.0.
 - Resolution reference: docs(logging): [#2766] correct the logging page for cargo run, the container trace, the path field and the 3.0.0 baseline
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4760670909
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760795286
 
 ### F9 - The API binds 0.0.0.0:1212 in the development configuration
 
@@ -173,13 +173,14 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Current-tree verification: `grep -n "1212" .claude/skills/setup-dev-environment/SKILL.md` shows `0.0.0.0:1212`.
 - Resolution reference: fix(skills): [#2766] read the JSON records in the cleanup skill and correct the API address
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_4760670920
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4760795877
 
 ## Processing Log
 
 - 2026-12-01 20:15 UTC - Review 6139298747 (`claude[bot]`) and CodeRabbit's comment 7324354886 arrived; neither has a finding.
 - 2026-12-01 20:40 UTC - da2ce7's review 6139753239 arrived with F1 to F9, each on an inline thread (one Major, six Minor, two Nits).
-- 2026-12-01 20:50 UTC - Committed the fixes for F1 to F9 in four commits and created this record before the first reply.
+- 2026-12-01 20:46 UTC - Committed the fixes for F1 to F9 in four commits and created this record before the first reply.
+- 2026-12-01 20:50 UTC - Pushed the fixes and the record, replied on the nine threads and resolved them.
 
 ## Completion Rules
 
