@@ -19,8 +19,8 @@ verification.
 
 The Copilot-era agents in `.github/agents/` are gone. Claude Code agents replace them in
 `.claude/agents/` (`orchestrator`, `implementer`, `task-reviewer`, `pr-review-handler`,
-`pr-reviewer`, `researcher`), led by an explicit orchestrator. Each agent writes a JSON reply file
-checked by `agent-reply-validator`; the `task-reviewer` cannot finish without a valid file
+`pr-reviewer`, `researcher`), led by an explicit orchestrator. The agents that start from a task write a JSON reply
+file checked by `agent-reply-validator`, and the `pr-review-handler` writes its audit record; the `task-reviewer` cannot finish without a valid file
 (`agent-reply-guard`, a stop hook with a limit of 3 refusals). The rules that only a profile held
 were moved to skills or dropped, with a reason, in `removed-profile-rules.md`. Scenario M6
 (`manual-verification-evidence.md`, section V6) recorded the review rounds of the first three pull
@@ -39,16 +39,19 @@ request #2851), with the maintainer's decision on how far that comparison goes.
 
 ## What Changed During Implementation
 
-1. **The agent types were not always registered.** In the sessions that ran T5 to T11, the
-   `task-reviewer`, `pr-review-handler` and `implementer` types were not available, so a
-   general-purpose agent told to read the agent file stood in. The measurement of M6 therefore
-   mixes real handler runs with stand-ins, and the evidence states which is which.
+1. **The agent types were not always registered.** The first three review rounds of #3049 were run
+   by a `general-purpose` agent that followed the `pr-review-handler` file (V6 and
+   `evidence/m6-run-records.md`), and the T12 completion review was run twice the same way for the
+   `task-reviewer` (progress log of 2026-12-01). The measurement of M6 therefore mixes real handler
+   runs with a stand-in, and the evidence states which is which. The folder does not record
+   stand-ins for other tasks, and this item claims none.
 2. **The round count depends on its definition.** Counting one push of fixes per processing round
-   gives 4, 5 and 7; counting audit-only pushes gives 18. The maintainer decided to keep the three
+   gives 4, 5 and 7 (16 in all); counting every processing round, audit-only ones included,
+   gives 18 in all. The maintainer decided to keep the three
    pull requests and to state the scope (the agent ran 7 of the 16 rounds), and V6 records how to
    measure again.
 3. **Model and pull-request subject are confounded.** The three measured pull requests ran on
-   different models and had different subjects, so the comparison with #2851 is indicative, not a
+   two models (#2963 and #3002 on one, #3049 on another) and had different subjects, so the comparison with #2851 is indicative, not a
    controlled result.
 4. **A reviewer's review was missed.** A review with six findings went unnoticed until all review
    threads were listed before resolving; it was processed as a second round. The poller reports

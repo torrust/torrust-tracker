@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-progress
+status: done
 priority: p1
 epic: 2003
 github-issue: 2904
 spec-path: docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md
 branch: "2904-t10-end-of-github-agents"
 related-pr: null
-last-updated-utc: "2026-12-01 09:42"
+last-updated-utc: "2026-12-01 20:12"
 semantic-links:
   skill-links:
     - create-issue
@@ -764,6 +764,7 @@ a Conventional Commit message with the narrow affected scope, and sign every com
 - 2026-12-01 16:53 UTC - Claude Code (Claude Sonnet 5.5) - Pull request #3112, review round 2 (`da2ce7`, six findings). The `created-utc` of the two reply files `task-reviewer-t11-r1.json` (16:15) and `task-reviewer-t11-r2.json` (16:25) is later than the commit that adds each (16:14:28 and 16:15:37 UTC by `git log`); the reviewer wrote the value itself and the cause is not established, and a reply file is never edited, so these times are the ones recorded: the commits of T11 and its review are those of `git log` for the branch. The models of #3002 and #3049 are stored in `evidence/m6-run-records.md`, the round rule of V6 now reads "a push that fixes none of the round's findings is not a round", and the log entry of 13:47 UTC of 2026-11-25 names the `general-purpose` agent (see the entry above).
 - 2026-12-01 19:03 UTC - Claude Code (Claude Sonnet 5.5) - Pull request #3112 (T11) merged. All its findings were answered and its threads resolved; the maintainer and `da2ce7` acknowledged the final head.
 - 2026-12-01 19:27 UTC - Claude Code (Claude Sonnet 5.5) - Task T12: added `implementation-retrospective.md` (material discoveries: stand-in agents, the definition of a round, a missed review found through the thread list). Task review of T12, round 1: `REVIEW_FAILED` on one point only, the progress log lacked the entries for the merge of #3112, the retrospective and this review; the other checkpoints and the definition-of-done boxes were verified and ticked by the reviewer (`linter all` and the tests of the validator crates passed). The entries are added here and the T12 row is `DONE`; round 2: `REVIEW_PASSED`.
+- 2026-12-01 20:12 UTC - Claude Code (Claude Sonnet 5.5) - Pull request #3120, review round 1 (`da2ce7`, seven findings), all about this close-out. Archival: the frontmatter is now `status: done` with a current `last-updated-utc`, and the `last-updated-utc` of the EPIC and of `manual-verification-evidence.md` is refreshed (`cleanup-completed-issues` steps 3 to 6). The folder holds one run that stood in for a missing agent type besides those of M6: the T12 completion review, run twice as a `general-purpose` agent that followed `.claude/agents/task-reviewer.md` because the `task-reviewer` type is not registered in this session; `task-reviewer-t12-r1.json` and `-r2.json` do not say so. The reviews of T5 to T11 are not asserted here to have been stand-ins. Times of the T12 review, as the commits show them: the entry of the completion review was added at 19:27:37 UTC with the stamp 19:29 and restamped 19:27 by the commit that moved the folder; `task-reviewer-t12-r2.json` cites it as 19:30; its own `created-utc` (19:29) is later than the commit that adds it; the reply files are not edited. The issue is closed on GitHub by the maintainer when this pull request merges: the description says `Related to #2904`, so the issue stays open and the checkpoint 'Issue closed and spec moved' is true once he closes it.
 
 ## Acceptance Criteria
 
