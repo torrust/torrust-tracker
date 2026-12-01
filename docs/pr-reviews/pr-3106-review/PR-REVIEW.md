@@ -82,7 +82,7 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753479491
 - Concern: The evidence named the test and fix commits by branch commit id, which `fix-bug` says never to do, and called the fix commit "the head of the branch" although later commits follow it.
 - Solution: Named the commits by their Conventional Commit subject in V3 and V4, and replaced "the head of the branch" and "the head commit" with the fix commit or the last test commit, as each statement is true.
-- Current-tree verification: `grep -n "2aaf76600\|ee63553d4" docs/issues/open/3093-mysql-key-expiry-after-2038/*.md` prints nothing; read V3 initial state, step 3 and V4 step 1.
+- Current-tree verification: `grep` in the specification folder for the short ids of the test commit and of the fix commit prints nothing; read V3 initial state, step 3 and V4 step 1.
 - Resolution reference: docs(issues): [#3093] correct the red runs, the commit references and the request order in the evidence
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753615229
@@ -159,7 +159,7 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753667010
 - Concern: The audit record had `REPLY_F1` style placeholders in the `Reply URL` fields, so `validate-audit-record.py` would count no reply URL.
-- Solution: Already fixed before the review landed: the review read `50ed1095a`, and the next commit replaced every placeholder with the discussion URL of the reply on the row's thread. Replied with that and resolved the thread.
+- Solution: Already fixed before the review landed: the review read the head before the commit `docs(pr-reviews): [#3093] record the first review round of PR 3106 in the audit record`, and that commit replaced every placeholder with the discussion URL of the reply on the row's thread. Replied with that and resolved the thread.
 - Current-tree verification: `grep -n "REPLY_" docs/pr-reviews/pr-3106-review/PR-REVIEW.md` prints nothing; `validate-audit-record.py --pr-number 3106` reported 7 rows and 0 failures on that commit (it is run again for this audit commit).
 - Resolution reference: docs(pr-reviews): [#3093] record the first review round of PR 3106 in the audit record
 - Follow-up PR URL: N/A
@@ -169,7 +169,27 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 
 - 2026-12-01 11:44 UTC - Started audit: review 6130430465 of da2ce7 (submitted 2026-12-01 11:36 UTC, APPROVED) has six inline findings (F1 to F6) and one finding in its body (F7), all recorded and decided against the current tree.
 - 2026-12-01 11:46 UTC - Edited the PR description (F4 Validation wording, F7 commit list); GitHub `updated_at` 11:46:27 UTC.
-- 2026-12-01 11:48 UTC - Pushed the fixes of F1 to F6 (head `50ed1095a`), then replied on the six threads (11:48:41 to 11:48:52 UTC).
+- 2026-12-01 11:48 UTC - Pushed the fixes of F1 to F6 (the head after the commit `docs(issues): [#3093] say that the shared scenario runs on SQLite and that the limit is a constant`), then replied on the six threads (11:48:41 to 11:48:52 UTC).
 - 2026-12-01 11:49 UTC - Posted the consolidated PR response that covers review 6130430465 and F1 to F7 (11:49:00 UTC).
 - 2026-12-01 11:49 UTC - Resolved the six threads; GraphQL shows 0 unresolved threads. The audit record is committed after the replies; its commit follows in a separate push.
-- 2026-12-01 11:58 UTC - Review 6130714112 of coderabbitai[bot] (submitted 11:53 UTC, on `50ed1095a`): F8 and F9 recorded. Pushed the fix of F8 (`d061f0d96`), then replied on both threads and resolved them; GraphQL shows 0 unresolved. F9 was already fixed by the commit after `50ed1095a`.
+- 2026-12-01 11:58 UTC - Review 6130714112 of coderabbitai[bot] (submitted 11:53 UTC, on the head that precedes the commit `docs(pr-reviews): [#3093] record the first review round of PR 3106 in the audit record`): F8 and F9 recorded. Pushed the fix of F8 (`docs(issues): [#3093] state which MySQL 8.4 result exists in the spec and the evidence`), then replied on both threads and resolved them; GraphQL shows 0 unresolved. F9 was already fixed by the commit that follows the head the review read.
+- 2026-12-01 12:22 UTC - Correction: in review round 3 the short commit ids in the entries of 11:48 UTC and 11:58 UTC of this log, and in the Solution of F9 and the verification of F3, were replaced by commit subjects or descriptions, because a branch commit id is not a stable reference (review 6131128416, F10). No other content of those entries changed.
+
+## Completion Rules
+
+- Re-derive the reply claim against the current tree before replying or resolving a thread.
+- Reply on every resolvable thread before resolving it.
+- For an outdated thread whose concern was fixed, record `Disposition=FIXED` and
+  `Thread state=RESOLVED`, even if GitHub marks the thread outdated after the push. For a
+  duplicate, superseded, or no-change in-PR thread, reply exactly
+  `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
+  `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work. When the current identity cannot resolve a thread
+  (`viewerCanResolve` is `false`), still reply, keep the disposition established from the current
+  tree, and record `Thread state=OPEN`; the reviewer or PR author resolves it.
+- A consolidated PR conversation response may cover multiple review rounds only when it names
+  every review ID and every finding ID with its disposition and resolution reference. Record its
+  durable URL in each related row.
+- Cite a fix by its unique Conventional Commit subject or durable reply URL, never by a branch SHA
+  that can change after a rebase.
+- Refresh review threads using GraphQL and confirm that no unresolved actionable thread remains.
