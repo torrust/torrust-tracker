@@ -128,7 +128,8 @@ drafter's recommendations, for review.
   long enough for a healthy pool to hand out a connection.
 - The documentation says what the value covers: the wait for a connection, including the connect attempts, and a wait
   for a free pooled connection when all are busy. It also says that a value of 5 or more brings back the empty 408 for
-  HTTP and REST, because the tracker's own request timeout fires first.
+  HTTP and REST, because the tracker's own request timeout fires first, and that a value close to 5 can too, because
+  that timeout covers the whole request.
 
 ### 2. Keep the existing 30 second wait at startup and for the background completed-count writes
 
@@ -308,18 +309,20 @@ verification, the commit and the pull request. Use Conventional Commit messages 
 
 - [ ] AC1: With MySQL or PostgreSQL stopped, a UDP announce or scrape that needs the database receives the ADR sentence
       within the configured timeout plus 2 seconds (about 3 seconds by default), instead of after 30 seconds.
-- [ ] AC2: In the same situation, with the default timeout or any configured value below the 5 second request timeout
-      of the HTTP tracker, an HTTP tracker announce or scrape receives a `failure reason` with the ADR sentence (HTTP
-      `200`, as every HTTP tracker failure) within the same bound, not an empty `408`, and the log holds an `ERROR`
-      with the same request id. With a configured value of 5 seconds or more the tracker's own timeout fires first and
-      the client receives the empty `408` after 5 seconds, as today (documented, see AC4).
-- [ ] AC3: In the same situation, with the default timeout or any configured value below the 5 second request timeout
-      of the REST API, a REST key request (private mode) receives its `500` reply with the ADR reason and a request id
-      within the same bound, not an empty `408`. With a configured value of 5 seconds or more it receives the empty
+- [ ] AC2: In the same situation, with the default timeout (3 seconds) or 1 second, an HTTP tracker announce or scrape
+      receives a `failure reason` with the ADR sentence (HTTP `200`, as every HTTP tracker failure) within the same
+      bound, not an empty `408`, and the log holds an `ERROR` with the same request id. The 5 second request timeout of
+      the HTTP tracker covers the whole request, so the guarantee holds only while the time before the database call
+      and the time to send the reply fit in what the configured value leaves: a value of 4 seconds leaves about 1
+      second and is not guaranteed, and with a value of 5 seconds or more the tracker's own timeout fires first and the
+      client receives the empty `408` after 5 seconds, as today (documented, see AC4).
+- [ ] AC3: In the same situation, with the default timeout or 1 second, a REST key request (private mode) receives its
+      `500` reply with the ADR reason and a request id within the same bound, not an empty `408`. The same whole-request
+      limit applies: a value of 4 seconds is not guaranteed, and with a value of 5 seconds or more it receives the empty
       `408` after 5 seconds, as today.
 - [ ] AC4: `acquire_timeout_in_secs` (or the name the maintainer picks) is an optional key of `[core.database]` for
       MySQL and PostgreSQL with default 3, rejects `0`, is rejected for SQLite, and is documented, including the
-      effect of a value of 5 or more.
+      effect of a value of 4 or more.
 - [ ] AC5: A tracker started while its database is still down starts normally when the database becomes reachable
       within 30 seconds, and fails as today when it does not.
 - [ ] AC6: After the database returns, the next request succeeds without restarting the tracker.
@@ -402,7 +405,7 @@ because the client is thirty lines of socket code that the manual run needs once
   10). Under heavy load with slow queries a request can now fail with `ConnectionError` after 3 seconds instead of
   waiting. Mitigation: 3 seconds is long for the tracker's short queries, the key lets the operator raise it, and the
   log line says the pool timed out. The reply cannot tell the two causes apart, by design (ADR).
-- **A value of 5 or more hides the reply on HTTP and REST.** Documented, not enforced. Rejecting values at or above the
+- **A value of 4 or more can hide the reply on HTTP and REST.** Documented, not enforced. Rejecting values at or above the
   5 second request timeout would couple the database configuration to the server timeouts; this issue does not.
 - **Startup and background-write wait implemented outside the pool.** The repeated attempts must only retry connection
   failures, never a migration or legacy-schema error, or it would hide real startup problems for 30 seconds. For the
