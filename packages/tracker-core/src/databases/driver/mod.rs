@@ -83,9 +83,9 @@ pub(crate) mod tests {
         handling_the_whitelist::it_should_not_fail_removing_the_same_infohash_twice(driver).await;
     }
 
-    /// A store must hold every expiry the domain allows. It is not part of [`run_tests`] because the MySQL
-    /// `valid_until` column cannot hold an expiry after 2038-01-19 yet (issue #3093), so each driver that can hold
-    /// the maximum calls it after [`run_tests`].
+    /// A store must hold every expiry the domain allows. It is a separate entry point from [`run_tests`], so a
+    /// driver test can run it after [`run_tests`]; the three drivers do (the `MySQL` column became a `BIGINT` in
+    /// issue #3093).
     pub async fn run_maximum_key_expiry_test(driver: &Arc<Box<dyn Database>>) {
         handling_authentication_keys::it_should_save_and_load_a_key_that_expires_at_the_maximum_key_expiry(driver).await;
     }
