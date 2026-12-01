@@ -32,7 +32,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads, F7 is an assertion of its body). Review 6129277213 (claude[bot], fork notice) and CodeRabbit's rate-limit comment contain no finding and have no row; the account `claude[bot]` is not on the list of reviewers whose findings are processed.
+Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads, F7 is an assertion of its body) and coderabbitai[bot] 6130714112 (F8 and F9, its two inline threads; the body of the review only repeats them as a prompt). Review 6129277213 (claude[bot], fork notice) and CodeRabbit's rate-limit comment contain no finding and have no row; the account `claude[bot]` is not on the list of reviewers whose findings are processed.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -43,6 +43,8 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 | F5 | review-finding:pr-3106-f5 | da2ce7 | Nit | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3106-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3106-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F8 | review-finding:pr-3106-f8 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3106-f9 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -137,6 +139,32 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#issuecomment-7310185323
 
+### F8 - The spec says MySQL 8.4 is green, but the local run did not start
+
+- PR number: 3106
+- Source review ID: 6130714112
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753666997
+- Concern: The T3 row of the specification says `run_mysql_driver_tests` is green on MySQL 8.0 and 8.4, while V3 says the local 8.4 run did not start and leaves it to CI. Record the CI result, or mark it pending.
+- Solution: The T3 row and the matching acceptance line now say that 8.0 ran locally, that the 8.4 job of the Database Compatibility workflow passed at the first head (job 142567836321, 2026-12-01 10:38 UTC) and that the run at the current head is pending; V3 and its failures list say the same.
+- Current-tree verification: Read the T3 row, the acceptance line and V3 (the paragraph after the results table, the conclusion and the failures list). The job result was read with `gh-bot api repos/torrust/torrust-tracker/commits/<head>/check-runs`: 8.4 `completed/success` at the first head, `queued` at the then-current head.
+- Resolution reference: docs(issues): [#3093] state which MySQL 8.4 result exists in the spec and the evidence
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753735075
+
+### F9 - Reply URL placeholders in the audit record fail the validator
+
+- PR number: 3106
+- Source review ID: 6130714112
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753667010
+- Concern: The audit record had `REPLY_F1` style placeholders in the `Reply URL` fields, so `validate-audit-record.py` would count no reply URL.
+- Solution: Already fixed before the review landed: the review read `50ed1095a`, and the next commit replaced every placeholder with the discussion URL of the reply on the row's thread. Replied with that and resolved the thread.
+- Current-tree verification: `grep -n "REPLY_" docs/pr-reviews/pr-3106-review/PR-REVIEW.md` prints nothing; `validate-audit-record.py --pr-number 3106` reported 7 rows and 0 failures on that commit (it is run again for this audit commit).
+- Resolution reference: docs(pr-reviews): [#3093] record the first review round of PR 3106 in the audit record
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3106#discussion_r4753735590
+
 ## Processing Log
 
 - 2026-12-01 11:44 UTC - Started audit: review 6130430465 of da2ce7 (submitted 2026-12-01 11:36 UTC, APPROVED) has six inline findings (F1 to F6) and one finding in its body (F7), all recorded and decided against the current tree.
@@ -144,3 +172,4 @@ Reviews processed: da2ce7 6130430465 (APPROVED; F1 to F6 are its inline threads,
 - 2026-12-01 11:48 UTC - Pushed the fixes of F1 to F6 (head `50ed1095a`), then replied on the six threads (11:48:41 to 11:48:52 UTC).
 - 2026-12-01 11:49 UTC - Posted the consolidated PR response that covers review 6130430465 and F1 to F7 (11:49:00 UTC).
 - 2026-12-01 11:49 UTC - Resolved the six threads; GraphQL shows 0 unresolved threads. The audit record is committed after the replies; its commit follows in a separate push.
+- 2026-12-01 11:58 UTC - Review 6130714112 of coderabbitai[bot] (submitted 11:53 UTC, on `50ed1095a`): F8 and F9 recorded. Pushed the fix of F8 (`d061f0d96`), then replied on both threads and resolved them; GraphQL shows 0 unresolved. F9 was already fixed by the commit after `50ed1095a`.
