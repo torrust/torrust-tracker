@@ -1,5 +1,4 @@
 //! Tracker configuration factories for testing.
-use std::env;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -13,8 +12,6 @@ use torrust_tracker_configuration::v3_0_0::network::Network;
 use torrust_tracker_configuration::v3_0_0::tracker_api::HttpApi;
 use torrust_tracker_configuration::v3_0_0::udp_tracker::UdpTracker;
 
-use crate::random;
-
 /// This configuration is used for testing. It generates random config values
 /// so they do not collide if you run more than one tracker at the same time.
 ///
@@ -26,19 +23,16 @@ use crate::random;
 /// > **NOTICE**: You can change the log threshold to `debug` to see the logs of the
 /// > tracker while running the tests. That can be particularly useful when
 /// > debugging tests.
-///
-/// # Panics
-///
-/// Will panic if it can't convert the temp file path to string
 #[must_use]
 pub fn ephemeral() -> Configuration {
     // todo: disable services that are not needed.
     // For example: a test for the UDP tracker should disable the API and HTTP tracker.
 
     let mut config = Configuration::default();
-    config.core.database = Some(Database::Sqlite3 {
-        path: ephemeral_sqlite_database().to_string_lossy().into_owned(),
-    });
+
+    // No database: a test that needs persistence takes its configuration from
+    // `ephemeral_with_sqlite_database()`, whose guard owns the database file.
+    config.core.database = None;
 
     // This have to be Off otherwise the tracing global subscriber
     // initialization will panic because you can't set a global subscriber more
@@ -80,13 +74,6 @@ pub fn ephemeral() -> Configuration {
     }]);
 
     config
-}
-
-#[must_use]
-pub fn ephemeral_sqlite_database() -> PathBuf {
-    let temp_directory = env::temp_dir();
-    let random_db_id = random::string(16);
-    temp_directory.join(format!("data_{random_db_id}.db"))
 }
 
 /// Owns the temporary directory that holds a test's `SQLite` database file.
@@ -141,8 +128,7 @@ impl Default for SqliteDatabaseGuard {
 /// Like [`ephemeral`], but the `SQLite` database lives in a directory owned by
 /// the returned guard, so it is removed when the guard is dropped.
 ///
-/// [`ephemeral`] is unchanged: it still points at a file in the system temp
-/// directory that nobody deletes.
+/// [`ephemeral`] sets no database.
 #[must_use]
 pub fn ephemeral_with_sqlite_database() -> (Configuration, SqliteDatabaseGuard) {
     let guard = SqliteDatabaseGuard::new();
@@ -274,7 +260,7 @@ pub fn ephemeral_ipv6() -> Configuration {
 
 /// Ephemeral without running any services.
 #[must_use]
-pub fn ephemeral_with_no_services() -> Configuration {
+pub fn ephemeral_without_services() -> Configuration {
     let mut cfg = ephemeral();
 
     cfg.http_api = None;
@@ -286,7 +272,7 @@ pub fn ephemeral_with_no_services() -> Configuration {
 
 #[cfg(test)]
 mod tests {
-    use std::fs;
+    use std::{env, fs};
 
     use super::*;
 

@@ -278,6 +278,31 @@ After the change (the head of the branch):
 Per-package count for the table of T3: `torrust-tracker` leaves 13 files before this change, 10
 after it and 0 after T4. The 3 files that disappear are the 3 converted tests.
 
+## T4 and V2: default to no database, full suite on a fresh `TMPDIR`
+
+Artifact under test: the head of the `2925-ephemeral-defaults-to-no-database` branch, `test(axum-rest-api-server):
+[#2925] give the maximum key expiry tests a guard-owned database` (the later commit of the branch is the
+documentation of this section), on `torrust/develop` at the merge of PR 3113, with `cargo +stable` 1.100.0,
+2026-12-01 (UTC). The command is that of V1, with an exported fresh `TMPDIR`:
+`cargo +stable test --tests --benches --examples --workspace --all-targets --all-features --no-fail-fast`.
+
+1. First run at the commit `test(test-helpers): [#2925] default the ephemeral configurations to no database and
+   rename ephemeral_with_no_services` (17:56:06 to 17:57:29, exit 101): `ls -A "$TMPDIR" | wc -l` printed 0, and
+   6 tests failed, all in `axum-rest-api-server` (`should_fail_adding_a_random_auth_key_that_would_expire_after_the_maximum_key_expiry`,
+   `should_fail_uploading_an_auth_key_that_would_expire_after_the_maximum_key_expiry` and the deprecated endpoint's
+   `should_fail_generating_an_auth_key_that_would_expire_after_the_maximum_key_expiry`, 2 cases each). They arrived from
+   another pull request (#3104, the tests of issue #3055) that reached `develop` before #3108 merged but after the #3108 branch was measured, start a private tracker and read the
+   stored keys, and so need persistence; the helper change exposed them.
+2. The 3 tests take their configuration from `ephemeral_with_sqlite_database()` (the commit named in the artifact above).
+3. Second run, same command, fresh `TMPDIR` (17:58:41 to 17:59:59, exit 0): 110 test result lines, 0 failed, 0 failed
+   tests; `ls -A "$TMPDIR" | wc -l` printed 0, so no `data_*.db` file and no guard directory (V2).
+
+V1 left 249 files. The files left per package after each package pull request, from the sections above (each
+measured at the `develop` commit of its own branch, so they do not add up to V1): `udp-server` 0 after #3082 (67
+before), `http-core` 4 after #3088 (6 before), `axum-http-server` 84 after #3100 (94 before), `axum-rest-api-server`
+30 after #3108 (67 before) and `torrust-tracker` 10 after #3113 (13 before). Only this change, which sets no
+database in `ephemeral()`, takes every package to 0; the full run above is the proof.
+
 ## Failures and Follow-up
 
 No process failed. V1b was rerun once (see its steps) because the first run's directory was not

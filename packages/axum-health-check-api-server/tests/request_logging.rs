@@ -11,7 +11,7 @@ use torrust_tracker_test_helpers::{configuration, logging};
 async fn it_should_not_log_a_key_or_an_admin_token_that_the_uri_of_a_request_holds() {
     // Arrange
     logging::setup_capturing_every_level();
-    let configuration = configuration::ephemeral_with_no_services();
+    let configuration = configuration::ephemeral_without_services();
     let env = Started::new(&configuration.health_check_api.into(), Registar::default()).await;
     let address = env.bind_address();
     let admin_token = "TestAdminTokenLoggedByHealth001";
