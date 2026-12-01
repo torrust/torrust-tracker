@@ -34,7 +34,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3111-f1 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3111-f1 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -49,12 +49,13 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -c '^- \[ \]' docs/issues/closed/3055-key-expiry-beyond-domain-maximum/ISSUE.md` prints 11 (the checkpoint and the ten criteria); the "Committer verified" and "Issue closed" checkpoints, which are the author's own, stay ticked.
 - Resolution reference: docs(issues): [#3055] uncheck the reviewer checkpoint and the acceptance criteria in the archived spec
 - Follow-up PR URL: N/A
-- Reply URL: pending (recorded by the next commit, after the push)
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3111#discussion_r4755898587
 
 ## Processing Log
 
 - 2026-12-01 14:40 UTC - Started audit for da2ce7 review 6133463068 (APPROVED, submitted 2026-12-01T14:37:43Z at the head commit `chore(issues): archive closed issue #3055 spec to docs/issues/closed`). Its body lists one finding with an inline thread (F1); the items it lists as "checked, no finding" need no action. Other entries on the pull request need no reply or fix: the `claude[bot]` review 6133047520 (automated review is disabled for fork pull requests) and the `coderabbitai[bot]` comment 7313967606 (review in progress, no finding yet).
 - 2026-12-01 14:40 UTC - F1 fixed in one commit. No reply is posted and the thread is not resolved yet: the reply follows the push, and a later commit records its URL and the thread state.
+- 2026-12-01 14:46 UTC - The fix and audit commits were pushed (`git ls-remote` equal to the local head). The reply to F1 was posted after the push (GitHub `created_at` 2026-12-01T14:46:40Z) and its thread was then resolved (`isResolved: true` from the mutation).
 
 ## Completion Rules
 
