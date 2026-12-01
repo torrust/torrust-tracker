@@ -26,9 +26,9 @@ metadata:
 | **Feature** | `feature` | New capability or enhancement                |
 | **Epic**    | `epic`    | Major feature area containing multiple tasks |
 
-Bug handling is semantic, not metadata-only. If the requested work describes broken, incorrect,
-stale, misleading, unexpectedly failing, or regressed behavior, treat it as a bug even when the
-issue type or GitHub labels say something else. Load
+Bug handling is semantic, not metadata-only. If the requested work describes observed behavior
+that is broken, incorrect, stale, misleading, unexpectedly failing, or regressed, treat it as a bug
+even when the issue type or GitHub labels say something else. Load
 [fix-bug](../fix-bug/SKILL.md) and include the bug-only specification sections it
 requires.
 
@@ -55,8 +55,9 @@ For complex or high-impact issues, a **spec-first PR** is recommended:
 - Open a branch containing only issue-spec/EPIC documentation changes
 - Submit and merge that PR into `develop` first
 - Start implementation only after the specification PR has been reviewed and merged
-- Use `Related to #<number>` (not `Closes #<number>`) in the spec-only PR body to avoid
-  auto-closing the issue on merge (see the `open-pull-request` skill)
+- Link the issue with `Related to #<number>` so the spec-only PR does not close it on merge, and
+  scan the PR title, body and commit messages for closing keywords as the `open-pull-request`
+  skill's [Issue Linking Rules](../open-pull-request/SKILL.md#issue-linking-rules) require
 
 This improves visibility and allows maintainers/contributors to review scope and acceptance
 criteria before code changes begin.
@@ -165,6 +166,10 @@ explicitly during implementation:
   issue-local `implementation-retrospective.md` or recording why one is
   unnecessary
 
+Task, Bug, and Feature drafts also keep the template's `Design and Ownership Review`,
+`Bug-Fix Process`, and `Regression Test Strategy` sections: fill each one when its concern applies,
+or write `Not applicable` as the template instructs.
+
 The draft must also include a verification policy that is explicit and enforceable:
 
 - Automatic checks to run after implementation (`linter all`, relevant tests, pre-push checks when applicable)
@@ -210,7 +215,9 @@ and `Regression Test Strategy` sections that link to
 [fix-bug](../fix-bug/SKILL.md). The verification plan must require issue-local
 `manual-verification-evidence.md` for the initial real-artifact reproduction and final like-for-like
 recheck. If reproduction is infeasible, the evidence file must record the attempted commands,
-blocking constraint, and strongest substitute evidence.
+blocking constraint, and strongest substitute evidence. Attempt the reproduction while drafting,
+before the draft goes to review, and record its classified outcome in that file, as
+[Reproduce Before Review](../fix-bug/SKILL.md#reproduce-before-review) requires.
 
 When the plan adds or changes tests, include a progressive test-development loop: use the
 `write-unit-test` skill; make the smallest behavior-focused increment; and, after it passes focused
@@ -265,7 +272,7 @@ Before calling the GitHub API or CLI, review and reformat the issue body followi
 
 - Write each paragraph as a **single continuous line** — do not hard-wrap at any fixed column width
 - Use GitHub Flavored Markdown (GFM) conventions
-- Check for accidental `#NUMBER` autolinks (only use `#NUMBER` for intentional issue/PR references)
+- Check for accidental `#NUMBER` autolinks (only use `#NUMBER` for intentional issue/PR references in this repository; write a reference into another repository as `owner/repo#NUMBER` or a full URL, because a bare `#NUMBER` links to this repository)
 
 #### Create the Issue
 
@@ -290,9 +297,10 @@ name:
 - No spec-only PR: `{issue-number}-{short-description}`.
 
 If you started on a temporary branch (for example, a draft name chosen before the issue number
-existed), rename it now to the name chosen above. Set the specification frontmatter `branch:` to
-the same name. Renaming a branch after its PR is open does not move the PR on GitHub. You have to
-open a new PR and close the old one.
+existed), rename it now to the name chosen above. Set the issue specification frontmatter
+`branch:` to the same name; an EPIC specification has no `branch:` field, and the frontmatter
+validator rejects one. Renaming a branch after its PR is open does not move the PR on GitHub. You
+have to open a new PR and close the old one.
 
 ### Step 4: Move the Specification to Open Issues
 
@@ -314,7 +322,13 @@ git mv docs/issues/drafts/{epic-issue-number}-{short-description} \
 For folder-style specifications, the main document is
 `docs/issues/open/{number}-{short-description}/ISSUE.md`, or `EPIC.md` for an EPIC. Keep all
 issue-local artifacts in the same directory. Update the `spec-path` and all internal artifact
-references after the move.
+references after the move, and change `status` from `draft` to the value that matches the issue's
+real state: `planned`, `in-progress`, `blocked`, or `in-review`. The frontmatter validator rejects
+`draft` and `done` in `open/`; the status for each lifecycle folder is in the
+[frontmatter migration checklist](../../../contrib/dev-tools/checks/frontmatter-validator/README.md#migrating-a-legacy-spec-to-v1).
+Then search the rest of the tree for live references to the former
+`docs/issues/drafts/{short-description}` path and repair them; retain paths in immutable historical
+records only when they accurately describe the path at that time.
 
 Update any issue number placeholders inside the file.
 
@@ -336,7 +350,8 @@ contains only the issue specification changes:
 1. Use the `{issue-number}-{short-description}-spec` branch chosen in Step 3 ("Decide the
    Spec-Only PR and Name the Branch"), cut from `develop`. Do not branch again. The base
    `{issue-number}-{short-description}` name stays reserved for the later implementation branch,
-   and the issue specification frontmatter `branch:` value is the same `-spec` branch name.
+   and the issue specification frontmatter `branch:` value is the same `-spec` branch name. An
+   EPIC specification has no `branch:` field.
 2. Commit only spec changes (`docs/issues/`, and if needed templates/skills)
 3. Push branch to your fork remote (for example `josecelano`)
 4. Open PR in the **upstream repository** (`torrust/torrust-tracker`) targeting `develop`
@@ -346,13 +361,13 @@ contains only the issue specification changes:
 7. Merge PR after review
 8. Start implementation work in the reserved base branch and open a separate implementation PR
 
-> **Important — do NOT auto-close the issue from a spec-only PR.**
-> Use `Related to #<number>` in the PR body, never `Closes #<number>` / `Fixes #<number>` /
-> `Resolves #<number>`. Those keywords trigger GitHub auto-close on merge.
-> The issue must remain open until the implementation is merged.
-> See the `open-pull-request` skill for the full issue-linking rules.
-> The one exception is the spec-only pull request of a legacy issue that is already done (see "Legacy Issues"): its
-> body says `Closes #<number>`, because merging it must close the issue.
+> **Important — keep an unfinished issue open from a spec-only PR.**
+> The issue must remain open until the implementation is merged. Link it with `Related to #<number>`
+> and write no closing keyword followed by a reference to the issue in the PR title, body or commit
+> messages, scanning all three as the `open-pull-request` skill's
+> [Issue Linking Rules](../open-pull-request/SKILL.md#issue-linking-rules) describe.
+> The exception is the spec-only pull request of a legacy issue that is already done (see "Legacy Issues"):
+> its body says `Closes #<number>`, because merging it must close the issue.
 
 Policy notes:
 
