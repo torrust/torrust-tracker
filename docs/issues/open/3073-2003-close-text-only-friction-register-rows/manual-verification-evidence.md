@@ -178,9 +178,9 @@ M2 passed. The hook's static `STEPS` array also has the same thirteen executable
 
 - Goal: open each changed file on the pushed branch and follow every link and anchor this implementation adds.
 - Initial state: the implementation branch was published with the same tree as this checkout's prepared tip.
-- Status: `IN_PROGRESS`; rendered-page and destination checks passed through the forge API, while browser navigation remains outstanding.
+- Status: `IN_PROGRESS`; browser navigation passed at the observed thirty-two-file tip, while the review audit and any later conditional artifact remain to be checked after publication.
 
-On the published branch, open each of the thirty-two changed file pages below in a browser. Follow every one of the 37 link occurrences listed below from its source page. A relative link passes when it opens the named file and its anchor selects the heading or passage the source sentence names; the external link passes when its destination opens. Record the published ref, observation time, each source and destination, and any failure. A later branch change that adds or alters a link requires repeating the affected observation.
+On the published branch, open every changed file page below in a browser, including the review audit and any other conditional artifact once added. Follow every link occurrence the pull request adds from its source page, including any added by a conditional artifact. A relative link passes when it opens the named file and its anchor selects the heading or passage the source sentence names; the external link passes when its destination opens. Record the published ref, observation time, each source and destination, and any failure. A later branch change that adds or alters a link requires repeating the affected observation. The thirty-two existing pages and their 37 added link occurrences have been observed; the review audit's page and any links it adds are pending.
 
 Pages to open on the published branch:
 
@@ -208,6 +208,7 @@ Pages to open on the published branch:
 - `docs/issues/closed/README.md`
 - `docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md`
 - `docs/issues/open/3073-2003-close-text-only-friction-register-rows/manual-verification-evidence.md`
+- `docs/pr-reviews/pr-3130-review/PR-REVIEW.md` (once committed)
 - `docs/release-process/workspace-packages.md`
 - `docs/skills/semantic-skill-link-convention.md`
 - `docs/templates/AGENT-REVIEW-REPORTS.md`
@@ -257,7 +258,9 @@ Pages to open on the published branch:
 | `docs/skills/semantic-skill-link-convention.md:307` | `#issue-spec-lifecycle` |
 | `docs/templates/ISSUE.md:148` | `../agents/orchestration.md#agents-and-artifacts` |
 
-At 2026-12-01 22:33:49 UTC, the published branch's rendered pages were read through the forge API at the tree of `docs(issues): [#3073] record implementation verification evidence`. All thirty planned row-file pages were served. The 37 link occurrences above were resolved from their source paths: all 36 relative destinations were served, and their named anchors appeared in the rendered pages with the reported heading text; the external destination answered HTTP 200. The source and destination for each occurrence are in the observation record. This method fetched rendered pages and resolved destinations directly through the API; nobody clicked links in a browser. It does not establish that browser navigation opens the named heading or passage. All 37 source lines matched their destinations at the observed tree. The later `create-issue` wording moved one occurrence from line 354 to line 358; the list above uses its current line, which has been checked in this tree. The specification's link is unchanged from the base, and the link text quoted in this evidence file is inside a code span; neither issue-local file adds a rendered link. Browser navigation over the thirty-two pages and 37 link occurrences remains to be observed.
+At 2026-12-01 22:33:49 UTC, the published branch's rendered pages were read through the forge API at the tree of `docs(issues): [#3073] record implementation verification evidence`. All thirty planned row-file pages were served. The 37 link occurrences above were resolved from their source paths: all 36 relative destinations were served, and their named anchors appeared in the rendered pages with the reported heading text; the external destination answered HTTP 200. The source and destination for each occurrence are in the observation record. This method fetched rendered pages and resolved destinations directly through the API; nobody clicked links in a browser. It does not establish that browser navigation opens the named heading or passage. All 37 source lines matched their destinations at the observed tree. The later `create-issue` wording moved one occurrence from line 354 to line 358; the list above uses its current line, which has been checked in this tree. The specification's link is unchanged from the base, and the link text quoted in this evidence file is inside a code span; neither issue-local file adds a rendered link.
+
+At 2026-12-01 23:36–23:45 UTC, a desktop browser at the published tip titled `docs(issues): [#3073] re-anchor the link list after draft-path wording` opened all thirty-two changed file pages. For each of the 37 listed link occurrences, a script located the rendered link on its source page and clicked that element in the browser. The browser then reported its destination, selected heading text and heading position within a 900 px viewport. All 28 fragment links scrolled their named headings into view, 125–244 px from the top; eight links without fragments opened their named files, and the external link opened its site. Delayed rendering and scrolling were allowed to finish before the result was measured. No person judged passage meaning by eye; M1 covers the text comparison. This completes the browser portion for that published tip. The review audit did not exist there, so its page and any new links remain pending.
 
 ## Automatic Verification
 
@@ -313,12 +316,12 @@ The node subsequently reported that the pre-commit hook and full lint run passed
 
 ## File-set assessment
 
-The sixteen prepared commits change exactly the thirty files planned under T1 to T15. The hook changes by one comment in `STEPS`, with its thirteen executable entries unchanged. This evidence file and the issue specification will make the base plan 32 files when T16 is committed.
+The sixteen prepared commits change exactly the thirty files planned under T1 to T15. The hook changes by one comment in `STEPS`, with its thirteen executable entries unchanged. The issue specification and this evidence file make the base plan thirty-two files. The required pull-request review audit adds one process artifact when committed.
 
-No implementation retrospective is presently required: the row changes remain supported by their bases, no specification decision changed, and the replay produced no reusable lesson. No independent reviewer reply has been received in this work, so no issue-local reply file or legacy review report is presently required. Add each such file only if its condition occurs.
+No implementation retrospective is presently required: the row changes remain supported by their bases, no specification decision changed, and the replay produced no reusable lesson. No issue-local agent reply file or legacy review report is presently required by this work. Add each such file only if its condition occurs; pull-request review findings use the separate audit record.
 
 ## Failures and Follow-up
 
-M3's rendered-page and anchor checks passed by the API method stated above; browser navigation remains outstanding. The
+M3's rendered-page and anchor checks passed by the API method, and browser navigation passed at the observed thirty-two-file tip. The review audit and any later conditional artifact remain to be observed after publication. The
 pre-push hook exited 1 at the stable-toolchain step; the separate packaging and test commands
 passed with the node's nightly toolchain. No reviewer artifact was required by this work.
