@@ -268,6 +268,7 @@ mod tests {
         );
 
         assert_mysql_column_type(&raw_pool, "torrents", "completed", "bigint").await;
+        assert_mysql_column_type(&raw_pool, "torrent_aggregate_metrics", "value", "bigint").await;
         assert_keys_survived_the_upgrade(&driver, &raw_pool).await;
 
         let above_i32_max = 2_200_000_000_u32;
