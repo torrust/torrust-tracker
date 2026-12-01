@@ -8,7 +8,7 @@ semantic-links:
   related-artifacts:
     - packages/tracker-core/src/statistics/metrics.rs
     - packages/tracker-core/src/statistics/repository.rs
-    - docs/issues/open/2902-1347-add-tests-tracker-core/test-refactor-plans/statistics-repository-tests.md
+    - docs/issues/closed/2902-1347-add-tests-tracker-core/test-refactor-plans/statistics-repository-tests.md
 ---
 
 # Statistics Metrics File Test Plan
