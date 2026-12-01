@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-2-logging-convention-adr-and-docs/ISSUE.md
 branch: "{issue-number}-2387-si-2-logging-convention-adr-and-docs-spec"
 related-pr: null
-last-updated-utc: "2026-12-01 17:51"
+last-updated-utc: "2026-12-01 18:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -31,7 +31,7 @@ semantic-links:
 **Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
 
 - Implements: D2, D3, D4, D5, D6, D9, D11, D12, in [decisions.md](../../open/2387-review-tracker-lifecycle-logs/decisions.md).
-- Depends on: #2766 (daemon JSON logs; D1, order B′), closed: it creates `docs/logging.md`, which this issue extends.
+- Depends on: #2766 (daemon JSON logs; D1, order B′), open at this recheck: it creates `docs/logging.md`, which this issue extends. Start SI-2 only after #2766 closes.
 - Working order and rules common to all sub-issues: [EPIC.md](../../open/2387-review-tracker-lifecycle-logs/EPIC.md), section Delivery Strategy.
 - Evidence of today's behavior: [baseline-lifecycle-logs.md](../../open/2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md) and the two captures beside it.
 
@@ -72,7 +72,7 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 - Two `WARN` lines come from a deliberate configuration and belong on the convention's list of allowed warnings, or get another level: `No services enabled in configuration` (`src/app.rs:343`) and `UDP connection ID validation is DISABLED…` (`packages/udp-server/src/server/launcher.rs:426`).
 
 - #2766 creates `docs/logging.md` (its decision D7, task T8, in the fourth pull request of that issue), so this issue extends the page and does not create it. It starts when #2766 is closed, not when PR 3103 merges. If the page does not exist when this issue starts, stop and ask the maintainer.
-- The JSON record owns the keys `timestamp`, `level`, `kind`, `target` and `message`, and writes an event field with one of those names as `field_<name>` (`src/bootstrap/logging/record.rs`). The field rules of `docs/logging.md` list them as reserved, and the catalogue shows the `kind` of each record (`log`, `startup_failure`, `usage_error`, `help`, `panic`).
+- The JSON record owns the keys `timestamp`, `level`, `kind`, `target` and `message`, and writes an event field with one of those names as `field_<name>` (`src/bootstrap/logging/record.rs`). The field rules of `docs/logging.md` list them as reserved, and the catalogue shows the `kind` of each record. `develop` emits `log` and `usage_error` (`src/bin/http_health_check.rs`); PR 3114 of #2766 adds `startup_failure`, `help` and `panic`, so the catalogue lists the kinds that exist when this issue runs.
 
 ## Architectural Decisions
 
@@ -144,6 +144,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
 - 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
+- 2026-12-01 18:03 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 1 of PR 3115: #2766 is recorded as open, and the record kinds are the ones that `develop` emits.
 
 ## Acceptance Criteria
 
