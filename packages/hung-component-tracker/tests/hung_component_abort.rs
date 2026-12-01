@@ -83,11 +83,12 @@ fn assert_the_supervisor_aborts_the_hung_component_at_the_deadline(signal: Signa
 }
 
 fn assert_aborted_after_the_deadline(exit: &ChildExit, component: &str) {
-    let job_field = format!("job={component}");
+    // A record is one JSON object per line, and the job is its top-level field `job`.
+    let job_field = format!("\"job\":\"{component}\"");
     assert!(
         exit.output
             .lines()
-            .any(|line| line.contains(ABORTED_AFTER_DEADLINE) && line.split_whitespace().any(|word| word == job_field)),
+            .any(|line| line.contains(ABORTED_AFTER_DEADLINE) && line.contains(&job_field)),
         "the supervisor should log `{component}` as aborted after the deadline; output:\n{}",
         exit.output
     );
@@ -101,7 +102,8 @@ fn incomplete_components(exit: &ChildExit) -> Vec<&str> {
         .find(|line| line.contains(INCOMPLETE_SHUTDOWN))
         .unwrap_or_else(|| panic!("the tracker should log the incomplete shutdown; output:\n{}", exit.output));
     let (_, names) = line
-        .split_once("incomplete_components=")
+        .split_once("\"incomplete_components\":\"")
+        .and_then(|(before, rest)| rest.split_once('"').map(|(names, _)| (before, names)))
         .unwrap_or_else(|| panic!("the incomplete shutdown line should name the components: {line}"));
     let mut names: Vec<&str> = names.split(", ").map(str::trim).collect();
     names.sort_unstable();

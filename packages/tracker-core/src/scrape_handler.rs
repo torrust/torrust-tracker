@@ -195,7 +195,9 @@ impl ScrapeHandler {
 mod tests {
     use std::sync::Arc;
 
+    use rstest::rstest;
     use torrust_info_hash::InfoHash;
+    use torrust_tracker_configuration::v3_0_0::core::Core;
     use torrust_tracker_primitives::swarm_metadata::SwarmMetadata;
     use torrust_tracker_primitives::{Driver, NumberOfDownloadsPerInfoHash, ScrapeData};
     use torrust_tracker_test_helpers::configuration;
@@ -349,6 +351,44 @@ mod tests {
         assert!(
             matches!(result, Err(ScrapeError::Database(_))),
             "a failing persisted lookup should surface as ScrapeError::Database, got {result:?}"
+        );
+    }
+
+    #[rstest]
+    #[case::a_torrent_that_is_not_whitelisted(false, SwarmMetadata::zeroed())]
+    #[case::a_whitelisted_torrent(true, SwarmMetadata::new(3, 1, 0))]
+    #[tokio::test]
+    async fn it_should_report_the_swarm_of_a_torrent_to_a_listed_tracker_only_when_it_is_whitelisted(
+        #[case] whitelisted: bool,
+        #[case] expected: SwarmMetadata,
+    ) {
+        // Arrange
+        let config = Core {
+            listed: true,
+            ..Default::default()
+        };
+        let info_hash = sample_info_hash();
+        let in_memory_whitelist = Arc::new(InMemoryWhitelist::default());
+        if whitelisted {
+            in_memory_whitelist.add(&info_hash).await;
+        }
+        let authorization = Arc::new(whitelist::authorization::WhitelistAuthorization::new(
+            &config,
+            &in_memory_whitelist,
+        ));
+        let in_memory_torrent_repository = Arc::new(InMemoryTorrentRepository::default());
+        in_memory_torrent_repository
+            .handle_announcement(&info_hash, &seeder(), Some(3))
+            .await;
+        let scrape_handler = ScrapeHandler::new_public(&authorization, &in_memory_torrent_repository);
+
+        // Act
+        let scrape_data = scrape_handler.handle_scrape(&vec![info_hash]).await.unwrap();
+
+        // Assert
+        assert_eq!(
+            scrape_data.files[&info_hash], expected,
+            "scraping with the torrent whitelisted: {whitelisted}"
         );
     }
 

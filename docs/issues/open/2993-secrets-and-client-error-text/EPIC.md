@@ -6,7 +6,7 @@ epic: null
 github-issue: 2993
 spec-path: docs/issues/open/2993-secrets-and-client-error-text/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-11-25 13:29"
+last-updated-utc: "2026-12-01 11:31"
 semantic-links:
   skill-links:
     - create-issue
@@ -145,7 +145,7 @@ Event payloads. `packages/udp-server/src/event.rs:114-153` `ErrorKind` holds `.t
 | Security docs | `SECURITY.md`, `docs/security/README.md`, `vulnerability-remediation.md`, `public-scanner-findings.md` | reporting and triage process | not code guidance |
 | User doc | `docs/containers.md` | configuration through environment variables | teaches `?token=` URLs and a clear database URL |
 | History | `docs/issues/closed/2079-adopt-secrecy-for-sensitive-configuration/`, `docs/issues/closed/1490-1978-decompose-database-configuration/` | how config secrets were migrated | none |
-| Incidental | skills `implement-workflow`, `merge-pull-request`, `triage-github-security-findings`, `check-runner-health`; `.github/agents/committer.agent.md`, `clippy-fixer.agent.md` | CI, runner and commit-hygiene credentials | not about code secrets |
+| Incidental | skills `implement-workflow`, `merge-pull-request`, `triage-github-security-findings`, `check-runner-health`; the skill `commit-changes` (the profiles `committer.agent.md` and `clippy-fixer.agent.md` were removed by issue #2904) | CI, runner and commit-hygiene credentials | not about code secrets |
 
 There is no ADR on peer-key handling, request-log redaction or client-facing error text.
 
@@ -192,7 +192,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Order | Issue | Local Spec | Status | Notes |
 | --- | --- | --- | --- | --- |
 | 1 | #2999 - SI-A Keep secrets out of errors, logs and output | [`2999-2993-si-a-keep-secrets-out-of-errors-and-logs/ISSUE.md`](../../closed/2999-2993-si-a-keep-secrets-out-of-errors-and-logs/ISSUE.md) | DONE | A bug class with the listed cases A1 to A10 and A12. Was to start after SI-5 of EPIC #2912 (#3001) merged; it merged on 2026-11-23 |
-| 2 | #3000 - SI-B Define and apply the client error text policy | [`3000-2993-si-b-client-error-text-policy/ISSUE.md`](../3000-2993-si-b-client-error-text-policy/ISSUE.md) | TODO | Starts with an ADR; implementation after the maintainer accepts the ADR. May start in parallel with SI-A, but it touches the same error types, so run them one after the other |
+| 2 | #3000 - SI-B Define and apply the client error text policy | [`3000-2993-si-b-client-error-text-policy/ISSUE.md`](../../closed/3000-2993-si-b-client-error-text-policy/ISSUE.md) | DONE | Starts with an ADR; implementation after the maintainer accepts the ADR. May start in parallel with SI-A, but it touches the same error types, so run them one after the other |
 
 Both sub-issue specifications were approved by the maintainer on 2026-11-23 and their GitHub issues created, #2999 (SI-A) and #3000 (SI-B).
 

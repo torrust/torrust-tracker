@@ -1,0 +1,47 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-5",
+  "subject": "t10",
+  "round": 2,
+  "created-utc": "2026-12-01 09:53",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. Every round-1 finding of task T10 is fixed in commits `docs(issues): [#2904] record the rerun of scenario M1 for all six agents`, `docs(adrs): [#2904] correct the tool preference rule and the agent rows of the governance ADR`, `docs(agents): [#2904] stop naming profiles in the documentation index and the template catalog` and `docs(issues): [#2904] record the first task review of T10 and its fixes`. The rerun of scenario M1 is now a recorded probe that started all six agents. I checked its records against the local debug log, the request-cache tool lists and the transcripts, and they match. The tool-preference rule is now recorded as dropped as a general order, with its reason, and the governance ADR rows are correct. The ADR index row is inside the table. No live document names a profile. linter all, both validators, the contract check and the tests of both checks pass. AC1, AC5, AC6 and AC8 are verified and ticked. One nit and one suggestion remain, neither blocking.",
+  "findings": [
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/evidence/m1-t10-run-records.md, 'Tools each agent reported'",
+      "description": "The table is headed 'Tools it reported', which reads as the agents' own words. The same lists are in each agent's request-cache record, state.toolNames of subagents/agent-*.prefix.json; I checked all six and they are identical. Remediation: say that the lists come from those records, with the jq command, as the model table already does for the transcripts."
+    },
+    {
+      "severity": "Suggestion",
+      "location": "docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md, inventory row 'Tool and MCP preference', Review evidence",
+      "description": "The Canonical source cell now describes the skills' actual order, but the Review evidence cell still says 'preference chain reviewed on 2026-08-21'. Consider adding that the row was re-checked against the skills on 2026-12-01 (issue #2904)."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "git diff `docs(issues): [#2904] record task T10 in the specification` HEAD: four new commits. They touch the governance ADR, docs/adrs/index.md, docs/index.md, docs/agents/README.md, docs/templates/README.md, the 2264 draft (D5 note), removed-profile-rules.md, manual-verification-evidence.md, the new evidence/m1-t10-run-records.md, ISSUE.md (progress log) and the round-1 reply file.",
+    "Round-1 Major, tool preference: the removed-profile-rules.md row now says link-subissue-to-parent-issue holds the rule for sub-issues, and that it is dropped as a general order because open-pull-request prefers the CLI and create-feature-branch sets no order. The governance ADR row now matches open-pull-request (lines 13-14, 246) and link-subissue-to-parent-issue (line 119). Fixed.",
+    "Round-1 Major, ADR index: the 20261201093816 row is now line 73, inside the table after 20261127063102, and the line after the lifecycle section is gone. Fixed.",
+    "Round-1 Minor, governance 'Custom agents' row: the Portability risk, Review evidence (six agent files) and Limitation (model, tools and skills verified in Claude Code 2.1.318; cross-runtime behaviour unverified) cells are updated. Fixed.",
+    "Round-1 Minor, templates README: the AGENT-REVIEW-REPORTS.md row names review-task and review-pr. Fixed.",
+    "Round-1 Minor, V1 rerun: replaced by a recorded probe (session 2ca3ea66-155c-4171-9ab5-035914b5e6c3, with its command written in evidence/m1-t10-run-records.md). I checked it independently:",
+    "V1 check, debug log: grep on .tmp/m1/debug2.log prints the same 11 'Preloaded skill' lines and the one hook-registration line, and no line about an ignored key.",
+    "V1 check, models: jq over the six subagent transcripts gives claude-opus-5-5 for task-reviewer, pr-reviewer and pr-review-handler, and claude-sonnet-5-5 for orchestrator, implementer and researcher, which matches the model and inherit values in their files.",
+    "V1 check, tools: state.toolNames in each prefix.json equals the agent's tools line minus Grep and Glob, plus SubagentHandback; researcher has WebFetch and WebSearch.",
+    "Round-1 Minor, commit points: the deviation is recorded in the 2026-12-01 09:48 progress-log entry, and this round's fixes have their own commits. Fixed.",
+    "Round-1 Nits and Suggestions: the github-operator section has rows for the argument-hint (dropped, with its reason) and for 'do not claim changes not in the HEAD diff' (open-pull-request line 182). docs/index.md and docs/agents/README.md say 'agent definitions'. The inventory names revision 973477c1f and the git show command. The 2264 draft D5 carries the note on .claude/agents/*.md. All fixed.",
+    "git grep for '.agent.md', '.github/agents' and the profile names outside closed specifications, audit records, closed refactor plans and discussions: only history, or text that records the removal. The docs/templates/README.md hit is gone.",
+    "linter all: 'All linters passed', exit 0.",
+    "agent-reply-validator --all: {\"kind\":\"summary\",\"files\":10,\"problems\":0}, before this file.",
+    "agent-review-report-contract: 'Agent review report contract check passed.', exit 0. cargo test -p agent-review-report-contract -p frontmatter-validator: 2, 182, 24, 42 and 8 passed, 0 failed.",
+    "frontmatter-validator --all: the same 13 diagnostics as in round 1, all on files this branch does not touch.",
+    "AC1 PASS: all six agents start, and the effect of every key except description is shown in the recorded probe, which I verified against the local records.",
+    "AC5 PASS: .github/agents/ is gone and no live document, skill, check or template names a removed profile.",
+    "AC6 PASS: the inventory covers all ten profiles. The github-operator and clippy-fixer rows match the deleted files at 973477c1f, and the one rule that was wrongly called already held is now recorded as dropped, with its reason.",
+    "AC8 PASS: ADR 20261201093816 exists and is indexed. The governance ADR's inventory rows and its 2026-12-01 review record describe the new adapters.",
+    "AC7 (T10 parts) PASS, unchanged since round 1.",
+    "Specification updates: AC1, AC5, AC6 and AC8 are ticked in ISSUE.md, and their rows in Acceptance Verification are DONE with evidence. These edits are left uncommitted for the caller."
+  ]
+}

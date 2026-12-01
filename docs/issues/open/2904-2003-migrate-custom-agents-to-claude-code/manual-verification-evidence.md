@@ -101,6 +101,32 @@ with the command that printed it.
 key is ignored without an error, so the absence of a warning alone would prove little, and the
 effects above are the evidence. A listed tool that the build lacks is dropped silently.
 
+#### Rerun with all six agents (task T10)
+
+- Run on: 2026-12-01, 09:47:45 to 09:48:15 UTC, Claude Code 2.1.318, session ID
+  `2ca3ea66-155c-4171-9ab5-035914b5e6c3`, in the task T10 branch, where `.claude/agents/` holds
+  `orchestrator`, `implementer`, `task-reviewer`, `pr-review-handler`, `pr-reviewer` and
+  `researcher`, and `.github/agents/` no longer exists. The command and the records are in
+  [`evidence/m1-t10-run-records.md`](evidence/m1-t10-run-records.md).
+- Method: one non-interactive session, with `--debug-file`, started each of the six agents once with
+  the task "reply READY and name your tools". A first probe asked only for the list of custom
+  agents: it printed the six names, one per line.
+- Results, key by key:
+  - `name`: all six agents started by their `name`.
+  - `tools`: each agent's reported tools match its file, plus `SubagentHandback`; `researcher` has
+    `WebFetch` and `WebSearch`, so `ToolSearch` is not needed (this closes the open check of task
+    T8).
+  - `skills`: the debug log has one `Preloaded skill` line for each skill of `implementer`,
+    `task-reviewer`, `pr-review-handler`, `pr-reviewer` and `researcher`; `orchestrator` has none to
+    preload.
+  - `model`: each transcript shows the model of its file, and `inherit` shows the session's
+    (`claude-sonnet-5-5`).
+  - `description`: not observable (the session chose each agent by name).
+  - The frontmatter search (`grep -n -i -E "frontmatter|ignored|unknown (field|key)"`) found only
+    the line that registers the two hooks of `task-reviewer`, and no ignored key.
+- Result: every agent of the set is listed and starts, and every key but `description` shows its
+  effect.
+
 ### V2 - The pinned model applies (scenario M2)
 
 - Goal: show that `pr-review-handler`, started from a session on another model, runs on the model

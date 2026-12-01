@@ -1,0 +1,82 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-5",
+  "subject": "t10",
+  "round": 1,
+  "created-utc": "2026-12-01 09:46",
+  "verdict": "REVIEW_FAILED",
+  "summary": "REVIEW FAILED. Task T10 removes .github/agents/, drops only the profile and template rules from the agent-review-report-contract check (which still passes), removes the .agent.md ownership rule of frontmatter-validator, adds the one-commit-per-lint rule to fix-clippy-warnings, adds ADR 20261201093816, the ADR-move item in the harness-workspace draft and the corrected CLAUDE.md line of ADR 20261116082711. linter all, both validators and the tests of both checks pass. Four criteria are not met yet: AC6 (the github-operator tool-preference rule is recorded as already held by open-pull-request, which prefers the GitHub CLI, so the rule was changed without saying so), AC5 (docs/templates/README.md still names the Complexity Auditor), AC8 (the new ADR's index row sits outside the index table, and the governance ADR's Custom agents and MCP rows are stale or wrong) and AC1 (the V1 rerun is not reproducible from what is written and shows no key effects for five of the six agents). All are small documentation fixes; no checkbox was ticked.",
+  "findings": [
+    {
+      "severity": "Major",
+      "location": "docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/removed-profile-rules.md, github-operator row 'Tool preference'; docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md, inventory row 'Tool and MCP preference'",
+      "description": "AC6. The profile's rule was 'official GitHub MCP tools first, then GitHub CLI, then raw API; do not jump to raw API calls'. The inventory says open-pull-request, link-subissue-to-parent-issue and create-feature-branch 'already held it' and that 'each says to prefer the dedicated tool when available'. Only link-subissue-to-parent-issue does (line 119: prefer the MCP sub-issue tool over raw API). open-pull-request says the opposite: 'Option A (Preferred): GitHub CLI' and 'Inner loop: prefer GitHub CLI' (lines 13 and 246); create-feature-branch only has a 'With MCP GitHub Tools' section with no order. So the general MCP-first order is held by no skill, and the governance ADR row now states as fact that open-pull-request prefers MCP, then CLI. Remediation: record the rule as changed or dropped with its reason (the repository's own skills prefer the CLI for local work, and MCP only for the sub-issue link), or place the order in a skill; and correct the ADR row's Canonical source to what the skills actually say."
+    },
+    {
+      "severity": "Major",
+      "location": "docs/adrs/index.md, last line",
+      "description": "AC8. The row of ADR 20261201093816 was appended at the end of the file, after the 'ADR Lifecycle' section and its 'Additional states' paragraph, not in the table (which ends at line 72 with 20261127063102). It renders as paragraph text, so the new ADR is not in the index table. markdownlint does not catch it. Remediation: move the row into the table after the 20261127063102 row and leave the lifecycle section as it was."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md, inventory row 'Custom agents'",
+      "description": "AC8. Only the name and canonical source of the row changed. Its Review evidence still says 'Tracked: ten profile definitions cataloged on 2026-08-21', its Portability risk still speaks of 'profile syntax', and its Limitation still says the fixed model is unverified, though V2 verified the pinned model in Claude Code. AC8 asks that the inventory describe the new adapters. Remediation: update the Review evidence (six agents in .claude/agents/, 2026-12-01, V1/V2/V5), the risk wording, and the Limitation (the model pin is verified for Claude Code; a caller, two environment variables and an organization allow list can override it)."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/templates/README.md, line 21 (AGENT-REVIEW-REPORTS.md row)",
+      "description": "AC5. The live template index lists 'Complexity Auditor, Task Reviewer, PR Reviewer' as the users of AGENT-REVIEW-REPORTS.md. The Complexity Auditor is a removed profile, and the T10 diff already dropped its verdicts from the template. Remediation: say that review-task and review-pr use the template on a branch without their agent (reply files replace it otherwise), with no Complexity Auditor."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/manual-verification-evidence.md, V1 'Rerun with all six agents (task T10)'",
+      "description": "AC1. The rerun cannot be repeated from the text, and its evidence is weaker than the method V1 itself sets. (1) Step 2's command is not written; only step 1's is, and step 1 has no --debug-file, so the debug log searched belongs to an unrecorded command. (2) The researcher's tools come from what the agent said, not from its request-cache record, which the first run used and which M2 requires for the model. (3) No session IDs and no stored records (the first run stored them in evidence/m1m2-run-records.md). (4) V1's own conclusion says the absence of a warning proves little and the effect of each key is the evidence; the rerun shows effects only for researcher's tools. Earlier sections show some keys for some agents (V2 model of pr-review-handler, V7 hooks of task-reviewer, V5 the started orchestrator agents), but nothing shows the skills preload of implementer, pr-reviewer, researcher and orchestrator, or the model of pr-reviewer. Remediation: rerun one probe with --debug-file that starts each of the six agents with a harmless READY task, record the exact command, the session ID and the 'Preloaded skill' debug lines and request-cache tool lists per agent in an evidence file, and map each key of each agent to its evidence (here or in V2, V5, V7)."
+    },
+    {
+      "severity": "Minor",
+      "location": "git log of the branch (commits `docs(issues): [#2904] complete the inventory of removed profile rules`, `docs(agents): [#2904] remove the Copilot agent profiles and point the documents at .claude/agents`, `docs(issues): [#2904] point the open specifications at the agents that replaced the profiles`)",
+      "description": "The Commit Points of T10 ask for one commit per item: the inventory; the removal with the contract and validator rules; each moved rule; each documentation update; the ADR. `docs(agents): [#2904] remove the Copilot agent profiles and point the documents at .claude/agents` holds the removal, the validator rule, the new ADR, the governance and skills ADR edits, the harness-draft item, AGENTS.md, docs/agents/README.md and the template; the moved clippy rule is in the inventory commit `docs(issues): [#2904] complete the inventory of removed profile rules`; and the V1 rerun evidence is in `docs(issues): [#2904] point the open specifications at the agents that replaced the profiles`, whose subject is about pointing open specifications at the agents. History is not to be rewritten (AGENTS.md). Remediation: no rewrite; record the deviation from the Commit Points in the progress log, and give the fixes of this round their own commits."
+    },
+    {
+      "severity": "Nit",
+      "location": "removed-profile-rules.md, github-operator section",
+      "description": "Two parts of the profile have no row: the argument-hint, which asked whether to only perform the GitHub operation or to prepare a draft message for review first, and 'Do not claim PR implementation changes that are not present in the current HEAD diff' (open-pull-request already holds it at line 182, 'Claims about code changes that are not present in the branch diff'). Remediation: add both rows; the second as already held."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/index.md lines 76-77; docs/agents/README.md line 41",
+      "description": "'workflows between custom AI-agent profiles' and 'profile definitions' still use the word of the removed setup. Remediation: say 'custom agents' and 'agent definitions'."
+    },
+    {
+      "severity": "Suggestion",
+      "location": "removed-profile-rules.md, introduction and frontmatter",
+      "description": "Commit `docs(issues): [#2904] record task T10 in the specification` removed the related-artifacts that named the deleted profiles, and the file no longer says where a reader finds them. Since AC6 is checked against those files, name the revision that last holds them (the merge base 973477c1f, or the commit before `docs(agents): [#2904] remove the Copilot agent profiles and point the documents at .claude/agents`) and the command git show <rev>:.github/agents/<name>.agent.md."
+    },
+    {
+      "severity": "Suggestion",
+      "location": "contrib/dev-tools/checks/frontmatter-validator/src/repository.rs (case agent_profile_name_is_repository); docs/issues/drafts/2264-extend-strict-profiles-and-author-guidance/ISSUE.md (D5, AC6)",
+      "description": "The change is correct for the scope (the .agent.md rule is removed; .claude/agents/*.md were already repository-owned before T10, and the new test case pins that). But the 2264 draft still plans an extension profile for 'agent profiles' whose top-level schema is externally governed, and .claude/agents/*.md frontmatter is governed by Claude Code. Consider a line in that draft saying that the Claude Code agent files are now the agent definitions and that their ownership is decided there."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "git diff $(git merge-base HEAD torrust/develop) HEAD: 34 files; torrust/develop is one merge ahead (#3096, spec of #3055), which names no removed profile.",
+    "git show torrust/develop:.github/agents/<name>.agent.md for github-operator, clippy-fixer, committer, planner, copilot-suggestions-handler, implementer and README.md, compared row by row with removed-profile-rules.md; the destination claims checked by grep in open-pull-request, link-subissue-to-parent-issue, create-feature-branch, create-issue, create-adr, commit-changes and fix-clippy-warnings.",
+    "git grep for '.agent.md', '.github/agents', the ten profile names and role names outside docs/issues/closed, docs/pr-reviews and this specification: remaining hits are the superseded ADR 20260420200013 body, dated discussions, progress-log lines, the EPIC #2003 initial inventory snapshot, the frontmatter of the 2347 agent-review-reports.md record (history), the new ADR and the governance review record (which name the removal), and one live hit: docs/templates/README.md line 21 (Complexity Auditor).",
+    "git diff torrust/develop -- contrib/dev-tools/checks/agent-review-report-contract: only entries naming .github/agents/ files or docs/templates/AGENT-REVIEW-REPORTS.md were removed (REQUIRED_TEXT, WRAPPED_TEXT, FORBIDDEN_TEXT, FRONTMATTER_FILES, EDIT_CAPABLE_REVIEWERS, verify_persistence_policy, verify_committer_authority, the handler checks of verify_review_routing, has_edit_tool); every rule on skills, orchestration.md and the PR-review templates is kept.",
+    "cargo test -p agent-review-report-contract: 2 passed. cargo run -p agent-review-report-contract: 'Agent review report contract check passed.', exit 0.",
+    "cargo test -p frontmatter-validator: 182, 24, 8 and 42 passed, 0 failed. frontmatter-validator --all: exit 1 with 13 diagnostics (10 legacy-shape, 2 wrong-scalar-type, 1 invalid-reference-syntax), none on a file this branch touches, all pre-existing; --skill-layout and --skill-descriptions printed no diagnostic.",
+    "cargo test -p agent-reply-validator: 290, 11, 6, 23, 22 and 2 passed, 0 failed. agent-reply-validator --all: {\"kind\":\"summary\",\"files\":9,\"problems\":0} before this reply file.",
+    "linter all: 'All linters passed', exit 0 (markdown, lychee, yaml, toml, cspell, clippy, rustfmt, shellcheck).",
+    "git log --format=%G?: the five commits are signed (U).",
+    "AC1 PENDING: V1 rerun lists the six agents by the session's own answer and researcher's tools by the agent's own answer; step 2 command, session IDs and records are not written; key effects are shown for researcher's tools only (see Minor finding).",
+    "AC5 FAIL: .github/agents/ is gone and the rest of the live hits are history or name the removal, but docs/templates/README.md still names the Complexity Auditor.",
+    "AC6 FAIL: the inventory covers all ten profiles and the rows of github-operator and clippy-fixer match their files except the tool-preference rule, whose 'already held' claim is false for open-pull-request (and create-feature-branch); two github-operator items lack rows (Nit). The clippy rows are correct: fix-clippy-warnings step 5 now holds the one-commit-per-lint rule, names the lint, links the Clippy catalog and commit-changes.",
+    "AC8 FAIL: ADR 20261201093816 exists in docs/adrs/ and records D1, D2 and D11; ADR 20260420200013 says it is partly superseded; ADR 20261116082711 now says the repository has a root CLAUDE.md that only imports AGENTS.md; the governance ADR has a 2026-12-01 review record and new references. But the index row is outside the table, and the Custom agents and Tool and MCP preference rows of the governance inventory are stale or wrong.",
+    "AC7 (T10 parts) PASS: docs/agents/orchestration.md lost only the two .github/agents related-artifacts and the reference to the profile README; its paragraph on the work that was an agent in the Copilot setup names the skills that hold it; docs/agents/README.md lists the six files in .claude/agents/, which ls confirms.",
+    "Harness-workspace draft item PASS: docs/issues/drafts/2003-separate-ai-harness-cargo-workspace/ISSUE.md In Scope gains the item to move the AI-harness ADRs, naming 20261201093816 and decision D10.",
+    "Completion review: the progress-log entry of 2026-12-01 09:42 says why no implementation-retrospective.md is needed; acceptable for this task.",
+    "Specification checkboxes: none ticked; AC1, AC5, AC6 and AC8 stay unchecked until the findings are fixed."
+  ]
+}

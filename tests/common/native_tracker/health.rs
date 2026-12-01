@@ -74,10 +74,11 @@ pub(super) fn parse_started_udp_address(line: &str) -> Option<SocketAddr> {
 }
 
 fn parse_address_after(line: &str, log_target: &str, prefix: &str) -> Option<SocketAddr> {
-    if !line.contains(log_target) {
+    let record: serde_json::Value = serde_json::from_str(line).ok()?;
+    if record["target"] != log_target {
         return None;
     }
-    let address = line.split_once(prefix)?.1;
+    let address = record["message"].as_str()?.strip_prefix(prefix)?;
     address.parse().ok()
 }
 
@@ -85,13 +86,24 @@ fn parse_address_after(line: &str, log_target: &str, prefix: &str) -> Option<Soc
 mod tests {
     use super::{parse_health_check_address, parse_started_address};
 
+    fn record(target: &str, message: &str) -> String {
+        serde_json::json!({
+            "timestamp": "2026-09-02T10:20:22.000000Z",
+            "level": "INFO",
+            "kind": "log",
+            "target": target,
+            "message": message,
+        })
+        .to_string()
+    }
+
     #[test]
     fn it_should_extract_the_assigned_address_of_the_service_named_by_the_log_target() {
         // Arrange
-        let line = "2026-09-02T10:20:22Z  INFO HTTP TRACKER: Started on: http://127.0.0.1:43210";
+        let line = record("HTTP TRACKER", "Started on: http://127.0.0.1:43210");
 
         // Act
-        let address = parse_started_address(line, "HTTP TRACKER");
+        let address = parse_started_address(&line, "HTTP TRACKER");
 
         // Assert
         assert_eq!(
@@ -103,10 +115,10 @@ mod tests {
     #[test]
     fn it_should_extract_the_assigned_health_check_address_from_its_startup_log() {
         // Arrange
-        let line = "2026-09-02T10:20:22Z  INFO HEALTH CHECK API: Started on: http://127.0.0.1:43210";
+        let line = record("HEALTH CHECK API", "Started on: http://127.0.0.1:43210");
 
         // Act
-        let address = parse_health_check_address(line);
+        let address = parse_health_check_address(&line);
 
         // Assert
         assert_eq!(
@@ -119,15 +131,16 @@ mod tests {
     fn it_should_reject_non_health_check_startup_logs() {
         // Arrange
         let lines = [
-            "2026-09-02T10:20:22Z  INFO HTTP TRACKER: Started on: http://127.0.0.1:43210",
-            "2026-09-02T10:20:22Z  INFO HEALTH CHECK API: Listening on: http://127.0.0.1:43210",
-            "2026-09-02T10:20:22Z  INFO HEALTH CHECK API: Started on: http://not-an-address", // DevSkim: ignore DS137138
+            record("HTTP TRACKER", "Started on: http://127.0.0.1:43210"),
+            record("HEALTH CHECK API", "Listening on: http://127.0.0.1:43210"),
+            record("HEALTH CHECK API", "Started on: http://not-an-address"), // DevSkim: ignore DS137138
+            "2026-09-02T10:20:22Z  INFO HEALTH CHECK API: Started on: http://127.0.0.1:43210".to_owned(),
         ];
 
         // Act and Assert
         for line in lines {
             assert_eq!(
-                parse_health_check_address(line),
+                parse_health_check_address(&line),
                 None,
                 "line should not provide a health-check address: {line}"
             );

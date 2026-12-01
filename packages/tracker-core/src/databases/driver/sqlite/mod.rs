@@ -135,7 +135,7 @@ mod tests {
 
     use crate::databases::driver::sqlite::Sqlite;
     use crate::databases::driver::sqlite::fixture::{execute, failure_variant, migrated_store};
-    use crate::databases::driver::tests::run_tests;
+    use crate::databases::driver::tests::{run_maximum_key_expiry_test, run_tests};
     use crate::databases::error::Error;
     use crate::databases::traits::Database;
     use crate::test_helpers::tests::{EphemeralConfiguration, ephemeral_configuration};
@@ -165,6 +165,7 @@ mod tests {
         let driver = initialize_driver(config);
 
         run_tests(&driver).await;
+        run_maximum_key_expiry_test(&driver).await;
 
         Ok(())
     }

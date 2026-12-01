@@ -87,7 +87,7 @@ mod tests {
     use torrust_tracker_configuration::v3_0_0::database::{ConnectionInfo, Database as ConfigurationDatabase};
 
     use super::Postgres;
-    use crate::databases::driver::tests::run_tests;
+    use crate::databases::driver::tests::{run_maximum_key_expiry_test, run_tests};
     use crate::databases::traits::Database;
     use crate::test_helpers::tests::random_info_hash;
 
@@ -202,6 +202,7 @@ mod tests {
         let driver = initialize_driver(&config);
 
         run_tests(&driver).await;
+        run_maximum_key_expiry_test(&driver).await;
 
         // Idempotency: a second `create_database_tables()` call must be a
         // no-op (embedded `sqlx` migrator skips migrations already recorded

@@ -11,11 +11,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use torrust_clock::DurationSinceUnixEpoch;
-use torrust_clock::clock::Time;
 
 use super::key::repository::in_memory::InMemoryKeyRepository;
 use super::key::repository::persisted::DatabaseKeyRepository;
-use super::{CurrentClock, Key, PeerKey, key};
+use super::{Key, PeerKey, key};
 use crate::databases;
 use crate::error::PeerKeyError;
 
@@ -89,7 +88,9 @@ impl KeysHandler {
     ///
     /// Returns an error if:
     ///
-    /// - The provided key duration exceeds the maximum allowed value.
+    /// - The key would expire after the maximum key expiry
+    ///   ([`MAX_KEY_EXPIRY`](key::MAX_KEY_EXPIRY)), whether it is pre-generated
+    ///   or random ([`PeerKeyError::DurationOverflow`]).
     /// - The provided pre-generated key is invalid.
     /// - There is an error persisting the key in the database.
     pub async fn add_peer_key(&self, add_key_req: AddKeyRequest) -> Result<PeerKey, PeerKeyError> {
@@ -99,9 +100,7 @@ impl KeysHandler {
             if let Some(seconds_valid) = add_key_req.opt_seconds_valid {
                 // Expiring key
 
-                let Some(valid_until) = CurrentClock::now_add(&Duration::from_secs(seconds_valid)) else {
-                    return Err(PeerKeyError::DurationOverflow { seconds_valid });
-                };
+                let valid_until = key::expiry_from_now(Duration::from_secs(seconds_valid))?;
 
                 let key = pre_existing_key.parse::<Key>();
 
@@ -166,8 +165,9 @@ impl KeysHandler {
     ///
     /// Returns an error if:
     ///
-    /// - The `lifetime` added to the current time overflows the clock
-    ///   ([`PeerKeyError::DurationOverflow`]).
+    /// - The key would expire after the maximum key expiry
+    ///   ([`MAX_KEY_EXPIRY`](key::MAX_KEY_EXPIRY)), which includes a `lifetime`
+    ///   that overflows the clock ([`PeerKeyError::DurationOverflow`]).
     /// - There is an issue adding the key to the database
     ///   ([`PeerKeyError::DatabaseError`]).
     pub async fn generate_expiring_peer_key(&self, lifetime: Option<Duration>) -> Result<PeerKey, PeerKeyError> {
@@ -557,6 +557,134 @@ mod tests {
 
                     assert!(matches!(result.unwrap_err(), PeerKeyError::DatabaseError { .. }));
                 }
+            }
+        }
+
+        mod when_the_key_would_expire_after_the_maximum_key_expiry {
+            use std::sync::Arc;
+            use std::time::Duration;
+
+            use rstest::rstest;
+            use torrust_clock::clock;
+            use torrust_clock::clock::stopped::Stopped;
+
+            use crate::authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::private_tracker_configuration;
+            use crate::authentication::handler::{AddKeyRequest, KeysHandler};
+            use crate::authentication::key::MAX_KEY_EXPIRY;
+            use crate::authentication::key::repository::in_memory::InMemoryKeyRepository;
+            use crate::authentication::key::repository::persisted::DatabaseKeyRepository;
+            use crate::authentication::{Key, PeerKey};
+            use crate::databases::AuthKeyStore;
+            use crate::databases::setup::initialize_database;
+            use crate::error::PeerKeyError;
+            use crate::test_helpers::tests::EphemeralTrackerConfiguration;
+
+            /// The clock is stopped at the Unix epoch, so a lifetime in seconds is also the expiry.
+            const ONE_SECOND_AFTER_THE_MAXIMUM_KEY_EXPIRY: u64 = MAX_KEY_EXPIRY.as_secs() + 1;
+
+            /// A lifetime that no database column holds (2^63 seconds).
+            const MORE_SECONDS_THAN_A_SIGNED_64_BIT_INTEGER_HOLDS: u64 = 9_223_372_036_854_775_808;
+
+            /// A handler over a real, empty database, with the two places where it keeps keys.
+            struct Fixture {
+                keys_handler: KeysHandler,
+                auth_key_store: Arc<dyn AuthKeyStore>,
+                in_memory_keys: Arc<InMemoryKeyRepository>,
+                _ephemeral: EphemeralTrackerConfiguration,
+            }
+
+            async fn keys_handler_with_the_clock_stopped_at_the_unix_epoch() -> Fixture {
+                clock::Stopped::local_set(&Duration::ZERO);
+
+                let ephemeral = private_tracker_configuration();
+                let stores = initialize_database(&ephemeral.config.core).await;
+                let db_key_repository = Arc::new(DatabaseKeyRepository::new(&stores.auth_key_store));
+                let in_memory_keys = Arc::new(InMemoryKeyRepository::default());
+
+                Fixture {
+                    keys_handler: KeysHandler::new(&db_key_repository, &in_memory_keys),
+                    auth_key_store: stores.auth_key_store,
+                    in_memory_keys,
+                    _ephemeral: ephemeral,
+                }
+            }
+
+            async fn assert_rejected_and_nothing_kept(
+                result: Result<PeerKey, PeerKeyError>,
+                seconds_valid: u64,
+                fixture: &Fixture,
+            ) {
+                assert!(
+                    matches!(result, Err(PeerKeyError::DurationOverflow { seconds_valid: reported }) if reported == seconds_valid),
+                    "expected a duration overflow error for {seconds_valid} seconds, got: {result:?}"
+                );
+
+                let stored_keys = fixture.auth_key_store.load_keys().await.unwrap();
+                assert!(stored_keys.is_empty(), "the database holds a key: {stored_keys:?}");
+                assert!(
+                    fixture.in_memory_keys.is_empty().await,
+                    "the in-memory repository holds a key"
+                );
+            }
+
+            #[rstest]
+            #[case::one_second_after_the_maximum(ONE_SECOND_AFTER_THE_MAXIMUM_KEY_EXPIRY)]
+            #[case::more_than_the_database_holds(MORE_SECONDS_THAN_A_SIGNED_64_BIT_INTEGER_HOLDS)]
+            #[tokio::test]
+            async fn it_should_not_add_a_randomly_generated_key(#[case] seconds_valid: u64) {
+                // Arrange
+                let fixture = keys_handler_with_the_clock_stopped_at_the_unix_epoch().await;
+
+                // Act
+                let result = fixture
+                    .keys_handler
+                    .add_peer_key(AddKeyRequest {
+                        opt_key: None,
+                        opt_seconds_valid: Some(seconds_valid),
+                    })
+                    .await;
+
+                // Assert
+                assert_rejected_and_nothing_kept(result, seconds_valid, &fixture).await;
+            }
+
+            #[rstest]
+            #[case::one_second_after_the_maximum(ONE_SECOND_AFTER_THE_MAXIMUM_KEY_EXPIRY)]
+            #[case::more_than_the_database_holds(MORE_SECONDS_THAN_A_SIGNED_64_BIT_INTEGER_HOLDS)]
+            #[tokio::test]
+            async fn it_should_not_add_a_pre_generated_key(#[case] seconds_valid: u64) {
+                // Arrange
+                let fixture = keys_handler_with_the_clock_stopped_at_the_unix_epoch().await;
+
+                // Act
+                let result = fixture
+                    .keys_handler
+                    .add_peer_key(AddKeyRequest {
+                        opt_key: Some(Key::new("YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ").unwrap().to_string()),
+                        opt_seconds_valid: Some(seconds_valid),
+                    })
+                    .await;
+
+                // Assert
+                assert_rejected_and_nothing_kept(result, seconds_valid, &fixture).await;
+            }
+
+            #[rstest]
+            #[case::one_second_after_the_maximum(ONE_SECOND_AFTER_THE_MAXIMUM_KEY_EXPIRY)]
+            #[case::more_than_the_database_holds(MORE_SECONDS_THAN_A_SIGNED_64_BIT_INTEGER_HOLDS)]
+            #[tokio::test]
+            async fn it_should_not_generate_an_expiring_key(#[case] seconds_valid: u64) {
+                // Arrange
+                let fixture = keys_handler_with_the_clock_stopped_at_the_unix_epoch().await;
+
+                // Act
+                let result = fixture
+                    .keys_handler
+                    .generate_expiring_peer_key(Some(Duration::from_secs(seconds_valid)))
+                    .await;
+
+                // Assert
+                assert_rejected_and_nothing_kept(result, seconds_valid, &fixture).await;
             }
         }
 

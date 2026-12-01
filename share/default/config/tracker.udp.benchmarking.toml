@@ -6,7 +6,6 @@ schema_version = "3.0.0"
 
 [logging]
 trace_filter = "error"
-trace_style = "full"
 
 [core]
 listed = false

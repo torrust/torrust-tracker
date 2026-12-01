@@ -97,7 +97,7 @@ SERIALIZABLE with gap locks and can deadlock) and re-checking after an error in 
 
 - Authentication-key stores (`auth_key_store.rs`), which have a similar read-then-write shape but are
   a separate question (a follow-up issue if wanted).
-- `docs/issues/open/2902-1347-add-tests-tracker-core/`, owned by the #2902 session, which adds its own
+- `docs/issues/closed/2902-1347-add-tests-tracker-core/`, owned by the #2902 session, which adds its own
   persisted-whitelist regression test after this fix merges.
 - Any change to REST responses.
 

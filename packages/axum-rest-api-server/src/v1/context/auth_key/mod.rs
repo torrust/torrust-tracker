@@ -36,6 +36,10 @@
 //! > **NOTICE**: the `key` and `seconds_valid` fields are optional. If `key` is not provided the tracker
 //! > will generated a random one. If `seconds_valid` field is not provided the key will be permanent. You can use the `null` value.
 //!
+//! > **NOTICE**: a key cannot expire after `+262142-12-31 23:59:59 UTC`, the largest date the tracker handles
+//! > (8210266876799 seconds since the Unix epoch). A `seconds_valid` that would end later is answered with
+//! > `400` "invalid auth key duration" and no key is created.
+//!
 //! **Example request**
 //!
 //! ```bash

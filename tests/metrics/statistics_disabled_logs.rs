@@ -59,23 +59,29 @@ async fn it_should_not_log_a_warning_or_an_error_for_the_requests_of_trackers_wi
         exit.status.success(),
         "tracker exited with {}\ntracker output:\n{}",
         exit.status,
-        exit.plain_output()
+        exit.output.clone()
     );
 
     // Assert
-    let output = exit.plain_output();
-    let warnings_and_errors: Vec<&str> = output
-        .lines()
-        .filter(|line| line.contains(" WARN ") || line.contains(" ERROR "))
+    let output = exit.output.clone();
+    let records = exit.records();
+    let warnings_and_errors: Vec<String> = records
+        .iter()
+        .filter(|record| record["level"] == "WARN" || record["level"] == "ERROR")
+        .map(ToString::to_string)
         .collect();
     assert!(
         warnings_and_errors.is_empty(),
         "a tracker with statistics disabled logs no WARN and no ERROR for its requests, found:\n{}",
         warnings_and_errors.join("\n")
     );
-    let start_lines_with_the_counts = output
-        .lines()
-        .filter(|line| line.contains("Starting") && line.contains("enabled_instances=0 disabled_instances=1"))
+    let start_lines_with_the_counts = records
+        .iter()
+        .filter(|record| {
+            record["message"].as_str().is_some_and(|message| message.contains("Starting"))
+                && record["enabled_instances"] == 0
+                && record["disabled_instances"] == 1
+        })
         .count();
     assert_eq!(
         start_lines_with_the_counts, 3,

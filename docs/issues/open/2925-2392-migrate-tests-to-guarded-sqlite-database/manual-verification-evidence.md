@@ -175,6 +175,40 @@ merge of PR 3082, with `cargo +stable` 1.100.0, 2026-11-30 (UTC). One script ran
 Per-package count for the table of T3: `http-core` leaves 6 files before this change, 4 after it
 and 0 after T4.
 
+## T3: axum-http-server
+
+Artifact under test: the head of the `axum-http-server` branch, `test(axum-http-server): [#2925]
+initialize the handler test database only when the configuration sets one and give the persistent
+tests a guard` (the second commit of the branch is the documentation of this section), on
+`torrust/develop` at the merge of PR 3088, with `cargo +stable` 1.100.0, 2026-11-30 (UTC). Two
+scripts ran the steps in order; every `TMPDIR` was fresh (`mktemp -d`) and exported.
+
+Before the change (the parent commit, `packages/axum-http-server` checked out from it):
+
+1. The T4 one-line change (`ephemeral()` sets no database) applied with a script, then
+   `cargo +stable test -p torrust-tracker-axum-http-server --all-targets --all-features --no-fail-fast`
+   (19:26:41 to 19:26:51, exit 101): 5 lib tests and 9 integration tests fail, the ones of the V1b
+   appendix; `ls -A "$TMPDIR" | wc -l` printed 0.
+2. The change restored with `git checkout packages/test-helpers/src/configuration.rs`, then the same
+   command with the current default (19:26:51 to 19:27:02, exit 0): 53, 77 and 1 tests pass and the
+   `data_*.db` count is 94 (total entries 94).
+
+After the change (the head of the branch):
+
+1. The T4 change applied again, then the same command (19:25:57 to 19:26:20, exit 0): 53 lib, 77
+   integration and 1 more test pass; the `TMPDIR` has 0 entries.
+2. `git checkout packages/test-helpers/src/configuration.rs`, then
+   `git diff --quiet HEAD -- packages/test-helpers` exited 0 (19:26:20). The same command with the
+   current default (19:26:20 to 19:26:31, exit 0): the same tests pass, the `data_*.db` count is 84
+   and the total is 84, so no guard directory is left. The 9 integration tests no longer leave a
+   file; the remaining files include the 5 lib tests of `v1::handlers::announce` (they only run the
+   helper, which opens the database that `ephemeral_private()`, `ephemeral_listed()` and the others
+   still set until T4). The drop is 10, not 9: the cause of the one extra is not established; the
+   count is the number of files in the directory after one run, and the runs were not repeated.
+
+Per-package count for the table of T3: `axum-http-server` leaves 94 files before this change, 84
+after it and 0 after T4.
+
 ## Failures and Follow-up
 
 No process failed. V1b was rerun once (see its steps) because the first run's directory was not
