@@ -1,0 +1,147 @@
+---
+semantic-links:
+  skill-links:
+    - process-pr-review
+  related-artifacts:
+    - .claude/skills/process-pr-review/SKILL.md
+---
+
+<!-- skill-link: process-pr-review -->
+
+# PR #3123 Review Audit
+
+Source: pull-request reviews and inline review threads for https://github.com/torrust/torrust-tracker/pull/3123.
+
+## Ownership
+
+The PR author owns this tracked audit record. Reviewers, including repository review agents,
+deliver findings through GitHub and have no repository-artifact obligation.
+
+- Post-merge workflow approval: N/A
+
+## Status Values
+
+- Relationship: `ORIGINAL`, `RE_RAISE_OF:<FindingId>`
+- Disposition: `FIXED`, `NO_ACTION`, `SUPERSEDED`, `FOLLOW_UP`
+- Thread state: `OPEN`, `RESOLVED`, `NON_RESOLVABLE`, `SUPERSEDED`. `OPEN` applies prospectively
+  to audits created or updated for approved follow-up work; historical audits remain valid without
+  bulk migration.
+- Severity: `Blocker`, `Major`, `Minor`, `Nit`, `Suggestion`; append `(inferred)` when derived
+  from free prose.
+- Reviewer: the author's GitHub login, for example `da2ce7` or `coderabbitai[bot]`; `unknown`
+  when GitHub shows no author
+- Category: `link-integrity`, `formatting`, `metadata`, `testing`, `correctness`,
+  `documentation`, `maintainability`, `security`, `other`
+- An outdated thread whose concern was fixed is `FIXED`/`RESOLVED`, even when GitHub marks the
+  original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
+  for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work.
+- When the current identity cannot resolve a thread (`viewerCanResolve` is `false`), keep the
+  disposition established from the current tree and record `Thread state=OPEN`. The reviewer or PR
+  author resolves it; permission says nothing about whether the concern was fixed.
+
+## Findings
+
+Review 6138890333 (`claude[bot]`) has no finding: it only says that automated review is disabled for a pull request from a fork.
+
+| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
+| ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
+| F1 | review-finding:pr-3123-f1 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3123-f2 | coderabbitai[bot] | Major | correctness | ORIGINAL | FOLLOW_UP | RESOLVED |
+| F3 | review-finding:pr-3123-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3123-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3123-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+
+## Finding Details
+
+### F1 - The completed-count write keeps no wait of its own
+
+- PR number: 3123
+- Source review ID: 6138975272
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760110591
+- Concern: The new 3 second pool timeout would shorten the wait of the background completed-count writer, which does not retry, so a short outage would lose a count that `develop` persists (R8: count 1 to 2).
+- Solution: Section 2 of the Design keeps the 30 second wait for these writes and for startup through one bounded retry limited to failures before a statement has run; AC9, scenario M9, T4, the risks, the scope and the goal were updated.
+- Current-tree verification: `grep -n "AC9\|M9\|completed-count writes" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md` finds the criterion, the scenario and the design text.
+- Resolution reference: docs(issues): [#3121] keep the 30 second wait for the completed-count writes
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760246755
+
+### F2 - A query that is already running has no bound
+
+- PR number: 3123
+- Source review ID: 6138975272
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760110608
+- Concern: After a connection is acquired a frozen database can hold a UDP request without limit, because the acquire timeout does not cover the query and UDP has no request timeout.
+- Solution: Not changed here: the situation is the same on `develop`, and bounding it is a separate design (a UDP request timeout or a statement timeout). The specification names it under Out of Scope and the Deadlines paragraph says no bound covers a running query. Whether to open an issue is left to the maintainer.
+- Current-tree verification: `grep -n "already running" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md` finds the Out of Scope entry and the Deadlines sentence.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760247668
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760247668
+
+### F3 - The test-review checkpoints are not in the plan
+
+- PR number: 3123
+- Source review ID: 6138975272
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760110617
+- Concern: The plan requires a prose-first review but not its completion per test-producing subtask or the stop for maintainer review after the final increment.
+- Solution: The Commit Points section now requires both.
+- Current-tree verification: `grep -n "stop for maintainer review" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md` finds the sentence.
+- Resolution reference: docs(issues): [#3121] require the test-review checkpoints in the commit plan
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760248350
+
+### F4 - AC2 and AC3 conflict with a configured value of 5 seconds or more
+
+- PR number: 3123
+- Source review ID: 6138975272
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760110634
+- Concern: A valid configured value of 8 seconds (AC4) makes HTTP return the empty 408 after 5 seconds (M7), while AC2 and AC3 required the ADR reply.
+- Solution: AC2 and AC3 cover the default and values below 5 seconds, and state the empty 408 after 5 seconds for 5 seconds or more, on HTTP and on REST.
+- Current-tree verification: `grep -n "5 seconds or more" docs/issues/open/3121-db-unreachable-request-wait/ISSUE.md` finds both criteria.
+- Resolution reference: docs(issues): [#3121] qualify the HTTP and REST acceptance criteria by timeout value
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760248841
+
+### F5 - The reproduction commands contain placeholders
+
+- PR number: 3123
+- Source review ID: 6138975272
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760110643
+- Concern: R2 used `<20 bytes>` and `...` in its URLs and R3 listed endpoints without the commands, so the recheck could not be repeated like for like.
+- Solution: R2 and R3 now list the commands that ran, from the terminal commands of the reproduction session.
+- Current-tree verification: `grep -n "<20 bytes>" docs/issues/open/3121-db-unreachable-request-wait/manual-verification-evidence.md` prints nothing; R2 and R3 show the commands.
+- Resolution reference: docs(issues): [#3121] record the actual HTTP and REST reproduction commands
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3123#discussion_r4760249376
+
+## Processing Log
+
+- 2026-12-01 19:52 UTC - Review 6138890333 (`claude[bot]`) arrived; it has no finding (automated review is disabled for a pull request from a fork).
+- 2026-12-01 19:57 UTC - CodeRabbit's review 6138975272 arrived with F1 to F5, each on an inline thread.
+- 2026-12-01 20:07 UTC - Pushed the five fix commits, then replied on the five threads before this record existed; this record is a late start, created after the replies.
+- 2026-12-01 20:08 UTC - CodeRabbit had resolved the threads of F3, F4 and F5; resolved the threads of F1 and F2.
+- 2026-12-01 20:08 UTC - Created this record with F1 to F5.
+
+## Completion Rules
+
+- Re-derive the reply claim against the current tree before replying or resolving a thread.
+- Reply on every resolvable thread before resolving it.
+- For an outdated thread whose concern was fixed, record `Disposition=FIXED` and
+  `Thread state=RESOLVED`, even if GitHub marks the thread outdated after the push. For a
+  duplicate, superseded, or no-change in-PR thread, reply exactly
+  `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
+  `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work. When the current identity cannot resolve a thread
+  (`viewerCanResolve` is `false`), still reply, keep the disposition established from the current
+  tree, and record `Thread state=OPEN`; the reviewer or PR author resolves it.
+- A consolidated PR conversation response may cover multiple review rounds only when it names
+  every review ID and every finding ID with its disposition and resolution reference. Record its
+  durable URL in each related row.
+- Cite a fix by its unique Conventional Commit subject or durable reply URL, never by a branch SHA
+  that can change after a rebase.
+- Refresh review threads using GraphQL and confirm that no unresolved actionable thread remains.
