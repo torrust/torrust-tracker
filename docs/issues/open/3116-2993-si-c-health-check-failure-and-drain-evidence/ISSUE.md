@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: in-progress
 priority: p2
 epic: 2993
 github-issue: 3116
 spec-path: docs/issues/open/3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md
-branch: "3116-si-c-health-check-failure-and-drain-evidence-spec"
+branch: "3116-si-c-health-check-failure-and-drain-evidence"
 related-pr: null
-last-updated-utc: "2026-12-01 19:17"
+last-updated-utc: "2026-12-01 20:53"
 semantic-links:
   skill-links:
     - create-issue
@@ -71,7 +71,7 @@ The module `readiness` of the contract tests covers this in process: `it_should_
 
 ### M4b: why it stays outside this sub-issue
 
-`packages/http-core/src/services/error_mapping.rs` maps every non-refusal error to `HttpProtocolErrorResponse::internal(<operation>)`; the database error is discarded before the reply is built, and the unit test `it_should_treat_a_database_failure_as_an_internal_failure_that_names_the_operation_only` covers it. A MySQL or PostgreSQL run would therefore show the same client text as SQLite (M4a). What it would show that is new is the timing: the sqlx pool (`sqlx-core` 0.8.6) retries a refused connection until its `acquire_timeout`, 30 s by default, and the tracker sets no timeout. That is the subject of the standalone issue [Standalone issue: To be assigned], outside the EPIC, which owns the stopped-database test and the M4b evidence.
+`packages/http-core/src/services/error_mapping.rs` maps every non-refusal error to `HttpProtocolErrorResponse::internal(<operation>)`; the database error is discarded before the reply is built, and the unit test `it_should_treat_a_database_failure_as_an_internal_failure_that_names_the_operation_only` covers it. A MySQL or PostgreSQL run would therefore show the same client text as SQLite (M4a). What it would show that is new is the timing: the sqlx pool (`sqlx-core` 0.8.6) retries a refused connection until its `acquire_timeout`, 30 s by default, and the tracker sets no timeout. That is the subject of the standalone issue #3121, outside the EPIC, which owns the stopped-database test and the M4b evidence.
 
 ## Scope
 
@@ -85,7 +85,7 @@ The module `readiness` of the contract tests covers this in process: `it_should_
 
 ### Out of Scope
 
-- The stopped-database test, the M4b manual run, and the slow reply when the database is unreachable: the standalone issue [Standalone issue: To be assigned].
+- The stopped-database test, the M4b manual run, and the slow reply when the database is unreachable: the standalone issue #3121.
 - Any change to the health-check API, its texts or its statuses. This issue adds evidence only.
 - A hook that makes one service fail on a running tracker.
 - Closing EPIC #2993 (the maintainer decides it).
@@ -163,11 +163,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | TODO | Add the executable-boundary drain test | The test of D2 in `tests/lifecycle/shutdown_policy.rs` passes with `cargo test --test lifecycle-shutdown-policy`; design review recorded; one red mutation run recorded and reverted; stop for maintainer review after the final test increment, before final verification, commit or pull request. Depends on nothing. |
-| T2 | TODO | Run M6b case 2 by hand | Scenario M1 run on the binary built from the branch; commands, output and log lines in `manual-verification-evidence.md`. Depends on nothing. |
-| T3 | TODO | Amend the archived SI-B specification | Rows M6b and M4b, AC2b evidence and a progress-log entry, as D1 and D4 describe. Depends on T1 and T2 (their evidence) and on the standalone issue's number. |
-| T4 | TODO | Update the EPIC specification | Subissues row status, AC6 evidence and "Left open" of the Outcome (the row itself is added by the spec-only pull request). Depends on T3. |
-| T5 | TODO | Final verification and review | `linter all`, the lifecycle tests, AC review and completion review; the independent Task Reviewer does the final pre-PR review of the completed issue. Depends on T1 to T4. |
+| T1 | DONE | Add the executable-boundary drain test | The test of D2 in `tests/lifecycle/shutdown_policy.rs` passes with `cargo test --test lifecycle-shutdown-policy`; design review recorded; one red mutation run recorded and reverted; stop for maintainer review after the final test increment, before final verification, commit or pull request. Depends on nothing. |
+| T2 | DONE | Run M6b case 2 by hand | Scenario M1 run on the binary built from the branch; commands, output and log lines in `manual-verification-evidence.md`. Depends on nothing. |
+| T3 | DONE | Amend the archived SI-B specification | Rows M6b and M4b, AC2b evidence and a progress-log entry, as D1 and D4 describe. Depends on T1 and T2 (their evidence) and on the standalone issue's number. |
+| T4 | DONE | Update the EPIC specification | Subissues row status, AC6 evidence and "Left open" of the Outcome (the row itself is added by the spec-only pull request). Depends on T3. |
+| T5 | IN_PROGRESS | Final verification and review | `linter all`, the lifecycle tests, AC review and completion review; the independent Task Reviewer does the final pre-PR review of the completed issue. Depends on T1 to T4. |
 
 ## Commit Points
 
@@ -188,15 +188,15 @@ The spec-only pull request has one commit point of its own: this specification.
 - [x] Folder-style spec drafted in `docs/issues/open/3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec (#3116; the bot cannot set the issue type or the GitHub sub-issue link, the maintainer does both)
-- [ ] Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
+- [x] Spec-only PR merged into `develop` before implementation (pull request 3118, merged 2026-12-01 19:54 UTC)
+- [x] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
-- [ ] Spec progress is up to date before each commit
+- [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
+- [x] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
@@ -206,19 +206,22 @@ The spec-only pull request has one commit point of its own: this specification.
 - 2026-12-01 18:38 UTC - Claude Code (Claude Fable 5.2), SI-C session - Review round 1 of pull request 3118 (`da2ce7`): the Background, the Design and Ownership Review and M1 state the 5 s life of the held connection; AC2 and the Regression Test Strategy name mutations the planned test catches, and D2 cites the in-process order tests; the Deadlines bullet names the fixture's 30 s bound; T4 and Scope say the EPIC row was added by the spec-only pull request.
 - 2026-12-01 18:51 UTC - Claude Code (Claude Fable 5.2), SI-C session - Review round 2 (`coderabbitai[bot]`): T1 and T5 carry the maintainer stop and the Task Reviewer stop; M1 polls for the first non-`200` answer.
 - 2026-12-01 19:17 UTC - Claude Code (Claude Fable 5.2), SI-C session - Review round 3 (`da2ce7`): the audit record no longer quotes a branch commit id, the EPIC checkpoints match its reopened AC1, and this log and date are brought up to date.
+- 2026-12-01 20:19 UTC - Claude Code (Claude Fable 5.2), SI-C session - Pull request 3118 merged (19:54 UTC). Implemented on the branch `3116-si-c-health-check-failure-and-drain-evidence`: the drain test (maintainer approved it before the commit), the manual run M1 and the mutation runs (`manual-verification-evidence.md`), the amendment of the archived #3000 spec (M6b `DONE`, M4b pointing at #3121) and the EPIC update. (The observation recorded here at 20:19 UTC about the failure mode of mutation A was withdrawn at the task review; see the entry below.) The independent Task Reviewer step and the pull request are next.
+- 2026-12-01 20:26 UTC - Claude Code (Claude Fable 5.2), SI-C session - Independent task review, round 1 (a general-purpose agent on Opus following the task-reviewer instructions, because the `task-reviewer` agent type was not registered in the session): `REVIEW_PASSED`, no blocker, reply file `agent-replies/task-reviewer-t5-r1.json`. Its minor finding was right: the test's 3 s poll deadline was longer than the 2 s drain budget, so the earlier statement that the specification had predicted the failure of mutation A wrongly was itself wrong. The deadline is now 1.5 s, the response body read has a 2 s timeout, the mutation runs were repeated (A now fails at the deadline as predicted, B and the swap as before) and the evidence, the EPIC AC4 evidence, the `branch` field and the generic checkpoints are corrected.
+- 2026-12-01 20:53 UTC - Claude Code (Claude Fable 5.2), SI-C session - Review round 1 of pull request 3129 (`da2ce7`, approved, two Nits): the author, not the task reviewer, ticked AC1 to AC5 in the commit that records the implementation (before the task review) and the generic criteria after it; every tick is backed by the verification matrix of `agent-replies/task-reviewer-t5-r1.json`, and the checkpoint "Reviewer validated acceptance criteria" stays unticked until the maintainer's review. The EPIC's AC1 evidence now says `IN_PROGRESS` like its Subissues row. The task review reply holds six findings (two Minor, four Nit), all fixed.
 
 ## Acceptance Criteria
 
-- [ ] AC1: The archived SI-B specification's row M6b is `DONE`. Its evidence names the four failed-probe contract tests (case 1, waived manual run, decision D1), the new executable-boundary test, and scenario M1 of this issue (case 2).
-- [ ] AC2: A test in `tests/lifecycle/shutdown_policy.rs` starts the real binary, sends `SIGTERM` while a request is held open, and asserts that `GET /health_check` answers `503` with the JSON message `shutting down`. A recorded mutation run shows the test fails when `begin_shutdown` does not mark the application not ready, or when the health-check API is reserved with `reserve` instead of `reserve_stop_last`.
-- [ ] AC3: The archived SI-B specification's row M4b names the standalone database issue as the place where it is closed, and states that it was not run.
-- [ ] AC4: The EPIC lists this sub-issue in its Subissues table, and its AC6 evidence and "Left open" list reflect AC1 and AC3.
-- [ ] AC5: No production code changes.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] AC1: The archived SI-B specification's row M6b is `DONE`. Its evidence names the four failed-probe contract tests (case 1, waived manual run, decision D1), the new executable-boundary test, and scenario M1 of this issue (case 2).
+- [x] AC2: A test in `tests/lifecycle/shutdown_policy.rs` starts the real binary, sends `SIGTERM` while a request is held open, and asserts that `GET /health_check` answers `503` with the JSON message `shutting down`. A recorded mutation run shows the test fails when `begin_shutdown` does not mark the application not ready, or when the health-check API is reserved with `reserve` instead of `reserve_stop_last`.
+- [x] AC3: The archived SI-B specification's row M4b names the standalone database issue as the place where it is closed, and states that it was not run.
+- [x] AC4: The EPIC lists this sub-issue in its Subissues table, and its AC6 evidence and "Left open" list reflect AC1 and AC3.
+- [x] AC5: No production code changes.
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -235,28 +238,28 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | Health check during shutdown (SI-B M6b case 2) | Start the tracker binary with the default development configuration. `curl -i http://127.0.0.1:1313/health_check`. In one scripted line, hold a partial request on the HTTP tracker (`exec 3<>/dev/tcp/127.0.0.1/7070; printf 'GET /health_check HTTP/1.1\r\nHost: tracker\r\n' >&3`), send `SIGTERM` to the tracker PID, then poll `curl -i http://127.0.0.1:1313/health_check` every 100 ms for at most 3 s until the first answer that is not `200` (the signal handler marks the application not ready shortly after the signal, so one request sent at once can still return `200`); the held connection ends after about 5 s, so typed one command at a time the tracker has usually exited. Close the held connection (`exec 3>&-`). | Before the signal: `200` with status `Ok`. The first non-`200` answer, within the 3 s: `503`, `Content-Type: application/json`, message `shutting down`, no service details. The tracker exits when the held connection ends (about 5 s) or the drain budget ends. | TODO | `manual-verification-evidence.md` section V1 |
-| M2 | Failed probe on a running tracker (SI-B M6b case 1) | Waived (decision D1). | The four contract tests pass. | TODO | `manual-verification-evidence.md` section V2 (test run output) |
+| M1 | Health check during shutdown (SI-B M6b case 2) | Start the tracker binary with the default development configuration. `curl -i http://127.0.0.1:1313/health_check`. In one scripted line, hold a partial request on the HTTP tracker (`exec 3<>/dev/tcp/127.0.0.1/7070; printf 'GET /health_check HTTP/1.1\r\nHost: tracker\r\n' >&3`), send `SIGTERM` to the tracker PID, then poll `curl -i http://127.0.0.1:1313/health_check` every 100 ms for at most 3 s until the first answer that is not `200` (the signal handler marks the application not ready shortly after the signal, so one request sent at once can still return `200`); the held connection ends after about 5 s, so typed one command at a time the tracker has usually exited. Close the held connection (`exec 3>&-`). | Before the signal: `200` with status `Ok`. The first non-`200` answer, within the 3 s: `503`, `Content-Type: application/json`, message `shutting down`, no service details. The tracker exits when the held connection ends (about 5 s) or the drain budget ends. | DONE | `manual-verification-evidence.md` section V1 |
+| M2 | Failed probe on a running tracker (SI-B M6b case 1) | Waived (decision D1). | The four contract tests pass. | DONE | `manual-verification-evidence.md` section V2 (test run output) |
 
 ### Acceptance Verification
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | |
-| AC2 | TODO | |
-| AC3 | TODO | |
-| AC4 | TODO | |
-| AC5 | TODO | |
+| AC1 | DONE | The M6b row of the archived SI-B spec is `DONE` and names the four contract tests, the new test and scenario M1; `manual-verification-evidence.md` V1 to V3. |
+| AC2 | DONE | `it_should_answer_503_shutting_down_on_the_health_check_while_the_tracker_drains` in `tests/lifecycle/shutdown_policy.rs`: 10 of 10 green runs, red for both mutations (`manual-verification-evidence.md` V3). |
+| AC3 | DONE | The M4b row of the archived SI-B spec stays `BLOCKED`, says it was not run, and points at #3121. |
+| AC4 | DONE | The EPIC Subissues table lists SI-C (row 3); its AC6 evidence, manual-verification checkpoint and "Left open" list are updated. |
+| AC5 | DONE | `git diff --name-only torrust/develop...HEAD` lists only `tests/lifecycle/shutdown_policy.rs` and files under `docs/`; no file under `src/` or `packages/` changed. |
 
 ## Risks and Trade-offs
 
 - **The drain test is timing dependent.** Mitigation: poll to the first non-`200` answer inside an absolute deadline, and keep the HTTP drain open with a held connection (see the Design and Ownership Review).
 - **The waiver of D1 is a judgement.** The maintainer may still want a run on the binary. Mitigation: D1 lists the alternative; if he chooses it, the run becomes a scenario here.
-- **The standalone database issue has no number yet.** T3 waits for it; if it is still missing when T3 starts, ask the maintainer or the EPIC coordinator.
+- **The standalone database issue had no number when this specification was written.** It is #3121 (created 2026-12-01), now cited in the M4b amendment.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: Not needed. The implementation followed the plan; the one deviation (a 3 s poll deadline longer than the 2 s drain budget, found by the task review) was fixed in the test and is recorded in `manual-verification-evidence.md` V3 and in the progress log.
 - If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this directory; otherwise add a progress-log entry explaining why none was needed.
 
 ## References
@@ -264,5 +267,5 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 - EPIC: #2993
 - SI-B: #3000 (archived spec `docs/issues/closed/3000-2993-si-b-client-error-text-policy/ISSUE.md`)
 - Readiness and stop-last behaviour: #2697
-- Standalone issue for the unreachable database: [To be assigned]
+- Standalone issue for the unreachable database: #3121
 - ADR: `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md`

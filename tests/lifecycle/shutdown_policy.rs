@@ -81,6 +81,33 @@ async fn hold_partial_request_open(tracker: &NativeTracker) -> TcpStream {
     held_connection
 }
 
+/// Polls the health-check API until it answers something other than `200`, and returns that answer.
+///
+/// The shutdown signal handler marks the application not ready shortly after the signal, not at the
+/// same instant, so a single request sent right after the signal can still be answered `200`. The
+/// poll stops at the caller's absolute deadline, which the caller keeps shorter than the 2 s HTTP drain
+/// budget in which the held connection keeps the tracker draining, so a tracker that never reports `503`
+/// fails the test instead of hanging.
+#[cfg(unix)]
+async fn first_health_check_answer_that_is_not_ok(
+    health_check_address: std::net::SocketAddr,
+    deadline: tokio::time::Instant,
+) -> reqwest::Response {
+    loop {
+        let response = tokio::time::timeout_at(
+            deadline,
+            reqwest::get(format!("http://{health_check_address}/health_check")), // DevSkim: ignore DS137138
+        )
+        .await
+        .expect("the health-check API should answer something other than 200 before the deadline")
+        .expect("the health-check API should keep answering while the tracker drains");
+        if response.status() != reqwest::StatusCode::OK {
+            return response;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+}
+
 #[cfg(unix)]
 fn assert_exit_code(exit: &NativeTrackerExit, expected: i32) {
     assert_eq!(
@@ -219,6 +246,65 @@ async fn it_should_exit_with_code_one_and_apply_the_configured_deadline_when_a_s
         exit.has_field("timeout_seconds", 7),
         "the cleanup after the failed start should wait under the configured 7 s deadline; tracker output:\n{output}"
     );
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn it_should_answer_503_shutting_down_on_the_health_check_while_the_tracker_drains() {
+    // Arrange
+    // The held connection keeps the HTTP tracker draining, and the health-check API stops last, so it
+    // is still serving while the other components drain.
+    let tracker = ready_tracker(Some(BUDGETS_THAT_END_A_HELD_CONNECTION)).await;
+    let health_check_address = tracker
+        .health_check_address()
+        .expect("a ready tracker should know its health-check address");
+    let held_connection = hold_partial_request_open(&tracker).await;
+
+    // Act
+    // Two absolute deadlines, both shorter than the 2 s HTTP drain, bound the awaits. The poll must end 1.5 s
+    // after the signal, so that a tracker whose health check stays `200` fails here while the API still
+    // answers. The body read and the second request may use the rest of the drain, up to 1.8 s after the
+    // signal, because the API answers until the drain ends.
+    send_signal(&tracker, Signal::SIGTERM);
+    let signalled_at = tokio::time::Instant::now();
+    let poll_deadline = signalled_at + std::time::Duration::from_millis(1500);
+    let drain_deadline = signalled_at + std::time::Duration::from_millis(1800);
+    let response = first_health_check_answer_that_is_not_ok(health_check_address, poll_deadline).await;
+
+    // Assert
+    assert_eq!(response.status(), reqwest::StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(
+        response
+            .headers()
+            .get("content-type")
+            .map(|value| value.to_str().unwrap_or_default()),
+        Some("application/json")
+    );
+    let report: serde_json::Value = tokio::time::timeout_at(drain_deadline, response.json())
+        .await
+        .expect("the 503 body should arrive before the drain deadline")
+        .expect("the 503 body should be a JSON report");
+    assert_eq!(report["status"], "Error");
+    assert_eq!(report["message"], "shutting down");
+    // The health-check API stops last: it still answers, on a new connection, while the held connection
+    // keeps the drain open. A listener that stops early, with the other components, would refuse it. The
+    // pause lasts until 300 ms after the signal, never longer, so it cannot eat the time the request needs;
+    // it leaves the cancellation far longer than it takes to be observed, which makes it very unlikely that
+    // a first answer that fell in the instant between the not-ready mark and the cancellation lets this check
+    // pass.
+    // The order itself is asserted deterministically in process (`app::tests`, the stop-order test).
+    tokio::time::sleep_until(signalled_at + std::time::Duration::from_millis(300)).await;
+    let still_draining = tokio::time::timeout_at(
+        drain_deadline,
+        reqwest::get(format!("http://{health_check_address}/health_check")), // DevSkim: ignore DS137138
+    )
+    .await
+    .expect("the health-check API should answer a second request before the drain deadline")
+    .expect("the health-check API should still be serving while the held connection keeps the drain open");
+    assert_eq!(still_draining.status(), reqwest::StatusCode::SERVICE_UNAVAILABLE);
+
+    drop(held_connection);
+    tracker.wait_for_exit().await.expect("tracker should exit after SIGTERM");
 }
 
 #[cfg(unix)]

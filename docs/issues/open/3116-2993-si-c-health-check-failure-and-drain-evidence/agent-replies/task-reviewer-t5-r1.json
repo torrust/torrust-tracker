@@ -1,0 +1,60 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-5",
+  "subject": "t5",
+  "round": 1,
+  "created-utc": "2026-12-01 20:23",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. AC1 to AC5 and the generic criteria hold on the branch: the new drain test is green (5 of 5 reruns, whole file 36 passed), the four cited contract tests pass, `linter all` exits 0, only `tests/lifecycle/shutdown_policy.rs` and files under `docs/` changed, the SI-B amendment and the EPIC agree with each other and with #3121 (open, title as cited). No blocker. Two Minor findings: the poll deadline of the new helper (3 s) is longer than the 2 s HTTP drain budget it is meant to stay under, so its doc comment and the V3 explanation of the mutation A failure are inaccurate; and the EPIC AC4 evidence still says row 3 is `TODO`. Nits: an unbounded body read, a V1 claim not shown in its log excerpt, the stale `branch` frontmatter, and generic checkboxes left unticked although verified.",
+  "findings": [
+    {
+      "severity": "Minor",
+      "location": "tests/lifecycle/shutdown_policy.rs:260-282 (first_health_check_answer_that_is_not_ok); ISSUE.md Design and Ownership Review (Deadlines) and progress log 20:19; manual-verification-evidence.md V3 Conclusion",
+      "description": "The helper polls until `now + 3 s`, and its doc comment says this deadline is 'shorter than the window in which the held connection keeps the tracker draining'. The test uses `BUDGETS_THAT_END_A_HELD_CONNECTION` with `http_drain_in_secs: 2` (line 38), so the window is 2 s, and the spec's Deadlines bullet asks for a deadline shorter than 'the HTTP drain budget or the 5 s header-read cap, whichever is shorter' (2 s). This is why mutation A failed with a refused connection instead of the deadline message: the health-check API (still stop-last) answers 200 until the 2 s drain ends and then stops, before the 3 s deadline. The evidence and the progress log attribute the difference to a wrong prediction of the specification; the cause is the deadline chosen in the implementation. The test still fails closed for both mutations, so AC2 holds. Remediation: either set the deadline below the drain budget (for example derive it from `BUDGETS_THAT_END_A_HELD_CONNECTION.http_drain_in_secs` minus one second) so a missing not-ready mark fails with the deadline message, or correct the doc comment, the V3 conclusion and the progress-log observation to say the 3 s deadline outlasts the 2 s drain."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/2993-secrets-and-client-error-text/EPIC.md:316 (Acceptance Verification, AC4)",
+      "description": "The AC4 evidence still says 'row 3 (SI-C, #3116) is `TODO`', while this branch changes row 3 of the Subissues table to `IN_PROGRESS` and the EPIC progress log of 20:18 says SI-C is `IN_PROGRESS`. Remediation: update the AC4 evidence to the current status (and to `DONE` at close-out)."
+    },
+    {
+      "severity": "Nit",
+      "location": "tests/lifecycle/shutdown_policy.rs:316 (response.json().await)",
+      "description": "The body read of the 503 answer is the only await of the new test not bounded by a deadline (reqwest has no default timeout). The risk is small (the headers arrived and the body is a few bytes), but the spec's Deadlines bullet promises every step is bounded. Remediation: wrap it in `tokio::time::timeout`, or read the body inside the helper under the same deadline."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/3116-2993-si-c-health-check-failure-and-drain-evidence/manual-verification-evidence.md V1 Conclusion",
+      "description": "The conclusion cites the stop of the HTTP tracker on `0.0.0.0:7171` at 20:12:16.946, but the log excerpt above it has no line for `7171`. The stop-order claim itself is worded carefully (not stopped before the others; order inside the millisecond not shown) and is consistent with the shown lines. Remediation: add the `7171` line to the excerpt, or drop the reference."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md frontmatter",
+      "description": "`branch` is still `3116-si-c-health-check-failure-and-drain-evidence-spec` (the spec-only branch); the implementation runs on `3116-si-c-health-check-failure-and-drain-evidence`. Remediation: update it with the next spec edit, or confirm the field is meant to keep the spec branch."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md Acceptance Criteria (generic items) and Workflow Checkpoints",
+      "description": "The generic criteria `linter all` exits 0, relevant tests pass, manual scenarios executed and documented, acceptance criteria re-reviewed, and documentation updated, and the checkpoint 'Acceptance criteria reviewed after implementation and updated with evidence', are unticked although this review verified them (see evidence). The reviewer was told to write only this reply file, so it ticked nothing. Remediation: the author ticks them, citing this reply file."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "`git diff --name-only torrust/develop...HEAD`: docs/issues/closed/3000-2993-si-b-client-error-text-policy/ISSUE.md, docs/issues/open/2993-secrets-and-client-error-text/EPIC.md, docs/issues/open/3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md, docs/issues/open/3116-2993-si-c-health-check-failure-and-drain-evidence/manual-verification-evidence.md, tests/lifecycle/shutdown_policy.rs. Nothing under `src/` or `packages/`; matches the claimed scope. Working tree clean.",
+    "`cargo test -q --test lifecycle-shutdown-policy`: 36 passed, 0 failed (3.09 s). `cargo test -q --test lifecycle-shutdown-policy it_should_answer_503` five times: 1 passed each, 2.07 s each.",
+    "`cargo test -q -p torrust-tracker-axum-health-check-api-server --test integration -- it_should_return_error_when_the_registered`: 4 passed, 9 filtered out.",
+    "`linter all`: exit 0, 'All linters passed' (markdown, lychee local links, yaml, toml, cspell, clippy, rustfmt, shellcheck).",
+    "`gh-bot issue view 3121`: OPEN, 'Requests that need the database wait up to 30 seconds when the database is unreachable'. `gh-bot issue view 3116`: OPEN, 'SI-C Close the health-check scenario M6b left open by SI-B'.",
+    "src/app.rs:152-154 `begin_shutdown` calls `app_container.readiness.mark_not_ready()` then `job_manager.cancel()`; src/app.rs:342 `job_manager.reserve_stop_last(\"health_check_api\")`; packages/axum-health-check-api-server/src/responses.rs:19 builds `Report::error(\"shutting down\", [])`. These are the mutation targets of V3 and the body of V1, and match them. The V3 note that deleting the call alone left `app_container` unused is consistent with line 153 being its only use. Mutations were not re-run by the reviewer (no change to src allowed); their reported failure modes are consistent with the code and the 2 s drain budget.",
+    "share/default/config/tracker.development.sqlite3.toml binds HTTP trackers on 0.0.0.0:7070 and 0.0.0.0:7171, consistent with the ports in V1.",
+    "Test design: the name states one behaviour and condition; Arrange shows the causal state (a held partial request), Act (`send_signal` + poll) and the assertions (503, `application/json`, status `Error`, message `shutting down`) are visible in the body; the single helper names one action and hides only polling; the poll is bounded by `timeout_at` on an absolute deadline with a 100 ms pause, as the approved design allows; the prose-first Arrange-Act-Assert comparison is recorded in V3. Both changed functions are under 50 lines and nest at most 2 levels.",
+    "AC1 PASS: the archived SI-B M6b row is `DONE` and names the four contract tests (case 1, manual run waived, D1), the new test and scenario M1 of #3116 (case 2), with links to V1 to V3.",
+    "AC2 PASS: `it_should_answer_503_shutting_down_on_the_health_check_while_the_tracker_drains` starts the real binary (`ready_tracker`), holds a partial request (`hold_partial_request_open`), sends `SIGTERM`, and asserts 503, `content-type: application/json`, status `Error` and message `shutting down`; green on rerun. V3 records red runs for mutation A (no `mark_not_ready`) and mutation B (`reserve` instead of `reserve_stop_last`). See the Minor finding on the 3 s deadline versus the 2 s drain.",
+    "AC3 PASS: the M4b row stays `BLOCKED`, says 'Not run', and points at the standalone issue #3121 outside EPIC #2993.",
+    "AC4 PASS: the EPIC Subissues table lists #3116 as row 3 (`IN_PROGRESS`), its AC6 evidence, AC13, the manual-verification checkpoint and the 'Left open' list say M6b was closed by SI-C and M4b moved to #3121, consistent with the SI-B amendment. The AC4 evidence row is stale (Minor finding).",
+    "AC5 PASS: no file under `src/` or `packages/` in the diff.",
+    "Generic `linter all` exits 0: PASS (see above). Relevant tests pass: PASS. Manual scenarios executed and documented: PASS (V1 for M1 with commands, timed output, log lines and conclusion; V2 for the waived M2). Criteria re-reviewed: PASS (Acceptance Verification table filled). Documentation updated: PASS, not applicable beyond the specs (no behaviour change).",
+    "Completion review PASS: the Implementation Completion Review states no retrospective is needed and why; the progress log of 20:19 records the deviation. Frontmatter of ISSUE.md, manual-verification-evidence.md, the SI-B spec and the EPIC parses (yaml lint and markdown lint passed); relative links pass lychee."
+  ]
+}

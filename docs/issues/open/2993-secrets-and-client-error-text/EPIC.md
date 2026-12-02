@@ -6,7 +6,7 @@ epic: null
 github-issue: 2993
 spec-path: docs/issues/open/2993-secrets-and-client-error-text/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-01 18:37"
+last-updated-utc: "2026-12-01 20:18"
 semantic-links:
   skill-links:
     - create-issue
@@ -194,7 +194,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- | --- | --- |
 | 1 | #2999 - SI-A Keep secrets out of errors, logs and output | [`2999-2993-si-a-keep-secrets-out-of-errors-and-logs/ISSUE.md`](../../closed/2999-2993-si-a-keep-secrets-out-of-errors-and-logs/ISSUE.md) | DONE | A bug class with the listed cases A1 to A10 and A12. Was to start after SI-5 of EPIC #2912 (#3001) merged; it merged on 2026-11-23 |
 | 2 | #3000 - SI-B Define and apply the client error text policy | [`3000-2993-si-b-client-error-text-policy/ISSUE.md`](../../closed/3000-2993-si-b-client-error-text-policy/ISSUE.md) | DONE | Starts with an ADR; implementation after the maintainer accepts the ADR. May start in parallel with SI-A, but it touches the same error types, so run them one after the other |
-| 3 | #3116 - SI-C Close the health-check scenario M6b left open by SI-B | [`3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md`](../3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md) | TODO | Added on 2026-12-01 after SI-B closed with M4b and M6b `BLOCKED`. Evidence and one test only; spec-only pull request first. M4b goes to a standalone issue outside this EPIC |
+| 3 | #3116 - SI-C Close the health-check scenario M6b left open by SI-B | [`3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md`](../3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md) | IN_PROGRESS | Added on 2026-12-01 after SI-B closed with M4b and M6b `BLOCKED`. Evidence and one test only. The spec-only pull request 3118 merged on 2026-12-01; the implementation pull request closes M6b. M4b went to the standalone issue #3121, outside this EPIC |
 
 Both sub-issue specifications were approved by the maintainer on 2026-11-23 and their GitHub issues created, #2999 (SI-A) and #3000 (SI-B).
 
@@ -234,7 +234,7 @@ For each subissue implementation in this EPIC, the default completion policy is:
 - [x] Subissues created and linked in this spec (#2999 and #3000 are linked as GitHub sub-issues of #2993, checked on 2026-12-01; #3116, SI-C, is created and listed but waits for the maintainer's GitHub sub-issue link)
 - [x] Subissue statuses kept up to date in the `Subissues` table
 - [x] For each implemented subissue: automatic checks completed and recorded
-- [ ] For each implemented subissue: manual verification completed and recorded (SI-A: all scenarios run. SI-B: M4b and M6b not run on a tracker, see AC6 and the Outcome)
+- [ ] For each implemented subissue: manual verification completed and recorded (SI-A: all scenarios run. SI-B: M6b closed by SI-C (#3116); M4b not run, moved to the standalone issue #3121, see AC6 and the Outcome)
 - [x] For each implemented subissue: acceptance criteria reviewed post-implementation
 - [x] For each implemented subissue: implementation completion review recorded
 - [ ] Epic acceptance criteria reviewed and checked off (AC1 is open until SI-C, #3116, is linked as a sub-issue; AC6 and the Outcome change when SI-C is done)
@@ -249,6 +249,7 @@ For each subissue implementation in this EPIC, the default completion policy is:
 - 2026-11-24 12:38 UTC - Claude Code (Claude Opus 5.5), EPIC coordinator session - Corrected two statements that EPIC #2387 made stale, reported by its coordinator: the overlap line (its SI-19 edits the `TraceLayer` blocks of SI-A T5; SI-A goes first, decided 2026-11-24) and the private-mode UDP fact (its SI-3 makes that configuration fail at startup). Removed the reproduction script's dead private-mode UDP check. Spec-only pull request; no code.
 - 2026-12-01 14:06 UTC - Claude Code (Claude Opus 5.5), EPIC coordinator session - Both sub-issues are done. SI-A (#2999): pull request 3042 merged on 2026-11-25 at 13:28 UTC (`cad54cb9b`), close-out 3050 at 17:42 UTC (`ebe9e42b9`). SI-B (#3000): the ADR (pull request 3063) merged on 2026-11-26 at 17:30 UTC (`a8cfc186f`), the implementation (3089) on 2026-12-01 at 09:17 UTC (`d5964ca86`), close-out 3102 at 14:03 UTC (`12c911240`). Reviewed the EPIC acceptance criteria against the two archived specifications and recorded the evidence, added the Outcome section with the changes for the release notes and the open points, and corrected the stale "no overlap" note on EPIC #144. The EPIC stays open: closing it and moving the specification to `docs/issues/closed/` waits for the maintainer. Spec-only pull request; no code.
 - 2026-12-01 18:37 UTC - Claude Code (Claude Fable 5.2), SI-C session - Added SI-C (#3116) as row 3 of the Subissues table, in the review of its spec-only pull request 3118 (suggestion of `da2ce7`), and qualified AC1 and AC4 for it. The AC6 evidence and the Outcome change when SI-C is implemented.
+- 2026-12-01 20:18 UTC - Claude Code (Claude Fable 5.2), SI-C session - Updated in the implementation pull request of SI-C (#3116): SI-C is `IN_PROGRESS`, the AC6 evidence, the manual-verification checkpoint and the "Left open" list say that M6b was closed by SI-C and that M4b moved to the standalone issue #3121. AC1 stays open until the GitHub sub-issue link of #3116 exists.
 
 ## Maintainer Decisions
 
@@ -309,19 +310,19 @@ Reviewed on 2026-12-01 by the EPIC coordinator against the archived specificatio
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | #2999 and #3000 are created and linked as GitHub sub-issues of #2993, and listed in the Subissues table. SI-C (#3116) was added on 2026-12-01 as row 3; it is `TODO` and its GitHub sub-issue link is the maintainer's to set; AC1 stays open until the link exists. |
+| AC1 | TODO | #2999 and #3000 are created and linked as GitHub sub-issues of #2993, and listed in the Subissues table. SI-C (#3116) was added on 2026-12-01 as row 3; it is `IN_PROGRESS` and its GitHub sub-issue link is the maintainer's to set; AC1 stays open until the link exists. |
 | AC2 | DONE | Delivery Strategy: SI-A first (a bug class with known cases), then SI-B (ADR before code); one session at a time (decision 7 of 2026-11-23). |
 | AC3 | DONE | Relation to EPIC #2912 and References: #2912 SI-4 and SI-5 merged first; the overlap with EPIC #2387 (SI-19 after SI-A) and the inputs for EPIC #144 are recorded. |
-| AC4 | DONE | Rows 1 and 2 of the Subissues table (#2999 and #3000) are `DONE` and closed; row 3 (SI-C, #3116) is `TODO`, so the EPIC stays open until it is done. |
+| AC4 | DONE | Rows 1 and 2 of the Subissues table (#2999 and #3000) are `DONE` and closed; row 3 (SI-C, #3116) is `IN_PROGRESS`, so the EPIC stays open until it is done. |
 | AC5 | DONE | SI-A: `ISSUE.md` checkpoints and `manual-verification-evidence.md` sections T3 to T7b (red runs and mutations). SI-B: `manual-verification-evidence.md` T4 to T7b; `linter all` and the workspace tests pass in both. |
-| AC6 | DONE | SI-A: scenarios M1 to M7 all `DONE` (`manual-verification-evidence.md` T9). SI-B: M1, M2, M3, M4a, M5 and M6a `DONE`; M4b (database down on MySQL or PostgreSQL) and M6b (failed probe and shutting down of the health-check API) are `BLOCKED`, covered only by the driver unit tests and the T7b contract tests (see Outcome). |
+| AC6 | DONE | SI-A: scenarios M1 to M7 all `DONE` (`manual-verification-evidence.md` T9). SI-B: M1, M2, M3, M4a, M5 and M6a `DONE`; M4b (database down on MySQL or PostgreSQL) is `BLOCKED`, covered only by the driver unit tests and moved on 2026-12-01 to the standalone issue #3121 (see Outcome); M6b (failed probe and shutting down of the health-check API) was `BLOCKED` and was closed by SI-C (#3116) on 2026-12-01: the four failed-probe contract tests with the manual run waived, scenario M1 on the binary and a new executable-boundary test (see its `manual-verification-evidence.md`). |
 | AC7 | DONE | The Acceptance Verification table of each `ISSUE.md`, each row with its evidence. SI-B's checkpoint "Reviewer validated acceptance criteria" stays unticked: the review was the author's (its progress log, 2026-12-01 09:19 UTC). |
 | AC8 | DONE | The Implementation Completion Review of each `ISSUE.md`: no retrospective needed, with the reason. |
 | AC9 | DONE | The secrecy ADR amendment, `handle-secrets` 1.3, `docs/containers.md`, the skills and rustdoc without `?token=` (SI-A T8); the new client error text ADR and `handle-errors-in-code` 1.1 (SI-B). |
 | AC10 | DONE | SI-A AC1, AC7 and AC9: `manual-verification-evidence.md` T3, T6, T7, T7b and T9 (M1, M2, M5, M7). |
 | AC11 | DONE | SI-A AC3: the three `request_logging` test binaries (T5) and scenario M3 on a running tracker with `trace_filter = "debug"` (T9). SI-A AC4 for the generated key (A5): the generated-key tests (T5) and scenario M4 (T9). |
 | AC12 | DONE | SI-A AC8: `manual-verification-evidence.md` T8. |
-| AC13 | DONE | SI-B AC1 (the ADR, pull request 3063), AC2 and AC4: replies of the three protocols shown on a running tracker in `manual-verification-evidence.md` T9 (scenarios M1, M2, M3, M4a and M5) against the baseline V0. M4b (MySQL or PostgreSQL down) was not run. |
+| AC13 | DONE | SI-B AC1 (the ADR, pull request 3063), AC2 and AC4: replies of the three protocols shown on a running tracker in `manual-verification-evidence.md` T9 (scenarios M1, M2, M3, M4a and M5) against the baseline V0. M4b (MySQL or PostgreSQL down) was not run; it moved to #3121. |
 
 ## Outcome
 
@@ -337,7 +338,7 @@ Both phases are done. A peer key or an admin token is no longer kept in an error
 
 ### Left open
 
-- SI-B scenarios M4b and M6b were not run on a tracker (see AC6). A manual run closes them.
+- SI-B scenario M4b (database down on MySQL or PostgreSQL) was not run on a tracker (see AC6). It moved to the standalone issue #3121, outside this EPIC, whose stopped-database test and manual run close it. SI-B scenario M6b was closed by SI-C (#3116), pending its implementation pull request.
 - The v1 statuses stay as they were (ADR rule 10). The client mistakes still answered with `500`, such as a duplicate key (`409` in v2) and admin-token failures, are inputs for API v2, EPIC #144 (recorded there by pull request 3075). Issue #3055 (a key duration above `i64::MAX` returned `500`) was of the same class; pull request 3104 fixed it (merged 2026-12-01 14:10 UTC), and such a key now gets `400`.
 - The CI tools under `src/console/ci/` that log secrets (decision 6 of 2026-11-23): the draft `docs/issues/drafts/ci-tools-keep-secrets-out-of-logs/ISSUE.md` waits for the maintainer's approval before its issue is created.
 - Closing #2993 and moving this specification to `docs/issues/closed/`.
