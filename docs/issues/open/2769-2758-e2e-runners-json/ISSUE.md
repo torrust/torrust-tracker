@@ -9,7 +9,7 @@ github-issue: 2769
 spec-path: docs/issues/open/2769-2758-e2e-runners-json/ISSUE.md
 branch: "2769-e2e-runners-json"
 related-pr: null
-last-updated-utc: "2026-11-23 16:38"
+last-updated-utc: "2026-12-02 18:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -25,7 +25,7 @@ semantic-links:
 
 # Issue #2769 - `e2e_tests_runner` and `qbittorrent_e2e_runner`: JSON diagnostics
 
-**Parent EPIC:** #2758 - Migrate the CLI tools to the global output contract. Order 10 of 13, wave 2.
+**Parent EPIC:** #2758 - Migrate the CLI tools to the global output contract. Order 10 of 15, wave 2.
 
 ## Goal
 
@@ -33,7 +33,7 @@ The two e2e runners are compliant `no-stdout-result` programs: empty stdout, NDJ
 
 ## Background
 
-Depends on the deprecated-client removal (EPIC issue 6, #2765), which edits `src/console/ci/e2e/tracker_checker.rs`, and on the daemon logging change (EPIC issue 7), which edits `src/console/ci/e2e/docker.rs` and `src/console/ci/e2e/logs_parser.rs`. `src/console/ci/e2e/runner.rs` initializes `tracing_subscriber::fmt()` (stdout, plain text) and both runners return `anyhow::Result` from `main`, so a failure prints `Error: <debug text>` and exits `1`. The runners are in `packages/e2e-tools/src/bin/` and `src/console/ci/{e2e,qbittorrent_e2e}/`.
+Depends on the deprecated-client removal (EPIC issue 6, #2765), which edits `src/console/ci/e2e/tracker_checker.rs`, and on the daemon logging change (EPIC issue 7, #2766), which edits `src/console/ci/e2e/docker.rs` and `src/console/ci/e2e/logs_parser.rs`. Both are merged. Since #2766, `Docker::logs` returns the container's stderr, where the tracker writes one JSON record per line (`timestamp`, `level`, `kind`, `target`, `message`, then the event fields; ADR `docs/adrs/20261127063102_write_the_daemon_logs_as_json_on_stderr_by_default.md`), and `logs_parser.rs` reads those records, skipping lines that are not JSON. The container entry script still writes a `set -x` trace on that stream; EPIC issue 15 (#3125) removes it and runs before this issue. The tracker's JSON formatter is in `src/bootstrap/logging.rs`, in the same crate as the runners, so this issue can reuse it instead of writing a second one (#3124 later moves it to a shared crate). `src/console/ci/e2e/runner.rs` initializes `tracing_subscriber::fmt()` (stdout, plain text) and both runners return `anyhow::Result` from `main`, so a failure prints `Error: <debug text>` and exits `1`. The runners are in `packages/e2e-tools/src/bin/` and `src/console/ci/{e2e,qbittorrent_e2e}/`.
 
 The global CLI output contract (`docs/adrs/20260519000000_define_global_cli_output_contract.md`), as amended by `docs/adrs/20261106102632_scope_the_cli_output_contract_and_keep_exit_codes_to_zero_one_two.md`, requires: result data only on stdout (one JSON object) for `stdout-result-data` commands, nothing on stdout for `no-stdout-result` commands; every stderr record is one JSON object per line (NDJSON) with a `kind`; no plain text on either channel; exit codes only `0` (did its job, the answer is in the result), `1` (could not do its job) and `2` (usage error or TTY refusal); and TTY refusal for `stdout-result-data` commands. A distinct outcome is a `kind` field: an answer to what the caller asked is a stdout result with exit `0`; "could not answer" is a stderr diagnostic with exit `1`. This issue is part of EPIC #2758, which migrates the tools found non-compliant by the 2026-11-06 audit. The reference implementations are `contrib/dev-tools/checks/ci-gate/src/main.rs` (`stdout-result-data`) and `contrib/dev-tools/checks/shipped-features-check/src/main.rs` (`no-stdout-result`).
 
@@ -43,7 +43,7 @@ The global CLI output contract (`docs/adrs/20260519000000_define_global_cli_outp
 
 - `tracing` to stderr as JSON; nothing on stdout.
 - Failures as one JSON record with a `kind`; usage errors exit `2`.
-- `src/console/ci/e2e/runner.rs` logs the tracker configuration verbatim (`tracing::info!("tracker config:\n{tracker_config}")`), and `src/console/ci/e2e/tracker_checker.rs:13` logs the checker configuration. Only the tracker configuration can carry a secret: the checker's argument is the JSON of `RunningServices` (`runner.rs:117-118`), three lists of addresses that `logs_parser.rs` matches as scheme, IP and port, so it is masked only as a precaution (same helper, no separate test needed). ADR section 7 forbids secrets in output: mask secret values of the tracker configuration before logging and add a test. No tracing macro under `src/console/ci/qbittorrent_e2e/` logs a configuration, so nothing to mask there.
+- `src/console/ci/e2e/runner.rs` logs the tracker configuration verbatim (`tracing::info!("tracker config:\n{tracker_config}")`), and `src/console/ci/e2e/tracker_checker.rs:88` logs the checker configuration. Only the tracker configuration can carry a secret: the checker's argument is the JSON of `RunningServices` (`runner.rs:117-118`), three lists of addresses that `logs_parser.rs` matches as scheme, IP and port, so it is masked only as a precaution (same helper, no separate test needed). ADR section 7 forbids secrets in output: mask secret values of the tracker configuration before logging and add a test. No tracing macro under `src/console/ci/qbittorrent_e2e/` logs a configuration, so nothing to mask there.
 - Child processes inherit the runner's streams: `src/console/ci/e2e/tracker_checker.rs` already captures the checker child (merged in PR 2901 for #2765: piped and drained stdout and stderr on reader threads, deadlines, kill and reap on every path, output logged through `tracing`), while `src/console/ci/e2e/docker.rs` (lines 41, 110, 128) and `src/console/ci/compose.rs` (line 104) run `docker` with inherited streams (`.status()`), so the children's stdout and the plain text of `cargo` and `docker` reach the runner's channels, and `AC1`/`AC2` cannot hold. Capture each remaining child's stdout and stderr and report them as JSON records (or discard them), for every runner path, normal and cleanup; the checker child is already captured. Once `tracker_client` refuses a TTY (issue 2768), a checker child that inherits the terminal exits `2` and the runner panics (`runner.rs` calls `.expect` on it, exit status `101`), so capturing the checker's stdout is required (done in PR 2901); the interactive run itself is verified in M4 of issue 2768.
 - Update tests and docs that show the runner output.
 
@@ -136,6 +136,7 @@ Use a Conventional Commit message with the narrow affected scope, and sign every
 - 2026-11-09 16:03 UTC - Claude Code (Claude Sonnet 5.5) - Addressed da2ce7's review 5826857760 of PR 2771 on this spec.
 - 2026-11-18 19:25 UTC - Claude Code (Claude Sonnet 5.5) - Updated the child-process facts after PR 2901 (#2765) merged: the checker child is already captured by a helper to reuse; `docker.rs` and `compose.rs` still inherit their streams.
 - 2026-11-23 16:38 UTC - Claude Code (Claude Opus 5.5) - Updated the EPIC total to 13 after #3004 and #3006 were added (PR 3007 review).
+- 2026-12-02 18:03 UTC - Claude Code (Claude Opus 5.5) - Synced with `develop` after #2766: `Docker::logs` reads stderr, `logs_parser.rs` reads JSON records, the formatter to reuse is in `src/bootstrap/logging.rs`, the checker configuration is logged at `tracker_checker.rs:88`, and #3125 runs before this issue. EPIC total is now 15.
 
 ## Acceptance Criteria
 
@@ -194,5 +195,5 @@ Manual verification is mandatory even when automated tests pass. Record actual c
 ## References
 
 - Parent EPIC: #2758
-- Related issues: #2715, #1798
-- Related ADRs: `docs/adrs/20260519000000_define_global_cli_output_contract.md`, `docs/adrs/20261106102632_scope_the_cli_output_contract_and_keep_exit_codes_to_zero_one_two.md`
+- Related issues: #2715, #1798, #2766 (daemon JSON logs), #3125 (entry script trace, before this issue), #3124 (shared crate for the output contract)
+- Related ADRs: `docs/adrs/20260519000000_define_global_cli_output_contract.md`, `docs/adrs/20261106102632_scope_the_cli_output_contract_and_keep_exit_codes_to_zero_one_two.md`, `docs/adrs/20261127063102_write_the_daemon_logs_as_json_on_stderr_by_default.md`
