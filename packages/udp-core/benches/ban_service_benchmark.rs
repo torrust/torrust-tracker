@@ -1,6 +1,7 @@
+use std::hint::black_box;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
-use criterion::{BatchSize, BenchmarkId, Criterion, black_box, criterion_group, criterion_main};
+use criterion::{BatchSize, BenchmarkId, Criterion, criterion_group, criterion_main};
 use torrust_tracker_udp_core::services::banning::BanService;
 
 const COUNTER_LIMIT: u32 = 10;

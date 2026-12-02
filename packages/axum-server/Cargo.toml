@@ -19,7 +19,7 @@ workspace = true
 [dependencies]
 axum = "0.8.9"
 axum-server = { version = "0.9", features = [ "tls-rustls-no-provider" ] }
-camino = { version = "1", features = [ "serde", "serde1" ] }
+camino = { version = "1", features = [ "serde1" ] }
 http = "1"
 hyper-util = { version = "0", features = [ "http1", "http2", "tokio" ] }
 thiserror = "2"
@@ -30,7 +30,7 @@ torrust-tracker-configuration = { version = "3.0.0", path = "../configuration" }
 tracing = "0"
 
 [dev-dependencies]
-rstest = { version = "0.28.0", default-features = false }
+rstest = { version = "0.29.0", default-features = false }
 rustls = { version = "0.23", default-features = false, features = [ "ring" ] }
 tempfile = "3.27.0"
 torrust-tracker-test-helpers = { version = "3.0.0", path = "../test-helpers" }

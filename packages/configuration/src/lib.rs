@@ -365,11 +365,11 @@ pub struct TslConfig {
 
 impl TslConfig {
     fn default_ssl_cert_path() -> Utf8PathBuf {
-        Utf8PathBuf::new()
+        Utf8PathBuf::default()
     }
 
     fn default_ssl_key_path() -> Utf8PathBuf {
-        Utf8PathBuf::new()
+        Utf8PathBuf::default()
     }
 }
 
