@@ -162,7 +162,7 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - Current-tree verification: `grep -n "three task-reviewer reply files" docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/implementation-retrospective.md` finds item 5
 - Resolution reference: docs(issues): [#2904] answer the second review round of the close-out
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4766518656
 
 ### F9 - The F2 row keeps its thread open without saying why
 
@@ -175,13 +175,14 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - Current-tree verification: `grep -n "stays open on purpose" docs/pr-reviews/pr-3120-review/PR-REVIEW.md` finds the sentence in the F2 row
 - Resolution reference: docs(issues): [#2904] answer the second review round of the close-out
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4766519056
 
 ## Processing Log
 
 - 2026-12-01 20:14 UTC - Started audit. Review 6138878689 of `da2ce7` (seven inline comments, F1 to F7) on the head named above; the other reviews are the `claude[bot]` notice (automated review disabled on fork pull requests) and the CodeRabbit summary comment, which carry no findings. A listing of the review threads shows seven, all from this review. F2 is a no-change finding about the closing keyword (the maintainer is told); the other six are fixed in one commit, and the replies follow the push.
 - 2026-12-01 20:19 UTC - Pushed the fixes and the audit record, replied on the seven threads (F2 explained, thread left open for the reviewer), resolved the six fixed threads, and recorded the reply URLs and thread states with this commit.
 - 2026-12-02 08:07 UTC - Review 6139799907 of `da2ce7` (APPROVED, two nits, F8 and F9) on the head of the last push of round 1; both are fixed in one commit, and the replies and the thread resolutions follow the push.
+- 2026-12-02 08:12 UTC - Pushed the fixes of F8 and F9 and the audit record, replied on both threads and resolved them; the reply URLs are recorded by this commit. The thread of F2 stays open on purpose.
 
 ## Completion Rules
 
