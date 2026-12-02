@@ -112,6 +112,7 @@ project. Research looks outward — at how other projects solve similar problems
 | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | [research/AGENTS.md](research/AGENTS.md)                                                     | Overview of the research folder and its conventions            |
 | [research/20260716-console-shutdown-patterns/](research/20260716-console-shutdown-patterns/) | How console apps handle SIGINT, SIGTERM, and graceful shutdown |
+| [research/20261202-agent-bash-command-usage/](research/20261202-agent-bash-command-usage/)   | What agents run in the shell and where waiting time goes       |
 
 ## Discussions
 
