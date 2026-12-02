@@ -32,13 +32,14 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Reviews processed: coderabbitai[bot] 6146987288 (COMMENTED; F1 to F3, all inline). The `claude[bot]` review 6146919118 only says that its automated review is disabled for fork pull requests and has no row; CodeRabbit's summary comment has no finding.
+Reviews processed: coderabbitai[bot] 6146987288 (COMMENTED; F1 to F3, all inline) and 6150878655 (COMMENTED; F4, inline). The `claude[bot]` review 6146919118 only says that its automated review is disabled for fork pull requests and has no row; CodeRabbit's summary comment has no finding.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3131-f1 | coderabbitai[bot] | Minor | link-integrity | ORIGINAL | FOLLOW_UP | OPEN |
 | F2 | review-finding:pr-3131-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3131-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3131-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | SUPERSEDED |
 
 ## Finding Details
 
@@ -81,9 +82,23 @@ Reviews processed: coderabbitai[bot] 6146987288 (COMMENTED; F1 to F3, all inline
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3131#discussion_r4769566953
 
+### F4 - Exclude approved follow-ups from the final thread check
+
+- PR number: 3131
+- Source review ID: 6150878655
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3131#discussion_r4769633225
+- Concern: The Completion Rules line that asks to confirm that no unresolved actionable thread remains cannot pass while F1 stays open.
+- Solution: No change. The line is the repository's standard Completion Rules text, kept verbatim in every audit record; F1 is the approved follow-up and stays open until the EPIC coordinator syncs the link.
+- Current-tree verification: Read the Completion Rules of this record and of the audit record of PR 3117; the line is identical.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3131#discussion_r4769938315
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3131#discussion_r4769938315
+
 ## Processing Log
 
 - 2026-12-02 12:34 UTC - Round 1: coderabbitai[bot] review 6146987288 has three inline findings (F1 to F3). The commit `docs(issues): [#2925] leave the acceptance criteria to a reviewer and keep the completion entry in the progress log` was pushed before the replies. F1 is a follow-up for the EPIC coordinator and stays open; F2 and F3 are fixed and their threads are resolved.
+- 2026-12-02 13:03 UTC - Round 2: coderabbitai[bot] review 6150878655 has one inline finding (F4) on this audit record. No code or spec change was needed; the reply is the durable reference and the thread is resolved. This audit commit is the only push of the round.
 
 ## Completion Rules
 
