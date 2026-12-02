@@ -9,7 +9,7 @@ github-issue: 3006
 spec-path: docs/issues/open/3006-2758-tracker-client-schema-version/ISSUE.md
 branch: 3006-tracker-client-schema-version-spec
 related-pr: 3008
-last-updated-utc: "2026-11-23 17:57"
+last-updated-utc: "2026-12-02 18:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -130,7 +130,8 @@ PR #3008 (all on 2026-11-23):
 ### Out of Scope
 
 - Versions for other tools (they adopt the rule of D1 when they next change shape).
-- Masking the tracker key (separate bug issue of this EPIC).
+- Masking the tracker key: done by #3004. Any URL or error text that this issue writes must keep using `request_error_text` and `mask_tracker_key(s)` from `packages/tracker-client/src/http/client/redaction.rs`.
+- The shape of the stderr records: #3122 moves them to the daemon's flat shape after this issue, in the same files.
 - Any other change to the output shape than the field and D4.
 
 Files this issue may touch (a sibling issue in the same wave must not touch them):
@@ -233,6 +234,7 @@ Sign every commit.
 - 2026-11-23 17:05 UTC - Claude Code (Claude Opus 5.5) - Addressed Copilot's third review of PR #3008: the commit-points section states the design-review and maintainer-review gates of the test loop, and the Implementation Completion Review states when a retrospective is created and how to close without one.
 - 2026-11-23 17:33 UTC - Claude Code (Claude Opus 5.5) - Addressed CodeRabbit's review of PR #3008: T2 and T3 run as red-green increments, so a T2 test is red first and the loop's pass gate applies to the increment once its T3 change makes the test pass; the commit points pair them.
 - 2026-11-23 17:57 UTC - Claude Code (Claude Opus 5.5) - Addressed CodeRabbit's follow-up and da2ce7's round-10 review of PR #3008: the T2 row and the loop's first step name the exception for a later `schema_version` test that the shared writer already covers.
+- 2026-12-02 18:03 UTC - Claude Code (Claude Opus 5.5) - Synced with the EPIC: #3004 (masking) is done, and #3122 changes the stderr records of `tracker_client` after this issue.
 
 ## Acceptance Criteria
 

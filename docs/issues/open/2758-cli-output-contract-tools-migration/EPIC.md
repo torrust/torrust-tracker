@@ -1,12 +1,12 @@
 ---
 schema-version: 1
 doc-type: epic
-status: planned
+status: in-progress
 epic: null
 github-issue: 2758
 spec-path: docs/issues/open/2758-cli-output-contract-tools-migration/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-02 13:10"
+last-updated-utc: "2026-12-02 18:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -88,7 +88,7 @@ Checked against `develop` at `35ec81000`.
 ## Subissues
 
 Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`. File sets are disjoint inside a wave, so a wave can run in
-parallel; the maintainer sets how many sessions run at once. The `Order` column is a stable row number that the specs cite ("issue 11", "Order 11 of 13"), not the execution order: rows 12 and 13 were added later, and the schedule in the Delivery Strategy below sets the execution order of the remaining work.
+parallel; the maintainer sets how many sessions run at once. The `Order` column is a stable row number that the specs cite ("issue 11", "Order 11 of 15"), not the execution order: rows 12 to 15 were added later, and the schedule in the Delivery Strategy below sets the execution order of the remaining work.
 
 | Order | Issue | Local Spec | Status | Files it touches / notes |
 | ----- | ----- | ---------- | ------ | ------------------------ |
@@ -105,6 +105,8 @@ parallel; the maintainer sets how many sessions run at once. The `Order` column 
 | 11 | #2770 - Close the migration: update the ADR notes and the EPIC | `docs/issues/open/2770-2758-close-out-adr-and-epic/ISSUE.md` | TODO | Wave 3 (last): ADR "currently non-compliant" notes, `docs/issues/` bookkeeping. The only close-out PR for the EPIC. |
 | 12 | #3004 - `tracker_client`: do not write the tracker key in diagnostics or results (bug) | `docs/issues/closed/3004-2758-tracker-client-mask-tracker-key/ISSUE.md` (spec PR #3005, fix PR #3012) | DONE | Found while closing #2768. Runs before #2766: the maintainer puts bugs and security fixes first, with no implementation overlapping it. Files: `console/tracker-client/**`, `packages/tracker-client/src/http/client/**`. |
 | 13 | #3006 - `tracker_client`: add a schema version to the results | `docs/issues/open/3006-2758-tracker-client-schema-version/ISSUE.md` (spec PR #3008) | IN_PROGRESS | Spec only for now (maintainer decisions: a global ADR rule, top-level integer `schema_version`, first value `1`). Implementation after issue 10 and before issue 11: it amends the text of `docs/adrs/20260519000000_define_global_cli_output_contract.md`, which issue 11 also edits. Files: `console/tracker-client/**` and that ADR. |
+| 14 | #3122 - Move `tracker_client` to the flat JSON record shape of the daemon | Not written yet; the issue session writes it first | TODO | Follow-up of issue 7 (#2766, decision D4 of its `decisions.md`). Its stderr records take the shape of the daemon's: flat, with `kind` on every record. Files: `console/tracker-client/**`, the same as issue 13, so it runs after issue 13. |
+| 15 | #3125 - The container entry script writes a shell trace (`set -x`) on stderr, mixed with the JSON logs (bug) | Not written yet; the issue session writes it first | TODO | Follow-up of issue 7 (#2766, manual scenario M3 failed): the daemon's stderr in the container is not NDJSON. Files: `share/container/entry_script_sh` and any container test or CI job that reads the trace. Next in the schedule, before issue 10. |
 
 ## Delivery Strategy
 
@@ -114,7 +116,8 @@ for its predecessors because it shares files with them (`console/tracker-client/
 
 Issues 12 and 13 were added after the #2768 leftovers, and the maintainer set the order of the remaining work:
 
-- **Schedule:** issue 12 (#3004, a bug) first, then issue 7 (#2766), issue 10 (#2769), issue 13 (#3006), issues 4 (#2763) and 8 (#2767), and issue 11 (#2770) last.
+- **Schedule:** issue 12 (#3004, a bug) first, then issue 7 (#2766), issue 15 (#3125, a bug), issue 10 (#2769), issue 13 (#3006), issue 14 (#3122), issues 4 (#2763) and 8 (#2767), and issue 11 (#2770) last.
+- **Issues 14 and 15** are follow-ups of issue 7 that the maintainer added on 2026-12-02. Issue 15 is a bug, so it goes next. Issue 14 changes the same files as issue 13, so it runs after it. A third follow-up of issue 7, #3124 (a shared crate for the output contract), stays outside the EPIC.
 - **Why issue 12 is first:** bugs and security fixes go before other work, and no other implementation overlaps them.
 - **Merge constraint:** issue 13 must merge before issue 11, because both edit the contract ADR.
 - **Precedence:** this order is a schedule the maintainer set (one implementation session at a time, bugs first), not a file dependency. For the issues it lists, it takes precedence over the wave 1 rule that lets wave 1 issues run in parallel.
@@ -165,6 +168,7 @@ consumes the old behavior (named in its spec). No issue edits the ADR table exce
 - 2026-11-24 13:23 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's decision of 2026-11-24 that issue 7 (#2766) waits only for SI-1 of EPIC #2387, not SI-1 to SI-20 (row 7 and Delivery Strategy).
 - 2026-11-26 17:09 UTC - Claude Code (Fable 5.2) - Issue 7 (#2766): its spec was refreshed against `develop` and the maintainer decided its migration detail (`decisions.md` of the issue); EPIC #2387 now has 23 sub-issues, so "SI-2 to SI-22" became "SI-2 to SI-23" (row 7 and Delivery Strategy).
 - 2026-12-02 13:10 UTC - Claude Code (Sonnet 5.5) - Issue 7 (#2766) is done: its spec moved to `docs/issues/closed/` (PRs #3081, #3083, #3103, #3114, #3127, #3135). M3 (container) failed because of the entry script trace (#3125) and AC8 has partial evidence; follow-ups #3122, #3124 and #3125.
+- 2026-12-02 18:03 UTC - Claude Code (Claude Opus 5.5) - Synced the EPIC after issue 7: the maintainer added #3122 (row 14) and #3125 (row 15, a bug, next in the schedule), kept #3124 outside the EPIC, and the status is now `in-progress`. The GitHub sub-issue links of #3004, #3006, #3122 and #3125 are pending the maintainer (the bot gets 404).
 
 ## Acceptance Criteria
 
@@ -193,14 +197,15 @@ consumes the old behavior (named in its spec). No issue edits the ADR table exce
 - **The `check` output shape changes.** `tracker_client check` emits a top-level array today and the contract requires one object; issue 9 wraps it in an envelope, which breaks consumers of the array (the README documents it). Mitigation: release note and the tracker-client contract doc.
 - **Health check semantics.** The container `HEALTHCHECK` must keep failing on an unhealthy service. Mitigation: the
   `no-stdout-result` reclassification, and a manual verification that `docker inspect` reports `unhealthy`.
-- **Review load.** Thirteen issues is a lot for one reviewer. Mitigation: the maintainer sets the parallelism; waves are
+- **Review load.** Fifteen issues is a lot for one reviewer. Mitigation: the maintainer sets the parallelism; waves are
   a limit, not a target.
 - **The ADRs came from PR #2748, now merged.** Specs cite the ADR paths on `develop`; if the ADRs are amended, the close-out issue re-checks the citations.
 
 ## References
 
-- Related issues: #2003, #2715, #1798, #2581, #2387 (EPIC whose SI-1 goes before issue 7)
+- Related issues: #2003, #2715, #1798, #2581, #2387 (EPIC whose SI-1 goes before issue 7), #3124 (shared crate for the output contract, a follow-up of issue 7 outside this EPIC)
 - Related PRs: #2748 (merged; added the two ADRs)
 - Related ADRs: `docs/adrs/20260519000000_define_global_cli_output_contract.md`,
-  `docs/adrs/20261106102632_scope_the_cli_output_contract_and_keep_exit_codes_to_zero_one_two.md`
+  `docs/adrs/20261106102632_scope_the_cli_output_contract_and_keep_exit_codes_to_zero_one_two.md`,
+  `docs/adrs/20261127063102_write_the_daemon_logs_as_json_on_stderr_by_default.md` (issue 7)
 - Superseded draft: `docs/issues/drafts/cli-output-contract-migration/ISSUE.md`
