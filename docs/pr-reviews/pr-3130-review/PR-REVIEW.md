@@ -8,6 +8,8 @@ semantic-links:
 
 <!-- skill-link: process-pr-review -->
 
+<!-- cspell:ignore subshell -->
+
 # PR #3130 Review Audit
 
 Source: pull-request reviews and inline review threads for https://github.com/torrust/torrust-tracker/pull/3130.
@@ -42,21 +44,22 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-The first six inline findings came from review 6141655949. Five further inline findings came from reviews 6141803012 and 6142161977. Every reply URL is recorded. Ten threads are resolved; the candidate follow-up remains open.
+The first six inline findings came from review 6141655949. Five further inline findings came from reviews 6141803012 and 6142161977, and one from review 6142539704. Every reply URL is recorded. Eleven threads are resolved; the candidate follow-up remains open.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3130-f1 | coderabbitai | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F2 | review-finding:pr-3130-f2 | coderabbitai | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F3 | review-finding:pr-3130-f3 | coderabbitai | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
-| F4 | review-finding:pr-3130-f4 | coderabbitai | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F5 | review-finding:pr-3130-f5 | coderabbitai | Minor | testing | ORIGINAL | FIXED | RESOLVED |
-| F6 | review-finding:pr-3130-f6 | coderabbitai | Major | correctness | ORIGINAL | FOLLOW_UP | OPEN |
-| F7 | review-finding:pr-3130-f7 | copilot-pull-request-reviewer | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
-| F8 | review-finding:pr-3130-f8 | coderabbitai | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F9 | review-finding:pr-3130-f9 | coderabbitai | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F10 | review-finding:pr-3130-f10 | coderabbitai | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
-| F11 | review-finding:pr-3130-f11 | coderabbitai | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F1 | review-finding:pr-3130-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3130-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3130-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3130-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3130-f5 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3130-f6 | coderabbitai[bot] | Major | correctness | ORIGINAL | FOLLOW_UP | OPEN |
+| F7 | review-finding:pr-3130-f7 | Copilot | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3130-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3130-f9 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3130-f10 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3130-f11 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3130-f12 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -203,6 +206,19 @@ The first six inline findings came from review 6141655949. Five further inline f
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3130#discussion_r4762880036
 
+### F12 - Stop a failed fetch without closing the shell
+
+- PR number: 3130
+- Source review ID: 6142539704
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3130#discussion_r4762909744
+- Concern: A failed fetch in the pasted commit-id scan could close the calling interactive shell.
+- Solution: Enclose the fetch and scan in a subshell, retaining the remote assignment and the output-based result after a successful fetch.
+- Current-tree verification: The block encloses the fetch and scan in parentheses; a failed-command shell probe skipped the scan and continued in the calling shell.
+- Resolution reference: docs(skills): [#3073] keep failed fetch inside scan subshell
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3130#discussion_r4763118221
+
 ## Processing Log
 
 - 2026-12-01 22:53 UTC - Review 6141655949 supplied six inline findings on the implementation pull request.
@@ -212,6 +228,9 @@ The first six inline findings came from review 6141655949. Five further inline f
 - 2026-12-01 23:56 UTC - Added five further inline findings from reviews 6141803012 and 6142161977; their replies remain pending.
 - 2026-12-02 00:11 UTC - The delivery-plan change was recorded on issue #3073, then replies were posted on the five newer threads.
 - 2026-12-02 00:11 UTC - A capture at 00:11:56 UTC showed those five threads resolved. The pull-request author account resolved the threads of F7 and F10; the resolver of F8, F9 and F11 was not captured. F6 remained open.
+- 2026-12-02 00:15 UTC - A further inline finding identified that a failed fetch could close an interactive shell when the commit-id scan is pasted.
+- 2026-12-02 00:20 UTC - Follow-up comments acknowledged the updated fetch ref, withdrew the delivery-plan concern after the issue comment, and confirmed that M3 includes the audit and conditional artifacts while remaining in progress.
+- 2026-12-02 00:40 UTC - The subshell finding received a reply at 00:40:00 UTC; the pull-request author account resolved its thread at 00:40:03 UTC.
 
 ## Completion Rules
 
