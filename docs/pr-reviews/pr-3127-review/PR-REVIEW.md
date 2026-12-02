@@ -357,7 +357,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761910802
 - Concern: A Processing Log entry names a head by a branch commit id, which becomes a wrong reference after a rebase.
 - Solution: The log is append-only, so a correction entry says to read that id as "the head of review 6140722053"; no new text names a branch commit id.
-- Current-tree verification: The correction entry is the last one of the log and cites no commit id.
+- Current-tree verification: The correction entry cites no commit id.
 - Resolution reference: docs(pr-reviews): [#2766] correct the source and the commit reference of earlier rows of the review audit of pull request 3127
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761949928
@@ -396,7 +396,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4761995915
 - Concern: The rows of F21 and F22 held `PENDING` instead of their reply URLs.
 - Solution: Both rows hold the URLs of their replies, added in the fourth-round commit before this review was posted.
-- Current-tree verification: `grep -c PENDING docs/pr-reviews/pr-3127-review/PR-REVIEW.md` prints 0.
+- Current-tree verification: `grep -c '^- Reply URL: PENDING' docs/pr-reviews/pr-3127-review/PR-REVIEW.md` prints 0.
 - Resolution reference: docs(pr-reviews): [#2766] record the reply URLs of the fourth round of the review audit of pull request 3127
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3127#discussion_r4762034217
@@ -439,6 +439,7 @@ Review 6139298747 (`claude[bot]`) has no finding: it only says that automated re
 - 2026-12-01 22:01 UTC - CodeRabbit's review 6140898957 arrived with two inline findings (F19, F20); committed the fixes and added the rows before the replies.
 - 2026-12-01 22:27 UTC - Correction of the entry of 21:49 UTC: F18 came as inline comment 4761456830 of review 6140722053 (now resolved), not without a thread; its row now names that discussion. Correction of the entries that name a head by a branch commit id: read them as "the head of review 6140722053". da2ce7's approval 6141280553 of the current head arrived with F21 to F23; the description was edited and the rows were added before the replies.
 - 2026-12-01 22:36 UTC - CodeRabbit's review 6141400110 arrived with F24 to F27, written against an earlier snapshot: three were already fixed in the fourth-round commit. The fourth (F26) is a branch commit id in the F22 heading and in the entry of 21:49 UTC; both were edited in place to remove the id, which this entry discloses. Rows added before the replies.
+- 2026-12-02 08:25 UTC - da2ce7's approval 6141765491 of its head arrived with one Nit (inline comment 4762255820): the check of F25 counted the word in prose, and the row of F22 called its entry the last of the log. Both statements of the rows were corrected in the next commit.
 
 ## Completion Rules
 
