@@ -157,6 +157,13 @@
 //! cargo run --release
 //! ```
 //!
+//! The tracker writes its logs on standard error and nothing on standard output; with the default
+//! `trace_style` (`json`) each record is one JSON object per line, and `trace_style` can select a
+//! text style instead. To keep them, redirect standard error (`2> tracker.log`), or both streams
+//! (`> tracker.log 2>&1`). See
+//! [the logging documentation](https://github.com/torrust/torrust-tracker/blob/develop/docs/logging.md)
+//! for the record format and the text styles.
+//!
 //! ## Run with docker
 //!
 //! You can run the tracker with a pre-built docker image. Please refer to the

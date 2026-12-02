@@ -162,9 +162,9 @@ The issue is delivered as several pull requests of this one issue: the tasks are
 | T5 | DONE | JSON formatter, stderr, no colour codes, `json` default (D1, D4, D8, D9), with the readers | 2 | Tests first. `logs_parser.rs`, `Docker::logs`, `health.rs`, `shutdown_policy.rs` and the default configs change in the same pull request. |
 | T6 | DONE | Startup-failure record and exit codes (D5) | 3 | Tests first. One record, `exit_code()` mapping, `invalid_sources.rs` to exit `2`. |
 | T7 | DONE | Argument errors and help as JSON; panic hook (D6) | 3 | Tests first. |
-| T8 | TODO | `docs/logging.md` and the review of the other documents (D7) | 4 | The page, the corrected examples, the "Changes in 4.0.0" section. |
-| T9 | TODO | Run the tracker locally and in a container | 4 | M1 to M5 recorded in `manual-verification-evidence.md`. |
-| T10 | TODO | File the follow-ups | 4 | Issue for `tracker_client` and the shared crate; final report to the coordinator of EPIC #2758. |
+| T8 | DONE | `docs/logging.md` and the review of the other documents (D7) | 4 | The page, the corrected examples, the "Changes in 4.0.0" section. |
+| T9 | BLOCKED | Run the tracker locally and in a container | 4 | M1 to M5 recorded in `manual-verification-evidence.md`; M3 `FAILED` (entry script trace, #3125) and M5 `BLOCKED` (no panic trigger in the shipped binary), so the task stays open for the reviewer. |
+| T10 | DONE | File the follow-ups | 4 | Issue for `tracker_client` and the shared crate; final report to the coordinator of EPIC #2758. |
 
 ## Commit Points
 
@@ -218,6 +218,7 @@ For the test-producing tasks (T4 to T7), use the `write-unit-test` skill and wor
 - 2026-11-30 16:05 UTC - Claude Code (Fable 5.2) - Correction of the entry of 2026-11-27 06:46, which said that the output of every style is unchanged: only the `full` style (the default) was rechecked. In it the lines are unchanged except that the records of the configuration loading are now written and that `Logging initialized` has the target of its new module. In `json`, `pretty` and `compact` the records written before the configuration is applied are in the `full` style until the second pull request of the issue. The four styles are recorded in section R1b of `manual-verification-evidence.md`; the review of pull request 3083 found the wrong claim.
 - 2026-12-01 09:16 UTC - Claude Code (Sonnet 5.5) - Second pull request of the issue (task T5): the `json` style writes one flat record per event (`timestamp`, `level`, `kind`, `target`, `message`, then the fields), every style writes to stderr without colour codes, the records before the configuration is applied are JSON, and the default style is `json`. The shipped configurations no longer set `trace_style`. The readers changed with it: `logs_parser.rs` reads JSON records, `Docker::logs` returns the container's stderr, and the native tracker tests read records and fields instead of text.
 - 2026-12-01 16:48 UTC - Claude Code (Sonnet 5.5) - Third pull request of the issue (T6, T7): `startup_failure`, `usage_error`, `help` and `panic` records written directly to stderr, `exit_code()` per startup error (2 for argument and configuration errors, 1 for runtime failures and panics), the panic hook, and `invalid_sources.rs` moved to exit 2.
+- 2026-12-01 20:09 UTC - Claude Code (Sonnet 5.5) - Fourth pull request of the issue (T8 to T10): `docs/logging.md` and the review of the other documents, manual verification V1 to V5 recorded, follow-ups #3122, #3124 and #3125 filed.
 
 ## Acceptance Criteria
 
@@ -251,14 +252,14 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1 | Normal run | `torrust-tracker 2>err >out`, then stop it | `out` empty; `jq . err` parses every line | TODO | `manual-verification-evidence.md` section V1 |
-| M2 | Configuration error | Run with a bad config path | Exactly one failure record, exit `2` | TODO | `manual-verification-evidence.md` section V2 |
-| M2b | Runtime startup failure | Run with a port already in use | Exactly one failure record, exit `1` | TODO | `manual-verification-evidence.md` section V2b |
-| M2c | Argument errors and help | `torrust-tracker --unknown`, `torrust-tracker -c ""` and `torrust-tracker --help`, each with stdout and stderr redirected to files | Usage errors: JSON diagnostic on stderr, exit `2`, stdout empty; `--help`: JSON help on stderr, exit `0`, stdout empty (the ADR puts help text on stderr and gives the daemon no stdout), no plain text | TODO | `manual-verification-evidence.md` section V2c |
-| M3 | Container | Run the container image and read `docker logs` | JSON lines; e2e parser still finds the services | TODO | `manual-verification-evidence.md` section V3 |
-| M2d | Failure with the filter off | Repeat M2 and M2b with `trace_filter = "off"` | The `startup_failure` record is still written; no `log` record after the configuration is loaded | TODO | `manual-verification-evidence.md` section V2d |
-| M4 | Text styles | Run with `trace_style` set to `full`, `pretty` and `compact`; repeat M2 and M2b with `full` | `out` empty; log records are text without ANSI codes; the first records and the `startup_failure` record are JSON | TODO | `manual-verification-evidence.md` section V4 |
-| M5 | Panic | Run a build with a forced panic (test-only trigger) or the unit test of the hook against the real binary | One `panic` record on stderr, no plain text | TODO | `manual-verification-evidence.md` section V5 |
+| M1 | Normal run | `torrust-tracker 2>err >out`, then stop it | `out` empty; `jq . err` parses every line | DONE | `manual-verification-evidence.md` section V1 |
+| M2 | Configuration error | Run with a bad config path | Exactly one failure record, exit `2` | DONE | `manual-verification-evidence.md` section V2 |
+| M2b | Runtime startup failure | Run with a port already in use | Exactly one failure record, exit `1` | DONE | `manual-verification-evidence.md` section V2b |
+| M2c | Argument errors and help | `torrust-tracker --unknown`, `torrust-tracker -c ""` and `torrust-tracker --help`, each with stdout and stderr redirected to files | Usage errors: JSON diagnostic on stderr, exit `2`, stdout empty; `--help`: JSON help on stderr, exit `0`, stdout empty (the ADR puts help text on stderr and gives the daemon no stdout), no plain text | DONE | `manual-verification-evidence.md` section V2c |
+| M3 | Container | Run the container image and read `docker logs` | JSON lines; e2e parser still finds the services | FAILED | `manual-verification-evidence.md` section V3 The tracker writes JSON, but the entry script adds 66 shell-trace lines to the stream (V3); filed as #3125. |
+| M2d | Failure with the filter off | Repeat M2 and M2b with `trace_filter = "off"` | The `startup_failure` record is still written; no `log` record after the configuration is loaded | DONE | `manual-verification-evidence.md` section V2d |
+| M4 | Text styles | Run with `trace_style` set to `full`, `pretty` and `compact`; repeat M2 and M2b with `full` | `out` empty; log records are text without ANSI codes; the first records and the `startup_failure` record are JSON | DONE | `manual-verification-evidence.md` section V4 |
+| M5 | Panic | Run a build with a forced panic (test-only trigger) or the unit test of the hook against the real binary | One `panic` record on stderr, no plain text | BLOCKED | `manual-verification-evidence.md` section V5 The shipped binary has no panic trigger; only the hook was run, with a disposable program (V5). |
 
 Manual verification is mandatory even when automated tests pass. Record actual commands, output and the toolchain that produced each result in `manual-verification-evidence.md` (from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`).
 
@@ -266,16 +267,16 @@ Manual verification is mandatory even when automated tests pass. Record actual c
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1 | TODO |  |
-| AC2 | TODO |  |
-| AC3 | TODO |  |
-| AC4 | TODO |  |
-| AC5 | TODO |  |
-| AC6 | TODO |  |
-| AC7 | TODO |  |
-| AC8 | TODO |  |
-| AC9 | TODO |  |
-| AC10 | TODO |  |
+| AC1 | DONE | `manual-verification-evidence.md` V1 and V4: stdout empty in every style (run of 2026-12-01). |
+| AC2 | DONE | V1: 73 of 73 stderr lines parse with `jq`. In the container (V3) the entry script's shell trace shares the stream; filed as #3125. |
+| AC3 | DONE | V2 (exit 2, one `startup_failure`), V2b (exit 1, one `startup_failure`) and the `exit_code()` unit tests. |
+| AC4 | DONE | Pull request 3103 (readers and tests moved in the same pull request as the output). |
+| AC5 | DONE | `docs/logging.md`, with the other documents corrected in the fourth pull request. |
+| AC6 | DONE | R0d and V2c: `--help` exit 0, `--unknown` and `-c ""` exit 2, stdout empty. |
+| AC7 | DONE | V4: `full`, `pretty` and `compact` write text without colour codes on stderr; the first record and the failure records are JSON. |
+| AC8 | TODO | Partial evidence: V5 (the hook writes one `panic` record, with a backtrace when requested) and the unit tests of `exit_code_after`. No run panics through the tracker binary (M5 is `BLOCKED`), so the criterion is not shown yet. |
+| AC9 | DONE | Pull request 3083: no `tracing-subscriber` dependency in the configuration crate, no `setup` or `tracing_init` function. |
+| AC10 | DONE | The ADR `20261127063102_write_the_daemon_logs_as_json_on_stderr_by_default.md`; follow-ups #3122 and #3124 (and #3125 from V3). |
 
 ## Risks and Trade-offs
 

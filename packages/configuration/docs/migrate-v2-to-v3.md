@@ -166,7 +166,7 @@ separately.
 Two changes in the `[logging]` section:
 
 1. **Rename** `threshold` → `trace_filter`
-2. **Add** `trace_style` (optional, defaults to `"full"`)
+2. **Add** `trace_style` (optional, defaults to `"json"`)
 
 ```toml
 # v2
@@ -176,21 +176,40 @@ threshold = "info"
 # v3
 [logging]
 trace_filter = "info"
-trace_style = "full"
+trace_style = "json"
 ```
 
 Supported `trace_style` values:
 
 | Value       | Description                                  |
 | ----------- | -------------------------------------------- |
-| `"full"`    | Standard human-readable output (default)     |
-| `"pretty"`  | Pretty-printed with colours                  |
-| `"compact"` | Compact single-line output                   |
-| `"json"`    | Structured JSON output (for log aggregation) |
+| `"json"`    | One flat JSON object per line (default)      |
+| `"full"`    | Standard human-readable text                 |
+| `"pretty"`  | Pretty-printed text, several lines per event |
+| `"compact"` | Compact single-line text                     |
+
+The logs go to standard error, without colour codes. See [docs/logging.md](../../../docs/logging.md).
 
 > **Breaking**: The old `threshold` key is rejected by v3. If you omit
 > `trace_filter`, its value defaults to `info` in the schema, but the v3 loader
 > requires an explicit value in a deployed configuration.
+
+## The configuration crate no longer installs a subscriber
+
+The crate describes the `[logging]` section (`trace_filter` and `trace_style`) and nothing more: the
+`logging::setup` function that installed the global `tracing` subscriber was removed, and the crate
+has no `tracing-subscriber` dependency. A project that called it must install its own subscriber
+and map the two values itself. A minimal setup that writes JSON lines on standard error needs the `json` feature of `tracing-subscriber` (`tracing-subscriber = { version = "0.3", features = ["json"] }`):
+
+```rust
+tracing_subscriber::fmt()
+    .json()
+    .with_writer(std::io::stderr)
+    .init();
+```
+
+The tracker does this in `torrust_tracker_lib::bootstrap::logging` (the flat record, the text
+styles and the `trace_filter` handling); see [docs/logging.md](../../../docs/logging.md).
 
 ## Step 6: Configure UDP connection ID validation
 
@@ -500,7 +519,7 @@ Use this checklist to verify your configuration is ready for v3:
 - [ ] Listener `ipv6_v6only` moved to `network.ipv6_v6only` (if set)
 - [ ] `max_connection_id_errors_per_ip` moved from every `[[udp_trackers]]` entry to `[udp_tracker_server]` (if set)
 - [ ] `threshold` renamed to `trace_filter` in `[logging]`
-- [ ] `trace_style` added to `[logging]` (optional, defaults to `"full"`)
+- [ ] `trace_style` added to `[logging]` (optional, defaults to `"json"`)
 - [ ] `public_url` added to trackers and API (optional, recommended for reverse proxies)
 - [ ] `connection_id_validation` reviewed in `[udp_tracker_server]` (optional, defaults to `"strict"`)
 - [ ] `ip_bans_reset_interval_in_secs` reviewed in `[udp_tracker_server]` (optional, defaults to `86400`)

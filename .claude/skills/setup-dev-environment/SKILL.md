@@ -117,12 +117,14 @@ cargo run
 Expected output includes lines like:
 
 ```text
-Loading configuration from default configuration file: `./share/default/config/tracker.development.sqlite3.toml`
-[UDP TRACKER] Starting on: udp://0.0.0.0:6969
-[HTTP TRACKER] Started on: http://0.0.0.0:7070
-[API] Started on http://127.0.0.1:1212
-[HEALTH CHECK API] Started on: http://127.0.0.1:1313
+{"timestamp":"…","level":"INFO","kind":"log","target":"torrust_tracker_configuration","message":"Loading extra configuration from default configuration file: `./share/default/config/tracker.development.sqlite3.toml` ..."}
+{"timestamp":"…","level":"INFO","kind":"log","target":"UDP TRACKER","message":"Started on: udp://0.0.0.0:6969"}
+{"timestamp":"…","level":"INFO","kind":"log","target":"HTTP TRACKER","message":"Started on: http://0.0.0.0:7070"}
+{"timestamp":"…","level":"INFO","kind":"log","target":"API","message":"Started on: http://0.0.0.0:1212"}
+{"timestamp":"…","level":"INFO","kind":"log","target":"HEALTH CHECK API","message":"Started on: http://127.0.0.1:1313"}
 ```
+
+The tracker writes these JSON records on standard error; see [docs/logging.md](../../../docs/logging.md).
 
 Press `Ctrl-C` to stop.
 

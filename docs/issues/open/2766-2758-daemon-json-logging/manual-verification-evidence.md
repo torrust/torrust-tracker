@@ -313,3 +313,171 @@ exit=2 stdout_bytes=0
 #### Observed Result
 
 Each case writes one record on stderr, stdout is empty, and the exit codes are 0, 2 and 2. A bind failure (exit 1) was not run by hand. The panic hook and `panic_record` are checked by neither a test nor a run: the unit tests cover the message, the fields and the shape of a `panic` record, and `exit_code_after`, but nothing installs the hook or panics through it.
+
+## Verification of the finished change (T9)
+
+Binary built with `cargo build --bin torrust-tracker` from the tree of the fourth pull request (all code of #2766 is merged). Every run is `target/debug/torrust-tracker -c <file>.toml >x.out 2>x.err`, with port-zero listeners in a workspace under `.tmp/v/` (not tracked). Runs of 2026-12-01 19:51 to 19:52 UTC.
+
+### Setup, commands and toolchain
+
+Toolchain: `rustc 1.100.0 (0ef1bc386 2026-11-09)`, `cargo 1.100.0`, `Docker version 28.3.3`; Linux.
+
+Configurations are written by this function (`name style filter http-bind`), run from `.tmp/v/` with the binary at `../../target/debug/torrust-tracker`; an empty `style` leaves `trace_style` out, so the default applies:
+
+```bash
+mk(){
+cat > $1.toml <<EOF
+[metadata]
+app = "torrust-tracker"
+purpose = "configuration"
+schema_version = "3.0.0"
+
+[logging]
+trace_filter = "$3"
+$( [ -n "$2" ] && echo "trace_style = \"$2\"" )
+
+[core]
+listed = false
+private = false
+tracker_usage_statistics = false
+
+[[http_trackers]]
+bind_address = "$4"
+
+[http_api]
+bind_address = "127.0.0.1:0"
+
+[health_check_api]
+bind_address = "127.0.0.1:0"
+EOF
+}
+```
+
+The port in use (V2b, V2d) is held by a Python socket while the run happens, and the normal run and the text styles are stopped with `SIGINT` after three seconds:
+
+```bash
+python3 -c "import socket,time; s=socket.socket(); s.bind(('127.0.0.1',0)); s.listen(); print(s.getsockname()[1],flush=True); time.sleep(60)" > port.txt &
+mk m2b "" info 127.0.0.1:$(cat port.txt)
+../../target/debug/torrust-tracker -c m2b.toml > m2b.out 2> m2b.err
+../../target/debug/torrust-tracker -c m1.toml > m1.out 2> m1.err & P=$!; sleep 3; kill -INT $P; wait $P
+```
+
+The container run (V3) used `docker build --target release -t torrust-tracker-m3 -f Containerfile .` and `docker run -d --name tracker-m3 -e USER_ID=$(id -u) torrust-tracker-m3`, then `docker logs`, `docker stop` and `docker rm`.
+
+### V1: Normal run (M1)
+
+- Status: `DONE`
+
+Started, left running for three seconds, stopped with `SIGINT`:
+
+```text
+exit=0 stdout_bytes=0 stderr_lines=73
+$ jq . m1.err > /dev/null          # parses every line: exit 0
+$ jq -r .kind m1.err | sort | uniq -c
+     73 log
+```
+
+Stdout is empty, every stderr line is a JSON `log` record, and a clean stop exits `0`.
+
+### V2: Configuration error (M2)
+
+- Status: `DONE`
+
+```text
+$ torrust-tracker -c missing.toml          exit=2 stdout_bytes=0 stderr_lines=1
+{"kind":"startup_failure","exit_code":2}   (jq -c '{kind,exit_code}')
+```
+
+### V2b: Runtime startup failure (M2b)
+
+- Status: `DONE`
+
+An HTTP tracker bound to a port held open by another process (`python3` socket):
+
+```text
+exit=1 stdout_bytes=0 stderr_lines=43
+     42 log
+      1 startup_failure
+{"exit_code":1,"error":" HTTP tracker listener: Address already in use (os error 98)"}   (error cut to its end)
+```
+
+Exactly one `startup_failure` record, exit `1`.
+
+### V2c: Argument errors and help (M2c)
+
+- Status: `DONE`
+
+```text
+$ torrust-tracker -c "" > m2c.out 2> m2c.err; echo "exit=$?"
+exit=2
+$ wc -c < m2c.out; jq -c '{kind,exit_code}' m2c.err
+0
+{"kind":"usage_error","exit_code":2}
+```
+
+`--help` and `--unknown` are recorded in R0d above (exit `0` with a `help` record, exit `2` with a `usage_error` record, stdout empty).
+
+### V2d: Failure with the filter off (M2d)
+
+- Status: `DONE`
+
+The same two failures with `trace_filter = "off"`:
+
+```text
+bind failure (port in use): exit=1 stdout_bytes=0 stderr_lines=2   1 log + 1 startup_failure
+unknown trace_style "fancy": exit=2 stdout_bytes=0 stderr_lines=2   1 log + 1 startup_failure
+$ jq -r 'select(.kind=="log")|.message' m2d.err
+Loading base configuration from explicit configuration file
+```
+
+The `startup_failure` record is written although the filter is off. The only `log` record is the one written before the configuration was loaded and applied; no `log` record follows it.
+
+### V3: Container (M3)
+
+- Status: `FAILED`: the tracker's records are JSON, but the whole stream is not (see the deviation below; #3125)
+
+The release image, built with `docker build --target release -t torrust-tracker-m3 -f Containerfile .` from the tree of this pull request, run with the default configuration of the image and read with `docker logs` (stdout and stderr to separate files; run of 2026-12-01 19:5x UTC):
+
+```text
+$ docker run -d --name tracker-m3 -e USER_ID=$(id -u) torrust-tracker-m3
+$ docker logs tracker-m3 > d.out 2> d.err
+stdout_bytes=0 stderr_lines=120
+54 lines parse as JSON records (the tracker); 66 lines start with "+ " (shell trace)
+$ docker stop tracker-m3        exit=0
+```
+
+`docker logs` returns the logs on its standard error stream and nothing on stdout, and the three services print their `Started on:` records. The deviation: `share/container/entry_script_sh` starts with `set -x`, so 66 shell-trace lines (`+ adduser ...`) share the stream with the tracker's records. The readers of the container logs skip non-JSON lines, so the e2e parser still finds the services (it panics only when none of the lines is a JSON record), but "every line is JSON" does not hold in a container. The entry script is outside this issue's files; it is filed as #3125.
+
+### V4: Text styles (M4)
+
+- Status: `DONE`
+
+With `trace_style` set to each text style (three seconds, `SIGINT`):
+
+```text
+full    exit=0 stdout=0 ansi_codes=0 stderr_lines=139
+pretty  exit=0 stdout=0 ansi_codes=0 stderr_lines=271
+compact exit=0 stdout=0 ansi_codes=0 stderr_lines=139
+first lines (full):
+{"timestamp":"…","level":"INFO","kind":"log","target":"torrust_tracker_configuration","message":"Loading base configuration from explicit configuration file", …}
+2026-12-01T19:51:53.945167Z  INFO torrust_tracker_lib::bootstrap::logging: Logging initialized
+2026-12-01T19:51:53.945191Z  INFO torrust_tracker_lib::bootstrap::app: Configuration:
+```
+
+The first record is JSON in each style, the rest is text without colour codes, and stdout is empty. With `full`, a bind failure exits `1` and ends with the JSON `startup_failure` record among the text lines, and a configuration error exits `2` with one `startup_failure` record (`jq -c '{kind,exit_code}'` prints `{"kind":"startup_failure","exit_code":2}`).
+
+### V5: Panic (M5)
+
+- Status: `BLOCKED`: the shipped binary has no way to panic, so the hook was run with a disposable program
+
+No test-only trigger exists in the shipped binary, and none was added. A throwaway example (`examples/panic_check.rs`, removed after the run, never committed) installed the logging and the hook, then called `unwrap()` on a `None`:
+
+```text
+$ target/debug/examples/panic_check > p.out 2> p.err
+exit=101 stdout=0 stderr_lines=1
+{"timestamp":"2026-12-01T19:52:17.786122Z","level":"ERROR","kind":"panic","target":"torrust_tracker","message":"called `Option::unwrap()` on a `None` value","location":"examples/panic_check.rs:7","thread":"main"}
+$ RUST_BACKTRACE=1 target/debug/examples/panic_check 2>&1 >/dev/null | jq -c '{kind,has_backtrace:(.backtrace!=null)}'
+{"kind":"panic","has_backtrace":true}
+```
+
+One `panic` record and no plain text, with a `backtrace` field when `RUST_BACKTRACE` is set. The exit code is `101` here because this program panics directly out of `main`; the tracker runs the application in its own task, so a panic there exits `1` (unit tests of `exit_code_after` cover that mapping). This run checks the hook; it does not run a panic through the tracker binary.

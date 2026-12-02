@@ -38,13 +38,12 @@
 //! Refer to [`torrust-tracker-configuration`](torrust_tracker_configuration)
 //! for more information about the API configuration.
 //!
-//! When you run the tracker with enabled API, you will see the following message:
+//! When you run the tracker with enabled API, you will see records like these on standard error (see `docs/logging.md`):
 //!
 //! ```text
-//! Loading configuration from config file ./tracker.toml
-//! 023-03-28T12:19:24.963054069+01:00 [torrust_tracker::bootstrap::logging][INFO] Logging initialized
+//! {"timestamp":"2026-12-01T19:48:11.847269Z","level":"INFO","kind":"log","target":"torrust_tracker_lib::bootstrap::logging","message":"Logging initialized"}
 //! ...
-//! 023-03-28T12:19:24.964138723+01:00 [torrust_tracker::bootstrap::jobs::tracker_apis][INFO] Starting Torrust APIs server on: http://0.0.0.0:1212
+//! {"timestamp":"2026-12-01T19:48:11.869131Z","level":"INFO","kind":"log","target":"API","message":"Started on: http://0.0.0.0:1212"}
 //! ```
 //!
 //! The API server will be available on the address specified in the configuration.
