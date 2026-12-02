@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/sync-missing-issue-specs/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-02 17:58"
+last-updated-utc: "2026-12-02 18:36"
 semantic-links:
   skill-links:
     - create-issue
@@ -95,7 +95,9 @@ while the generator is named `Generate Coverage Reports (PR)`), #3085, #2941 (th
    #317, #1448 (if kept) and the rest of Batch 6? Recommended: write all of them as `status: proposed`, copied
    faithfully, because a spec costs little and removes the gap; but it is the maintainer's call.
 5. **Batch 2 size:** one pull request for eleven specs, or two of about five? Recommended: two.
-6. **Model and parallelism:** specs are copy-work from the issue bodies. Run one batch session at a time on a cheaper
+6. **Spec link on each issue:** may the batch session post a `Spec: <link>` comment on each GitHub issue after its spec
+   is merged, so the issue points to the spec? Recommended: yes, one comment per issue, as josecelano-bot.
+7. **Model and parallelism:** specs are copy-work from the issue bodies. Run one batch session at a time on a cheaper
    model, or two in parallel? Recommended: one at a time, in the order below, because the maintainer reviews each PR.
 
 ## Subissues
@@ -120,12 +122,17 @@ Order: the issues that other specs already reference come first (1, 2), then the
 Per batch, the sub-issue session follows the sub-issue process of the coordinator model: write the specs from the issue
 bodies (original problem statement kept, unknowns as open questions), set the frontmatter (`github-issue`, `epic`,
 `spec-path`, `status`, `last-updated-utc`), run `linter all` and the frontmatter validator, and open one spec-only
-pull request that says `Related to #n`. The GitHub issues themselves are not edited by the batches, except the
-maintainer-approved close decisions he performs.
+pull request that says `Related to #n`. A batch does not edit the body of a GitHub issue. Once its spec PR is merged,
+the batch session posts one comment on each issue with the link to the merged spec (a short `Spec:` line), as
+josecelano-bot, if the maintainer approves this in Open Question 6; this is how each GitHub issue comes to point to its
+spec. The close decisions stay with the maintainer.
 
-For these sub-issues the default completion policy of the template reduces to: automatic checks (`linter all` and the
-frontmatter validator) pass, every issue of the batch has a spec whose frontmatter matches its folder, and the EPIC
-table rows named in the batch exist. There is no manual verification scenario because no code changes.
+For these sub-issues the default completion policy of the template applies with one adaptation: automatic checks
+(`linter all` and the frontmatter validator) pass, every issue of the batch has a spec whose frontmatter matches its
+folder, and the EPIC table rows named in the batch exist. The manual verification scenario is: after the merge, open
+each spec of the batch from the link in its GitHub issue comment, and check that the folder name, `github-issue`,
+`spec-path` and `epic` agree with the issue and that the body matches the issue text. The session records the result in
+the sub-issue's progress log. No exception to the template's manual verification rule is claimed.
 
 ### Phase 1: Referenced work
 
@@ -136,7 +143,7 @@ table rows named in the batch exist. There is no manual verification scenario be
 
 - Outcome: batches 3 to 6 merged and the skip and close decisions recorded.
 - Exit criteria: the triage table has no `Decide` row left, and a script check lists no open issue without a folder
-  other than the skip list.
+  other than the skip list and #2986 and #3095 (EPIC #1347 work, out of scope here).
 
 ## Progress Tracking
 
@@ -157,14 +164,18 @@ table rows named in the batch exist. There is no manual verification scenario be
 ### Progress Log
 
 - 2026-12-02 17:58 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Drafted the EPIC from the triage of the 43 issues without a spec; no per-issue spec is written until the maintainer approves it.
+- 2026-12-02 18:36 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Addressed CodeRabbit round 1 on PR #3149: spec-link comment step and Open Question 6, manual verification scenario, #2986 and #3095 exempt from the exit check.
 
 ## Acceptance Criteria
 
-- [ ] AC1: Every issue of the triage table that is not on the skip list or closed has a spec in `docs/issues/open/`.
+- [ ] AC1: Every issue of the triage table that is not on the skip list or closed has a spec in `docs/issues/open/`. The
+  open issues without a folder at close-out are only the skip list and #2986 and #3095.
 - [ ] AC2: The skip list and every close decision are recorded here with the reason.
 - [ ] AC3: Every spec matches its GitHub issue body; no scope was added and unknowns are open questions.
 - [ ] AC4: The EPIC tables of #2003, #2278 and #2758 list their children, as the maintainer decided in Open Question 3.
 - [ ] AC5: `linter all` and the frontmatter validator pass in every batch pull request.
+- [ ] AC6: Every issue with a spec has a comment (or, if the maintainer decides otherwise, another recorded way) that
+  points to its merged spec, and the manual verification scenario is recorded per batch.
 
 ### Acceptance Verification
 
@@ -175,6 +186,7 @@ table rows named in the batch exist. There is no manual verification scenario be
 | AC3 | TODO | Batch pull requests |
 | AC4 | TODO | Batch 1 and 2 pull requests |
 | AC5 | TODO | Batch pull request checks |
+| AC6 | TODO | Issue comments and the progress log of each batch |
 
 ## Risks and Trade-offs
 
