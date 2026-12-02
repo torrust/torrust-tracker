@@ -8,8 +8,8 @@ epic: null
 github-issue: 3137
 spec-path: docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md
 branch: "3137-do-not-block-on-workflow-run-approval-spec"
-related-pr: null
-last-updated-utc: "2026-12-02 17:41"
+related-pr: 3141
+last-updated-utc: "2026-12-02 18:46"
 semantic-links:
   skill-links:
     - create-issue
@@ -187,6 +187,7 @@ Use a Conventional Commit message with the narrow affected scope, for example `d
 - 2026-12-02 17:20 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft in the session, with the recommendation of each open question; the questions are recorded as resolved - section Questions Resolved at Review
 - 2026-12-02 17:39 UTC - Claude Code (Claude Fable 5.2) - The maintainer replaced the body of issue #3137 with the body made from the approved specification - https://github.com/torrust/torrust-tracker/issues/3137
 - 2026-12-02 17:41 UTC - Claude Code (Claude Fable 5.2) - The maintainer chose a specification-only pull request first; branch renamed to `3137-do-not-block-on-workflow-run-approval-spec` and the specification moved to `docs/issues/open/` - this file
+- 2026-12-02 18:46 UTC - Claude Code (Claude Fable 5.2) - Opened the specification-only pull request #3141. GitHub created no workflow run at all for its first head commit in 60 minutes (no run that waits for approval either), while pull requests opened later got runs; recorded as a risk - https://github.com/torrust/torrust-tracker/pull/3141
 
 ## Acceptance Criteria
 
@@ -250,6 +251,7 @@ Notes:
 - **The note is missed.** It is a plain statement in the agent's output, so a contributor who is away can miss it. The waiting runs stay visible on the pull request, which is where a maintainer looks.
 - **The loop grows.** Five more lines in a snippet agents copy, and the loop now keeps a little state (a count per head commit). `AGENTS.md` prefers Rust when logic is stateful or worth testing on its own (Engineering Policy 3). The snippet stays shell here because the change is small; a Rust tool that waits for checks would be its own issue. Mitigation: M2 runs every branch, and the lines are plain shell arithmetic.
 - **A harness without exit notifications.** There the agent reads the output file when it looks; the behavior is the same, only later.
+- **A head commit with no workflow run at all.** When GitHub creates no run for a head commit, there is neither a check nor a run that says `action_required`, so the loop waits without a word, before and after this change. It happened on the first head commit of pull request #3141. Left out of this issue: it is not about approval, and what an agent may do then (wait, tell the contributor, push the next real change) is its own question.
 - **Assumption:** `gh run list --commit <sha> --json conclusion` keeps reporting `action_required` for runs that wait for approval, as the loop already assumes since issue #3037.
 
 ## Implementation Completion Review
@@ -264,5 +266,5 @@ After implementation, compare the result with this specification. Record invalid
 ## References
 
 - Related issues: #3137, #3037 (made the wait loop end when the runs wait for approval)
-- Related PRs: None yet
+- Related PRs: #3141 (specification only)
 - Related ADRs: `docs/adrs/20261124182709_review_pull_requests_without_a_mandatory_reviewer.md`
