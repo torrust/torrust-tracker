@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: done
 priority: p2
 epic: 2758
 github-issue: 2766
-spec-path: docs/issues/open/2766-2758-daemon-json-logging/ISSUE.md
+spec-path: docs/issues/closed/2766-2758-daemon-json-logging/ISSUE.md
 branch: "2766-daemon-json-logging"
-related-pr: null
-last-updated-utc: "2026-12-01 09:16"
+related-pr: 3081, 3083, 3103, 3114, 3127, 3135
+last-updated-utc: "2026-12-02 13:10"
 semantic-links:
   skill-links:
     - create-issue
@@ -21,7 +21,7 @@ semantic-links:
     - docs/issues/open/2758-cli-output-contract-tools-migration/EPIC.md
     - docs/issues/open/2387-review-tracker-lifecycle-logs/EPIC.md
     - docs/issues/open/2387-review-tracker-lifecycle-logs/decisions.md
-    - docs/issues/open/2766-2758-daemon-json-logging/decisions.md
+    - docs/issues/closed/2766-2758-daemon-json-logging/decisions.md
 ---
 
 <!-- skill-link: create-issue -->
@@ -199,7 +199,7 @@ For the test-producing tasks (T4 to T7), use the `write-unit-test` skill and wor
 - [x] Evidence-based implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Committer verified spec progress is up to date before commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -220,6 +220,7 @@ For the test-producing tasks (T4 to T7), use the `write-unit-test` skill and wor
 - 2026-12-01 16:48 UTC - Claude Code (Sonnet 5.5) - Third pull request of the issue (T6, T7): `startup_failure`, `usage_error`, `help` and `panic` records written directly to stderr, `exit_code()` per startup error (2 for argument and configuration errors, 1 for runtime failures and panics), the panic hook, and `invalid_sources.rs` moved to exit 2.
 - 2026-12-01 20:09 UTC - Claude Code (Sonnet 5.5) - Fourth pull request of the issue (T8 to T10): `docs/logging.md` and the review of the other documents, manual verification V1 to V5 recorded, follow-ups #3122, #3124 and #3125 filed.
 - 2026-12-02 12:17 UTC - Claude Code (Sonnet 5.5) - PR 3127 merged; completion review recorded in `implementation-retrospective.md`. The spec stays in `open/`: M3 is `FAILED` (#3125) and AC8 has partial evidence (M5 `BLOCKED`), so the maintainer decides whether to close #2766 and move the spec.
+- 2026-12-02 13:10 UTC - Claude Code (Sonnet 5.5) - Close-up PR: the spec moves to `docs/issues/closed/` and its body says `Closes #2766`, as the `open-pull-request` and `cleanup-completed-issues` skills say. M3 `FAILED` (#3125) and AC8 with partial evidence stay recorded as they are.
 
 ## Acceptance Criteria
 

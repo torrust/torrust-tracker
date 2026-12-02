@@ -6,7 +6,7 @@ epic: null
 github-issue: 2387
 spec-path: docs/issues/open/2387-review-tracker-lifecycle-logs/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-01 17:51"
+last-updated-utc: "2026-12-02 13:10"
 semantic-links:
   skill-links:
     - create-issue
@@ -18,7 +18,7 @@ semantic-links:
     - docs/issues/open/2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md
     - docs/issues/open/2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs-debug.md
     - docs/issues/open/2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs-statistics-disabled.md
-    - docs/issues/open/2766-2758-daemon-json-logging/ISSUE.md
+    - docs/issues/closed/2766-2758-daemon-json-logging/ISSUE.md
     - docs/issues/open/2758-cli-output-contract-tools-migration/EPIC.md
     - docs/issues/closed/1488-overhaul-tracker-shutdown/EPIC.md
     - src/app.rs

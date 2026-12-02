@@ -1,6 +1,6 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/2766-2758-daemon-json-logging/ISSUE.md
+issue-spec: docs/issues/closed/2766-2758-daemon-json-logging/ISSUE.md
 last-updated-utc: "2026-11-27 11:20"
 ---
 

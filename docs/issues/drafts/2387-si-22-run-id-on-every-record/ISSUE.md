@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-22-run-id-on-every-record/ISSUE.md
 branch: "{issue-number}-2387-si-22-run-id-on-every-record-spec"
 related-pr: null
-last-updated-utc: "2026-12-01 20:14"
+last-updated-utc: "2026-12-02 13:10"
 semantic-links:
   skill-links:
     - create-issue
@@ -17,7 +17,7 @@ semantic-links:
     - docs/issues/open/2387-review-tracker-lifecycle-logs/EPIC.md
     - docs/issues/open/2387-review-tracker-lifecycle-logs/decisions.md
     - .claude/skills/create-issue/SKILL.md
-    - docs/issues/open/2766-2758-daemon-json-logging/ISSUE.md
+    - docs/issues/closed/2766-2758-daemon-json-logging/ISSUE.md
     - packages/configuration/src/v3_0_0/logging.rs
 ---
 
