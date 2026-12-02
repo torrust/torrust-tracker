@@ -63,8 +63,8 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Reviewer finding ID: NA
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3155#discussion_r4775419330
 - Concern: The caveat called durations upper bounds for the work, but a background call records only the launch.
-- Solution: The claim now applies to foreground calls and the background caveat says their hours exclude later work.
-- Current-tree verification: Read the Caveats section: it limits the claim to foreground calls and the last caveat excludes later background work.
+- Solution: The upper-bound claim was first limited to foreground calls and the background caveat now says their hours exclude later work. F5 later removed the upper-bound claim altogether.
+- Current-tree verification: Read the Caveats section on the current tree: no duration is called an upper bound, and the last caveat excludes later background work.
 - Resolution reference: docs(research): [#2003] address CodeRabbit findings on durations, poller count and loop totals
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3155#discussion_r4775479017
@@ -103,7 +103,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3155#discussion_r4775522977
 - Concern: A foreground call ending in `&` returns at launch, so its duration is shorter than the work it starts.
 - Solution: The caveat now covers a trailing `&` and states that 6 of 33,634 calls end in `&`; detaching in the middle of a command was not counted.
-- Current-tree verification: Counted foreground Bash calls whose command ends in a single `&`: 6 of 33,634; read the Caveats section for the new text.
+- Current-tree verification: Counted foreground Bash calls whose command ends in a single `&`: 6 of 33,634; the Caveats section states this count and, after F5, no longer applies an upper-bound claim to foreground calls.
 - Resolution reference: docs(research): [#2003] qualify the foreground duration caveat for detached commands
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3155#discussion_r4775581826
@@ -127,6 +127,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - 2026-12-02 20:35 UTC - Review 6158168005 by `claude[bot]` is not from a listed reviewer account and was not processed; the maintainer was told.
 - 2026-12-02 20:35 UTC - CodeRabbit comment 4775558808 only confirms the F1 fix and carries no finding.
 - 2026-12-02 20:45 UTC - Added F5 (round 3) after its fix was pushed and the thread was replied to.
+- 2026-12-02 20:48 UTC - Updated the F1 and F4 solution and verification text so that they describe the current tree after F5, and ran the validation script again.
 
 ## Completion Rules
 
