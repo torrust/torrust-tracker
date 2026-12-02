@@ -328,12 +328,24 @@ On 2026-12-01, the node ran `TORRUST_GIT_HOOKS_LOG_DIR=.tmp ./contrib/dev-tools/
 
 At the published tip titled `docs(issues): [#3073] re-anchor the link list after draft-path wording`, `linter all` ran 2026-12-01 23:26:10–23:27:00 UTC (wall 50 s), exit 0. The node then ran `TORRUST_GIT_HOOKS_LOG_DIR=.tmp ./contrib/dev-tools/git/hooks/pre-push.sh` at that same tip 23:27:00–23:31:13 UTC (wall 253 s), exit 0. It printed six passing checks in order: nightly format, nightly workspace check, nightly documentation build, nightly library documentation build, stable workspace packaging and stable full workspace tests. The earlier failed pre-push run remains recorded above as the result before the stable toolchain was installed; the later run establishes a full pre-push pass at the published tip.
 
+On 2026-12-02, the node ran `TORRUST_GIT_HOOKS_LOG_DIR=.tmp ./contrib/dev-tools/git/hooks/pre-commit.sh` in a clean checkout for each of the following five changes, with each change staged on its parent. All five runs printed thirteen passing checks and exited 0. Installed versions were `rustc 1.102.0-nightly (75a3786af 2026-11-30)`, `cargo 1.102.0-nightly (39eba940b 2026-11-27)`, `rustc 1.100.1 (20ddd0171 2026-11-25)`, `cargo 1.100.1 (3acc79c0c 2026-11-05)` and `linter 0.2.0`. The cgroup samples in the node log cover a shared cgroup and are not measurements of individual runs.
+
+| Staged change named by subject | UTC interval on 2026-12-02 | Wall | Exit |
+| --- | --- | --- | --- |
+| `docs(tests): [#3073] list native tracker fixture files` | 00:00:28–00:02:34 | 126 s | 0 |
+| `docs(skills): [#3073] fetch develop into the ref the scan reads` | 00:02:34–00:04:08 | 94 s | 0 |
+| `docs(skills): [#3073] check workflow actions against full policy` | 00:04:08–00:05:41 | 93 s | 0 |
+| `docs(issues): [#3073] include the review audit in link verification` | 00:05:41–00:06:50 | 69 s | 0 |
+| `docs(issues): [#3073] record staged hooks and full pre-push pass` | 00:06:51–00:08:06 | 75 s | 0 |
+
+At the tip titled `docs(issues): [#3073] record staged hooks and full pre-push pass`, `linter all` ran 2026-12-02 00:08:06–00:08:48 UTC (wall 42 s), exit 0; its Markdown, local-link, YAML, TOML, spelling, Clippy, Rust formatting and shell checks each reported success. The node then ran `TORRUST_GIT_HOOKS_LOG_DIR=.tmp ./contrib/dev-tools/git/hooks/pre-push.sh` there 00:08:48–00:10:51 UTC (wall 123 s), exit 0. It printed six passing checks in order: nightly format, nightly workspace check, nightly documentation build, nightly library documentation build, stable workspace packaging and stable full workspace tests. This run used the installed nightly and stable versions above.
+
 ## File-set assessment
 
-The sixteen prepared commits change exactly the thirty files planned under T1 to T15. The hook changes by one comment in `STEPS`, with its thirteen executable entries unchanged. The issue specification and this evidence file make the base plan thirty-two files. The required pull-request review audit adds one process artifact when committed.
+The sixteen prepared commits change exactly the thirty files planned under T1 to T15. The hook changes by one comment in `STEPS`, with its thirteen executable entries unchanged. The issue specification and this evidence file make the base plan thirty-two files. The committed pull-request review audit adds one process artifact, bringing the branch to thirty-three changed files.
 
 No implementation retrospective is presently required: the row changes remain supported by their bases, no specification decision changed, and the replay produced no reusable lesson. No issue-local agent reply file or legacy review report is presently required by this work. Add each such file only if its condition occurs; pull-request review findings use the separate audit record.
 
 ## Failures and Follow-up
 
-M3's rendered-page and anchor checks passed by the API method, and browser navigation passed at the observed thirty-two-file tip. The review audit and any later conditional artifact remain to be observed after publication. The earlier pre-push hook exited 1 at the stable-toolchain step, then the later run passed all six checks after the stable toolchain was installed. The new changes after the observed tip still need node checks. No issue-local agent reply artifact was required by this work.
+M3's rendered-page and anchor checks passed by the API method, and browser navigation passed at the observed thirty-two-file tip. The committed review audit and any later conditional artifact remain to be observed after publication. The earlier pre-push hook exited 1 at the stable-toolchain step, then later runs passed all six checks after the stable toolchain was installed. The audit and this evidence change still need node checks. No issue-local agent reply artifact was required by this work.
