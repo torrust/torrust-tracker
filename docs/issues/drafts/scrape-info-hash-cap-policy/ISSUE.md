@@ -1,0 +1,294 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: task
+status: draft
+priority: p3
+epic: null
+github-issue: null
+spec-path: docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md
+branch: "scrape-info-hash-cap-policy-spec"
+related-pr: null
+last-updated-utc: "2026-12-02 17:50"
+semantic-links:
+  skill-links:
+    - create-issue
+  related-artifacts:
+    - .claude/skills/create-issue/SKILL.md
+    - docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md
+    - docs/adrs/20261005124222_cap_scrape_info_hashes_per_protocol.md
+    - docs/issues/closed/2417-2411-verify-http-scrape-info-hash-limit/ISSUE.md
+    - packages/http-protocol/src/v1/requests/scrape.rs
+    - packages/udp-protocol/src/request.rs
+    - packages/udp-server/src/server/receiver.rs
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #[To be assigned] - Decide the policy for a scrape above the info-hash cap: reject, or keep dropping as a registered tolerance
+
+## Goal
+
+Settle, with evidence, what the tracker does when a scrape request carries more info hashes than
+the per-protocol cap, and make the outcome observable. Either the over-cap scrape is rejected on
+both protocols, or the silent truncation is registered as a deliberate tolerance (with the
+evidence of real clients) and counted.
+
+## Background
+
+The ADR
+[Reject malformed inbound protocol values unless real clients need the tolerance](../../../adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md)
+(issue #2842) lists "Scrape above the info-hash cap" in its inventory of existing leniencies:
+extra hashes are dropped on both protocols, with no metric. Its task T4 asked for one follow-up
+issue per leniency. This is the one for the scrape cap. Sibling leniencies (announce `port = 0`,
+`num_want`, the HTTP `ip` parameter, the cross-cutting rejection counter) have their own issues
+and are out of scope here.
+
+### Behavior on `develop` (verified 2026-12-02)
+
+| Protocol | Cap | Where | Over-cap behavior |
+| -------- | --- | ----- | ----------------- |
+| HTTP | `MAX_SCRAPE_INFO_HASHES = 100` | `packages/http-protocol/src/v1/requests/scrape.rs`, `extract_info_hashes`: `.take(MAX_SCRAPE_INFO_HASHES)` | First 100 `info_hash` parameters kept; the rest are neither counted, decoded nor validated, so an invalid value past the 100th is ignored. The response is a normal success with up to 100 entries. |
+| UDP | `MAX_SCRAPE_INFO_HASHES = 74`, computed from `MAX_PACKET_SIZE` | `packages/udp-protocol/src/request.rs`, `Request::parse_bytes`: `.take(max_scrape_info_hashes)` | First 74 kept. A trailing partial hash is already rejected ("Invalid info hash list"). |
+
+The decision to truncate silently was recorded on 2026-10-05 in
+[ADR 20261005124222](../../../adrs/20261005124222_cap_scrape_info_hashes_per_protocol.md) and the
+closed spec of
+[#2417](../../closed/2417-2411-verify-http-scrape-info-hash-limit/ISSUE.md) (option A, "No log or
+metric for truncation"). That decision predates the tolerance ADR, so it carries no evidence of
+client behavior and no metric, which the tolerance ADR now requires for a kept leniency. Option B
+(reject) was set aside there because it "breaks clients that send more than N today", without
+evidence that any such client exists. The original Warp HTTP tracker rejected over-cap scrapes.
+
+### Finding to account for: UDP over-cap is mostly invisible to the parser
+
+The UDP server reads each datagram into a `MAX_PACKET_SIZE` (1496-byte) buffer
+(`packages/udp-server/src/server/receiver.rs`). The 74-hash scrape is exactly 1496 bytes
+(`16 + 74 * 20`). A datagram with more hashes is cut by the kernel at 1496 bytes, so the parser
+receives exactly 74 hashes and no remainder. Consequences for this issue:
+
+- The parser's own `take(74)` only fires for payloads parsed outside a socket.
+- A counter placed in the parser cannot observe an over-cap UDP scrape from the wire.
+- Rejecting an over-cap UDP scrape needs the receiver to tell a datagram that filled the buffer
+  from one that fit (for example a buffer one byte larger than the cap), which is a change to the
+  receive path and has a cost on the hot path.
+- BEP 15 itself says "up to about 74 torrents": 74 is a transport limit, not a policy. A client
+  that follows the BEP never exceeds it, and the HTTP cap of 100 is a policy value with no BEP
+  behind it (BEP 48 sets no maximum).
+
+## Decision to make
+
+| Option | Behavior | Notes |
+| ------ | -------- | ----- |
+| A. Keep, register, count | Keep truncating; add a row to the ADR's register of tolerances with evidence; add a counter incremented when a scrape is truncated | No client breaks. The counter makes the leniency observable and gives the "reconsider when" data. On UDP the counter needs the receive-path change above, or UDP is documented as not observable. |
+| B. Reject over-cap | Bencoded `failure reason` on HTTP; an error response on UDP | Explicit, matches the ADR's default (reject malformed values). Breaks any client that sends more than the cap today. |
+| C. Split | Reject on HTTP (where the cap is a pure policy value and the client can split requests), keep UDP truncation (a transport limit the kernel already enforces) | Protocols disagree on the verdict; the ADR's rule 7 allows that only for a range one wire format cannot express, so this needs the maintainer's explicit exception. |
+
+**Proposed conclusion (to be confirmed by the maintainer): option A, "keep, with counter".**
+Reasons:
+
+1. Over-cap is not malformed input: every hash in the request is valid, and the extra ones are
+   simply beyond what the tracker serves per request. The tolerance ADR targets malformed
+   values.
+2. The two decisions in ADR 20261005124222 were taken explicitly, one issue ago, by the
+   maintainer. Reversing them needs data, not a principle; the counter produces that data.
+3. Truncation is the only option that costs real clients nothing, and the cost of keeping it
+   (a client sees fewer entries than it asked for) is bounded and detectable by the client
+   (fewer entries than hashes sent).
+4. If the counter later shows no real client exceeds the cap, switching to rejection is a small,
+   safe change ("Reconsider when" column).
+
+The evidence for option A must be gathered in T1 before it is registered; the proposed
+conclusion is not itself evidence.
+
+## Scope
+
+### In Scope
+
+- T1 research: what real clients do above the cap. Candidates to check from their source and
+  documentation, not from memory: Transmission (multi-scrape batch size and its fallback when the
+  tracker rejects), libtorrent and qBittorrent (one info hash per scrape), rTorrent, Deluge, and
+  scraping tools such as `torrust-tracker-client`. Record what each sends, with links, in the
+  spec evidence. Use the `research-external-evidence` skill.
+- Decide A, B or C with the maintainer and record it (see "Architectural Decisions").
+- Implement the decision:
+  - A: register the tolerance in the ADR; add a counter (name and labels in line with the
+    cross-cutting rejection-counter issue); document the behavior in the HTTP and UDP protocol
+    docs and the REST/HTTP documentation that mentions the limit.
+  - B or C: change the parsers or the receive path to reject, with tests; document the new
+    behavior.
+- Tests pinning the chosen behavior at both boundaries (HTTP 100/101, UDP 74/75).
+
+### Out of Scope
+
+- Changing the cap values (74, 100) or making them configurable.
+- Rate limiting and total-load protection (EPIC #2411).
+- The other inventory leniencies (announce `port = 0`, `num_want`, HTTP `ip`, `left`) and the
+  cross-cutting rejection counter itself. This issue only adds, or reuses, a counter for its own
+  event.
+- The 1000-hash local probe and the cap's value: already settled in #2417.
+
+## Architectural Decisions
+
+- Related ADRs:
+  `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`,
+  `docs/adrs/20261005124222_cap_scrape_info_hashes_per_protocol.md`.
+- ADRs to create: none expected. If the outcome is B or C, the scrape cap ADR is superseded or
+  amended (decide with the `create-adr` skill when the maintainer chooses). If the outcome is A,
+  the register in the tolerance ADR gets its first row and the scrape cap ADR's "no metric" line
+  is updated.
+
+## Design and Ownership Review
+
+Not applicable, except one point for option A or B on UDP: any change to the receive buffer
+(`Receiver`) is on the request hot path and must be checked against the performance of the
+current loop (see the UDP main-loop simplification draft) before it is chosen.
+
+## Bug-Fix Process
+
+Not applicable. The behavior matches its recorded ADR; the issue is a policy and observability
+gap, not a defect.
+
+## Regression Test Strategy
+
+Not applicable.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+| ID | Status | Task | Notes / Expected Output |
+| -- | ------ | ---- | ----------------------- |
+| T1 | TODO | Research real client behavior above the cap | Evidence file in the issue folder: per client, how many hashes per scrape, source links, and what it does on a failure or a short response. Decides whether A is justified. |
+| T2 | TODO | Maintainer decision A, B or C | Recorded in the progress log with the reasons. |
+| T3 | TODO | Settle the counter shape | Name and labels agreed with the cross-cutting rejection-counter issue, or a dedicated truncation counter. For UDP: decide the receive-path change or the documented blind spot. |
+| T4 | TODO | Implement the decision | A: counter on HTTP (and UDP if feasible), docs, register row. B or C: rejection on the chosen protocols, error responses, docs. |
+| T5 | TODO | Tests at both boundaries | HTTP 100/101 and UDP 74/75 with literal counts, through the parser and the server (socket-level for HTTP; a `handle_packet` or receiver-level test for UDP, since the socket truncates). |
+| T6 | TODO | Update the ADR register and the closed-spec cross-references | Tolerance ADR register row (A) or amended inventory row (B, C). |
+
+## Commit Points
+
+| Task | Coherent change set | Commit policy |
+| ---- | ------------------- | ------------- |
+| T1 | Research evidence file | Commit after review of the evidence. |
+| T3 | Counter name and labels (spec or ADR text only) | Commit after the maintainer agrees. |
+| T4 | Behavior change or counter, with its docs | Commit after focused validation and required review. |
+| T5 | Boundary tests per protocol | Commit after focused validation and the test design review. |
+| T6 | ADR register and inventory update | Commit after `linter all`. |
+
+For test-producing work, use the `write-unit-test` skill, complete the prose-first
+Arrange-Act-Assert review, and sign every commit with GPG.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [ ] Folder-style spec drafted in `docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md`
+- [ ] Spec reviewed and approved by user/maintainer
+- [ ] GitHub issue created and issue number added to this spec
+- [ ] Spec-only PR merged into `develop` before implementation
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Evidence-based implementation completion review recorded
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+- 2026-12-02 17:50 UTC - Claude Code (Claude Sonnet 5.5) - Drafted the spec from the #2842 ADR inventory; verified the behavior against `torrust/develop` at `7db78c6a5`.
+
+## Acceptance Criteria
+
+- [ ] AC1: The over-cap scrape policy is decided by the maintainer and recorded with the evidence from T1.
+- [ ] AC2: If kept (A): the tolerance is registered in the ADR (tolerated value, normalized-to value, evidence, metric, "reconsider when"), and a counter makes each truncated scrape observable on HTTP. For UDP the counter exists, or the spec and docs state why it cannot observe the wire case.
+- [ ] AC3: If rejected (B or C): an over-cap scrape on the chosen protocols gets an error response and does not reach `tracker-core`; the other protocol's behavior is documented.
+- [ ] AC4: Tests pin the behavior at HTTP 100/101 and UDP 74/75 with literal counts.
+- [ ] AC5: Documentation that states the scrape limit matches the final behavior.
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+- `cargo test -p torrust-tracker-http-protocol -p torrust-tracker-udp-protocol -p torrust-tracker-udp-server -p torrust-axum-http-server`
+- Pre-push checks
+
+### Manual Verification Scenarios
+
+Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| -- | -------- | ---------------------------- | --------------- | ------ | -------- |
+| M1 | HTTP scrape with 101 info hashes against a local tracker | `curl` with 101 `info_hash` parameters | A: 100 entries and the counter incremented by 1. B or C: bencoded failure reason | TODO | `manual-verification-evidence.md` section V1 |
+| M2 | UDP scrape with 75 info hashes | `torrust-tracker-client` UDP scrape with 75 hashes, checking the transmitted count | A: 74 entries (counter per T3). B: error response | TODO | `manual-verification-evidence.md` section V2 |
+
+Record the toolchain or runtime for every validation command result.
+
+### Disposable Verification Scripts
+
+None planned.
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence |
+| ----- | ---------------------- | -------- |
+| AC1 | TODO | |
+| AC2 | TODO | |
+| AC3 | TODO | |
+| AC4 | TODO | |
+| AC5 | TODO | |
+
+## Risks and Trade-offs
+
+- **Rejecting breaks unknown clients.** A client that sends more than 100 hashes over HTTP today
+  works and would start failing. Mitigation: T1 evidence first, and the counter before any
+  switch to rejection. Transmission is believed to batch scrapes below the cap and to shrink its
+  batch when a tracker complains; that must be verified in T1, not assumed.
+- **Tolerance on a valid value is a different case from the ADR's malformed values.** Registering
+  it in the "tolerances" table may stretch the table's meaning; the maintainer decides whether the
+  register is the right place or whether the scrape ADR's own "Consequences" is enough.
+- **UDP cannot be counted or rejected cheaply.** The kernel truncation at `MAX_PACKET_SIZE` hides
+  over-cap datagrams. A larger receive buffer to detect them touches the hot path; the benefit is
+  one counter on a case that BEP-conforming clients never produce.
+- **The two protocols may disagree** under option C. The ADR's rule 7 requires a maintainer
+  exception.
+- **Counter cardinality and ownership.** A per-protocol counter with no per-client labels is
+  safe; labels must follow the cross-cutting rejection-counter issue to avoid two conventions.
+- **Not abuse protection.** Per ADR 20261005124222, a per-request cap bounds one request, not
+  total load; this issue does not change that.
+
+## Open Questions for the Maintainer
+
+1. Is "keep, with counter" (A) acceptable as the starting position, subject to the T1 evidence?
+2. Is an over-cap scrape a "malformed value" under the tolerance ADR, or a valid request outside
+   a policy limit that the register does not need to cover?
+3. Should the counter be this issue's own, or an instance of the cross-cutting rejection counter
+   (and so wait for it)?
+4. For UDP: accept the documented blind spot, or change the receive buffer to detect an
+   over-cap datagram?
+5. Is C (protocols disagree) ever acceptable here, given rule 7?
+6. Should the HTTP rule "values past the cap are not decoded or validated" stay, or should the
+   parameters past the cap at least be counted?
+
+## Implementation Completion Review
+
+- Retrospective: `Not yet assessed`
+- If needed, create `implementation-retrospective.md` from
+  `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md`; otherwise record in the progress log why none
+  was needed.
+
+## References
+
+- Parent record: issue #2842 (tolerance ADR) and its task T4
+- Closed spec: [#2417](../../closed/2417-2411-verify-http-scrape-info-hash-limit/ISSUE.md)
+- ADRs: `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`,
+  `docs/adrs/20261005124222_cap_scrape_info_hashes_per_protocol.md`
+- BEP 15 (UDP, "up to about 74 torrents"), BEP 48 (HTTP scrape)
+- EPIC #2411 (spam and abuse resistance)
