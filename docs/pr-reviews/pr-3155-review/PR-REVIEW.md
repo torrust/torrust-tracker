@@ -52,6 +52,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 | F2 | review-finding:pr-3155-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3155-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3155-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3155-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -107,11 +108,25 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3155#discussion_r4775581826
 
+### F5 - Foreground durations can understate work detached in the middle of a command
+
+- PR number: 3155
+- Source review ID: 6158521193
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3155#discussion_r4775668194
+- Concern: a foreground command can detach work with `&` in the middle, not only at its end, so F1 and F4 should not stay recorded as fixed while the document still applies the upper-bound claim to those calls.
+- Solution: the document no longer calls any duration an upper bound and states that foreground calls can detach work and that the dataset does not show how many do.
+- Current-tree verification: read the Caveats section of the research document: no "upper bound" statement remains for foreground calls.
+- Resolution reference: docs(research): [#2003] drop the upper-bound claim for foreground durations
+- Follow-up PR URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3155#discussion_r4775733030
+
 ## Processing Log
 
 - 2026-12-02 20:35 UTC - Started audit. Late start: the replies to F1 to F4 were posted and the threads resolved before this record existed; it is created now from the template and the reply URLs are filled in from GitHub.
 - 2026-12-02 20:35 UTC - Review 6158168005 by `claude[bot]` is not from a listed reviewer account and was not processed; the maintainer was told.
 - 2026-12-02 20:35 UTC - CodeRabbit comment 4775558808 only confirms the F1 fix and carries no finding.
+- 2026-12-02 20:45 UTC - Added F5 (round 3) after its fix was pushed and the thread was replied to.
 
 ## Completion Rules
 
