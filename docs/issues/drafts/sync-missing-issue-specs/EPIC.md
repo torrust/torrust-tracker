@@ -1,0 +1,190 @@
+---
+schema-version: 1
+doc-type: epic
+status: draft
+epic: null
+github-issue: null
+spec-path: docs/issues/drafts/sync-missing-issue-specs/EPIC.md
+epic-owner: josecelano
+last-updated-utc: "2026-12-02 17:58"
+semantic-links:
+  skill-links:
+    - create-issue
+  related-artifacts:
+    - .claude/skills/create-issue/SKILL.md
+    - docs/issues/README.md
+    - docs/issues/open/README.md
+    - docs/issues/drafts/README.md
+---
+
+<!-- skill-link: create-issue -->
+
+# EPIC #[To be assigned] - Give Every Open GitHub Issue Its Spec in the Repository
+
+**Parent EPIC:** none.
+
+## Goal
+
+Make the repository the source of truth for the work items: every open GitHub issue that is meant to be worked on has a
+folder-style specification under `docs/issues/open/`, and the GitHub issue points at it, not the reverse. An open issue
+that deliberately has no specification has a recorded reason in this EPIC, and an obsolete one is closed.
+
+## Why This Is Needed
+
+On 2026-12-02 (base `torrust/develop` at `7db78c6a5`) 45 open issues of `torrust/torrust-tracker` had no folder under
+`docs/issues/open/`, `docs/issues/drafts/` or `docs/issues/closed/` (matched by the leading issue number of the
+folder name). Their scope lives only in GitHub issue bodies and comments, which agents cannot review in a pull request
+and which drift from the repository. Two of the 45, #2986 and #3095, belong to EPIC #1347 and are handled there; this
+EPIC covers the other 43.
+
+Process facts that shape the plan (from `create-issue` and `docs/issues/*/README.md`):
+
+- A spec for an issue that already exists goes to `docs/issues/open/{number}-{slug}/ISSUE.md` (`EPIC.md` for an
+  EPIC), with `{number}-{epic}-{slug}` for a sub-issue. `docs/issues/drafts/` is only for issues not yet on GitHub.
+- Each spec is written faithfully from the GitHub issue body and comments. No scope is invented; unknowns are open
+  questions.
+- Spec-only pull requests use `Related to #n`, never `Closes #n`.
+
+## Scope
+
+### In Scope
+
+- One specification per issue of the six batches below, written from the issue body.
+- Rows in the Subissues tables of EPIC #2003, EPIC #2278 and EPIC #2758 for the issues that belong to them (see
+  Open Question 3).
+- An EPIC specification for #1457 (Docker Security Overhaul), which has five sub-issues on GitHub and no spec.
+- Recording the skip list and the close decisions in this EPIC.
+
+### Out of Scope
+
+- Implementing any of the issues.
+- #2986 and #3095 (EPIC #1347 work).
+- Changing the scope of an issue while copying it into a spec. A scope change is a separate maintainer decision on the
+  issue itself.
+- Closing GitHub issues. Only the maintainer closes them; this EPIC lists the proposals.
+
+## Triage of the 43 Issues
+
+| Group | Issues | Decision |
+| --- | --- | --- |
+| Batch 1 | #3122, #3124, #3125 | Create specs (EPIC #2758 follow-ups) |
+| Batch 2 | #2969, #2972, #2973, #2974, #2976, #2977, #2978, #2979, #2980, #2981 (parent #2003), #2982 (parent #2278) | Create specs |
+| Batch 3 | #3069, #3085, #2941, #3058, #3087, #3137, #2332 | Create specs; #2332 is partly fixed on `develop` (`security/` is now in `docs/index.md`), verify first |
+| Batch 4 | #1457 (EPIC), #1458, #1461 | Create an EPIC spec and two specs; #1459, #1460, #1463 are already archived |
+| Batch 5 | #1372, #909, #1676, #831 | Create specs (benchmarking and profiling) |
+| Batch 6 | #317, #977, #1166, #163, #73, #1651, #1448 | Create specs, lowest priority; the discussion and research items are Open Question 4 |
+| Skip | #633 (Roadmap), #601 (Live Demo status), #2429 (templated documentation), #2877 (WebTorrent) | No spec. #633 and #601 are tracking pages with no work item. The discussions of #2429 and #2877 already live in `docs/discussions/2429-templated-documentation/` and `docs/discussions/2877-webtorrent-support/` |
+| Decide | #1775, #968, #1554, #70 | Open Questions 1 and 2 |
+
+Checks done against `develop` on 2026-12-02: #3069 (the upload workflow still triggers on `Generate Coverage Report (PR)`
+while the generator is named `Generate Coverage Reports (PR)`), #3085, #2941 (the allow is still in
+`packages/udp-protocol/src/lib.rs`), #3087 (the three `span.record("request_id", ...)` calls are still there) and #3125
+(`set -x` is still in `share/container/entry_script_sh`) are still real. #1775 is already done by #2765 (PR #2901):
+`console/tracker-client/src/bin/` holds only `tracker_client.rs`.
+
+## Open Questions for the Maintainer
+
+1. **#1775 (remove the legacy client binaries):** it was done by #2765 (PR #2901). Close it as completed, with no
+   spec? Recommended: yes.
+2. **#968 (Keep-Alive behind CloudFlare, an Actix report; the tracker uses Axum), #1554 (deb packages, no plan), #70
+   (release binaries, empty body) and #1448 (2025 demo-log noise):** close them, or keep them open and write a spec?
+   Recommended: close #968 and #1448 as obsolete; keep #70 and #1554 as wishes without a spec until someone plans them.
+3. **Editing other EPICs:** may the batch sub-issues add rows to the Subissues tables of the #2758 and #2003 EPIC specs
+   (and the #2278 one for #2982)? Recommended: yes, each in the PR of its batch, rows only.
+4. **Old backlog:** skip the discussion and research items (#163, #977, #1166, #73, #1651) and write specs only for
+   #317, #1448 (if kept) and the rest of Batch 6? Recommended: write all of them as `status: proposed`, copied
+   faithfully, because a spec costs little and removes the gap; but it is the maintainer's call.
+5. **Batch 2 size:** one pull request for eleven specs, or two of about five? Recommended: two.
+6. **Model and parallelism:** specs are copy-work from the issue bodies. Run one batch session at a time on a cheaper
+   model, or two in parallel? Recommended: one at a time, in the order below, because the maintainer reviews each PR.
+
+## Subissues
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`. Each batch is one sub-issue with one spec pull request and one
+session. The sub-issues are created only after the maintainer approves this EPIC.
+
+| Order | Issue | Local Spec | Status | Notes |
+| ----- | ----- | ---------- | ------ | ----- |
+| 1 | #[To be assigned] - Specs for the #2758 follow-ups (#3122, #3124, #3125) | `docs/issues/open/{number}-{epic}-specs-2758-follow-ups/ISSUE.md` | TODO | Smallest and actively referenced; adds rows 14 to 16 to EPIC #2758 (Open Question 3) |
+| 2 | #[To be assigned] - Specs for the #2003 and #2278 children (#2969 to #2982) | `docs/issues/open/{number}-{epic}-specs-2003-children/ISSUE.md` | TODO | Adds EPIC table rows; may be two sub-issues (Open Question 5) |
+| 3 | #[To be assigned] - Specs for recent bugs and chores (#3069, #3085, #2941, #3058, #3087, #3137, #2332) | `docs/issues/open/{number}-{epic}-specs-recent-bugs-and-chores/ISSUE.md` | TODO | Verify #2332 first; bugs carry the `fix-bug` sections |
+| 4 | #[To be assigned] - Specs for the Docker Security Overhaul (#1457, #1458, #1461) | `docs/issues/open/{number}-{epic}-specs-docker-security-overhaul/ISSUE.md` | TODO | One `EPIC.md` for #1457 and two `ISSUE.md` |
+| 5 | #[To be assigned] - Specs for benchmarking and profiling (#1372, #909, #1676, #831) | `docs/issues/open/{number}-{epic}-specs-benchmarking-and-profiling/ISSUE.md` | TODO | #1372 is itself an EPIC on GitHub |
+| 6 | #[To be assigned] - Specs for the old backlog (#317, #977, #1166, #163, #73, #1651, #1448) | `docs/issues/open/{number}-{epic}-specs-old-backlog/ISSUE.md` | TODO | Lowest priority; contents depend on Open Questions 2 and 4 |
+
+## Delivery Strategy
+
+Order: the issues that other specs already reference come first (1, 2), then the recent bugs (3), then the older work
+(4 to 6). The order is a schedule, not a file dependency: batches 1, 2 and 4 touch different EPIC tables.
+
+Per batch, the sub-issue session follows the sub-issue process of the coordinator model: write the specs from the issue
+bodies (original problem statement kept, unknowns as open questions), set the frontmatter (`github-issue`, `epic`,
+`spec-path`, `status`, `last-updated-utc`), run `linter all` and the frontmatter validator, and open one spec-only
+pull request that says `Related to #n`. The GitHub issues themselves are not edited by the batches, except the
+maintainer-approved close decisions he performs.
+
+For these sub-issues the default completion policy of the template reduces to: automatic checks (`linter all` and the
+frontmatter validator) pass, every issue of the batch has a spec whose frontmatter matches its folder, and the EPIC
+table rows named in the batch exist. There is no manual verification scenario because no code changes.
+
+### Phase 1: Referenced work
+
+- Outcome: batches 1 and 2 merged.
+- Exit criteria: every issue of the two batches has a spec in `docs/issues/open/`, and EPIC #2758 and #2003 list them.
+
+### Phase 2: Remaining work
+
+- Outcome: batches 3 to 6 merged and the skip and close decisions recorded.
+- Exit criteria: the triage table has no `Decide` row left, and a script check lists no open issue without a folder
+  other than the skip list.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Epic spec drafted in `docs/issues/drafts/`
+- [ ] Epic spec reviewed and approved by user/maintainer
+- [ ] Open questions answered by the maintainer
+- [ ] GitHub epic issue created and issue number added to this spec
+- [ ] Subissues created and linked in this spec
+- [ ] Subissue statuses kept up to date in the `Subissues` table
+- [ ] For each implemented subissue: automatic checks completed and recorded
+- [ ] For each implemented subissue: acceptance criteria reviewed post-implementation
+- [ ] For each implemented subissue: implementation completion review recorded
+- [ ] Epic acceptance criteria reviewed and checked off
+- [ ] Epic issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+- 2026-12-02 17:58 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Drafted the EPIC from the triage of the 43 issues without a spec; no per-issue spec is written until the maintainer approves it.
+
+## Acceptance Criteria
+
+- [ ] AC1: Every issue of the triage table that is not on the skip list or closed has a spec in `docs/issues/open/`.
+- [ ] AC2: The skip list and every close decision are recorded here with the reason.
+- [ ] AC3: Every spec matches its GitHub issue body; no scope was added and unknowns are open questions.
+- [ ] AC4: The EPIC tables of #2003, #2278 and #2758 list their children, as the maintainer decided in Open Question 3.
+- [ ] AC5: `linter all` and the frontmatter validator pass in every batch pull request.
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence |
+| ----- | ---------------------- | -------- |
+| AC1 | TODO | `gh issue list` compared with `docs/issues/` folders, recorded at close-out |
+| AC2 | TODO | This spec |
+| AC3 | TODO | Batch pull requests |
+| AC4 | TODO | Batch 1 and 2 pull requests |
+| AC5 | TODO | Batch pull request checks |
+
+## Risks and Trade-offs
+
+- A spec copied from a years-old issue may describe code that no longer exists. Mitigation: the batch session checks
+  each claim against `develop` and marks stale parts as open questions instead of rewriting scope.
+- Specs for discussion issues add maintenance cost. Mitigation: Open Question 4 lets the maintainer skip them.
+- New issues are filed while this EPIC runs. Mitigation: the final acceptance check re-runs the comparison of open
+  issues with `docs/issues/`.
+
+## References
+
+- Related issues: #1347 (handles #2986 and #3095), #2003, #2278, #2758, #1457, #1775, #2765
+- Process: `.claude/skills/create-issue/SKILL.md`, `docs/issues/README.md`
