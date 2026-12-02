@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: done
 priority: p2
 epic: null
 github-issue: 2842
-spec-path: docs/issues/open/2842-inbound-tolerance-adr/ISSUE.md
+spec-path: docs/issues/closed/2842-inbound-tolerance-adr/ISSUE.md
 branch: "2842-inbound-tolerance-adr"
-related-pr: null
-last-updated-utc: "2026-11-12 17:41"
+related-pr: 2851
+last-updated-utc: "2026-12-02 17:28"
 semantic-links:
   skill-links:
     - create-issue
@@ -78,9 +78,9 @@ Not applicable.
 | ID  | Status | Task                                         | Notes / Expected Output                           |
 | --- | ------ | -------------------------------------------- | ------------------------------------------------- |
 | T1  | DONE   | Draft the ADR and inventory                  | ADR file written, inventory checked against code  |
-| T2  | TODO   | Maintainer review and decisions              | Open questions in the PR resolved                 |
-| T3  | TODO   | Index row, `linter all`, PR                  | Docs-only PR, `Closes #<issue>`                   |
-| T4  | TODO   | Propose follow-up issues from the inventory  | One issue per leniency to apply the rule          |
+| T2  | DONE   | Maintainer review and decisions              | Open questions in the PR resolved                 |
+| T3  | DONE   | Index row, `linter all`, PR                  | Docs-only PR, `Closes #<issue>`                   |
+| T4  | TODO   | Propose follow-up issues from the inventory  | Not done when #2842 closed; no such issues exist  |
 
 ## Commit Points
 
@@ -93,29 +93,31 @@ Not applicable.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/open/2842-inbound-tolerance-adr/ISSUE.md`
+- [x] Folder-style spec drafted in `docs/issues/closed/2842-inbound-tolerance-adr/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`)
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`)
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
 - 2026-11-11 17:10 UTC - Claude Code (Claude Sonnet 5.5) - Drafted spec and ADR.
 - 2026-11-12 14:00 UTC - Claude Code (Claude Sonnet 5.5) - Maintainer approved the spec; issue #2842 created.
 - 2026-11-12 17:41 UTC - Claude Code (Fable 5.2) - The maintainer decided that this ADR is delivered by the spec-only pull request of issue #2850, its first application, instead of PR #2843. The four commits of PR #2843 were carried over unchanged; a following commit points the ADR at issue #2850.
+- 2026-11-14 22:54 UTC - Claude Code (Claude Sonnet 5.5) - PR #2851 merged and delivered the ADR; issue #2842 closed.
+- 2026-12-02 17:28 UTC - Claude Code (Claude Sonnet 5.5) - Archived the spec to `docs/issues/closed/`, recorded PR #2851 as the delivering PR. T4 (follow-up issues from the inventory) was never done.
 
 ## Acceptance Criteria
 
-- [ ] AC1: The ADR states the rule (strict by default, evidence-based tolerance, recorded in code
+- [x] AC1: The ADR states the rule (strict by default, evidence-based tolerance, recorded in code
       and ADR, measurable, same over every delivery protocol, decided per field).
-- [ ] AC2: The ADR cites bug #2838 and its fix, issue #2850, as the first application and the existing
+- [x] AC2: The ADR cites bug #2838 and its fix, issue #2850, as the first application and the existing
       related ADRs.
-- [ ] AC3: The inventory matches the current code (each row verified or marked "to verify").
-- [ ] AC4: No production code changes.
-- [ ] `linter all` exits with code `0`
+- [x] AC3: The inventory matches the current code (each row verified or marked "to verify").
+- [x] AC4: No production code changes.
+- [x] `linter all` exits with code `0`
 
 ## Verification Plan
 
@@ -131,10 +133,10 @@ Not applicable: documentation-only change, no behavior to exercise.
 
 | AC ID | Status | Evidence |
 | ----- | ------ | -------- |
-| AC1   | TODO   | ADR PR   |
-| AC2   | TODO   | ADR PR   |
-| AC3   | TODO   | ADR PR   |
-| AC4   | TODO   | PR diff  |
+| AC1   | DONE   | PR #2851 |
+| AC2   | DONE   | PR #2851 |
+| AC3   | DONE   | PR #2851 |
+| AC4   | DONE   | PR #2851 diff, docs only |
 
 ## Risks and Trade-offs
 
@@ -143,12 +145,12 @@ Not applicable: documentation-only change, no behavior to exercise.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: The ADR was delivered by PR #2851, the spec-only pull request of #2850, after maintainer review. T4 (one follow-up issue per inventory leniency) was not done when the issue closed.
 
 ## References
 
 - Related issues: #1347 (EPIC), #2838 (the bug), #2850 (its fix, whose spec-only pull request
   delivers this ADR)
-- Related PRs: #2843 (first pull request of this ADR, closed without merging; its commits were
-  carried over)
+- Related PRs: #2851 (merged 2026-11-14; delivered the ADR), #2843 (first pull request of this ADR,
+  closed without merging on 2026-11-12; its commits were carried over to #2851)
 - Related ADRs: `docs/adrs/20261007082938_bound_protocol_agnostic_values_by_the_tightest_delivery_protocol.md`

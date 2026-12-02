@@ -3,7 +3,7 @@ semantic-links:
   skill-links:
     - create-adr
   related-artifacts:
-    - docs/issues/open/2842-inbound-tolerance-adr/ISSUE.md
+    - docs/issues/closed/2842-inbound-tolerance-adr/ISSUE.md
     - docs/adrs/20261007082938_bound_protocol_agnostic_values_by_the_tightest_delivery_protocol.md
     - docs/adrs/20260723184019_separate_configuration_value_invariants_from_consistency_validation.md
     - docs/adrs/20260721100000_use_newtypes_for_constrained_configuration_field_types.md
