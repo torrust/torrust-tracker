@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md
-last-updated-utc: "2026-12-01 21:54"
+issue-spec: docs/issues/closed/3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md
+last-updated-utc: "2026-12-02 10:57"
 ---
 
 # Manual Verification Evidence
