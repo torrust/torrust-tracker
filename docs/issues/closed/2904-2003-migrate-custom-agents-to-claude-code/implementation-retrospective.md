@@ -20,8 +20,8 @@ verification.
 The Copilot-era agents in `.github/agents/` are gone. Claude Code agents replace them in
 `.claude/agents/` (`orchestrator`, `implementer`, `task-reviewer`, `pr-review-handler`,
 `pr-reviewer`, `researcher`), led by an explicit orchestrator. The agents that start from a task write a JSON reply
-file checked by `agent-reply-validator`, and the `pr-review-handler` writes its audit record; the `task-reviewer` cannot finish without a valid file
-(`agent-reply-guard`, a stop hook with a limit of 3 refusals). The rules that only a profile held
+file checked by `agent-reply-validator`, and the `pr-review-handler` writes its audit record; the `task-reviewer` is refused a finish without a valid file
+(`agent-reply-guard`, a stop hook that permits the finish after 3 refusals, so it enforces the file with a bound). The rules that only a profile held
 were moved to skills or dropped, with a reason, in `removed-profile-rules.md`. Scenario M6
 (`manual-verification-evidence.md`, section V6) recorded the review rounds of the first three pull
 requests handled by `pr-review-handler`: 4, 5 and 7 rounds against the 14 of the baseline (pull
