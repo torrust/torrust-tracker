@@ -250,8 +250,8 @@ on the other groups above. The maintainer approved this list (record: https://gi
 - [x] Implementation completed
 - [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [x] Acceptance criteria reviewed after implementation and updated with evidence
-- [x] Evidence-based implementation completion review recorded
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Evidence-based implementation completion review recorded
 - [x] Spec moved from `docs/issues/open/` to `docs/issues/closed/` (this close-out pull request; the maintainer closes the GitHub issue)
 
 ### Progress Log
@@ -348,17 +348,31 @@ on the other groups above. The maintainer approved this list (record: https://gi
   previous entry says the three tests came from "another pull request (#3055)". #3055 is the issue; the tests
   came with #3104, which reached `develop` before #3108 merged but after the #3108 branch was measured. The
   earlier entry is kept. The T3 row of the task table is `DONE`, as the entry before it says.
+- 2026-12-02 08:10 UTC - Claude Code (Claude Sonnet 5.5), #2925 implementer - Pull request 3117 is merged (T4). T5: the full
+  suite on `develop` at its merge (`bb2967ae0`), with a fresh `TMPDIR`, exits 0 with 0 failed tests and leaves 0
+  entries (V2); `linter all` exits 0. The evidence for each acceptance criterion is in the table above and in
+  the section "V2 recheck on `develop` after the merge" of `manual-verification-evidence.md`. No retrospective is
+  needed: the work did not invalidate an assumption of this spec or change its design materially, and the one reusable
+  finding (a guard is a local declared before the environment, so it drops last) is already in the migration
+  pattern documented in the evidence. The pattern review of T2 stays open, as the entry of 2026-11-30 16:05 UTC says. No criterion is ticked by the implementer: a reviewer verifies and ticks them. The
+  spec is moved to `docs/issues/closed/` by the close-out pull request; the maintainer closes the issue.
+- 2026-12-02 12:32 UTC - Claude Code (Claude Sonnet 5.5), #2925 implementer - Correction after review of PR 3131: the
+  previous entry sat under `## References` instead of this log, and the close-out commit ticked the acceptance
+  criteria although the implementer never ticks them. The entry is moved here; AC1 to AC5, the `linter all` box and the
+  checkpoints "Acceptance criteria reviewed" and "Evidence-based implementation completion review recorded" are
+  unticked again, and the acceptance table shows `TODO (reviewer)` until a reviewer verifies each criterion against
+  the evidence and records it. The parent EPIC's link and row for this spec belong to the EPIC coordinator.
 
 ## Acceptance Criteria
 
-- [x] AC1: After the full test suite with a fresh `TMPDIR`, no SQLite database remains:
+- [ ] AC1: After the full test suite with a fresh `TMPDIR`, no SQLite database remains:
   no `data_*.db` file and no leftover guard directory, with or without its `data.db` file.
-- [x] AC2: The `ephemeral*()` configurations set no database, `ephemeral_sqlite_database()`
+- [ ] AC2: The `ephemeral*()` configurations set no database, `ephemeral_sqlite_database()`
   no longer exists, and `ephemeral_with_no_services()` is renamed `ephemeral_without_services()`.
-- [x] AC3: Every test that needs persistence gets its database from the guard-owned factory.
-- [x] AC4: The spec lists the tests that still cover the SQLite start-up path.
-- [x] AC5: With #2907 done, the fresh `TMPDIR` is empty after the suite.
-- [x] `linter all` exits with code `0`
+- [ ] AC3: Every test that needs persistence gets its database from the guard-owned factory.
+- [ ] AC4: The spec lists the tests that still cover the SQLite start-up path.
+- [ ] AC5: With #2907 done, the fresh `TMPDIR` is empty after the suite.
+- [ ] `linter all` exits with code `0`
 
 ## Verification Plan
 
@@ -383,11 +397,11 @@ evidence file is created from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | DONE | V2 (0 entries on `develop`) |
-| AC2 | DONE | Code review: pull request 3117 |
-| AC3 | DONE | T1 classification table; one pull request per package (3082, 3088, 3100, 3108, 3113), each with its count |
-| AC4 | DONE | Spec section added in T1 |
-| AC5 | DONE | V2 (0 entries on `develop`) |
+| AC1 | TODO (reviewer) | V2 (0 entries on `develop`) |
+| AC2 | TODO (reviewer) | Code review: pull request 3117 |
+| AC3 | TODO (reviewer) | T1 classification table; one pull request per package (3082, 3088, 3100, 3108, 3113), each with its count |
+| AC4 | TODO (reviewer) | Spec section added in T1 |
+| AC5 | TODO (reviewer) | V2 (0 entries on `develop`) |
 
 ## Risks and Trade-offs
 
@@ -414,11 +428,3 @@ evidence file is created from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`.
 - Depends on: #2924, `docs/issues/closed/2924-2392-sqlite-test-database-guard/ISSUE.md`
 - Found by: #2907 (T1 and T2), #2394 finding F2
 - Related: PR #2923 (#2902), the same fix inside `tracker-core`
-- 2026-12-02 08:10 UTC - Claude Code (Claude Sonnet 5.5), #2925 implementer - Pull request 3117 is merged (T4). T5: the full
-  suite on `develop` at its merge (`bb2967ae0`), with a fresh `TMPDIR`, exits 0 with 0 failed tests and leaves 0
-  entries (V2); `linter all` exits 0. Every acceptance criterion is ticked, with its evidence in the table above and in
-  the section "V2 recheck on `develop` after the merge" of `manual-verification-evidence.md`. No retrospective is
-  needed: the work did not invalidate an assumption of this spec or change its design materially, and the one reusable
-  finding (a guard is a local declared before the environment, so it drops last) is already in the migration
-  pattern documented in the evidence. The pattern review of T2 stays open, as the entry of 2026-11-30 16:05 UTC says. The
-  spec is moved to `docs/issues/closed/` by the close-out pull request; the maintainer closes the issue.
