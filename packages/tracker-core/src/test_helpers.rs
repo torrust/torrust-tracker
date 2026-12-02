@@ -6,7 +6,7 @@ pub mod tests {
     use std::net::{IpAddr, Ipv4Addr, SocketAddr};
     use std::sync::Arc;
 
-    use rand::Rng;
+    use rand::RngExt;
     #[cfg(test)]
     use tempfile::TempDir;
     use torrust_clock::DurationSinceUnixEpoch;

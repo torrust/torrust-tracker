@@ -14,7 +14,7 @@ use std::time::Duration;
 
 use derive_more::Display;
 use rand::distr::Alphanumeric;
-use rand::{Rng, rng};
+use rand::{RngExt, rng};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use torrust_clock::DurationSinceUnixEpoch;

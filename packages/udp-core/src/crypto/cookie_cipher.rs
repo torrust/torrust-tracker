@@ -9,7 +9,7 @@ use std::fmt;
 
 use blowfish::BlowfishLE;
 use cipher::{Block, BlockCipherDecrypt, BlockCipherEncrypt, KeyInit};
-use rand::Rng;
+use rand::RngExt;
 use zeroize::Zeroizing;
 
 /// One cipher block: the 8 bytes of a connection ID.
