@@ -44,7 +44,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-The first six inline findings came from review 6141655949. Five further inline findings came from reviews 6141803012 and 6142161977, and one from review 6142539704. Every reply URL is recorded. Eleven threads are resolved; the candidate follow-up remains open.
+Six inline findings came from review 6141655949, five from reviews 6141803012 and 6142161977, one from review 6142539704, and one from review 6142848753. Every reply URL is recorded. Eleven threads are resolved; two candidate follow-ups remain open.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -60,6 +60,7 @@ The first six inline findings came from review 6141655949. Five further inline f
 | F10 | review-finding:pr-3130-f10 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3130-f11 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3130-f12 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3130-f13 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FOLLOW_UP | OPEN |
 
 ## Finding Details
 
@@ -219,6 +220,19 @@ The first six inline findings came from review 6141655949. Five further inline f
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3130#discussion_r4763118221
 
+### F13 - Bound the commit-id scan's result
+
+- PR number: 3130
+- Source review ID: 6142848753
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3130#discussion_r4763158906
+- Concern: Ambiguous commit abbreviations are skipped, and the scan reads current working-tree text rather than committed content, so empty output can miss a branch commit reference.
+- Solution: Qualify the empty-output sentence to describe what the current scan establishes. Checking ambiguous abbreviations and committed content requires a change to the scan and remains a candidate follow-up.
+- Current-tree verification: The scan skips tokens that do not resolve to local commits and reads changed files from the working tree; the paragraph now limits its empty-output claim to that behavior.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3130#discussion_r4763301825
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3130#discussion_r4763301825
+
 ## Processing Log
 
 - 2026-12-01 22:53 UTC - Review 6141655949 supplied six inline findings on the implementation pull request.
@@ -231,6 +245,9 @@ The first six inline findings came from review 6141655949. Five further inline f
 - 2026-12-02 00:15 UTC - A further inline finding identified that a failed fetch could close an interactive shell when the commit-id scan is pasted.
 - 2026-12-02 00:20 UTC - Follow-up comments acknowledged the updated fetch ref, withdrew the delivery-plan concern after the issue comment, and confirmed that M3 includes the audit and conditional artifacts while remaining in progress.
 - 2026-12-02 00:40 UTC - The subshell finding received a reply at 00:40:00 UTC; the pull-request author account resolved its thread at 00:40:03 UTC.
+- 2026-12-02 00:45 UTC - A further inline finding raised ambiguous commit abbreviations and the scan's use of working-tree content.
+- 2026-12-02 01:04 UTC - The pull-request author account replied to that finding at 01:04:21 UTC, citing the qualified wording and the candidate follow-up.
+- 2026-12-02 01:04 UTC - A follow-up comment at 01:04:57 UTC accepted the wording correction and left the committed-content concern open; the thread remained open.
 
 ## Completion Rules
 
