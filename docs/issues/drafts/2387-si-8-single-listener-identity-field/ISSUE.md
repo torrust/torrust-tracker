@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-8-single-listener-identity-field/ISSUE.md
 branch: "{issue-number}-2387-si-8-single-listener-identity-field-spec"
 related-pr: null
-last-updated-utc: "2026-12-01 19:49"
+last-updated-utc: "2026-12-02 17:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -72,6 +72,10 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 The bullets below come from the recheck of 2026-12-01 against `develop` `c5d7f8017`, after the JSON logs of #2766 (PRs 3083, 3103 and 3114).
 
 - The JSON record owns the keys `timestamp`, `level`, `kind` and `target`, and writes an event field with one of those names as `field_<name>` (and a name that an earlier field took, repeated until it is free); the event's own `message` field is the record's `message` and is not renamed (`src/bootstrap/logging/record.rs`). A field name of this issue must not be one of them.
+
+The bullets below come from the recheck of 2026-12-02 against `develop` `7db78c6a5`, after #2766 closed (PR 3136; the JSON logs landed in PRs 3083, 3103, 3114 and 3127). Line numbers in this draft are as of the commit named in the paragraph that introduced them; the session that takes this sub-issue rechecks the draft at its start (see the EPIC, Progress Log of 2026-12-02).
+
+- `packages/udp-server/src/server/states.rs:104,135` (`address: local_addr` destructuring) and the public `local_addr` field at `states.rs:48` are touched by the rename. The one `bind_addr` is `bound_socket.rs:33`.
 
 ## Architectural Decisions
 
@@ -142,6 +146,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
 - 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
 - 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): said that `message` is not renamed.
+- 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5), spec sync session - Rechecked against `develop` `7db78c6a5` after #2766 closed: corrected the facts the code contradicts and added the missing cases (recheck bullets of 2026-12-02).
 
 ## Acceptance Criteria
 

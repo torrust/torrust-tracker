@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-17-tracker-started-line/ISSUE.md
 branch: "{issue-number}-2387-si-17-tracker-started-line-spec"
 related-pr: null
-last-updated-utc: "2026-11-24 12:46"
+last-updated-utc: "2026-12-02 17:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -64,6 +64,11 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 - The handlers line is logged after the jobs start (`src/app.rs:214`), and the fixture waits for it (`tests/common/native_tracker/mod.rs:47,295`).
 - `run_until_shutdown_signal` (`src/app.rs:155`) has no start instant, and `JobManager` has no public job count. Callers that use only `app::start*` never reach it: `tests/common/workspace.rs:180`, `src/console/profiling.rs:202`.
 - Log the line from the library so the test-only executable `packages/hung-component-tracker` prints it too (maintainer, 2026-11-24). Its tests wait for the handlers line (`packages/hung-component-tracker/tests/common/mod.rs:17`).
+
+The bullets below come from the recheck of 2026-12-02 against `develop` `7db78c6a5`, after #2766 closed (PR 3136; the JSON logs landed in PRs 3083, 3103, 3114 and 3127). Line numbers in this draft are as of the commit named in the paragraph that introduced them; the session that takes this sub-issue rechecks the draft at its start (see the EPIC, Progress Log of 2026-12-02).
+
+- `packages/hung-component-tracker/src/main.rs` spawns its own job after `app::start_with_explicit_config_toml_path` returns and then calls `run_until_shutdown_signal`: a `Tracker started jobs=<n>` logged inside the library start runs before that job exists, so its count differs between the binaries.
+- "A failed start does not log it" is now the `startup_failure` record of `src/bootstrap/logging/report.rs`.
 
 ## Architectural Decisions
 
@@ -132,6 +137,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 16:53 UTC - Claude Code (Fable 5.2) - Renumbered the sub-issues by working order after review round 1 of PR 3010 (finding F4); this draft's number and its references to other sub-issues follow the new numbers.
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
+- 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5), spec sync session - Rechecked against `develop` `7db78c6a5` after #2766 closed: corrected the facts the code contradicts and added the missing cases (recheck bullets of 2026-12-02).
 
 ## Acceptance Criteria
 

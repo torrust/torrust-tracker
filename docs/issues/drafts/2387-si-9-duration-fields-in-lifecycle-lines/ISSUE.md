@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-9-duration-fields-in-lifecycle-lines/ISSUE.md
 branch: "{issue-number}-2387-si-9-duration-fields-in-lifecycle-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-01 20:14"
+last-updated-utc: "2026-12-02 17:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -74,6 +74,10 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 The bullets below come from the recheck of 2026-12-01 against `develop` `c5d7f8017`, after the JSON logs of #2766 (PRs 3083, 3103 and 3114).
 
 - The JSON record owns the keys `timestamp`, `level`, `kind` and `target`, and writes an event field with one of those names as `field_<name>` (and a name that an earlier field took, repeated until it is free); the event's own `message` field is the record's `message` and is not renamed (`src/bootstrap/logging/record.rs`). A field name of this issue must not be one of them.
+
+The bullets below come from the recheck of 2026-12-02 against `develop` `7db78c6a5`, after #2766 closed (PR 3136; the JSON logs landed in PRs 3083, 3103, 3114 and 3127). Line numbers in this draft are as of the commit named in the paragraph that introduced them; the session that takes this sub-issue rechecks the draft at its start (see the EPIC, Progress Log of 2026-12-02).
+
+- The span-only settings (`drain_timeout`, `request_drain_deadline`, `max_peer_timeout`, `cookie_lifetime`) come from implicit `#[instrument]` argument capture, not from `fields(...)`: the `fields(...)` blocks hold only `service_role` and `instance_index`.
 
 ## Architectural Decisions
 
@@ -149,6 +153,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
 - 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): said that `message` is not renamed and that the readers of `timeout_seconds` read a JSON field.
 - 2026-12-01 20:14 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 3 of PR 3115 (da2ce7): the scope names the field, not the text.
+- 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5), spec sync session - Rechecked against `develop` `7db78c6a5` after #2766 closed: corrected the facts the code contradicts and added the missing cases (recheck bullets of 2026-12-02).
 
 ## Acceptance Criteria
 

@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-18-job-stop-duration-and-tracker-stopped-line/ISSUE.md
 branch: "{issue-number}-2387-si-18-job-stop-duration-and-tracker-stopped-line-spec"
 related-pr: null
-last-updated-utc: "2026-12-01 19:49"
+last-updated-utc: "2026-12-02 17:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -60,13 +60,13 @@ The job manager logs an outcome for each job, without a duration, so an operator
 ### Out of Scope
 
 - Changing shutdown behavior, ordering or deadlines.
-- `run_id` on the final line unless SI-16 is merged, in which case it is added.
+- `run_id` on the final line: SI-22 adds it.
 
 ## Findings of the coordinator's check (2026-11-24)
 
 The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` on 2026-11-24. Nothing changed since the draft was written; these are cases the draft did not name. The session that completes the draft checks each one and decides how its specification uses it.
 
-- A failed start cancels and waits for the jobs already started, then discards their outcomes (`src/app.rs:297-303`). The exit code is decided in `src/main.rs:34`, so the line spans two files and two binaries; #2766 also changes `src/main.rs`.
+- A failed start cancels and waits for the jobs already started, then discards their outcomes (`src/app.rs:297-303`). The exit code is decided by `Error::exit_code` (`src/app.rs:102`) and used in `src/main.rs:41-47`, so the line spans two files and two binaries.
 - Jobs aborted at the deadline without ever being asked to stop (`src/bootstrap/jobs/manager.rs:733,836`) have no "asked to stop" instant. The per-job instants are in `request_shutdown` and `mark_finished` (`manager.rs:469-512`), under the registry lock.
 - The five outcomes match `JobStatus` (`manager.rs:72-78`); the exit code comes from `shutdown_exit_code` (`manager.rs:104`). Signals: `SIGINT` and `SIGTERM` (`src/app.rs:197-228`); on other platforms only Ctrl-C.
 - The tests of `packages/hung-component-tracker` read the message `Job was aborted after the shutdown deadline`, the `job` and `incomplete_components` fields of the JSON records and the signal name (`tests/hung_component_abort.rs`).
@@ -74,6 +74,13 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 The bullets below come from the recheck of 2026-12-01 against `develop` `c5d7f8017`, after the JSON logs of #2766 (PRs 3083, 3103 and 3114).
 
 - The JSON record owns the keys `timestamp`, `level`, `kind` and `target`, and writes an event field with one of those names as `field_<name>` (and a name that an earlier field took, repeated until it is free); the event's own `message` field is the record's `message` and is not renamed (`src/bootstrap/logging/record.rs`). A field name of this issue must not be one of them.
+
+The bullets below come from the recheck of 2026-12-02 against `develop` `7db78c6a5`, after #2766 closed (PR 3136; the JSON logs landed in PRs 3083, 3103, 3114 and 3127). Line numbers in this draft are as of the commit named in the paragraph that introduced them; the session that takes this sub-issue rechecks the draft at its start (see the EPIC, Progress Log of 2026-12-02).
+
+- The exit code is not decided at `src/main.rs:34`: it is `Error::exit_code` (`src/app.rs:102`) and `src/bootstrap/exit_code.rs`, used at `src/main.rs:41-47`; the codes are `0`, `1` and `2` only. The shutdown line is `src/app.rs:180`, the success line `:196` and the error line `:198` (EPIC decision 4 of 2026-11-24 cites `:158`).
+- A panic ends the application task: `exit_code_after` returns `1` and the process writes a `panic` record, with no shutdown sequence, so `Tracker stopped` can never appear there.
+- A failed start already ends with a `startup_failure` record that carries `exit_code` (`src/bootstrap/logging/report.rs:33`): "a failed start joins its jobs" must not duplicate that outcome. `exit_code` and `signal` are not reserved record keys.
+- More readers of the old lines: `tests/lifecycle/signals.rs:46,142,148` and `tests/lifecycle/shutdown_policy.rs:27,29` read `successfully shutdown` and `shutdown was incomplete`. `src/console/profiling.rs:67,229` and `docs/profiling.md:62` print their own `Torrust successfully shutdown.` with `println!` on stdout, which conflicts with the ADR's empty stdout; they are outside this draft and are worth a note to the coordinator.
 
 ## Architectural Decisions
 
@@ -146,6 +153,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
 - 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
 - 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): said that `message` is not renamed and that the tests read JSON fields.
+- 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5), spec sync session - Rechecked against `develop` `7db78c6a5` after #2766 closed: corrected the facts the code contradicts and added the missing cases (recheck bullets of 2026-12-02).
 
 ## Acceptance Criteria
 

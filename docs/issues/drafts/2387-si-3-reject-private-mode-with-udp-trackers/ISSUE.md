@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md
 branch: "{issue-number}-2387-si-3-reject-private-mode-with-udp-trackers-spec"
 related-pr: null
-last-updated-utc: "2026-11-24 12:46"
+last-updated-utc: "2026-12-02 17:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -67,10 +67,15 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 
 - The check belongs where sections can be compared: `impl Validator for Configuration` (`packages/configuration/src/v3_0_0/mod.rs:535-540`), with its error in `packages/configuration/src/validator.rs:13`. `Core::validate` (`core.rs:109`) cannot see `udp_trackers`. The error surfaces as `Error::SemanticValidation` (`src/bootstrap/app.rs:59-61`).
 - Today's skip is `should_start_udp_tracker_services` (`src/app.rs:484-490`); the `WARN` is `log_udp_tracker_services_not_started` (`src/app.rs:492-503`). The unit test `it_should_not_start_udp_tracker_services_for_a_private_tracker` (`src/app.rs:860-871`) pins the skip.
-- `ephemeral_private()` and `ephemeral_private_and_listed()` (`packages/test-helpers/src/configuration.rs:139,159`) build on `ephemeral()`, which has a UDP tracker (`:64`). They become invalid configurations. They are used in about 40 places (REST API, HTTP core and HTTP server tests, `src/app.rs:1177`).
+- `ephemeral_private()` and `ephemeral_private_and_listed()` (`packages/test-helpers/src/configuration.rs:139,159`) build on `ephemeral()`, which has a UDP tracker (`:64`). They become invalid configurations. They are used in 28 places (REST API, HTTP core and HTTP server tests; none in `src/app.rs`).
 - No shipped configuration under `share/default/config/` has `private = true`.
 - EPIC #2993's specification mentions the skip (`docs/issues/open/2993-secrets-and-client-error-text/EPIC.md:87`). Its coordinator was told on 2026-11-24 and rewrote that line in PR 3025 to name this issue's startup failure; the check in its `evidence/reproduce.sh` never ran (its private configuration has no UDP tracker) and PR 3025 removes it. Nothing in #2993 depends on the skip.
-- A startup failure exits `1` today (`src/main.rs:34`); `2` is for usage errors. The UDP packages have no private-mode check at all, which the ADR can state.
+- A configuration or semantic-validation failure exits `2` (see the recheck of 2026-12-02 below). The UDP packages have no private-mode check at all, which the ADR can state.
+
+The bullets below come from the recheck of 2026-12-02 against `develop` `7db78c6a5`, after #2766 closed (PR 3136; the JSON logs landed in PRs 3083, 3103, 3114 and 3127). Line numbers in this draft are as of the commit named in the paragraph that introduced them; the session that takes this sub-issue rechecks the draft at its start (see the EPIC, Progress Log of 2026-12-02).
+
+- A startup failure no longer exits `1` for configuration errors: `Error::Configuration` and `Error::SemanticValidation` exit `USAGE_ERROR` = `2` (`Error::exit_code` in `src/app.rs:102`, `src/bootstrap/app.rs:51-60`, `src/bootstrap/exit_code.rs`); only `Error::Composition` exits `1`. The rejection of private mode with UDP trackers therefore exits `2`, as `docs/logging.md`, "Changes in 4.0.0", item 4 already says. The failure ends with a `startup_failure` record (`src/bootstrap/logging/report.rs`) that carries `exit_code`.
+- The `Configuration` helpers (`ephemeral_private`, `ephemeral_private_and_listed`) have 28 use sites, none in `src/app.rs`.
 
 ## Architectural Decisions
 
@@ -143,6 +148,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 16:53 UTC - Claude Code (Fable 5.2) - Renumbered the sub-issues by working order after review round 1 of PR 3010 (finding F4); this draft's number and its references to other sub-issues follow the new numbers.
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
+- 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5), spec sync session - Rechecked against `develop` `7db78c6a5` after #2766 closed: corrected the facts the code contradicts and added the missing cases (recheck bullets of 2026-12-02).
 
 ## Acceptance Criteria
 
@@ -198,7 +204,7 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 ## Risks and Trade-offs
 
 - Deployments that rely on the silent skip stop starting after the upgrade. Mitigation: a major release, a clear message, and the entry in "Changes in 4.0.0".
-- The exit code: #2766 plans exit `2` for configuration errors. Mitigation: use the code other configuration errors use today; #2766 changes them together.
+- The exit code: #2766 (closed) made configuration errors exit `2`. Mitigation: the rejection is a semantic-validation error and exits `2` like them.
 
 ## Implementation Completion Review
 
