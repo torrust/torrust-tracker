@@ -9,7 +9,7 @@ github-issue: 3073
 spec-path: docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
 branch: "3073-close-text-only-friction-register-rows"
 related-pr: 3079
-last-updated-utc: "2026-12-01 23:54"
+last-updated-utc: "2026-12-02 00:16"
 semantic-links:
   skill-links:
     - create-issue
@@ -294,7 +294,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T13 | DONE | Other skills | The 3 T13 rows applied. Verified by `linter all`. No dependency. |
 | T14 | DONE | Guides, ADR and release notes | The 4 T14 rows applied. Verified by `linter all`. No dependency. |
 | T15 | DONE | Reviewer skill | The 7 T15 rows applied in the same implementation pull request, against the text merged by #3070. Verified by `linter all` and M1 on those rows. |
-| T16 | IN_PROGRESS | Verification and evidence | M1 and M2 are complete in `manual-verification-evidence.md`; M3 records browser navigation for the thirty-two pages and 37 links at the observed published tip, while the review audit page and any links it adds remain pending. Seven further staged pre-commit runs, `linter all` and the full six-check pre-push hook passed on the node at that tip after the stable toolchain was installed. New changes still need node checks. Acceptance criteria remain for a reviewer. `implementation-retrospective.md` is included if the completion-review conditions require it. Required agent replies use issue-local JSON files in `agent-replies/`; a review on a branch without the reviewer agent uses `agent-review-reports.md`. The implementation pull request's required review audit is a process artifact. Depends on T1 to T15. |
+| T16 | IN_PROGRESS | Verification and evidence | M1 and M2 are complete in `manual-verification-evidence.md`; M3 records browser navigation for the thirty-two pages and 37 links at the observed published tip, while the committed review audit page and its links remain pending. Seven staged pre-commit runs passed at that tip; five further staged runs, `linter all` and the full six-check pre-push hook passed at the next published tip with stable Rust installed. The audit and this evidence update still need node checks. Acceptance criteria remain for a reviewer. `implementation-retrospective.md` is included if the completion-review conditions require it. Required agent replies use issue-local JSON files in `agent-replies/`; a review on a branch without the reviewer agent uses `agent-review-reports.md`. The implementation pull request's required review audit is a process artifact. Depends on T1 to T15. |
 | T17 | TODO | Report to the register | One comment on #2003 listing each closed label with its file and line on `develop` and its landing commit. Depends on the implementation merge. |
 
 ## Commit Points
@@ -348,6 +348,7 @@ Each commit uses a Conventional Commit message with the narrow affected scope. N
 - 2026-12-01 23:08 UTC - Torrust Contributors - Corrected the 22:39 entry's M3 completion claim: the published-page observation fetched rendered pages and destinations through the forge API, without browser navigation. M3 is in progress until all thirty-two changed file pages and the 37 link occurrences are opened in a browser. The issue specification and evidence file add no rendered link; they remain pages to inspect. The node reported that the pre-commit hook and full lint run passed on the prior evidence update, without detailed output supplied here.
 - 2026-12-01 23:53 UTC - Torrust Contributors - Scripted clicks in a desktop browser opened all thirty-two changed file pages and followed all 37 listed link occurrences at the published tip; fragment headings reached the viewport. No person judged passage meaning by eye. M3 remains in progress because the review audit was not yet present on that branch; its page and any added links, and any later conditional artifact, still need observation.
 - 2026-12-01 23:54 UTC - Torrust Contributors - Recorded seven further staged pre-commit runs, all exit 0, and `linter all` at the published tip, exit 0. With stable Rust installed on the node, the pre-push hook then passed all six checks, exit 0. The earlier pre-push failure remains recorded as its earlier result. New changes still need their own checks before the automatic-verification checkpoint can be marked complete.
+- 2026-12-02 00:16 UTC - Torrust Contributors - Committed the pull-request review audit with eleven findings, ten resolved threads and one open candidate follow-up. Five further staged pre-commit runs, `linter all` and the six-check pre-push hook passed on the node at the prior published tip, all exit 0. The audit and this evidence update still need node checks; the audit page and any links it adds still need browser observation, so M3 and T16 remain in progress.
 
 ## Acceptance Criteria
 
@@ -382,7 +383,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1 | Every change rests on its basis | For each label, read the changed passage on the implementation branch next to its commit body's basis; an unqualified `path:line` resolves at the branch head, and an explicit `rev:path:line` resolves at that revision | Each change says nothing its basis does not; a label whose change goes further is reworded before review | DONE | `manual-verification-evidence.md` section V1, one row per label |
 | M2 | The hook runs the same steps | Run the pre-commit hook on the commit before T5 and on T5's commit, and compare the printed step lists and exit codes | The same thirteen steps in the same order, both runs exit `0` | DONE | `manual-verification-evidence.md` section V2 |
-| M3 | New links lead where they say | Open each changed file on the pushed branch on GitHub and follow every link and anchor the pull request adds | Each opens the heading or passage its sentence names | IN_PROGRESS | `manual-verification-evidence.md` section V3; browser navigation passed at the observed thirty-two-file tip, review audit page and any later conditional artifact pending |
+| M3 | New links lead where they say | Open each changed file on the pushed branch on GitHub and follow every link and anchor the pull request adds | Each opens the heading or passage its sentence names | IN_PROGRESS | `manual-verification-evidence.md` section V3; browser navigation passed at the observed thirty-two-file tip, committed review audit page and any later conditional artifact pending |
 
 No disposable verification script is planned.
 
