@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
-last-updated-utc: "2026-12-01 19:06"
+last-updated-utc: "2026-12-02 01:24"
 ---
 
 # Manual Verification Evidence
@@ -35,7 +35,7 @@ Record what the prepared implementation branch establishes for the issue's manua
 
 The cited passages support the corresponding changed text. No planned row was already satisfied by current `develop`; each of the 72 has a change in its planned file family. The formatter-path correction is separate and carries no `Friction:` label.
 
-<!-- cspell:ignore reearned unexcluded unsourced -->
+<!-- cspell:ignore reearned subshell unexcluded unsourced -->
 
 | Label | Changed file(s) | Basis at the prepared head or named revision | Result |
 | --- | --- | --- | --- |
@@ -178,9 +178,9 @@ M2 passed. The hook's static `STEPS` array also has the same thirteen executable
 
 - Goal: open each changed file on the pushed branch and follow every link and anchor this implementation adds.
 - Initial state: the implementation branch was published with the same tree as this checkout's prepared tip.
-- Status: `IN_PROGRESS`; browser navigation passed at the observed thirty-two-file tip, while the review audit and any later conditional artifact remain to be checked after publication.
+- Status: `IN_PROGRESS`; browser navigation passed at the observed thirty-two-file tip. The review audit page rendered and its link targets were found later, but navigation to the named comments in the viewport was not established.
 
-On the published branch, open every changed file page below in a browser, including the review audit and any other conditional artifact once added. Follow every link occurrence the pull request adds from its source page, including any added by a conditional artifact. A relative link passes when it opens the named file and its anchor selects the heading or passage the source sentence names; the external link passes when its destination opens. Record the published ref, observation time, each source and destination, and any failure. A later branch change that adds or alters a link requires repeating the affected observation. The thirty-two existing pages and their 37 added link occurrences have been observed; the review audit's page and any links it adds are pending.
+On the published branch, open every changed file page below in a browser, including the review audit and any other conditional artifact once added. Follow every link occurrence the pull request adds from its source page, including any added by a conditional artifact. A relative link passes when it opens the named file and its anchor selects the heading or passage the source sentence names; the external link passes when its destination opens. Record the published ref, observation time, each source and destination, and any failure. A later branch change that adds or alters a link requires repeating the affected observation. The thirty-two existing pages and their 37 added link occurrences have been observed. The review audit's page and 31 link occurrences were inspected, but their navigation remains to be verified.
 
 Pages to open on the published branch:
 
@@ -262,6 +262,8 @@ At 2026-12-01 22:33:49 UTC, the published branch's rendered pages were read thro
 
 At 2026-12-01 23:36–23:45 UTC, a desktop browser at the published tip titled `docs(issues): [#3073] re-anchor the link list after draft-path wording` opened all thirty-two changed file pages. For each of the 37 listed link occurrences, a script located the rendered link on its source page and clicked that element in the browser. The browser then reported its destination, selected heading text and heading position within a 900 px viewport. All 28 fragment links scrolled their named headings into view, 125–244 px from the top; eight links without fragments opened their named files, and the external link opened its site. Delayed rendering and scrolling were allowed to finish before the result was measured. No person judged passage meaning by eye; M1 covers the text comparison. This completes the browser portion for that published tip. The review audit did not exist there, so its page and any new links remain pending.
 
+At 2026-12-02 01:18 UTC, a signed-out browser with a 1280 by 900 viewport opened the published audit page at the tip titled `docs(pr-reviews): [#3073] record commit-id scan follow-up`. The page rendered its title, sections and thirteen finding rows. It contained 31 external link occurrences, reaching 28 distinct targets: the pull request, the issue comment and 26 review comments. The pull-request page loaded; the issue comment's target element appeared 377 px from the viewport top. After one click on the conversation's "Load more" control, setting the address to each review-comment fragment made all 26 target elements exist with non-zero height; resolved threads expanded. A fresh deep link to one comment in a collapsed, paged-out thread remained at the page top for 20 seconds until the hidden entries were loaded. The later fragment changes did not establish scrolling to the target: positions read after 1.3 seconds were not near the viewport top. This was one signed-out browser and viewport; no signed-in view or other browser was tried. The audit page and target existence are established, but the expected link navigation to the named comments is not, so M3 remains in progress.
+
 ## Automatic Verification
 
 The node reported the following results for clean checkouts of the prepared commits. Its Rust toolchain was `rustc 1.102.0-nightly (75a3786af 2026-11-30)` and `cargo 1.102.0-nightly (39eba940b 2026-11-27)`; the linter was version `0.2.0`.
@@ -340,6 +342,27 @@ On 2026-12-02, the node ran `TORRUST_GIT_HOOKS_LOG_DIR=.tmp ./contrib/dev-tools/
 
 At the tip titled `docs(issues): [#3073] record staged hooks and full pre-push pass`, `linter all` ran 2026-12-02 00:08:06–00:08:48 UTC (wall 42 s), exit 0; its Markdown, local-link, YAML, TOML, spelling, Clippy, Rust formatting and shell checks each reported success. The node then ran `TORRUST_GIT_HOOKS_LOG_DIR=.tmp ./contrib/dev-tools/git/hooks/pre-push.sh` there 00:08:48–00:10:51 UTC (wall 123 s), exit 0. It printed six passing checks in order: nightly format, nightly workspace check, nightly documentation build, nightly library documentation build, stable workspace packaging and stable full workspace tests. This run used the installed nightly and stable versions above.
 
+On 2026-12-02, the node checked six further published changes in clean checkouts, each staged on its parent. The command for each staged check was `TORRUST_GIT_HOOKS_LOG_DIR=.tmp ./contrib/dev-tools/git/hooks/pre-commit.sh`; all thirteen checks passed and each run exited 0. The installed versions were `rustc 1.102.0-nightly (75a3786af 2026-11-30)`, `cargo 1.102.0-nightly (39eba940b 2026-11-27)`, `rustc 1.100.1 (20ddd0171 2026-11-25)`, `cargo 1.100.1 (3acc79c0c 2026-11-05)` and `linter 0.2.0`. The cgroup samples in the node logs cover a shared cgroup and are not measurements of individual runs.
+
+| Staged change named by subject | UTC interval on 2026-12-02 | Wall | Exit |
+| --- | --- | --- | --- |
+| `docs(pr-reviews): [#3073] record implementation review findings and replies` | 00:34:00–00:35:01 | 61 s | 0 |
+| `docs(issues): [#3073] record final staged checks before audit` | 00:35:01–00:36:02 | 61 s | 0 |
+| `docs(skills): [#3073] keep failed fetch inside scan subshell` | 00:36:03–00:36:57 | 54 s | 0 |
+| `docs(pr-reviews): [#3073] record resolved subshell finding` | 00:59:19–01:00:23 | 64 s | 0 |
+| `docs(skills): [#3073] qualify commit-id scan output` | 01:00:23–01:01:37 | 74 s | 0 |
+| `docs(pr-reviews): [#3073] record commit-id scan follow-up` | 01:07:42–01:09:11 | 89 s | 0 |
+
+At each of the three published tips below, `linter all` exited 0 and the full pre-push hook ran all six checks and exited 0. The pre-push command was `TORRUST_GIT_HOOKS_LOG_DIR=.tmp ./contrib/dev-tools/git/hooks/pre-push.sh`.
+
+| Published tip named by subject | `linter all` UTC interval, wall | Pre-push UTC interval, wall |
+| --- | --- | --- |
+| `docs(skills): [#3073] keep failed fetch inside scan subshell` | 00:36:57–00:37:36, 39 s | 00:37:36–00:39:34, 118 s |
+| `docs(skills): [#3073] qualify commit-id scan output` | 01:01:37–01:02:13, 36 s | 01:02:13–01:04:01, 108 s |
+| `docs(pr-reviews): [#3073] record commit-id scan follow-up` | 01:09:11–01:10:24, 73 s | 01:10:24–01:12:22, 118 s |
+
+The audit validator was run against the published audit and the forge's comment and commit lists. On 2026-12-02 at the tip titled `docs(skills): [#3073] qualify commit-id scan output`, it used 29 review comments and 35 commits; it reported status `ok`, 12 rows, 10 log entries and 0 failures, with exit 0 and wall 6 s, ending at 01:04:57 UTC. At the tip titled `docs(pr-reviews): [#3073] record commit-id scan follow-up`, the reported run used 30 review comments and 36 commits; it reported status `ok`, 13 rows, 13 log entries and 0 failures, with exit 0 and wall 7 s, ending at 01:13:42 UTC. The first result is in the validator output; the second is reported with the browser observation. Both results cover the audit as published at their named tips, before this evidence change.
+
 ## File-set assessment
 
 The sixteen prepared commits change exactly the thirty files planned under T1 to T15. The hook changes by one comment in `STEPS`, with its thirteen executable entries unchanged. The issue specification and this evidence file make the base plan thirty-two files. The committed pull-request review audit adds one process artifact, bringing the branch to thirty-three changed files.
@@ -348,4 +371,4 @@ No implementation retrospective is presently required: the row changes remain su
 
 ## Failures and Follow-up
 
-M3's rendered-page and anchor checks passed by the API method, and browser navigation passed at the observed thirty-two-file tip. The committed review audit and any later conditional artifact remain to be observed after publication. The earlier pre-push hook exited 1 at the stable-toolchain step, then later runs passed all six checks after the stable toolchain was installed. The audit and this evidence change still need node checks. No issue-local agent reply artifact was required by this work.
+M3's rendered-page and anchor checks passed by the API method, and browser navigation passed at the observed thirty-two-file tip. The published review audit page rendered with 31 link occurrences; the pull request loaded, and the issue and review-comment targets appeared, the latter after the conversation's hidden entries were loaded. Navigation that placed the named comments in view was not established. Any later conditional artifact also needs observation if added. The earlier pre-push hook exited 1 at the stable-toolchain step, then later runs passed all six checks after the stable toolchain was installed. Published audit revisions through thirteen rows passed node checks; the twelve- and thirteen-row audits passed validation. This evidence change still needs node checks, and the changed audit detail needs validation against the current comment list. No issue-local agent reply artifact was required by this work.
