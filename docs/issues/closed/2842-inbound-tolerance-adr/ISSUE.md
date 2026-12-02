@@ -9,7 +9,7 @@ github-issue: 2842
 spec-path: docs/issues/closed/2842-inbound-tolerance-adr/ISSUE.md
 branch: "2842-inbound-tolerance-adr"
 related-pr: 2851
-last-updated-utc: "2026-12-02 17:28"
+last-updated-utc: "2026-12-02 18:10"
 semantic-links:
   skill-links:
     - create-issue
@@ -80,7 +80,7 @@ Not applicable.
 | T1  | DONE   | Draft the ADR and inventory                  | ADR file written, inventory checked against code  |
 | T2  | DONE   | Maintainer review and decisions              | Open questions in the PR resolved                 |
 | T3  | DONE   | Index row, `linter all`, PR                  | Docs-only PR, `Closes #<issue>`                   |
-| T4  | TODO   | Propose follow-up issues from the inventory  | Not done when #2842 closed; no such issues exist  |
+| T4  | TODO   | Propose follow-up issues from the inventory  | Not part of the delivered ADR; follow-ups filed separately by the coordinator |
 
 ## Commit Points
 
@@ -96,7 +96,7 @@ Not applicable.
 - [x] Folder-style spec drafted in `docs/issues/closed/2842-inbound-tolerance-adr/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [x] Implementation completed
+- [x] Implementation completed (the ADR, delivered by PR #2851; task T4 is not part of it, see the table above)
 - [x] Automatic verification completed (`linter all`)
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
