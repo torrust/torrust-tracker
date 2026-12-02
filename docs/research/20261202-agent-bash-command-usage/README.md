@@ -46,8 +46,8 @@ Only aggregates are published here. No transcript text, prompts, tokens or crede
 Caveats that apply to every number below:
 
 - **Durations are wall-clock between call and result.** They include time spent waiting for a
-  permission prompt and, for compound commands, every part of the command. They are upper bounds
-  for the work itself. Single outliers exist (for example `git show` sums to 79 hours although its
+  permission prompt and, for compound commands, every part of the command. For foreground calls they are
+  upper bounds for the work itself; for background calls see the last caveat below. Single outliers exist (for example `git show` sums to 79 hours although its
   median is 0.2 s).
 - **Classification is heuristic.** A command that mixes several tools is counted once, by the first
   rule that matches. Waiting commands longer than 700 characters are not classified as waits.
@@ -57,7 +57,7 @@ Caveats that apply to every number below:
 - **Only the `Bash` tool and a few others were examined.** Subagent transcripts and non-shell
   tools are mostly out of scope.
 - **Background calls** are included in call counts, but their duration is the time until the
-  result of the launch, not the time the process ran.
+  result of the launch, not the time the process ran. Hours reported for background launches therefore exclude the work that continued afterwards.
 
 ## 3. What the Agents Run
 
@@ -122,7 +122,7 @@ shorter than 700 characters.
 
 | Waiting on                                  | Calls | Hours | Result chars | Background | Foreground > 60 s |
 | ------------------------------------------- | ----- | ----- | ------------ | ---------- | ----------------- |
-| `wait-for-pr-review` poller (launch and read) | 1,918 | 1.7 | 1,143,293    | 1,747      | 6                 |
+| `wait-for-pr-review` poller (launches) | 1,918 | 1.7 | 1,143,293    | 1,747      | 6                 |
 | Local file or process (`.done`/`.log` file, `pgrep`, `kill -0`) | 581 | 9.5 | 400,731 | 91 | 134 |
 | Other loops                                 | 188   | 1.4   | 232,603      | 9          | 20                |
 | PR state (`pr view`, `pulls/N`)             | 90    | 1.5   | 62,054       | 10         | 23                |
@@ -140,8 +140,9 @@ shorter than 700 characters.
 
 ### 4.3 Hand-rolled waits on GitHub state
 
-- 201 loops over `gh-bot` or `git ls-remote` ran in 67 sessions. They wait for a PR state change
-  (90), CI (84) or a remote branch head (47).
+- 221 hand-rolled loops wait for a PR state change (90), CI (84) or a remote branch head (47).
+  The categories are exclusive (each loop is counted once, by the first rule that matches). Of the
+  221, 201 call `gh-bot` or `git ls-remote` directly; they ran in 67 sessions.
 - `gh-bot pr checks --watch` appears in 47 of the 773 `pr checks` calls.
 - Across all 715 hand-rolled loops that carry a `sleep N`, the interval is distributed as:
 
