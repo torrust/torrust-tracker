@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/inbound-rejection-counter/ISSUE.md
 branch: "docs/inbound-rejection-counter-spec"
 related-pr: null
-last-updated-utc: "2026-12-02 17:50"
+last-updated-utc: "2026-12-02 18:33"
 semantic-links:
   skill-links:
     - create-issue
@@ -168,8 +168,9 @@ configuration, not by clients.
 
 The metric name does not repeat the protocol because the package prefix and the
 `server_binding_protocol` label already carry it, and a single query
-`sum by (field, reason)({__name__=~".*_inbound_value_rejections_total"})` reads both protocols for
-the parity comparison. Whether to use one shared name with a `protocol` label instead is an open
+`sum by (server_binding_protocol, field, reason)({__name__=~".*_inbound_value_rejections_total"})`
+reads both protocols side by side for the parity comparison (the protocol stays in the grouping, so
+the two are never summed together). Whether to use one shared name with a `protocol` label instead is an open
 question.
 
 ### Client family
@@ -199,10 +200,11 @@ read as "no client".
 ### Event and ownership
 
 Per the Events ADR, the producer states the fact (a request was rejected because field F failed
-reason R, in request kind K, from the connection context, with the optional peer id) and the
-statistics listener maps it to the counter and the client family. The service does not depend on
-the metrics package. The event payload carries the bounded enums and the `PeerId`, not an error
-string. Exact shape follows the accepted error-event contract; this spec does not define it.
+reason R, in request kind K, from the connection context, with the bounded client family) and the
+statistics listener maps it to the counter. The producer derives the client family from the peer id
+before it emits the event, with the shared function of T3, so the raw `PeerId` never enters the
+payload. The service does not depend on the metrics package. The event payload carries only the
+bounded enums, never an error string or a raw client value. Exact shape follows the accepted error-event contract; this spec does not define it.
 
 ## Options
 
@@ -274,13 +276,28 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID  | Status | Task                                                           | Notes / Expected Output                                                                                                                                                  |
 | --- | ------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | T1  | TODO   | Settle the event contract boundary with the maintainer         | Decision recorded (Open Questions 1, 2): Option 1 or 2, shared or per-layer metric name. Output: updated spec, and ADR or amendment if needed. Blocks T2 onward.           |
-| T2  | TODO   | Closed `field` and `reason` enums on UDP and HTTP rejections   | `udp-protocol`, `udp-core`, `http-protocol` errors expose a bounded field and reason. Verified by unit tests per variant. Depends on T1.                                  |
-| T3  | TODO   | Bounded client-family derivation                               | One shared function from `PeerId` to a closed family name; unit tests for every known client, `other`, `unknown`. Depends on T1.                                         |
-| T4  | TODO   | Rejection event and counter in `udp-server`                    | Event raised for parse-level and conversion-level rejections; listener increments the counter with the labels above; test that a malformed announce increments it. T2, T3 |
-| T5  | TODO   | Rejection event and counter in `http-core` / `axum-http-server`| Same for HTTP, including the parser/extractor failures that today skip the event bus. T2, T3                                                                             |
+| T2  | TODO   | Closed `field` and `reason` enums on UDP and HTTP rejections   | `udp-protocol`, `udp-core`, `http-protocol` errors expose a bounded field and reason. Verified by unit tests per variant, built with the test-development loop below. Depends on T1.                                  |
+| T3  | TODO   | Bounded client-family derivation                               | One shared function from `PeerId` to a closed family name, in a package both producers depend on (candidate: `torrust-peer-id`); unit tests for every known client, `other`, `unknown`, built with the test-development loop below. Depends on T1.                                         |
+| T4  | TODO   | Rejection event and counter in `udp-server`                    | Event raised for parse-level and conversion-level rejections; listener increments the counter with the labels above; test that a malformed announce increments it, built with the test-development loop below. T2, T3 |
+| T5  | TODO   | Rejection event and counter in `http-core` / `axum-http-server`| Same for HTTP, including the parser/extractor failures that today skip the event bus; tests built with the test-development loop below. T2, T3                                                                             |
 | T6  | TODO   | Expose and document the counter                                | Present in the REST stats output and the Prometheus export; descriptions registered; doc page lists labels and their closed values. T4, T5                               |
-| T7  | TODO   | Per-field parity tests                                         | One test per field in the ADR scope driving UDP and HTTP to accept/refuse including conversion; harness reusable by the per-leniency issues. T2                          |
-| T8  | TODO   | Performance and cardinality check                              | Benchmark the announce path before and after (no regression on the success path); test that a hostile sequence of random peer ids and values adds no new series. T4, T5   |
+| T7  | TODO   | Per-field parity tests                                         | One test per field in the ADR scope driving UDP and HTTP to accept/refuse including conversion; harness reusable by the per-leniency issues; built with the test-development loop below. T2                          |
+| T8  | TODO   | Performance and cardinality check                              | Benchmark the announce path before and after with the procedure of AC8; test that a hostile sequence of random peer ids and values adds no new series. T4, T5   |
+
+### Test-development loop for T2 to T5 and T7
+
+Every test-producing task uses the `write-unit-test` skill: write the smallest behavior-focused
+increment, then, after it passes focused validation, perform and record the prose-first
+Arrange-Act-Assert design review (temporary prose per section, refactor until the code expresses
+it, remove redundant prose) in the task evidence before maintainer review and commit. Complete the
+review for each test-producing subtask before starting the next one.
+
+### Parity-test fields
+
+The parity tests (T7, AC6) cover exactly the fields of the ADR inventory: announce `left`,
+`downloaded`, `uploaded`, `port`, `num_want`/`numwant`, `ip`, `event`, and the scrape info-hash cap.
+A field added to the inventory later extends this list in the same change. Each per-leniency issue
+owns the decision for its field; the parity test only pins the verdict that issue chose.
 
 ## Commit Points
 
@@ -315,6 +332,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 ### Progress Log
 
 - 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5) - Drafted the spec after verifying Agreements 5 and 7 against `torrust/develop` (`7db78c6a5`); no duplicate issue found.
+- 2026-12-02 18:33 UTC - Claude Code (Sonnet 5.5) - Addressed the 7 CodeRabbit findings of round 1 (protocol in the query, bounded family in the event, parity-test fields, AC8 procedure, test loop, concrete manual scenarios).
 
 ## Acceptance Criteria
 
@@ -328,12 +346,18 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
       clients to `other` and unreadable cases to `unknown`; the version is not a label.
 - [ ] AC5: The counter appears in the REST stats output and the Prometheus export, with a description,
       and its labels and values are documented.
-- [ ] AC6: For each field in the ADR scope there is a parity test that sends the same values through
-      UDP and HTTP, including the wire-to-domain conversion, and asserts the same verdict (or records
-      the documented wire-level difference).
+- [ ] AC6: For each field of the list in Parity-test fields below there is a parity test that sends
+      the same values through UDP and HTTP, including the wire-to-domain conversion, and asserts the
+      same verdict (or records the documented wire-level difference). A test fails when a field of
+      that list has no case.
 - [ ] AC7: A test sending many distinct random peer ids and values leaves the number of series
       unchanged beyond the closed label sets.
-- [ ] AC8: The announce success path shows no measurable regression in the existing benchmarks.
+- [ ] AC8: The announce success path shows no regression in the existing benchmarks
+      (`http_tracker_core_benchmark`, `udp_tracker_core_benchmark`). Procedure: run each benchmark on
+      the same machine, build profile, configuration and load, at least 5 times on `develop` and 5
+      times on the branch; compare the medians. The maintainer sets the acceptable difference when
+      reviewing the numbers, since the project defines no threshold; the numbers and the commands go
+      in the issue evidence.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -356,9 +380,16 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario                                   | Human-oriented command/steps                                                                                              | Expected Result                                                                                         | Status | Evidence                                     |
 | --- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | Malformed UDP announce is counted          | Run the tracker; send a UDP announce with a malformed field (for example negative `left`); read the Prometheus export     | The UDP counter has one sample with the matching `field`, `reason` and `client_family`                  | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | The same value over HTTP is counted        | Send the equivalent HTTP announce; read the Prometheus export and the REST stats                                          | The HTTP counter has one sample with the same `field` and `reason`; both protocols agree                | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | Hostile peer ids do not grow the series    | Send announces with many random malformed values and random peer ids; count the series of the counter                     | The series count stays within the closed label sets                                                     | TODO   | `manual-verification-evidence.md` section V3 |
+| M1  | Malformed UDP announce is counted          | Start the tracker (`cargo run` with `TORRUST_TRACKER_CONFIG_TOML_PATH=share/default/config/tracker.development.sqlite3.toml`). Read the counter (`curl -s -H "Authorization: Bearer MyAccessToken" "http://127.0.0.1:1212/api/v1/metrics?format=prometheus" \| grep inbound_value_rejections`) and record the matching sample (or its absence). Send one UDP announce with a negative `left` (connect first, then the announce) using the disposable script below. Read the counter again | The matching sample (`field="left"`, `reason="negative"`, the UDP protocol label, the client family of the peer id used) increased by exactly one; no other sample changed | TODO   | `manual-verification-evidence.md` section V1 |
+| M2  | The same value over HTTP is counted        | With the same tracker, record the HTTP counter, then send `curl -s "http://127.0.0.1:7070/announce?info_hash=%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00&peer_id=-qB0000-000000000001&port=6881&left=-1&uploaded=0&downloaded=0"`, and read it again. Also read `GET /api/v1/stats` | The response is a bencoded `failure reason`; the HTTP sample with the same `field` and `reason` increased by exactly one; `sum by (server_binding_protocol, field, reason)` shows both protocols with the same verdict | TODO   | `manual-verification-evidence.md` section V2 |
+| M3  | Hostile peer ids do not grow the series    | Count the series (`... \| grep -c inbound_value_rejections_total`), run the disposable script to send 1000 malformed announces with random peer ids and values over both protocols, count the series again | The number of series is the same before and after the 1000 requests beyond the closed label sets; the counter totals increased by 1000 | TODO   | `manual-verification-evidence.md` section V3 |
+
+Disposable verification script: the malformed UDP announces and the 1000-request flood need a client
+that can send values the project client refuses. Proposed issue-local script:
+`docs/issues/open/{number}-inbound-rejection-counter/scripts/send-malformed-announces.rs`, written in
+Rust against `torrust-tracker-udp-protocol` because the project's own types build the packets; it
+verifies M1 and M3 only, and the implementer removes it before closing the issue (or promotes it to
+an automatic test). No Python is proposed.
 
 ### Acceptance Verification
 
@@ -413,9 +444,8 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
    EPIC #1347. Should it become a subissue of the error-events EPIC once that has an issue number?
 6. **Parity-test location.** Where should the cross-protocol tests live (the root `tests/` crate, or
    a new test in `packages/test-helpers`)? Neither protocol package can depend on the other.
-7. **Scope of fields.** Should the parity tests cover only the fields in the ADR inventory today
-   (`left`, `downloaded`, `uploaded`, `port`, `num_want`, `ip`, `event`, scrape cap), or every
-   inbound field?
+7. **Scope of fields.** The spec fixes the parity-test fields to the ADR inventory (see
+   Parity-test fields). Confirm, or name more fields.
 
 ## Implementation Completion Review
 
