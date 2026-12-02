@@ -59,7 +59,7 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 | F7 | review-finding:pr-3120-f7 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3120-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3120-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
-| F10 | review-finding:pr-3120-f10 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F10 | review-finding:pr-3120-f10 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3120-f11 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | RESOLVED |
 
 ## Finding Details
@@ -192,7 +192,7 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - Current-tree verification: `grep -n "enforces the file with a bound" docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/implementation-retrospective.md` finds the sentence
 - Resolution reference: docs(pr-reviews): [#2904] record review round 3 of the pull request 3120
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4768198598
 
 ### F11 - The reply URLs of F8 and F9 are pending
 
@@ -203,9 +203,9 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - Concern: The audit rows of F8 and F9 keep `PENDING` as their reply reference.
 - Solution: None needed. The comment was made on the head before the commit `docs(pr-reviews): [#2904] record the reply URLs of review round 2 of the pull request 3120`, which records both URLs.
 - Current-tree verification: `grep -n "discussion_r4766518656\|discussion_r4766519056" docs/pr-reviews/pr-3120-review/PR-REVIEW.md` finds both URLs in the F8 and F9 details
-- Resolution reference: PENDING
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4768199105
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4768199105
 
 ## Processing Log
 
@@ -214,6 +214,7 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - 2026-12-02 08:07 UTC - Review 6139799907 of `da2ce7` (APPROVED, two nits, F8 and F9) on the head of the last push of round 1; both are fixed in one commit, and the replies and the thread resolutions follow the push.
 - 2026-12-02 08:12 UTC - Pushed the fixes of F8 and F9 and the audit record, replied on both threads and resolved them; the reply URLs are recorded by this commit. The thread of F2 stays open on purpose.
 - 2026-12-02 10:29 UTC - Review 6146976370 of `coderabbitai[bot]` (two inline comments, F10 and F11) on the head before the reply-URL commit of round 2. F10 is fixed in the commit that records this round; F11 is already fixed by that commit, so it gets a reply with the reason and no change. The replies follow the push.
+- 2026-12-02 10:34 UTC - Pushed the fixes of F10 and the audit record, replied on both threads and resolved the thread of F10 (the thread of F11 was already resolved); the reply URLs are recorded by this commit.
 
 ## Completion Rules
 
