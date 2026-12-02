@@ -217,12 +217,12 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - Source review ID: 6149140338
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4768236235
-- Concern: The audit row of F10 keeps `PENDING` as its reply URL.
+- Concern: The audit row of F10 keeps `https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4768931587` as its reply URL.
 - Solution: None needed. The comment was made on the head before `docs(pr-reviews): [#2904] record the reply URLs of review round 3 of the pull request 3120`, which records the URL.
-- Current-tree verification: `python3 .tmp/validate-bot.py --pr-number 3120 --base torrust/develop` reports no failures, and `grep -c PENDING docs/pr-reviews/pr-3120-review/PR-REVIEW.md` finds none in a finding row
-- Resolution reference: PENDING
+- Current-tree verification: `python3 .tmp/validate-bot.py --pr-number 3120 --base torrust/develop` reports no failures, and `grep -c https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4768931587 docs/pr-reviews/pr-3120-review/PR-REVIEW.md` finds none in a finding row
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4768931587
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4768931587
 
 ### F13 - The reply URL of F11 is pending
 
@@ -230,12 +230,12 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - Source review ID: 6149140338
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4768236242
-- Concern: The audit row of F11 keeps `PENDING` as its reply URL.
+- Concern: The audit row of F11 keeps `https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4768932023` as its reply URL.
 - Solution: None needed. The comment was made on the head before `docs(pr-reviews): [#2904] record the reply URLs of review round 3 of the pull request 3120`, which records the URL.
-- Current-tree verification: `python3 .tmp/validate-bot.py --pr-number 3120 --base torrust/develop` reports no failures, and `grep -c PENDING docs/pr-reviews/pr-3120-review/PR-REVIEW.md` finds none in a finding row
-- Resolution reference: PENDING
+- Current-tree verification: `python3 .tmp/validate-bot.py --pr-number 3120 --base torrust/develop` reports no failures, and `grep -c https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4768932023 docs/pr-reviews/pr-3120-review/PR-REVIEW.md` finds none in a finding row
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4768932023
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4768932023
 
 ## Processing Log
 
@@ -246,6 +246,7 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - 2026-12-02 10:29 UTC - Review 6146976370 of `coderabbitai[bot]` (two inline comments, F10 and F11) on the head before the reply-URL commit of round 2. F10 is fixed in the commit that records this round; F11 is already fixed by that commit, so it gets a reply with the reason and no change. The replies follow the push.
 - 2026-12-02 10:34 UTC - Pushed the fixes of F10 and the audit record, replied on both threads and resolved the thread of F10 (the thread of F11 was already resolved); the reply URLs are recorded by this commit.
 - 2026-12-02 11:37 UTC - Review 6149140338 of `coderabbitai[bot]` (two inline comments, F12 and F13) on the head before the reply-URL commit of round 3. Both ask for reply URLs that the later commit records, so each gets a reply with the reason and no change. The replies and the thread resolutions follow, and the audit and the URLs ride in one push.
+- 2026-12-02 11:38 UTC - Replied on both threads and resolved them; the reply URLs are recorded by this commit. The thread of F2 stays open on purpose.
 
 ## Completion Rules
 
