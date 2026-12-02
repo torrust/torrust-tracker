@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md
-last-updated-utc: "2026-11-30 16:05"
+issue-spec: docs/issues/closed/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md
+last-updated-utc: "2026-12-02 08:10"
 ---
 
 # Manual Verification Evidence
@@ -302,6 +302,17 @@ measured at the `develop` commit of its own branch, so they do not add up to V1)
 before), `http-core` 4 after #3088 (6 before), `axum-http-server` 84 after #3100 (94 before), `axum-rest-api-server`
 30 after #3108 (67 before) and `torrust-tracker` 10 after #3113 (13 before). Only this change, which sets no
 database in `ephemeral()`, takes every package to 0; the full run above is the proof.
+
+## V2 recheck on `develop` after the merge of PR 3117
+
+Artifact under test: `torrust/develop` at the merge of PR 3117 (`Merge torrust/torrust-tracker#3117`, `bb2967ae0`),
+with `cargo +stable` 1.100.0, 2026-12-02 (UTC). Same command as V1, with an exported fresh `TMPDIR`:
+`cargo +stable test --tests --benches --examples --workspace --all-targets --all-features --no-fail-fast`.
+
+1. The run (08:04:47 to 08:06:30, exit 0): 110 test result lines, 0 failed result lines, 0 failed tests;
+   `ls -A "$TMPDIR" | wc -l` printed 0 and the count of `data_*.db` files was 0. No database file and no guard
+   directory remain, so AC1 and AC5 hold on `develop`.
+2. `linter all` on the same tree (08:06 to 08:07): exit 0.
 
 ## Failures and Follow-up
 
