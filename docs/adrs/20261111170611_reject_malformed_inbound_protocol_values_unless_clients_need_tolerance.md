@@ -24,6 +24,13 @@ semantic-links:
 
 # Reject Malformed Inbound Protocol Values Unless Real Clients Need the Tolerance
 
+> **Amendment of 2026-12-02 (follow-up of #2842).** The decision stands. Three statements in this ADR
+> described issue #2850 as a plan; #2850 is implemented (PR #2872, merged 2026-11-16, which also closed
+> #2838). A negative `left`, `uploaded` or `downloaded` is now refused in `udp-core`
+> (`peer_builder::from_request`, error `NegativeNumberOfBytes`) and the domain byte count is
+> non-negative by construction. Those statements, and the first row of the inventory, are in the past
+> tense.
+
 ## Scope
 
 Repository-level. The decision applies to every delivery protocol that receives client requests
@@ -88,7 +95,7 @@ reject a bad configuration value. None of them says what to do with a value a cl
    specification is not our decision and its reasons may be unknown. The wire parser therefore
    accepts what the BEP type allows. A value the specification allows but the domain does not is
    refused at the first conversion into a type the project owns (application or domain layer),
-   as issue #2850 plans for a negative `left` with a fallible conversion in `udp-core`. The malformed value
+   as issue #2850 did for a negative `left` with a fallible conversion in `udp-core`. The malformed value
    never reaches `primitives` or `tracker-core`. A tolerance normalizes to a value the domain
    already accepts. Domain types protect their invariants with newtypes and constructors (for
    example a non-negative number of bytes) and carry no special cases for malformed input. See
@@ -116,8 +123,8 @@ reject a bad configuration value. None of them says what to do with a value a cl
 
 ### First application: byte counts
 
-Announce `left`, `downloaded` and `uploaded` apply the rules above. This records the intended
-design; the code change is tracked in issue #2850
+Announce `left`, `downloaded` and `uploaded` apply the rules above. This records the design;
+the code change was made by issue #2850 (PR #2872)
 ([specification](../issues/closed/2850-non-negative-number-of-bytes/ISSUE.md)).
 
 - Domain `NumberOfBytes` (in `primitives`) is a private `u64` with no upper bound.
@@ -154,7 +161,7 @@ protocols in its own issue; this ADR does not change any of them.
 
 | Field | UDP | HTTP | Note |
 | ----- | --- | ---- | ---- |
-| Announce `left`, `downloaded`, `uploaded` | accepts negative (signed 64-bit) | rejects negative and above `i64::MAX` (the limit exists only to fit an `i64` type) | First application: bug #2838; UDP still accepts it; the planned change is issue #2850 |
+| Announce `left`, `downloaded`, `uploaded` | rejects negative (`NegativeNumberOfBytes` in `udp-core`; accepted before #2850) | rejects negative and above `i64::MAX` (the limit exists only to fit an `i64` type) | First application: bug #2838, fixed by issue #2850 (PR #2872) |
 | Announce `port` = 0 | rejected by the parser | no zero check found in the parser (to verify) | Possible disagreement. BEP 15 does not forbid port 0, so under rule 6 this parser check deserves a review. The event check (`0..=3`) mirrors BEP 15 |
 | Announce `num_want` / `numwant` | any `i32`; zero or negative means as many as possible, a positive value is capped at the tracker limit (`PeersWanted::from_client_request`) | `u32` only, so `-1` is rejected; `0` asks for no peers (`PeersWanted::only`) | `-1` is legitimate for UDP (BEP 15 default). UDP is lenient for values below `-1`. Zero means different things on the two protocols. HTTP `-1` is unspecified |
 | Announce event outside the defined set | rejected | rejected | Consistent |
