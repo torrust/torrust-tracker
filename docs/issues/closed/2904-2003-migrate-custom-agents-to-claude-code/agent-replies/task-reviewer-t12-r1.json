@@ -1,0 +1,35 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-sonnet-5-5",
+  "subject": "t12",
+  "round": 1,
+  "created-utc": "2026-12-01 19:27",
+  "verdict": "REVIEW_FAILED",
+  "summary": "REVIEW FAILED on one open point only. The completion review passes: linter all exits 0, the tests of the reply validator, the guard, the review-report contract and the frontmatter validator pass, every reply file validates, M1 to M8 are DONE with sections V1 to V8, AC1 to AC12 are ticked with evidence, and the retrospective exists and matches the evidence. The checkpoint 'Spec progress verified as up to date before each commit' stays unticked because the progress log has no entry for the merge of pull request #3112 or for T12; the checkpoint 'Issue closed and moved to closed/' is left for the later commit. Ticked: 5 Definition-of-done boxes and 6 Workflow Checkpoints; the Retrospective line now points at implementation-retrospective.md.",
+  "findings": [
+    {
+      "severity": "Minor",
+      "location": "docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md, Progress Log and Workflow Checkpoints",
+      "description": "The progress log ends with the entry of 2026-12-01 16:53 UTC (review round 2 of #3112). It has no entry for the merge of #3112 (T11 done), the retrospective, or this T12 review, and the T12 row of the task table still says TODO. Add the entries (retrospective created, T12 review, the validated checks) and then tick 'Spec progress verified as up to date before each commit'."
+    },
+    {
+      "severity": "Suggestion",
+      "location": "docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md, checkpoint 'Automatic verification completed'",
+      "description": "Ticked on the evidence of linter all and the focused tests; the pre-push hook was not run by this review. The orchestrator should run ./contrib/dev-tools/git/hooks/pre-push.sh (with TORRUST_GIT_HOOKS_LOG_DIR=.tmp) before pushing the close-out branch."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "linter all (TORRUST_GIT_HOOKS_LOG_DIR=.tmp): exit 0, 'All linters passed' (markdown, lychee, yaml, toml, cspell, clippy, rustfmt, shellcheck).",
+    "cargo test -p agent-reply-validator: 290 + 11 + 6 + 23 + 22 + 2 tests pass, 0 failed; cargo test -p agent-review-report-contract -p frontmatter-validator: all pass (183, 24, 8, 42 tests).",
+    "agent-reply-validator --all: {\"kind\":\"summary\",\"files\":13,\"problems\":0}. The 13 files are the reply files of T5 to T11 (the T12 file is written after this run).",
+    ".github/agents does not exist; .claude/agents has the six agents; the only tracked CLAUDE.md files print only @AGENTS.md.",
+    "Scenario table: M1 to M8 are DONE; manual-verification-evidence.md has sections V1 to V8 (V6 with the counts 4, 5 and 7 against 14, the models, the maintainer decision and 'Measuring again'; V7 and V8 for the hooks).",
+    "implementation-retrospective.md (87 lines): the pull requests #3049, #3068, #3070, #3076, #3094, #3105 and #3112 are the merge commits of T5 to T11 in git log; the counts 4/5/7, 14, 18 and 7 of 16 agree with V6; the wrong model caught by the T11 review agrees with task-reviewer-t11-r1.json; the reply-file timestamps (16:15 and 16:25 against commits at 16:14:28 and 16:15:37) agree with git log and the progress log; the stand-in agents agree with V6 (general-purpose for rounds 1 to 3 of #3049); the missed-review item agrees with the audit of #3112 (review 6135596019 of da2ce7, six findings, dismissed by the push). No contradiction found.",
+    "AC matrix: AC1 to AC12 PASS, each already ticked with evidence in the Acceptance Verification table, spot-checked here for AC5, AC9, AC12 and the existence of every evidence file; the retrospective item of the checkpoints PASS after the Retrospective line was changed from 'Not yet assessed' to a pointer to implementation-retrospective.md.",
+    "Definition of done: linter all PASS; relevant tests PASS; manual scenarios recorded PASS; acceptance criteria reflect behavior PASS; documentation updated PASS (AGENTS.md, docs/agents/README.md, orchestration guide, ADR 20261201093816, governance ADR, templates, all in merged T9 and T10).",
+    "Workflow Checkpoints ticked: Implementation completed (T1 to T11 DONE; T12 is this close-out), Automatic verification, Manual verification, Acceptance criteria reviewed, Completion review recorded, Reviewer validated, Independent reviewer reports (reply files t5 to t11, agent-review-reports.md for T2 to T4). Not ticked: Spec progress verified (finding above), Issue closed and moved (later commit by design).",
+    "ISSUE.md diff: 12 checkboxes ticked and the Retrospective line changed; nothing else edited."
+  ]
+}

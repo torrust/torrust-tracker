@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-progress
+status: done
 priority: p1
 epic: 2003
 github-issue: 2904
-spec-path: docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md
+spec-path: docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md
 branch: "2904-t10-end-of-github-agents"
 related-pr: null
-last-updated-utc: "2026-12-01 09:42"
+last-updated-utc: "2026-12-01 20:12"
 semantic-links:
   skill-links:
     - create-issue
@@ -646,7 +646,7 @@ on are merged.
 | T9  | DONE   | `orchestrator` | The agent file; `docs/agents/orchestration.md` rewritten for the orchestrator-led flow, with the 3-round limit; the issue template checkpoints; scenario M5 recorded |
 | T10 | DONE   | End of `.github/agents/` | `.github/agents/` removed, with the rules of the `agent-review-report-contract` check that name the profiles and `docs/templates/AGENT-REVIEW-REPORTS.md`; the rest of that check kept and passing; the one-commit-per-lint rule in `fix-clippy-warnings`; the inventory `removed-profile-rules.md` completed for all ten profiles (AC6); `AGENTS.md`, `docs/agents/README.md`, `docs/templates/AGENT-REVIEW-REPORTS.md`, the `frontmatter-validator` rule and the governance ADR updated, with the line of ADR `20261116082711` that says there is no repository `CLAUDE.md`, which T2 made untrue; the new ADR, and the ADR-move item added to the scope of the harness-workspace draft (D10) |
 | T11 | DONE   | Measurement | Review rounds recorded for the first three pull requests handled by `pr-review-handler` (scenario M6); the pull requests of this issue count |
-| T12 | TODO   | Close-out pull request | Completion review, specification moved to `docs/issues/closed/`, EPIC row `DONE` |
+| T12 | DONE   | Close-out pull request | Completion review, specification moved to `docs/issues/closed/`, EPIC row `DONE` |
 
 T4 to T8 are additive: each adds one agent and removes nothing that a live document still names.
 The Copilot profiles stay until T10, so `develop` is consistent after every merge.
@@ -702,15 +702,15 @@ a Conventional Commit message with the narrow affected scope, and sign every com
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer reports recorded in issue-local `agent-review-reports.md` when reviewers received this folder-style specification (from the review of T5 a reply file in `agent-replies/` satisfies this; see D18)
-- [ ] Spec progress verified as up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Independent reviewer reports recorded in issue-local `agent-review-reports.md` when reviewers received this folder-style specification (from the review of T5 a reply file in `agent-replies/` satisfies this; see D18)
+- [x] Spec progress verified as up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -762,6 +762,9 @@ a Conventional Commit message with the narrow affected scope, and sign every com
 - 2026-12-01 16:14 UTC - Claude Code (Claude Sonnet 5.5) - Task review of T11, round 1: `REVIEW_FAILED`. V6 gave `claude-sonnet-5-5` for the rounds that the owning session ran on #3002, but that session's transcript shows `claude-opus-5-5` on 2026-11-23; I had read the wrong transcripts. V6 now says Opus, says that the model is confounded with the pull request (#2963 and #3002 entirely on Opus, #3049 entirely on Sonnet), and says that counting every processing round would give 18 against 14.
 - 2026-12-01 16:47 UTC - Claude Code (Claude Sonnet 5.5) - Pull request #3112, review round 1 (`coderabbitai[bot]`, two findings). Finding F1: AC9 counts a pull request that `pr-review-handler` did not wholly run. The maintainer decided to keep #2963, #3002 and #3049 with the scope stated in V6 (the agent ran 7 of the 16 rounds), as long as the rounds of later pull requests can be measured again; V6 now records the decision and a "Measuring again" method. Finding F2: the sentence on reviews with a `FIXED` finding is corrected (all three counts are lower than 19). The entry of 2026-11-25 13:47 UTC no longer says that the agent ran round 2 of #3049.
 - 2026-12-01 16:53 UTC - Claude Code (Claude Sonnet 5.5) - Pull request #3112, review round 2 (`da2ce7`, six findings). The `created-utc` of the two reply files `task-reviewer-t11-r1.json` (16:15) and `task-reviewer-t11-r2.json` (16:25) is later than the commit that adds each (16:14:28 and 16:15:37 UTC by `git log`); the reviewer wrote the value itself and the cause is not established, and a reply file is never edited, so these times are the ones recorded: the commits of T11 and its review are those of `git log` for the branch. The models of #3002 and #3049 are stored in `evidence/m6-run-records.md`, the round rule of V6 now reads "a push that fixes none of the round's findings is not a round", and the log entry of 13:47 UTC of 2026-11-25 names the `general-purpose` agent (see the entry above).
+- 2026-12-01 19:03 UTC - Claude Code (Claude Sonnet 5.5) - Pull request #3112 (T11) merged. All its findings were answered and its threads resolved; the maintainer and `da2ce7` acknowledged the final head.
+- 2026-12-01 19:27 UTC - Claude Code (Claude Sonnet 5.5) - Task T12: added `implementation-retrospective.md` (material discoveries: stand-in agents, the definition of a round, a missed review found through the thread list). Task review of T12, round 1: `REVIEW_FAILED` on one point only, the progress log lacked the entries for the merge of #3112, the retrospective and this review; the other checkpoints and the definition-of-done boxes were verified and ticked by the reviewer (`linter all` and the tests of the validator crates passed). The entries are added here and the T12 row is `DONE`; round 2: `REVIEW_PASSED`.
+- 2026-12-01 20:12 UTC - Claude Code (Claude Sonnet 5.5) - Pull request #3120, review round 1 (`da2ce7`, seven findings), all about this close-out. Archival: the frontmatter is now `status: done` with a current `last-updated-utc`, and the `last-updated-utc` of the EPIC and of `manual-verification-evidence.md` is refreshed (`cleanup-completed-issues` steps 3 to 6). The folder holds one run that stood in for a missing agent type besides those of M6: the T12 completion review, run twice as a `general-purpose` agent that followed `.claude/agents/task-reviewer.md` because the `task-reviewer` type is not registered in this session; `task-reviewer-t12-r1.json` and `-r2.json` do not say so. The reviews of T5 to T11 are not asserted here to have been stand-ins. Times of the T12 review, as the commits show them: the entry of the completion review was added at 19:27:37 UTC with the stamp 19:29 and restamped 19:27 by the commit that moved the folder; `task-reviewer-t12-r2.json` cites it as 19:30; its own `created-utc` (19:29) is later than the commit that adds it; the reply files are not edited. The issue is closed on GitHub by the maintainer when this pull request merges: the description says `Related to #2904`, so the issue stays open and the checkpoint 'Issue closed and spec moved' is true once he closes it.
 
 ## Acceptance Criteria
 
@@ -799,11 +802,11 @@ a Conventional Commit message with the narrow affected scope, and sign every com
       reached.
 - [x] AC12: The root `CLAUDE.md` contains only the import of `AGENTS.md`, and a rule of a scoped
       `AGENTS.md` reaches a session that reads a file in its directory (scenario M4).
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -902,7 +905,7 @@ None planned.
 After implementation, compare the result with this specification. Record invalidated assumptions,
 material design changes, unexpected validation findings, and reusable lessons.
 
-- Retrospective: `Not yet assessed`
+- Retrospective: created, see `implementation-retrospective.md` in this folder
 - If needed, create `implementation-retrospective.md` from the repository template at
   `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this issue specification's directory.
 - If no retrospective is needed, add a concise progress-log entry explaining why the work had no

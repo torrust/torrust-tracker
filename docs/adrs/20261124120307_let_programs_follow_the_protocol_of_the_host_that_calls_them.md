@@ -6,7 +6,7 @@ semantic-links:
     - .claude/skills/create-adr/SKILL.md
     - docs/adrs/20260519000000_define_global_cli_output_contract.md
     - docs/adrs/20261106102632_scope_the_cli_output_contract_and_keep_exit_codes_to_zero_one_two.md
-    - docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md
+    - docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md
 ---
 
 <!-- skill-link: create-adr -->
@@ -146,7 +146,7 @@ records a decision at a date, and this one came later. The original gets a short
 ## References
 
 - Issue: [#2904](https://github.com/torrust/torrust-tracker/issues/2904), spec
-  `docs/issues/open/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md` (decision D17)
+  `docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md` (decision D17)
 - Amended ADR: [Define the Global CLI Output Contract](20260519000000_define_global_cli_output_contract.md)
 - Earlier amendment:
   [Scope the CLI Output Contract and Keep Exit Codes to 0, 1 and 2](20261106102632_scope_the_cli_output_contract_and_keep_exit_codes_to_zero_one_two.md)
