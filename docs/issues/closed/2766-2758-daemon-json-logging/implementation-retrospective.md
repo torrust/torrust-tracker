@@ -70,7 +70,7 @@ resolved. A panic trigger in the shipped binary is not justified only to run M5.
 
 ## Evidence
 
-- `docs/issues/open/2766-2758-daemon-json-logging/ISSUE.md`, `decisions.md` and
+- `docs/issues/closed/2766-2758-daemon-json-logging/ISSUE.md`, `decisions.md` and
   `manual-verification-evidence.md` (V3, V5)
 - Pull requests torrust/torrust-tracker#3081, #3083, #3103, #3114 and #3127
 - Follow-up issues #3122, #3124 and #3125

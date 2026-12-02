@@ -1,6 +1,6 @@
 ---
 doc-type: decision-record
-issue-spec: docs/issues/open/2766-2758-daemon-json-logging/ISSUE.md
+issue-spec: docs/issues/closed/2766-2758-daemon-json-logging/ISSUE.md
 last-updated-utc: "2026-11-26 19:20"
 ---
 
