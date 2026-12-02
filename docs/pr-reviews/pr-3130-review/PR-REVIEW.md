@@ -202,7 +202,7 @@ Six inline findings came from review 6141655949, five from reviews 6141803012 an
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3130#discussion_r4762584787
 - Concern: M3's remaining page list omitted the required review audit and later conditional artifacts.
 - Solution: Add the audit page and any later conditional artifact to the observation plan; keep M3 in progress until those pages and their added links are checked.
-- Current-tree verification: The browser observation covered thirty-two pages and 37 links at the published tip, before the audit existed; the current specification and evidence list the audit as pending.
+- Current-tree verification: The earlier browser observation covered thirty-two pages and 37 links before the audit existed. The later audit page rendered with 31 link occurrences; the pull request loaded, and the issue and review-comment targets appeared, the latter after pagination. Navigation to the named comments in view was not established.
 - Resolution reference: docs(issues): [#3073] include the review audit in link verification
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3130#discussion_r4762880036
