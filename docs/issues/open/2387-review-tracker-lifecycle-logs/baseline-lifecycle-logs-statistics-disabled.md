@@ -1,10 +1,12 @@
 ---
 doc-type: log-capture
 issue-spec: docs/issues/open/2387-review-tracker-lifecycle-logs/EPIC.md
-last-updated-utc: "2026-11-23 16:05"
+last-updated-utc: "2026-12-02 17:51"
 ---
 
 # Baseline Lifecycle Logs with Usage Statistics Disabled
+
+> **Note (2026-12-02):** this capture is in the text format and was made before #2766 (JSON logs on stderr) and SI-1 (no per-event `WARN` with usage statistics disabled). Today the tracker writes JSON records on stderr and an empty stdout, so a recapture differs in format as well as in content. It is kept as the baseline of the lines that the sub-issues of EPIC #2387 change.
 
 ## Purpose
 

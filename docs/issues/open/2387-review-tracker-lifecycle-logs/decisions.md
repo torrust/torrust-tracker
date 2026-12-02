@@ -1,7 +1,7 @@
 ---
 doc-type: decision-record
 issue-spec: docs/issues/open/2387-review-tracker-lifecycle-logs/EPIC.md
-last-updated-utc: "2026-12-01 19:49"
+last-updated-utc: "2026-12-02 17:51"
 ---
 
 # Decisions of EPIC #2387
@@ -46,13 +46,15 @@ The health check API returns three of them for every service: `service_binding`,
 
 | Reader | What it reads | File |
 | --- | --- | --- |
-| E2E runner | The service URLs, with a regular expression on `Started on: udp://…` and `Started on: http://…`, on lines selected by the target text (`UDP TRACKER`, `HTTP TRACKER`, `HEALTH CHECK API`). The expression accepts IPv4 only | `src/console/ci/e2e/logs_parser.rs` |
-| E2E runner, container | ` panicked at ` in the container log | `src/console/ci/e2e/tracker_container.rs:125` |
-| Native tracker test fixture | The health check address after `Started on: http://`, on lines with `HEALTH CHECK API`; the HTTP tracker address the same way on lines with `HTTP TRACKER`; the line `Tracker shutdown signal handlers installed.` | `tests/common/native_tracker/health.rs`, `tests/common/native_tracker/mod.rs:47,180` |
+| E2E runner | The JSON records of the log: it selects them by `target` (`UDP TRACKER`, `HTTP TRACKER`, `HEALTH CHECK API`) and matches `Started on: udp://…` and `Started on: http://…` in the `message` field with regular expressions (`logs_parser.rs:64-66`). The expressions accept IPv4 only | `src/console/ci/e2e/logs_parser.rs` |
+| E2E runner, container | ` panicked at ` in the container log. Broken since #2766 (the panic hook now writes a JSON record with `"kind":"panic"`, `src/bootstrap/logging/report.rs:52-67`, so the check no longer detects a panic); tracked in a separate bug issue | `src/console/ci/e2e/tracker_container.rs:125` |
+| Native tracker test fixture | The health check address after `Started on: http://`, on lines with `HEALTH CHECK API`; the HTTP tracker address the same way on lines with `HTTP TRACKER`; the line `Tracker shutdown signal handlers installed.` | `tests/common/native_tracker/health.rs:76-81` (reads the JSON records), `tests/common/native_tracker/mod.rs:48` (constant), `:178` and `:190` (URLs) and `:305` (use) |
 | Signal tests | Exact shutdown messages, `Waiting for job to finish`, and the signal name inside `Torrust tracker shutting down (SIGTERM) ...` | `tests/lifecycle/signals.rs` |
-| Shutdown policy tests | `timeout_seconds=N`, the success message, the `ERROR` summary `Torrust tracker shutdown was incomplete…` and the absence of `Started on:` | `tests/lifecycle/shutdown_policy.rs`, `tests/common/native_tracker/mod.rs` |
-| Hung-component tests (test-only executable `packages/hung-component-tracker`) | `Job was aborted after the shutdown deadline`, `job=`, `incomplete_components=`, the signal-handlers line and the signal name | `packages/hung-component-tracker/tests/hung_component_abort.rs`, `packages/hung-component-tracker/tests/common/mod.rs` |
-| Package contract tests | The target text `UDP TRACKER` and, as a substring, `API` | `packages/udp-server/tests/server/contract.rs:310`, `packages/axum-rest-api-server/tests/server/v1/contract/` |
+| Shutdown policy tests | The field `timeout_seconds` with `has_field("timeout_seconds", N)` (`shutdown_policy.rs:137,173,203,246`), the success message, the `ERROR` summary `Torrust tracker shutdown was incomplete…` and the absence of `Started on:` (`:336`) | `tests/lifecycle/shutdown_policy.rs`, `tests/common/native_tracker/mod.rs` |
+| Hung-component tests (test-only executable `packages/hung-component-tracker`) | `Job was aborted after the shutdown deadline`, the JSON substrings `"job":"…"` and `"incomplete_components":"…"` (`hung_component_abort.rs:87,105`) and the signal-handlers line. They never read the signal name; only `tests/lifecycle/signals.rs` reads `(SIGTERM)` | `packages/hung-component-tracker/tests/hung_component_abort.rs`, `packages/hung-component-tracker/tests/common/mod.rs` |
+| Package contract tests | The target text `UDP TRACKER` and, as a substring, `API` | `packages/udp-server/tests/server/contract.rs:371`, `packages/axum-rest-api-server/tests/server/v1/contract/` |
+
+Other places that show or read `Started on:` and the old target names: `docs/logging.md:90,130`, `docs/containers.md:714-715`, `packages/axum-rest-api-server/src/lib.rs:46`, `.claude/skills/run-tracker-locally/SKILL.md` and the tests that assert the absence of a target (`packages/udp-core/src/services/announce.rs:735`, `scrape.rs:524`, `src/bootstrap/logging/record.rs:247,267,272`).
 
 Every change to these lines breaks one of these readers in CI, so each sub-issue that changes a line updates its readers in the same pull request. Skills and documents that show log lines are readers too: `.claude/skills/setup-dev-environment/SKILL.md`, `.claude/skills/manual-udp-download-completion-e2e/SKILL.md`, `.claude/skills/manual-http-download-completion-e2e/SKILL.md`, `docs/benchmarking.md` and `contrib/dev-tools/experiments/dual-stack-sockets/README.md`. ADR `docs/adrs/20260826124959_use_explicit_identifiers_for_test_log_assertions.md` governs tests that match log text.
 
@@ -60,7 +62,7 @@ Every change to these lines breaks one of these readers in CI, so each sub-issue
 
 ### Targets in use
 
-Named targets: `UDP TRACKER`, `HTTP TRACKER`, `HEALTH CHECK API`, `UDP CLIENT`, `API`, `TRACKER_CORE`, `METRICS` (from the crate `torrust-metrics`), the swarm coordination registry target, and `torrust_tracker` for some process lines. The constant `EVENTS_TARGET` (`packages/events/src/lib.rs:9`) exists but no line uses it. `UDP CLIENT` lines are also logged inside the tracker, by the health check's UDP probes. Every other lifecycle line has the Rust module path as target, for example `torrust_tracker_lib::bootstrap::jobs::manager` and `torrust_tracker_axum_server::signals`.
+Named targets: `UDP TRACKER`, `HTTP TRACKER`, `HEALTH CHECK API`, `UDP CLIENT`, `API`, `TRACKER_CORE`, `METRICS` (from the crate `torrust-metrics`), the swarm coordination registry target, and `torrust_tracker` for some process lines (`PROCESS_LOG_TARGET`, `src/app.rs:163`) and for every `startup_failure`, `usage_error`, `help` and `panic` record (`STANDALONE_TARGET`, `src/bootstrap/logging/record.rs`). The rename of D2 must cover both constants, or exclude those records explicitly. The constant `EVENTS_TARGET` (`packages/events/src/lib.rs:9`) exists but no line uses it. `UDP CLIENT` lines are also logged inside the tracker, by the health check's UDP probes. Every other lifecycle line has the Rust module path as target, for example `torrust_tracker_lib::bootstrap::jobs::manager` and `torrust_tracker_axum_server::signals`.
 
 ### How a listener starts today
 
@@ -74,7 +76,7 @@ UDP tracker and HTTP tracker:
 
 The REST API follows steps 2 to 5 (`Started tracker API`) but has no `Starting` line before the bind (`src/bootstrap/jobs/tracker_apis.rs`).
 
-The health check API differs (`packages/axum-health-check-api-server/src/server.rs`): no `Starting` line from its job; `Starting on: http://<configured address>` before the bind (`:86`); bind; `Started health check API` with `service_role`, `instance_index` and `service_binding` as event fields (`:111-117`); registration of itself (`:119-122`); `Started on:` after the registration (`:132`).
+The health check API differs (`packages/axum-health-check-api-server/src/server.rs`): no `Starting` line from its job; `Starting on: http://<configured address>` before the bind (`:88`); bind; `Started health check API` with `service_role`, `instance_index` and `service_binding` as event fields (`:111-118`, logged before the registration); registration of itself (`~:120-123`); `Started on:` after the registration (`:134`).
 
 In the three HTTP services the socket is bound by the standard library or `socket2`, not by `axum-server`. Between the bind and the registration, other steps can fail: `local_addr`, `ServiceBinding::new`, and building the server from the listener. The HTTP tracker and the REST API load TLS between the `Starting` line (where it exists) and the bind. Registration fails only with a duplicate binding.
 
@@ -327,7 +329,7 @@ Changes that follow:
 
 - `Job panicked`, `Job reported a failure` and `Job was aborted after the shutdown deadline` go from `WARN` to `ERROR`: the process exits `1` in these cases.
 - The lines `Job will be asked to stop after the jobs it waits for have completed`, one for each job that waits for others (its edges joined in `waiting_for`), go from `INFO` to `DEBUG`: they say how the stop is ordered, not that a state changed.
-- `!! Shutting down … !!` becomes a plain sentence with fields.
+- `!! Shutting down … !!` (`"!! {} in {:?} !!"` in `packages/axum-server/src/signals.rs:33`) becomes a plain sentence with fields.
 - **Private mode with UDP trackers configured.** Today the tracker logs a `WARN` (`Could not start UDP trackers while in private mode. UDP is not safe for private trackers!`) and runs without the configured UDP trackers.
 
   | Alternative | Pros | Cons |
