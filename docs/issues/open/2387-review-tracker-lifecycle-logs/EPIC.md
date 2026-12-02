@@ -6,7 +6,7 @@ epic: null
 github-issue: 2387
 spec-path: docs/issues/open/2387-review-tracker-lifecycle-logs/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-02 17:51"
+last-updated-utc: "2026-12-02 18:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -267,7 +267,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 16:52 UTC - Claude Code (Fable 5.2) - Renumbered the sub-issues by working order (review finding F4 of PR 3010): the `si-{N}` segment of a sub-issue folder means the implementation order. The old numbers 2, 1, 15, 12, 3, 4, 5, 6, 10, 7, 8, 9, 13, 14, 17, 18, 19, 20, 11, 21, 16, 22, 23 are now 1 to 23 in that sequence. The draft folders, the decisions and the specification of #2766 use the new numbers.
 - 2026-11-24 12:46 UTC - Claude Code (Fable 5.2, then Opus 5.5), EPIC coordinator - The specification PR 3010 merged (45424f182); the EPIC is `in-progress` with `josecelano` as owner. Compared the EPIC, the decisions and the 23 drafts with the code at `develop` `6a058dd4d`: no drift since the drafts were written (no commit since `ff3600f10` changes a lifecycle log line, target, span, job name or log reader), but wrong facts and missing cases that were already there. The maintainer answered ten questions (the decisions of 2026-11-24 under Maintainer Decisions). Changed D1 to order B′ (his decision of 2026-11-24, taken in the session that wrote the specification); SI-22 is no longer blocked. Corrected the facts in `decisions.md` and the drafts, and added the missing cases to each draft.
 - 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - SI-1 and the `target =` bug are done. Rechecked the drafts against `develop` `26fffbcfe` after the JSON logs of #2766: SI-2 extends `docs/logging.md`, the JSON record has no span fields (SI-12), and the reserved record keys bind the field names of SI-8, SI-9, SI-16 and SI-18.
-- 2026-12-02 17:51 UTC - Claude Code (Sonnet 5.5), spec sync session - #2766 closed on 2026-12-02 (PR 3136; PR 3127 created `docs/logging.md`), so SI-2 is no longer held; #2999 (PR 3042, 2026-11-25) and #3060 (2026-11-26) are closed, so the dependency of SI-19 is satisfied. Rechecked the EPIC, `decisions.md`, the baselines and the drafts against `develop` `7db78c6a5` (three read-only verification agents) and corrected the wrong facts and added the missing cases. Line numbers in the drafts are as of the commit named in each recheck paragraph and are not refreshed one by one: each sub-issue session rechecks its draft at start, and corrects a line number only when it edits that claim. The `tracker_container.rs:125` panic check no longer sees panics since #2766; it is tracked in a separate bug issue.
+- 2026-12-02 17:51 UTC - Claude Code (Sonnet 5.5), spec sync session - #2766 closed on 2026-12-02 (PR 3136; PR 3127 created `docs/logging.md`), so SI-2 is no longer held; #2999 (PR 3042, 2026-11-25) and #3060 (2026-11-26) are closed, so the dependency of SI-19 is satisfied. Rechecked the EPIC, `decisions.md`, the baselines and the drafts against `develop` `7db78c6a5` (three read-only verification agents) and corrected the wrong facts and added the missing cases. Line numbers in the drafts are as of the commit named in each recheck paragraph and are not refreshed one by one: each sub-issue session rechecks its draft at start, and corrects a line number only when it edits that claim. The `tracker_container.rs:125` panic check no longer sees panics since #2766; it is tracked in issue #3145.
 
 ## Acceptance Criteria
 

@@ -1,7 +1,7 @@
 ---
 doc-type: decision-record
 issue-spec: docs/issues/open/2387-review-tracker-lifecycle-logs/EPIC.md
-last-updated-utc: "2026-12-02 17:51"
+last-updated-utc: "2026-12-02 18:03"
 ---
 
 # Decisions of EPIC #2387
@@ -47,7 +47,7 @@ The health check API returns three of them for every service: `service_binding`,
 | Reader | What it reads | File |
 | --- | --- | --- |
 | E2E runner | The JSON records of the log: it selects them by `target` (`UDP TRACKER`, `HTTP TRACKER`, `HEALTH CHECK API`) and matches `Started on: udp://…` and `Started on: http://…` in the `message` field with regular expressions (`logs_parser.rs:64-66`). The expressions accept IPv4 only | `src/console/ci/e2e/logs_parser.rs` |
-| E2E runner, container | ` panicked at ` in the container log. Broken since #2766 (the panic hook now writes a JSON record with `"kind":"panic"`, `src/bootstrap/logging/report.rs:52-67`, so the check no longer detects a panic); tracked in a separate bug issue | `src/console/ci/e2e/tracker_container.rs:125` |
+| E2E runner, container | ` panicked at ` in the container log. Broken since #2766 (the panic hook now writes a JSON record with `"kind":"panic"`, `src/bootstrap/logging/report.rs:52-67`, so the check no longer detects a panic); tracked in issue #3145 | `src/console/ci/e2e/tracker_container.rs:125` |
 | Native tracker test fixture | The health check address after `Started on: http://`, on lines with `HEALTH CHECK API`; the HTTP tracker address the same way on lines with `HTTP TRACKER`; the line `Tracker shutdown signal handlers installed.` | `tests/common/native_tracker/health.rs:76-81` (reads the JSON records), `tests/common/native_tracker/mod.rs:48` (constant), `:178` and `:190` (URLs) and `:305` (use) |
 | Signal tests | Exact shutdown messages, `Waiting for job to finish`, and the signal name inside `Torrust tracker shutting down (SIGTERM) ...` | `tests/lifecycle/signals.rs` |
 | Shutdown policy tests | The field `timeout_seconds` with `has_field("timeout_seconds", N)` (`shutdown_policy.rs:137,173,203,246`), the success message, the `ERROR` summary `Torrust tracker shutdown was incomplete…` and the absence of `Started on:` (`:336`) | `tests/lifecycle/shutdown_policy.rs`, `tests/common/native_tracker/mod.rs` |
