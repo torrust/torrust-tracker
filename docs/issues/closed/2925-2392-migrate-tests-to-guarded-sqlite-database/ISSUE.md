@@ -362,13 +362,19 @@ on the other groups above. The maintainer approved this list (record: https://gi
   checkpoints "Acceptance criteria reviewed" and "Evidence-based implementation completion review recorded" are
   unticked again, and the acceptance table shows `TODO (reviewer)` until a reviewer verifies each criterion against
   the evidence and records it. The parent EPIC's link and row for this spec belong to the EPIC coordinator.
+- 2026-12-02 17:35 UTC - Claude Code (Claude Sonnet 5.5), EPIC coordinator - The maintainer accepted the T2 migration pattern
+  (the fixture owns the guard as its last field), which he merged in PR 3082 and the later package pull requests;
+  the open pattern review of T2 is closed by that acceptance, recorded at the request of review finding
+  `review-finding:pr-3138-f2`. AC2 now names the guard-owned factory as the one exception, after finding
+  `review-finding:pr-3138-f1`.
 
 ## Acceptance Criteria
 
 - [x] AC1: After the full test suite with a fresh `TMPDIR`, no SQLite database remains:
   no `data_*.db` file and no leftover guard directory, with or without its `data.db` file.
-- [x] AC2: The `ephemeral*()` configurations set no database, `ephemeral_sqlite_database()`
-  no longer exists, and `ephemeral_with_no_services()` is renamed `ephemeral_without_services()`.
+- [x] AC2: The `ephemeral*()` configurations set no database, except the guard-owned
+  `ephemeral_with_sqlite_database()`, which exists to give a persistence test its database;
+  `ephemeral_sqlite_database()` no longer exists, and `ephemeral_with_no_services()` is renamed `ephemeral_without_services()`.
 - [x] AC3: Every test that needs persistence gets its database from the guard-owned factory.
 - [x] AC4: The spec lists the tests that still cover the SQLite start-up path.
 - [x] AC5: With #2907 done, the fresh `TMPDIR` is empty after the suite.
