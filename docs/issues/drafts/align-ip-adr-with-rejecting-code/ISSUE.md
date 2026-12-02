@@ -1,0 +1,283 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: bug
+status: draft
+priority: p2
+epic: null
+github-issue: null
+spec-path: docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md
+branch: "ip-param-adr-spec"
+related-pr: null
+last-updated-utc: "2026-12-02 17:48"
+semantic-links:
+  skill-links:
+    - create-issue
+    - create-adr
+    - fix-bug
+  related-artifacts:
+    - .claude/skills/create-issue/SKILL.md
+    - .claude/skills/create-adr/SKILL.md
+    - .claude/skills/fix-bug/SKILL.md
+    - docs/adrs/20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md
+    - docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md
+    - packages/http-protocol/src/v1/requests/announce.rs
+    - packages/http-core/src/services/announce.rs
+    - packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #[To be assigned] - Align the HTTP announce `ip` ADR with the code that rejects non-IP values
+
+## Goal
+
+The ADR for the HTTP announce `ip` parameter and the code say opposite things about a non-IP value.
+Make them agree, and pin the agreed behavior with tests.
+
+## Background
+
+This is a finding from the inventory of inbound leniencies in the ADR of #2842
+(`20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`). Its
+task T4 asked for one follow-up issue per leniency; this is the one for the `ip` parameter. The
+verification below was done on `torrust/develop` at the time of writing.
+
+### What the ADR says
+
+`20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md` (issue #1985, merged
+2026-07-16) decides, in its Decision section:
+
+> Non-IP values (including DNS names) are silently ignored; the tracker falls back to the
+> connection IP.
+
+Its last paragraph leaves the door open: "A future issue may choose to return an explicit parse
+error for non-IP values (e.g. DNS names) instead of silently ignoring them. Clients MUST NOT send
+hostnames in the `ip` field when communicating with Torrust Tracker."
+
+### What the code does
+
+Commit `3820989e6` (`feat(http): validate announce query IP overrides`, 2026-08-19, the work of
+the `use_ip_from_query_string` option) took that door. The ADR was not updated.
+
+| Request `ip` value                    | Parsed as                         | Result today                                              |
+| ------------------------------------- | --------------------------------- | --------------------------------------------------------- |
+| absent                                | `PeerIp::Absent`                  | connection IP                                             |
+| `ip=` (empty)                         | `PeerIp::Empty`                   | connection IP (the only tolerated non-literal form)       |
+| IPv4 or IPv6 literal                  | `PeerIp::Literal`                 | used if `use_ip_from_query_string` is on; `PeerIpOverrideDisabled` error if off |
+| DNS name (`localhost`, `example.com`) | `PeerIp::DnsName`                 | rejected, `PeerIpDnsNameUnsupported`, with any policy     |
+| other non-empty (`999.999.999.999`)   | `PeerIp::Invalid`                 | rejected, `PeerIpInvalid`, with any policy                |
+| bad percent encoding (`%ZZ`)          | `ParseAnnounceQueryError`         | rejected before the service is reached                    |
+
+Evidence:
+
+- Classification: `PeerIp::from_raw` and `is_dns_name` in
+  `packages/http-protocol/src/v1/requests/announce.rs`.
+- Policy: `AnnounceService::select_peer_ip_with_policy` in
+  `packages/http-core/src/services/announce.rs` (the two `Err` arms); failure-reason texts
+  "DNS names are not supported for the announce ip parameter" and "The announce ip parameter must
+  be an IPv4 or IPv6 literal".
+- Unit tests: `it_should_reject_a_dns_name_peer_ip_under_any_override_policy` and
+  `it_should_reject_an_invalid_peer_ip_under_any_override_policy` (same file).
+- Contract test:
+  `it_should_return_distinct_failure_reasons_for_non_literal_peer_ip_parameters` in
+  `packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs`.
+- The ADR of #2842 already records the gap in its inventory table: "The difference between that
+  ADR and the code needs its own follow-up; no metric".
+
+So the finding is confirmed, with two details the original report did not have: an empty `ip=` is
+still tolerated (and falls back to the connection IP), and a valid literal is itself rejected when
+`use_ip_from_query_string` is off. The old ADR is silent on the second one because the option did
+not exist when it was written.
+
+### The rule that applies
+
+The ADR of #2842 says to reject a malformed inbound value unless real clients need the tolerance.
+The code already follows it. The old ADR's own evidence points the same way: opentracker and
+chihaya accept only IP literals, and "no known client sends a hostname in this field", so there is
+no known client to protect with a silent fallback.
+
+## Decision to make
+
+| Option                                                         | Effect                                                                                                         |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **A. Amend the old ADR to match the code (proposed)**          | Non-IP, non-empty values are rejected with a distinct failure reason. No code change. ADR, tests and docs agree. |
+| B. Restore the tolerance                                       | Ignore non-IP values again. Needs evidence of a real client that sends a hostname or garbage in `ip`; a code change, and the #2842 rule would need an exception. |
+
+Proposed: **A**. No client evidence for B is known; B would also reverse a behavior that has been
+in `develop` since 2026-08-19. The open question below asks the maintainer to confirm.
+
+How earlier ADRs were amended: an ADR is amended in place with a dated note naming the issue (the
+secrecy ADR: "amendment of 2026-11-24, issue #2999"; the errors ADR: "Amended on 2026-11-25 by"
+a link to the amending ADR). A whole replacement uses `- Status: Superseded by` (see the
+`create-adr` skill). Because the old ADR's decision text is the part that is wrong, and its
+Alternatives and Evidence sections stay valid, an in-place amendment is the better fit than a new
+ADR.
+
+## Scope
+
+### In Scope
+
+- Amend `20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md` in place: a dated
+  amendment note (issue number of this issue), the Decision and Consequences text corrected to
+  "rejected with a client-visible failure reason; an empty `ip=` falls back to the connection IP",
+  the interplay with `use_ip_from_query_string` stated, and a link to the #2842 ADR as the rule.
+- Fix `Context`, which says non-IP values are "silently dropped", by stating it in the past tense
+  as the pre-amendment behavior.
+- Check the doc-comments the old ADR calls "the module doc-comments" and any user-facing docs
+  (configuration docs for `use_ip_from_query_string`, HTTP tracker docs) for the "silently
+  ignored" wording; fix what is found.
+- Check that the tests above pin every row of the table, including `ip=` (empty) falling back to
+  the connection IP and a literal with the option off; add the missing ones.
+- Update the inventory row in the #2842 ADR that says the difference needs a follow-up, to point at
+  this issue's outcome (a one-line change, in the amendment commit).
+
+### Out of Scope
+
+- The sibling leniencies of the #2842 inventory: announce `port=0`, `num_want`, the scrape
+  info-hash cap and the cross-cutting rejection counter (each has its own issue).
+- Resolving DNS names (Option B of the old ADR) or any change to the peer list model.
+- Changing the behavior of `use_ip_from_query_string` or the reverse-proxy handling
+  (`X-Forwarded-For`); issue #163 reviews the proxy side.
+- Whether empty `ip=` should also be rejected. It is tolerated today and the #2842 ADR keeps it;
+  see the open questions.
+
+## Architectural Decisions
+
+- Related ADRs: `docs/adrs/20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md`
+  (amended here); `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
+  (the rule).
+- ADRs to create: None. The old ADR is amended in place.
+
+## Design and Ownership Review
+
+Not applicable.
+
+## Bug-Fix Process
+
+The defect is a stale decision record, not a behavior of the tracker. Per the
+[fix-bug](../../../../.claude/skills/fix-bug/SKILL.md) skill: the hypothesis (code changed in
+`3820989e6`, ADR not) is confirmed above by reading the code and the tests; reproduction against a
+running tracker is manual scenario M1; there is no production fix when Option A is chosen; the
+regression boundary is the existing unit and contract tests plus any added in T3.
+
+## Regression Test Strategy
+
+The causal seam is `AnnounceService::select_peer_ip_with_policy` (unit tests, already present for
+`DnsName` and `Invalid`) and the HTTP contract test for the failure reasons. T3 adds a unit test
+for `PeerIp::Empty` under both policies and one for a literal with the override off if either is
+missing. The boundary stays at unit level; the contract test already covers the wire.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+| ID  | Status | Task                                              | Notes / Expected Output                                                                  |
+| --- | ------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| T1  | TODO   | Maintainer confirms Option A                      | Answer to the first open question, recorded in the progress log.                          |
+| T2  | TODO   | Amend the old ADR and the #2842 inventory row     | Amendment note, corrected Decision/Context/Consequences; links resolve; `linter all` passes. |
+| T3  | TODO   | Pin every row of the table with tests             | Tests for empty `ip=` and for a literal with the override off exist or are added.         |
+| T4  | TODO   | Fix "silently ignored" wording in docs and comments | `grep -ri "silently"` over the `ip` docs finds no stale statement.                       |
+| T5  | TODO   | Manual verification                               | M1 below recorded in `manual-verification-evidence.md`.                                   |
+
+## Commit Points
+
+| Task | Coherent change set                                  | Commit policy                                        |
+| ---- | ---------------------------------------------------- | ---------------------------------------------------- |
+| T2   | The ADR amendment and the one-line inventory update  | Commit after `linter all`.                           |
+| T3   | The added tests, if any                              | Commit after focused validation and required review. |
+| T4   | Doc and comment wording fixes                        | Commit after `linter all`.                           |
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted in `docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md`
+- [ ] Spec reviewed and approved by user/maintainer
+- [ ] GitHub issue created and issue number added to this spec
+- [ ] Spec-only PR merged into `develop` before implementation
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Evidence-based implementation completion review recorded
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+- 2026-12-02 17:48 UTC - Claude Code (Claude Sonnet 5.5) - Verified the finding against `torrust/develop` and drafted this spec - see Background.
+
+## Acceptance Criteria
+
+- [ ] AC1: The `ip` ADR states that a non-empty value that is not an IP literal is rejected with a
+  client-visible failure reason, that an empty `ip=` falls back to the connection IP, and how
+  `use_ip_from_query_string` interacts; the amendment is dated and names this issue.
+- [ ] AC2: No ADR, doc or code comment says a non-IP `ip` value is silently ignored.
+- [ ] AC3: Tests pin every row of the behavior table in Background (including empty `ip=`).
+- [ ] AC4: The inventory row in the #2842 ADR no longer says the difference is unresolved.
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] Documentation is updated when behavior/workflow changes
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+- `cargo test -p torrust-tracker-http-core -p torrust-tracker-http-protocol` and the
+  `torrust-axum-http-tracker-server` contract tests for the announce `ip` cases (confirm the exact
+  package names with `cargo metadata --no-deps` when implementing)
+
+### Manual Verification Scenarios
+
+| ID  | Scenario                                   | Human-oriented command/steps                                                                                                         | Expected Result                                                                           | Status | Evidence                                     |
+| --- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
+| M1  | Announce with each kind of `ip` value      | Run the tracker (`run-tracker-locally` skill) and `curl` an announce with `ip=` empty, `ip=localhost`, `ip=999.999.999.999`, `ip=192.0.2.1` | Empty: peer stored with the connection IP. DNS name and invalid: failure reasons as in the table. Literal: depends on the option. | TODO   | `manual-verification-evidence.md` section V1 |
+
+Notes: the evidence file is created from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` when M1 runs.
+
+### Acceptance Verification
+
+| AC ID | Status | Evidence           |
+| ----- | ------ | ------------------ |
+| AC1   | TODO   | {ADR diff link}    |
+| AC2   | TODO   | {grep output}      |
+| AC3   | TODO   | {test names}       |
+| AC4   | TODO   | {ADR diff link}    |
+
+## Risks and Trade-offs
+
+- A client that sends a hostname or a garbage `ip` and worked when the value was ignored now gets
+  a failure reply. This has been the behavior since 2026-08-19 and the old ADR's evidence says no
+  known client does it; no change here makes it worse. Mitigation: the maintainer decides Option A
+  or B (first open question) with any client evidence in hand.
+- Amending in place rewrites the decision text of an accepted ADR. Mitigation: the amendment is
+  dated, names this issue, and keeps the original Alternatives and Evidence unchanged.
+
+## Open Questions for the Maintainer
+
+1. Confirm Option A (amend the ADR to match the code), or name a client that needs the tolerance.
+2. Amend in place (proposed, as the secrecy and errors ADRs were) or write a new ADR that
+   supersedes it?
+3. Keep tolerating an empty `ip=` (the #2842 ADR and the code do), or reject it too? Some clients
+   may send an empty `ip`; no evidence either way yet.
+4. Parent: this is standalone. Does it belong under an existing EPIC? The #2842 ADR's own EPIC is
+   not obvious from the repo; the bot cannot link sub-issues (404), so the maintainer links it.
+
+## Implementation Completion Review
+
+- Retrospective: `Not yet assessed`
+- If no retrospective is needed, add a concise progress-log entry explaining why the work had no
+  material discovery.
+
+## References
+
+- Related issues: #1985 (the old ADR), #1987 (`use_ip_from_query_string`), #2842 (the rule), #163
+  (peer IP behind a proxy)
+- Related commit: `3820989e6`
+- Related ADRs: `docs/adrs/20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md`,
+  `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
+- [BEP 3](https://www.bittorrent.org/beps/bep_0003.html)
