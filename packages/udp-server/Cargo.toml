@@ -53,10 +53,10 @@ socket2 = "0.6.4"
 
 [dev-dependencies]
 # Pinned to match the http-core and udp-core benches; upgrade all three together.
-criterion = { version = "0.5.1", features = [ "async_tokio" ] }
+criterion = { version = "0.8.2", features = [ "async_tokio" ] }
 mockall = "0"
 rand = "0.10"
-rstest = "0.28.0"
+rstest = "0.29.0"
 sqlx = { version = "0.8", features = [ "runtime-tokio-native-tls", "sqlite" ] }
 tokio = { version = "1", features = [ "test-util" ] }
 torrust-tracker-primitives = { version = "3.0.0", path = "../primitives", features = [ "testing" ] }

@@ -21,11 +21,11 @@ pub struct TlsConfig {
 }
 
 impl TlsConfig {
-    fn default_ssl_cert_path() -> Utf8PathBuf {
+    const fn default_ssl_cert_path() -> Utf8PathBuf {
         Utf8PathBuf::new()
     }
 
-    fn default_ssl_key_path() -> Utf8PathBuf {
+    const fn default_ssl_key_path() -> Utf8PathBuf {
         Utf8PathBuf::new()
     }
 }
