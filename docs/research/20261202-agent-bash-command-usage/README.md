@@ -46,10 +46,12 @@ Only aggregates are published here. No transcript text, prompts, tokens or crede
 Caveats that apply to every number below:
 
 - **Durations are wall-clock between call and result.** They include time spent waiting for a
-  permission prompt and, for compound commands, every part of the command. For foreground calls without a
-  trailing `&` they are upper bounds for the work itself (6 foreground calls end in `&`; calls that
-  detach work in the middle of a command were not counted); for background calls see the last caveat below. Single outliers exist (for example `git show` sums to 79 hours although its
-  median is 0.2 s).
+  permission prompt and, for compound commands, every part of the command. They are not a
+  measure of the work itself. A foreground call can detach work (a trailing `&`, or `&` in the
+  middle of a command) and return before that work ends; 6 foreground calls end in `&`, and the
+  dataset does not show how many detach work elsewhere in the command. For background calls see
+  the last caveat below. Single outliers exist (for example `git show` sums to 79 hours although
+  its median is 0.2 s).
 - **Classification is heuristic.** A command that mixes several tools is counted once, by the first
   rule that matches. Waiting commands longer than 700 characters are not classified as waits.
 - **Iteration counts of loops are not recorded**, only the command and its total duration. The
