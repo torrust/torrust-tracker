@@ -5,7 +5,7 @@ semantic-links:
   related-artifacts:
     - docs/pr-reviews/pr-2811-review/PR-REVIEW.md
     - docs/templates/PR-REVIEW-RETROSPECTIVE.md
-    - docs/issues/open/2798-peer-ord-inconsistent-with-eq/ISSUE.md
+    - docs/issues/closed/2798-peer-ord-inconsistent-with-eq/ISSUE.md
     - .github/skills/dev/pr-reviews/process-pr-review/SKILL.md
 ---
 
