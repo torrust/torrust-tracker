@@ -56,8 +56,9 @@ request #2851), with the maintainer's decision on how far that comparison goes.
 4. **A reviewer's review was missed.** A review with six findings went unnoticed until all review
    threads were listed before resolving; it was processed as a second round. The poller reports
    reviews; threads are the check that nothing was skipped.
-5. **Reply-file timestamps.** The `created-utc` of two task-reviewer reply files is later than the
-   commit that carries them. They are immutable, so the progress log records it.
+5. **Reply-file timestamps.** The `created-utc` of three task-reviewer reply files
+   (`task-reviewer-t11-r1.json`, `task-reviewer-t11-r2.json` and `task-reviewer-t12-r2.json`) is
+   later than the commit that carries them. They are immutable, so the progress log records it.
 
 ## Root Cause
 
