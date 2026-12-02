@@ -83,6 +83,7 @@ spec, evidence file, or review audit, and before pushing after a rebase:
 ```bash
 UPSTREAM_REMOTE=torrust  # replace if your remote has a different name
 
+(
 git fetch -q "$UPSTREAM_REMOTE" "refs/heads/develop:refs/remotes/$UPSTREAM_REMOTE/develop" || exit 1
 git diff -z --name-only --diff-filter=d "$UPSTREAM_REMOTE/develop"...HEAD |
   xargs -0 -r grep -IohE '\b[0-9a-f]{7,40}\b' | sort -u |
@@ -91,12 +92,15 @@ git diff -z --name-only --diff-filter=d "$UPSTREAM_REMOTE/develop"...HEAD |
     git merge-base --is-ancestor "$token" "$UPSTREAM_REMOTE/develop" ||
       echo "PR-branch commit id: $token"
   done
+)
 ```
 
-Empty output means no file the branch changes cites a commit that is not on `develop`. The output
-is the result, not the exit status: when no changed file holds a hexadecimal token, `grep` matches
-nothing and `xargs` exits 123, so a caller that sets `pipefail` sees a failure on a clean branch.
-The `git fetch` line stops the scan if it fails and otherwise updates the remote-tracking ref used
+After a successful fetch, empty output means no file the branch changes cites a commit that is not
+on `develop`. The output is the result, not the exit status: when no changed file holds a
+hexadecimal token, `grep` matches nothing and `xargs` exits 123, so a caller that sets `pipefail`
+sees a failure on a clean branch.
+The subshell stops the scan if the fetch fails without closing an interactive shell. Otherwise,
+the fetch updates the remote-tracking ref used
 by the scan, even when the remote's configured fetch mapping excludes `develop`. A stale local copy
 can put commits that landed on `develop` since the last fetch into the diff and report the ids they
 cite. The check scans every
