@@ -42,6 +42,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
+Findings F12 and F13 come from review 6149140338 by `coderabbitai[bot]` (COMMENTED, submitted 2026-12-02T10:37:12Z) on the head whose last commit is `docs(pr-reviews): [#2904] fix the resolution reference of finding F10`, two inline comments.
+
 Findings F10 and F11 come from review 6146976370 by `coderabbitai[bot]` (COMMENTED, submitted 2026-12-02T08:16:20Z) on the head whose last commit is `docs(pr-reviews): [#2904] record review round 2 of the pull request 3120`, two inline comments.
 
 Findings F8 and F9 come from review 6139799907 by `da2ce7` (APPROVED, submitted 2026-12-01T20:42:33Z) on the head whose last commit is `docs(pr-reviews): [#2904] record the reply URLs and the thread states of review round 1 of the pull request 3120`, two inline nits.
@@ -61,6 +63,8 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 | F9 | review-finding:pr-3120-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3120-f10 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3120-f11 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | RESOLVED |
+| F12 | review-finding:pr-3120-f12 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | RESOLVED |
+| F13 | review-finding:pr-3120-f13 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | RESOLVED |
 
 ## Finding Details
 
@@ -207,6 +211,32 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4768199105
 
+### F12 - The reply URL of F10 is pending
+
+- PR number: 3120
+- Source review ID: 6149140338
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4768236235
+- Concern: The audit row of F10 keeps `PENDING` as its reply URL.
+- Solution: None needed. The comment was made on the head before `docs(pr-reviews): [#2904] record the reply URLs of review round 3 of the pull request 3120`, which records the URL.
+- Current-tree verification: `python3 .tmp/validate-bot.py --pr-number 3120 --base torrust/develop` reports no failures, and `grep -c PENDING docs/pr-reviews/pr-3120-review/PR-REVIEW.md` finds none in a finding row
+- Resolution reference: PENDING
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F13 - The reply URL of F11 is pending
+
+- PR number: 3120
+- Source review ID: 6149140338
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4768236242
+- Concern: The audit row of F11 keeps `PENDING` as its reply URL.
+- Solution: None needed. The comment was made on the head before `docs(pr-reviews): [#2904] record the reply URLs of review round 3 of the pull request 3120`, which records the URL.
+- Current-tree verification: `python3 .tmp/validate-bot.py --pr-number 3120 --base torrust/develop` reports no failures, and `grep -c PENDING docs/pr-reviews/pr-3120-review/PR-REVIEW.md` finds none in a finding row
+- Resolution reference: PENDING
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-01 20:14 UTC - Started audit. Review 6138878689 of `da2ce7` (seven inline comments, F1 to F7) on the head named above; the other reviews are the `claude[bot]` notice (automated review disabled on fork pull requests) and the CodeRabbit summary comment, which carry no findings. A listing of the review threads shows seven, all from this review. F2 is a no-change finding about the closing keyword (the maintainer is told); the other six are fixed in one commit, and the replies follow the push.
@@ -215,6 +245,7 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - 2026-12-02 08:12 UTC - Pushed the fixes of F8 and F9 and the audit record, replied on both threads and resolved them; the reply URLs are recorded by this commit. The thread of F2 stays open on purpose.
 - 2026-12-02 10:29 UTC - Review 6146976370 of `coderabbitai[bot]` (two inline comments, F10 and F11) on the head before the reply-URL commit of round 2. F10 is fixed in the commit that records this round; F11 is already fixed by that commit, so it gets a reply with the reason and no change. The replies follow the push.
 - 2026-12-02 10:34 UTC - Pushed the fixes of F10 and the audit record, replied on both threads and resolved the thread of F10 (the thread of F11 was already resolved); the reply URLs are recorded by this commit.
+- 2026-12-02 11:37 UTC - Review 6149140338 of `coderabbitai[bot]` (two inline comments, F12 and F13) on the head before the reply-URL commit of round 3. Both ask for reply URLs that the later commit records, so each gets a reply with the reason and no change. The replies and the thread resolutions follow, and the audit and the URLs ride in one push.
 
 ## Completion Rules
 
