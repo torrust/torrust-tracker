@@ -95,8 +95,9 @@ git diff -z --name-only --diff-filter=d "$UPSTREAM_REMOTE/develop"...HEAD |
 )
 ```
 
-After a successful fetch, empty output means no file the branch changes cites a commit that is not
-on `develop`. The output is the result, not the exit status: when no changed file holds a
+After a successful fetch, empty output means the current working-tree text of changed files yielded
+no token that resolved to a local commit outside `develop`. Check unresolved references separately.
+The output is the result, not the exit status: when no changed file holds a
 hexadecimal token, `grep` matches nothing and `xargs` exits 123, so a caller that sets `pipefail`
 sees a failure on a clean branch.
 The subshell stops the scan if the fetch fails without closing an interactive shell. Otherwise,
