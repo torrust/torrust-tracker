@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: in-review
+status: done
 priority: p1
 epic: null
 github-issue: 3093
-spec-path: docs/issues/open/3093-mysql-key-expiry-after-2038/ISSUE.md
+spec-path: docs/issues/closed/3093-mysql-key-expiry-after-2038/ISSUE.md
 branch: "3093-mysql-key-expiry-after-2038"
 related-pr: 3106
-last-updated-utc: "2026-12-01 16:36"
+last-updated-utc: "2026-12-01 18:56"
 semantic-links:
   skill-links:
     - create-issue
@@ -200,7 +200,7 @@ each passing increment is recorded in `test-design-review.md` in this folder, be
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/open/3093-mysql-key-expiry-after-2038/ISSUE.md`
+- [x] Folder-style spec drafted in `docs/issues/closed/3093-mysql-key-expiry-after-2038/ISSUE.md` (drafted in `open/`, archived after the merge)
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation
@@ -208,11 +208,11 @@ each passing increment is recorded in `test-design-review.md` in this folder, be
 - [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [x] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer reports recorded in issue-local `agent-review-reports.md` when reviewers received this folder-style specification
-- [ ] Committer verified spec progress is up to date before commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Committer verified spec progress is up to date before commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -222,6 +222,7 @@ each passing increment is recorded in `test-design-review.md` in this folder, be
 - 2026-12-01 10:20 UTC - Claude Code (Claude Sonnet 5.5) - Wrote the two regression tests and saw them red on MySQL 8.0; added the migration and the migration counts and saw them green on MySQL 8.0, PostgreSQL and SQLite; like-for-like recheck on the V2 database passed (V4). No material discovery: the cause, the fix and the verification matched this spec, so no retrospective is needed - [evidence](manual-verification-evidence.md), [test design review](test-design-review.md)
 - 2026-12-01 11:42 UTC - Claude Code (Claude Sonnet 5.5) - Review round 1 of PR #3106 (da2ce7, approved, six minor and nit findings): restored a dropped column-type assertion in the upgrade test, named the 32-bit limit constant, re-ran the red runs on the test code of the test commit, and corrected commit ids, a stale statement and the request stamps in the evidence - [audit record](../../../pr-reviews/pr-3106-review/PR-REVIEW.md)
 - 2026-12-01 16:10 UTC - Claude Code (Claude Sonnet 5.5) - PR #3106 conflicted with `develop` (issue #3055 added a shared driver test next to the one of this branch): merged `torrust/develop` into the branch, kept both tests, and enabled the maximum key expiry test on MySQL, as the comment of #3055 asked; MySQL 8.0, PostgreSQL and the default tests pass on the merged tree - [evidence](manual-verification-evidence.md)
+- 2026-12-01 18:56 UTC - Claude Code (Claude Sonnet 5.5) - PR #3106 merged by the maintainer on 2026-12-01 18:54 UTC after four review rounds (da2ce7 approved three heads, CodeRabbit's findings answered; audit record `docs/pr-reviews/pr-3106-review/PR-REVIEW.md`); GitHub issue #3093 closed by it. Archived this spec to `docs/issues/closed/`. No `agent-review-reports.md` was created: the reviews are on the pull request and in the audit record.
 
 ## Acceptance Criteria
 
