@@ -21,7 +21,7 @@ semantic-links:
     - docs/issues/open/2392-test-isolation/EPIC.md
     - docs/issues/closed/2394-2392-audit-shared-test-resources/inventory.md
     - docs/issues/closed/2924-2392-sqlite-test-database-guard/ISSUE.md
-    - docs/issues/open/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md
+    - docs/issues/closed/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md
     - packages/configuration/src/v2_0_0/mod.rs
     - packages/configuration/src/v3_0_0/mod.rs
     - packages/axum-server/src/tls.rs
@@ -78,7 +78,7 @@ and then unrelated tests fail.
 
 - The SQLite database leak (`data_*.db`). The maintainer split it out on 2026-11-17 (EPIC
   Decisions): `docs/issues/closed/2924-2392-sqlite-test-database-guard/ISSUE.md` adds a guard-owned
-  database, and `docs/issues/open/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md` moves
+  database, and `docs/issues/closed/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md` moves
   the tests to it and owns the check that a fresh `TMPDIR` is empty after the suite.
 - Deleting the files already leaked on any machine (a one-off cleanup for the machine's owner).
 - Examples that use fixed temporary paths; no test runs them (#2394 F7).

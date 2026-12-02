@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: in-progress
+status: done
 priority: p2
 epic: 2392
 github-issue: 2925
-spec-path: docs/issues/open/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md
+spec-path: docs/issues/closed/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md
 branch: "2925-migrate-tests-to-guarded-sqlite-database"
-related-pr: null
-last-updated-utc: "2026-11-30 16:05"
+related-pr: 3117
+last-updated-utc: "2026-12-02 08:10"
 semantic-links:
   skill-links:
     - create-issue
@@ -141,7 +141,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2 | DONE | Migrate one package | First pull request (`udp-server`). The pattern review was meant to finish before T3; the maintainer merged PR 3082 with that review pending, so T3 starts without it (progress log, 2026-11-30 16:05 UTC). |
 | T3 | DONE | Migrate the remaining packages | One pull request per package; each records its package count. |
 | T4 | DONE | Default to no database | `ephemeral*()` set no database; `ephemeral_sqlite_database()` removed; `ephemeral_with_no_services()` renamed to `ephemeral_without_services()` in every caller. |
-| T5 | TODO | Recheck | Fresh `TMPDIR` has no SQLite database file or directory after the suite (V2); `linter all` passes. |
+| T5 | DONE | Recheck | Fresh `TMPDIR` has no SQLite database file or directory after the suite (V2); `linter all` passes. |
 
 ## T1 Findings and Proposals
 
@@ -247,12 +247,12 @@ on the other groups above. The maintainer approved this list (record: https://gi
 - [x] Folder-style spec drafted in `docs/issues/drafts/2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded
+- [x] Spec moved from `docs/issues/open/` to `docs/issues/closed/` (this close-out pull request; the maintainer closes the GitHub issue)
 
 ### Progress Log
 
@@ -351,14 +351,14 @@ on the other groups above. The maintainer approved this list (record: https://gi
 
 ## Acceptance Criteria
 
-- [ ] AC1: After the full test suite with a fresh `TMPDIR`, no SQLite database remains:
+- [x] AC1: After the full test suite with a fresh `TMPDIR`, no SQLite database remains:
   no `data_*.db` file and no leftover guard directory, with or without its `data.db` file.
-- [ ] AC2: The `ephemeral*()` configurations set no database, `ephemeral_sqlite_database()`
+- [x] AC2: The `ephemeral*()` configurations set no database, `ephemeral_sqlite_database()`
   no longer exists, and `ephemeral_with_no_services()` is renamed `ephemeral_without_services()`.
-- [ ] AC3: Every test that needs persistence gets its database from the guard-owned factory.
-- [ ] AC4: The spec lists the tests that still cover the SQLite start-up path.
-- [ ] AC5: With #2907 done, the fresh `TMPDIR` is empty after the suite.
-- [ ] `linter all` exits with code `0`
+- [x] AC3: Every test that needs persistence gets its database from the guard-owned factory.
+- [x] AC4: The spec lists the tests that still cover the SQLite start-up path.
+- [x] AC5: With #2907 done, the fresh `TMPDIR` is empty after the suite.
+- [x] `linter all` exits with code `0`
 
 ## Verification Plan
 
@@ -374,7 +374,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | V1 | Reproduce | `TMPDIR=$(mktemp -d) cargo +stable test --tests --benches --examples --workspace --all-targets --all-features`, then count the files | Leaked files counted | DONE (249) | `manual-verification-evidence.md` |
-| V2 | Recheck | Same command after T4 | No `data_*.db` file and no leftover guard directory, with or without its `data.db` file; no entry at all once #2907 is done | DONE (0 entries, on the T4 branch) | `manual-verification-evidence.md` |
+| V2 | Recheck | Same command after T4 | No `data_*.db` file and no leftover guard directory, with or without its `data.db` file; no entry at all once #2907 is done | DONE (0 entries, on the T4 branch and again on `develop` after the merge) | `manual-verification-evidence.md` |
 
 Evidence policy: every recorded command result names the toolchain that produced it, and the
 evidence file is created from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`.
@@ -383,11 +383,11 @@ evidence file is created from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | V2 |
-| AC2 | TODO | Code review |
-| AC3 | TODO | T1 classification table, updated per pull request |
-| AC4 | TODO | Spec section added in T1 |
-| AC5 | TODO | V2 |
+| AC1 | DONE | V2 (0 entries on `develop`) |
+| AC2 | DONE | Code review: pull request 3117 |
+| AC3 | DONE | T1 classification table; one pull request per package (3082, 3088, 3100, 3108, 3113), each with its count |
+| AC4 | DONE | Spec section added in T1 |
+| AC5 | DONE | V2 (0 entries on `develop`) |
 
 ## Risks and Trade-offs
 
@@ -400,7 +400,7 @@ evidence file is created from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: none needed (see the progress log entry of 2026-12-02)
 - If the work invalidates an assumption of this spec, changes its design materially, or finds
   something reusable, create `implementation-retrospective.md` from
   `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this folder; otherwise add a progress-log
@@ -414,3 +414,11 @@ evidence file is created from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`.
 - Depends on: #2924, `docs/issues/closed/2924-2392-sqlite-test-database-guard/ISSUE.md`
 - Found by: #2907 (T1 and T2), #2394 finding F2
 - Related: PR #2923 (#2902), the same fix inside `tracker-core`
+- 2026-12-02 08:10 UTC - Claude Code (Claude Sonnet 5.5), #2925 implementer - Pull request 3117 is merged (T4). T5: the full
+  suite on `develop` at its merge (`bb2967ae0`), with a fresh `TMPDIR`, exits 0 with 0 failed tests and leaves 0
+  entries (V2); `linter all` exits 0. Every acceptance criterion is ticked, with its evidence in the table above and in
+  the section "V2 recheck on `develop` after the merge" of `manual-verification-evidence.md`. No retrospective is
+  needed: the work did not invalidate an assumption of this spec or change its design materially, and the one reusable
+  finding (a guard is a local declared before the environment, so it drops last) is already in the migration
+  pattern documented in the evidence. The pattern review of T2 stays open, as the entry of 2026-11-30 16:05 UTC says. The
+  spec is moved to `docs/issues/closed/` by the close-out pull request; the maintainer closes the issue.

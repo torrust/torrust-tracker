@@ -20,7 +20,7 @@ semantic-links:
     - .claude/skills/create-issue/SKILL.md
     - docs/issues/open/2392-test-isolation/EPIC.md
     - docs/issues/closed/2907-2392-remove-leaked-test-temporary-files/ISSUE.md
-    - docs/issues/open/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md
+    - docs/issues/closed/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md
     - docs/issues/closed/2394-2392-audit-shared-test-resources/inventory.md
     - packages/test-helpers/src/configuration.rs
     - packages/axum-rest-api-server/src/test_support.rs
@@ -39,7 +39,7 @@ guard owns the database's directory and removes it when the guard is dropped, so
 whether the test passes or fails (EPIC rule 1). This issue adds the guard and the factory next to
 the existing functions and converts the helpers outside `tracker-core` that build the database path
 themselves. It is the foundation for the migration issue, #2925
-(`docs/issues/open/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md`).
+(`docs/issues/closed/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md`).
 
 ## Background
 
