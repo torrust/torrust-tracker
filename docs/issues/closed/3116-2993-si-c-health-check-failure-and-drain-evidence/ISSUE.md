@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-progress
+status: done
 priority: p2
 epic: 2993
 github-issue: 3116
-spec-path: docs/issues/open/3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md
+spec-path: docs/issues/closed/3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md
 branch: "3116-si-c-health-check-failure-and-drain-evidence"
-related-pr: null
-last-updated-utc: "2026-12-01 20:53"
+related-pr: "3129"
+last-updated-utc: "2026-12-02 10:57"
 semantic-links:
   skill-links:
     - create-issue
@@ -185,19 +185,19 @@ The spec-only pull request has one commit point of its own: this specification.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/open/3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md`
+- [x] Folder-style spec drafted in `docs/issues/closed/3116-2993-si-c-health-check-failure-and-drain-evidence/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec (#3116; the bot cannot set the issue type or the GitHub sub-issue link, the maintainer does both)
 - [x] Spec-only PR merged into `develop` before implementation (pull request 3118, merged 2026-12-01 19:54 UTC)
 - [x] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks) (pull request 3129: `linter all` and the pre-commit gate passed before each push; every CI check passed on the merged head, the two macOS builds after a maintainer re-run)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [x] Reviewer validated acceptance criteria and updated checkboxes (the maintainer and `da2ce7` wrote `ACK 6863bec8b7628e4d` on the merged head; `da2ce7` approved it)
 - [x] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
 - [x] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/` (#3116 closed by pull request 3129 on 2026-12-02 10:42 UTC; archived by this close-out)
 
 ### Progress Log
 
@@ -209,6 +209,7 @@ The spec-only pull request has one commit point of its own: this specification.
 - 2026-12-01 20:19 UTC - Claude Code (Claude Fable 5.2), SI-C session - Pull request 3118 merged (19:54 UTC). Implemented on the branch `3116-si-c-health-check-failure-and-drain-evidence`: the drain test (maintainer approved it before the commit), the manual run M1 and the mutation runs (`manual-verification-evidence.md`), the amendment of the archived #3000 spec (M6b `DONE`, M4b pointing at #3121) and the EPIC update. (The observation recorded here at 20:19 UTC about the failure mode of mutation A was withdrawn at the task review; see the entry below.) The independent Task Reviewer step and the pull request are next.
 - 2026-12-01 20:26 UTC - Claude Code (Claude Fable 5.2), SI-C session - Independent task review, round 1 (a general-purpose agent on Opus following the task-reviewer instructions, because the `task-reviewer` agent type was not registered in the session): `REVIEW_PASSED`, no blocker, reply file `agent-replies/task-reviewer-t5-r1.json`. Its minor finding was right: the test's 3 s poll deadline was longer than the 2 s drain budget, so the earlier statement that the specification had predicted the failure of mutation A wrongly was itself wrong. The deadline is now 1.5 s, the response body read has a 2 s timeout, the mutation runs were repeated (A now fails at the deadline as predicted, B and the swap as before) and the evidence, the EPIC AC4 evidence, the `branch` field and the generic checkpoints are corrected.
 - 2026-12-01 20:53 UTC - Claude Code (Claude Fable 5.2), SI-C session - Review round 1 of pull request 3129 (`da2ce7`, approved, two Nits): the author, not the task reviewer, ticked AC1 to AC5 in the commit that records the implementation (before the task review) and the generic criteria after it; every tick is backed by the verification matrix of `agent-replies/task-reviewer-t5-r1.json`, and the checkpoint "Reviewer validated acceptance criteria" stays unticked until the maintainer's review. The EPIC's AC1 evidence now says `IN_PROGRESS` like its Subissues row. The task review reply holds six findings (two Minor, four Nit), all fixed.
+- 2026-12-02 10:57 UTC - Claude Code (Claude Sonnet 5.5), SI-C session - Pull request 3129 merged on 2026-12-02 (10:42 UTC) after five review rounds, the maintainer's and `da2ce7`'s `ACK` on the head and a maintainer re-run of the two macOS builds that CI had cancelled; #3116 closed with it. This close-out archives the specification, ticks the four remaining checkpoints with their evidence and sets the EPIC row to `DONE`. The GitHub sub-issue link and the Task type of #3116 are still the maintainer's to set.
 
 ## Acceptance Criteria
 
