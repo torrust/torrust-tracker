@@ -1,7 +1,7 @@
 ---
 doc-type: test-design-review
-issue-spec: docs/issues/open/3093-mysql-key-expiry-after-2038/ISSUE.md
-last-updated-utc: "2026-12-01 11:42"
+issue-spec: docs/issues/closed/3093-mysql-key-expiry-after-2038/ISSUE.md
+last-updated-utc: "2026-12-01 18:56"
 ---
 
 # Test design review: MySQL key expiry after 2038
