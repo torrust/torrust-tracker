@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-22-run-id-on-every-record/ISSUE.md
 branch: "{issue-number}-2387-si-22-run-id-on-every-record-spec"
 related-pr: null
-last-updated-utc: "2026-12-02 13:10"
+last-updated-utc: "2026-12-02 17:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -46,7 +46,7 @@ SI-16 puts `run_id` on the start line. To find the lines of a run an operator st
 
 ### In Scope
 
-- Add `run_id` to each record in the logging setup of `packages/configuration` as #2766 leaves it.
+- Add `run_id` to each record in the logging setup of the root crate (`src/bootstrap/logging.rs` and `src/bootstrap/logging/record.rs`, `flat_record`); `tracker_client` and `packages/test-helpers/src/logging.rs` are excluded.
 - Cover records from every task and thread, including ones outside any span.
 - Decide in the specification pull request whether the text styles that remain after #2766, if any, also carry it.
 - Tests of the field's presence in records from the main task and from a spawned task.
@@ -67,6 +67,11 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 The bullets below come from the recheck of 2026-12-01 against `develop` `c5d7f8017`, after the JSON logs of #2766 (PRs 3083, 3103 and 3114).
 
 - The JSON record is built in one place, `flat_record` in `src/bootstrap/logging/record.rs`, which `FlatJson::format_event` and `standalone_record` (the help, usage-error, startup-failure and panic records) both call; a field added in `FlatJson` alone would miss those four kinds, and `run_id` goes on every record. The `full`, `pretty` and `compact` styles use the stock formatters of `tracing-subscriber`, so the text styles do not show a field added there; the specification says which styles show `run_id` (open in the `decisions.md` of #2766, section Consequences). `run_id` is not a reserved key.
+
+The bullets below come from the recheck of 2026-12-02 against `develop` `7db78c6a5`, after #2766 closed (PR 3136; the JSON logs landed in PRs 3083, 3103, 3114 and 3127). Line numbers in this draft are as of the commit named in the paragraph that introduced them; the session that takes this sub-issue rechecks the draft at its start (see the EPIC, Progress Log of 2026-12-02).
+
+- The logging setup that adds `run_id` is `src/bootstrap/logging.rs` and `src/bootstrap/logging/record.rs` (`flat_record`, used by `FlatJson` and `standalone_record`), not `packages/configuration`. `tracker_client` (its own JSON shape, issue #3122 open) and `packages/test-helpers/src/logging.rs` are excluded from this issue.
+- `console/tracker-client/docs/contracts/tracker-cli-io-contract.md:156` lists `run_id` as a recommended field: align the semantics of the two.
 
 ## Architectural Decisions
 
@@ -136,6 +141,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
 - 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): dated the lead-in of the recheck bullets.
 - 2026-12-01 20:14 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 3 of PR 3115 (da2ce7): the one place is `flat_record`.
+- 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5), spec sync session - Rechecked against `develop` `7db78c6a5` after #2766 closed: corrected the facts the code contradicts and added the missing cases (recheck bullets of 2026-12-02).
 
 ## Acceptance Criteria
 

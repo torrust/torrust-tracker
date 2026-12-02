@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-19-request-log-latency-field/ISSUE.md
 branch: "{issue-number}-2387-si-19-request-log-latency-field-spec"
 related-pr: null
-last-updated-utc: "2026-11-24 12:46"
+last-updated-utc: "2026-12-02 17:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -31,7 +31,7 @@ semantic-links:
 **Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
 
 - Implements: D6, in [decisions.md](../../open/2387-review-tracker-lifecycle-logs/decisions.md).
-- Depends on: SI-9, and #2999 of EPIC #2993 (same `TraceLayer` blocks; security fix first).
+- Depends on: SI-9, and #2999 of EPIC #2993 (same `TraceLayer` blocks; security fix first). #2999 is closed: satisfied.
 - Working order and rules common to all sub-issues: [EPIC.md](../../open/2387-review-tracker-lifecycle-logs/EPIC.md), section Delivery Strategy.
 - Evidence of today's behavior: [baseline-lifecycle-logs.md](../../open/2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md) and the two captures beside it.
 
@@ -43,7 +43,7 @@ The latency field of request logs follows the duration rule: `latency_in_ms`.
 
 The HTTP tracker, the REST API and the health check API log `latency_ms` on their response lines (`packages/axum-http-server/src/v1/routes.rs`, `packages/axum-rest-api-server/src/routes.rs`, `packages/axum-health-check-api-server/src/server.rs`). It is not the only duration field of request logs that breaks the duration rule: the three `response failed` handlers log `latency=0 ms` (`packages/axum-http-server/src/v1/routes.rs:143-148`, `packages/axum-rest-api-server/src/routes.rs:137-143`, `packages/axum-health-check-api-server/src/server.rs:191-195`), and the UDP tracker logs `trace!(?latency, "responded")`, a `Debug` of `Duration` (`packages/udp-server/src/handlers/mod.rs:162-163`). They are request logs, so they are separate from the lifecycle work and can be reviewed alone.
 
-This issue runs after #2999 (EPIC #2993), which replaces `MakeSpan` and `on_request` in the same three `TraceLayer` blocks to keep secrets out of request logs. #2999 is a security fix and goes first; this issue adapts to its code (maintainer, 2026-11-24).
+This issue runs after #2999 (EPIC #2993, closed on 2026-11-25), which replaced `MakeSpan` and `on_request` in the same three `TraceLayer` blocks to keep secrets out of request logs. #2999 was a security fix and went first; this issue adapts to its code (maintainer, 2026-11-24).
 
 ## Scope
 
@@ -66,6 +66,10 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 
 - The value is `latency.as_millis()` (a `u128`) recorded with `%`, so in JSON it would be a string. AC2 ("is a number") needs an integer field.
 - No test, parser, script or document outside the issue specifications names `latency_ms`. AC1 ("no `latency_ms` in the code") also matches the local variable names.
+
+The bullets below come from the recheck of 2026-12-02 against `develop` `7db78c6a5`, after #2766 closed (PR 3136; the JSON logs landed in PRs 3083, 3103, 3114 and 3127). Line numbers in this draft are as of the commit named in the paragraph that introduced them; the session that takes this sub-issue rechecks the draft at its start (see the EPIC, Progress Log of 2026-12-02).
+
+- #2999 is closed (PR 3042, 2026-11-25): the dependency is satisfied. The three `TraceLayer` blocks now use `RedactedMakeSpan` (`packages/axum-http-server/src/v1/routes.rs:15,86`): the session that takes this sub-issue reads the new code, not the code of the 2026-11-24 check.
 
 ## Architectural Decisions
 
@@ -132,6 +136,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 16:53 UTC - Claude Code (Fable 5.2) - Renumbered the sub-issues by working order after review round 1 of PR 3010 (finding F4); this draft's number and its references to other sub-issues follow the new numbers.
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
+- 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5), spec sync session - Rechecked against `develop` `7db78c6a5` after #2766 closed: corrected the facts the code contradicts and added the missing cases (recheck bullets of 2026-12-02).
 
 ## Acceptance Criteria
 

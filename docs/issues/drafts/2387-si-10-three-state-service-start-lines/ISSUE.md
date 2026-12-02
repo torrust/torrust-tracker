@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-10-three-state-service-start-lines/ISSUE.md
 branch: "{issue-number}-2387-si-10-three-state-service-start-lines-spec"
 related-pr: null
-last-updated-utc: "2026-11-24 12:46"
+last-updated-utc: "2026-12-02 17:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -67,9 +67,15 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 
 - The four start sequences were traced on 2026-11-24 (see "How a listener starts today" in `decisions.md`). D4's model fits all four. The REST API and the health check API have no `Starting` line today; the health check API logs `Starting on:` before the bind and `Started on:` after its registration. The UDP `Starting on:` prints a bare socket address.
 - Between the bind and the registration other steps can fail: `local_addr`, `ServiceBinding::new` and building the server from the listener (`packages/axum-http-server/src/server.rs:270-280`, `packages/axum-rest-api-server/src/server.rs:172-207`). The HTTP tracker and the REST API load TLS between the `Starting` line and the bind. The specification places `Bound` relative to these steps.
-- AC3 ("`Starting` and then the error") ignores what comes between: the job manager's shutdown lines for the jobs already started (`src/app.rs:296-303`), then `Tracker startup failed` (`src/main.rs:32`). The UDP start also logs an `ERROR` from `#[instrument(err)]` (`packages/udp-server/src/server/states.rs:79`).
+- AC3 ("`Starting` and then the error") ignores what comes between: the job manager's shutdown lines for the jobs already started (`src/app.rs:296-303`), then the `startup_failure` record (`src/bootstrap/logging/report.rs:16`). The UDP start also logs an `ERROR` from `#[instrument(err)]` (`packages/udp-server/src/server/states.rs:79`).
 - `service_role` recorded from `as_str()` prints quoted (`service_role="health_check_api"`, `packages/axum-health-check-api-server/src/server.rs:111-117`).
 - Candidate `<service>` words: `UDP tracker`, `HTTP tracker`, `REST API`, `health check API`.
+
+The bullets below come from the recheck of 2026-12-02 against `develop` `7db78c6a5`, after #2766 closed (PR 3136; the JSON logs landed in PRs 3083, 3103, 3114 and 3127). Line numbers in this draft are as of the commit named in the paragraph that introduced them; the session that takes this sub-issue rechecks the draft at its start (see the EPIC, Progress Log of 2026-12-02).
+
+- `Tracker startup failed` is not at `src/main.rs:32`: it is the `startup_failure` JSON record built from `STARTUP_FAILURE_MESSAGE` (`src/bootstrap/logging/report.rs:16`), written by `logging::report_startup_failure` (called from `src/main.rs:41-45`), with the keys `error` and `exit_code`. The job manager lines for a failed start come from `start_jobs` (`src/app.rs:316-326`).
+- `Started health check API` already carries `service_role`, `instance_index` and `service_binding`, and is logged before the service is registered (`packages/axum-health-check-api-server/src/server.rs:111-118`): for that service this issue moves a line, it does not add one.
+- The REST API start line is `Started tracker API` (`packages/axum-rest-api-server/src/server.rs:139,141`), not "REST API": the draft must choose the word that stands for `<service>` in the three state lines. `Started HTTP tracker` (`packages/axum-http-server/src/server.rs:238,240`) has no target and no identity fields.
 
 ## Architectural Decisions
 
@@ -142,6 +148,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 16:53 UTC - Claude Code (Fable 5.2) - Renumbered the sub-issues by working order after review round 1 of PR 3010 (finding F4); this draft's number and its references to other sub-issues follow the new numbers.
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
+- 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5), spec sync session - Rechecked against `develop` `7db78c6a5` after #2766 closed: corrected the facts the code contradicts and added the missing cases (recheck bullets of 2026-12-02).
 
 ## Acceptance Criteria
 

@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-23-close-out/ISSUE.md
 branch: "{issue-number}-2387-si-23-close-out-spec"
 related-pr: null
-last-updated-utc: "2026-11-23 18:32"
+last-updated-utc: "2026-12-02 17:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -57,6 +57,12 @@ Each sub-issue verifies its own lines. Nobody has read the whole log of the fina
 
 - Fixing findings. Each becomes an issue.
 - The project-wide `CHANGELOG`.
+
+## Recheck of 2026-12-02
+
+The bullets below come from the recheck of 2026-12-02 against `develop` `7db78c6a5`, after #2766 closed (PR 3136; the JSON logs landed in PRs 3083, 3103, 3114 and 3127). Line numbers in this draft are as of the commit named in the paragraph that introduced them; the session that takes this sub-issue rechecks the draft at its start (see the EPIC, Progress Log of 2026-12-02).
+
+- The baselines are text-format captures made before #2766 and SI-1 (the statistics-disabled baseline still shows the per-event `WARN` that SI-1 removed). The recapture steps "stdout, strip ANSI codes" are stale: the output is JSON on stderr, with no ANSI codes and an empty stdout.
 
 ## Architectural Decisions
 
@@ -128,6 +134,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 16:16 UTC - Claude Code (Fable 5.2) - Drafted with EPIC #2387 from the maintainer's decisions of 2026-11-21 and 2026-11-23. Not approved as a final specification; no GitHub issue created.
 - 2026-11-23 16:53 UTC - Claude Code (Fable 5.2) - Renumbered the sub-issues by working order after review round 1 of PR 3010 (finding F4); this draft's number and its references to other sub-issues follow the new numbers.
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
+- 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5), spec sync session - Rechecked against `develop` `7db78c6a5` after #2766 closed: corrected the facts the code contradicts and added the missing cases (recheck bullets of 2026-12-02).
 
 ## Acceptance Criteria
 
@@ -162,7 +169,7 @@ Notes:
 
 - Manual verification is mandatory even when automated tests pass. Record the actual commands, output and relevant tracker logs in `manual-verification-evidence.md`, created from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`.
 - Every recorded command result names the toolchain or runtime that produced it when one can affect behavior.
-- The capture steps are the ones of the baseline: start the release binary, poll the health check, wait one second, send `SIGTERM`, strip ANSI codes.
+- The capture steps are the ones of the baseline: start the release binary, poll the health check, wait one second, send `SIGTERM`, read the JSON records from stderr (no ANSI codes; stdout stays empty).
 
 ### Disposable Verification Scripts
 

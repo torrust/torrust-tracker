@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-11-read-service-urls-from-structured-fields/ISSUE.md
 branch: "{issue-number}-2387-si-11-read-service-urls-from-structured-fields-spec"
 related-pr: null
-last-updated-utc: "2026-12-01 19:49"
+last-updated-utc: "2026-12-02 17:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -74,6 +74,11 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 The bullets below come from the recheck of 2026-12-01 against `develop` `c5d7f8017`, after the JSON logs of #2766 (PRs 3083, 3103 and 3114).
 
 - #2766 already moved the readers to the JSON records (PR 3103). `src/console/ci/e2e/logs_parser.rs` and `tests/common/native_tracker/health.rs` (including `parse_started_udp_address`, added by SI-1) read the `message` field and match `Started on: …`. `Docker::logs` (`src/console/ci/e2e/docker.rs`) only returns the container's stderr, `parse_records` in `tests/common/native_tracker/mod.rs` parses the records for the native fixture, and `tests/lifecycle/shutdown_policy.rs` asserts that `Started on:` is absent from the raw output. The record is flat, so a field is a top-level key. This issue replaces the matches of the first two readers with the `service_binding` field and changes that assertion.
+
+The bullets below come from the recheck of 2026-12-02 against `develop` `7db78c6a5`, after #2766 closed (PR 3136; the JSON logs landed in PRs 3083, 3103, 3114 and 3127). Line numbers in this draft are as of the commit named in the paragraph that introduced them; the session that takes this sub-issue rechecks the draft at its start (see the EPIC, Progress Log of 2026-12-02).
+
+- `STARTED_ON` is also used in `packages/axum-health-check-api-server/src/server.rs:18` together with `Latency`: deleting the import must keep `Latency`. The import in `logs_parser.rs` is at line 9, not 4.
+- Fixtures that parse the old lines: `src/console/ci/e2e/logs_parser.rs:148-239` and `tests/common/native_tracker/health.rs:103-137`.
 
 ## Architectural Decisions
 
@@ -146,6 +151,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
 - 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
 - 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): named the readers that read `message`, those that do not, and the parser risk.
+- 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5), spec sync session - Rechecked against `develop` `7db78c6a5` after #2766 closed: corrected the facts the code contradicts and added the missing cases (recheck bullets of 2026-12-02).
 
 ## Acceptance Criteria
 
