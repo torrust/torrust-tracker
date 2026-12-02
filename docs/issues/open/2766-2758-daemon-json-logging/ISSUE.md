@@ -196,7 +196,7 @@ For the test-producing tasks (T4 to T7), use the `write-unit-test` skill and wor
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded
+- [x] Evidence-based implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Committer verified spec progress is up to date before commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
@@ -219,6 +219,7 @@ For the test-producing tasks (T4 to T7), use the `write-unit-test` skill and wor
 - 2026-12-01 09:16 UTC - Claude Code (Sonnet 5.5) - Second pull request of the issue (task T5): the `json` style writes one flat record per event (`timestamp`, `level`, `kind`, `target`, `message`, then the fields), every style writes to stderr without colour codes, the records before the configuration is applied are JSON, and the default style is `json`. The shipped configurations no longer set `trace_style`. The readers changed with it: `logs_parser.rs` reads JSON records, `Docker::logs` returns the container's stderr, and the native tracker tests read records and fields instead of text.
 - 2026-12-01 16:48 UTC - Claude Code (Sonnet 5.5) - Third pull request of the issue (T6, T7): `startup_failure`, `usage_error`, `help` and `panic` records written directly to stderr, `exit_code()` per startup error (2 for argument and configuration errors, 1 for runtime failures and panics), the panic hook, and `invalid_sources.rs` moved to exit 2.
 - 2026-12-01 20:09 UTC - Claude Code (Sonnet 5.5) - Fourth pull request of the issue (T8 to T10): `docs/logging.md` and the review of the other documents, manual verification V1 to V5 recorded, follow-ups #3122, #3124 and #3125 filed.
+- 2026-12-02 12:17 UTC - Claude Code (Sonnet 5.5) - PR 3127 merged; completion review recorded in `implementation-retrospective.md`. The spec stays in `open/`: M3 is `FAILED` (#3125) and AC8 has partial evidence (M5 `BLOCKED`), so the maintainer decides whether to close #2766 and move the spec.
 
 ## Acceptance Criteria
 
@@ -288,7 +289,7 @@ Manual verification is mandatory even when automated tests pass. Record actual c
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: created, see `implementation-retrospective.md`
 - If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this directory; otherwise record in the progress log why none was needed.
 
 ## References
