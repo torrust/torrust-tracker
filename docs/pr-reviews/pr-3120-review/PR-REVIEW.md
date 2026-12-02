@@ -190,7 +190,7 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - Concern: The retrospective says the `task-reviewer` cannot finish without a valid file, but `agent-reply-guard` permits the finish after 3 refusals, and the specification records runs without reply files.
 - Solution: The sentence now says the agent is refused a finish without a valid file and that the stop hook permits the finish after 3 refusals, so it enforces the file with a bound.
 - Current-tree verification: `grep -n "enforces the file with a bound" docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/implementation-retrospective.md` finds the sentence
-- Resolution reference: docs(issues): [#2904] answer the third review round of the close-out
+- Resolution reference: docs(pr-reviews): [#2904] record review round 3 of the pull request 3120
 - Follow-up PR URL: N/A
 - Reply URL: PENDING
 
@@ -213,7 +213,7 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - 2026-12-01 20:19 UTC - Pushed the fixes and the audit record, replied on the seven threads (F2 explained, thread left open for the reviewer), resolved the six fixed threads, and recorded the reply URLs and thread states with this commit.
 - 2026-12-02 08:07 UTC - Review 6139799907 of `da2ce7` (APPROVED, two nits, F8 and F9) on the head of the last push of round 1; both are fixed in one commit, and the replies and the thread resolutions follow the push.
 - 2026-12-02 08:12 UTC - Pushed the fixes of F8 and F9 and the audit record, replied on both threads and resolved them; the reply URLs are recorded by this commit. The thread of F2 stays open on purpose.
-- 2026-12-02 10:29 UTC - Review 6146976370 of `coderabbitai[bot]` (two inline comments, F10 and F11) on the head before the reply-URL commit of round 2. F10 is fixed in one commit; F11 is already fixed by that commit, so it gets a reply with the reason and no change. The replies follow the push.
+- 2026-12-02 10:29 UTC - Review 6146976370 of `coderabbitai[bot]` (two inline comments, F10 and F11) on the head before the reply-URL commit of round 2. F10 is fixed in the commit that records this round; F11 is already fixed by that commit, so it gets a reply with the reason and no change. The replies follow the push.
 
 ## Completion Rules
 
