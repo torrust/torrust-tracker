@@ -42,6 +42,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
+Findings F8 and F9 come from review 6139799907 by `da2ce7` (APPROVED, submitted 2026-12-01T20:42:33Z) on the head whose last commit is `docs(pr-reviews): [#2904] record the reply URLs and the thread states of review round 1 of the pull request 3120`, two inline nits.
+
 Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 2026-12-01T19:52:09Z) on the head whose last commit is `docs(issues): [#2003] mark the agents migration row done in the EPIC`, seven inline comments:
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
@@ -53,6 +55,8 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 | F5 | review-finding:pr-3120-f5 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3120-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3120-f7 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3120-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3120-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -76,7 +80,7 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4760037709
 - Concern: The checkpoint 'Issue closed' stays untrue after the merge, because the description links #2904 with `Related to`; the reviewer suggests `Closes #2904`.
-- Solution: No change to the keyword: this contributor's instructions use `Related to #N` and no closing keyword, and the maintainer closes the issue. The progress log now says that the checkpoint becomes true when the maintainer closes it, and the maintainer is told in one line.
+- Solution: No change to the keyword: this contributor's instructions use `Related to #N` and no closing keyword, and the maintainer closes the issue. The progress log now says that the checkpoint becomes true when the maintainer closes it, and the maintainer is told in one line. The thread stays open on purpose, for the reviewer to accept the answer or for the maintainer to decide the keyword; it is not resolved by this record.
 - Current-tree verification: `grep -n "stays open and the checkpoint" docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md` finds the note
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4760391744
 - Follow-up PR URL: N/A
@@ -147,10 +151,37 @@ Findings F1 to F7 come from review 6138878689 by `da2ce7` (COMMENTED, submitted 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4760394751
 
+### F8 - The retrospective counts two reply files with a late `created-utc`, the log records three
+
+- PR number: 3120
+- Source review ID: 6139799907
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4760702610
+- Concern: Item 5 of the retrospective says two reply files have a `created-utc` later than their commit, while the progress-log entry records a third, `task-reviewer-t12-r2.json`.
+- Solution: Item 5 now says three and names the files (`task-reviewer-t11-r1.json`, `-t11-r2.json`, `-t12-r2.json`).
+- Current-tree verification: `grep -n "three task-reviewer reply files" docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/implementation-retrospective.md` finds item 5
+- Resolution reference: docs(issues): [#2904] answer the second review round of the close-out
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F9 - The F2 row keeps its thread open without saying why
+
+- PR number: 3120
+- Source review ID: 6139799907
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3120#discussion_r4760702617
+- Concern: The F2 row keeps its thread `OPEN` with a free-form reply; `process-pr-review` step 7 asks for the `Superseded by` reply and a resolution, or a statement that the thread stays open on purpose.
+- Solution: The F2 row now says the thread stays open on purpose, for the reviewer to accept the answer or for the maintainer to decide the keyword.
+- Current-tree verification: `grep -n "stays open on purpose" docs/pr-reviews/pr-3120-review/PR-REVIEW.md` finds the sentence in the F2 row
+- Resolution reference: docs(issues): [#2904] answer the second review round of the close-out
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-01 20:14 UTC - Started audit. Review 6138878689 of `da2ce7` (seven inline comments, F1 to F7) on the head named above; the other reviews are the `claude[bot]` notice (automated review disabled on fork pull requests) and the CodeRabbit summary comment, which carry no findings. A listing of the review threads shows seven, all from this review. F2 is a no-change finding about the closing keyword (the maintainer is told); the other six are fixed in one commit, and the replies follow the push.
 - 2026-12-01 20:19 UTC - Pushed the fixes and the audit record, replied on the seven threads (F2 explained, thread left open for the reviewer), resolved the six fixed threads, and recorded the reply URLs and thread states with this commit.
+- 2026-12-02 08:07 UTC - Review 6139799907 of `da2ce7` (APPROVED, two nits, F8 and F9) on the head of the last push of round 1; both are fixed in one commit, and the replies and the thread resolutions follow the push.
 
 ## Completion Rules
 
