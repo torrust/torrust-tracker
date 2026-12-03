@@ -14,8 +14,12 @@ the fix) is not run yet.
 - Date and time (UTC): 2026-12-03, about 17:00 to 18:20
 - Artifact under test: `torrust/develop` at the merge of PR 3143 (`3ba958773`), no code changes
   except the temporary diagnostic in V2, which was reverted (`git checkout src/app.rs`).
-- Operating system: Linux 7.0.0-44-generic, 32 CPUs. Rust toolchain: the repository default
-  (`cargo test` profile `test`, optimized + debuginfo).
+- Operating system: Linux 7.0.0-44-generic, 32 CPUs. The tree has no `rust-toolchain` file, so
+  the default toolchain applied: `cargo 1.100.0 (3acc79c0c 2026-11-05)` and `rustc 1.100.0
+  (0ef1bc386 2026-11-09)` (`cargo --version`, `rustc --version`), `cargo test` profile `test`.
+  The pre-push step that failed runs `cargo +stable test --tests --benches --examples --workspace
+  --all-targets --all-features` (`contrib/dev-tools/git/hooks/pre-push.sh`); V1 and V2 ran the lib
+  target with default features, so the feature set differs from the failing step.
 - Setup: `cargo test -p torrust-tracker --lib --no-run`, then the produced test binary run directly.
 
 ## Verification Processes
@@ -93,6 +97,20 @@ succeeds within the first 100 ms retry. The address is random per run, so a sock
 ### V3 - Recheck after the fix
 
 - Status: `TODO`
+- Procedure: the V1 glob finds the binary only under this Cargo's `target/debug/build/*/out/`
+  layout, and an empty `$BIN` would make the whole-binary loop report zero failures without running
+  a test. V3 therefore selects the binary from Cargo's own output and stops when it is not an
+  executable file, and records `cargo --version` first:
+
+  ```bash
+  cargo --version
+  BIN=$(cargo test -p torrust-tracker --lib --no-run --message-format=json \
+    | jq -r 'select(.executable != null and .target.kind[0] == "lib") | .executable' | tail -1)
+  [ -x "$BIN" ] || { echo "no test binary: '$BIN'"; exit 1; }
+  ```
+
+  Then step 2 of V1 with `seq 1000`, once for the default features and once built with
+  `--all-features` like the pre-push step.
 
 ## Failures and Follow-up
 

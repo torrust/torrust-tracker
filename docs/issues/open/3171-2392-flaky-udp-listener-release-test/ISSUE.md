@@ -193,8 +193,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 - [ ] AC1: The holder of the UDP socket after a failed startup is identified and recorded.
 - [ ] AC2: 1000 consecutive runs of the whole `torrust-tracker` lib test binary, run like the
-  reproduction (same command, same machine class), end with zero failures of this test. The
-  baseline was 7 failures in 300 runs.
+  reproduction (same loop, same machine class, binary selected as in V3's procedure), end with
+  zero failures of this test, once for the default features and once built with `--all-features`
+  like the pre-push step. The baseline was 7 failures in 300 runs with the default features.
 - [ ] AC3: A deterministic regression test, seen red against the defect, covers the release
   contract without polling. If T1 shows that immediate release cannot be guaranteed and the
   maintainer approves a bounded wait instead, this spec is amended and re-approved before T3,
