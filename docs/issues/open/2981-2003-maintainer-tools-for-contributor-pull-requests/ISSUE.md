@@ -157,7 +157,8 @@ These hold whatever the open decisions become.
   token or key with the right to approve workflow runs or to request reviewers. R1 and R2 depend
   on this: with such a credential in reach, an agent needs none of these tools to do the action.
   This repository cannot enforce R6. It is a precondition on the machine where agents run. It is
-  not met today on the maintainer's own machine (see D7).
+  reported as not met today on the maintainer's own machine; that report was not verified here
+  (see D7), and M9 checks it.
 
 ## Scope
 
