@@ -65,7 +65,7 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 | F17 | review-finding:pr-3172-f17 | da2ce7 | Nit | documentation | RE_RAISE_OF:F6 | FIXED | RESOLVED |
 | F18 | review-finding:pr-3172-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3172-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F20 | review-finding:pr-3172-f20 | coderabbitai[bot] | Minor (inferred) | correctness | RE_RAISE_OF:F19 | FIXED | RESOLVED |
+| F20 | review-finding:pr-3172-f20 | coderabbitai[bot] | Minor (inferred) | correctness | RE_RAISE_OF:F19 | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -321,13 +321,13 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - PR number: 3172
 - Source review ID: 6180470991
 - Reviewer finding ID: N/A
-- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4793033193
-- Concern: The F19 reply thread: the Related Issues row still says the remaining failure is a different cause from a port-steal race, and the first In Scope bullet assumes the holder is in-process.
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#pullrequestreview-6180470991
+- Concern: The review body, a reply in the F19 thread (comment 4793033193, which the validator cannot anchor because the reply is not a thread root): the Related Issues row still says the remaining failure is a different cause from a port-steal race, and the first In Scope bullet assumes the holder is in-process.
 - Solution: Reworded the #2393 row to say that whether the remaining failure has a different cause is open until T1, and the bullet to say the holder may be in this process or not.
 - Current-tree verification: `git grep -n "different cause\|in-process owner" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test` finds nothing. The commit-id check of the open-pull-request skill printed nothing.
 - Resolution reference: docs(issues): [#3171] leave the cause and the location of the holder open in the related issues and scope
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4793069176
 
 ## Processing Log
 
@@ -345,6 +345,8 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - 2026-12-03 23:18 UTC - Pushed the F18-F19 fixes and the audit rows, replied on both threads and resolved them.
 - 2026-12-03 23:27 UTC - CodeRabbit submitted review 6180470991 (a reply on the F19 thread, which it did not mark as addressed).
 - 2026-12-03 23:28 UTC - Added F20 and committed its fix.
+- 2026-12-03 23:31 UTC - Pushed the F20 fix and audit row and replied on the thread (already resolved).
+- 2026-12-03 23:31 UTC - Anchored F20 to review 6180470991 with Thread state NON_RESOLVABLE: the validator rejected the reply, because the source comment is itself a reply and the F19 thread was already resolved.
 
 ## Completion Rules
 
