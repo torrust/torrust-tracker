@@ -26,6 +26,7 @@ semantic-links:
     - packages/http-protocol/src/v1/requests/announce.rs
     - packages/http-core/src/services/announce.rs
     - packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs
+    - docs/issues/drafts/align-ip-adr-with-rejecting-code/manual-verification-evidence.md
 ---
 
 <!-- skill-link: create-issue -->
@@ -218,9 +219,17 @@ Not applicable.
 
 The defect is a stale decision record, not a behavior of the tracker. Per the
 [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md) skill: the hypothesis (code changed in
-`3820989e6`, ADR not) is confirmed above by reading the code and the tests; reproduction against a
-running tracker is manual scenario M1; there is no production fix when Option A is chosen; the
-regression boundary is the existing unit and contract tests plus any added in T3.
+`3820989e6`, ADR not) is confirmed above by reading the code and the tests.
+
+Reproduction outcome: **Reproduced** (2026-12-03, before review). A tracker built from this
+branch's base, with one HTTP tracker on the default policy and one with
+`use_ip_from_query_string = true`, rejected `ip=localhost` and `ip=example.com` with "DNS names are
+not supported for the announce ip parameter" under both policies, where the ADR says a non-IP value
+is silently ignored. Every other row of the Background table was observed as well. Commands,
+configuration and responses: `manual-verification-evidence.md`, V1.
+
+There is no production fix with Option A; the regression boundary is the existing unit and
+contract tests plus any added in T3; M1 is the final recheck after the amendment.
 
 ## Regression Test Strategy
 
@@ -239,7 +248,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2  | TODO   | Amend the old ADR and the #2842 inventory row     | Amendment note with a patch-log entry, corrected Decision/Context/Consequences; links resolve; `linter all` passes. Depends on the ADR on patching ADRs (see "In-place amendment or a new ADR"); if it is not accepted when T2 starts, ask the maintainer before writing the patch log. |
 | T3  | TODO   | Pin every row of the table with tests             | Tests for empty `ip=` and for a literal with the override off exist or are added.         |
 | T4  | TODO   | Fix "silently ignored" wording in docs and comments | `packages/axum-http-server/src/lib.rs` crate docs and the `ip` row of `docs/adrs/index.md` fixed; `grep -rniE "silently\|ignored"` over `docs/`, `packages/` and `src/` finds no stale statement of the current `ip` behavior. |
-| T5  | TODO   | Manual verification                               | M1 below recorded in `manual-verification-evidence.md`.                                   |
+| T5  | TODO   | Manual verification                               | M1a and M1b below recorded in `manual-verification-evidence.md` (the reproduction V1 is already there). |
 
 ## Commit Points
 
@@ -304,9 +313,12 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Scenario                                   | Human-oriented command/steps                                                                                                         | Expected Result                                                                           | Status | Evidence                                     |
 | --- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | Announce with each kind of `ip` value      | Run the tracker (`run-tracker-locally` skill) and `curl` an announce with `ip=` empty, `ip=localhost`, `ip=999.999.999.999`, `ip=192.0.2.1` | Empty: peer stored with the connection IP. DNS name and invalid: failure reasons as in the table. Literal: depends on the option. | TODO   | `manual-verification-evidence.md` section V1 |
+| M1a | Announce with each kind of `ip` value, default configuration (`use_ip_from_query_string = false`) | Run the tracker (`run-tracker-locally` skill) and `curl` an announce with `ip` absent, `ip=` empty, `ip=localhost`, `ip=999.999.999.999`, `ip=%ZZ`, `ip=192.0.2.1`; read the stored peer with the REST API | Absent and empty: accepted, peer stored with the resolved client address. `localhost`: "DNS names are not supported for the announce ip parameter". `999.999.999.999`: "The announce ip parameter must be an IPv4 or IPv6 literal". `%ZZ`: the malformed percent-encoding failure. `192.0.2.1`: "Client-supplied peer IPs are disabled". | TODO   | `manual-verification-evidence.md`, recheck section |
+| M1b | The same announces with `use_ip_from_query_string = true` | As M1a, against an HTTP tracker with the option on | Absent, empty, `localhost`, `999.999.999.999` and `%ZZ`: as M1a. `192.0.2.1`: accepted, peer stored as `192.0.2.1`. | TODO   | `manual-verification-evidence.md`, recheck section |
 
-Notes: the evidence file is created from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` when M1 runs.
+Notes: the evidence file already holds the pre-review reproduction (V1), which ran these steps on
+both configurations against the unchanged code. M1a and M1b are rerun after the amendment as the
+final recheck, in a new section of the same file.
 
 ### Acceptance Verification
 
