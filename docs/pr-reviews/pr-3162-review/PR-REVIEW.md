@@ -48,6 +48,8 @@ F8 to F28 are the 21 findings of CodeRabbit's review 6171804042 (`COMMENTED`), i
 
 F29 to F33 are the five findings of da2ce7's review 6172743509 (`APPROVED`), in the order of its inline comments. The review gives no finding IDs.
 
+F34 to F43 are the ten findings of CodeRabbit's review 6173080815 (`COMMENTED`), in the order of its body: two Major, then eight Minor. They come as nine inline comments; comment 4787198692 holds two findings (F38 and F39) and has one reply for both. The review gives no finding IDs.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3162-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
@@ -83,6 +85,16 @@ F29 to F33 are the five findings of da2ce7's review 6172743509 (`APPROVED`), in 
 | F31 | review-finding:pr-3162-f31 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 | F32 | review-finding:pr-3162-f32 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 | F33 | review-finding:pr-3162-f33 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F34 | review-finding:pr-3162-f34 | coderabbitai[bot] | Major | testing | ORIGINAL | FIXED | RESOLVED |
+| F35 | review-finding:pr-3162-f35 | coderabbitai[bot] | Major | security | ORIGINAL | FIXED | RESOLVED |
+| F36 | review-finding:pr-3162-f36 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F37 | review-finding:pr-3162-f37 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F38 | review-finding:pr-3162-f38 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F39 | review-finding:pr-3162-f39 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F40 | review-finding:pr-3162-f40 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F41 | review-finding:pr-3162-f41 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F42 | review-finding:pr-3162-f42 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F43 | review-finding:pr-3162-f43 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -515,6 +527,136 @@ F29 to F33 are the five findings of da2ce7's review 6172743509 (`APPROVED`), in 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787020116
 
+### F34 - Run the whole test binary in the reproduction loops
+
+- PR number: 3162
+- Source review ID: 6173080815
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787198631
+- Concern: In the 2972 specification, M1 to M3 selected one test by name, so the sibling tests that hypothesis H1 needs did not run, and an item could close under option A of D2 with no relevant reproduction attempt.
+- Solution: M1 to M3 repeat the whole `cli` test binary with no filter and count the rounds in which the named test fails. A paragraph gives the reason.
+- Current-tree verification: The paragraph before the Manual Verification Scenarios table and rows M1 to M3 of the 2972 specification.
+- Resolution reference: docs(issues): [#2972] run the whole test binary in the loops of m1 to m3
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787410556
+
+### F35 - Check every credential in reach in M9
+
+- PR number: 3162
+- Source review ID: 6173080815
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787198729
+- Concern: In the 2981 specification, R6 covers every login, token or key in reach, but M9 checked only the default login of the GitHub CLI.
+- Solution: M9 first lists every GitHub credential in reach and records its place, account and rights, never its value. Any credential that can approve runs or request reviewers means `FAILED`, and no approve call is made.
+- Current-tree verification: Row M9 of the 2981 specification.
+- Resolution reference: docs(issues): [#2981] check every credential in reach in m9, not only the default login
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787411110
+
+### F36 - Take the old link-check configuration from the base commit
+
+- PR number: 3162
+- Source review ID: 6173080815
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787198647
+- Concern: In the 2974 specification, the note under M3 read the old configuration from `develop`, a branch that moves.
+- Solution: The note takes it from the merge base, whose hash is recorded in the evidence.
+- Current-tree verification: The note under the manual scenarios table of the 2974 specification.
+- Resolution reference: docs(issues): [#2974] take the old link-check configuration from the recorded base commit in m3
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787411701
+
+### F37 - Compare the diff of AGENTS.md with the approved text
+
+- PR number: 3162
+- Source review ID: 6173080815
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787198678
+- Concern: In the 2978 specification, M3 used line and byte counts, which cannot show that only the approved text changed.
+- Solution: M3 compares every added and removed line of the diff with the text approved in T2; the counts stay as supporting evidence.
+- Current-tree verification: Row M3 of the 2978 specification.
+- Resolution reference: docs(issues): [#2978] compare the diff of agents.md with the approved text in m3
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787412309
+
+### F38 - Put the conditional checker change into a commit point
+
+- PR number: 3162
+- Source review ID: 6173080815
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787198692
+- Concern: In the 2980 specification, T9 may add a check to the report-contract checker, but no commit point named the checker files.
+- Solution: The T9 commit point includes the checker files when T9 adds the check, in the same commit as the text it guards.
+- Current-tree verification: Commit Points, row T9, of the 2980 specification.
+- Resolution reference: docs(issues): [#2980] put the conditional checker change of t9 into its commit point
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787412961
+
+### F39 - Name what the test-design review of the conditional check confirms
+
+- PR number: 3162
+- Source review ID: 6173080815
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787198692
+- Concern: In the 2980 specification, the test-design review named only the prose-first comparison, not the points that `create-issue` requires it to confirm.
+- Solution: The paragraph lists those points; it applies only when T9 adds the check.
+- Current-tree verification: The paragraph after the Commit Points table of the 2980 specification.
+- Resolution reference: docs(issues): [#2980] name what the test-design review of the conditional check confirms
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787412961
+
+### F40 - Name what the test-design reviews T6a, T8a and T11a confirm
+
+- PR number: 3162
+- Source review ID: 6173080815
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787198714
+- Concern: In the 2981 specification, the test-design review rows named only the prose-first comparison.
+- Solution: T6a lists the points that `create-issue` requires; T8a and T11a refer to T6a.
+- Current-tree verification: Row T6a of the Implementation Plan of the 2981 specification.
+- Resolution reference: docs(issues): [#2981] name what the test-design reviews t6a, t8a and t11a confirm
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787413562
+
+### F41 - Say that the count of F6 is of the base commit
+
+- PR number: 3162
+- Source review ID: 6173080815
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787198754
+- Concern: In this record, the verification line of F6 says "in 490 files", while a log entry says the tree has 491 audit files.
+- Solution: The line says the figures are of the 490 files of the base commit and that the current tree has 491 because of this record. The log is unchanged.
+- Current-tree verification: The `Current-tree verification` line of F6 in this record.
+- Resolution reference: docs(pr-reviews): [#2003] say that the count of f6 is of the base commit in the audit of PR #3162
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787414640
+
+### F42 - Define the audit-commit hand-over for D6 option B
+
+- PR number: 3162
+- Source review ID: 6173080815
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787198737
+- Concern: In the 2982 specification, option B of D6 needs an audit commit between two pushes, but the tool never commits and no step told the author to.
+- Solution: D6 sets the limits for option B: where `publish` stops, who commits, `check` again before the second push, and the result when the commit is missing. AC4, AC5 and M1 have matching conditions. D6 stays open.
+- Current-tree verification: D6, AC4, AC5 and M1 of the 2982 specification.
+- Resolution reference: docs(issues): [#2982] define the audit-commit hand-over of publish for d6 option b
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787414122
+
+### F43 - Limit the manual scenarios to D1 option A
+
+- PR number: 3162
+- Source review ID: 6173080815
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787198665
+- Concern: In the 2976 specification, the acceptance criteria were conditional on D1, but M1 to M4 and two checklist items were not, so they could not pass under option B.
+- Solution: The scope sentence covers M1 to M4 and the two checklist items; under option B they are not applicable and the not-planned decision is recorded.
+- Current-tree verification: The first sentence of Acceptance Criteria and the sentence before the scenarios table of the 2976 specification.
+- Resolution reference: docs(issues): [#2976] limit the manual scenarios and two checklist items to d1 option a
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787415192
+
 ## Processing Log
 
 - 2026-12-03 14:22 UTC - Started audit. Review 6171476729 (da2ce7, `APPROVED`, submitted 2026-12-03 14:14 UTC on the head commit `docs(issues): [#2278] add order 12 for the review-round tool (#2982)`) has seven inline findings, recorded as F1 to F7. Each is fixed in its own commit, not yet pushed; the threads are open and have no reply yet, so the rows say `OPEN` and the reply URLs say `N/A`.
@@ -526,6 +668,7 @@ F29 to F33 are the five findings of da2ce7's review 6172743509 (`APPROVED`), in 
 - 2026-12-03 14:58 UTC - 14:58 UTC: CodeRabbit submitted review 6172287901 (`COMMENTED`), a reply on the F9 thread that says the fix addresses the finding; no new finding. The F10 thread was already resolved when the threads were listed. Resolved the F8 and F9 threads after the replies. Refreshed the review threads with GraphQL: no unresolved thread remains.
 - 2026-12-03 15:25 UTC - Correction to the 14:22 UTC entry about review 6171082328 by `claude[bot]`: the reason it gives ("not a listed reviewer") is not a reason of `process-pr-review`, which processes every author. The review needs no row because it carries no finding: its body only says that automated review is disabled for a pull request from a fork, and it has no inline comment. It needs no reply and no fix.
 - 2026-12-03 15:28 UTC - Round 3. 14:59 UTC: CodeRabbit submitted review 6172316167 (`COMMENTED`), a reply on the F8 thread that says the fix addresses the finding; no new finding. 15:21 UTC: da2ce7 submitted review 6172743509 (`APPROVED`) with five findings, recorded as F29 to F33. Four fix commits and one audit correction commit followed, pushed once. 15:28 UTC: replied on the five threads, edited the pull request description for F30, and resolved the threads. Refreshed the review threads with GraphQL: no unresolved thread remains. The push dismissed the approval of da2ce7.
+- 2026-12-03 15:57 UTC - Round 4. 15:40 UTC: CodeRabbit submitted review 6173080815 (`COMMENTED`) with ten findings, recorded as F34 to F43. 15:48 UTC: da2ce7 submitted review 6173206373 (`APPROVED`, at the head before this round) with no new finding; it repeats one remark that holds nothing up (R6 of the 2981 specification stated a reported fact as verified), which the commit `docs(issues): [#2981] say in r6 that the unmet precondition is reported and not verified` corrects. Nine fix commits to the specifications and one to this record (F41) followed, pushed once. 15:56 UTC: replied on the nine threads and resolved them. Refreshed the review threads with GraphQL: no unresolved thread remains. The push dismissed the approval of da2ce7.
 
 ## Completion Rules
 
