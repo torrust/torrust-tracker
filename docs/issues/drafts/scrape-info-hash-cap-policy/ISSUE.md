@@ -142,8 +142,8 @@ conclusion is not itself evidence.
 - Decide A, B or C with the maintainer and record it (see "Architectural Decisions").
 - Implement the decision:
   - A: register the tolerance in the ADR; add a counter (name and labels in line with the
-    cross-cutting rejection-counter spec, PR #3148); document the behavior in the HTTP and UDP protocol
-    docs and the REST/HTTP documentation that mentions the limit.
+    cross-cutting rejection-counter spec, PR #3148); document the behavior in the HTTP and UDP
+    protocol docs and the REST/HTTP documentation that mentions the limit.
   - B or C: change the parsers or the receive path to reject, with tests; document the new
     behavior.
 - Tests pinning the chosen behavior at both boundaries (HTTP 100/101, UDP 74/75).
@@ -169,9 +169,19 @@ conclusion is not itself evidence.
 
 ## Design and Ownership Review
 
-Not applicable, except one point for option A or B on UDP: any change to the receive buffer
-(`Receiver`) is on the request hot path and must be checked against the performance of the
-current loop (see the UDP main-loop simplification draft) before it is chosen.
+Not applicable, except for option A or B on UDP. Any change to the receive buffer (`Receiver` in
+`packages/udp-server/src/server/receiver.rs`) is on the request hot path and must be checked
+against the performance of the current loop (see the
+[UDP main-loop simplification draft](../simplify-udp-server-main-loop/ISSUE.md)) before it is
+chosen. Because that change also alters asynchronous UDP reception (`Receiver` reads the socket
+through `poll_recv_from`), the work must also define, as the `create-issue` skill asks for
+asynchronous I/O:
+
+- a responsibility and ownership map for the socket, the receive buffer and any test fixture;
+- the lifetime invariants of the receive operation on the normal path and on the failure and
+  drop (cancellation) paths;
+- absolute deadlines for every awaited readiness operation in its server test; and
+- a design-review checkpoint after the first passing vertical slice.
 
 ## Bug-Fix Process
 
@@ -186,14 +196,32 @@ Not applicable.
 
 Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
-| ID | Status | Task | Notes / Expected Output |
-| -- | ------ | ---- | ----------------------- |
-| T1 | TODO | Research real client behavior above the cap | Evidence file in the issue folder: per client, how many hashes per scrape, source links, and what it does on a failure or a short response. Decides whether A is justified. |
-| T2 | TODO | Maintainer decision A, B or C | Recorded in the progress log with the reasons. |
-| T3 | TODO | Settle the counter shape | Name and labels agreed with the cross-cutting rejection-counter issue, or a dedicated truncation counter. For UDP: decide the receive-path change or the documented blind spot. |
-| T4 | TODO | Implement the decision | A: counter on HTTP (and UDP if feasible), docs, register row. B or C: rejection on the chosen protocols, error responses, docs. |
-| T5 | TODO | Tests at both boundaries | HTTP 100/101 and UDP 74/75 with literal counts, through the parser and the server (socket-level for HTTP; a `handle_packet` or receiver-level test for UDP, since the socket truncates). |
-| T6 | TODO | Update the ADR register and the closed-spec cross-references | Tolerance ADR register row (A) or amended inventory row (B, C). |
+| ID | Status | Task | Notes / Expected Output | Depends on | Verified by |
+| -- | ------ | ---- | ----------------------- | ---------- | ----------- |
+| T1 | TODO | Research real client behavior above the cap | Evidence file in the issue folder: per client, how many hashes per scrape, source links, and what it does on a failure or a short response. Decides whether A is justified. | None | Maintainer review of the evidence file |
+| T2 | TODO | Maintainer decision A, B or C | Recorded in the progress log with the reasons. | T1 | Progress-log entry naming the option and the maintainer's reasons |
+| T3 | TODO | Settle the counter shape and where the drop is reported | Name and labels agreed with the cross-cutting rejection-counter spec (PR #3148), or a dedicated truncation counter, emitted as an objective event (tolerance ADR rule 5). Where the HTTP drop is reported: `Scrape` holds only `info_hashes` and `extract_info_hashes` has already dropped the rest, so `http-core`, which sends the `TcpScrape` event, cannot tell 101 hashes from 100; the parser or the extractor has to pass the drop on, which changes the public `Scrape` type or the service call. For UDP: the receive-path change (including the trim back to 1496 bytes, see "Finding to account for") or the documented blind spot. | T2 (only for A or C; B needs no counter of its own) | Maintainer agreement recorded in the progress log; spec or ADR text updated |
+| T4 | TODO | Implement the decision | A: counter on HTTP (and UDP if feasible) emitted as an objective event (rule 5), a code comment at the truncation that links to the tolerance ADR (rule 4), docs, register row. B or C: rejection on the chosen protocols, error responses, docs. | T2; for A also T3 | Focused tests of the changed packages and `linter all` |
+| T5 | TODO | Tests at both boundaries | The literal-count tests already exist and assert truncation (see below). A: keep them; add a test that fails when a truncated scrape is not counted, one showing that exactly 100 (HTTP) or 74 (UDP) hashes are not counted, and a parity test that sends the same counts through both protocols up to the accept or truncate point (rule 7). B or C: rewrite the listed tests that assert truncation on the protocols that now reject. UDP server-level tests go through `handle_packet` or the receiver, since the socket truncates. | T4 | The new tests fail before T4's change and pass after it; the full test command below passes |
+| T6 | TODO | Update the ADR register and the closed-spec cross-references | Tolerance ADR register row (A) or amended inventory row (B, C). | T4 | `linter all`; maintainer review of the ADR amendment |
+
+Existing boundary tests (on `develop` at `7db78c6a5`), which pass today and would stay green if a
+counter were never incremented:
+
+- HTTP parser, `packages/http-protocol/src/v1/requests/scrape.rs`:
+  `it_should_keep_all_100_info_hashes_when_the_request_has_exactly_100`,
+  `it_should_keep_only_the_first_100_info_hashes_in_request_order_when_the_request_has_101`.
+- HTTP server contract,
+  `packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_scrape_request.rs`:
+  `should_return_only_the_first_100_files_when_the_request_has_101_infohashes`.
+- UDP parser, `packages/udp-protocol/src/request.rs`:
+  `it_should_fit_74_info_hashes_and_no_more_in_one_scrape_request_packet`,
+  `it_should_keep_all_74_info_hashes_when_the_request_has_exactly_74`,
+  `it_should_keep_only_the_first_74_info_hashes_in_request_order_when_the_request_has_75`.
+- UDP handler, `packages/udp-server/src/handlers/mod.rs`:
+  `it_should_scrape_only_the_first_74_info_hashes_of_a_payload_with_75`.
+- UDP server contract, `packages/udp-server/tests/server/contract.rs`:
+  `should_return_only_the_first_74_torrent_stats_when_the_request_has_75_info_hashes`.
 
 ## Commit Points
 
@@ -206,7 +234,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T6 | ADR register and inventory update | Commit after `linter all`. |
 
 For test-producing work, use the `write-unit-test` skill, complete the prose-first
-Arrange-Act-Assert review, and sign every commit with GPG.
+Arrange-Act-Assert review, and sign every commit with GPG. Complete the test design review for
+each test-producing increment before starting the next one. Stop for maintainer review after the
+final increment, before final verification, commit, or pull request.
 
 ## Progress Tracking
 
@@ -232,9 +262,9 @@ Arrange-Act-Assert review, and sign every commit with GPG.
 ## Acceptance Criteria
 
 - [ ] AC1: The over-cap scrape policy is decided by the maintainer and recorded with the evidence from T1.
-- [ ] AC2: If kept (A): the tolerance is registered in the ADR (tolerated value, normalized-to value, evidence, metric, "reconsider when"), and a counter makes each truncated scrape observable on HTTP. For UDP the counter exists, or the spec and docs state why it cannot observe the wire case.
+- [ ] AC2: If kept (A): the tolerance is registered in the ADR (tolerated value, normalized-to value, evidence, metric, "reconsider when"), and a counter makes each truncated scrape observable on HTTP. The counter is emitted as an objective event (tolerance ADR rule 5), the truncating code carries a comment that links to the tolerance ADR (rule 4), and a parity test sends the same counts through both protocols (rule 7). For UDP the counter exists, or the spec and docs state why it cannot observe the wire case.
 - [ ] AC3: If rejected (B or C): an over-cap scrape on the chosen protocols gets an error response and does not reach `tracker-core`; the other protocol's behavior is documented.
-- [ ] AC4: Tests pin the behavior at HTTP 100/101 and UDP 74/75 with literal counts.
+- [ ] AC4: Tests pin the chosen behavior at HTTP 100/101 and UDP 74/75 with literal counts. The existing truncation tests listed under "Implementation Plan" already pass on `develop`, so this criterion is met only by T5's additions: under A, a test that fails when a truncated scrape is not counted and one showing that 100 or 74 hashes are not counted; under B or C, the listed tests rewritten for rejection on the protocols that reject.
 - [ ] AC5: Documentation that states the scrape limit matches the final behavior.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
@@ -290,7 +320,8 @@ None planned.
   cap ADR as its example of a permitted wire-level difference; whether that example covers a
   different verdict, or only different cap values, is for the maintainer (open question 5).
 - **Counter cardinality and ownership.** A per-protocol counter with no per-client labels is
-  safe; labels must follow the cross-cutting rejection-counter spec (PR #3148) to avoid two conventions.
+  safe; labels must follow the cross-cutting rejection-counter spec (PR #3148) to avoid two
+  conventions.
 - **Not abuse protection.** Per ADR 20261005124222, a per-request cap bounds one request, not
   total load; this issue does not change that.
 
