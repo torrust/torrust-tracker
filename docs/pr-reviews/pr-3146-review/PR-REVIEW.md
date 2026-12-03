@@ -32,11 +32,13 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Reviews processed: da2ce7 6166314293 (APPROVED; F1 to F6 inline, F7 from its body).
+Reviews processed: da2ce7 6166314293 (APPROVED; F1 to F6 inline, F7 from its body). The rest of the da2ce7 body is a summary, checks and verdict with no further request. The `claude` review only says its automated review is disabled for fork pull requests and has no row. The CodeRabbit conversation comment reports that its review limit was reached and has no finding.
 
-Round 2: da2ce7 6175373824 (APPROVED; F8 to F15 inline). The rest of its body is a summary, checks and verdict; its note that the amendment request is recorded only in the author's text is covered by F9. The rest of the da2ce7 body is a summary, checks and verdict with no further request. The `claude` review only says its automated review is disabled for fork pull requests and has no row. The CodeRabbit conversation comment reports that its review limit was reached and has no finding.
+Round 2: da2ce7 6175373824 (APPROVED; F8 to F15 inline). The rest of its body is a summary, checks and verdict; its note that the amendment request is recorded only in the author's text is covered by F9.
 
 Round 3: coderabbitai[bot] 6175706453 (COMMENTED; F16 inline). The rest of its body repeats F16 and holds tool settings.
+
+Round 4: coderabbitai[bot] 6175837889 (COMMENTED, empty body; its reply on thread 4789270797 read the head before the F16 reply URL was recorded and was answered in comment 4789391379, so it has no row). da2ce7 6176162452 (APPROVED; F17 to F19 inline, all Nit). The rest of its body is a summary, checks and verdict; its note that the amendment request is recorded only in the author's text is already covered by F9.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -56,6 +58,9 @@ Round 3: coderabbitai[bot] 6175706453 (COMMENTED; F16 inline). The rest of its b
 | F14 | review-finding:pr-3146-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3146-f15 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3146-f16 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3146-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3146-f18 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3146-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -267,6 +272,45 @@ Round 3: coderabbitai[bot] 6175706453 (COMMENTED; F16 inline). The rest of its b
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789346176
 
+### F17 - The ADR's Consequences still say a rejected client waits for evidence
+
+- PR number: 3146
+- Source review ID: 6176162452
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789634717
+- Concern: After the amendment no evidence about a closed-source client counts, but Consequences still says a rejection lasts until evidence is shown; the amendment entry also cited a rule ("an amendment keeps Alternatives Considered unchanged") that no file in the tree states.
+- Solution: Added a Negative consequence: a closed-source client with a malformed value stays rejected until its vendor fixes it. The amendment entry now names that line and presents leaving the alternative's text unedited as this amendment's own choice.
+- Current-tree verification: The ADR's Consequences section has the new line, and the 2026-12-03 amendment entry no longer cites a rule.
+- Resolution reference: docs: answer the fourth review of the num_want parity spec
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-F17
+
+### F18 - The swarm.js line is cited without a permalink
+
+- PR number: 3146
+- Source review ID: 6176162452
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789634728
+- Concern: `lib/server/swarm.js` line 152 was the only source in the HTTP summary without a link.
+- Solution: Linked it at the same pinned commit as the table row (`4ad7c6da7de982b6b92261cc92778d12edb078ff`).
+- Current-tree verification: Line 152 at that commit in the local clone is `while ((peerId = ite()) && peers.length < numwant) {`.
+- Resolution reference: docs: answer the fourth review of the num_want parity spec
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-F18
+
+### F19 - The notes on the first review sit in the round 2 paragraph
+
+- PR number: 3146
+- Source review ID: 6176162452
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789634741
+- Concern: Notes about review 6166314293 (the rest of its body, the `claude` review, the CodeRabbit limit comment) followed the round 2 paragraph, which then said twice that the rest of a body is a summary.
+- Solution: Moved those three sentences back to the paragraph for review 6166314293; the round 2 paragraph keeps only its own notes.
+- Current-tree verification: The Findings section of this record shows each note under the review it is about.
+- Resolution reference: docs: answer the fourth review of the num_want parity spec
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-F19
+
 ## Processing Log
 
 - 2026-12-03 17:25 UTC - Started audit for review 6166314293 (da2ce7, submitted 2026-12-03 08:43 UTC on the head whose last commit was `docs(issues): draft the specification for num_want parity across UDP and HTTP`). Verified the six inline findings and the body finding against the current tree; fixed F1, F2, F4, F5 and F6 in the spec and ran the F3 reproduction.
@@ -276,6 +320,7 @@ Round 3: coderabbitai[bot] 6175706453 (COMMENTED; F16 inline). The rest of its b
 - 2026-12-03 18:00 UTC - Pushed round 2 (head commit `docs(pr-reviews): record review round 2 of PR 3146`), replied on the eight threads and posted the consolidated response https://github.com/torrust/torrust-tracker/pull/3146#issuecomment-7387450704; recorded the reply URLs.
 - 2026-12-03 18:13 UTC - Started round 3 for review 6175706453 (coderabbitai[bot], submitted 2026-12-03 18:11 UTC). Verified F16 against the bittorrent-tracker clone and fixed it in the evidence file and the spec.
 - 2026-12-03 18:17 UTC - Pushed round 3 (head commit `docs(pr-reviews): record review round 3 of PR 3146`), replied on the F16 thread and resolved it; recorded the reply URL.
+- 2026-12-03 18:42 UTC - Started round 4 for reviews 6175837889 (coderabbitai[bot], no finding) and 6176162452 (da2ce7, submitted 2026-12-03 18:41 UTC, APPROVED with an ACK on the head whose last commit is `docs(pr-reviews): record the reply URL of review round 3 of PR 3146`). Fixed F17 to F19. Correction (F19): the Findings summary paragraphs were edited in place to move three notes back to the paragraph of review 6166314293; nothing else in them changed.
 
 ## Completion Rules
 
