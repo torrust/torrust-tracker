@@ -231,7 +231,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [ ] AC3: The item links the AI agent context ADR and does not repeat its tables.
 - [ ] AC4: `docs/agents/orchestration.md` no longer lists "GitHub interfaces" as authoritative
   without the decisions versus live-state distinction.
-- [ ] AC5: No skill, agent or doc repeats the rule text; a skill that needs it links to the policy.
+- [ ] AC5: Outside this spec, no skill, agent or doc repeats the rule text; a skill that needs it links to the policy. This spec keeps the proposed text under "Proposed rule" as the historical proposal and is exempt; it is not removed when the rule lands in `AGENTS.md`.
 - [ ] AC6: No file in `torrust-ai` or the maintainer's personal instructions is edited by this work.
 - [ ] `linter all` exits with code `0`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
@@ -250,7 +250,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | --- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------ | -------------------------------------------- |
 | M1  | Read the rule against the three live skills    | Read policy 9 beside `merge-pull-request` (`ACK`), `process-pr-review` (thread state) and `wait-for-pr-review`                           | No instruction in those skills is contradicted by policy 9                                       | TODO   | `manual-verification-evidence.md` section V1 |
 | M2  | Walk through a decision found only in a comment | Take a past EPIC comment that holds a decision and apply policy 9 step by step                                                           | The steps name the owning record (spec or ADR), the provenance link and no other action          | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | Search for repeated text                        | `grep -rniE "source of truth\|secondary source" AGENTS.md docs .claude` on the implementation branch                                     | The rule text appears once, in `AGENTS.md`; other files only link to it                          | TODO   | `manual-verification-evidence.md` section V3 |
+| M3  | Search for repeated text                        | `grep -rniE "source of truth\|secondary source" AGENTS.md docs .claude` on the implementation branch, ignoring the folder of this spec                                     | Outside this spec, the rule text appears once, in `AGENTS.md`; other files only link to it                          | TODO   | `manual-verification-evidence.md` section V3 |
 
 ### Acceptance Verification
 
