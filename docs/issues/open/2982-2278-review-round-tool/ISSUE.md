@@ -141,7 +141,7 @@ None of these is decided. Each has a recommendation for the maintainer.
 
 The EPIC records a language decision (2026-09-23): "developer tools this EPIC creates or touches are Rust workspace crates under `contrib/dev-tools/`, invoked with `cargo run --package`". `AGENTS.md`, Engineering Policy 3, prefers Rust when logic is "non-trivial, stateful, safety-critical, or worth testing independently".
 
-Recommendation: Rust. The tool changes GitHub state and keeps a work list, so it meets that threshold. A shell script is the only alternative and is what the three existing scripts are.
+This is not a decision for the maintainer: the EPIC decision settles the language. The tool is a Rust workspace crate under `contrib/dev-tools/`, and order 12 of the EPIC table says so. The tool changes GitHub state and keeps a work list, so it also meets the threshold of Policy 3. Only the shape and the placement of the crate (D2) are open. T2 records D1 as already decided.
 
 ### D2: Shape and crate placement
 
