@@ -192,9 +192,9 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Concern: The OPEN definition in the Status Values text is limited to approved follow-up work, while the text and rows use it for unresolved in-PR findings.
 - Solution: No change. The Status Values block is the template text copied verbatim and lines 41 to 43 of it already cover a thread the current identity cannot resolve; no row of this audit uses OPEN now.
 - Current-tree verification: Read lines 28 to 30 and 41 to 43 of this record: the identity case is stated; `grep -c "| OPEN |"` on the rows prints 0.
-- Resolution reference: REPLY
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787793120
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787793120
 
 ### F11 - Cite the fix commit subject, not its id, in the processing log
 
@@ -207,7 +207,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Current-tree verification: Searched the record for 9-hex ids: none remain.
 - Resolution reference: docs(pr-reviews): [PR 3165] address round 3 findings
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787793789
 
 ### F12 - The description states no validation performed
 
@@ -218,7 +218,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Concern: The review body asked the PR description to state the validation performed, as open-pull-request requires.
 - Solution: The description now has a Validation section and a PR conversation comment states the change.
 - Current-tree verification: Read the PR description on GitHub: it lists the linter, spell-check and validator runs.
-- Resolution reference: COMMENT
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3165#issuecomment-7384743572
 - Follow-up PR URL: NA
 - Reply URL: N/A
 
@@ -233,7 +233,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Current-tree verification: Read row F12 and its detail entry; read the description.
 - Resolution reference: docs(pr-reviews): [PR 3165] address round 3 findings
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787794539
 
 ### F14 - Three branch commit ids in the record
 
@@ -246,7 +246,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Current-tree verification: Searched the record and the spec for 9-hex ids: none remain.
 - Resolution reference: docs(pr-reviews): [PR 3165] address round 3 findings
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787795336
 
 ### F15 - F6 and its reply claim T3 states the placement rule
 
@@ -259,7 +259,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Current-tree verification: Read task T3 in the spec: it states "before `## References`, or last when there is none".
 - Resolution reference: docs(issues): [ADR maintenance] state the Amendments placement rule in task T3
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787795933
 
 ## Processing Log
 
@@ -271,6 +271,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - 2026-12-03 15:55 UTC - Round 2 fixes and audit pushed (after "docs(pr-reviews): [PR 3165] record round 2 findings"); replied to F4 to F9 and recorded the reply URLs. The F4 to F9 threads are resolved after the validator runs.
 - 2026-12-03 16:19 UTC - Round 3: review 6173277161 by `coderabbitai[bot]` (threads r4787355649 and r4787355673, resolved by mistake with no reply, see the next entry) and review 6173708679 by `da2ce7` (3 inline findings; its body finding on the description is the earlier review's missing row, F12). Rows F10 to F15.
 - 2026-12-03 16:19 UTC - Correction: the two CodeRabbit threads of review 6173277161 were resolved in the same loop as round 2, without being read or answered. They are processed here. Entries rewritten in place: the processing-log entries of 14:29 and 15:55 now cite commit subjects instead of commit ids (F11, F14), and the F6 solution says T3 gained the rule in round 3 (F15).
+- 2026-12-03 16:23 UTC - Round 3 fixes and audit pushed (after "docs(pr-reviews): [PR 3165] address round 3 findings"); replied to F10, F11, F13, F14 and F15, updated the description and posted the conversation comment for F12. Threads are resolved after the validator runs.
 
 ## Completion Rules
 
