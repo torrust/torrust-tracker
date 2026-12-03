@@ -65,13 +65,14 @@ Reviews processed: coderabbitai[bot] 6179191768 (COMMENTED; F1 as an outside-dif
 - Current-tree verification: `grep -rn "drafts/num-want-parity" docs/issues` prints one line, `docs/issues/open/3173-num-want-parity/ISSUE.md:369`.
 - Resolution reference: docs(pr-reviews): record review round 2 of PR 3174
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3174#discussion_r4792140561
 
 ## Processing Log
 
 - 2026-12-03 21:49 UTC - Started audit for review 6179191768 (coderabbitai[bot], submitted 2026-12-03 21:48 UTC on the head whose last commit is `docs(issues): move the num_want parity spec to open for #3173`). Verified F1 against the tree and fixed it.
 - 2026-12-03 21:53 UTC - Pushed round 1 (head commit `docs(pr-reviews): record review round 1 of PR 3174`), posted the consolidated response https://github.com/torrust/torrust-tracker/pull/3174#issuecomment-7393447773 and updated the PR description; recorded the reply URL.
 - 2026-12-03 21:57 UTC - Started round 2 for review 6179287465 (coderabbitai[bot], submitted 2026-12-03 21:55 UTC). Fixed F2 in F1's verification line.
+- 2026-12-03 22:00 UTC - Pushed round 2 (head commit `docs(pr-reviews): record review round 2 of PR 3174`), replied on the F2 thread and resolved it; recorded the reply URL.
 
 ## Completion Rules
 
