@@ -133,6 +133,12 @@ that order (10 depends on 9). Order 7 is independent of both. Orders 9 and 10 ga
 Order 11 was found while order 7 was implemented. It is independent of every other order. It does
 not gate AC2 today, because no test has been seen to fail from it; if its T1 finds one, this
 section and AC2 are updated.
+Order 12 (#3171) is a reliability bug in one test, not a shared resource: the reserved address is
+still held shortly after startup returns, so it is in scope because it makes the suite fail
+intermittently, the symptom this EPIC removes. It is independent of every other order and does
+not gate AC2 beyond the existing rule that the suite runs repeatedly without such failures. If its
+T1 shows the fix needs changes to the shutdown ordering, #1488's Out of Scope entry applies and
+this section is updated.
 
 Test isolation rules (apply to every subissue):
 
