@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: planned
 priority: p3
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md
-branch: "scrape-info-hash-cap-policy-spec"
+github-issue: 3163
+spec-path: docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md
+branch: "3163-scrape-info-hash-cap-policy-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 13:04"
+last-updated-utc: "2026-12-03 14:02"
 semantic-links:
   skill-links:
     - create-issue
@@ -25,7 +25,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Decide the policy for a scrape above the info-hash cap: reject, or keep dropping as a registered tolerance
+# Issue #3163 - Decide the policy for a scrape above the info-hash cap: reject, or keep dropping as a registered tolerance
 
 ## Goal
 
@@ -54,7 +54,7 @@ no GitHub issue number yet (checked 2026-12-03), and are out of scope here:
 
 Those PRs are open and none is merged, so the four draft paths exist only on their PR branches,
 not on `develop` (checked 2026-12-03). Related: the draft EPIC, which is on `develop`,
-[`generalize-error-events`](../generalize-error-events/EPIC.md). `HttpScrapeError` in
+[`generalize-error-events`](../../drafts/generalize-error-events/EPIC.md). `HttpScrapeError` in
 `packages/http-core/src/services/scrape.rs` already says that a future rejected-request event
 must use the reason types that EPIC defines, so a counter for this issue (T3) follows it too.
 
@@ -173,7 +173,7 @@ conclusion is not itself evidence.
 Not applicable, except for option A or B on UDP. Any change to the receive buffer (`Receiver` in
 `packages/udp-server/src/server/receiver.rs`) is on the request hot path and must be checked
 against the performance of the current loop (see the
-[UDP main-loop simplification draft](../simplify-udp-server-main-loop/ISSUE.md)) before it is
+[UDP main-loop simplification draft](../../drafts/simplify-udp-server-main-loop/ISSUE.md)) before it is
 chosen. Because that change also alters asynchronous UDP reception (`Receiver` reads the socket
 through `poll_recv_from`), the work must also define, as the `create-issue` skill asks for
 asynchronous I/O:
@@ -262,10 +262,10 @@ final increment, before final verification, commit, or pull request.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Folder-style spec drafted in `docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md` (moved to `docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md`)
+- [x] Spec reviewed and approved by user/maintainer (PR #3143, ACK of the maintainer and of da2ce7 on `09492a70c`)
+- [x] GitHub issue created and issue number added to this spec (#3163)
+- [x] Spec-only PR merged into `develop` before implementation (PR #3143, merge commit `3ba958773`)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -281,6 +281,7 @@ final increment, before final verification, commit, or pull request.
 - 2026-12-02 17:50 UTC - Claude Code (Claude Sonnet 5.5) - Drafted the spec from the #2842 ADR inventory; verified the behavior against `torrust/develop` at `7db78c6a5`.
 - 2026-12-03 12:25 UTC - Claude Code (Claude Opus 5.5) - Applied the findings of PR #3143 reviews 6156637540 (coderabbitai[bot]) and 6166115542 (da2ce7), checked against the tree: corrected the kernel-cut and one-byte-larger buffer statements; kept option C open with the text of tolerance ADR rule 7; linked the sibling spec PRs #3142, #3144, #3146 and #3148 (no GitHub issues yet) and the `generalize-error-events` draft; added dependencies, verification, the HTTP drop-report question, the ADR rules 4, 5 and 7, the existing boundary tests, the async I/O items and the test-loop checkpoints to the plan; aligned the checkpoints with the template; fixed the package names in the test command. The policy (A, B or C) and the GitHub issue stay with the maintainer.
 - 2026-12-03 13:04 UTC - Claude Code (Claude Opus 5.5) - Applied round 2 of PR #3143 (coderabbitai[bot] review 6169874182, da2ce7 review 6170267010), checked against the tree: listed the three HTTP parser tests that send 101 parameters and tied the order of the count and value checks to open question 6 (with a proposal to confirm); T5 requires a socket-level UDP boundary test; Background states that the sibling draft paths are only on their open PR branches. The policy (A, B or C) and the GitHub issue stay with the maintainer.
+- 2026-12-03 14:02 UTC - Claude Code (Claude Sonnet 5.5) - PR #3143 merged (`3ba958773`); created GitHub issue #3163 and moved the spec from `docs/issues/drafts/` to `docs/issues/open/3163-scrape-info-hash-cap-policy/`; updated `status` (planned), `github-issue`, `spec-path`, `branch` and the checkpoints. The Type field of #3163 could not be set by the bot account and is left to the maintainer. The policy (A, B or C) stays with the maintainer.
 
 ## Acceptance Criteria
 
