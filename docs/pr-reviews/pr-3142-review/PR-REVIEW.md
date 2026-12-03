@@ -50,15 +50,15 @@ and 7377908168 (josecelano).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3142-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3142-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3142-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3142-f4 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3142-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3142-f6 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3142-f7 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
-| F8 | review-finding:pr-3142-f8 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
-| F9 | review-finding:pr-3142-f9 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3142-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3142-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3142-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3142-f4 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3142-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3142-f6 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3142-f7 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3142-f8 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3142-f9 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3142-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
@@ -74,7 +74,7 @@ and 7377908168 (josecelano).
 - Current-tree verification: `grep -n "ignored\|silently" packages/axum-http-server/src/lib.rs docs/adrs/index.md` shows lib.rs line 68 and index.md line 32; read the Scope section and the T4 row of the spec.
 - Resolution reference: docs(issues): name every stale ip statement and limit AC2 to the current behavior
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786311403
 
 ### F2 - AC2 conflicts with keeping the Alternatives unchanged
 
@@ -87,7 +87,7 @@ and 7377908168 (josecelano).
 - Current-tree verification: Read AC2 and the Scope section of the spec; read row A and the closing paragraph of `docs/adrs/20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md`.
 - Resolution reference: docs(issues): name every stale ip statement and limit AC2 to the current behavior
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786312087
 
 ### F3 - The amendment precedents leave out the recorded argument against editing in place
 
@@ -100,7 +100,7 @@ and 7377908168 (josecelano).
 - Current-tree verification: `grep -n "Edit the original ADR in place" docs/adrs/20261106102632_*.md docs/adrs/20261124120307_*.md` finds lines 117 and 111; read the new section and T2 of the spec.
 - Resolution reference: docs(issues): record the argument against amending the announce ip ADR in place
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786312657
 
 ### F4 - The inbound-tolerance ADR does not say that it keeps the empty `ip=`
 
@@ -113,7 +113,7 @@ and 7377908168 (josecelano).
 - Current-tree verification: Read line 161 (the `ip` inventory row) and rules 3 and 4 of `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`; read the Decision section, AC1 and AC4 of the spec.
 - Resolution reference: docs(issues): record the maintainer's announce ip decision and the resolved client address
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786313191
 
 ### F5 - "connection IP" is only part of the result for an absent or empty `ip`
 
@@ -126,7 +126,7 @@ and 7377908168 (josecelano).
 - Current-tree verification: Read `select_peer_ip_with_policy` and `external_ip_for_loopback_connection` (`packages/http-core/src/services/announce.rs` lines 274 to 302) and `ClientIpSources` in `packages/http-protocol/src/v1/services/peer_ip_resolver.rs`.
 - Resolution reference: docs(issues): record the maintainer's announce ip decision and the resolved client address
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786313796
 
 ### F6 - The reproduction is not recorded before the review
 
@@ -139,7 +139,7 @@ and 7377908168 (josecelano).
 - Current-tree verification: Read `docs/issues/drafts/align-ip-adr-with-rejecting-code/manual-verification-evidence.md` and the Bug-Fix Process section of the spec.
 - Resolution reference: docs(issues): record the announce ip reproduction and split M1 by configuration
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786314283
 
 ### F7 - `torrust-axum-http-tracker-server` is not a package of this workspace
 
@@ -152,7 +152,7 @@ and 7377908168 (josecelano).
 - Current-tree verification: `grep -m1 '^name' packages/axum-http-server/Cargo.toml` prints `name = "torrust-tracker-axum-http-server"`.
 - Resolution reference: docs(issues): fix the package name and branch placeholder of the announce ip spec
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786314951
 
 ### F8 - M1 does not say which configuration it runs
 
@@ -165,7 +165,7 @@ and 7377908168 (josecelano).
 - Current-tree verification: Read the Manual Verification Scenarios table of the spec.
 - Resolution reference: docs(issues): record the announce ip reproduction and split M1 by configuration
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786315540
 
 ### F9 - The branch name follows none of the documented forms
 
@@ -178,7 +178,7 @@ and 7377908168 (josecelano).
 - Current-tree verification: Read the frontmatter of the spec.
 - Resolution reference: docs(issues): fix the package name and branch placeholder of the announce ip spec
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786316024
 
 ### F10 - The PR description gives no validation performed
 
@@ -188,14 +188,15 @@ and 7377908168 (josecelano).
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3142#pullrequestreview-6166103041
 - Concern: The `open-pull-request` skill asks for the validation performed; the description gives none.
 - Solution: The PR description gets a Validation section listing the checks that ran in this round; the closing attribution line is kept. A PR conversation reply states the edit.
-- Current-tree verification: `gh-bot pr view 3142 --json body` after the edit.
-- Resolution reference: N/A
+- Current-tree verification: After the edit, `gh-bot api repos/torrust/torrust-tracker/pulls/3142 --jq .body` returned the edited description with the Validation section and the attribution line.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3142#issuecomment-7381789350
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#issuecomment-7381789350
 
 ## Processing Log
 
 - 2026-12-03 14:32 UTC - Started audit for round 1: da2ce7 review 6166103041 (APPROVED) with nine inline findings (F1 to F9) and one review-body Nit (F10). The five spec commits of this round were made before this record; no reply was posted yet.
+- 2026-12-03 14:39 UTC - The six commits were pushed by the second `git-bot-push` run, before the description edit (`git ls-remote` then showed head `7b5455ffa`); its first run stopped in the pre-push hook at the test `it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails` (`AddrInUse`), which passed when rerun alone. Then the PR description was edited (14:38:03 UTC), the nine threads were replied to (14:38:10 to 14:38:31 UTC), the F10 conversation reply was posted (14:38:37 UTC), and the nine threads were resolved; each mutation returned `isResolved: true`. `validate-audit-record.py` was not run by this agent: it calls plain `gh`, the maintainer's identity.
 
 ## Completion Rules
 
