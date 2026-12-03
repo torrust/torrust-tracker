@@ -171,7 +171,9 @@ These findings were recorded on this EPIC without an owning subissue; the first 
 
 ## Subissues
 
-These are the approved early-implementation subissues. Each meets the Scope exception for low-risk, additive, independently verifiable work and selects no long-term automation or orchestration architecture. Final GitHub issue creation for a new row remains subject to maintainer approval of its draft specification.
+Rows 1 to 26 are the approved early-implementation subissues. Each meets the Scope exception for low-risk, additive, independently verifiable work and selects no long-term automation or orchestration architecture. Final GitHub issue creation for a new row remains subject to maintainer approval of its draft specification.
+
+Rows 27 to 36 are listed but not yet approved: their issues exist on GitHub, and the maintainer has not reviewed their specifications. A row is approved when the maintainer reviews its specification, before its implementation starts. Rows 27 to 35 are expected to meet the Scope exception, or to be bug fixes, and that is confirmed at the same review. Row 36 does not meet it as written. It stays `TODO` and its implementation does not start until the maintainer makes the decisions its specification lists, which may narrow it to work that meets the exception or make it wait for the architecture decision, as the harness-workspace draft under Drafts Awaiting Issues does.
 
 Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
@@ -371,7 +373,7 @@ Use an evidence-first, progressive delivery strategy because the problem crosses
 
 Research artifacts should be committed as durable documentation under the EPIC or an approved canonical docs location. Architecture-dependent implementation subissues begin only after maintainers review the alternatives and record a decision. The subissues in the Subissues table may proceed now because they are additive, independently verifiable, and do not preselect the shared architecture. The later decision may keep the current distributed model, approve only targeted improvements, select consolidation, or request a bounded experiment before committing to the remaining implementation.
 
-The EPIC is in Phase 1 (Discovery). None of the ten proposed research subissues exists, AC1–AC17 are `TODO`, and the early-implementation subissues proceed under the Scope exception.
+The EPIC is in Phase 1 (Discovery). None of the ten proposed research subissues exists, AC1–AC17 are `TODO`, and the early-implementation subissues proceed under the Scope exception, once approved (see the Subissues preamble for rows 27 to 36).
 
 For each completed subissue in this EPIC, the default completion policy is:
 
