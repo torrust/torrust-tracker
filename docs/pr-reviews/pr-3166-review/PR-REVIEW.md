@@ -48,7 +48,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3166-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3166-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -63,13 +63,14 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Read AC5, M3 and the M3 command in the spec on the current tree; each says the spec is exempt.
 - Resolution reference: docs(issues): exempt the spec's historical proposal from the no-repeat criterion
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788120966
 
 ## Processing Log
 
 - 2026-12-03 16:45 UTC - Started audit.
 - 2026-12-03 16:45 UTC - Review 6174082404 by `claude[bot]` is not from a listed reviewer account, says automated review is disabled for forks and carries no finding; it was not processed. The maintainer is told in the hand-over report.
 - 2026-12-03 16:45 UTC - CodeRabbit issue comment 7385164778 is a review-in-progress notice and carries no finding.
+- 2026-12-03 16:47 UTC - Replied to F1 and resolved the thread after the push; recorded the reply URL.
 
 ## Completion Rules
 
