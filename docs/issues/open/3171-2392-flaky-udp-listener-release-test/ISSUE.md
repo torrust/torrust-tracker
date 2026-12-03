@@ -2,11 +2,11 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: draft
+status: planned
 priority: p2
 epic: 2392
-github-issue: null
-spec-path: docs/issues/drafts/2392-flaky-udp-listener-release-test/ISSUE.md
+github-issue: 3171
+spec-path: docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md
 branch: "2392-flaky-udp-release-test-spec"
 related-pr: null
 last-updated-utc: "2026-12-03 18:30"
@@ -27,7 +27,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Flaky UDP listener release test fails with `AddrInUse`
+# Issue #3171 - Flaky UDP listener release test fails with `AddrInUse`
 
 Parent EPIC: #2392 - Test Isolation (`docs/issues/open/2392-test-isolation/EPIC.md`)
 
@@ -164,9 +164,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/2392-flaky-udp-listener-release-test/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
+- [x] Folder-style spec drafted in `docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md`
+- [x] Spec reviewed and approved by user/maintainer (2026-12-03, "Yes, create both")
+- [x] GitHub issue created (#3171) and issue number added to this spec
 - [ ] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)

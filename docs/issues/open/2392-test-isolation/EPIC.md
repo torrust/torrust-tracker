@@ -6,7 +6,7 @@ epic: null
 github-issue: 2392
 spec-path: docs/issues/open/2392-test-isolation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-02 17:35"
+last-updated-utc: "2026-12-03 21:36"
 semantic-links:
   skill-links:
     - create-issue
@@ -23,6 +23,7 @@ semantic-links:
     - docs/issues/closed/2924-2392-sqlite-test-database-guard/ISSUE.md
     - docs/issues/closed/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md
     - docs/issues/open/2943-2392-figment-jail-process-environment/ISSUE.md
+    - docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md
     - docs/issues/open/1840-improve-pr-workflow-performance-epic/EPIC.md
     - docs/issues/closed/2386-1840-self-hosted-runner-minimum-capacity/ISSUE.md
     - docs/issues/closed/2132-add-sigterm-to-main/native-shutdown-test-plan.md
@@ -117,6 +118,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | 9 | #2924 - Add a guard-owned SQLite test database | `docs/issues/closed/2924-2392-sqlite-test-database-guard/ISSUE.md` | DONE | Bug, split from order 7. Adds to the test helpers a guard that owns the SQLite database's directory and a factory that returns a configuration with its guard, next to the existing `ephemeral*()` functions; converts the helpers outside `tracker-core` that build the database path themselves. PR #2923 (#2902) fixes `tracker-core` with the same shape. Done with PRs #3011 (spec), #3029 (guard, factory and the `http-core` conversion) and #3035 (close-out). |
 | 10 | #2925 - Move tests to the guard-owned SQLite database and default to no database | `docs/issues/closed/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md` | DONE | Bug, split from order 7. Moves the tests that need persistence to order 9's factory, one pull request per package, then removes the database from `ephemeral*()`. Owns the check that a fresh `TMPDIR` is empty after the suite. Depends on order 9. Done on 2026-12-02: PRs #3067 (spec), #3082, #3088, #3100, #3108, #3113, #3117 and the close-out #3131 are merged; the full suite on a fresh `TMPDIR` leaves 0 entries (V1 left 249). `tracker-core` keeps its own `EphemeralConfiguration` wrappers; no issue owns adopting the shared guard there. The maintainer accepted the T2 migration pattern on 2026-12-02 17:35 UTC, after merging it in #3082 and the later package pull requests. The maintainer closes GitHub issue #2925. |
 | 11 | #2943 - Keep `figment::Jail` tests from changing the environment other tests see | `docs/issues/open/2943-2392-figment-jail-process-environment/ISSUE.md` | TODO | Bug, found by #2907. The `Jail` tests of `packages/configuration` clear and set the process environment and change the current directory while tests of the same binary that do not use `Jail` run. The order 2 audit classified this resource (G2) as isolated; this issue corrects that row and rechecks G1. The maintainer chooses the design in its T2. Independent of the other orders. |
+| 12 | #3171 - Fix the flaky UDP listener release test | `docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md` | TODO | Bug. `app::tests::it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails` failed 7 of 300 whole-binary runs with `AddrInUse`, never alone. The reserved address is held by the tracker's own listener shortly after startup returns, so the cause is a late release, not a stolen port. Independent of the other orders. |
 
 ## Delivery Strategy
 
@@ -350,6 +352,7 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 - 2026-12-02 17:35 UTC - Claude Code (Claude Sonnet 5.5), EPIC coordinator - The maintainer accepted the T2 migration pattern of
   #2925 (his words: "Record as accepted", in the coordinator session), so the pattern review that PR #3082 left open
   is closed and order 10 stays DONE. Recorded after review finding `review-finding:pr-3138-f2`.
+- 2026-12-03 21:36 UTC - Claude Code (Claude Sonnet 5.5) - Added order 12, #3171 (flaky UDP listener release test), found by the #1347 coordinator on 2026-12-02 and in the merge of PR 3143 on 2026-12-03.
 
 ## Acceptance Criteria
 
