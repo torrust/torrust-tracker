@@ -42,8 +42,10 @@ The ADR
 (issue #2842) lists "Scrape above the info-hash cap" in its inventory of existing leniencies:
 extra hashes are dropped on both protocols, with no metric. Its task T4 asked for one follow-up
 issue per leniency. This is the one for the scrape cap. The sibling leniencies and the
-cross-cutting rejection counter have their own draft specs, each in an open spec-only PR and with
-no GitHub issue number yet (checked 2026-12-03), and are out of scope here:
+cross-cutting rejection counter have their own specs and are out of scope here. As of
+2026-12-03 22:27 UTC, the `ip` and rejection-counter specs are drafts in open spec-only PRs with no
+GitHub issue yet; the `port = 0` spec is merged and has issue #3169; the `num_want` spec is merged,
+has issue #3173 and is in `docs/issues/open/`:
 
 | Sibling | Draft spec | Spec PR |
 | ------- | ---------- | ------- |
@@ -52,8 +54,8 @@ no GitHub issue number yet (checked 2026-12-03), and are out of scope here:
 | Announce `num_want` | `docs/issues/open/3173-num-want-parity/ISSUE.md` (issue #3173) | #3146 |
 | Cross-cutting rejection counter and parity tests | `docs/issues/drafts/inbound-rejection-counter/ISSUE.md` | #3148 |
 
-Those PRs are open and none is merged, so the four draft paths exist only on their PR branches,
-not on `develop` (checked 2026-12-03). Related: the draft EPIC, which is on `develop`,
+The `ip` and rejection-counter draft paths exist only on their PR branches, not on `develop`
+(checked 2026-12-03 22:27 UTC). Related: the draft EPIC, which is on `develop`,
 [`generalize-error-events`](../generalize-error-events/EPIC.md). `HttpScrapeError` in
 `packages/http-core/src/services/scrape.rs` already says that a future rejected-request event
 must use the reason types that EPIC defines, so a counter for this issue (T3) follows it too.
