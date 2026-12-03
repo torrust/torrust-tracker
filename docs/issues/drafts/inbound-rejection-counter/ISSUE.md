@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/inbound-rejection-counter/ISSUE.md
 branch: "docs/inbound-rejection-counter-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 18:01"
+last-updated-utc: "2026-12-03 18:35"
 semantic-links:
   skill-links:
     - create-issue
@@ -300,7 +300,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T5  | TODO   | Rejection event and counter in `http-core` / `axum-http-server`| Same for HTTP, including the parser/extractor failures that today skip the event bus; tests built with the test-development loop below. T2, T3                                                                             |
 | T6  | TODO   | Expose and document the counter                                | Present in `GET /api/v1/metrics` in both formats (`format=json` and `format=prometheus`, per the stats and metrics endpoints ADR); `/api/v1/stats` unchanged; descriptions registered; doc page lists labels and their closed values. T4, T5                               |
 | T7  | TODO   | Per-field parity tests                                         | One test per field in the ADR scope driving UDP and HTTP to accept/refuse including conversion; harness reusable by the per-leniency issues; built with the test-development loop below. T2                          |
-| T8  | TODO   | Performance and cardinality check                              | Measure with the instruments and pass rules of AC8 (rejection-path microbenchmark and end-to-end UDP load test), record every run in issue-local `performance-evidence.md`; test that a hostile sequence of random peer ids and values adds no new series (AC7). The rejection-path microbenchmark is added in its own commit before any production change if none exists. T4, T5   |
+| T8  | TODO   | Performance and cardinality check                              | Measure with the instruments and pass rules of AC8 (rejection-path microbenchmark and end-to-end UDP load test), record every run in issue-local `performance-evidence.md`; the two cardinality tests of AC7: random peer ids and values keep every label value in the closed sets and the series count within the product of the closed label sets, and a repeat of the same fixed malformed cases with new peer ids of one `other` prefix adds no new series. The rejection-path microbenchmark is added in its own commit before any production change if none exists. T4, T5   |
 
 ### Test-development loop for T2 to T5 and T7
 
@@ -354,6 +354,7 @@ owns the decision for its field; the parity test only pins the verdict that issu
 - 2026-12-02 18:33 UTC - Claude Code (Sonnet 5.5) - Addressed the 7 CodeRabbit findings of round 1 (protocol in the query, bounded family in the event, parity-test fields, AC8 procedure, test loop, concrete manual scenarios).
 - 2026-12-03 17:27 UTC - Claude Code (Opus 5.5) - Addressed review 6166430950 (da2ce7) and the CodeRabbit follow-ups 4774362336 and 4774465848: ADR readings (Agreements 3 and 5, Option 3 needs an amendment), protocol label values, metrics endpoint `/api/v1/metrics`, in-tree package for the client family, AC8 pass rules and instruments, one parity-test rule, full manual commands and the disposable script rationale.
 - 2026-12-03 18:01 UTC - Claude Code (Opus 5.5) - Addressed review 6175487352 (da2ce7) and the CodeRabbit follow-up 4788805206: deterministic M3 floods with the series bound, AC7 split into a bound test and a deterministic repeat test, T2 asks HTTP to classify a negative integer as `negative`, and `--peer-id=` for the hyphen-led peer id.
+- 2026-12-03 18:35 UTC - Claude Code (Opus 5.5) - Addressed the Nit of review 6176042281 (da2ce7) and the CodeRabbit follow-up 4789240056: T8 now names the two cardinality tests of AC7 (bound for random input, no new series only for the repeated fixed cases).
 
 ## Acceptance Criteria
 
@@ -444,7 +445,7 @@ Steps before M1, from the repository root:
   requests on a `tokio::net::TcpStream`, with the query of M2 and the same fixed cases and peer-id
   prefix as the UDP half, so no HTTP client crate is added). M2 needs only `curl`.
 - **Why not a maintained automatic test:** the behaviour is pinned by maintained Rust tests: AC3
-  (each rejection counted once) and AC7 (closed label values, the series bound, and no new series from new peer ids) run in-process. The script
+  (each rejection counted once) and AC7 (closed label values, the series bound, and no new series when the fixed cases repeat with new peer ids) run in-process. The script
   only drives the built binary once over real sockets, with values the project's client refuses
   (it takes `--left` as `u64`), so the manual scenarios can be run; a maintained end-to-end harness
   for the same check would duplicate AC3 and AC7.
