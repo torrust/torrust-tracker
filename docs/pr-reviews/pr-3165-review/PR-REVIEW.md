@@ -51,12 +51,12 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 | F1 | review-finding:pr-3165-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3165-f2 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3165-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
-| F4 | review-finding:pr-3165-f4 | da2ce7 | Major | correctness | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3165-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3165-f6 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3165-f7 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | OPEN |
-| F8 | review-finding:pr-3165-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F9 | review-finding:pr-3165-f9 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
+| F4 | review-finding:pr-3165-f4 | da2ce7 | Major | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3165-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3165-f6 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3165-f7 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3165-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3165-f9 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -110,7 +110,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Current-tree verification: Ran `validate-audit-record.py --pr-number 3165` with the bot token: 3 rows, 0 failures (before this round). Read rows F1 to F3: RESOLVED, reply URLs present.
 - Resolution reference: docs(pr-reviews): [PR 3165] record reply URLs for round 1
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787392749
 
 ### F5 - Index has four `amended <date>` markers, not five
 
@@ -123,7 +123,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Current-tree verification: `grep -c "amended 20" docs/adrs/index.md` prints 4; searched the spec and the audit for "five": no remaining match about markers.
 - Resolution reference: docs(issues): [ADR maintenance] address da2ce7 review on markers, placement and task ownership
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787393407
 
 ### F6 - `Amendments` placement has no rule for an ADR without `## References`
 
@@ -136,7 +136,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Current-tree verification: Counted root ADRs without a `## References` heading: 9 of 54. Read decision 2, AC2 and T3 in the spec.
 - Resolution reference: docs(issues): [ADR maintenance] address da2ce7 review on markers, placement and task ownership
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787394046
 
 ### F7 - Keep the ADR index row in T1
 
@@ -149,7 +149,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Current-tree verification: Read the plan and commit-points tables in the spec; read Quick Reference steps 4 and 5 of the `create-adr` skill.
 - Resolution reference: docs(issues): [ADR maintenance] address da2ce7 review on markers, placement and task ownership
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787394589
 
 ### F8 - Two background statements are narrower than the ADRs
 
@@ -162,7 +162,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Current-tree verification: Read `20261118045443` line 81 and the placement ADR `Supersession` section; read the Background in the spec.
 - Resolution reference: docs(issues): [ADR maintenance] address da2ce7 review on markers, placement and task ownership
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787395080
 
 ### F9 - `last-updated-utc` and the progress log were not updated
 
@@ -175,7 +175,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Current-tree verification: Read the front matter and the Progress Log of the spec.
 - Resolution reference: docs(issues): [ADR maintenance] address da2ce7 review on markers, placement and task ownership
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787395588
 
 ## Processing Log
 
@@ -184,6 +184,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - 2026-12-03 14:29 UTC - Fixes (commit f10cf43f7's parent) and this audit were pushed; replied to F1 to F3 and recorded the reply URLs. Threads are resolved after the validator runs.
 - 2026-12-03 15:51 UTC - Round 2: review 6172172786 by `da2ce7` (CHANGES_REQUESTED, 14:52 UTC) has 6 findings, F4 to F9. CodeRabbit comments 4786217769 and 4786224121 only confirm F1 and F2 and carry no finding.
 - 2026-12-03 15:51 UTC - Correction: while resolving the F1 to F3 threads, the six `da2ce7` threads were resolved too, before they had been read. They were reopened right away and are processed here. The F1 rows and detail entries were also corrected in place (marker count 5 to 4, `Thread state` to RESOLVED); this entry names that rewrite.
+- 2026-12-03 15:55 UTC - Round 2 fixes and audit pushed (head a3de5e512); replied to F4 to F9 and recorded the reply URLs. The F4 to F9 threads are resolved after the validator runs.
 
 ## Completion Rules
 
