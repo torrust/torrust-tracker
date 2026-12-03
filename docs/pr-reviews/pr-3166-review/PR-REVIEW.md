@@ -71,6 +71,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - 2026-12-03 16:45 UTC - Review 6174082404 by `claude[bot]` is not from a listed reviewer account, says automated review is disabled for forks and carries no finding; it was not processed. The maintainer is told in the hand-over report.
 - 2026-12-03 16:45 UTC - CodeRabbit issue comment 7385164778 is a review-in-progress notice and carries no finding.
 - 2026-12-03 16:47 UTC - Replied to F1 and resolved the thread after the push; recorded the reply URL.
+- 2026-12-03 16:51 UTC - CodeRabbit review 6174284148 and its reply 4788140945 confirm the F1 fix, but were written against the earlier head, where the reply URL still read `NA`. The URL was already recorded and the validator passed on the current head; no new finding.
 
 ## Completion Rules
 
