@@ -45,17 +45,17 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 | F7 | review-finding:pr-3148-f7 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3148-f8 | coderabbitai[bot] | Minor (inferred) | correctness | RE_RAISE_OF:F2 | FIXED | RESOLVED |
 | F9 | review-finding:pr-3148-f9 | coderabbitai[bot] | Minor (inferred) | documentation | RE_RAISE_OF:F7 | FIXED | RESOLVED |
-| F10 | review-finding:pr-3148-f10 | da2ce7 | Minor | link-integrity | ORIGINAL | FIXED | OPEN |
-| F11 | review-finding:pr-3148-f11 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
-| F12 | review-finding:pr-3148-f12 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F13 | review-finding:pr-3148-f13 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F14 | review-finding:pr-3148-f14 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F15 | review-finding:pr-3148-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F16 | review-finding:pr-3148-f16 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F17 | review-finding:pr-3148-f17 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F18 | review-finding:pr-3148-f18 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F19 | review-finding:pr-3148-f19 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F20 | review-finding:pr-3148-f20 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F10 | review-finding:pr-3148-f10 | da2ce7 | Minor | link-integrity | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3148-f11 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3148-f12 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3148-f13 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3148-f14 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3148-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3148-f16 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3148-f17 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3148-f18 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3148-f19 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3148-f20 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F21 | review-finding:pr-3148-f21 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
@@ -162,7 +162,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: `grep -n 'peer_id }' ISSUE.md` finds nothing; read Option 2.
 - Resolution reference: docs(issues): correct the ADR readings and the code facts in the rejection counter spec
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4788787831
 
 ### F9 - Manual steps still lack the script commands and full requests
 
@@ -175,7 +175,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: Read the Manual Verification Scenarios: no `...` and no `/api/v1/stats` request remain in M1 to M3.
 - Resolution reference: docs(issues): align the rejection counter spec's verification plan with the project rules
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4788788362
 
 ### F10 - A related artifact names a path that develop has moved
 
@@ -188,7 +188,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: `git cat-file -e torrust/develop:docs/issues/closed/2842-inbound-tolerance-adr/ISSUE.md` succeeds and the `open/` path fails; `frontmatter-validator` on the spec with the `closed/` path reported `missing-artifact`, and without the entry reports nothing.
 - Resolution reference: docs(issues): correct the ADR readings and the code facts in the rejection counter spec
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4788788943
 
 ### F11 - The list of rejection-related metrics is incomplete
 
@@ -201,7 +201,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: `packages/udp-server/src/statistics/mod.rs` defines `UDP_TRACKER_SERVER_REQUESTS_DISCARDED_TOTAL`; `response_sent.rs` sets `result` to `error` for error responses.
 - Resolution reference: docs(issues): correct the ADR readings and the code facts in the rejection counter spec
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4788789435
 
 ### F12 - The protocol label values are udp, http or https
 
@@ -214,7 +214,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: The tests in `packages/http-core/src/event.rs` assert `http` and `https`, those in `packages/udp-core/src/event.rs` assert `udp`; `grep -n tcp` on the spec finds nothing.
 - Resolution reference: docs(issues): correct the ADR readings and the code facts in the rejection counter spec
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4788789869
 
 ### F13 - The log fallback belongs to the ADR's tolerance rule
 
@@ -227,7 +227,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: Read Agreements 3 and 5 of `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md` and the Background and Option 3 of the spec.
 - Resolution reference: docs(issues): correct the ADR readings and the code facts in the rejection counter spec
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4788790275
 
 ### F14 - The candidate package for the shared function is not in this repository
 
@@ -240,7 +240,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: `Cargo.lock` has `torrust-peer-id` 0.1.0 from the registry; the `Cargo.toml` of `udp-core`, `udp-server`, `http-core` and `axum-http-server` depend on `torrust-tracker-primitives`, and `packages/primitives/Cargo.toml` depends on `torrust-peer-id`.
 - Resolution reference: docs(issues): correct the ADR readings and the code facts in the rejection counter spec
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4788790729
 
 ### F15 - The template's checkpoint for reviewer reply files is missing
 
@@ -253,7 +253,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: Compared the checkpoints with `docs/templates/ISSUE.md`.
 - Resolution reference: docs(issues): align the rejection counter spec's verification plan with the project rules
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4788791307
 
 ### F16 - The answered review threads have no audit record
 
@@ -266,7 +266,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: This file exists; every `Resolution reference` is a commit subject or a URL.
 - Resolution reference: docs(pr-reviews): add the review audit record of PR 3148
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4788791855
 
 ### F17 - The counter belongs in /api/v1/metrics, not /api/v1/stats
 
@@ -279,7 +279,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: `packages/axum-rest-api-server/src/v1/context/stats/routes.rs` routes `{prefix}/metrics`; `handlers.rs` takes `format` as `json` or `prometheus`; `middlewares/auth.rs` accepts a bearer header or a `token` parameter; the development configuration has `admin = "MyAccessToken"` on port 1212.
 - Resolution reference: docs(issues): correct the ADR readings and the code facts in the rejection counter spec
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4788792322
 
 ### F18 - Use the project's benchmark pass rule and instruments that run the new code
 
@@ -292,7 +292,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: Read "Recording Before-and-After Evidence" in `docs/benchmarking.md` and the Workflow of `.claude/skills/run-benchmarks/SKILL.md`; the spec no longer says the maintainer sets the threshold when reviewing numbers.
 - Resolution reference: docs(issues): align the rejection counter spec's verification plan with the project rules
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4788792796
 
 ### F19 - M3 does not count series and its sender covers only UDP
 
@@ -305,7 +305,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: Read M3 and the Disposable verification script section of the spec.
 - Resolution reference: docs(issues): align the rejection counter spec's verification plan with the project rules
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4788793304
 
 ### F20 - AC6 and the Risks mitigation ask the parity test for different fields
 
@@ -318,7 +318,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: Read AC6 and the Parity tests risk of the spec.
 - Resolution reference: docs(issues): align the rejection counter spec's verification plan with the project rules
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4788793772
 
 ### F21 - The PR description lacks files touched and validation performed
 
@@ -329,14 +329,15 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Concern: The PR description lacks the files-touched and validation-performed parts that `open-pull-request` lists.
 - Solution: The PR description now has both sections; it keeps `Related to #2842` and the attribution line.
 - Current-tree verification: `gh-bot pr view 3148 --json body` shows both sections.
-- Resolution reference: Pending PR conversation response
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3148#issuecomment-7386752636
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#issuecomment-7386752636
 
 ## Processing Log
 
 - 2026-12-03 17:29 UTC - Started audit late. Round 1 (coderabbitai[bot] review 6156559784, F1 to F7) was fixed in the commit `docs(issues): address review round 1 of the rejection counter spec` (committed 2026-12-02 18:33 UTC), and the seven replies were posted from 2026-12-02 18:36:51 UTC (first reply r4774120447) without this record, against the rule that the record exists before the first reply; the replies cited the commit id instead of its subject. All seven threads were resolved then. The CodeRabbit follow-ups 4774362336 (F8, 18:55 UTC) and 4774465848 (F9, 19:03 UTC) asked for more and stayed unanswered. The da2ce7 review 6166430950 (2026-12-03 08:51:46 UTC) was missed for about nine hours because the owning session stopped its poller after the hand-over; it was picked up only when the maintainer pointed at it.
 - 2026-12-03 17:29 UTC - Round 2: committed `docs(issues): correct the ADR readings and the code facts in the rejection counter spec` and `docs(issues): align the rejection counter spec's verification plan with the project rules` for F8 to F15 and F17 to F20; `linter markdown` and `linter cspell` passed before each commit and the pre-commit gate passed on each. This record goes in its own commit for F16; no reply posted yet in this round.
+- 2026-12-03 17:36 UTC - Pushed the two spec commits and `docs(pr-reviews): add the review audit record of PR 3148` (`git ls-remote` showed the new head). Then posted the 13 thread replies (2026-12-03 17:34:35 to 17:35:05 UTC: F8 and F9 on the threads of F2 and F7, F10 to F20 on their own threads), updated the PR description through the REST API (`gh-bot pr edit` failed on a GraphQL scope error) and posted the F21 response (17:35:24 UTC). `validate-audit-record.py --pr-number 3148` exited 0 (21 rows, 0 failures) with the reply URLs filled in; then resolved the 11 da2ce7 threads. A GraphQL refresh shows 18 threads, 0 unresolved. This entry is committed for a second push of the round, needed for the reply URLs.
 
 ## Completion Rules
 
