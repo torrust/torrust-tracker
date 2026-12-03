@@ -136,12 +136,27 @@ because an empty value carries no address and is handled as the absent optional 
 a malformed value normalized to something else. The inventory row is updated to say that the empty
 fallback is kept for this reason (T2).
 
-How earlier ADRs were amended: an ADR is amended in place with a dated note naming the issue (the
-secrecy ADR: "amendment of 2026-11-24, issue #2999"; the errors ADR: "Amended on 2026-11-25 by"
-a link to the amending ADR). A whole replacement uses `- Status: Superseded by` (see the
-`create-adr` skill). Because the old ADR's decision text is the part that is wrong, and its
-Alternatives and Evidence sections stay valid, an in-place amendment is the better fit than a new
-ADR.
+### In-place amendment or a new ADR
+
+The argument against editing in place: two ADRs considered editing the original in place and
+rejected it, because an ADR records a decision at a date; the original got a short pointer to the
+new ADR instead (`20261106102632_scope_the_cli_output_contract_and_keep_exit_codes_to_zero_one_two.md`
+and `20261124120307_let_programs_follow_the_protocol_of_the_host_that_calls_them.md`, section
+Considered Alternatives). The precedents of in-place notes are weaker than they look: the errors
+ADR got a dated note that points to a new ADR ("Amended on 2026-11-25 by" a link), and the secrecy
+ADR's in-place amendment (2026-11-24, issue #2999) only added to its decision. Here the failure
+mode of the decision changes, from ignoring a non-IP value to rejecting it.
+
+The maintainer's choice (2026-12-03, for this issue): **patch the old ADR in place**. Why it fits
+here: the core decision of the old ADR (accept only IP literals, never resolve DNS names) stands;
+only the failure mode for a non-IP value changed, and the old ADR's closing paragraph already
+anticipated that change ("A future issue may choose to return an explicit parse error"). Its
+Alternatives and Evidence stay valid.
+
+Dependency: a separate session (no issue yet) is writing an ADR on how ADRs are patched and
+superseded. It will require a patch log inside each patched ADR (what was patched, when, why).
+This issue's amendment follows that rule once it exists, so the amendment carries a patch-log
+entry, in the form that ADR sets. This spec does not define the form; see T2.
 
 ## Scope
 
@@ -207,7 +222,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID  | Status | Task                                              | Notes / Expected Output                                                                  |
 | --- | ------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | T1  | DONE   | Maintainer confirms Option A                      | Confirmed on 2026-12-03 with the empty `ip=` fallback kept; see Decision and the progress log. |
-| T2  | TODO   | Amend the old ADR and the #2842 inventory row     | Amendment note, corrected Decision/Context/Consequences; links resolve; `linter all` passes. |
+| T2  | TODO   | Amend the old ADR and the #2842 inventory row     | Amendment note with a patch-log entry, corrected Decision/Context/Consequences; links resolve; `linter all` passes. Depends on the ADR on patching ADRs (see "In-place amendment or a new ADR"); if it is not accepted when T2 starts, ask the maintainer before writing the patch log. |
 | T3  | TODO   | Pin every row of the table with tests             | Tests for empty `ip=` and for a literal with the override off exist or are added.         |
 | T4  | TODO   | Fix "silently ignored" wording in docs and comments | `grep -ri "silently"` over the `ip` docs finds no stale statement.                       |
 | T5  | TODO   | Manual verification                               | M1 below recorded in `manual-verification-evidence.md`.                                   |
@@ -291,14 +306,16 @@ Notes: the evidence file is created from `docs/templates/MANUAL-VERIFICATION-EVI
   a failure reply. This has been the behavior since 2026-08-19 and the old ADR's evidence says no
   known client does it; no change here makes it worse. The maintainer chose Option A; client
   evidence that appears later goes to open question 5.
-- Amending in place rewrites the decision text of an accepted ADR. Mitigation: the amendment is
-  dated, names this issue, and keeps the original Alternatives and Evidence unchanged.
+- Amending in place rewrites the decision text of an accepted ADR, which two later ADRs rejected
+  for their own amendments. Mitigation: the maintainer chose it for this issue knowing that; the
+  amendment is dated, names this issue, carries a patch-log entry, and keeps the original
+  Alternatives and Evidence.
 
 ## Open Questions for the Maintainer
 
 1. Answered on 2026-12-03: Option A (amend the ADR to match the code); see Decision.
-2. Amend in place (proposed, as the secrecy and errors ADRs were) or write a new ADR that
-   supersedes it?
+2. Answered on 2026-12-03: patch the old ADR in place, with the argument against it recorded in
+   "In-place amendment or a new ADR".
 3. Answered on 2026-12-03: keep the empty `ip=` fallback to the resolved client address; see
    Decision for why it needs no register row.
 4. Parent: this is standalone. Does it belong under an existing EPIC? The #2842 ADR's own EPIC is
