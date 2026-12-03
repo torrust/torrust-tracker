@@ -121,8 +121,9 @@ These are facts read from the code on `develop` at `939c3dd79`. They are not cau
   `shipped-features-check` it is `fake-cargo`, passed through the `CARGO` environment variable.
 - Cargo runs the tests of one test binary in parallel threads, and every one of these tests starts
   child processes.
-- #2822 already recorded flaky fake-`gh` scenarios in the same file: "a fake script that fails to
-  start", one failing run in seven full runs of `cargo test --test cli`
+- #2822 already recorded a flaky fake-`gh` scenario in the same file. Its evidence says that in
+  seven full runs of `cargo test --test cli` "one run had one failing scenario (a new one, whose
+  fake command failed to start)"
   (`docs/issues/closed/2822-2003-wait-for-pr-review-gh-option/manual-verification-evidence.md`).
   #2822 left it to "a separate issue". No such issue was found; this one takes it for the tests
   named here.
@@ -141,7 +142,7 @@ These are facts read from the code on `develop` at `939c3dd79`. They are not cau
 
 - H1 (F1, F2, F3): the script sometimes cannot be started because another test thread forks a
   child while the script file is still open for writing, and the kernel refuses to execute a file
-  that is open for writing ("Text file busy"). This matches "a fake script that fails to start" in
+  that is open for writing ("Text file busy"). This matches "whose fake command failed to start" in
   the #2822 evidence, but nobody has captured the error text.
 - H2 (F1): when the lookup ends early for any reason (for example H1), the poller goes on to
   `auth status` within the 500 ms sleep, and the assertion on `auth status` fails. The fixed sleep
