@@ -9,7 +9,7 @@ github-issue: 2978
 spec-path: docs/issues/open/2978-2003-agents-md-read-the-skill-before-key-steps/ISSUE.md
 branch: "2978-agents-md-read-the-skill-before-key-steps"
 related-pr: null
-last-updated-utc: "2026-12-03 13:31"
+last-updated-utc: "2026-12-03 14:46"
 semantic-links:
   skill-links:
     - create-issue
@@ -149,11 +149,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
 | T1  | TODO   | Confirm the two unrecorded claims | The maintainer confirms the observation of 2026-11-10 (or names one example session) and answers D3. The answer is recorded in the progress log. No dependency. |
-| T2  | TODO   | Get the maintainer's decisions on the text | D1 and D2 are answered. The approved text of P1 and P2 is written into this specification. Depends on T1. |
+| T2  | TODO   | Get the maintainer's decisions on the text | D1 and D2 are answered. The approved text is written into this specification: P1 (Option A or B of D1) or the changed Git Workflow lines (Option C of D1), and P2. Depends on T1. |
 | T3  | TODO   | Re-read `AGENTS.md` at the branch head | The coverage table in Background is checked again, because #3073 and other work may have changed the file. A changed row is corrected in this specification before any edit. Depends on T2. |
-| T4  | TODO   | Add the first sentence | The approved P1 is in `AGENTS.md` at the place D1 decides. Every skill it names exists at `.claude/skills/<name>/SKILL.md`. Verified by `linter all` and M1. Depends on T3. |
+| T4  | TODO   | Apply D1 | With Option A or B of D1: the approved P1 is in `AGENTS.md` at the place D1 decides. With Option C: no sentence is added; the existing Git Workflow lines are changed to the approved text, and they name the two missing skills. Every skill the text names exists at `.claude/skills/<name>/SKILL.md`. Verified by `linter all` and M1. Depends on T3. |
 | T5  | TODO   | Add the close-out sentence | The approved P2 is in `AGENTS.md` at the place D2 decides. It claims nothing that `cleanup-completed-issues` does not say. Verified by `linter all` and M2. Depends on T3. |
-| T6  | TODO   | Comparison review of the new text | The two sentences are read next to the four skills and next to the rest of `AGENTS.md`. The review confirms that no sentence contradicts a skill, that no account is named, and that nothing is said twice in a different way. Result recorded in `manual-verification-evidence.md`. Depends on T4 and T5. |
+| T6  | TODO   | Comparison review of the new text | The new and changed text is read next to the four skills and next to the rest of `AGENTS.md`. The review confirms that no sentence contradicts a skill, that no account is named, and that nothing is said twice in a different way. Result recorded in `manual-verification-evidence.md`. Depends on T4 and T5. |
 | T7  | TODO   | Verification and evidence | M1 to M3 are recorded with the size before and after, the acceptance criteria are reviewed, and the completion review is written. Depends on T6. |
 
 ## Commit Points
@@ -161,7 +161,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Task | Coherent change set | Commit policy |
 | ---- | ------------------- | ------------- |
 | T2   | This specification, with the approved text | One `docs(issues)` commit after the maintainer answers. |
-| T4   | The first sentence in `AGENTS.md` | One `docs(agents)` commit after the pre-commit hook passes. |
+| T4   | The first sentence in `AGENTS.md`, or with Option C of D1 the changed Git Workflow lines | One `docs(agents)` commit after the pre-commit hook passes. |
 | T5   | The close-out sentence in `AGENTS.md` | One `docs(agents)` commit after the pre-commit hook passes. |
 | T7   | `manual-verification-evidence.md` and this specification's tracking sections | One `docs(issues)` commit. |
 
@@ -194,7 +194,7 @@ No task adds or changes tests, so the progressive test-development loop of `crea
 - [ ] AC1: `AGENTS.md` tells an agent to read and follow the matching skill before each step that D1 keeps, and names each skill.
 - [ ] AC2: `AGENTS.md` says when an issue is closed out, in the text the maintainer approved, and the sentence claims nothing beyond the `cleanup-completed-issues` skill.
 - [ ] AC3: The new text names no account and no agent product.
-- [ ] AC4: `AGENTS.md` grows only by the two approved sentences, and its line and byte counts before and after are recorded.
+- [ ] AC4: `AGENTS.md` changes only by the text the maintainer approved in T2 (the two sentences; or, with Option C of D1, the changed Git Workflow lines and the close-out sentence), and its line and byte counts before and after are recorded.
 - [ ] AC5: The maintainer's answers to T1, D1, D2 and D3 are recorded in this specification.
 - [ ] AC6: The pull request changes only `AGENTS.md` and this issue's folder.
 - [ ] `linter all` exits with code `0`
@@ -218,9 +218,9 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1  | Every named skill exists | For each skill the new sentence names, run `ls .claude/skills/<name>/SKILL.md` | Each file exists | TODO | `manual-verification-evidence.md` section V1 |
+| M1  | Every named skill exists | For each skill the new or changed text names, run `ls .claude/skills/<name>/SKILL.md` | Each file exists | TODO | `manual-verification-evidence.md` section V1 |
 | M2  | The close-out sentence matches the skill | Read the new sentence next to the Lifecycle and "When to Archive" sections of `.claude/skills/cleanup-completed-issues/SKILL.md` | The sentence says nothing the skill does not say | TODO | `manual-verification-evidence.md` section V2 |
-| M3  | The size stays small | Run `wc -l -c AGENTS.md` on `develop` and on the branch head | The difference is only the two approved sentences; both results are recorded | TODO | `manual-verification-evidence.md` section V3 |
+| M3  | The size stays small | Run `wc -l -c AGENTS.md` on `develop` and on the branch head | The difference is only the text approved in T2; both results are recorded | TODO | `manual-verification-evidence.md` section V3 |
 
 No disposable verification script is planned.
 
@@ -238,7 +238,7 @@ No disposable verification script is planned.
 ## Risks and Trade-offs
 
 - **A sentence does not make an agent read a skill.** The failure may continue. Mitigation: none in this issue. It is the cheapest step, and a check is out of scope.
-- **Every added line costs tokens in every session.** Mitigation: AC4 limits the change to the two sentences, and M3 records the size.
+- **Every added line costs tokens in every session.** Mitigation: AC4 limits the change to the approved text, and M3 records the size.
 - **A list of four skills goes stale** when a skill is renamed. Mitigation: `linter all` checks links, and the `--skill-layout` check covers the skill index. Plain skill names in backticks are not checked, which M1 covers once.
 - **The close-out sentence may be read as the full definition of "done".** The specification template has more checkpoints before the move. Mitigation: the sentence says "closed out", not "done", and T6 reads it against the template.
 - **Assumption.** The four steps are the right ones. They come from the coordinator session's notes, which T1 asks the maintainer to confirm.
