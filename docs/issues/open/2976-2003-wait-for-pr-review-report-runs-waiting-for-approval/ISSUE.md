@@ -9,7 +9,7 @@ github-issue: 2976
 spec-path: docs/issues/open/2976-2003-wait-for-pr-review-report-runs-waiting-for-approval/ISSUE.md
 branch: "2976-wait-for-pr-review-report-runs-waiting-for-approval"
 related-pr: null
-last-updated-utc: "2026-12-03 14:38"
+last-updated-utc: "2026-12-03 15:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -235,7 +235,7 @@ For the tasks that add tests, use the `write-unit-test` skill and do the design 
 
 ## Acceptance Criteria
 
-The criteria AC2 to AC6 and AC8 apply when D1 selects the poller.
+The criteria AC2 to AC6 and AC8 apply when D1 selects the poller (Option A). The manual scenarios M1 to M4 apply only then too, and so do the two checklist items below about the relevant tests and about the manual verification scenarios. If D1 selects Option B, the poller does not change. These criteria, scenarios and checklist items are then dropped with the tasks from T4 on and marked not applicable with a link to the decision. This specification records the decision to close the issue as not planned (AC1) in their place.
 
 - [ ] AC1: This specification records the maintainer's decision for each of D1 to D6.
 - [ ] AC2: When a run of the head commit waits for approval, and the caller has not named that commit as known, the poller exits `0` with one JSON object of the kind decided in D2 that carries the head commit.
@@ -265,6 +265,8 @@ The criteria AC2 to AC6 and AC8 apply when D1 selects the poller.
 Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 The option names below are placeholders until D3 and D5 are decided.
+
+M1 to M4 are run only when D1 selects Option A. With Option B there is no new poller result to show, so they are not run (see Acceptance Criteria).
 
 | ID  | Scenario                          | Human-oriented command/steps                                                                                                                                                                                             | Expected Result                                                                                         | Status | Evidence                                     |
 | --- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
