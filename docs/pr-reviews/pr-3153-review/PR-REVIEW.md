@@ -54,6 +54,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F8 | review-finding:pr-3153-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3153-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3153-f10 | da2ce7 | Nit | other | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F11 | review-finding:pr-3153-f11 | coderabbitai[bot] | Minor | other | ORIGINAL | NO_ACTION | SUPERSEDED |
 
 ## Finding Details
 
@@ -187,11 +188,25 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: N/A
 
+### F11 - Keep the F5 thread open while its follow-up is pending
+
+- PR number: 3153
+- Source review ID: 6167514635
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3153#discussion_r4782957437
+- Concern: F5 is a `FOLLOW_UP`, and the audit records its thread as `RESOLVED`; the reviewer asks for `OPEN` until the follow-up merges.
+- Solution: Declined. The audit records the state of the GitHub thread, which is resolved, and the template keeps `OPEN` for a thread the identity cannot resolve (`viewerCanResolve` is `false`). The pending EPIC row is tracked by the `FOLLOW_UP` disposition of F5.
+- Current-tree verification: `viewerCanResolve` was `true` for the thread of F5 and the thread was resolved; the Status Values of this record and the template say when `OPEN` applies.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3153#discussion_r4782974321
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3153#discussion_r4782974321
+
 ## Processing Log
 
 - 2026-12-03 09:25 UTC - Started the audit late: the replies to the review `6166096676` were posted before the record existed (F1 to F5).
 - 2026-12-03 09:54 UTC - The eight open threads were resolved before `validate-audit-record.py` ran, which the skill orders the other way round.
 - 2026-12-03 09:55 UTC - Created the record. The comment of `claude[bot]` (it says automated review is disabled for a fork), the rate-limit notice of `coderabbitai[bot]` and the two `ACK` comments hold no request and have no row.
+- 2026-12-03 10:03 UTC - Round 4 of the audit: F11 added for the review `6167514635`, declined with the reply of its thread.
 
 ## Completion Rules
 
