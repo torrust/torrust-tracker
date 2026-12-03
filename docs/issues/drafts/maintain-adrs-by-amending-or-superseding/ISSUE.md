@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/maintain-adrs-by-amending-or-superseding/ISSUE.md
 branch: "{issue-number}-maintain-adrs-by-amending-or-superseding"
 related-pr: null
-last-updated-utc: "2026-12-03 14:15"
+last-updated-utc: "2026-12-03 15:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -41,7 +41,7 @@ The repository has no rule for maintaining an ADR after it is merged. What exist
   rule).
 - [`docs/adrs/README.md`](../../../adrs/README.md) covers only a local ADR becoming repository-wide.
 - [Place ADRs by Decision Scope](../../../adrs/20260830124000_place_adrs_by_decision_scope.md)
-  covers location only.
+  covers location and the supersession of a local ADR by a root ADR.
 
 Practice exists only as precedent, and it is not uniform (verified in `docs/adrs/` on
 `torrust/develop`, 2026-12-03):
@@ -49,7 +49,7 @@ Practice exists only as precedent, and it is not uniform (verified in `docs/adrs
 | Form                                                   | Examples                                                                                                                                                                                                                                                                               |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Banner blockquote under the title, one per patch       | `20260603000000` (unit tests in the container build, 1 amendment); `20261021190318` (workspace test support, 4 amendments, each "The decision stands"); `20261111170611` (malformed inbound values)                                                                                     |
-| Inline dated note in the body                          | `20260822094338` (secrecy, "amendment of 2026-11-24, issue #2999"); `20261005145329` and `20260612000000` (trailing `### Amendment (date)` section); `20261118045443` (errors, "Amended on 2026-11-25 by" a link)                                                                      |
+| Inline dated note in the body                          | `20260822094338` (secrecy, "amendment of 2026-11-24, issue #2999"); `20261005145329` and `20260612000000` (trailing `### Amendment (date)` section); `20261118045443` (errors, "Amended on 2026-11-25 by" a link to a new ADR, so also an example of the third form)                                                                      |
 | A new amending ADR plus an "Amended by" banner         | `20260519000000` (global CLI output contract) was amended by `20261106102632` and `20261124120307`; the second ADR lists "Edit the original ADR in place" as rejected because an ADR records a decision at a date                                                                       |
 | `- Status:` header for a replaced or partly replaced ADR | `20260902074438` (superseded by `20261021184946`); `20260420200013` and `20261016154414` (partly superseded)                                                                                                                                                                           |
 
@@ -66,7 +66,7 @@ them; it does not reopen them.
    fact or a scope detail changes. Write a new ADR when the decision is reversed or replaced, or when
    the change needs its own Alternatives Considered section.
 2. **Patch log.** Every in-place patch adds an entry to a `## Amendments` section at the end of the
-   patched ADR, just before `## References`. Each entry has the date (UTC, `YYYY-MM-DD`), the issue or
+   patched ADR, just before `## References`, or as the last section when the ADR has no `## References` (9 of the 54 root ADRs, among them `20260716000000`, have none). Each entry has the date (UTC, `YYYY-MM-DD`), the issue or
    PR, what changed, and why. Entries are ordered oldest first. A one-line banner under the title says
    the ADR is amended and links to the section.
 3. **Immutable.** The original date, the Alternatives Considered, the Evidence and the core decision
@@ -77,8 +77,8 @@ them; it does not reopen them.
    to a partly superseded ADR (`Partly superseded by`, naming the replaced part).
 5. **Where the rule appears.** The `create-adr` skill holds the procedure. `docs/adrs/README.md` has a
    short summary that links to the ADR and the skill. `docs/adrs/index.md` adds the new ADR's row and a
-   one-line pointer; no row gets a new "amended" marker, because each ADR carries its own. The five rows that
-   already say "amended <date>" are left as they are (decision 6); the implementation neither removes nor adds markers.
+   one-line pointer; no row gets a new "amended" marker, because each ADR carries its own. The four rows that
+   already say `amended <date>` are left as they are (decision 6); the implementation neither removes nor adds markers.
 6. **Existing ADRs.** Left as history. The rule applies from the date the ADR merges. An existing
    ADR gets an `Amendments` section the next time it is patched, and the older notes are collected
    into it then.
@@ -107,7 +107,7 @@ them; it does not reopen them.
 ### Out of Scope
 
 - Retro-fitting a log into the ADRs that were already amended (decision 6).
-- New per-row "amended" markers in `docs/adrs/index.md`, and removing the five existing ones (decisions 5 and 6).
+- New per-row "amended" markers in `docs/adrs/index.md`, and removing the four existing ones (decisions 5 and 6).
 - Package-local ADR collections beyond stating that the same rule applies to them.
 - A code or CI check that enforces the log. Membership is enforced by review, as for the other ADR
   rules.
@@ -146,18 +146,18 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Depends on | Expected output | Verified by |
 | --- | ------ | ---- | ---------- | --------------- | ----------- |
-| T1  | TODO | Write the ADR (not its index row) | This spec merged | Root ADR with scope, decisions 1 to 8, Alternatives (always supersede; size limit; banner log; sidecar log), Consequences. | `linter markdown` and `linter cspell` on the file; every decision of this spec appears in it (AC1 to AC4, AC6). |
+| T1  | TODO | Write the ADR and its row in `docs/adrs/index.md` | This spec merged | Root ADR with scope, decisions 1 to 8, Alternatives (always supersede; size limit; banner log; sidecar log), Consequences. | `linter markdown` and `linter cspell` on the files; every decision of this spec appears in it (AC1 to AC4, AC6). |
 | T2  | TODO | Update the `create-adr` skill | T1 (links to the ADR) | "Maintaining an ADR" section with the criterion, the `Amendments` entry format and an example, the immutable parts and the `Status` rule; "ADR Status" reconciled; skill version bumped. | `linter markdown`; the example entry follows the ADR's format (M1). |
-| T3  | TODO | Update `docs/adrs/index.md` (the ADR's row and the pointer), `docs/adrs/README.md` and `docs/templates/ADR.md` | T1, T2 | Index row and pointer; README summary linking the ADR and the skill; template shows where `Amendments` goes. | `linter markdown`; every added link resolves (AC5). |
+| T3  | TODO | Update `docs/adrs/index.md` (the one-line pointer only), `docs/adrs/README.md` and `docs/templates/ADR.md` | T1, T2 | Index pointer; README summary linking the ADR and the skill; template shows where `Amendments` goes. | `linter markdown`; every added link resolves (AC5). |
 | T4  | TODO | Verify | T1 to T3 | All acceptance criteria checked with evidence. | `linter all`; M1 and M2. |
 
 ## Commit Points
 
 | Task | Coherent change set                                          | Commit policy                                        |
 | ---- | ------------------------------------------------------------ | ---------------------------------------------------- |
-| T1   | The ADR                                                      | Commit after focused validation and required review. |
+| T1   | The ADR and its index row                                    | Commit after focused validation and required review. |
 | T2   | The `create-adr` skill section                               | Commit after focused validation and required review. |
-| T3   | Index row and pointer, README summary and template           | Commit after focused validation and required review. |
+| T3   | Index pointer, README summary and template                   | Commit after focused validation and required review. |
 
 ## Progress Tracking
 
@@ -179,11 +179,13 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 ### Progress Log
 
 - 2026-12-03 14:15 UTC - Claude Code (Claude Sonnet 5.5) - Spec drafted; decisions 1 to 6 settled with the maintainer in the session; 7 and 8 proposed for review.
+- 2026-12-03 14:27 UTC - Claude Code (Claude Sonnet 5.5) - Round 1 (CodeRabbit): index markers, task table and completion review clarified; see the [audit](../../../pr-reviews/pr-3165-review/PR-REVIEW.md).
+- 2026-12-03 15:50 UTC - Claude Code (Claude Sonnet 5.5) - Round 2 (da2ce7): four existing index markers, `Amendments` placement without `References`, the ADR's index row back in T1, background statements corrected; see the [audit](../../../pr-reviews/pr-3165-review/PR-REVIEW.md).
 
 ## Acceptance Criteria
 
 - [ ] AC1: The ADR states the patch-or-supersede criterion so that a reviewer can apply it to a change without further judgment about size.
-- [ ] AC2: The ADR and the `create-adr` skill define the `Amendments` entry (date UTC, issue or PR, what changed, why), its placement, its order, the banner, and what it must not contain.
+- [ ] AC2: The ADR and the `create-adr` skill define the `Amendments` entry (date UTC, issue or PR, what changed, why), its placement (before `## References`, or last when there is none), its order, the banner, and what it must not contain.
 - [ ] AC3: The ADR and the skill list what is immutable and what may change.
 - [ ] AC4: A superseded or partly superseded ADR carries a `Status` line with a link directly under its title; the skill says so.
 - [ ] AC5: `docs/adrs/README.md` summarizes the rule and links to the ADR and the skill; `docs/adrs/index.md` has the ADR row and a pointer.
