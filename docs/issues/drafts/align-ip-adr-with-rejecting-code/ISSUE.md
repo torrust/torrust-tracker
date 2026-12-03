@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "{issue-number}-align-ip-adr-with-rejecting-code-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 14:48"
+last-updated-utc: "2026-12-03 15:00"
 semantic-links:
   skill-links:
     - create-issue
@@ -223,9 +223,9 @@ The defect is a stale decision record, not a behavior of the tracker. Per the
 
 Reproduction outcome: **Reproduced** (2026-12-03, before review). A tracker built from this
 branch's base, with one HTTP tracker on the default policy and one with
-`use_ip_from_query_string = true`, rejected `ip=localhost` and `ip=example.com` with "DNS names are
-not supported for the announce ip parameter" under both policies, where the ADR says a non-IP value
-is silently ignored. Every other row of the Background table was observed as well. Commands,
+`use_ip_from_query_string = true`, rejected `ip=localhost` with "DNS names are not supported for
+the announce ip parameter" under both policies, and `ip=example.com`, sent only to the default
+policy, with the same reason, where the ADR says a non-IP value is silently ignored. Every other row of the Background table was observed as well. Commands,
 configuration and responses: `manual-verification-evidence.md`, V1.
 
 There is no production fix with Option A; the regression boundary is the existing unit and
@@ -291,6 +291,7 @@ final verification and commit.
 - 2026-12-03 14:30 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of PR #3142 (da2ce7, review 6166103041) and the maintainer's decisions: Option A confirmed with the empty `ip=` fallback kept (T1 done, open questions 1 to 3 answered, open question 5 added); the resolved client address described; the argument against an in-place amendment recorded next to the maintainer's choice and the patch-log dependency; stale-wording scope and AC2 narrowed; the reproduction run (outcome Reproduced) recorded in `manual-verification-evidence.md`; M1 split by configuration; package name and branch placeholder fixed. This PR keeps its branch `ip-param-adr-spec`.
 - 2026-12-03 14:48 UTC - Claude Code (Claude Opus 5.5) - Review round 2 of PR #3142 (CodeRabbit, review 6172063583): the M1 notes and the evidence file state that V1 did not send an absent `ip` or `ip=%ZZ` with the override on, so M1b has no V1 baseline for them.
 - 2026-12-03 14:48 UTC - Claude Code (Claude Opus 5.5) - Review round 2 of PR #3142 (CodeRabbit, review 6172063583): T3 and the Commit Points section require the progressive test-development loop of `create-issue` (prose-first Arrange-Act-Assert review per test, maintainer review stop after the last increment).
+- 2026-12-03 15:00 UTC - Claude Code (Claude Opus 5.5) - Review round 3 of PR #3142 (CodeRabbit, review 6172294333): the Bug-Fix Process section and the V1 coverage note say that V1 sent `ip=example.com` only to the default policy; `ip=localhost` is the DNS name it rejected under both.
 
 ## Acceptance Criteria
 
