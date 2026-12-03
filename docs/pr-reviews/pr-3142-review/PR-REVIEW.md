@@ -401,7 +401,7 @@ F24 to F26 are the three inline findings of review 6174510541 by `coderabbitai[b
 - Current-tree verification: `grep -n "numwant=\|event=" docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md` after the fix; read the parameter table in Background against `packages/http-protocol/src/v1/requests/announce.rs`.
 - Resolution reference: docs(issues): limit the announce ip conclusion about #1987 clients to what the parser shows
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4789210870
 
 ### F25 - M1a and M1b do not isolate the peer of each manual case
 
@@ -414,7 +414,7 @@ F24 to F26 are the three inline findings of review 6174510541 by `coderabbitai[b
 - Current-tree verification: In `manual-verification-evidence.md`, the V1 script calls `announce` with a distinct hex byte per step and `peers` only after A1, A2, B1 and B4; the Observed Result table says "not read" for A3 to A7, B2 and B3. Read the M1a and M1b rows and the notes of the spec.
 - Resolution reference: docs(issues): isolate the peer of each manual announce ip case
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4789211702
 
 ### F26 - The round 4 rows say RESOLVED with pending reply URLs
 
@@ -427,7 +427,7 @@ F24 to F26 are the three inline findings of review 6174510541 by `coderabbitai[b
 - Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/comments/<id>` for each recorded reply (4788268533 to 4788273591) shows a `josecelano-bot` comment whose `in_reply_to_id` is the source comment of its row (4787055597 to 4787850689), posted 16:58:28 to 16:58:50 UTC; a GraphQL query of the review threads shows those nine threads `isResolved: true`. This thread was already resolved when it was read in this round (`viewerCanResolve: false`).
 - Resolution reference: docs(pr-reviews): record the round 4 reply URLs of PR 3142
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4789212436
 
 ## Processing Log
 
@@ -442,6 +442,7 @@ F24 to F26 are the three inline findings of review 6174510541 by `coderabbitai[b
 - 2026-12-03 16:52 UTC - Round 4: da2ce7 reviews 6172904604 (submitted 2026-12-03 15:30:23 UTC on the head `ACK`ed in comments 7383261175 and 7383669330, now DISMISSED) and 6173912888 (COMMENTED, 16:27:25 UTC, on the head "docs(issues): record the decision history of the announce ip behavior"), processed together from 16:30 UTC. Late start: review 6172904604 was missed when it arrived, because the poller of the session that owns the pull request had timed out two minutes earlier; its six threads had no reply, no audit row and no resolution, and two spec commits were pushed after it before it was processed. Findings F14 to F23 verified against the current tree; F17 was already fixed by one of those two commits. Fix commits made: one per finding (F18 and F19 in this record), one commit for the maintainer's answers to open questions 4 and 6, and one linking PR #3167 for open question 6. Sweep: the F3 and F4 Solutions get pointers to PR comment 7385042131; the earlier replies hold no PR-branch commit id; the PR description repeats the branch id and the open questions, and is corrected after the push. No reply was posted yet.
 - 2026-12-03 16:59 UTC - The round 4 commits (twelve: ten fix or answer commits and two audit commits) were pushed by one `git-bot-push` run, whose pre-push hook passed on the first run (`git ls-remote` then showed the head commit "docs(pr-reviews): drop the branch commit id quoted in the F20 concern of PR 3142"). The commit-id check of `open-pull-request` printed nothing before the push. Then the nine threads of F14 to F22 were replied to (16:58:28 to 16:58:50 UTC), the PR description was edited (16:59:00 UTC) to drop the branch commit id, the round 1 pointer and the stale open-question line, the review-body reply for F23 was posted (16:59:04 UTC), and the nine threads were resolved; each mutation returned `isResolved: true`, and a refresh showed 0 unresolved threads. `validate-audit-record.py` was not run by this agent: it calls plain `gh`; the PR-owning session runs it.
 - 2026-12-03 18:02 UTC - Round 5: `coderabbitai[bot]` review 6174510541 (COMMENTED, 17:02:23 UTC, on the head "docs(pr-reviews): drop the branch commit id quoted in the F20 concern of PR 3142") with three inline Minor findings (F24 to F26), verified against the current tree. F24 and F25 fixed in one commit each; F26 was already fixed by the commit "docs(pr-reviews): record the round 4 reply URLs of PR 3142", and its thread was already resolved when read. Also committed: the maintainer's answers to open questions 7 and 8 with the libtorrent evidence, and the fixes found by a re-read of the whole spec. No reply was posted yet.
+- 2026-12-03 18:09 UTC - The five round 5 commits were pushed by one `git-bot-push` run, whose pre-push hook passed on the first run (`git ls-remote` then showed the head commit "docs(pr-reviews): audit review round 5 of PR 3142"). The commit-id check of `open-pull-request` printed nothing before the push. Then the maintainer's answers to open questions 7 and 8 were recorded in PR comment https://github.com/torrust/torrust-tracker/pull/3142#issuecomment-7387631554 (18:06:59 UTC), the F24, F25 and F26 threads were replied to (18:07:09 to 18:07:15 UTC), the F24 and F25 threads were resolved (each mutation returned `isResolved: true`; the F26 thread was already resolved), a refresh showed 0 unresolved threads, and the PR description was edited (18:07:33 UTC) for the answered open questions and the round 5 validation. The spec pointer to that comment is committed separately ("docs(issues): point the announce ip spec at the comment that records answers 7 and 8"). `validate-audit-record.py` was not run by this agent: it calls plain `gh`; the PR-owning session runs it.
 
 ## Completion Rules
 
