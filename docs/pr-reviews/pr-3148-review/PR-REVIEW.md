@@ -57,10 +57,10 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 | F19 | review-finding:pr-3148-f19 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F20 | review-finding:pr-3148-f20 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F21 | review-finding:pr-3148-f21 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F22 | review-finding:pr-3148-f22 | coderabbitai[bot] | Minor (inferred) | testing | ORIGINAL | FIXED | OPEN |
-| F23 | review-finding:pr-3148-f23 | da2ce7 | Minor | testing | RE_RAISE_OF:F22 | FIXED | OPEN |
-| F24 | review-finding:pr-3148-f24 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F25 | review-finding:pr-3148-f25 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
+| F22 | review-finding:pr-3148-f22 | coderabbitai[bot] | Minor (inferred) | testing | ORIGINAL | FIXED | RESOLVED |
+| F23 | review-finding:pr-3148-f23 | da2ce7 | Minor | testing | RE_RAISE_OF:F22 | FIXED | RESOLVED |
+| F24 | review-finding:pr-3148-f24 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F25 | review-finding:pr-3148-f25 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 | F26 | review-finding:pr-3148-f26 | da2ce7 | Minor (inferred) | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
@@ -349,7 +349,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: Read M3, the script section and AC7 of the spec.
 - Resolution reference: docs(issues): make the rejection counter spec's flood check deterministic and classify negative HTTP byte counts
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789217268
 
 ### F23 - The second flood can add series even when every label is closed
 
@@ -362,7 +362,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: Same as F22.
 - Resolution reference: docs(issues): make the rejection counter spec's flood check deterministic and classify negative HTTP byte counts
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789218119
 
 ### F24 - HTTP cannot report reason negative without a T2 change
 
@@ -375,7 +375,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: `extract_number_of_bytes_from_param` in `packages/http-protocol/src/v1/requests/announce.rs` maps any `u64::from_str` error to `ParseAnnounceQueryError::InvalidParam`; `packages/udp-core/src/services/announce.rs` documents and tests the refusal of a negative `left`.
 - Resolution reference: docs(issues): make the rejection counter spec's flood check deterministic and classify negative HTTP byte counts
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789218846
 
 ### F25 - Pass the hyphen-led peer id with an equals sign
 
@@ -388,7 +388,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: `grep -n 'peer-id '` on the spec finds nothing.
 - Resolution reference: docs(issues): make the rejection counter spec's flood check deterministic and classify negative HTTP byte counts
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789219791
 
 ### F26 - The audit has no row or reply for comment 4788805206
 
@@ -401,7 +401,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: This record has the F22 row.
 - Resolution reference: docs(pr-reviews): record review round 3 of PR 3148
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#issuecomment-7387652692
 
 ## Processing Log
 
@@ -409,6 +409,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - 2026-12-03 17:29 UTC - Round 2: committed `docs(issues): correct the ADR readings and the code facts in the rejection counter spec` and `docs(issues): align the rejection counter spec's verification plan with the project rules` for F8 to F15 and F17 to F20; `linter markdown` and `linter cspell` passed before each commit and the pre-commit gate passed on each. This record goes in its own commit for F16; no reply posted yet in this round.
 - 2026-12-03 17:36 UTC - Pushed the two spec commits and `docs(pr-reviews): add the review audit record of PR 3148` (`git ls-remote` showed the new head). Then posted the 13 thread replies (2026-12-03 17:34:35 to 17:35:05 UTC: F8 and F9 on the threads of F2 and F7, F10 to F20 on their own threads), updated the PR description through the REST API (`gh-bot pr edit` failed on a GraphQL scope error) and posted the F21 response (17:35:24 UTC). `validate-audit-record.py --pr-number 3148` exited 0 (21 rows, 0 failures) with the reply URLs filled in; then resolved the 11 da2ce7 threads. A GraphQL refresh shows 18 threads, 0 unresolved. This entry is committed for a second push of the round, needed for the reply URLs.
 - 2026-12-03 18:02 UTC - Round 3: da2ce7 review 6175487352 (2026-12-03 17:59:21 UTC) has F23 to F25 inline and F26 in its body. F26 is right: the coderabbitai[bot] reply r4788805206 (17:35:58 UTC, F22) arrived after the round 2 replies and before the round 2 audit commit, and round 2 did not list the comments again for new follow-ups before that commit, so it was missed; it has a row now. Committed `docs(issues): make the rejection counter spec's flood check deterministic and classify negative HTTP byte counts` for F22 to F25; `linter markdown` and `linter cspell` passed before it and the pre-commit gate passed on it. This record goes in its own commit; no reply posted yet in this round.
+- 2026-12-03 18:08 UTC - Round 3: the first push of the two round 3 commits failed in the pre-push hook on one test (`it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails`, `AddrInUse`); the retry passed and `git ls-remote` showed the new head. Then posted the four thread replies (18:07:32 to 18:07:41 UTC: F22 on the thread of F7, which was already resolved, and F23 to F25 on their own threads) and the F26 response (18:07:43 UTC). No new comment or review had arrived since review 6175487352. `validate-audit-record.py --pr-number 3148` exited 0 (26 rows, 0 failures) with the reply URLs filled in; then resolved the three da2ce7 threads. A GraphQL refresh shows 21 threads, 0 unresolved. This entry is committed for a second push of the round, needed for the reply URLs.
 
 ## Completion Rules
 
