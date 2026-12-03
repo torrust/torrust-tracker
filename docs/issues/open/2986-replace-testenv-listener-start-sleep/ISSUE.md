@@ -9,7 +9,7 @@ github-issue: 2986
 spec-path: docs/issues/open/2986-replace-testenv-listener-start-sleep/ISSUE.md
 branch: "2986-replace-testenv-listener-start-sleep"
 related-pr: null
-last-updated-utc: "2026-12-02 18:10"
+last-updated-utc: "2026-12-03 17:28"
 semantic-links:
   skill-links:
     - create-issue
@@ -88,9 +88,14 @@ acceptance criteria, not only by reading the code.
 
 `announce_peer_started` and `announce_peer_completed` call `yield_now()` once after the
 announcement ("Give time to the event listeners to process the event"). One yield does not
-guarantee the listeners ran; tests that need a processed event already use bounded waits. That
-helper is a separate decision and is not changed here unless the evidence for this issue shows it
-interacts with the sleep removal (see open question Q2).
+guarantee the listeners ran. Most tests that need a processed event use a bounded wait, but one
+does not: `it_should_reset_in_session_completed_downloads_after_a_persistence_free_restart`
+(`integration.rs`) asserts that the first environment's in-session downloads total is 1, which is
+the in-memory listener's effect, with only that single yield and the 100 ms sleep of the second
+`TestEnv::started` between the `completed` announce and the assertion. Removing the sleep removes
+that margin, so this change gives that test a bounded wait (task T2). The helpers themselves are a
+separate decision and are not changed here unless the evidence for this issue shows it interacts
+with the sleep removal (see open question Q2).
 
 ## Scope
 
@@ -134,7 +139,16 @@ keeps that ownership unchanged.
   deadline for all listeners, created once in `run_jobs`, as `Listeners::stop` does with
   `LISTENERS_STOP_TIMEOUT`.
 - **Post-slice design-review checkpoint:** after the test and the change, check that the comment
-  states the reason and that no unused constant remains.
+  states the reason and that no unused constant remains, and complete the test design review
+  described in the Test Development Loop.
+
+### Test Development Loop
+
+Follow the progressive test-development loop of the `write-unit-test` skill
+(`.claude/skills/write-unit-test/SKILL.md`): work in the smallest behavior-focused increment, review
+each passing increment with the prose-first Arrange-Act-Assert comparison, record each review in
+`manual-verification-evidence.md`, commit the reviewed increment before the next, and stop for
+maintainer review before the final verification (T3).
 
 ## Design Options
 
@@ -143,7 +157,7 @@ keeps that ownership unchanged.
 | A | Remove the sleep. The subscription happens before `run_jobs` returns, so buffered events reach the listeners. Record the reason in a comment and prove it with a test plus repeated runs. | None | **Recommended** |
 | B | Keep a wait, but make it event-based: wrap each spawned listener future in the fixture and signal a `oneshot` when it starts, or wait until it has handled a probe event. | None (the listener API stays) | Fallback if the evidence disproves A |
 | C | Give the `run_*_event_listener` functions a readiness signal (for example a returned `Notify` or a started handle). | Yes (public listener API) | Rejected unless A and B cannot work |
-| D | Poll with a bounded timeout for an observable effect (for example the listener's "started" log or a metric). | None | Rejected: the effect exists only after the first event, so it needs a probe event that pollutes the metrics the tests assert on |
+| D | Poll with a bounded timeout for an observable effect (for example the listener's "started" log or a metric). | None | Rejected: it waits for something the subscription already guarantees, so it adds a poll without adding a guarantee |
 
 Why A first: the fixture's whole problem is a wait for something that cannot be observed to
 matter. When the channel already buffers events from the moment of subscription, "ready" is true
@@ -153,23 +167,32 @@ for a state that the channel already guarantees. A "joined start handle" (awaiti
 
 Where the evidence disagrees, B is preferred over C (it keeps production code unchanged).
 
+## Bug-Fix Process
+
+Not applicable. This is a task: no behavior is broken, a timing guess is removed.
+
+## Regression Test Strategy
+
+Not applicable. The test added in T1 guards the readiness contract; it is not a regression test of
+a defect.
+
 ## Implementation Plan
 
 Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | -- | ------ | ---- | ----------------------- |
-| T1 | TODO | Prove the hypothesis with a test | Add a test in `packages/tracker-core/tests/` that starts a `TestEnv`, sends a download-completed announce immediately, and waits with a bounded timeout for the counter. It must pass with and without the sleep (it guards the contract, it is not a red test). Run a probe where the subscription is moved inside the spawned task (temporary, reverted) to show the test can fail; record it in `manual-verification-evidence.md`. |
-| T2 | TODO | Remove the sleep (Option A) | Delete the sleep and the `todo`; add a comment with the reason (subscription before spawn, 65,536-event buffer). If T1 shows the contract is false, stop and update this spec to Option B or C before changing more. |
-| T3 | TODO | Repeated-run evidence | 300 runs of a listener-dependent test and 100 runs of the whole tracker-core integration binary, as in #2953, plus the same under CPU load. Record the commands and results. |
+| T1 | TODO | Prove the hypothesis with a test | Add a test in `packages/tracker-core/tests/integration.rs` that starts a `TestEnv` and, right after `started()` returns, publishes a `PeerDownloadCompleted` event on the swarm bus sender, with no announce and no yield (as `number_of_swarm_bus_listeners` does), then waits with a bounded timeout for the in-memory downloads counter. A swarm publishes that event only for a peer already in the swarm, and `announce_peer_started` ends with a `yield_now()` that lets the listener tasks run, so an announce-based test would stay green for a listener that subscribes late; publishing directly avoids that. The two existing tests that count three receivers right after `started()` show that the listeners are subscribed; this test adds that a listener handles an event published at that moment. It passes with and without the sleep (it guards the contract, it is not a red test). The probe needs two temporary changes together, both reverted: move the subscription inside the spawned task and remove the sleep. With only one of them the 100 ms or the yield hides the late subscription. Record the probe in `manual-verification-evidence.md`. |
+| T2 | TODO | Remove the sleep (Option A) | Delete the sleep and the `todo`; add a comment with the reason (subscription before spawn, 65,536-event buffer). Give `it_should_reset_in_session_completed_downloads_after_a_persistence_free_restart` a bounded wait for the first environment's in-session downloads total before it asserts it (a bounded wait for the in-memory counter already exists for the persisted total: extend or reuse the helper, and decide in the design review which). If T1 shows the contract is false, stop and update this spec to Option B or C before changing more. |
+| T3 | TODO | Repeated-run evidence | After the design review and the maintainer's review of T1 and T2: 300 runs of a listener-dependent test and 100 runs of the whole tracker-core integration binary, as in #2953, each idle and under CPU load. Record the commands and results. |
 | T4 | TODO | Completion review | Re-review the acceptance criteria against the evidence; record the review in the progress log. |
 
 ## Commit Points
 
 | Task | Coherent change set | Commit policy |
 | ---- | ------------------- | ------------- |
-| T1 | The test, with the probe recorded as evidence | Commit after focused validation and required review. |
-| T2 | The sleep removal and its comment | Commit after focused validation and required review. |
+| T1 | The test, with the probe recorded as evidence | Commit after the test passes and its design review is recorded (prose-first Arrange-Act-Assert comparison). |
+| T2 | The sleep removal, its comment and the bounded wait in the restart test | Commit after the tests pass, the design review of the changed fixture is recorded and the maintainer has reviewed. |
 | T3 | The evidence file | Commit after the runs finish. |
 
 Sign every commit with GPG and use a Conventional Commit message with the `tracker-core` test
@@ -189,6 +212,7 @@ scope.
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification (none so far)
 - [ ] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
@@ -197,6 +221,13 @@ scope.
 - 2026-12-02 18:10 UTC - Claude Code (Claude Sonnet 5.5) - Wrote the spec for the existing issue
   #2986 from the code on `develop` (`7db78c6a5`). The parent EPIC is not decided: see open
   question Q1.
+- 2026-12-03 17:28 UTC - Claude Code (Claude Sonnet 5.5) - Addressed da2ce7's review of the first head: the
+  test and probe design, the restart test without a bounded wait, M2 to M4, the test-development
+  loop, option D, the template items and Q1 (audit: `docs/pr-reviews/pr-3150-review/PR-REVIEW.md`).
+  This spec-only PR's head branch is `2986-replace-testenv-listener-start-sleep`, without the
+  `-spec` suffix that `create-feature-branch` asks for; renaming it would need a new PR. After the
+  merge, delete the fork branch `josecelano-bot:2986-replace-testenv-listener-start-sleep` before
+  creating the implementation branch of that name from `develop`.
 
 ## Acceptance Criteria
 
@@ -212,6 +243,7 @@ scope.
       approved before the production change.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
@@ -229,9 +261,9 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1 | Probe that the new test can fail | Temporarily subscribe inside the spawned task in `run_jobs`, run the new test, revert | The test fails; after the revert it passes | TODO | `manual-verification-evidence.md` section V1 |
-| M2 | Repeated runs of one listener-dependent test | Loop `cargo test -p torrust-tracker-core --test integration <test>` 300 times | 300 passes | TODO | `manual-verification-evidence.md` section V2 |
+| M2 | Repeated runs of one listener-dependent test, idle and under CPU load | Loop `cargo test -p torrust-tracker-core --test integration <test>` 300 times, once idle and once with a CPU stress process | 300 passes each | TODO | `manual-verification-evidence.md` section V2 |
 | M3 | Repeated runs of the whole binary, idle and under CPU load | Loop the binary 100 times, once idle and once with a CPU stress process | 100 passes each | TODO | `manual-verification-evidence.md` section V3 |
-| M4 | Time saved | Time one full binary run before and after | The run is shorter by about 100 ms per started environment | TODO | `manual-verification-evidence.md` section V4 |
+| M4 | Time saved | Time one full binary run before and after, with `-- --test-threads=1` (the default runs tests in parallel threads, so the saving does not add up, and the two 500 ms `STILL_PENDING_AFTER` tests in `test_env.rs` bound the default time from below) | The single-threaded run is shorter by about 100 ms per started environment (13 environments, about 1.3 s); a default run shows little or no difference | TODO | `manual-verification-evidence.md` section V4 |
 
 ### Acceptance Verification
 
@@ -253,8 +285,9 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
   previous environment's listeners on the same database. Mitigation: the 100-run binary evidence
   under load; investigate any failure before touching other helpers.
 - **Faster start exposes other races.** Removing the delay may widen races in other tests that
-  use the single `yield_now()` after announces. Mitigation: those tests already use bounded
-  waits for the effects they assert on; any exposed race is a bug to file separately (Q2).
+  use the single `yield_now()` after announces. Mitigation: the restart test that had no bounded wait gets
+  one (T2); the other tests use bounded waits for the effects they assert on; any exposed race
+  is a bug to file separately (Q2).
 - **Low priority.** The change saves about 100 ms per started environment and removes a timing guess; it
   is not a bug fix, so it must not block bug and security work.
 
@@ -262,9 +295,10 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 - **Q1 (parent EPIC).** Proposed parent: EPIC #2392 (test isolation), whose purpose is a robust
   suite without flaky tests. Its stated scope is shared resources (ports, images, paths,
-  process-global state), which a timing guess is not, so the fit is partial. The other candidate
-  is EPIC #1347. `epic` stays `null` until the maintainer decides; the bot cannot link
-  sub-issues.
+  process-global state), which a timing guess is not, so the fit is partial. EPIC #1347 is no
+  candidate: its progress log (the 2026-12-02 18:04 UTC entry on `develop`) lists #2986 among the
+  follow-ups filed and handled outside that EPIC. `epic` stays `null` until the maintainer
+  decides; the bot cannot link sub-issues.
 - **Q2.** Should the `yield_now()` calls in the announce helpers get their own issue if the
   repeated runs show them fragile? Decide from the T3 evidence.
 
@@ -278,7 +312,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 ## References
 
 - Issue: #2986
-- Related issues and PRs: #2953 (PRs #2954, #2964, #2970), EPIC #2392, EPIC #1347
+- Related issues and PRs: #2953 (PRs #2954, #2964, #2970), EPIC #2392; EPIC #1347 (its progress log lists #2986 as handled outside it)
 - Closed spec: `docs/issues/closed/2953-fix-persisted-downloads-integration-test-race/ISSUE.md`
 - Code: `packages/tracker-core/tests/common/test_env.rs`, `packages/events/src/bus.rs`,
   `packages/events/src/broadcaster.rs`, `packages/udp-server/src/testing/environment.rs`
