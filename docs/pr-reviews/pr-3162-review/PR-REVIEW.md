@@ -46,6 +46,8 @@ F1 to F7 are the seven inline comments of da2ce7's review 6171476729 (`APPROVED`
 
 F8 to F28 are the 21 findings of CodeRabbit's review 6171804042 (`COMMENTED`), in the order of its body: three Major findings with inline threads (F8 to F10), then 18 Minor findings that exist only in the review body and have no thread (F11 to F28). The review gives no finding IDs. The 18 are answered in one PR conversation response.
 
+F29 to F33 are the five findings of da2ce7's review 6172743509 (`APPROVED`), in the order of its inline comments. The review gives no finding IDs.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3162-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
@@ -76,6 +78,11 @@ F8 to F28 are the 21 findings of CodeRabbit's review 6171804042 (`COMMENTED`), i
 | F26 | review-finding:pr-3162-f26 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F27 | review-finding:pr-3162-f27 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F28 | review-finding:pr-3162-f28 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F29 | review-finding:pr-3162-f29 | da2ce7 | Minor | security | ORIGINAL | FIXED | RESOLVED |
+| F30 | review-finding:pr-3162-f30 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F31 | review-finding:pr-3162-f31 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F32 | review-finding:pr-3162-f32 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F33 | review-finding:pr-3162-f33 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -443,6 +450,71 @@ F8 to F28 are the 21 findings of CodeRabbit's review 6171804042 (`COMMENTED`), i
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
 
+### F29 - Make no approve call in M9 when the login can approve runs
+
+- PR number: 3162
+- Source review ID: 6172743509
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4786922266
+- Concern: In the 2981 specification, where R6 is not met the approve call of M9 succeeds and starts a waiting run on the self-hosted runner, without the full-diff review that control 1 of the runner ADR requires.
+- Solution: M9 makes the approve call only when the login shown by the first call is one that must be refused. If the login can approve runs, the maintainer stops, makes no approve call and records `FAILED`.
+- Current-tree verification: Row M9 of the manual scenarios table of the 2981 specification.
+- Resolution reference: docs(issues): [#2981] make no approve call in m9 when the login can approve runs
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787017446
+
+### F30 - Count one disagreement and one wording gap in row 35
+
+- PR number: 3162
+- Source review ID: 6172743509
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4786922281
+- Concern: Row 35 of the EPIC 2003 table and the line for 2980 in the pull request description still said "two disagreements" after W9b became a wording gap.
+- Solution: Row 35 says one disagreement and one wording gap. The description was edited to say the same.
+- Current-tree verification: `grep -n "two disagreements" docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md` finds nothing.
+- Resolution reference: docs(issues): [#2003] count one disagreement and one wording gap in row 35
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787018100
+
+### F31 - Say that the EPIC decision settles the language in D1
+
+- PR number: 3162
+- Source review ID: 6172743509
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4786922290
+- Concern: D1 of the 2982 specification still offered shell as an alternative and left the language to the maintainer, while order 12 of the 2278 table says the language decision of 2026-09-23 applies.
+- Solution: D1 says the EPIC decision settles the language, that it is not a decision for the maintainer, and that only D2 is open.
+- Current-tree verification: Section "D1: Language" of the 2982 specification.
+- Resolution reference: docs(issues): [#2982] say that the epic decision settles the language in d1
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787018734
+
+### F32 - Name the existing bash test of a shell script
+
+- PR number: 3162
+- Source review ID: 6172743509
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4786922302
+- Concern: The 2981 specification said the repository has no test runner for shell scripts; `contrib/dev-tools/checks/tests/test-format-project-words.sh` tests a script with `bash`.
+- Solution: The text says there is no test framework and names that test as a precedent for T3, run by hand and by neither the pre-commit hook nor CI.
+- Current-tree verification: `ls contrib/dev-tools/checks/tests/` lists the test; Automatic Checks of the 2981 specification names it.
+- Resolution reference: docs(issues): [#2981] name the existing bash test of a shell script as a precedent for t3
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787019412
+
+### F33 - Give the skill's reason for the review without a row
+
+- PR number: 3162
+- Source review ID: 6172743509
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4786922311
+- Concern: The 14:22 UTC log entry skips review 6171082328 as "not a listed reviewer"; `process-pr-review` processes every author and has no list of reviewers.
+- Solution: An appended log entry corrects the reason: the review carries no finding, so it needs no row, reply or fix. The earlier entry is not rewritten.
+- Current-tree verification: The correction entry in the Processing Log of this record.
+- Resolution reference: docs(pr-reviews): [#2003] correct the reason for the review without findings in the audit of PR #3162
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787020116
+
 ## Processing Log
 
 - 2026-12-03 14:22 UTC - Started audit. Review 6171476729 (da2ce7, `APPROVED`, submitted 2026-12-03 14:14 UTC on the head commit `docs(issues): [#2278] add order 12 for the review-round tool (#2982)`) has seven inline findings, recorded as F1 to F7. Each is fixed in its own commit, not yet pushed; the threads are open and have no reply yet, so the rows say `OPEN` and the reply URLs say `N/A`.
@@ -453,6 +525,7 @@ F8 to F28 are the 21 findings of CodeRabbit's review 6171804042 (`COMMENTED`), i
 - 2026-12-03 14:58 UTC - Round 2. Events since the last entry, in order. 14:32 UTC: CodeRabbit submitted review 6171804042 (`COMMENTED`, at the head before the round 1 audit commits): 21 findings, recorded as F8 to F28. 14:46 UTC: da2ce7 submitted review 6172050212 (`APPROVED`) with no finding; its one observation (the 2980 specification counts 490 audit files, the tree has 491 with this record) needs no change because the specification states its count at the base commit. 14:33 to 14:51 UTC: 20 fix commits, one per fixed finding. Pushed once. 14:55 UTC: replied on the three threads (F8 to F10) and posted one PR conversation response for F11 to F28, which names the review ID and every finding ID with its disposition and resolution reference. F16 is `NO_ACTION`: the schema and the template allow `enhancement`. The push dismissed both approvals of da2ce7.
 - 2026-12-03 14:58 UTC - 14:58 UTC: CodeRabbit submitted review 6172287901 (`COMMENTED`), a reply on the F9 thread that says the fix addresses the finding; no new finding. The F10 thread was already resolved when the threads were listed. Resolved the F8 and F9 threads after the replies. Refreshed the review threads with GraphQL: no unresolved thread remains.
 - 2026-12-03 15:25 UTC - Correction to the 14:22 UTC entry about review 6171082328 by `claude[bot]`: the reason it gives ("not a listed reviewer") is not a reason of `process-pr-review`, which processes every author. The review needs no row because it carries no finding: its body only says that automated review is disabled for a pull request from a fork, and it has no inline comment. It needs no reply and no fix.
+- 2026-12-03 15:28 UTC - Round 3. 14:59 UTC: CodeRabbit submitted review 6172316167 (`COMMENTED`), a reply on the F8 thread that says the fix addresses the finding; no new finding. 15:21 UTC: da2ce7 submitted review 6172743509 (`APPROVED`) with five findings, recorded as F29 to F33. Four fix commits and one audit correction commit followed, pushed once. 15:28 UTC: replied on the five threads, edited the pull request description for F30, and resolved the threads. Refreshed the review threads with GraphQL: no unresolved thread remains. The push dismissed the approval of da2ce7.
 
 ## Completion Rules
 
