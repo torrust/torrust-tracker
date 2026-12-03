@@ -49,8 +49,8 @@ One row for each independent concern, from CodeRabbit inline comments.
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3166-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F2 | review-finding:pr-3166-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3166-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F2 | review-finding:pr-3166-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3166-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -78,7 +78,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Read the M3 row on the current tree: the command has `-e "source of truth" -e "secondary source"` and no `|`.
 - Resolution reference: docs(issues): fix the repeated-text search in manual scenario M3
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788264863
 
 ### F3 - Search all documents covered by AC5 in M3
 
@@ -91,7 +91,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Read the M3 row on the current tree: the search root is `.` with `--include="*.md"` and the spec folder excluded.
 - Resolution reference: docs(issues): fix the repeated-text search in manual scenario M3
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788264863
 
 ## Processing Log
 
@@ -101,6 +101,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - 2026-12-03 16:47 UTC - Replied to F1 and resolved the thread after the push; recorded the reply URL.
 - 2026-12-03 16:51 UTC - CodeRabbit review 6174284148 and its reply 4788140945 confirm the F1 fix, but were written against the earlier head, where the reply URL still read `NA`. The URL was already recorded and the validator passed on the current head; no new finding.
 - 2026-12-03 16:55 UTC - Round 2: review 6174360914 by `coderabbitai[bot]` has one inline comment with two findings; added F2 and F3 after the fix commit and before replying.
+- 2026-12-03 16:58 UTC - Replied to F2 and F3 and resolved the thread after the push; recorded the reply URL.
 
 ## Completion Rules
 
