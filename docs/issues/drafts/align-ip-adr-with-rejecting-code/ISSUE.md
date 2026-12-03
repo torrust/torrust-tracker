@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "{issue-number}-align-ip-adr-with-rejecting-code-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 16:41"
+last-updated-utc: "2026-12-03 16:42"
 semantic-links:
   skill-links:
     - create-issue
@@ -293,7 +293,7 @@ What would change the decision again, and where to record it:
 - The empty values of the other optional parameters: they are already rejected.
 - Whether `event=` with no value should be accepted. BEP 3 says an `event` may be `empty`, "which
   is the same as not being present"; the code accepts the word `empty` and rejects no value. It
-  gets a separate issue (open question 6).
+  gets a separate issue, whose spec is drafted in [PR #3167](https://github.com/torrust/torrust-tracker/pull/3167) (open question 6).
 - Ignoring instead of rejecting a valid literal with `use_ip_from_query_string` off. That would be
   a code change; open question 5 says when it is considered, in a separate issue.
 
@@ -400,6 +400,7 @@ final verification and commit.
 - 2026-12-03 16:38 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3142 (da2ce7, review 6172904604): the dependency of T2 and of "In-place amendment or a new ADR" links PR #3165, the open spec for the ADR on amending and superseding ADRs.
 - 2026-12-03 16:40 UTC - Claude Code (Claude Opus 5.5) - Maintainer answers (PR comment 7385042131, items 7 and 8): open question 4, the issue is standalone; open question 6, `event=` with no value gets a separate issue, whose spec a separate session is drafting (no issue or pull request reference yet).
 - 2026-12-03 16:41 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3142 (da2ce7, review 6172904604): read `resolve_remote_client_addr`, `external_ip_for_loopback_connection` and step 10 of the v2-to-v3 migration guide; the guide's precedence list puts `network.external_ip` before the right-most `X-Forwarded-For` address, the reverse of the code. Background no longer says the guide describes the same order, and the Scope and T4 add the precedence list as a further stale statement.
+- 2026-12-03 16:42 UTC - Claude Code (Claude Opus 5.5) - Open question 6 and the Out of Scope bullet on `event=` link PR #3167, the open spec PR for that issue (no GitHub issue yet).
 
 ## Acceptance Criteria
 
@@ -506,8 +507,8 @@ session that owns PR #3142, on 2026-12-03; the answers are recorded in
 6. `event=` with no value is rejected, while BEP 3 says an `event` may be `empty`, "which is the
    same as not being present". Is the BEP's `empty` the word or the empty string, and do real
    clients send `event=`? Answered on 2026-12-03 (PR comment 7385042131, item 8): the maintainer
-   wants a separate issue for it. A separate session is drafting its spec; it has no issue or pull
-   request reference yet.
+   wants a separate issue for it. Its spec is drafted in [PR #3167](https://github.com/torrust/torrust-tracker/pull/3167) (open, not merged on
+   2026-12-03; no GitHub issue yet).
 
 ## Implementation Completion Review
 
