@@ -59,10 +59,12 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 | F9 | review-finding:pr-3165-f9 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3165-f10 | coderabbitai[bot] | Minor | correctness | ORIGINAL | NO_ACTION | SUPERSEDED |
 | F11 | review-finding:pr-3165-f11 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
-| F12 | review-finding:pr-3165-f12 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F12 | review-finding:pr-3165-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F13 | review-finding:pr-3165-f13 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3165-f14 | da2ce7 | Minor | link-integrity | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3165-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3165-f16 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F17 | review-finding:pr-3165-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -261,6 +263,32 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787795933
 
+### F16 - The threads of review 6171627972 ... each needed a reply and a row
+
+- PR number: 3165
+- Source review ID: 6173708679
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3165#pullrequestreview-6173708679
+- Concern: The body of review 6173708679 asked for a reply and a row for the two CodeRabbit threads r4787355649 and r4787355673, which were resolved without either.
+- Solution: Rows F10 and F11 and their replies exist since round 3; this row records the body finding itself. The round 3 log entry named the wrong finding for this body, and a correction entry says so.
+- Current-tree verification: Read rows F10, F11 and their reply URLs in this record.
+- Resolution reference: docs(pr-reviews): [PR 3165] address round 3 findings
+- Follow-up PR URL: NA
+- Reply URL: N/A
+
+### F17 - No review-anchored row for the body finding, and F12 severity
+
+- PR number: 3165
+- Source review ID: 6174170014
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4788051209
+- Concern: The log said the body finding of review 6173708679 was the description item (it was the two threads), there was no review-anchored row for it, and row F12 recorded Minor where the source review body said Nit.
+- Solution: Row F16 is the review-anchored row, F12 is Nit, and a correction entry names the rewritten log statement.
+- Current-tree verification: Read rows F12 and F16 and the processing log.
+- Resolution reference: docs(pr-reviews): [PR 3165] correct the round 3 body finding and the F12 severity
+- Follow-up PR URL: NA
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-03 14:25 UTC - Started audit before the first reply. Review 6171592997 by `claude[bot]` is not from a listed reviewer account and was not processed; the maintainer was told.
@@ -272,6 +300,8 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - 2026-12-03 16:19 UTC - Round 3: review 6173277161 by `coderabbitai[bot]` (threads r4787355649 and r4787355673, resolved by mistake with no reply, see the next entry) and review 6173708679 by `da2ce7` (3 inline findings; its body finding on the description is the earlier review's missing row, F12). Rows F10 to F15.
 - 2026-12-03 16:19 UTC - Correction: the two CodeRabbit threads of review 6173277161 were resolved in the same loop as round 2, without being read or answered. They are processed here. Entries rewritten in place: the processing-log entries of 14:29 and 15:55 now cite commit subjects instead of commit ids (F11, F14), and the F6 solution says T3 gained the rule in round 3 (F15).
 - 2026-12-03 16:23 UTC - Round 3 fixes and audit pushed (after "docs(pr-reviews): [PR 3165] address round 3 findings"); replied to F10, F11, F13, F14 and F15, updated the description and posted the conversation comment for F12. Threads are resolved after the validator runs.
+- 2026-12-03 16:44 UTC - Round 4: review 6174170014 by `da2ce7` (APPROVED) has one nit, F17, and its body finding F16 is the review 6173708679 body (the two threads, rows F10 and F11). CodeRabbit comments 4787817477 and 4787818610 followed the round 3 push; the second withdraws its finding and the first read `Reply URL: PENDING` from the earlier commit, so neither adds a finding.
+- 2026-12-03 16:44 UTC - Correction: the round 3 entry said the body finding of review 6173708679 was the description item; it was the two CodeRabbit threads (F10, F11) and the description item is the inline finding F13. Row F12's severity was also changed from Minor to Nit to match its source. This entry names both rewrites.
 
 ## Completion Rules
 
