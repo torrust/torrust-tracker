@@ -42,16 +42,21 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-All rows come from CodeRabbit review 6179138267. The `claude[bot]` review 6179091893 is from an
+F1-F5 come from CodeRabbit review 6179138267 and F6-F10 from its review 6179341221, posted on the pushed fix head. The `claude[bot]` review 6179091893 is from an
 account outside the processed reviewers and was not processed; the maintainer was told.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3172-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3172-f2 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3172-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3172-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3172-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3172-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3172-f2 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3172-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3172-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3172-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3172-f6 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3172-f7 | coderabbitai[bot] | Minor | metadata | ORIGINAL | NO_ACTION | SUPERSEDED |
+| F8 | review-finding:pr-3172-f8 | coderabbitai[bot] | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3172-f9 | coderabbitai[bot] | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3172-f10 | coderabbitai[bot] | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -66,7 +71,7 @@ account outside the processed reviewers and was not processed; the maintainer wa
 - Current-tree verification: `git grep -n "working hypothesis" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test docs/issues/open/2392-test-isolation/EPIC.md` lists the spec, the evidence and the EPIC row; `git grep -n "tracker.s own listener" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test` finds no remaining claim.
 - Resolution reference: docs(issues): [#3171] present the late release as a hypothesis until the holder is named
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792142810
 
 ### F2 - Define deadlines for readiness waits
 
@@ -79,7 +84,7 @@ account outside the processed reviewers and was not processed; the maintainer wa
 - Current-tree verification: `git grep -n "absolute deadline" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md` finds the new paragraph.
 - Resolution reference: docs(issues): [#3171] require absolute deadlines for every awaited operation in the plan
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792143295
 
 ### F3 - Specify the required test-design review
 
@@ -92,7 +97,7 @@ account outside the processed reviewers and was not processed; the maintainer wa
 - Current-tree verification: `git grep -n "prose-first" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md` lists the T2 and T4 rows.
 - Resolution reference: docs(issues): [#3171] require the test-design review loop in the test-producing tasks
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792143769
 
 ### F4 - Make the alternative contract acceptance criteria explicit
 
@@ -105,7 +110,7 @@ account outside the processed reviewers and was not processed; the maintainer wa
 - Current-tree verification: `git grep -n "re-approved before T3" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md` finds the AC3 text.
 - Resolution reference: docs(issues): [#3171] define the acceptance criteria of the bounded-wait alternative
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792144241
 
 ### F5 - Record the commands needed for the recheck
 
@@ -118,11 +123,80 @@ account outside the processed reviewers and was not processed; the maintainer wa
 - Current-tree verification: `git grep -n "seq 300\|seq 200\|seq 1000" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test/manual-verification-evidence.md` finds the commands.
 - Resolution reference: docs(issues): [#3171] record the exact reproduction commands in the evidence
 - Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792144756
+
+### F6 - Order 12 appears only in the table and the log
+
+- PR number: 3172
+- Source review ID: 6179341221
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792127640
+- Concern: Delivery Strategy does not say why order 12 is in scope, or whether it gates AC2.
+- Solution: Added a paragraph to the EPIC Delivery Strategy: order 12 is in scope as an intermittent suite failure, is independent of the other orders and does not gate AC2 beyond the existing repeated-run rule; the #1488 out-of-scope entry applies if T1 needs shutdown-ordering changes.
+- Current-tree verification: `git grep -n "Order 12 (#3171)" docs/issues/open/2392-test-isolation/EPIC.md` finds the paragraph.
+- Resolution reference: docs(issues): [#3171] say in the EPIC why order 12 is in scope
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F7 - The branch name does not follow the create-issue skill
+
+- PR number: 3172
+- Source review ID: 6179341221
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792127651
+- Concern: The spec-only branch should be named `{issue-number}-{short-description}-spec` and `branch:` set to it; the current name starts with the EPIC number.
+- Solution: No change: the finding itself says the `branch:` value matches the PR branch, so the record is accurate, and renaming the head branch of an open pull request closes the pull request and drops its review threads. The coordinator started this work on that branch name. The maintainer is told so he can ask for a rename if he wants one.
+- Current-tree verification: `git rev-parse --abbrev-ref HEAD` gives `2392-flaky-udp-release-test-spec`, equal to the `branch:` value in the spec frontmatter.
+- Resolution reference: N/A
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F8 - The registration holds no clone of the socket
+
+- PR number: 3172
+- Source review ID: 6179341221
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792127662
+- Concern: The spec lists the registration and `Launcher::check` as socket-clone candidates, but neither holds the socket `Arc`.
+- Solution: Removed them from the candidate list and named the request processor clone as the only socket clone in the receive loop.
+- Current-tree verification: `sed -n 217,227p packages/udp-server/src/server/launcher.rs` shows `check` cloning only the service binding; `git grep -n "hold no socket clone" docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md` finds the new text.
+- Resolution reference: docs(issues): [#3171] drop the registration from the socket-clone candidates
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F9 - The checkpoints and criteria leave out template lines
+
+- PR number: 3172
+- Source review ID: 6179341221
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792127666
+- Concern: The spec omits two checkpoint lines and the documentation criterion of the issue template, and the evidence file omits "Failures and Follow-up".
+- Solution: Added the two checkpoints, the documentation criterion and a "Failures and Follow-up" section to the evidence file.
+- Current-tree verification: `git grep -n "Independent reviewer replies\|Documentation is updated\|Failures and Follow-up" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test` finds all three.
+- Resolution reference: docs(issues): [#3171] add the template checkpoints, criterion and evidence section
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F10 - The progress log and last-updated-utc still stop at the draft
+
+- PR number: 3172
+- Source review ID: 6179341221
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792127676
+- Concern: The log and `last-updated-utc` were not updated when the spec moved to `open/` and was approved.
+- Solution: Added log lines for the approval, the issue, the move and the first review round, and updated `last-updated-utc`.
+- Current-tree verification: `git grep -n "Maintainer approved the spec" docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md` finds the entry.
+- Resolution reference: docs(issues): [#3171] log the approval, the move to open and the first review round
+- Follow-up PR URL: N/A
 - Reply URL: N/A
 
 ## Processing Log
 
 - 2026-12-03 21:58 UTC - Started audit.
+- 2026-12-03 21:59 UTC - CodeRabbit submitted review 6179341221 on head ee1291912 (the F1-F5 fixes and this audit, pushed before).
+- 2026-12-03 22:00 UTC - Replied on the five threads of F1-F5 (times in GitHub: 22:00:41 to 22:00:51 UTC); the reply URLs are in the detail entries.
+- 2026-12-03 22:01 UTC - Resolving the threads of F1, F3 and F5 also resolved the five new F6-F10 threads by mistake, because the thread list held them; the five were reopened at once. F2 and F4 were already resolved by CodeRabbit.
+- 2026-12-03 22:15 UTC - Added F6-F10 and committed the fixes for F6, F8, F9 and F10 (F7 is NO_ACTION, see its detail entry).
 
 ## Completion Rules
 
