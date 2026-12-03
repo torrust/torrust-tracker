@@ -216,6 +216,8 @@ need handling in every consumer.
 - **Positive**: tolerance decisions are driven by data (the rejection counters) and can be undone.
 - **Negative**: a client with a malformed value is rejected until someone shows evidence and a
   tolerance is registered, so the maintainers will occasionally get a compatibility bug report.
+- **Negative**: a closed-source client with a malformed value stays rejected, because no evidence about it counts
+  (rule 3); only its vendor fixing the value ends the rejection.
 - **Negative**: the rejection counter and per-tolerance metrics are new work, and the client-family
   label needs a bounded cardinality.
 - **Negative**: the existing leniencies in the inventory are inconsistent with the rule until each
@@ -249,9 +251,9 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
   to mistake for a reason to be tolerant although no client was found that sends the value. Rule 3 also says how the
   rejection metric of rule 5 is read: a closed-source client family in it does not justify a tolerance. This narrows
   the reason recorded under "Strict by default with no exceptions": a widely deployed client that cannot be fixed may
-  now be locked out when it is closed source; the alternative stays rejected for open-source clients, and its text is
-  not edited, as an amendment keeps Alternatives Considered unchanged. The core decision and the other rules are
-  unchanged.
+  now be locked out when it is closed source, and a Consequences line says so. The alternative stays rejected for
+  open-source clients; this amendment chooses to leave the alternative's text as written, so it still shows the reason
+  given when the ADR was accepted. The core decision and the other rules are unchanged.
 
 ## References
 

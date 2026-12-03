@@ -54,7 +54,9 @@ Findings:
   which turns `-2` into the same answer as `-1` by accident.
 - On HTTP, a negative is rejected by chihaya and aquatic, mapped to the default by opentracker (and a non-number is a
   400 there), and kept by the JavaScript tracker: `Number("-1")` is truthy, so `-1` survives `Math.min` and the peer
-  loop (`peers.length < numwant`, `lib/server/swarm.js` line 152) returns no peers. Only `0` and a non-number select its
+  loop (`peers.length < numwant`,
+  [`lib/server/swarm.js#L152`](https://github.com/webtorrent/bittorrent-tracker/blob/4ad7c6da7de982b6b92261cc92778d12edb078ff/lib/server/swarm.js#L152))
+  returns no peers. Only `0` and a non-number select its
   default. This is the data for D4.
 
 ## History of the opentracker tolerance
