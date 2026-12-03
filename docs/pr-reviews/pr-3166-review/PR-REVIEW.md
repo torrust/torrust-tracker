@@ -49,6 +49,8 @@ One row for each independent concern, from CodeRabbit inline comments.
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3166-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3166-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F3 | review-finding:pr-3166-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -65,6 +67,32 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788120966
 
+### F2 - Fix the grep alternation in M3
+
+- PR number: 3166
+- Source review ID: 6174360914
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788200630
+- Concern: In the raw file the M3 command wrote `\|` inside a `grep -E` pattern, where it reads as a literal pipe, so a document with only one of the two phrases would be missed. (In the rendered table GitHub shows `|`, but the raw file is what an agent copies.)
+- Solution: The command now uses two `-e` patterns and has no pipe character.
+- Current-tree verification: Read the M3 row on the current tree: the command has `-e "source of truth" -e "secondary source"` and no `|`.
+- Resolution reference: docs(issues): fix the repeated-text search in manual scenario M3
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F3 - Search all documents covered by AC5 in M3
+
+- PR number: 3166
+- Source review ID: 6174360914
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788200630
+- Concern: The M3 search covered only `AGENTS.md`, `docs` and `.claude`, so a duplicate in a root README or a package-local agent file would be missed. This was the second finding in the same inline comment as F2.
+- Solution: The command now searches every Markdown file from the repository root, excluding this spec's folder, `.git` and `target`; each hit is read.
+- Current-tree verification: Read the M3 row on the current tree: the search root is `.` with `--include="*.md"` and the spec folder excluded.
+- Resolution reference: docs(issues): fix the repeated-text search in manual scenario M3
+- Follow-up PR URL: NA
+- Reply URL: NA
+
 ## Processing Log
 
 - 2026-12-03 16:45 UTC - Started audit.
@@ -72,6 +100,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - 2026-12-03 16:45 UTC - CodeRabbit issue comment 7385164778 is a review-in-progress notice and carries no finding.
 - 2026-12-03 16:47 UTC - Replied to F1 and resolved the thread after the push; recorded the reply URL.
 - 2026-12-03 16:51 UTC - CodeRabbit review 6174284148 and its reply 4788140945 confirm the F1 fix, but were written against the earlier head, where the reply URL still read `NA`. The URL was already recorded and the validator passed on the current head; no new finding.
+- 2026-12-03 16:55 UTC - Round 2: review 6174360914 by `coderabbitai[bot]` has one inline comment with two findings; added F2 and F3 after the fix commit and before replying.
 
 ## Completion Rules
 
