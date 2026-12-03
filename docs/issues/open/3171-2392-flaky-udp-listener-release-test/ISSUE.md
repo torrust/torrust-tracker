@@ -108,6 +108,10 @@ The maintainer decided to wait after the first report; the second occurrence reo
 | Failed startup cleanup | `start_jobs` (`src/app.rs`) | Returns only after every started listener has released its address, within the shutdown deadline. |
 | Reservation in the test | Test | Holds the HTTP port until the application is started; asserts the cause of the failure. |
 
+Every awaited operation in the regression test and in the cleanup it covers (the wait for the
+UDP receive loop task, `start_jobs`' wait for all jobs, and any readiness wait) runs under an
+absolute deadline, so a stalled release fails the test with the address named instead of hanging.
+
 Candidate causes to check in T1, in the order the code reaches them: the receive loop future
 (`Launcher::run_udp_server_main`) outliving the join that supervises it; clones of the socket
 `Arc` held by request processors or by the registration (`ServiceRegistration`, `Launcher::check`);
