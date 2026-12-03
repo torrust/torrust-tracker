@@ -467,8 +467,11 @@ If D5 or D6 drops a tool, its criteria are marked not applicable with a link to 
   the head-change test of the approve-runs helper. The command depends on D3:
   - Option A or B (a crate): `cargo test -p <tool crate>`.
   - Option C (shell scripts): the command that runs the script tests. T3 chooses how the scripts
-    are tested and writes the exact command here before T6. The repository has no test runner
-    for shell scripts today, so this choice is part of the comparison in T3. `linter all` also
+    are tested and writes the exact command here before T6. The repository has no test framework
+    for shell scripts today. It has one precedent that T3 can weigh:
+    `contrib/dev-tools/checks/tests/test-format-project-words.sh` tests
+    `format-project-words.sh`, is run by hand with `bash`, and is run by neither the pre-commit
+    hook nor CI. This choice is part of the comparison in T3. `linter all` also
     runs `shellcheck` on the scripts.
 - Only if D3 chooses a crate: `cargo machete`, and for the registration
   `cargo metadata --no-deps --format-version 1` and
