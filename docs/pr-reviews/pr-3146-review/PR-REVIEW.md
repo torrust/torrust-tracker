@@ -36,6 +36,8 @@ Reviews processed: da2ce7 6166314293 (APPROVED; F1 to F6 inline, F7 from its bod
 
 Round 2: da2ce7 6175373824 (APPROVED; F8 to F15 inline). The rest of its body is a summary, checks and verdict; its note that the amendment request is recorded only in the author's text is covered by F9. The rest of the da2ce7 body is a summary, checks and verdict with no further request. The `claude` review only says its automated review is disabled for fork pull requests and has no row. The CodeRabbit conversation comment reports that its review limit was reached and has no finding.
 
+Round 3: coderabbitai[bot] 6175706453 (COMMENTED; F16 inline). The rest of its body repeats F16 and holds tool settings.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3146-f1 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -53,6 +55,7 @@ Round 2: da2ce7 6175373824 (APPROVED; F8 to F15 inline). The rest of its body is
 | F13 | review-finding:pr-3146-f13 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3146-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3146-f15 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3146-f16 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -251,6 +254,19 @@ Round 2: da2ce7 6175373824 (APPROVED; F8 to F15 inline). The rest of its body is
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789111940
 
+### F16 - The JavaScript tracker keeps a negative HTTP numwant
+
+- PR number: 3146
+- Source review ID: 6175706453
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789270797
+- Concern: The evidence and the D4 context said bittorrent-tracker reads HTTP `numwant=-1` as its default; `Number("-1")` is truthy, so `-1` survives `Math.min` and the swarm returns no peers.
+- Solution: The evidence table row, the HTTP summary and the D4 context now say a negative is kept and returns no peers, and only `0` and a non-number select the default.
+- Current-tree verification: In the clone at `4ad7c6da7de982b6b92261cc92778d12edb078ff`, `lib/server/parse-http.js` lines 31-34 and `lib/server/swarm.js` line 152 (`peers.length < numwant`) confirm it.
+- Resolution reference: docs(issues): correct the JavaScript tracker's negative numwant reading
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-03 17:25 UTC - Started audit for review 6166314293 (da2ce7, submitted 2026-12-03 08:43 UTC on the head whose last commit was `docs(issues): draft the specification for num_want parity across UDP and HTTP`). Verified the six inline findings and the body finding against the current tree; fixed F1, F2, F4, F5 and F6 in the spec and ran the F3 reproduction.
@@ -258,6 +274,7 @@ Round 2: da2ce7 6175373824 (APPROVED; F8 to F15 inline). The rest of its body is
 - 2026-12-03 17:56 UTC - Correction (F11): the two entries above were edited in place to replace two branch commit ids with commit subjects; nothing else in them changed.
 - 2026-12-03 17:56 UTC - Started round 2 for review 6175373824 (da2ce7, submitted 2026-12-03 17:52 UTC). Fixed F8 to F15; retitled the PR (F9) and edited comment 7386584781 (F11).
 - 2026-12-03 18:00 UTC - Pushed round 2 (head commit `docs(pr-reviews): record review round 2 of PR 3146`), replied on the eight threads and posted the consolidated response https://github.com/torrust/torrust-tracker/pull/3146#issuecomment-7387450704; recorded the reply URLs.
+- 2026-12-03 18:13 UTC - Started round 3 for review 6175706453 (coderabbitai[bot], submitted 2026-12-03 18:11 UTC). Verified F16 against the bittorrent-tracker clone and fixed it in the evidence file and the spec.
 
 ## Completion Rules
 
