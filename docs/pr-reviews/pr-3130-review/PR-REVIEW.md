@@ -248,6 +248,8 @@ Six inline findings came from review 6141655949, five from reviews 6141803012 an
 - 2026-12-02 00:45 UTC - A further inline finding raised ambiguous commit abbreviations and the scan's use of working-tree content.
 - 2026-12-02 01:04 UTC - The pull-request author account replied to that finding at 01:04:21 UTC, citing the qualified wording and the candidate follow-up.
 - 2026-12-02 01:04 UTC - A follow-up comment at 01:04:57 UTC accepted the wording correction and left the committed-content concern open; the thread remained open.
+- 2026-12-02 16:20 UTC - A maintainer's [pull-request conversation comment](https://github.com/torrust/torrust-tracker/pull/3130#issuecomment-7351800372) raised stale Agent Skill placement guidance, the scope of workflow policy advice, commit-id scan wording, the need to file the audit-source follow-up, and the retrospective assessment. It has no submitted-review ID or inline thread, so it is recorded here without a Findings row.
+- 2026-12-03 07:57 UTC - The Agent Skill guidance and issue row were corrected by `docs(skills): [#3073] scope nested links to Agent Skills`; workflow policy advice was narrowed by `docs(skills): [#3073] defer Actions policy assessment to administrator`; scan wording was clarified by `docs(skills): [#3073] clarify commit-id scan explanation`; the audit-source gap remains an open candidate follow-up with an issue draft awaiting filing; and reusable lessons were recorded by `docs(issues): [#3073] record review lessons in retrospective`. A browser retry and prior node results were recorded by `docs(issues): [#3073] record browser retry and node checks`. A response to the conversation comment has been drafted but has not been posted.
 
 ## Completion Rules
 
