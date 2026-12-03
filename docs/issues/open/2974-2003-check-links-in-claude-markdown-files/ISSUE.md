@@ -110,9 +110,12 @@ Two places can close the local gap. Both were looked at; the choice is decision 
   the changed configuration, because that needs an edit of the tracked `lychee.toml`.
 - **The linter (torrust/torrust-linting).** It could name `.claude/**/*.md` as it names
   `.github/**/*.md`, or take the extra folders from configuration. This needs an issue and a
-  change there, a release, and a version bump here in the four places that pin
+  change there, a release, and a version bump here in the seven places that pin
   `torrust-linting@0.2.0`: `.github/workflows/testing.yaml`, `.github/workflows/docs-lint.yaml`,
-  `.github/workflows/copilot-setup-steps.yml` and the `setup-dev-environment` skill. No open
+  `.github/workflows/copilot-setup-steps.yml`, the skills `setup-dev-environment` and
+  `install-linter`, `.claude/skills/run-linters/references/linters.md` and
+  `contrib/dev-tools/workflow-benchmarks/run-testing-baseline.sh`. The search that finds them is
+  `git grep -n 'torrust-linting@' -- . ':!docs/issues' ':!docs/pr-reviews'`. No open
   issue in torrust/torrust-linting covers this (checked on 2026-12-03; its two open issues are
   about `shellcheck` exclusions and `clippy` flags).
 
@@ -149,7 +152,7 @@ The maintainer has not decided these. Each has a recommendation.
 | Option                                                                                           | Pros                                                                                                                             | Cons                                                                                                                                                                                         |
 | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A. `hidden = true` in `lychee.toml`, with `exclude_path` entries for hidden folders not to check | One file in this repository. No release to wait for. Tried with `lychee` directly (see Background). Covers a future hidden folder too. | `lychee` enters every hidden folder, tracked or not, so each one that must not be checked needs an exclusion (`.tmp/`, `.claude/worktrees/`, others found in task T2). A new one can fail the check on one machine only. |
-| B. Change torrust-linting to pass `.claude/**/*.md`, as it does for `.github`                    | The file list stays explicit. Other repositories that use the linter get it too.                                                 | An issue, a change and a release in another repository, then a version bump here in four places. A second hard-coded folder name in the linter.                                              |
+| B. Change torrust-linting to pass `.claude/**/*.md`, as it does for `.github`                    | The file list stays explicit. Other repositories that use the linter get it too.                                                 | An issue, a change and a release in another repository, then a version bump here in seven places. A second hard-coded folder name in the linter.                                              |
 | C. A now, and an issue in torrust-linting so that the folders become configurable there          | The gap closes at once, and the durable design is tracked.                                                                       | Two steps. The repository setting may stay after the linter changes.                                                                                                                         |
 
 Recommendation: C. The repository setting was shown to work and closes the gap at once. The
@@ -194,7 +197,7 @@ Strategy: one small work stream. The change is low risk and the tasks follow eac
 | T2  | TODO   | Show the gap like-for-like and list the hidden folders       | M1 is recorded: a broken link in a skill, on a throwaway branch, passes `linter lychee`. The evidence also lists every hidden folder with Markdown files in a checkout, tracked or not, as input for T3.     |
 | T3  | TODO   | Compare the designs of the fix                               | With option A or C of D1: the list of `exclude_path` entries, with the reason for each, compared with the file list before. With option B: the proposed change in torrust-linting. Recorded in the evidence. |
 | T4  | TODO   | Apply the local fix                                          | `linter lychee` lists every tracked Markdown file under `.claude/` (checked with `--dump-inputs`) and no untracked hidden folder. `linter all` exits `0`.                                                    |
-| T5  | TODO   | File the torrust-linting issue (only with option B or C)     | The issue exists in torrust/torrust-linting and is linked here. With option B this task also covers the release and the version bump in the four places that pin the version.                                |
+| T5  | TODO   | File the torrust-linting issue (only with option B or C)     | The issue exists in torrust/torrust-linting and is linked here. With option B this task also covers the release and the version bump in every place that pins the version (seven today; see Background for the search).                                |
 | T6  | TODO   | Widen the online link check (only with option A of D2)       | The workflow's file list has `'.claude/**/*.md'`. A manual run of the workflow is recorded, and any failing external URL is fixed or excluded with a documented reason.                                      |
 | T7  | TODO   | Fix the broken links the widened checks find                 | None is expected for local links (0 errors today). Each fixed link is listed in the evidence.                                                                                                                |
 | T8  | TODO   | Update the `run-linters` skill                               | The skill says that the link check covers `.claude/` and `.github/`, and how. `lychee.toml` comments explain each new entry.                                                                                 |
