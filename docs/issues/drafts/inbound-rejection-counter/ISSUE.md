@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/inbound-rejection-counter/ISSUE.md
 branch: "docs/inbound-rejection-counter-spec"
 related-pr: null
-last-updated-utc: "2026-12-02 18:33"
+last-updated-utc: "2026-12-03 17:27"
 semantic-links:
   skill-links:
     - create-issue
@@ -293,14 +293,14 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                                           | Notes / Expected Output                                                                                                                                                  |
 | --- | ------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| T1  | TODO   | Settle the event contract boundary with the maintainer         | Decision recorded (Open Questions 1, 2): Option 1 or 2, shared or per-layer metric name. Output: updated spec, and ADR or amendment if needed. Blocks T2 onward.           |
+| T1  | TODO   | Settle the event contract boundary with the maintainer         | Decision recorded (Open Questions 1, 2, 8): Option 1 or 2, shared or per-layer metric name, and the AC8 tolerance for the rejection-path microbenchmark. Output: updated spec, and ADR or amendment if needed. Blocks T2 onward.           |
 | T2  | TODO   | Closed `field` and `reason` enums on UDP and HTTP rejections   | `udp-protocol`, `udp-core`, `http-protocol` errors expose a bounded field and reason. Verified by unit tests per variant, built with the test-development loop below. Depends on T1.                                  |
 | T3  | TODO   | Bounded client-family derivation                               | One shared function from `PeerId` to a closed family name, in an in-tree package both producers depend on: `torrust-tracker-primitives` (`packages/primitives`), which `udp-core`, `udp-server`, `http-core` and `axum-http-server` already depend on and which already depends on the crates.io crate `torrust-peer-id` (no release of that external crate is needed); unit tests for every known client, `other`, `unknown`, built with the test-development loop below. Depends on T1.                                         |
 | T4  | TODO   | Rejection event and counter in `udp-server`                    | Event raised for parse-level and conversion-level rejections; listener increments the counter with the labels above; test that a malformed announce increments it, built with the test-development loop below. T2, T3 |
 | T5  | TODO   | Rejection event and counter in `http-core` / `axum-http-server`| Same for HTTP, including the parser/extractor failures that today skip the event bus; tests built with the test-development loop below. T2, T3                                                                             |
 | T6  | TODO   | Expose and document the counter                                | Present in `GET /api/v1/metrics` in both formats (`format=json` and `format=prometheus`, per the stats and metrics endpoints ADR); `/api/v1/stats` unchanged; descriptions registered; doc page lists labels and their closed values. T4, T5                               |
 | T7  | TODO   | Per-field parity tests                                         | One test per field in the ADR scope driving UDP and HTTP to accept/refuse including conversion; harness reusable by the per-leniency issues; built with the test-development loop below. T2                          |
-| T8  | TODO   | Performance and cardinality check                              | Benchmark the announce path before and after with the procedure of AC8; test that a hostile sequence of random peer ids and values adds no new series. T4, T5   |
+| T8  | TODO   | Performance and cardinality check                              | Measure with the instruments and pass rules of AC8 (rejection-path microbenchmark and end-to-end UDP load test), record every run in issue-local `performance-evidence.md`; test that a hostile sequence of random peer ids and values adds no new series (AC7). The rejection-path microbenchmark is added in its own commit before any production change if none exists. T4, T5   |
 
 ### Test-development loop for T2 to T5 and T7
 
@@ -344,6 +344,7 @@ owns the decision for its field; the parity test only pins the verdict that issu
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
 - [ ] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
@@ -351,6 +352,7 @@ owns the decision for its field; the parity test only pins the verdict that issu
 
 - 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5) - Drafted the spec after verifying Agreements 5 and 7 against `torrust/develop` (`7db78c6a5`); no duplicate issue found.
 - 2026-12-02 18:33 UTC - Claude Code (Sonnet 5.5) - Addressed the 7 CodeRabbit findings of round 1 (protocol in the query, bounded family in the event, parity-test fields, AC8 procedure, test loop, concrete manual scenarios).
+- 2026-12-03 17:27 UTC - Claude Code (Opus 5.5) - Addressed review 6166430950 (da2ce7) and the CodeRabbit follow-ups 4774362336 and 4774465848: ADR readings (Agreements 3 and 5, Option 3 needs an amendment), protocol label values, metrics endpoint `/api/v1/metrics`, in-tree package for the client family, AC8 pass rules and instruments, one parity-test rule, full manual commands and the disposable script rationale.
 
 ## Acceptance Criteria
 
@@ -373,12 +375,22 @@ owns the decision for its field; the parity test only pins the verdict that issu
       that list has no case.
 - [ ] AC7: A test sending many distinct random peer ids and values leaves the number of series
       unchanged beyond the closed label sets.
-- [ ] AC8: The announce success path shows no regression in the existing benchmarks
-      (`http_tracker_core_benchmark`, `udp_tracker_core_benchmark`). Procedure: run each benchmark on
-      the same machine, build profile, configuration and load, at least 5 times on `develop` and 5
-      times on the branch; compare the medians. The maintainer sets the acceptable difference when
-      reviewing the numbers, since the project defines no threshold; the numbers and the commands go
-      in the issue evidence.
+- [ ] AC8: Performance evidence follows
+      [Recording Before-and-After Evidence](../../../benchmarking.md#recording-before-and-after-evidence)
+      and the `run-benchmarks` skill, and every run is recorded in issue-local
+      `performance-evidence.md`. Instruments: a Criterion microbenchmark of the changed code (a
+      malformed UDP announce and a malformed HTTP announce, from the refused value to the event being
+      sent, including the client-family derivation), and the end-to-end UDP load test with
+      `share/default/config/tracker.udp.benchmarking.toml`. The existing `udp_tracker_core_benchmark`
+      and `http_tracker_core_benchmark` time successful announces only (the UDP one with events
+      disabled), so they do not run the rejection path and are not the instruments. Baseline on the
+      commit the branch starts from plus benchmark-only commits, built in its own detached worktree;
+      3 Criterion runs and 5 load-test runs of 30 seconds, before and after, on the same machine with
+      the same build profile, configuration and load. Pass rules: the load-test after mean is not
+      below the lowest baseline run, and each after Criterion median is not above the highest
+      baseline median. The rejection-path microbenchmark deliberately adds work (the event and the
+      family derivation), so for it the expected cost or an explicit tolerance is agreed with the
+      maintainer in T1, before the after measurement (Open Question 8).
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -392,7 +404,7 @@ owns the decision for its field; the parity test only pins the verdict that issu
 - `linter all`
 - Unit tests for the enums, the client-family function and each listener
 - Parity tests (AC6) and the cardinality test (AC7)
-- Existing announce benchmarks before and after (AC8)
+- Rejection-path microbenchmark and end-to-end UDP load test before and after, against the pass rules of AC8
 - Pre-push checks
 
 ### Manual Verification Scenarios
@@ -401,16 +413,40 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario                                   | Human-oriented command/steps                                                                                              | Expected Result                                                                                         | Status | Evidence                                     |
 | --- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | Malformed UDP announce is counted          | Start the tracker (`cargo run` with `TORRUST_TRACKER_CONFIG_TOML_PATH=share/default/config/tracker.development.sqlite3.toml`). Read the counter (`curl -s -H "Authorization: Bearer MyAccessToken" "http://127.0.0.1:1212/api/v1/metrics?format=prometheus" \| grep inbound_value_rejections`) and record the matching sample (or its absence). Send one UDP announce with a negative `left` (connect first, then the announce) using the disposable script below. Read the counter again | The matching sample (`field="left"`, `reason="negative"`, the UDP protocol label, the client family of the peer id used) increased by exactly one; no other sample changed | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | The same value over HTTP is counted        | With the same tracker, record the HTTP counter, then send `curl -s "http://127.0.0.1:7070/announce?info_hash=%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00&peer_id=-qB0000-000000000001&port=6881&left=-1&uploaded=0&downloaded=0"`, and read it again. Also read the JSON form: `curl -s -H "Authorization: Bearer MyAccessToken" "http://127.0.0.1:1212/api/v1/metrics?format=json"` | The response is a bencoded `failure reason`; the HTTP sample with the same `field` and `reason` increased by exactly one; `sum by (server_binding_protocol, field, reason)` shows both protocols with the same verdict | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | Hostile peer ids do not grow the series    | Count the series (`... \| grep -c inbound_value_rejections_total`), run the disposable script to send 1000 malformed announces with random peer ids and values over both protocols, count the series again | The number of series is the same before and after the 1000 requests beyond the closed label sets; the counter totals increased by 1000 | TODO   | `manual-verification-evidence.md` section V3 |
+| M1  | Malformed UDP announce is counted          | Steps 1 to 3 below, then read the UDP samples (`curl -s -H "Authorization: Bearer MyAccessToken" "http://127.0.0.1:1212/api/v1/metrics?format=prometheus" \| grep '^udp_tracker_server_inbound_value_rejections_total{'`) and record the matching sample (or its absence). Send one UDP announce with a negative `left` (the script connects first): `cargo run --manifest-path docs/issues/open/{number}-inbound-rejection-counter/manual-verification/send-malformed-announces/Cargo.toml -- udp --tracker 127.0.0.1:6969 --left=-1 --peer-id -qB0000-000000000001`. Read the samples again | The sample with `field="left"`, `reason="negative"`, `server_binding_protocol="udp"` and the client family of `-qB0000-` increased by exactly one; no other sample changed | TODO   | `manual-verification-evidence.md` section V1 |
+| M2  | The same value over HTTP is counted        | With the same tracker, read the HTTP samples (`curl -s -H "Authorization: Bearer MyAccessToken" "http://127.0.0.1:1212/api/v1/metrics?format=prometheus" \| grep '^http_tracker_core_inbound_value_rejections_total{'`), then send `curl -s "http://127.0.0.1:7070/announce?info_hash=%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00&peer_id=-qB0000-000000000001&port=6881&left=-1&uploaded=0&downloaded=0"`, and read them again. Also read the JSON form: `curl -s -H "Authorization: Bearer MyAccessToken" "http://127.0.0.1:1212/api/v1/metrics?format=json"` | The response is a bencoded `failure reason`; the HTTP sample with `field="left"`, `reason="negative"` and `server_binding_protocol="http"` increased by exactly one; the JSON form shows the same values; grouping by `server_binding_protocol, field, reason` shows the UDP and the HTTP sample with the same verdict | TODO   | `manual-verification-evidence.md` section V2 |
+| M3  | Hostile peer ids do not grow the series    | Count the sample lines of both counters (`curl -s -H "Authorization: Bearer MyAccessToken" "http://127.0.0.1:1212/api/v1/metrics?format=prometheus" \| grep -c '^[a-z_]*inbound_value_rejections_total{'`; `grep -c` prints `0` and exits 1 when there is none), and read their sum. Send 500 malformed announces over UDP and 500 over HTTP, each with a random peer id and a random malformed value: `cargo run --manifest-path docs/issues/open/{number}-inbound-rejection-counter/manual-verification/send-malformed-announces/Cargo.toml -- flood --udp-tracker 127.0.0.1:6969 --http-tracker http://127.0.0.1:7070 --count 500`. Count the sample lines again, run the same flood a second time (new random peer ids), and count once more | The counter totals increased by 1000 after each flood; the second flood leaves the number of sample lines unchanged (only label combinations from the closed sets exist, so new peer ids add no series), and the count never exceeds the product of the closed label sets | TODO   | `manual-verification-evidence.md` section V3 |
 
-Disposable verification script: the malformed UDP announces and the 1000-request flood need a client
-that can send values the project client refuses. Proposed issue-local script:
-`docs/issues/open/{number}-inbound-rejection-counter/scripts/send-malformed-announces.rs`, written in
-Rust against `torrust-tracker-udp-protocol` because the project's own types build the packets; it
-verifies M1 and M3 only, and the implementer removes it before closing the issue (or promotes it to
-an automatic test). No Python is proposed.
+Steps before M1, from the repository root:
+
+1. Build the tracker and the script: `cargo build --bin torrust-tracker` and
+   `cargo build --manifest-path docs/issues/open/{number}-inbound-rejection-counter/manual-verification/send-malformed-announces/Cargo.toml`.
+2. Start the tracker with the development configuration (UDP `6969`, HTTP `7070`, REST API `1212`,
+   token `MyAccessToken`):
+   `TORRUST_TRACKER_CONFIG_TOML_PATH=share/default/config/tracker.development.sqlite3.toml cargo run --bin torrust-tracker`.
+3. Check that the API answers:
+   `curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer MyAccessToken" "http://127.0.0.1:1212/api/v1/metrics?format=json"`
+   prints `200`.
+
+#### Disposable verification script
+
+- **Path and form:** `docs/issues/open/{number}-inbound-rejection-counter/manual-verification/send-malformed-announces/`, a standalone Rust crate with an empty `[workspace]` table, so it is not
+  a member of the repository workspace (the precedent is
+  `docs/issues/closed/1348-1347-add-tests-udp-core/manual-verification/invalid-connection-id/`). It
+  depends on `torrust-tracker-udp-protocol` by path, because the project's own types build the UDP
+  packets, and on `tokio`.
+- **What it verifies:** M1 (`udp` subcommand: one connect, then one announce with the given values)
+  and M3 (`flood` subcommand: the UDP half as above, and the HTTP half as plain HTTP/1.1 `GET`
+  requests on a `tokio::net::TcpStream`, with the query of M2 and a random `peer_id` and malformed
+  value, so no HTTP client crate is added). M2 needs only `curl`.
+- **Why not a maintained automatic test:** the behaviour is pinned by maintained Rust tests: AC3
+  (each rejection counted once) and AC7 (random peer ids add no series) run in-process. The script
+  only drives the built binary once over real sockets, with values the project's client refuses
+  (it takes `--left` as `u64`), so the manual scenarios can be run; a maintained end-to-end harness
+  for the same check would duplicate AC3 and AC7.
+- **Owner and removal:** the implementer keeps it in the issue folder while the issue is open, so
+  reviewers can inspect what ran, and removes it before closing the issue, or promotes any durable
+  check into a Rust automatic test. No Python is proposed.
 
 ### Acceptance Verification
 
@@ -446,8 +482,11 @@ an automatic test). No Python is proposed.
 - **Privacy.** Labels carry software names only; no IP, raw value or user agent. A software name can
   still be rare enough to point at one person on a tiny swarm; mitigation: no version label, and the
   `other` bucket.
-- **Parity tests can drift** when a field is added. Mitigation: the test lists every field of the
-  ADR inventory and fails when a field in the closed enum has no parity case.
+- **Parity tests can drift** when a field is added. Mitigation: the rule of AC6, and only that rule:
+  the test has a case for each field of [Parity-test fields](#parity-test-fields) (the ADR
+  inventory) and fails when one of them has none. The `field` enum also has `info_hash`, `peer_id`
+  and `other`; those rejections are counted, but they get a parity case only when the ADR inventory
+  adds them, which extends Parity-test fields in the same change.
 
 ## Open Questions for the Maintainer
 
@@ -467,6 +506,9 @@ an automatic test). No Python is proposed.
    a new test in `packages/test-helpers`)? Neither protocol package can depend on the other.
 7. **Scope of fields.** The spec fixes the parity-test fields to the ADR inventory (see
    Parity-test fields). Confirm, or name more fields.
+8. **Benchmark tolerance.** The rejection-path microbenchmark of AC8 measures work this issue adds
+   on purpose, so the one-sided rule cannot pass for it as written. What expected cost or tolerance
+   is acceptable? It is agreed in T1, before the after measurement.
 
 ## Implementation Completion Review
 
