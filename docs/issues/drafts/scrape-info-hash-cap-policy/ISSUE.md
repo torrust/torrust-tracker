@@ -49,7 +49,7 @@ no GitHub issue number yet (checked 2026-12-03), and are out of scope here:
 | ------- | ---------- | ------- |
 | HTTP announce `ip` parameter | `docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md` | #3142 |
 | Announce `port = 0` | `docs/issues/drafts/announce-port-zero-udp-http-parity/ISSUE.md` | #3144 |
-| Announce `num_want` | `docs/issues/drafts/num-want-parity/ISSUE.md` | #3146 |
+| Announce `num_want` | `docs/issues/open/3173-num-want-parity/ISSUE.md` (issue #3173) | #3146 |
 | Cross-cutting rejection counter and parity tests | `docs/issues/drafts/inbound-rejection-counter/ISSUE.md` | #3148 |
 
 Those PRs are open and none is merged, so the four draft paths exist only on their PR branches,
