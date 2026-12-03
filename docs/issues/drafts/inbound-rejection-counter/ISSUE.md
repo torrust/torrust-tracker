@@ -19,7 +19,9 @@ semantic-links:
     - docs/adrs/20260727000000_events_are_objective_facts.md
     - docs/issues/drafts/generalize-error-events/EPIC.md
     - docs/issues/closed/1987-add-config-option-to-use-ip-from-announce-query-string/error-event-observability-analysis.md
-    - docs/issues/open/2842-inbound-tolerance-adr/ISSUE.md
+    - docs/adrs/20261105132341_define_the_stats_and_metrics_endpoints_and_require_help_and_type_in_prometheus_output.md
+    - docs/benchmarking.md
+    - .claude/skills/run-benchmarks/SKILL.md
     - docs/architecture/events.md
     - packages/udp-server/src/statistics/event/handler/error.rs
     - packages/udp-server/src/event.rs
@@ -44,12 +46,19 @@ and neither exists.
 
 - **Agreement 5:** "The tracker counts every request rejected for a malformed inbound value,
   labeled by delivery protocol, field and a bounded client family, so the number of affected real
-  clients can be read before a tolerance is added", emitted as an objective event.
+  clients can be read before a tolerance is added." This first sentence has no log alternative.
+  The second sentence, about the counter of each tolerance, is the one that says "emitted as an
+  objective event" and allows "a rate-limited log" where a metric is not feasible. This spec still
+  raises the rejection as an objective event, because the
+  [Events ADR](../../../adrs/20260727000000_events_are_objective_facts.md) is how every counter of
+  the tracker is fed, not because the first sentence says so.
 - **Agreement 7:** "Each field has a parity test that sends the same values through both protocols
   up to the point where the request is accepted or refused, which includes the wire-to-domain
   conversion and not only the parser."
-- Agreement 3 makes the counter one of the two kinds of evidence that justify a tolerance, so
-  without it the evidence rule can only be met by a packet capture or a client report.
+- Agreement 3 accepts as evidence for a tolerance either a named client and version that sends the
+  value (an issue report, a packet capture, or the client's source) or this rejection metric, so
+  without the metric the evidence rule can only be met case by case from reports, captures or
+  client source code.
 
 Task T4 of #2842 asked for one follow-up issue per leniency (announce `port = 0`, `num_want`, the
 HTTP `ip` parameter, the scrape info-hash cap, byte counts). Those are handled in their own issues;
@@ -59,7 +68,7 @@ this issue is the cross-cutting item that no inventory row owns.
 
 | Claim                                              | Result                                                                                                                                                                                                                                                                                                                                                                                         |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No rejection counter by field exists               | Confirmed. The only rejection-related metrics are `udp_tracker_server_errors_total` (labels: connection context and `request_kind`; no field, no client), `udp_tracker_server_connection_id_errors_total` (cookie errors only), `udp_tracker_server_requests_banned_total` and `udp_tracker_server_ips_banned_total`. The HTTP side (`http-core`) has only `http_tracker_core_requests_received_total` and no error metric at all. |
+| No rejection counter by field exists               | Confirmed. The rejection-related metrics are `udp_tracker_server_errors_total` (labels: connection context and `request_kind`; no field, no client), `udp_tracker_server_connection_id_errors_total` (cookie errors only), `udp_tracker_server_requests_banned_total`, `udp_tracker_server_ips_banned_total`, `udp_tracker_server_requests_discarded_total` (requests dropped before processing, for example client source port 0) and `udp_tracker_server_responses_sent_total` with `result="error"`. None of them names a field. The HTTP side (`http-core`) has only `http_tracker_core_requests_received_total` and no error metric at all. |
 | The UDP error event cannot say which field         | Confirmed. `ErrorKind` has `RequestParse(String)`, `BadRequest(String)` and similar variants that carry a formatted message, not a bounded field/reason.                                                                                                                                                                                                                                       |
 | HTTP rejections raise no event                     | Confirmed. `packages/http-core/src/event.rs` has only `TcpAnnounce` and `TcpScrape` (both successes). Parser errors become a bencoded `failure reason` in `axum-http-server` without passing through the event bus.                                                                                                                                                                              |
 | Parity tests exist                                 | Not found. Protocol parsers have their own unit tests; none sends one value through both protocols.                                                                                                                                                                                                                                                                                            |
@@ -96,8 +105,12 @@ Consequence for planning: this issue is blocked on, or must be merged with, that
   `client_software_version`, from `torrust_peer_id::PeerId::client()` (`PeerClient`), and the
   mapping function `extract_name_and_version` lives in that handler. That counter is the model for
   this one, with the cardinality problems noted below.
-- The metrics reach operators through the REST API stats endpoints and the Prometheus export;
-  adding a counter changes both outputs (new series), which is additive.
+- Labelled metrics reach operators through `GET /api/v1/metrics`, in JSON (`format=json`) and in
+  Prometheus text (`format=prometheus`). Per Agreement 2 of the
+  [stats and metrics endpoints ADR](../../../adrs/20261105132341_define_the_stats_and_metrics_endpoints_and_require_help_and_type_in_prometheus_output.md),
+  new labelled metrics belong there, while `GET /api/v1/stats` keeps its fixed set of unlabelled
+  values and is not changed by this issue. Adding the counter adds new series to both formats of
+  `/api/v1/metrics`, which is additive.
 
 ## Scope
 
@@ -113,7 +126,7 @@ Consequence for planning: this issue is blocked on, or must be merged with, that
 4. A parity test per field in the ADR scope that drives the same values through the UDP and the HTTP
    paths up to accept/refuse (including the wire-to-domain conversion) and asserts the same verdict.
    Where only one wire format can express a value, the test records the documented difference.
-5. Stats/Prometheus exposure, metric descriptions, and documentation of the counter, its labels and
+5. Exposure through `GET /api/v1/metrics` (JSON and Prometheus), metric descriptions, and documentation of the counter, its labels and
    the bounded values.
 
 ### Out of Scope
@@ -154,7 +167,7 @@ Labels (all from closed sets):
 
 | Label                      | Values                                                                                          | Source                          |
 | -------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------- |
-| `server_binding_protocol`  | `udp`, `tcp` (already produced by the connection context)                                        | Connection context              |
+| `server_binding_protocol`  | `udp`, `http`, `https` (already produced by the connection context, `service_binding.protocol()`) | Connection context              |
 | `request_kind`             | `announce`, `scrape`, `connect`                                                                  | Event                           |
 | `field`                    | One value per ADR field (`left`, `downloaded`, `uploaded`, `port`, `num_want`, `ip`, `event`, `info_hash`, `peer_id`, ...) plus `other` | Closed enum in the protocol package |
 | `reason`                   | A short closed set (`negative`, `out_of_range`, `not_an_ip`, `zero`, `too_long`, `invalid_encoding`, ...) plus `other` | Closed enum                     |
@@ -221,9 +234,10 @@ metric until then.
 
 ### Option 2: dedicated rejection event now, scoped to malformed inbound values
 
-Define a narrow event (`InboundValueRejected { field, reason, request_kind, peer_id }`) in
+Define a narrow event (`InboundValueRejected { field, reason, request_kind, client_family }`) in
 `udp-server` and `http-core` now and declare the boundary explicitly (only malformed client values,
-not auth or database errors).
+not auth or database errors). The producer derives `client_family` before emitting, as in
+[Event and ownership](#event-and-ownership), so the payload carries no raw `PeerId` (AC2).
 
 **Advantages:** delivers the ADR's measurement soon; each per-leniency issue can use it.
 
@@ -233,13 +247,17 @@ reconciles it with the EPIC.
 
 ### Option 3: logs only (rate-limited)
 
-The ADR allows "where a metric is not feasible, a rate-limited log". A structured, rate-limited log
-line with field, reason and client family.
+A structured, rate-limited log line with field, reason and client family, instead of a counter.
+
+The ADR's log alternative ("where a metric is not feasible, a rate-limited log") is in the second
+sentence of Agreement 5, which is about the counter of each tolerance. The first sentence, which
+asks to count every rejected request, has no log alternative. This option therefore needs an
+amendment of the inbound-tolerance ADR before it can be chosen.
 
 **Advantages:** no new event, no metric cardinality risk.
 
-**Disadvantages:** not readable through the stats API or Prometheus; operators cannot size the
-affected clients without log aggregation; weaker than Agreement 5.
+**Disadvantages:** needs an ADR amendment; not readable through `/api/v1/metrics` or Prometheus;
+operators cannot size the affected clients without log aggregation.
 
 ### Recommendation
 
@@ -277,10 +295,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | T1  | TODO   | Settle the event contract boundary with the maintainer         | Decision recorded (Open Questions 1, 2): Option 1 or 2, shared or per-layer metric name. Output: updated spec, and ADR or amendment if needed. Blocks T2 onward.           |
 | T2  | TODO   | Closed `field` and `reason` enums on UDP and HTTP rejections   | `udp-protocol`, `udp-core`, `http-protocol` errors expose a bounded field and reason. Verified by unit tests per variant, built with the test-development loop below. Depends on T1.                                  |
-| T3  | TODO   | Bounded client-family derivation                               | One shared function from `PeerId` to a closed family name, in a package both producers depend on (candidate: `torrust-peer-id`); unit tests for every known client, `other`, `unknown`, built with the test-development loop below. Depends on T1.                                         |
+| T3  | TODO   | Bounded client-family derivation                               | One shared function from `PeerId` to a closed family name, in an in-tree package both producers depend on: `torrust-tracker-primitives` (`packages/primitives`), which `udp-core`, `udp-server`, `http-core` and `axum-http-server` already depend on and which already depends on the crates.io crate `torrust-peer-id` (no release of that external crate is needed); unit tests for every known client, `other`, `unknown`, built with the test-development loop below. Depends on T1.                                         |
 | T4  | TODO   | Rejection event and counter in `udp-server`                    | Event raised for parse-level and conversion-level rejections; listener increments the counter with the labels above; test that a malformed announce increments it, built with the test-development loop below. T2, T3 |
 | T5  | TODO   | Rejection event and counter in `http-core` / `axum-http-server`| Same for HTTP, including the parser/extractor failures that today skip the event bus; tests built with the test-development loop below. T2, T3                                                                             |
-| T6  | TODO   | Expose and document the counter                                | Present in the REST stats output and the Prometheus export; descriptions registered; doc page lists labels and their closed values. T4, T5                               |
+| T6  | TODO   | Expose and document the counter                                | Present in `GET /api/v1/metrics` in both formats (`format=json` and `format=prometheus`, per the stats and metrics endpoints ADR); `/api/v1/stats` unchanged; descriptions registered; doc page lists labels and their closed values. T4, T5                               |
 | T7  | TODO   | Per-field parity tests                                         | One test per field in the ADR scope driving UDP and HTTP to accept/refuse including conversion; harness reusable by the per-leniency issues; built with the test-development loop below. T2                          |
 | T8  | TODO   | Performance and cardinality check                              | Benchmark the announce path before and after with the procedure of AC8; test that a hostile sequence of random peer ids and values adds no new series. T4, T5   |
 
@@ -344,8 +362,11 @@ owns the decision for its field; the parity test only pins the verdict that issu
       rejections on both protocols; a request accepted by the tracker increments nothing.
 - [ ] AC4: The client family comes from the peer id, is one of the closed set, and collapses unknown
       clients to `other` and unreadable cases to `unknown`; the version is not a label.
-- [ ] AC5: The counter appears in the REST stats output and the Prometheus export, with a description,
-      and its labels and values are documented.
+- [ ] AC5: The counter appears in `GET /api/v1/metrics`, in JSON (`format=json`) and in Prometheus
+      text (`format=prometheus`) with `# HELP` and `# TYPE`, as the
+      [stats and metrics endpoints ADR](../../../adrs/20261105132341_define_the_stats_and_metrics_endpoints_and_require_help_and_type_in_prometheus_output.md)
+      requires for new labelled metrics; `GET /api/v1/stats` is unchanged. Its labels and values are
+      documented.
 - [ ] AC6: For each field of the list in Parity-test fields below there is a parity test that sends
       the same values through UDP and HTTP, including the wire-to-domain conversion, and asserts the
       same verdict (or records the documented wire-level difference). A test fails when a field of
@@ -381,7 +402,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID  | Scenario                                   | Human-oriented command/steps                                                                                              | Expected Result                                                                                         | Status | Evidence                                     |
 | --- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
 | M1  | Malformed UDP announce is counted          | Start the tracker (`cargo run` with `TORRUST_TRACKER_CONFIG_TOML_PATH=share/default/config/tracker.development.sqlite3.toml`). Read the counter (`curl -s -H "Authorization: Bearer MyAccessToken" "http://127.0.0.1:1212/api/v1/metrics?format=prometheus" \| grep inbound_value_rejections`) and record the matching sample (or its absence). Send one UDP announce with a negative `left` (connect first, then the announce) using the disposable script below. Read the counter again | The matching sample (`field="left"`, `reason="negative"`, the UDP protocol label, the client family of the peer id used) increased by exactly one; no other sample changed | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | The same value over HTTP is counted        | With the same tracker, record the HTTP counter, then send `curl -s "http://127.0.0.1:7070/announce?info_hash=%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00&peer_id=-qB0000-000000000001&port=6881&left=-1&uploaded=0&downloaded=0"`, and read it again. Also read `GET /api/v1/stats` | The response is a bencoded `failure reason`; the HTTP sample with the same `field` and `reason` increased by exactly one; `sum by (server_binding_protocol, field, reason)` shows both protocols with the same verdict | TODO   | `manual-verification-evidence.md` section V2 |
+| M2  | The same value over HTTP is counted        | With the same tracker, record the HTTP counter, then send `curl -s "http://127.0.0.1:7070/announce?info_hash=%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00&peer_id=-qB0000-000000000001&port=6881&left=-1&uploaded=0&downloaded=0"`, and read it again. Also read the JSON form: `curl -s -H "Authorization: Bearer MyAccessToken" "http://127.0.0.1:1212/api/v1/metrics?format=json"` | The response is a bencoded `failure reason`; the HTTP sample with the same `field` and `reason` increased by exactly one; `sum by (server_binding_protocol, field, reason)` shows both protocols with the same verdict | TODO   | `manual-verification-evidence.md` section V2 |
 | M3  | Hostile peer ids do not grow the series    | Count the series (`... \| grep -c inbound_value_rejections_total`), run the disposable script to send 1000 malformed announces with random peer ids and values over both protocols, count the series again | The number of series is the same before and after the 1000 requests beyond the closed label sets; the counter totals increased by 1000 | TODO   | `manual-verification-evidence.md` section V3 |
 
 Disposable verification script: the malformed UDP announces and the 1000-request flood need a client
@@ -415,7 +436,7 @@ an automatic test). No Python is proposed.
   on the existing broadcast bus, but a flood of malformed requests would take the repository write
   lock per event. Mitigation: AC8 benchmark, and a documented follow-up (batching or atomic counters)
   if rejection floods show contention.
-- **Metrics contract.** New series are additive for the REST stats and Prometheus consumers. The
+- **Metrics contract.** New series are additive for the consumers of `/api/v1/metrics` (JSON and Prometheus). The
   metric name and label values become a public interface once released; the closed sets are
   documented and any new value is a documented change.
 - **Event contract.** A rejection event shipped before the general contract recreates the problem
