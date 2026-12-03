@@ -41,9 +41,21 @@ The ADR
 [Reject malformed inbound protocol values unless real clients need the tolerance](../../../adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md)
 (issue #2842) lists "Scrape above the info-hash cap" in its inventory of existing leniencies:
 extra hashes are dropped on both protocols, with no metric. Its task T4 asked for one follow-up
-issue per leniency. This is the one for the scrape cap. Sibling leniencies (announce `port = 0`,
-`num_want`, the HTTP `ip` parameter, the cross-cutting rejection counter) have their own issues
-and are out of scope here.
+issue per leniency. This is the one for the scrape cap. The sibling leniencies and the
+cross-cutting rejection counter have their own draft specs, each in an open spec-only PR and with
+no GitHub issue number yet (checked 2026-12-03), and are out of scope here:
+
+| Sibling | Draft spec | Spec PR |
+| ------- | ---------- | ------- |
+| HTTP announce `ip` parameter | `docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md` | #3142 |
+| Announce `port = 0` | `docs/issues/drafts/announce-port-zero-udp-http-parity/ISSUE.md` | #3144 |
+| Announce `num_want` | `docs/issues/drafts/num-want-parity/ISSUE.md` | #3146 |
+| Cross-cutting rejection counter and parity tests | `docs/issues/drafts/inbound-rejection-counter/ISSUE.md` | #3148 |
+
+The paths are on the PR branches until those PRs merge. Related: the draft EPIC
+[`generalize-error-events`](../generalize-error-events/EPIC.md). `HttpScrapeError` in
+`packages/http-core/src/services/scrape.rs` already says that a future rejected-request event
+must use the reason types that EPIC defines, so a counter for this issue (T3) follows it too.
 
 ### Behavior on `develop` (verified 2026-12-02)
 
@@ -106,8 +118,9 @@ Reasons:
 1. Over-cap is not malformed input: every hash in the request is valid, and the extra ones are
    simply beyond what the tracker serves per request. The tolerance ADR targets malformed
    values.
-2. The two decisions in ADR 20261005124222 were taken explicitly, one issue ago, by the
-   maintainer. Reversing them needs data, not a principle; the counter produces that data.
+2. The truncation and the absence of a log or metric (decision 1 of ADR 20261005124222) were
+   recorded on 2026-10-05 with #2417, before the tolerance ADR of #2842. Reversing them needs
+   data, not a principle; the counter produces that data.
 3. Truncation is the only option that costs real clients nothing, and the cost of keeping it
    (a client sees fewer entries than it asked for) is bounded and detectable by the client
    (fewer entries than hashes sent).
@@ -129,7 +142,7 @@ conclusion is not itself evidence.
 - Decide A, B or C with the maintainer and record it (see "Architectural Decisions").
 - Implement the decision:
   - A: register the tolerance in the ADR; add a counter (name and labels in line with the
-    cross-cutting rejection-counter issue); document the behavior in the HTTP and UDP protocol
+    cross-cutting rejection-counter spec, PR #3148); document the behavior in the HTTP and UDP protocol
     docs and the REST/HTTP documentation that mentions the limit.
   - B or C: change the parsers or the receive path to reject, with tests; document the new
     behavior.
@@ -277,7 +290,7 @@ None planned.
   cap ADR as its example of a permitted wire-level difference; whether that example covers a
   different verdict, or only different cap values, is for the maintainer (open question 5).
 - **Counter cardinality and ownership.** A per-protocol counter with no per-client labels is
-  safe; labels must follow the cross-cutting rejection-counter issue to avoid two conventions.
+  safe; labels must follow the cross-cutting rejection-counter spec (PR #3148) to avoid two conventions.
 - **Not abuse protection.** Per ADR 20261005124222, a per-request cap bounds one request, not
   total load; this issue does not change that.
 
