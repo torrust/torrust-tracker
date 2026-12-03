@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6179341221 and F12-F17 from da2ce7's review 6179820464 (an earlier version of this record credited review 6179341221 to CodeRabbit; see the correction in the Processing Log). The `claude[bot]` review 6179091893 is from an account outside the processed reviewers and was not processed; the maintainer was told.
+F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6179341221 F12-F17 from da2ce7's review 6179820464 and F18-F19 from CodeRabbit's review 6180186701 (an earlier version of this record credited review 6179341221 to CodeRabbit; see the correction in the Processing Log). The `claude[bot]` review 6179091893 is from an account outside the processed reviewers and was not processed; the maintainer was told.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -63,6 +63,8 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 | F15 | review-finding:pr-3172-f15 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3172-f16 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3172-f17 | da2ce7 | Nit | documentation | RE_RAISE_OF:F6 | FIXED | RESOLVED |
+| F18 | review-finding:pr-3172-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F19 | review-finding:pr-3172-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -287,6 +289,32 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792692862
 
+### F18 - Mark AC1 as incomplete until order 12 is linked
+
+- PR number: 3172
+- Source review ID: 6180186701
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792800280
+- Concern: The AC1 evidence says order 12 is unlinked and AC1 waits, but the row still says DONE and the checkbox is checked.
+- Solution: AC1 is now TODO with its checkbox cleared in the EPIC, and the evidence says it returns to DONE once the link exists.
+- Current-tree verification: `git grep -n "AC1: All required\|^| AC1 " docs/issues/open/2392-test-isolation/EPIC.md` shows the cleared checkbox and the TODO row.
+- Resolution reference: docs(issues): [#3171] mark AC1 of EPIC #2392 TODO until order 12 is linked
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F19 - Keep socket ownership open throughout the record
+
+- PR number: 3172
+- Source review ID: 6180186701
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792800297
+- Concern: The progress log says the address is still held by the process itself and a bullet says hypothesis (a) is not supported, both stronger than the findings, which say the table does not name the owner.
+- Solution: Restated the log entry as an observation with the holder unidentified until T1, changed the bullet to not ruled out, only made less likely, and aligned the M2 row and the V2 conclusion.
+- Current-tree verification: `git grep -n "held by the process itself\|is not supported" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test` finds nothing.
+- Resolution reference: docs(issues): [#3171] keep the holder of the socket unresolved throughout the spec
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-03 21:58 UTC - Started audit.
@@ -298,6 +326,8 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - 2026-12-03 22:35 UTC - da2ce7 submitted review 6179820464 (changes requested): F12-F17 plus the description points.
 - 2026-12-03 22:50 UTC - Correction, at the request of review 6179820464 (F14, F15): the entries of 21:59 and 22:16 UTC were rewritten in place. The 21:59 entry had credited review 6179341221 to CodeRabbit and named a PR-branch head id; the 22:16 entry had named a PR-branch head id. The Reviewer column of F6-F10 and the Findings introduction had the same wrong credit and were corrected too. No other entry was changed. Added F11-F17 and committed the fixes for F14-F17; F11-F13 were fixed by editing the pull request description.
 - 2026-12-03 22:53 UTC - Pushed the round 3 fixes and the audit, replied on the F14-F17 threads and resolved them; F11-F13 are answered by the pull request conversation comment.
+- 2026-12-03 23:03 UTC - CodeRabbit submitted review 6180186701 with F18 and F19.
+- 2026-12-03 23:15 UTC - Added F18-F19 and committed their fixes.
 
 ## Completion Rules
 
