@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "{issue-number}-align-ip-adr-with-rejecting-code-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 16:47"
+last-updated-utc: "2026-12-03 17:56"
 semantic-links:
   skill-links:
     - create-issue
@@ -132,8 +132,11 @@ were not sent to a running tracker; `compact` was not read):
 
 The spec of #1987 gives the reason for accepting `ip=`: it "deliberately supports clients that
 automatically emit all known query parameter names while omitting values that are not relevant".
-It names no client. Such a client would also send `numwant=` and `event=`, which are rejected, so
-the tolerance of `ip=` alone protects no client of that kind. BEP 3 does not define an empty `ip`.
+It names no client. Read literally, it describes a client that sends every known parameter name,
+with an empty value where it has none to give; such a client already fails today on any announce
+where it sends `numwant=` or `event=`, which are rejected. A client that sends only an empty `ip=`
+(with a non-empty `numwant` and no `event`) is possible, and none is known. BEP 3 does not define
+an empty `ip`.
 
 ### The rule that applies
 
@@ -169,6 +172,11 @@ empty value is accepted: **an empty `ip=` is rejected**. His reasons:
 - The E2E tests run a real qBittorrent client against the tracker in CI
   (`qbittorrent_e2e_runner` in `.github/workflows/testing.yaml`). They fail if the change breaks
   what that client sends.
+
+The reason #1987 gives for the tolerance names no client (Background). Read literally, it
+describes a client that sends every known parameter name with an empty value, and such a client
+already fails on any announce where it sends `numwant=` or `event=`. It does not cover a client
+that sends only an empty `ip=`: such a client is possible, and none is known.
 
 The agreed behavior:
 
@@ -229,7 +237,7 @@ the amended ADR, where it stays after this spec is archived.
 | 2026-08-18  | Spec of #1987 (`use_ip_from_query_string`), commit `3820989e6` of 2026-08-19 | A DNS name or another non-empty invalid value is rejected. A valid literal is rejected when the option is off. An absent or empty `ip` is accepted and uses the normal address. | "A client must receive a protocol failure rather than a successful announce that silently registers a different peer address." The empty value was accepted to support "clients that automatically emit all known query parameter names"; no client was named. | The new option made the `ip` value matter, so ignoring it could register an address the client did not ask for. The ADR was not updated: this is the origin of the conflict. |
 | 2026-11-14  | The #2842 ADR, merged into `develop` with PR #2851 (merge commit `2e64dff3a`) | General rule: reject a malformed inbound value unless recorded evidence shows real clients need the tolerance. Its inventory records the `ip` conflict as needing a follow-up and calls the field "Not a leniency on HTTP today". | UDP and HTTP disagreed by accident; a tolerance without evidence cannot be reviewed later.                                                      | It did not change the `ip` behavior. It gave the rule the later rows are judged by.                                    |
 | 2026-12-03  | The maintainer, outside GitHub, during review round 1 of PR #3142 (recorded in PR comment 7385042131, item 4) | Amend the ADR to match the code (Option A). Keep rejecting a valid literal when the option is off. Keep accepting an empty `ip=`, with no register row. | The code already follows the #2842 rule and no client is known to need the old fallback. The literal: a deliberate decision of #1987, a valid literal is not malformed, and no evidence of affected clients. The empty value: seen as the same as an absent optional parameter, so not a tolerance. | It replaced nothing in the code: it chose which of the two records (ADR or code) is right.                             |
-| 2026-12-03  | The maintainer, outside GitHub, after the `ACK` comments 7383261175 and 7383669330 on PR #3142 (recorded in PR comment 7385042131, item 5) | Reject an empty `ip=` too.                                                                           | Reading the parser showed that `ip` is the only optional parameter whose empty value is accepted, so "empty means absent" is not a rule of the tracker but an exception for one field. The reason given in #1987 names no client, and a client of that kind would already fail on `numwant=` or `event=`. The #2842 rule asks for evidence, not for an impression of what clients do. | The round 1 answer rested on an assumption (empty is handled as absent everywhere) that the code does not support.     |
+| 2026-12-03  | The maintainer, outside GitHub, after the `ACK` comments 7383261175 and 7383669330 on PR #3142 (recorded in PR comment 7385042131, item 5) | Reject an empty `ip=` too.                                                                           | Reading the parser showed that `ip` is the only optional parameter whose empty value is accepted, so "empty means absent" is not a rule of the tracker but an exception for one field. The reason given in #1987 names no client; read literally, it describes a client that sends every known parameter name with an empty value, and such a client already fails on any announce where it sends `numwant=` or `event=`. A client that sends only an empty `ip=` is possible, and none is known. The #2842 rule asks for evidence, not for an impression of what clients do. | The round 1 answer rested on an assumption (empty is handled as absent everywhere) that the code does not support.     |
 
 What would change the decision again, and where to record it:
 
@@ -406,6 +414,7 @@ final verification and commit.
 - 2026-12-03 16:44 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3142 (da2ce7, review 6173912888): the Decision History row of the reversal and the progress-log entry of 16:02 cite the `ACK` comments 7383261175 and 7383669330 instead of a PR-branch commit id, which a rebase would invalidate; that entry was edited in place for this reason only.
 - 2026-12-03 16:46 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3142 (da2ce7, review 6173912888): checked `git tag -l 'v3*'` (tag `v3.0.0`, 2024-10-02) and `git show v3.0.0:src/servers/http/v1/requests/announce.rs` (no `ip` parameter); the risk "3.0.0 is not released" is replaced by a risk for clients of `v3.0.0` that send `ip`; the Decision History starts with the release (and the first `peer_addr` parser commit on `develop`); Scope and T4 require step 10 of the migration guide to state the change; open questions 7 (does it change the decisions) and 8 (release notes) added. The decisions are unchanged.
 - 2026-12-03 16:47 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3142 (da2ce7, review 6173912888): the Decision History row of the #2842 ADR names one event, its merge into `develop` with PR #2851 on 2026-11-14 (merge commit `2e64dff3a`, an ancestor of `torrust/develop`), instead of the date of the merge and the id of the ADR commit.
+- 2026-12-03 17:56 UTC - Claude Code (Claude Opus 5.5) - Review round 5 of PR #3142 (CodeRabbit, review 6174510541): Background, the Decision section and the Decision History row of the reversal no longer conclude that a client sending an empty `ip=` also sends `numwant=` and `event=`; they say that the #1987 reason, read literally, describes clients that send every known parameter name with an empty value, which already fail on `numwant=` or `event=`, and that a client sending only an empty `ip=` is possible and none is known.
 
 ## Acceptance Criteria
 
