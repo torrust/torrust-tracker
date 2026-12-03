@@ -339,7 +339,7 @@ F14 to F19 are the six inline findings of review 6172904604 by da2ce7 (round 4, 
 - Source review ID: 6173912888
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4787850655
-- Concern: "after both ACKs of head `8cb975bb8`" (in the Decision History and the progress-log entry of 16:02) names a PR-branch commit, which T2 would copy into the ADR.
+- Concern: "after both ACKs of head" followed by a PR-branch commit id (in the Decision History and the progress-log entry of 16:02) names a PR-branch commit, which T2 would copy into the ADR.
 - Solution: Both places cite the `ACK` comments 7383261175 (da2ce7) and 7383669330 (josecelano) instead; the Decision History row also cites PR comment 7385042131, item 5. The 16:02 progress-log entry was edited in place for this only, and a later progress-log entry says so.
 - Current-tree verification: The commit-id check prints nothing; `gh-bot api repos/torrust/torrust-tracker/issues/comments/<id>` shows both `ACK` comments naming that head.
 - Resolution reference: docs(issues): cite the ACK comments instead of a branch commit in the announce ip history
