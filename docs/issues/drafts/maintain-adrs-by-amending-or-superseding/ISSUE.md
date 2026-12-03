@@ -1,0 +1,237 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: task
+status: draft
+priority: p2
+epic: null
+github-issue: null
+spec-path: docs/issues/drafts/maintain-adrs-by-amending-or-superseding/ISSUE.md
+branch: "{issue-number}-maintain-adrs-by-amending-or-superseding"
+related-pr: null
+last-updated-utc: "2026-12-03 14:15"
+semantic-links:
+  skill-links:
+    - create-issue
+    - create-adr
+  related-artifacts:
+    - .claude/skills/create-issue/SKILL.md
+    - .claude/skills/create-adr/SKILL.md
+    - docs/adrs/README.md
+    - docs/adrs/index.md
+    - docs/adrs/20260830124000_place_adrs_by_decision_scope.md
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #[To be assigned] - Record how the repository maintains ADRs (amend in place or supersede)
+
+## Goal
+
+Add one root ADR that decides when an ADR is patched in place and when it is superseded, requires a
+patch log inside every patched ADR, and makes the `create-adr` skill, `docs/adrs/README.md` and
+`docs/adrs/index.md` state the rule.
+
+## Background
+
+The repository has no rule for maintaining an ADR after it is merged. What exists:
+
+- The [`create-adr`](../../../../.claude/skills/create-adr/SKILL.md) skill covers only a
+  `- Status: Superseded by` header (and, for a local ADR that became repository-wide, the placement
+  rule).
+- [`docs/adrs/README.md`](../../../adrs/README.md) covers only a local ADR becoming repository-wide.
+- [Place ADRs by Decision Scope](../../../adrs/20260830124000_place_adrs_by_decision_scope.md)
+  covers location only.
+
+Practice exists only as precedent, and it is not uniform (verified in `docs/adrs/` on
+`torrust/develop`, 2026-12-03):
+
+| Form                                                   | Examples                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Banner blockquote under the title, one per patch       | `20260603000000` (unit tests in the container build, 1 amendment); `20261021190318` (workspace test support, 4 amendments, each "The decision stands"); `20261111170611` (malformed inbound values)                                                                                     |
+| Inline dated note in the body                          | `20260822094338` (secrecy, "amendment of 2026-11-24, issue #2999"); `20261005145329` and `20260612000000` (trailing `### Amendment (date)` section); `20261118045443` (errors, "Amended on 2026-11-25 by" a link)                                                                      |
+| A new amending ADR plus an "Amended by" banner         | `20260519000000` (global CLI output contract) was amended by `20261106102632` and `20261124120307`; the second ADR lists "Edit the original ADR in place" as rejected because an ADR records a decision at a date                                                                       |
+| `- Status:` header for a replaced or partly replaced ADR | `20260902074438` (superseded by `20261021184946`); `20260420200013` and `20261016154414` (partly superseded)                                                                                                                                                                           |
+
+The maintainer's working rule is: patch an ADR in place when the change is minimal, supersede it with
+a new ADR when the change is large. A new requirement is that every patch leaves a log of what was
+patched. A reader, human or agent, must also never mistake a replaced ADR for a valid one.
+
+## Decisions settled with the maintainer (2026-12-03)
+
+These answers come from the maintainer's own replies while this spec was drafted. The ADR records
+them; it does not reopen them.
+
+1. **Patch or supersede.** Patch in place when the core decision still stands and only a clause, a
+   fact or a scope detail changes. Write a new ADR when the decision is reversed or replaced, or when
+   the change needs its own Alternatives Considered section.
+2. **Patch log.** Every in-place patch adds an entry to a `## Amendments` section at the end of the
+   patched ADR, just before `## References`. Each entry has the date (UTC, `YYYY-MM-DD`), the issue or
+   PR, what changed, and why. Entries are ordered oldest first. A one-line banner under the title says
+   the ADR is amended and links to the section.
+3. **Immutable.** The original date, the Alternatives Considered, the Evidence and the core decision
+   never change. A clause, a stale fact, a scope detail, links and the tense of statements that
+   described a plan may change, and each change is logged.
+4. **Superseded ADRs.** An ADR that a new ADR replaces gets a `- Status: Superseded by [link]` line
+   directly under its title, before any other text, so no reader takes it for valid. The same applies
+   to a partly superseded ADR (`Partly superseded by`, naming the replaced part).
+5. **Where the rule appears.** The `create-adr` skill holds the procedure. `docs/adrs/README.md` has a
+   short summary that links to the ADR and the skill. `docs/adrs/index.md` adds the new ADR's row and a
+   one-line pointer; its rows carry no "amended" marker, because each ADR carries its own.
+6. **Existing ADRs.** Left as history. The rule applies from the date the ADR merges. An existing
+   ADR gets an `Amendments` section the next time it is patched, and the older notes are collected
+   into it then.
+
+### Proposed, to confirm in this spec's review
+
+- **Decision 7, what the log must not contain.** No secret, credential or personal data. Not the full replaced
+  text (the git history holds the diff; the entry names the statement and the change in a sentence or
+   two). No review discussion. It records the fact and the reason, not the process.
+- **Decision 8, the decision still stands.** A patch PR names, in its description, why the
+   decision still stands. A reviewer who finds the decision itself changed asks for a new ADR.
+
+## Scope
+
+### In Scope
+
+- A new root ADR, `docs/adrs/<timestamp>_maintain_adrs_by_amending_or_superseding.md`, recording
+  decisions 1 to 8 with Alternatives Considered, and registered in `docs/adrs/index.md`.
+- A new "Maintaining an ADR" section in the `create-adr` skill: the criterion, the `Amendments` entry
+  format with an example, the immutable parts, the `Status` rule, and a short checklist for a patch
+  PR. The skill's current "ADR Status" section is reconciled with it.
+- A short summary in `docs/adrs/README.md` and a pointer in `docs/adrs/index.md`.
+- A `docs/templates/ADR.md` check: add the optional `Amendments` section placement if the template
+  has a References section.
+
+### Out of Scope
+
+- Retro-fitting a log into the ADRs that were already amended (decision 6).
+- Per-row "amended" markers in `docs/adrs/index.md` (decision 5).
+- Package-local ADR collections beyond stating that the same rule applies to them.
+- A code or CI check that enforces the log. Membership is enforced by review, as for the other ADR
+  rules.
+- Patching the announce `ip` ADR (`20260716000000`). A sibling spec (PR
+  [torrust/torrust-tracker#3142](https://github.com/torrust/torrust-tracker/pull/3142)) will patch it
+  and will use the log once this issue is implemented.
+
+## Architectural Decisions
+
+- Related ADRs:
+  - `docs/adrs/20260830124000_place_adrs_by_decision_scope.md` (placement; supersession of a local
+    ADR by a root ADR)
+  - `docs/adrs/20260822094338_adopt_secrecy_for_sensitive_values.md`,
+    `docs/adrs/20261118045443_errors_do_not_record_source_locations.md`,
+    `docs/adrs/20260519000000_define_global_cli_output_contract.md` (precedent, left as history)
+- ADRs to create: "Maintain ADRs by amending in place or superseding" (this issue's deliverable;
+  root scope, because it governs every ADR collection).
+
+The ADR is written in the implementation PR, after this spec is merged.
+
+## Design and Ownership Review
+
+Not applicable.
+
+## Bug-Fix Process
+
+Not applicable.
+
+## Regression Test Strategy
+
+Not applicable.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+| ID  | Status | Task                                                    | Notes / Expected Output                                                                                                    |
+| --- | ------ | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| T1  | TODO   | Write the ADR                                           | Root ADR with scope, decisions 1 to 8, Alternatives (always supersede; size limit; banner log; sidecar log), Consequences. |
+| T2  | TODO   | Update the `create-adr` skill                           | "Maintaining an ADR" section; reconcile "ADR Status"; version bump of the skill.                                           |
+| T3  | TODO   | Update `docs/adrs/README.md`, `docs/adrs/index.md`, `docs/templates/ADR.md` | Summary and links; index row and pointer; template placement of `Amendments`.                       |
+| T4  | TODO   | Verify                                                  | `linter all`; every link resolves; the skill's example entry follows the ADR's format.                                     |
+
+## Commit Points
+
+| Task | Coherent change set                                          | Commit policy                                        |
+| ---- | ------------------------------------------------------------ | ---------------------------------------------------- |
+| T1   | The ADR and its index row                                    | Commit after focused validation and required review. |
+| T2   | The `create-adr` skill section                               | Commit after focused validation and required review. |
+| T3   | README summary, index pointer and template                   | Commit after focused validation and required review. |
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted in `docs/issues/drafts/maintain-adrs-by-amending-or-superseding/ISSUE.md`
+- [ ] Spec reviewed and approved by user/maintainer
+- [ ] GitHub issue created and issue number added to this spec
+- [ ] Spec-only PR merged into `develop` before implementation
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Implementation completion review recorded
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+- 2026-12-03 14:15 UTC - Claude Code (Claude Sonnet 5.5) - Spec drafted; decisions 1 to 6 settled with the maintainer in the session; 7 and 8 proposed for review.
+
+## Acceptance Criteria
+
+- [ ] AC1: The ADR states the patch-or-supersede criterion so that a reviewer can apply it to a change without further judgment about size.
+- [ ] AC2: The ADR and the `create-adr` skill define the `Amendments` entry (date UTC, issue or PR, what changed, why), its placement, its order, the banner, and what it must not contain.
+- [ ] AC3: The ADR and the skill list what is immutable and what may change.
+- [ ] AC4: A superseded or partly superseded ADR carries a `Status` line with a link directly under its title; the skill says so.
+- [ ] AC5: `docs/adrs/README.md` summarizes the rule and links to the ADR and the skill; `docs/adrs/index.md` has the ADR row and a pointer.
+- [ ] AC6: The ADR records that existing ADRs are left as history.
+- [ ] `linter all` exits with code `0`
+- [ ] Documentation is updated (this issue is documentation only)
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+
+### Manual Verification Scenarios
+
+Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+
+| ID  | Scenario                                                                 | Human-oriented command/steps                                                                                                  | Expected Result                                                                   | Status | Evidence                                     |
+| --- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
+| M1  | Apply the rule to a real minimal patch                                   | Take the announce `ip` ADR patch of the sibling spec (or a past amendment such as the 2026-12-02 one) and write its entry by the skill's instructions | The skill is enough to produce a valid entry and banner without other guidance    | TODO   | `manual-verification-evidence.md` section V1 |
+| M2  | Apply the rule to a replacement                                          | Walk through a past replacement (`20260902074438` to `20261021184946`) against the criterion and the `Status` rule             | The criterion gives "supersede" and the `Status` line goes directly under the title | TODO   | `manual-verification-evidence.md` section V2 |
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence |
+| ----- | ---------------------- | -------- |
+| AC1   | TODO                   |          |
+| AC2   | TODO                   |          |
+| AC3   | TODO                   |          |
+| AC4   | TODO                   |          |
+| AC5   | TODO                   |          |
+| AC6   | TODO                   |          |
+
+## Risks and Trade-offs
+
+- **"Decision stands" is a judgment call.** The criterion is testable only as far as reviewers
+  agree on what the core decision is. Mitigation: decision 8 makes the patch PR state why it stands,
+  and a disagreement is settled by the maintainer.
+- **Two ways to change an ADR add process.** The cost is one section per patch. The alternative
+  (no log) loses the history that the maintainer now requires.
+- **Old and new forms coexist** until each old ADR is next patched (decision 6). Mitigation: the
+  ADR names the old forms as accepted history.
+
+## Implementation Completion Review
+
+- Retrospective: `Not yet assessed`
+
+## References
+
+- Related issues: #[To be assigned]
+- Related PRs: [torrust/torrust-tracker#3142](https://github.com/torrust/torrust-tracker/pull/3142) (sibling spec that will patch an ADR in place)
+- Related ADRs: `docs/adrs/20260830124000_place_adrs_by_decision_scope.md`
