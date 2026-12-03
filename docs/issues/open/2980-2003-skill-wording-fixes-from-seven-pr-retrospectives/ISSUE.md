@@ -9,7 +9,7 @@ github-issue: 2980
 spec-path: docs/issues/open/2980-2003-skill-wording-fixes-from-seven-pr-retrospectives/ISSUE.md
 branch: "2980-skill-wording-fixes-from-seven-pr-retrospectives"
 related-pr: null
-last-updated-utc: "2026-12-03 14:48"
+last-updated-utc: "2026-12-03 14:49"
 semantic-links:
   skill-links:
     - create-issue
@@ -177,11 +177,23 @@ Not applicable. The work changes prose in skills and one template.
 
 ## Bug-Fix Process
 
-Not applicable for W1 to W7: they add missing guidance. W9 corrects text that contradicts itself, which the bug rule of `fix-bug` names as misleading text. No program, hook or check behaves differently before or after, so there is nothing to reproduce. The two passages are quoted in Background as the record of the defect. #3073 handles its text corrections the same way.
+Not applicable for W1 to W7: they add missing guidance.
+
+W9 is bug work when D5 selects Option A. It corrects text that contradicts itself (W9a) or misleads (W9b), and `create-issue` and the [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md) skill treat misleading text as a bug. T9 then follows the sequence of that skill. The artifact is the text of the template and of the skill, because no program, hook or check behaves differently:
+
+1. Analysis: the passages quoted in Background under W9a and W9b.
+2. Reproduction, the "before" evidence: on the branch before the edit, the commands that print the passages from `docs/templates/PR-REVIEW-TEMPLATE.md` and from `process-pr-review`, and the command that counts the audit rows for each reading. Commands and unedited output go into `manual-verification-evidence.md`. The reproduction was not attempted for this specification beyond the quotes and counts in Background.
+3. Regression-test boundary: see the next section.
+4. The fix, in both files with the same words.
+5. The like-for-like recheck, the "after" evidence: the same commands on the fixed tree, with their output in the same file (scenario M5).
+
+Under D5 Option B, #2362 owns the fix and its bug-fix process, and nothing of this applies here.
 
 ## Regression Test Strategy
 
-Not applicable, for the same reason. If W9 changes a sentence that `contrib/dev-tools/checks/agent-review-report-contract` reads, that checker is run after the edit (Automatic Checks).
+Not applicable for W1 to W7, for the same reason.
+
+For W9 under D5 Option A, the [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md) skill asks for the smallest maintained test that fails for the defect, or a recorded reason why none is practical. The only candidate boundary is `contrib/dev-tools/checks/agent-review-report-contract`, which reads `process-pr-review` and the audit template. T9 first finds out whether that checker reads the changed sentences and whether a check that the two files agree fits there. If it does, the check is added and seen red before the text is fixed. If it does not, T9 records manual-only evidence with the reason, as the skill's boundary rules require, and the "before" and "after" output of the Bug-Fix Process is the evidence. The checker is run after the edit in both cases (Automatic Checks).
 
 ## Implementation Plan
 
@@ -197,9 +209,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T6  | TODO   | `commit-changes` (or `open-pull-request`, as D2 decides) | W2 applied: the hook-rejection note with the two commands. Under D2 Option B the note goes into `open-pull-request`; T5 and T6 are then done together and share one commit, so that skill still has one commit (AC6). Verified by `linter all` and M2. Depends on T4. |
 | T7  | TODO   | `fix-bug` and, under D3 Option B, `write-unit-test` | W3, W4 and W5 applied: output is pasted unedited with command and toolchain, also for the red and green runs; a new test fails against the old code for the stated reason; one wrong behaviour that still passes is named. Verified by `linter all` and M3. Depends on T4. |
 | T8  | TODO   | `create-issue`, `docs/templates/ISSUE.md` and the frontmatter convention | W6 applied as D4 decides, stated once and linked from the other places. Verified by `linter all` and the frontmatter validator. Depends on T4. |
-| T9  | TODO   | `process-pr-review` and `docs/templates/PR-REVIEW-TEMPLATE.md` | Under D5 Option A: W7 and W9 applied in both files with the same words. Under Option B: a comment on #2362 hands both items over, with the quoted passages, and nothing changes here. Verified by `linter all` and the report-contract check. Depends on T4. |
+| T9  | TODO   | `process-pr-review` and `docs/templates/PR-REVIEW-TEMPLATE.md` | Under D5 Option A: W7 and W9 applied in both files with the same words; for W9 the "before" evidence is recorded before the edit and the "after" evidence after it (Bug-Fix Process, M5), and the regression-test boundary is decided and recorded (Regression Test Strategy). Under Option B: a comment on #2362 hands both items over, with the quoted passages, and nothing changes here. Verified by `linter all` and the report-contract check. Depends on T4. |
 | T10 | TODO   | Comparison review of each changed passage | Each changed passage is read next to the retrospective sentence it rests on and next to the other skills that state the same rule. The review confirms that no fix goes beyond its source and that no two skills now disagree. One row per item in `manual-verification-evidence.md`. Depends on T5 to T9. |
-| T11 | TODO   | Verification and evidence | M1 to M4 recorded, acceptance criteria reviewed, completion review written. Depends on T10. |
+| T11 | TODO   | Verification and evidence | M1 to M5 recorded, acceptance criteria reviewed, completion review written. Depends on T10. |
 
 ## Commit Points
 
@@ -213,7 +225,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T9   | `.claude/skills/process-pr-review/SKILL.md` and `docs/templates/PR-REVIEW-TEMPLATE.md`, only under D5 Option A | One commit: the two files must agree. |
 | T11  | `manual-verification-evidence.md` and this specification's tracking sections | One `docs(issues)` commit. |
 
-Each commit body names the items it closes and, for each, the retrospective sentence it rests on. No task adds or changes tests, so the progressive test-development loop of `create-issue` does not apply. Each commit uses a Conventional Commit message and is signed with GPG.
+Each commit body names the items it closes and, for each, the retrospective sentence it rests on. No task adds or changes tests, so the progressive test-development loop of `create-issue` does not apply. The one exception is T9 under D5 Option A, if it adds a check to the report-contract checker (Regression Test Strategy): that check then follows the loop, with the `write-unit-test` skill, the recorded prose-first Arrange-Act-Assert review and the stop for maintainer review. Each commit uses a Conventional Commit message and is signed with GPG.
 
 ## Progress Tracking
 
@@ -270,6 +282,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | M2  | The hook-rejection note matches what Git does | In a scratch clone, stage a file, make the pre-commit hook fail, and run `git status --short` and `git diff --cached --stat` | The rejected change is still staged, as the note says | TODO | `manual-verification-evidence.md` section V2 |
 | M3  | The test lessons read correctly on a real case | Read the changed `fix-bug` and `write-unit-test` passages next to findings F3 and F7 of `docs/pr-reviews/pr-2815-review/PR-REVIEW.md` | Following the new text would have asked for the check those findings report as missing | TODO | `manual-verification-evidence.md` section V3 |
 | M4  | New links lead where they say | Open each changed file on the pushed branch on GitHub and follow every link the pull request adds | Each opens the heading or passage its sentence names | TODO | `manual-verification-evidence.md` section V4 |
+| M5  | W9 before and after (only under D5 Option A) | Before the T9 edit, print the Status Values and Completion Rules passages of the template and steps 5, 7 and 9 of `process-pr-review`, and count the audit rows for each reading. Repeat the same commands after the edit | Before: the output shows the disagreement of W9a and the gap of W9b. After: the same commands show one rule for the `SUPERSEDED` disposition and a stated meaning of "actionable" | TODO | `manual-verification-evidence.md` section V5 |
 
 No disposable verification script is planned.
 
