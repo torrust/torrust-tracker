@@ -34,8 +34,10 @@ them with the current code. Review also exposed a missing audit source form for 
 conversation comments; the current validator rejects those source URLs. The comment is recorded in
 the audit's Processing Log, and [issue #3157](https://github.com/torrust/torrust-tracker/issues/3157)
 proposes the template and validator change.
-The browser opened the audit page and found its comment targets after loading hidden conversation
-entries, but did not click the rendered links from the audit page.
+The first browser inspection found the audit's comment targets without clicking its rendered links.
+A later inspection clicked all of them. One comment did not become selected after click and entry
+loading, and fifteen link occurrences needed a separate fragment request; those limits remain for
+reviewer judgment.
 
 ## Root Cause
 
@@ -60,8 +62,8 @@ the rendered source link had been followed.
 
 The ownership correction changes only the Agent Skill sentence. The audit source form needs a
 validated change in its owning documents and code; a template-only sentinel would leave records
-that fail validation. The browser observation does not justify treating every comment permalink as
-either broken or verified before its rendered source link is followed.
+that fail validation. A loaded comment alone does not justify treating its source link as verified;
+the clicked observation and any extra fragment request must be recorded separately.
 
 ## Evidence
 
