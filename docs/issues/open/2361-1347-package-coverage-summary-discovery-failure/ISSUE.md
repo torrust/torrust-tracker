@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: in-progress
 priority: p3
 epic: 1347
 github-issue: 2361
 spec-path: docs/issues/open/2361-1347-package-coverage-summary-discovery-failure/ISSUE.md
 branch: "2361-1347-package-coverage-summary-discovery-failure"
 related-pr: null
-last-updated-utc: "2026-09-28 10:00"
+last-updated-utc: "2026-12-03 07:07"
 semantic-links:
   skill-links:
     - create-issue
@@ -136,10 +136,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | -- | ------ | ---- | ----------------------- |
-| T1 | TODO | Maintainer decision on the outcome | Report or Fail clearly, for missing discovery and for a failed download; recorded in the progress log. |
-| T2 | TODO | Add the regression test and prove it red | Test committed only after its failing run against the current tool is recorded in `manual-verification-evidence.md`. |
-| T3 | TODO | Fix the tool and adapt the workflow | Smallest change implementing T1; workflow passes only the needed inputs. |
-| T4 | TODO | Green and like-for-like recheck | Test passes; V0's command re-run with the recorded output; `linter all` and the tool's tests pass. |
+| T1 | DONE | Maintainer decision on the outcome | Report or Fail clearly, for missing discovery and for a failed download; recorded in the progress log. |
+| T2 | DONE | Add the regression test and prove it red | Test committed only after its failing run against the current tool is recorded in `manual-verification-evidence.md`. |
+| T3 | DONE | Fix the tool and adapt the workflow | Smallest change implementing T1; workflow passes only the needed inputs. |
+| T4 | DONE | Green and like-for-like recheck | Test passes; V0's command re-run with the recorded output; `linter all` and the tool's tests pass. |
 
 ## Commit Points
 
@@ -159,9 +159,9 @@ review in the evidence file before committing.
 - [x] Folder-style spec drafted in `docs/issues/drafts/1347-package-coverage-summary-discovery-failure/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created, linked as a sub-issue of #1347, and issue number added to this spec
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -174,16 +174,18 @@ review in the evidence file before committing.
 - 2026-09-28 09:56 UTC - GitHub Copilot - Drafted as follow-up of #2347 for `review-finding:pr-2293-f1`, as the T3 amendment approves. Reproduced the bug at the tool level on `develop` at `478516cf` (`manual-verification-evidence.md` V0).
 - 2026-09-28 10:00 UTC - GitHub Copilot - Maintainer approved the specification. Created GitHub issue #2361 with the `bug` label, linked it as a sub-issue of #1347 (`parent_issue_url` verified), registered it as order 9 in the #1347 EPIC, and moved this specification to `docs/issues/open/`.
 
+- 2026-12-03 07:07 UTC - Claude (EPIC #1347 coordinator) - Maintainer decided **Fail clearly** for both cases (T1). Discovery: `summary` now exits `1` with a `runtime_error` record that names the empty discovery input and the `discover-package-coverage` job. Download (AC4): the `Download Package Coverage Results` step has no `always()` or `continue-on-error`, so a failed download fails that step with the action's own message and the summary step does not run; a missing results directory with a valid discovery still renders the per-package "comparison unavailable" rows. No workflow change was needed. Regression test `it_should_name_the_missing_discovery_input_when_the_discovery_file_is_empty` observed red before the fix, green after (`manual-verification-evidence.md` V1). No retrospective: no reusable lesson beyond the fix.
+
 ## Acceptance Criteria
 
-- [ ] AC1: With an empty discovery file and a missing results directory, `package-coverage-check
+- [x] AC1: With an empty discovery file and a missing results directory, `package-coverage-check
       summary` shows the approved outcome. With Report, it exits `0` and names that discovery was
       unavailable. With Fail clearly, it exits non-zero with a message naming the missing
       discovery input rather than a JSON parse error.
-- [ ] AC2: A valid empty discovery still renders "No directly changed workspace package was
+- [x] AC2: A valid empty discovery still renders "No directly changed workspace package was
       selected." and exits `0`.
-- [ ] AC3: A maintained test covers AC1 and was observed failing before the fix.
-- [ ] AC4: The failed-download case follows the approved decision.
+- [x] AC3: A maintained test covers AC1 and was observed failing before the fix.
+- [x] AC4: The failed-download case follows the approved decision.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -205,7 +207,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M0 | Reproduce before the fix | V0's commands | Exit `1` with the JSON parse error | DONE | `manual-verification-evidence.md` section V0 |
-| M1 | Like-for-like recheck after the fix | V0's commands on the fixed tool | The approved outcome (AC1); the control is unchanged (AC2) | TODO | `manual-verification-evidence.md` section V1 |
+| M1 | Like-for-like recheck after the fix | V0's commands on the fixed tool | The approved outcome (AC1); the control is unchanged (AC2) | DONE | `manual-verification-evidence.md` section V1 |
 
 No disposable verification script is planned.
 
@@ -213,10 +215,10 @@ No disposable verification script is planned.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1 | TODO | M1; regression test |
-| AC2 | TODO | M1 control |
-| AC3 | TODO | Red and green runs in the evidence file |
-| AC4 | TODO | Progress log decision; test or recorded rationale |
+| AC1 | DONE | M1; regression test |
+| AC2 | DONE | M1 control |
+| AC3 | DONE | Red and green runs in the evidence file |
+| AC4 | DONE | Progress log decision; test or recorded rationale |
 
 ## Risks and Trade-offs
 
