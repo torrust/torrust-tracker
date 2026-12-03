@@ -45,7 +45,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 The first nine findings come from the review da2ce7 submitted on the first head of the PR, the commit `docs(issues): [#2986] add the spec to replace the TestEnv listener-start sleep` (review 6166659925).
 CodeRabbit first posted a rate limit notice and `claude[bot]` an automated-review-disabled notice;
-neither carried a finding. F10 to F12 come from the CodeRabbit review 6175216550 on the second head.
+neither carried a finding. F10 to F12 come from the CodeRabbit review 6175216550 on the second head, and F13 to F15 from da2ce7's review 6175774829 on the third head.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -61,6 +61,9 @@ neither carried a finding. F10 to F12 come from the CodeRabbit review 6175216550
 | F10 | review-finding:pr-3150-f10 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3150-f11 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3150-f12 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3150-f13 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3150-f14 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3150-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -220,6 +223,45 @@ neither carried a finding. F10 to F12 come from the CodeRabbit review 6175216550
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3150#discussion_r4788961269
 
+### F13 - The PR description still offers #1347 and lists only this spec
+
+- PR number: 3150
+- Source review ID: 6175774829
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3150#discussion_r4789324281
+- Concern: The description's fourth bullet still proposes #1347 although Q1 rules it out, and its first line omits the audit record that the PR now adds; the body is copied into the merge commit.
+- Solution: Edited the PR description (outside the tree): Q1 bullet and first line corrected. Stated in the consolidated PR conversation response.
+- Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/3150 --jq .body` shows the corrected first line and the Q1 bullet.
+- Resolution reference: RESPONSE2_URL
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_F13
+
+### F14 - Reusing the persisted-downloads wait in the restart test cannot work
+
+- PR number: 3150
+- Source review ID: 6175774829
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3150#discussion_r4789324308
+- Concern: The restart test runs with `database = None` and no persistent listener; `wait_for_global_downloads_persisted` calls `persistence.as_ref().expect(...)` and waits for a persisted total that test never increments, so it would panic.
+- Solution: T2 now says to extend the wait helper so its loop waits on one counter (the in-session total) and drops the reuse option.
+- Current-tree verification: `integration.rs` lines 287-326 set `core_config.database = None`; `test_env.rs` `wait_for_global_downloads_persisted` starts with `persistence.as_ref().expect(...)`.
+- Resolution reference: docs(issues): [#2986] address da2ce7's second review of the TestEnv sleep spec
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_F14
+
+### F15 - The stamp and the progress log miss the second spec revision
+
+- PR number: 3150
+- Source review ID: 6175774829
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3150#discussion_r4789324321
+- Concern: The previous spec commit changed the T1 and M1 rows after the 17:28 stamp and progress-log entry without recording it.
+- Solution: Added a progress-log entry naming both reviews and the rows, and a new `last-updated-utc` stamp (taken from the clock).
+- Current-tree verification: The spec's progress log has the new entry and its frontmatter carries the new stamp.
+- Resolution reference: docs(issues): [#2986] address da2ce7's second review of the TestEnv sleep spec
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_F15
+
 ## Processing Log
 
 - 2026-12-03 17:29 UTC - Started audit. The review arrived 2026-12-03 09:08 UTC, and the poller had timed out without
@@ -227,6 +269,7 @@ neither carried a finding. F10 to F12 come from the CodeRabbit review 6175216550
 - 2026-12-03 17:34 UTC - Pushed the spec fix (commit `docs(issues): [#2986] address da2ce7's review of the TestEnv sleep spec`), replied on the nine threads, edited the PR description (F9) and posted the consolidated response https://github.com/torrust/torrust-tracker/pull/3150#issuecomment-7386689999, then resolved the nine threads. `validate-audit-record.py` reported 9 rows, 0 failures. The earlier `ACK`s name the first head, so the head needs new ones.
 - 2026-12-03 17:44 UTC - CodeRabbit review 6175216550 arrived on the second head (2026-12-03 17:42 UTC) with F10 to F12. Correction to the 17:34 UTC entry and to the Findings introduction: they cited PR-branch commit IDs, now replaced by commit subjects as F12 asks; the entry's other content is unchanged.
 - 2026-12-03 17:49 UTC - Pushed the F10 to F12 fixes, replied on the three CodeRabbit threads and resolved them. Swept my earlier replies and the consolidated PR comment for the same mistake as F12 and removed the commit IDs from them. `validate-audit-record.py` reported 12 rows, 0 failures. The earlier `ACK`s name earlier heads, so the head needs new ones.
+- 2026-12-03 18:17 UTC - da2ce7's review 6175774829 arrived on the third head (2026-12-03 18:15 UTC, with an ACK) with F13 to F15, none blocking; processed as round 3 of the review loop.
 
 ## Completion Rules
 
