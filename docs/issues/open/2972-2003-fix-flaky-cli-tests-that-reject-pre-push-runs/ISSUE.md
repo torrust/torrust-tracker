@@ -9,7 +9,7 @@ github-issue: 2972
 spec-path: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
 branch: "2972-fix-flaky-cli-tests-that-reject-pre-push-runs"
 related-pr: null
-last-updated-utc: "2026-12-03 13:27"
+last-updated-utc: "2026-12-03 14:41"
 semantic-links:
   skill-links:
     - create-issue
@@ -268,6 +268,18 @@ each other unless H1 is true. Each stream follows the `fix-bug` order.
 | T16 | TODO   | Update the EPIC record                                  | The EPIC finding `clippy-allow-reasons-cli-test-flake` names #2972 as its owner and its register row is updated when F4 is done.                                                                |
 | T17 | TODO   | Final verification                                      | `linter all` exits `0`. The pre-push hook passes. Acceptance criteria reviewed.                                                                                                                 |
 
+Two outcomes that this plan allows change the tasks of an item:
+
+- **The failure is not reproduced** (T3, T6, T9 or T12 ends with the infeasibility record). The
+  item then follows decision D2. With option A: the design review (T4, T7, T10, T14) records that
+  no cause was found; the fix task (T5, T8, T11, T15) delivers only the clearer failure report of
+  AC4, and its recheck is the reproduction loop run once more with the number of rounds and
+  failures recorded, not a comparison of two failure rates; the item is then closed. For F4, T13
+  already delivers that report. With option B: the fix task is `BLOCKED` and the issue stays open
+  until the failure is seen again.
+- **F3 is not identified** (T2). T9, T10 and T11 are dropped and marked not applicable with the
+  reason of T2, and M3 is not run.
+
 Test changes use the `write-unit-test` skill. After each test change passes focused validation, a
 recorded design review (prose-first Arrange-Act-Assert) is done before the next test-producing
 task. The work stops for maintainer review after the final test increment, before final
@@ -353,6 +365,17 @@ Define verification before implementation starts and execute it before closing t
 Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 The loop of each scenario is the one decision D1 selects. The commands below are Option A.
+
+The expected results of M1 to M4 below are for a failure that was reproduced. For the other
+outcomes that this plan allows:
+
+- No round fails before the fix. With option A of decision D2, the expected result is the
+  infeasibility record (commands, number of rounds, blocking constraint) and one recorded failure
+  of the changed test, made on purpose in a local edit that is not committed, whose message shows
+  the command it ran and the error text (AC4). The scenario is then `DONE`. With option B of D2,
+  the scenario is `BLOCKED` and the issue stays open.
+- T2 closes F3 as not identified. M3 has no test name to run. Its status is `BLOCKED`, with a
+  link to the reason T2 recorded, and it does not block closing the issue (AC1).
 
 | ID  | Scenario                             | Human-oriented command/steps                                                                                                                                                                                              | Expected Result                                                              | Status | Evidence                                     |
 | --- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------ | -------------------------------------------- |
