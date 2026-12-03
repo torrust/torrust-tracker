@@ -51,7 +51,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 | F1 | review-finding:pr-3166-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3166-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3166-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
-| F4 | review-finding:pr-3166-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F4 | review-finding:pr-3166-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -105,7 +105,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Read the M3 row on the current tree: its expected result accepts policy 9 in `AGENTS.md` and still requires other documents to be unrelated or link-only.
 - Resolution reference: docs(issues): accept the AGENTS.md policy as the owning record in manual scenario M3
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788434955
 
 ## Processing Log
 
@@ -117,6 +117,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - 2026-12-03 16:55 UTC - Round 2: review 6174360914 by `coderabbitai[bot]` has one inline comment with two findings; added F2 and F3 after the fix commit and before replying.
 - 2026-12-03 16:58 UTC - Replied to F2 and F3 and resolved the thread after the push; recorded the reply URL.
 - 2026-12-03 17:08 UTC - Round 3: review 6174544387 by `coderabbitai[bot]` has one inline finding; added F4 after the fix commit and before replying.
+- 2026-12-03 17:11 UTC - Replied to F4 and resolved the thread after the push; recorded the reply URL.
 
 ## Completion Rules
 
