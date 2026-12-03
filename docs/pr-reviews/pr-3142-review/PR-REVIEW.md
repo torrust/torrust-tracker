@@ -56,6 +56,8 @@ F13 is the only content of review 6172294333 by `coderabbitai[bot]` (round 3): a
 resolved F11 thread. It states that the F11 note is fixed and raises one new claim, so it gets its
 own row.
 
+F14 to F19 are the six inline findings of review 6172904604 by da2ce7 (round 4, submitted on the head `ACK`ed in comments 7383261175 and 7383669330, now dismissed), in source order. That review was missed when it arrived: the poller of the session that owns the pull request had timed out two minutes earlier, and two commits were pushed after it before it was processed (see the Processing Log). F20 to F22 are the three inline findings of review 6173912888 by da2ce7 (round 4, on the head "docs(issues): record the decision history of the announce ip behavior"), in source order. F23 is the one new actionable assertion of that review's body: the decision pointer now also covers the reversal of the empty `ip=` decision. The rest of that body restates that the six threads of review 6172904604 are open, which is a verdict and gets no row.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3142-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
@@ -71,6 +73,16 @@ own row.
 | F11 | review-finding:pr-3142-f11 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3142-f12 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F13 | review-finding:pr-3142-f13 | coderabbitai[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3142-f14 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3142-f15 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3142-f16 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3142-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3142-f18 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3142-f19 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3142-f20 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F21 | review-finding:pr-3142-f21 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F22 | review-finding:pr-3142-f22 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F23 | review-finding:pr-3142-f23 | da2ce7 | Minor (inferred) | documentation | RE_RAISE_OF:F14 | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -107,7 +119,7 @@ own row.
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4781865702
 - Concern: The ADRs 20261106102632 and 20261124120307 rejected editing in place because an ADR records a decision at a date; the spec cites only in-place precedents.
-- Solution: The maintainer already decided to patch the old ADR in place for this issue. The new section "In-place amendment or a new ADR" records the argument against it (both ADRs, and why the cited precedents are weaker), the maintainer's choice and why it fits (the core decision stands, only the failure mode changed, the closing paragraph anticipated it), and the dependency on the separate ADR on patching ADRs (a patch-log entry in the amendment). T2, the risk and open question 2 (answered) follow.
+- Solution: The maintainer already decided to patch the old ADR in place for this issue. (He gave the decision outside GitHub, in the session that owns this pull request; recorded later in PR comment https://github.com/torrust/torrust-tracker/pull/3142#issuecomment-7385042131, item 2.) The new section "In-place amendment or a new ADR" records the argument against it (both ADRs, and why the cited precedents are weaker), the maintainer's choice and why it fits (the core decision stands, only the failure mode changed, the closing paragraph anticipated it), and the dependency on the separate ADR on patching ADRs (a patch-log entry in the amendment). T2, the risk and open question 2 (answered) follow.
 - Current-tree verification: `grep -n "Edit the original ADR in place" docs/adrs/20261106102632_*.md docs/adrs/20261124120307_*.md` finds lines 117 and 111; read the new section and T2 of the spec.
 - Resolution reference: docs(issues): record the argument against amending the announce ip ADR in place
 - Follow-up PR URL: N/A
@@ -120,7 +132,7 @@ own row.
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4781865712
 - Concern: AC1 fixes the answer of open question 3 before the maintainer answered; if the empty fallback stays, say whether it needs a register row (rule 4) or why not.
-- Solution: The maintainer kept the empty fallback. AC1 now follows the Decision section. The Decision section says no register row is needed, because the #2842 ADR's inventory classifies the `ip` field as "Not a leniency on HTTP today": an empty value carries no address and is handled as the absent optional parameter, not as a malformed value normalized to something else. The inventory row update (scope, T2, AC4) states that reason. Open question 3 is marked answered.
+- Solution: The maintainer kept the empty fallback. (Given outside GitHub, in the session that owns this pull request, and reversed later the same day: the empty `ip=` is rejected; both are recorded in PR comment https://github.com/torrust/torrust-tracker/pull/3142#issuecomment-7385042131, items 4 and 5.) AC1 now follows the Decision section. The Decision section says no register row is needed, because the #2842 ADR's inventory classifies the `ip` field as "Not a leniency on HTTP today": an empty value carries no address and is handled as the absent optional parameter, not as a malformed value normalized to something else. The inventory row update (scope, T2, AC4) states that reason. Open question 3 is marked answered.
 - Current-tree verification: Read line 161 (the `ip` inventory row) and rules 3 and 4 of `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`; read the Decision section, AC1 and AC4 of the spec.
 - Resolution reference: docs(issues): record the maintainer's announce ip decision and the resolved client address
 - Follow-up PR URL: N/A
@@ -243,6 +255,136 @@ own row.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786688643
 
+### F14 - The decision points to a record a reader cannot find
+
+- PR number: 3142
+- Source review ID: 6172904604
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4787055597
+- Concern: "The maintainer chose **A** on 2026-12-03 (review round 1 of PR #3142)" sends a reader to this pull request, whose record holds no comment stating Option A, the in-place patch or the kept empty `ip=`; the same pointer is used for open questions 1 to 3 and T1.
+- Solution: The maintainer gave his decisions outside GitHub, in the agent session that owns this pull request; that session recorded them in PR comment https://github.com/torrust/torrust-tracker/pull/3142#issuecomment-7385042131 (posted by the bot, 2026-12-03 16:33:28 UTC). The Decision section, the "In-place amendment" section, the Decision History row of review round 1, T1 and open questions 1 to 3 say that the decisions were given by the maintainer `josecelano` outside GitHub, in that session, on 2026-12-03, and link or cite that comment.
+- Current-tree verification: Read comment 7385042131 with `gh-bot api repos/torrust/torrust-tracker/issues/comments/7385042131` (items 1 to 5); `grep -n "7385042131" docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md` lists the pointers.
+- Resolution reference: docs(issues): point the announce ip decisions at the comment that records them
+- Follow-up PR URL: N/A
+- Reply URL: {pending}
+
+### F15 - T2 depends on work that has no reference
+
+- PR number: 3142
+- Source review ID: 6172904604
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4787055621
+- Concern: "a separate session (no issue yet) is writing an ADR on how ADRs are patched" names no issue, pull request or path.
+- Solution: The dependency now has a reference: PR #3165 (open, not merged), whose spec "Record how the repository maintains ADRs (amend in place or supersede)" plans the root ADR. The section "In-place amendment or a new ADR" and the T2 row link it. The ADR's own path is not cited: the spec of PR #3165 does not fix it yet.
+- Current-tree verification: `gh-bot pr view 3165 --repo torrust/torrust-tracker --json title,state,files` shows the open PR and its spec `docs/issues/drafts/maintain-adrs-by-amending-or-superseding/ISSUE.md`; read the dependency paragraph and T2 of `docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md`.
+- Resolution reference: docs(issues): link the ADR maintenance spec that T2 of the announce ip spec depends on
+- Follow-up PR URL: N/A
+- Reply URL: {pending}
+
+### F16 - Step 10 of the migration guide does not describe the same order
+
+- PR number: 3142
+- Source review ID: 6172904604
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4787055642
+- Concern: The guide's precedence list puts `network.external_ip` for a loopback connection before the right-most `X-Forwarded-For` address; the code does the reverse, so the guide is a further stale statement.
+- Solution: Verified: `resolve_remote_client_addr` takes the right-most `X-Forwarded-For` address when the reverse proxy mode is on, and `external_ip_for_loopback_connection` replaces only an address that is itself loopback; step 10 lists `external_ip` (its step 2) before `X-Forwarded-For` (its step 3). Background drops "describes the same order" and states both orders; the Scope bullet of step 10 and T4 add the precedence list as a further stale statement.
+- Current-tree verification: Read `resolve_remote_client_addr` (`packages/http-protocol/src/v1/services/peer_ip_resolver.rs` line 34), `select_peer_ip_with_policy` and `external_ip_for_loopback_connection` (`packages/http-core/src/services/announce.rs` lines 274 to 302), and lines 351 to 381 of `packages/configuration/docs/migrate-v2-to-v3.md`.
+- Resolution reference: docs(issues): add the migration guide's peer address precedence to the stale ip statements
+- Follow-up PR URL: N/A
+- Reply URL: {pending}
+
+### F17 - One scope bullet still says "connection IP"
+
+- PR number: 3142
+- Source review ID: 6172904604
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4787055656
+- Concern: "including `ip=` (empty) falling back to the connection IP" was not updated with the table and AC1.
+- Solution: The bullet was rewritten by the spec commit pushed after the review, when the empty `ip=` was decided to be rejected; it now says "including an empty `ip=` rejected under both policies and a literal with the option off". No further change.
+- Current-tree verification: `grep -n "connection IP" docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md` finds only the ADR quote in Background, the 2026-07-16 Decision History row (the old ADR's behavior) and AC1 (the first case of the resolved client address); the Scope bullet reads "including an empty `ip=` rejected under both policies".
+- Resolution reference: docs(issues): reject an empty announce ip in the ip ADR alignment spec
+- Follow-up PR URL: N/A
+- Reply URL: {pending}
+
+### F18 - The processing log cites branch commits by id
+
+- PR number: 3142
+- Source review ID: 6172904604
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4787055670
+- Concern: The commit-id check of `open-pull-request` reports five PR-branch ids in the Processing Log.
+- Solution: The log is append-only, and the commit-id check forbids PR-branch ids in a review audit. Least rewriting: in the entries of 14:39, 14:51, 14:55, 15:00 and 15:05 UTC only the five ids were replaced, each with its commit's subject, and a correction entry appended at 16:49 UTC names the edit. New entries name heads by subject or by forge item.
+- Current-tree verification: The commit-id check of `open-pull-request` (run from the repository root against `torrust/develop`) prints nothing after this round's commits.
+- Resolution reference: docs(pr-reviews): name the PR 3142 heads by subject in the processing log
+- Follow-up PR URL: N/A
+- Reply URL: {pending}
+
+### F19 - This Solution still states the claim that a later entry corrects
+
+- PR number: 3142
+- Source review ID: 6172904604
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4787055686
+- Concern: The F6 Solution keeps "`ip=localhost` and `ip=example.com` were rejected under both policies" with no pointer to the F13 correction.
+- Solution: The sentence stays, followed by "(Corrected by review-finding:pr-3142-f13: `ip=example.com` was sent only to the default policy.)". Sweep: the F3 and F4 Solutions state the maintainer's decisions without a record; they get a pointer to PR comment 7385042131, and the F4 Solution a pointer to the reversal of its decision.
+- Current-tree verification: Read the F6, F3 and F4 detail entries of this record.
+- Resolution reference: docs(pr-reviews): point the F6 solution of PR 3142 at its F13 correction
+- Follow-up PR URL: N/A
+- Reply URL: {pending}
+
+### F20 - The Decision History cites a branch commit, and T2 copies it into the ADR
+
+- PR number: 3142
+- Source review ID: 6173912888
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4787850655
+- Concern: "after both ACKs of head `8cb975bb8`" (in the Decision History and the progress-log entry of 16:02) names a PR-branch commit, which T2 would copy into the ADR.
+- Solution: Both places cite the `ACK` comments 7383261175 (da2ce7) and 7383669330 (josecelano) instead; the Decision History row also cites PR comment 7385042131, item 5. The 16:02 progress-log entry was edited in place for this only, and a later progress-log entry says so.
+- Current-tree verification: The commit-id check prints nothing; `gh-bot api repos/torrust/torrust-tracker/issues/comments/<id>` shows both `ACK` comments naming that head.
+- Resolution reference: docs(issues): cite the ACK comments instead of a branch commit in the announce ip history
+- Follow-up PR URL: N/A
+- Reply URL: {pending}
+
+### F21 - 3.0.0 has a release tag, and that release did not read `ip`
+
+- PR number: 3142
+- Source review ID: 6173912888
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4787850681
+- Concern: "3.0.0 is not released, so no released version changes behavior" is wrong: the tag `v3.0.0` exists and its HTTP announce parser declares no `ip` parameter.
+- Solution: The risk sentence is replaced by a new risk: clients of the released `v3.0.0` that send `ip` (any value, empty or not, not read there) are refused after `3820989e6` and this issue for an empty or non-literal value, and for a valid literal with the default configuration. The Decision History starts with a `v3.0.0` row, which also says when `develop` first read a peer-address parameter (`peer_addr`, commit `a3172b12f`, 2026-07-14, renamed `ip` in `3de7341d6`). Scope and T4 require step 10 of the migration guide to state the change; open question 7 asks the maintainer whether it changes his decisions, open question 8 whether the next release notes state it too (the repository keeps no tracked release notes). The decisions are unchanged.
+- Current-tree verification: `git tag -l 'v3*'` lists `v3.0.0`, an annotated tag of 2024-10-02 ("release: version v3.0.0"); `git show v3.0.0:src/servers/http/v1/requests/announce.rs` declares the parameters `info_hash`, `peer_id`, `port`, `downloaded`, `uploaded`, `left`, `event`, `compact` and `numwant`, and `TryFrom<Query> for Announce` reads only those. `git log -S'const PEER_ADDR' torrust/develop` gives `a3172b12f` and `3de7341d6`; `git merge-base --is-ancestor a3172b12f v3.0.0` fails.
+- Resolution reference: docs(issues): state the announce ip change against the released v3.0.0
+- Follow-up PR URL: N/A
+- Reply URL: {pending}
+
+### F22 - The date and the commit of the #2842 row name different events
+
+- PR number: 3142
+- Source review ID: 6173912888
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4787850689
+- Concern: The row gives 2026-11-14 (the merge of PR #2851) with the ADR commit `30af1a1ef`.
+- Solution: The row names one event: the #2842 ADR merged into `develop` with PR #2851 on 2026-11-14, merge commit `2e64dff3a`.
+- Current-tree verification: `gh-bot pr view 2851 --json mergedAt,mergeCommit` gives 2026-11-14T22:54:12Z and merge commit `2e64dff3a`; `git merge-base --is-ancestor 2e64dff3a torrust/develop` succeeds.
+- Resolution reference: docs(issues): date the inbound tolerance ADR row by the merge of PR 2851
+- Follow-up PR URL: N/A
+- Reply URL: {pending}
+
+### F23 - The decision pointer also covers the reversal
+
+- PR number: 3142
+- Source review ID: 6173912888
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#pullrequestreview-6173912888
+- Concern: Review-body assertion: the record holds the maintainer's `ACK` 7383669330 of a head that kept the empty fallback, and no comment that records the reversal. Same change as F14.
+- Solution: PR comment 7385042131 records the reversal (item 5); the Decision section's reversal paragraph and open question 3 point at it (F14), and the reversal row of the Decision History cites it (F20). The PR description, which named the ACKed head by id and said open questions 4 and 6 remain, was corrected; the review-body reply states it.
+- Current-tree verification: `grep -n "7385042131" docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md`; read item 5 of comment 7385042131.
+- Resolution reference: docs(issues): point the announce ip decisions at the comment that records them
+- Follow-up PR URL: N/A
+- Reply URL: {pending}
+
 ## Processing Log
 
 - 2026-12-03 14:32 UTC - Started audit for round 1: da2ce7 review 6166103041 (APPROVED) with nine inline findings (F1 to F9) and one review-body Nit (F10). The five spec commits of this round were made before this record; no reply was posted yet.
@@ -253,6 +395,7 @@ own row.
 - 2026-12-03 15:05 UTC - The F13 fix commit and the round 3 audit commit were pushed by one `git-bot-push` run (`git ls-remote` then showed the head commit "docs(pr-reviews): audit review round 3 of PR 3142"). Then the F11 thread got the F13 reply (15:05:06 UTC) and the F6 thread a correction reply (https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786689260, 15:05:08 UTC). Both threads were already resolved and stayed resolved after the replies; a refresh showed 0 unresolved threads. `validate-audit-record.py` was not run by this agent: it calls plain `gh`, the maintainer's identity.
 - 2026-12-03 15:10 UTC - Correction: the Source URL of F13 was changed from the follow-up comment (discussion_r4786596856) to its review URL (pullrequestreview-6172294333), because the validator maps a reply to the first comment of its thread; the comment URL stays in the Concern. `validate-audit-record.py` then exited 0 with 13 rows and 0 failures, run as the bot by the PR-owning session.
 - 2026-12-03 16:49 UTC - Correction (review-finding:pr-3142-f18): the entries of 14:39, 14:51, 14:55, 15:00 and 15:05 UTC were edited in place, only to replace the abbreviated PR-branch commit id of each head they name with that commit's subject ("docs(pr-reviews): audit review round 1 of PR 3142", "docs(pr-reviews): record the round 1 reply URLs of PR 3142", "docs(pr-reviews): audit review round 2 of PR 3142", "docs(pr-reviews): record the round 2 reply URLs of PR 3142" and "docs(pr-reviews): audit review round 3 of PR 3142"). The commit-id check of `open-pull-request` forbids PR-branch commit ids in a review audit, and the Processing Log is append-only; replacing only the ids is the least rewriting that makes the check pass. No other text of those entries changed.
+- 2026-12-03 16:52 UTC - Round 4: da2ce7 reviews 6172904604 (submitted 2026-12-03 15:30:23 UTC on the head `ACK`ed in comments 7383261175 and 7383669330, now DISMISSED) and 6173912888 (COMMENTED, 16:27:25 UTC, on the head "docs(issues): record the decision history of the announce ip behavior"), processed together from 16:30 UTC. Late start: review 6172904604 was missed when it arrived, because the poller of the session that owns the pull request had timed out two minutes earlier; its six threads had no reply, no audit row and no resolution, and two spec commits were pushed after it before it was processed. Findings F14 to F23 verified against the current tree; F17 was already fixed by one of those two commits. Fix commits made: one per finding (F18 and F19 in this record), one commit for the maintainer's answers to open questions 4 and 6, and one linking PR #3167 for open question 6. Sweep: the F3 and F4 Solutions get pointers to PR comment 7385042131; the earlier replies hold no PR-branch commit id; the PR description repeats the branch id and the open questions, and is corrected after the push. No reply was posted yet.
 
 ## Completion Rules
 
