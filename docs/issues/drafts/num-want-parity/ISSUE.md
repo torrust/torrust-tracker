@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/num-want-parity/ISSUE.md
 branch: "{issue-number}-num-want-parity-spec"
 related-pr: null
-last-updated-utc: "2026-12-02 17:50"
+last-updated-utc: "2026-12-03 16:46"
 semantic-links:
   skill-links:
     - create-issue
@@ -56,9 +56,9 @@ The finding was reported by another session and verified against `torrust/develo
 Consequences:
 
 1. **Zero means different things.** `numwant=0` over HTTP returns no peers; `num_want = 0` over UDP
-   returns up to 74. Real clients commonly send `0` on a `stopped` announce, because the client
-   leaves the swarm and does not need a list (recalled for libtorrent and Transmission; the
-   evidence task T1 confirms it from their sources). A UDP tracker that answers with a full peer list there does
+   returns up to 74. Real clients send `0` on a `stopped` announce, because the client
+   leaves the swarm and does not need a list: libtorrent, Transmission and aria2 do (source lines in
+   [the evidence](evidence/client-and-tracker-behavior.md)). A UDP tracker that answers with a full peer list there does
    needless work and sends needless bytes.
 2. **UDP accepts negative values that mean nothing.** BEP 15 defines `-1` as "default". `-2` and
    `i32::MIN` have no meaning in BEP 15 or BEP 3, yet are silently treated as "default". Under ADR
@@ -84,6 +84,10 @@ refusing in a fallible conversion in `udp-core`.
 The maintainer decides these. Each has a recommendation and the reason.
 
 ### D1. What does zero mean?
+
+**Decided (maintainer, 2026-12-03 16:46 UTC): option A, zero means zero peers on both protocols.** The evidence is in
+[`evidence/client-and-tracker-behavior.md`](evidence/client-and-tracker-behavior.md): libtorrent, Transmission and aria2 send
+`0` on purpose to mean "no peers", and none of the sources read sends `0` to mean "default".
 
 - **Recommended:** zero asks for zero peers on both protocols. The announce is still processed
   (the peer is registered, or removed on `stopped`) and the response carries an empty peer list
@@ -202,7 +206,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | -- | ------ | ---- | ----------------------- |
-| T1 | TODO | Gather client evidence and confirm D1 to D5 | Cite the source of libtorrent, Transmission, qBittorrent and at least one other client for the values they send on `started`, periodic and `stopped` announces, over UDP and HTTP; note how opentracker and chihaya treat `0` and negatives. Record it in `evidence/clients.md` and the answers in the spec. Done when the maintainer has approved each decision. |
+| T1 | IN_PROGRESS | Gather client evidence and confirm D1 to D5 | First pass done in `evidence/client-and-tracker-behavior.md` (clients and trackers, with file and line). Remaining: rtorrent's HTTP wire value (needs `rakshasa/libtorrent`) and any packet capture the maintainer wants. Done when the maintainer has approved each decision. |
 | T2 | TODO | Add the red tests | The unit table, the parity test and the HTTP and UDP integration tests, failing for the right reason on today's code. Record the failing output. |
 | T3 | TODO | UDP fallible conversion | Implement D1 to D3 in `udp-core`; remove `PeersWanted::from_client_request`; add the `UdpAnnounceError` variant; keep the error text free of source paths. |
 | T4 | TODO | HTTP verification | No production change expected (D4 recommended). Confirm `numwant=0` behavior with the new test; adjust only if D4 chose a tolerance. |
@@ -243,6 +247,7 @@ commit with GPG.
 ### Progress Log
 
 - 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5) - Verified the reported finding against `torrust/develop` at `7db78c6a5`; drafted this spec - `packages/tracker-core/src/announce_handler.rs`, `packages/http-core/src/services/announce.rs`
+- 2026-12-03 16:46 UTC - Claude Code (Sonnet 5.5) - Read other clients and trackers at pinned commits and recorded the result with file and line; maintainer decided D1 (option A) - `evidence/client-and-tracker-behavior.md`
 
 ## Acceptance Criteria
 
@@ -314,9 +319,9 @@ None planned.
 - **Rejecting `< -1` could lock out a client we do not know.** Mitigation: the rejection is a
   normal error packet naming the field; the cross-cutting rejection counter (sibling issue) will
   measure it; a tolerance row can be added later with evidence.
-- **Evidence from memory.** The statement that libtorrent and Transmission send `0` on `stopped`
-  is recalled, not verified. T1 verifies it before any code changes; the spec does not rely on it
-  for D2.
+- **Source reading, not captures.** The client evidence comes from reading source at pinned commits, not from packet
+  captures; a client's behavior can depend on its configuration. rtorrent's wire value over HTTP and the
+  qBittorrent and Deluge repositories were not read.
 - **Test placement.** The parity test needs a crate that sees both protocol cores; a wrong choice
   adds a dependency edge. Mitigation: D5 and T2 decide it explicitly.
 - **The cap is not malformed input.** Treating "above the cap" as an error would break every
@@ -324,7 +329,7 @@ None planned.
 
 ## Open Questions for the Maintainer
 
-1. D1: zero peers on both protocols (recommended) or "default" on both?
+1. D1: decided, zero peers on both protocols.
 2. D2: reject below `-1` on UDP (recommended) or tolerate, and if tolerate, on what evidence?
 3. D3: move the conversion to `udp-core` and remove the domain constructor (recommended)?
 4. D4: keep rejecting HTTP `numwant=-1` (recommended)?
@@ -343,5 +348,6 @@ None planned.
 - Related issues: #2842 (the ADR and its task T4), #2838 and #2850 (negative byte counts, same
   design), #569 (closed: `num_want` was ignored), #2915 (failure reasons hold no source path)
 - Related ADRs: `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
+- Evidence: [`evidence/client-and-tracker-behavior.md`](evidence/client-and-tracker-behavior.md)
 - Specifications: [BEP 15](https://www.bittorrent.org/beps/bep_0015.html) (`num_want`, `-1` is
   default), [BEP 3](https://www.bittorrent.org/beps/bep_0003.html) (`numwant`)
