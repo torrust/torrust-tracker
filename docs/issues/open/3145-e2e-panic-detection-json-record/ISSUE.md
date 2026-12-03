@@ -92,7 +92,7 @@ A unit test of the extracted function in `tracker_container.rs`: it is the causa
 
 ### Workflow Checkpoints
 
-- [ ] Folder-style spec drafted in `docs/issues/open/3145-e2e-panic-detection-json-record/ISSUE.md`
+- [x] Folder-style spec drafted in `docs/issues/open/3145-e2e-panic-detection-json-record/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
 - [x] Implementation completed
@@ -106,13 +106,14 @@ A unit test of the extracted function in `tracker_container.rs`: it is the causa
 
 - 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5) - Drafted the specification.
 - 2026-12-02 18:03 UTC - Claude Code (Sonnet 5.5) - Spec approved by the maintainer; issue #3145 created.
-- 2026-12-02 18:06 UTC - Claude Code (Sonnet 5.5) - Fix, tests and manual verification done; no retrospective needed: the plan held, with no design change or surprise.
+- 2026-12-02 18:09 UTC - Claude Code (Sonnet 5.5) - Fix, tests and manual verification done in the commit `fix(e2e): [#3145] detect the JSON panic record in the tracker logs`; no retrospective needed: the plan held, with no design change or surprise.
+- 2026-12-03 09:22 UTC - Claude Code (Sonnet 5.5) - Review round 1 of PR 3153: M2 repeated with a real recorded run, the acceptance criteria unticked until a reviewer confirms them, Arrange-Act-Assert comments added to the tests.
 
 ## Acceptance Criteria
 
-- [x] AC1: A log with a `{"kind":"panic",...}` record makes the check fail, with the fields in any order.
-- [x] AC2: A log with only `log` records, or with text that merely mentions a panic, passes the check.
-- [x] AC3: The unit test fails with the old check and passes with the fix.
+- [ ] AC1: A log with a `{"kind":"panic",...}` record makes the check fail, with the fields in any order.
+- [ ] AC2: A log with only `log` records, or with text that merely mentions a panic, passes the check.
+- [ ] AC3: The unit test fails with the old check and passes with the fix.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -136,9 +137,9 @@ A unit test of the extracted function in `tracker_container.rs`: it is the causa
 
 | AC ID | Status | Evidence           |
 | ----- | ------ | ------------------ |
-| AC1   | DONE   | `manual-verification-evidence.md`, unit tests in `tracker_container.rs` |
-| AC2   | DONE   | `manual-verification-evidence.md`, unit tests in `tracker_container.rs` |
-| AC3   | DONE   | `manual-verification-evidence.md`, unit tests in `tracker_container.rs` |
+| AC1   | TODO   | Awaiting reviewer confirmation. Evidence: `manual-verification-evidence.md`, unit tests in `tracker_container.rs` |
+| AC2   | TODO   | Awaiting reviewer confirmation. Evidence: `manual-verification-evidence.md`, unit tests in `tracker_container.rs` |
+| AC3   | TODO   | Awaiting reviewer confirmation. Evidence: `manual-verification-evidence.md`, unit tests in `tracker_container.rs` |
 
 ## Risks and Trade-offs
 

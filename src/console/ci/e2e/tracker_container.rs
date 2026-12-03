@@ -146,45 +146,79 @@ mod tests {
 
     #[test]
     fn it_should_detect_a_panic_record_with_the_kind_first() {
+        // Arrange
         let logs = format!(
             "{LOG_RECORD}\n{}\n",
-            r#"{"kind":"panic","level":"ERROR","message":"boom","location":"src/main.rs:1:1","thread":"main"}"#
+            r#"{"kind":"panic","level":"ERROR","message":"boom","location":"src/main.rs:1","thread":"main"}"#
         );
 
-        assert!(logs_hold_a_panic(&logs));
+        // Act
+        let holds_a_panic = logs_hold_a_panic(&logs);
+
+        // Assert
+        assert!(holds_a_panic);
     }
 
     #[test]
     fn it_should_detect_a_panic_record_with_the_kind_last() {
+        // Arrange
         let logs = format!(
             "{LOG_RECORD}\n{}\n",
-            r#"{"timestamp":"2026-12-02T10:00:01.000000Z","level":"ERROR","message":"boom","location":"src/main.rs:1:1","thread":"main","kind":"panic"}"#
+            r#"{"timestamp":"2026-12-02T10:00:01.000000Z","level":"ERROR","message":"boom","location":"src/main.rs:1","thread":"main","kind":"panic"}"#
         );
 
-        assert!(logs_hold_a_panic(&logs));
+        // Act
+        let holds_a_panic = logs_hold_a_panic(&logs);
+
+        // Assert
+        assert!(holds_a_panic);
     }
 
     #[test]
     fn it_should_detect_a_panic_record_that_a_log_collector_prefixed() {
+        // Arrange
         let logs = r#"tracker  | {"level":"ERROR","kind":"panic","message":"boom"}"#;
 
-        assert!(logs_hold_a_panic(logs));
+        // Act
+        let holds_a_panic = logs_hold_a_panic(logs);
+
+        // Assert
+        assert!(holds_a_panic);
     }
 
     #[test]
     fn it_should_not_report_a_panic_for_a_run_with_only_log_records() {
-        assert!(!logs_hold_a_panic(&format!("{LOG_RECORD}\n{LOG_RECORD}\n")));
+        // Arrange
+        let logs = format!("{LOG_RECORD}\n{LOG_RECORD}\n");
+
+        // Act
+        let holds_a_panic = logs_hold_a_panic(&logs);
+
+        // Assert
+        assert!(!holds_a_panic);
     }
 
     #[test]
     fn it_should_not_report_a_panic_when_a_log_record_only_mentions_one() {
+        // Arrange
         let logs = r#"{"level":"INFO","kind":"log","target":"x","message":"the kind is \"panic\" in a panic record"}"#;
 
-        assert!(!logs_hold_a_panic(logs));
+        // Act
+        let holds_a_panic = logs_hold_a_panic(logs);
+
+        // Assert
+        assert!(!holds_a_panic);
     }
 
     #[test]
     fn it_should_ignore_lines_that_are_not_json_objects() {
-        assert!(!logs_hold_a_panic("not json\n[1,2]\n\"panic\"\n"));
+        // Arrange
+        let logs = "not json\n[1,2]\n\"panic\"\n";
+
+        // Act
+        let holds_a_panic = logs_hold_a_panic(logs);
+
+        // Assert
+        assert!(!holds_a_panic);
     }
 }
