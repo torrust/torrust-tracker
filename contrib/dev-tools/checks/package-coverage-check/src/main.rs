@@ -204,7 +204,14 @@ fn compare(
 }
 
 fn summary(discovery: &Path, artifacts_directory: &Path) -> Result<String, String> {
-    let discovery = read_json::<SummaryInput>(discovery)?;
+    let source = fs::read_to_string(discovery).map_err(|error| format!("{}: {error}", discovery.display()))?;
+    if source.trim().is_empty() {
+        return Err(format!(
+            "{}: the package coverage discovery produced no output; the discover-package-coverage job failed, was cancelled or was skipped",
+            discovery.display()
+        ));
+    }
+    let discovery = parse_json::<SummaryInput>(&source, discovery)?;
     let artifacts = read_comparison_artifacts(artifacts_directory)?;
 
     let markdown = render_summary(&discovery.matrix, &discovery.unavailable, &artifacts);
@@ -219,7 +226,11 @@ struct SummaryInput {
 
 fn read_json<T: DeserializeOwned>(path: &Path) -> Result<T, String> {
     let source = fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))?;
-    serde_json::from_str(&source).map_err(|error| format!("{}: invalid JSON: {error}", path.display()))
+    parse_json(&source, path)
+}
+
+fn parse_json<T: DeserializeOwned>(source: &str, path: &Path) -> Result<T, String> {
+    serde_json::from_str(source).map_err(|error| format!("{}: invalid JSON: {error}", path.display()))
 }
 
 #[derive(Deserialize)]
