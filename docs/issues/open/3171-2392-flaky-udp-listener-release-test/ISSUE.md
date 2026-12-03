@@ -9,7 +9,7 @@ github-issue: 3171
 spec-path: docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md
 branch: "2392-flaky-udp-release-test-spec"
 related-pr: 3172
-last-updated-utc: "2026-12-03 18:30"
+last-updated-utc: "2026-12-03 22:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -186,6 +186,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-03 18:30 UTC - Claude Code (Claude Sonnet 5.5) - Investigated and drafted the spec;
   reproduced the failure (7/300 whole-binary runs, 0/200 isolated) and showed the address is still
   held by the process itself shortly after startup returns - `manual-verification-evidence.md`.
+- 2026-12-03 22:03 UTC - Claude Code (Claude Sonnet 5.5) - Maintainer approved the spec ("Yes, create both"); created GitHub issue #3171, moved the spec to `open/` with `status: planned` and added order 12 to EPIC #2392; spec PR #3172 opened.
+- 2026-12-03 22:03 UTC - Claude Code (Claude Sonnet 5.5) - Addressed the first CodeRabbit review of PR #3172 (F1-F5, audit `docs/pr-reviews/pr-3172-review/PR-REVIEW.md`).
 
 ## Acceptance Criteria
 
