@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/inbound-rejection-counter/ISSUE.md
 branch: "docs/inbound-rejection-counter-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 17:27"
+last-updated-utc: "2026-12-03 18:01"
 semantic-links:
   skill-links:
     - create-issue
@@ -294,7 +294,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID  | Status | Task                                                           | Notes / Expected Output                                                                                                                                                  |
 | --- | ------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | T1  | TODO   | Settle the event contract boundary with the maintainer         | Decision recorded (Open Questions 1, 2, 8): Option 1 or 2, shared or per-layer metric name, and the AC8 tolerance for the rejection-path microbenchmark. Output: updated spec, and ADR or amendment if needed. Blocks T2 onward.           |
-| T2  | TODO   | Closed `field` and `reason` enums on UDP and HTTP rejections   | `udp-protocol`, `udp-core`, `http-protocol` errors expose a bounded field and reason. Verified by unit tests per variant, built with the test-development loop below. Depends on T1.                                  |
+| T2  | TODO   | Closed `field` and `reason` enums on UDP and HTTP rejections   | `udp-protocol`, `udp-core`, `http-protocol` errors expose a bounded field and reason. HTTP needs a parser change for this: `extract_number_of_bytes_from_param` in `packages/http-protocol/src/v1/requests/announce.rs` refuses every bad `left`, `downloaded` or `uploaded` through `u64::from_str` with one `InvalidParam` error, so `-1` and `abc` look the same, while UDP reads an `i64` and refuses `-1` in `udp-core`. T2 makes HTTP classify a value that parses as a negative integer as `reason=negative` (as UDP does) and any other unparsable value with another reason of the closed set. Verified by unit tests per variant, built with the test-development loop below. Depends on T1.                                  |
 | T3  | TODO   | Bounded client-family derivation                               | One shared function from `PeerId` to a closed family name, in an in-tree package both producers depend on: `torrust-tracker-primitives` (`packages/primitives`), which `udp-core`, `udp-server`, `http-core` and `axum-http-server` already depend on and which already depends on the crates.io crate `torrust-peer-id` (no release of that external crate is needed); unit tests for every known client, `other`, `unknown`, built with the test-development loop below. Depends on T1.                                         |
 | T4  | TODO   | Rejection event and counter in `udp-server`                    | Event raised for parse-level and conversion-level rejections; listener increments the counter with the labels above; test that a malformed announce increments it, built with the test-development loop below. T2, T3 |
 | T5  | TODO   | Rejection event and counter in `http-core` / `axum-http-server`| Same for HTTP, including the parser/extractor failures that today skip the event bus; tests built with the test-development loop below. T2, T3                                                                             |
@@ -353,6 +353,7 @@ owns the decision for its field; the parity test only pins the verdict that issu
 - 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5) - Drafted the spec after verifying Agreements 5 and 7 against `torrust/develop` (`7db78c6a5`); no duplicate issue found.
 - 2026-12-02 18:33 UTC - Claude Code (Sonnet 5.5) - Addressed the 7 CodeRabbit findings of round 1 (protocol in the query, bounded family in the event, parity-test fields, AC8 procedure, test loop, concrete manual scenarios).
 - 2026-12-03 17:27 UTC - Claude Code (Opus 5.5) - Addressed review 6166430950 (da2ce7) and the CodeRabbit follow-ups 4774362336 and 4774465848: ADR readings (Agreements 3 and 5, Option 3 needs an amendment), protocol label values, metrics endpoint `/api/v1/metrics`, in-tree package for the client family, AC8 pass rules and instruments, one parity-test rule, full manual commands and the disposable script rationale.
+- 2026-12-03 18:01 UTC - Claude Code (Opus 5.5) - Addressed review 6175487352 (da2ce7) and the CodeRabbit follow-up 4788805206: deterministic M3 floods with the series bound, AC7 split into a bound test and a deterministic repeat test, T2 asks HTTP to classify a negative integer as `negative`, and `--peer-id=` for the hyphen-led peer id.
 
 ## Acceptance Criteria
 
@@ -373,8 +374,11 @@ owns the decision for its field; the parity test only pins the verdict that issu
       the same values through UDP and HTTP, including the wire-to-domain conversion, and asserts the
       same verdict (or records the documented wire-level difference). A test fails when a field of
       that list has no case.
-- [ ] AC7: A test sending many distinct random peer ids and values leaves the number of series
-      unchanged beyond the closed label sets.
+- [ ] AC7: A test sending many requests with distinct random peer ids and random malformed values
+      finds every label value in the closed sets and never more series than the product of the
+      closed label sets. A second test sends the same fixed list of malformed cases twice, each time
+      with new peer ids that share one prefix the T3 mapping collapses to `other`, and the second
+      batch leaves the number of series unchanged.
 - [ ] AC8: Performance evidence follows
       [Recording Before-and-After Evidence](../../../benchmarking.md#recording-before-and-after-evidence)
       and the `run-benchmarks` skill, and every run is recorded in issue-local
@@ -413,9 +417,9 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario                                   | Human-oriented command/steps                                                                                              | Expected Result                                                                                         | Status | Evidence                                     |
 | --- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | Malformed UDP announce is counted          | Steps 1 to 3 below, then read the UDP samples (`curl -s -H "Authorization: Bearer MyAccessToken" "http://127.0.0.1:1212/api/v1/metrics?format=prometheus" \| grep '^udp_tracker_server_inbound_value_rejections_total{'`) and record the matching sample (or its absence). Send one UDP announce with a negative `left` (the script connects first): `cargo run --manifest-path docs/issues/open/{number}-inbound-rejection-counter/manual-verification/send-malformed-announces/Cargo.toml -- udp --tracker 127.0.0.1:6969 --left=-1 --peer-id -qB0000-000000000001`. Read the samples again | The sample with `field="left"`, `reason="negative"`, `server_binding_protocol="udp"` and the client family of `-qB0000-` increased by exactly one; no other sample changed | TODO   | `manual-verification-evidence.md` section V1 |
+| M1  | Malformed UDP announce is counted          | Steps 1 to 3 below, then read the UDP samples (`curl -s -H "Authorization: Bearer MyAccessToken" "http://127.0.0.1:1212/api/v1/metrics?format=prometheus" \| grep '^udp_tracker_server_inbound_value_rejections_total{'`) and record the matching sample (or its absence). Send one UDP announce with a negative `left` (the script connects first): `cargo run --manifest-path docs/issues/open/{number}-inbound-rejection-counter/manual-verification/send-malformed-announces/Cargo.toml -- udp --tracker 127.0.0.1:6969 --left=-1 --peer-id=-qB0000-000000000001`. Read the samples again | The sample with `field="left"`, `reason="negative"`, `server_binding_protocol="udp"` and the client family of `-qB0000-` increased by exactly one; no other sample changed | TODO   | `manual-verification-evidence.md` section V1 |
 | M2  | The same value over HTTP is counted        | With the same tracker, read the HTTP samples (`curl -s -H "Authorization: Bearer MyAccessToken" "http://127.0.0.1:1212/api/v1/metrics?format=prometheus" \| grep '^http_tracker_core_inbound_value_rejections_total{'`), then send `curl -s "http://127.0.0.1:7070/announce?info_hash=%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00&peer_id=-qB0000-000000000001&port=6881&left=-1&uploaded=0&downloaded=0"`, and read them again. Also read the JSON form: `curl -s -H "Authorization: Bearer MyAccessToken" "http://127.0.0.1:1212/api/v1/metrics?format=json"` | The response is a bencoded `failure reason`; the HTTP sample with `field="left"`, `reason="negative"` and `server_binding_protocol="http"` increased by exactly one; the JSON form shows the same values; grouping by `server_binding_protocol, field, reason` shows the UDP and the HTTP sample with the same verdict | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | Hostile peer ids do not grow the series    | Count the sample lines of both counters (`curl -s -H "Authorization: Bearer MyAccessToken" "http://127.0.0.1:1212/api/v1/metrics?format=prometheus" \| grep -c '^[a-z_]*inbound_value_rejections_total{'`; `grep -c` prints `0` and exits 1 when there is none), and read their sum. Send 500 malformed announces over UDP and 500 over HTTP, each with a random peer id and a random malformed value: `cargo run --manifest-path docs/issues/open/{number}-inbound-rejection-counter/manual-verification/send-malformed-announces/Cargo.toml -- flood --udp-tracker 127.0.0.1:6969 --http-tracker http://127.0.0.1:7070 --count 500`. Count the sample lines again, run the same flood a second time (new random peer ids), and count once more | The counter totals increased by 1000 after each flood; the second flood leaves the number of sample lines unchanged (only label combinations from the closed sets exist, so new peer ids add no series), and the count never exceeds the product of the closed label sets | TODO   | `manual-verification-evidence.md` section V3 |
+| M3  | Hostile peer ids do not grow the series    | Count the sample lines of both counters (`curl -s -H "Authorization: Bearer MyAccessToken" "http://127.0.0.1:1212/api/v1/metrics?format=prometheus" \| grep -c '^[a-z_]*inbound_value_rejections_total{'`; `grep -c` prints `0` and exits 1 when there is none), and read their sum. Send 500 malformed announces over UDP and 500 over HTTP; the script cycles through one fixed list of malformed cases (one per `field` and `reason` it covers) and gives each request a new peer id that starts with one fixed prefix the T3 mapping collapses to `other` (a T3 unit test pins that prefix): `cargo run --manifest-path docs/issues/open/{number}-inbound-rejection-counter/manual-verification/send-malformed-announces/Cargo.toml -- flood --udp-tracker 127.0.0.1:6969 --http-tracker http://127.0.0.1:7070 --count 500`. Count the sample lines again, run the same flood a second time (same cases, new peer ids), and count once more | The counter totals increased by 1000 after each flood; every label value of the sample lines is from the closed sets; the count never exceeds the product of the closed label sets; the second flood leaves the number of sample lines unchanged, because it reaches the same `field`, `reason` and `client_family` combinations as the first and the new peer ids add no series | TODO   | `manual-verification-evidence.md` section V3 |
 
 Steps before M1, from the repository root:
 
@@ -437,10 +441,10 @@ Steps before M1, from the repository root:
   packets, and on `tokio`.
 - **What it verifies:** M1 (`udp` subcommand: one connect, then one announce with the given values)
   and M3 (`flood` subcommand: the UDP half as above, and the HTTP half as plain HTTP/1.1 `GET`
-  requests on a `tokio::net::TcpStream`, with the query of M2 and a random `peer_id` and malformed
-  value, so no HTTP client crate is added). M2 needs only `curl`.
+  requests on a `tokio::net::TcpStream`, with the query of M2 and the same fixed cases and peer-id
+  prefix as the UDP half, so no HTTP client crate is added). M2 needs only `curl`.
 - **Why not a maintained automatic test:** the behaviour is pinned by maintained Rust tests: AC3
-  (each rejection counted once) and AC7 (random peer ids add no series) run in-process. The script
+  (each rejection counted once) and AC7 (closed label values, the series bound, and no new series from new peer ids) run in-process. The script
   only drives the built binary once over real sockets, with values the project's client refuses
   (it takes `--left` as `u64`), so the manual scenarios can be run; a maintained end-to-end harness
   for the same check would duplicate AC3 and AC7.
