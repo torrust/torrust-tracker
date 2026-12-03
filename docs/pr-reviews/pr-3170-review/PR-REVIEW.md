@@ -42,11 +42,13 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-One row for the inline comment of review 6175909738; its body repeats the same finding.
+One row for the inline comment of review 6175909738, whose body repeats the same finding, and one
+row for the single finding in the body of review 6176335655.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3170-f1 | da2ce7 | Minor | link-integrity | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3170-f2 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -63,9 +65,23 @@ One row for the inline comment of review 6175909738; its body repeats the same f
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3170#discussion_r4789509585
 
+### F2 - The description's Files section omits two files the PR now changes
+
+- PR number: 3170
+- Source review ID: 6176335655
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3170#pullrequestreview-6176335655
+- Concern: The Files section of the PR description listed only the two moved files, while the PR also changes `docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md` and adds this audit record; the merge commit copies the description.
+- Solution: Edited the PR description (no push) to list both files.
+- Current-tree verification: `git diff --name-status torrust/develop...HEAD` lists four paths (the two renames, the scrape-cap draft and this audit record), and the live description's Files section lists the same four.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3170#issuecomment-7388857206
+- Follow-up PR URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3170#issuecomment-7388857206
+
 ## Processing Log
 
 - 2026-12-03 18:31 UTC - Started audit after pushing the fix commit and replying on the thread of review 6175909738 (`da2ce7`, APPROVED at the previous head); recorded F1.
+- 2026-12-03 18:54 UTC - Review 6176335655 (`da2ce7`, APPROVED at `321cd3c90`) raised F2; edited the PR description and replied in the PR conversation, then recorded F2.
 
 ## Completion Rules
 
