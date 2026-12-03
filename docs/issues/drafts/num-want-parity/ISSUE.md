@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/num-want-parity/ISSUE.md
 branch: "{issue-number}-num-want-parity-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 17:00"
+last-updated-utc: "2026-12-03 17:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -156,7 +156,9 @@ Recommendation was A.
 
 ### D4. HTTP `numwant=-1`
 
-**Status: open.**
+**Status: decided (maintainer, 2026-12-03 17:13 UTC): option A.** The maintainer weighs what open-source clients send over what other
+trackers accept, and the most used clients over rare ones (see the evidence file). None of libtorrent, Transmission, aria2 or
+rtorrent sends HTTP `-1`; closed-source clients are out of scope.
 
 Context: BEP 15 `-1` is a sentinel for "not specified". Over HTTP the parameter is simply omitted, and BEP 3 defines `numwant`
 as a count. After D1 to D3 the domain value is the same for both protocols (default, or a count), so the verdicts agree on
@@ -165,12 +167,15 @@ reject it, opentracker maps it to the default, the JavaScript tracker reads it a
 
 | Option | Behavior | Pros | Cons |
 | ------ | -------- | ---- | ---- |
-| A (recommended) | Keep rejecting it | No tolerance without evidence (ADR rule 3); matches chihaya and aquatic; unchanged behavior | UDP accepts `-1` and HTTP refuses the same number; a client that sends HTTP `-1` (rtorrent's default setting is `-1`, wire value unverified) would be refused |
+| **A (chosen)** | Keep rejecting it | No tolerance without evidence (ADR rule 3); matches chihaya and aquatic; unchanged behavior | UDP accepts `-1` and HTTP refuses the same number; a client that sends HTTP `-1` would be refused; none is known (rtorrent defaults to `-1` but omits it over HTTP, see the evidence) |
 | B | Accept it as "default" on HTTP | Same literal verdict on both protocols; tolerant for a client that copies the UDP convention | A tolerance: needs a named client or metric data, an ADR register row and a code comment; widens the parser beyond BEP 3 |
 
 ### D5. Where does the parity test live?
 
-**Status: open.**
+**Status: decided (maintainer, 2026-12-03 17:13 UTC): option A, and more than one place where each layer can test something different.**
+The root `tests/` crate holds the cross-protocol check. Each layer keeps its own table-driven test over the same value table
+(see Regression Test Strategy), because each layer proves a different thing; the layer tests and the root test link to each
+other.
 
 Context: ADR rule 7 asks for a test that sends the same values through both protocols up to the point where the request is
 accepted or refused, including the wire-to-domain conversion. `tracker-core` cannot see the protocol packages, so the test
@@ -178,7 +183,7 @@ sits in a crate that depends on both `udp-core` and `http-core`.
 
 | Option | Pros | Cons |
 | ------ | ---- | ---- |
-| A (recommended) Root `tests/` crate | Already assembles both protocol cores; matches the testing guide's use of root tests for behavior across services | Further from the code than a package test; slower to compile |
+| **A (chosen)** Root `tests/` crate | Already assembles both protocol cores; matches the testing guide's use of root tests for behavior across services | Further from the code than a package test; slower to compile |
 | B A new dev-dependency in `udp-core` on `http-core` (or the reverse) | Closer to the code | Adds a dependency edge between two sibling delivery cores |
 | C Two package tests that share one value table (a constant or a small test-support crate) | No new edge; each layer keeps its own test | The table has to live somewhere shared; the two tests can drift unless they are semantically linked |
 
@@ -197,6 +202,9 @@ sits in a crate that depends on both `udp-core` and `http-core`.
 - Update the `num_want` row of the ADR inventory (a record of the result, not a rule change), and
   add a register row only if D2 or D4 ends in a tolerance.
 - Gather evidence on real clients (T1).
+- Amend rule 3 of the inbound tolerance ADR so that evidence is weighed by what open-source clients send, the most used
+  ones counting more, and another tracker's tolerance is not evidence by itself. The maintainer asked for this during the
+  decisions; it lands in the spec PR as its own commit and is logged in the ADR's `Amendments` section.
 
 ### Out of Scope
 
@@ -214,8 +222,8 @@ sits in a crate that depends on both `udp-core` and `http-core`.
 - Related ADRs: [inbound tolerance](../../../adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md)
   (rules 1, 3, 6, 7, 8, 9),
   [keep protocol and domain types decoupled](../../../adrs/20260527175600_keep_protocol_and_domain_types_decoupled.md).
-- ADRs to create: None known. A tolerance row, if D2 or D4 ends in one, is an amendment to the
-  inbound tolerance ADR.
+- ADRs to create: None. The inbound tolerance ADR is amended in place (rule 3, how evidence is weighed): the core
+  decision stands and a clause is refined. D2 and D4 ended in rejections, so no tolerance row is added.
 
 ## Design and Ownership Review
 
@@ -264,7 +272,7 @@ rows use the same numbers in text form (`-2`, `-1`, `0`, ...), plus `1.1`, `a` a
 | Application, HTTP (`http-core`) | `numwant` to `PeersWanted` | `None` gives `AsManyAsPossible`; `Some(0)` gives `Only(0)`; `Some(n)` gives `Only(n)` | Points to the `udp-core` table: same expected `PeersWanted` for the same count |
 | Domain (`tracker-core`) | What each `PeersWanted` means | `Only(0)` limits to `0` peers and the announce still registers the peer and returns the swarm counts; `AsManyAsPossible` limits to the cap; `Only(n)` above the cap is capped, never refused. No negative case exists: the type cannot hold one, and that is the point | Points to the `udp-core` test: "the refusal of negatives lives there" |
 | Delivery integration (`udp-server`, `axum-http-server`) | The observable wire behavior | UDP: `num_want = 0` returns an empty peer list with correct counts; `-2` returns an error packet whose text holds no source path and the peer is not registered. HTTP: `numwant=0` returns an empty list with correct `complete` and `incomplete` | Each names its sibling in the other protocol |
-| Parity (D5) | Rule 7: both protocols give the same verdict | The same value table through the UDP path and the HTTP path up to the accept-or-refuse point, comparing the resulting `PeersWanted` or the refusal; rows only one wire format can express (UDP `-1`, negatives below `-1`; HTTP `1.1`, `a`) are listed with the intended verdict and the reason | Names every layer test above |
+| Parity, root `tests/` crate (D5) | Rule 7: both protocols give the same verdict in one place | The same value table through the UDP path and the HTTP path up to the accept-or-refuse point, comparing the resulting `PeersWanted` or the refusal; rows only one wire format can express (UDP `-1`, negatives below `-1`; HTTP `1.1`, `a`) are listed with the intended verdict and the reason | Names every layer test above, and each layer test names this one |
 
 ### Boundary choice, as the bug-fix process requires
 
@@ -287,7 +295,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | -- | ------ | ---- | ----------------------- |
-| T1 | IN_PROGRESS | Gather client evidence and confirm D1 to D5 | First pass done in `evidence/client-and-tracker-behavior.md` (clients and trackers, with file and line). Remaining: rtorrent's HTTP wire value (needs `rakshasa/libtorrent`) and any packet capture the maintainer wants. Done when the maintainer has approved each decision. |
+| T1 | IN_PROGRESS | Gather client evidence and confirm D1 to D5 | First pass done in `evidence/client-and-tracker-behavior.md` (clients and trackers, with file and line). rtorrent's wire values were read in `rakshasa/libtorrent`. Closed-source clients are out of scope (maintainer decision); nothing else remains except the decisions D4 and D5. Done when the maintainer has approved each decision. |
 | T2 | TODO | Add the red tests, one set per layer | Follow the layer table in Regression Test Strategy: wire, application, domain, delivery integration and parity, each with its own tests and a counterpart comment naming the test in the neighboring layer. For every row record whether the test is added, already exists or is not needed, and why. The tests that can fail on today's code are shown failing for the right reason; record the output. |
 | T3 | TODO | UDP fallible conversion | Implement D1 to D3 in `udp-core`; remove `PeersWanted::from_client_request`; add the `UdpAnnounceError` variant; keep the error text free of source paths. |
 | T4 | TODO | HTTP verification | No production change expected (D4 recommended). Confirm `numwant=0` behavior with the new test; adjust only if D4 chose a tolerance. |
@@ -331,6 +339,8 @@ commit with GPG.
 - 2026-12-03 16:46 UTC - Claude Code (Sonnet 5.5) - Read other clients and trackers at pinned commits and recorded the result with file and line; maintainer decided D1 (option A) - `evidence/client-and-tracker-behavior.md`
 - 2026-12-03 16:56 UTC - Claude Code (Sonnet 5.5) - Maintainer decided D2 (option A, reject below `-1` over UDP) - `evidence/client-and-tracker-behavior.md`
 - 2026-12-03 17:00 UTC - Claude Code (Sonnet 5.5) - Maintainer decided D3 (option A, fallible conversion in `udp-core`); recorded every alternative with pros and cons for D1 to D5; added the layered test strategy with semantic links between layers - `ISSUE.md`
+- 2026-12-03 17:04 UTC - Claude Code (Sonnet 5.5) - Read rtorrent's tracker code in `rakshasa/libtorrent` (omits HTTP `numwant` when negative) and opentracker's history for its negative-as-default line (no recorded reason) - `evidence/client-and-tracker-behavior.md`
+- 2026-12-03 17:13 UTC - Claude Code (Sonnet 5.5) - Maintainer decided D4 (option A, keep rejecting HTTP `numwant=-1`) and D5 (option A, root `tests/` crate plus table-driven tests in each layer); closed-source clients are out of scope; the maintainer asked to amend the inbound tolerance ADR to weigh evidence by client popularity, open source only - `ISSUE.md`
 
 ## Acceptance Criteria
 
@@ -405,8 +415,8 @@ None planned.
   normal error packet naming the field; the cross-cutting rejection counter (sibling issue) will
   measure it; a tolerance row can be added later with evidence.
 - **Source reading, not captures.** The client evidence comes from reading source at pinned commits, not from packet
-  captures; a client's behavior can depend on its configuration. rtorrent's wire value over HTTP and the
-  qBittorrent and Deluge repositories were not read.
+  captures; a client's behavior can depend on its configuration. The qBittorrent and Deluge repositories were not
+  read.
 - **Test placement.** The parity test needs a crate that sees both protocol cores; a wrong choice
   adds a dependency edge. Mitigation: D5 and T2 decide it explicitly.
 - **The cap is not malformed input.** Treating "above the cap" as an error would break every
@@ -417,8 +427,8 @@ None planned.
 1. D1: decided, zero peers on both protocols.
 2. D2: decided, reject below `-1` on UDP.
 3. D3: decided, fallible conversion in `udp-core`, domain constructor removed.
-4. D4: keep rejecting HTTP `numwant=-1` (recommended)?
-5. D5: root `tests/` crate for the parity test?
+4. D4: decided, keep rejecting HTTP `numwant=-1`.
+5. D5: decided, root `tests/` crate plus table-driven tests in each layer.
 6. Is this a standalone issue, or should it be linked to a parent EPIC? None is established in
    this spec; the maintainer links sub-issues.
 
