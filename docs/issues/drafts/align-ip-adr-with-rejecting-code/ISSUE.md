@@ -7,9 +7,9 @@ priority: p2
 epic: null
 github-issue: null
 spec-path: docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md
-branch: "ip-param-adr-spec"
+branch: "{issue-number}-align-ip-adr-with-rejecting-code-spec"
 related-pr: null
-last-updated-utc: "2026-12-02 17:48"
+last-updated-utc: "2026-12-03 14:30"
 semantic-links:
   skill-links:
     - create-issue
@@ -278,6 +278,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 ### Progress Log
 
 - 2026-12-02 17:48 UTC - Claude Code (Claude Sonnet 5.5) - Verified the finding against `torrust/develop` and drafted this spec - see Background.
+- 2026-12-03 14:30 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of PR #3142 (da2ce7, review 6166103041) and the maintainer's decisions: Option A confirmed with the empty `ip=` fallback kept (T1 done, open questions 1 to 3 answered, open question 5 added); the resolved client address described; the argument against an in-place amendment recorded next to the maintainer's choice and the patch-log dependency; stale-wording scope and AC2 narrowed; the reproduction run (outcome Reproduced) recorded in `manual-verification-evidence.md`; M1 split by configuration; package name and branch placeholder fixed. This PR keeps its branch `ip-param-adr-spec`.
 
 ## Acceptance Criteria
 
@@ -306,8 +307,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 - `linter all`
 - `cargo test -p torrust-tracker-http-core -p torrust-tracker-http-protocol` and the
-  `torrust-axum-http-tracker-server` contract tests for the announce `ip` cases (confirm the exact
-  package names with `cargo metadata --no-deps` when implementing)
+  `torrust-tracker-axum-http-server` contract tests for the announce `ip` cases (package names as
+  in each package's `Cargo.toml`)
 
 ### Manual Verification Scenarios
 
