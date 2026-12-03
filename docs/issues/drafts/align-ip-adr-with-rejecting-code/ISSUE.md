@@ -246,7 +246,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | T1  | DONE   | Maintainer confirms Option A                      | Confirmed on 2026-12-03 with the empty `ip=` fallback kept; see Decision and the progress log. |
 | T2  | TODO   | Amend the old ADR and the #2842 inventory row     | Amendment note with a patch-log entry, corrected Decision/Context/Consequences; links resolve; `linter all` passes. Depends on the ADR on patching ADRs (see "In-place amendment or a new ADR"); if it is not accepted when T2 starts, ask the maintainer before writing the patch log. |
-| T3  | TODO   | Pin every row of the table with tests             | Tests for empty `ip=` and for a literal with the override off exist or are added.         |
+| T3  | TODO   | Pin every row of the table with tests             | Tests for empty `ip=` and for a literal with the override off exist or are added. Each added test follows the test-development loop below; stop for maintainer review after the last increment, before final verification and commit. If both tests exist, record that and add none. |
 | T4  | TODO   | Fix "silently ignored" wording in docs and comments | `packages/axum-http-server/src/lib.rs` crate docs and the `ip` row of `docs/adrs/index.md` fixed; `grep -rniE "silently\|ignored"` over `docs/`, `packages/` and `src/` finds no stale statement of the current `ip` behavior. |
 | T5  | TODO   | Manual verification                               | M1a and M1b below recorded in `manual-verification-evidence.md` (the reproduction V1 is already there). |
 
@@ -257,6 +257,16 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2   | The ADR amendment and the one-line inventory update  | Commit after `linter all`.                           |
 | T3   | The added tests, if any                              | Commit after focused validation and required review. |
 | T4   | Doc and comment wording fixes                        | Commit after `linter all`.                           |
+
+Test-development loop for T3: use the `write-unit-test` skill and add one test at a time, the
+smallest behavior-focused increment. After each test passes focused validation, do the prose-first
+Arrange-Act-Assert design review before the next test: write temporary prose for each section,
+refactor until the code expresses it, remove the redundant prose, and confirm that the test exposes
+the one causal initial-state difference (the `ip` value or the policy), that its fixture owns only
+incidental mechanics, and that the production Act and the independently specified expected result
+stay visible. Judge helpers by meaningful named actions and abstraction level, not caller count.
+Record each review in the T3 evidence. After the last increment, stop for maintainer review before
+final verification and commit.
 
 ## Progress Tracking
 
@@ -280,6 +290,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-02 17:48 UTC - Claude Code (Claude Sonnet 5.5) - Verified the finding against `torrust/develop` and drafted this spec - see Background.
 - 2026-12-03 14:30 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of PR #3142 (da2ce7, review 6166103041) and the maintainer's decisions: Option A confirmed with the empty `ip=` fallback kept (T1 done, open questions 1 to 3 answered, open question 5 added); the resolved client address described; the argument against an in-place amendment recorded next to the maintainer's choice and the patch-log dependency; stale-wording scope and AC2 narrowed; the reproduction run (outcome Reproduced) recorded in `manual-verification-evidence.md`; M1 split by configuration; package name and branch placeholder fixed. This PR keeps its branch `ip-param-adr-spec`.
 - 2026-12-03 14:48 UTC - Claude Code (Claude Opus 5.5) - Review round 2 of PR #3142 (CodeRabbit, review 6172063583): the M1 notes and the evidence file state that V1 did not send an absent `ip` or `ip=%ZZ` with the override on, so M1b has no V1 baseline for them.
+- 2026-12-03 14:48 UTC - Claude Code (Claude Opus 5.5) - Review round 2 of PR #3142 (CodeRabbit, review 6172063583): T3 and the Commit Points section require the progressive test-development loop of `create-issue` (prose-first Arrange-Act-Assert review per test, maintainer review stop after the last increment).
 
 ## Acceptance Criteria
 
