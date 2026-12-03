@@ -42,8 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1-F5 come from CodeRabbit review 6179138267 and F6-F10 from its review 6179341221, posted on the pushed fix head. The `claude[bot]` review 6179091893 is from an
-account outside the processed reviewers and was not processed; the maintainer was told.
+F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6179341221 and F12-F17 from da2ce7's review 6179820464 (an earlier version of this record credited review 6179341221 to CodeRabbit; see the correction in the Processing Log). The `claude[bot]` review 6179091893 is from an account outside the processed reviewers and was not processed; the maintainer was told.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -52,11 +51,18 @@ account outside the processed reviewers and was not processed; the maintainer wa
 | F3 | review-finding:pr-3172-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3172-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3172-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
-| F6 | review-finding:pr-3172-f6 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
-| F7 | review-finding:pr-3172-f7 | coderabbitai[bot] | Minor | metadata | ORIGINAL | NO_ACTION | SUPERSEDED |
-| F8 | review-finding:pr-3172-f8 | coderabbitai[bot] | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
-| F9 | review-finding:pr-3172-f9 | coderabbitai[bot] | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
-| F10 | review-finding:pr-3172-f10 | coderabbitai[bot] | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3172-f6 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3172-f7 | da2ce7 | Minor | metadata | ORIGINAL | NO_ACTION | SUPERSEDED |
+| F8 | review-finding:pr-3172-f8 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3172-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3172-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3172-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F12 | review-finding:pr-3172-f12 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F13 | review-finding:pr-3172-f13 | da2ce7 | Minor | documentation | RE_RAISE_OF:F11 | FIXED | NON_RESOLVABLE |
+| F14 | review-finding:pr-3172-f14 | da2ce7 | Major | correctness | ORIGINAL | FIXED | OPEN |
+| F15 | review-finding:pr-3172-f15 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F16 | review-finding:pr-3172-f16 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F17 | review-finding:pr-3172-f17 | da2ce7 | Nit | documentation | RE_RAISE_OF:F6 | FIXED | OPEN |
 
 ## Finding Details
 
@@ -190,14 +196,107 @@ account outside the processed reviewers and was not processed; the maintainer wa
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792298608
 
+### F11 - The description does not list the validation performed
+
+- PR number: 3172
+- Source review ID: 6179341221
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#pullrequestreview-6179341221
+- Concern: The pull request description lists no validation, which the open-pull-request skill requires.
+- Solution: Added a "Validation performed" section to the description that lists only what ran (pre-commit gate, pre-push step, the audit validator run, the evidence provenance).
+- Current-tree verification: The description read back with `gh api repos/torrust/torrust-tracker/pulls/3172 --jq .body` shows the section.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3172#issuecomment-7394514183
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#issuecomment-7394514183
+
+### F12 - The description still says the tracker's own listener holds the address
+
+- PR number: 3172
+- Source review ID: 6179820464
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#pullrequestreview-6179820464
+- Concern: The description states as fact what the spec and the EPIC now present as a working hypothesis, and the merge copies the description into the merge commit.
+- Solution: Rewrote the Findings paragraph of the description to state the working hypothesis and that the socket owner is not identified (T1).
+- Current-tree verification: The description read back with `gh api repos/torrust/torrust-tracker/pulls/3172 --jq .body` has no "own listener" claim.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3172#issuecomment-7394514183
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#issuecomment-7394514183
+
+### F13 - The description still lists no validation performed
+
+- PR number: 3172
+- Source review ID: 6179820464
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#pullrequestreview-6179820464
+- Concern: Same request as F11, raised again on the later head.
+- Solution: Same fix as F11: the "Validation performed" section of the description.
+- Current-tree verification: As F11.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3172#issuecomment-7394514183
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#issuecomment-7394514183
+
+### F14 - The record credits review 6179341221 to the automated reviewer
+
+- PR number: 3172
+- Source review ID: 6179820464
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792514157
+- Concern: Rows F6-F10 and two log entries name coderabbitai[bot], but da2ce7 submitted review 6179341221; the Reviewer column is not checked by the validator.
+- Solution: Changed the Reviewer of F6-F10 to da2ce7, corrected the Findings introduction and the log entries, and appended a correction entry. Added F11 for the description point of that review body.
+- Current-tree verification: `gh api repos/torrust/torrust-tracker/pulls/3172/reviews/6179341221 --jq .user.login` prints da2ce7; `git grep -n "coderabbitai" docs/pr-reviews/pr-3172-review/PR-REVIEW.md` finds it only on F1-F5 and in the correction.
+- Resolution reference: docs(pr-reviews): [#3171] correct the reviewer of F6-F10 and drop branch commit ids from the audit of PR 3172
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F15 - The processing log cites PR-branch commit ids
+
+- PR number: 3172
+- Source review ID: 6179820464
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792514166
+- Concern: Two log entries name PR-branch head ids that a rebase rewrites; the skill asks for Conventional Commit subjects.
+- Solution: Rewrote the two entries without commit ids and recorded the rewrite in the appended correction entry.
+- Current-tree verification: `git grep -nE "[0-9a-f]{9}" docs/pr-reviews/pr-3172-review/PR-REVIEW.md` shows no PR-branch commit id in the Processing Log.
+- Resolution reference: docs(pr-reviews): [#3171] correct the reviewer of F6-F10 and drop branch commit ids from the audit of PR 3172
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F16 - The binary selection fits one Cargo layout and no toolchain is named
+
+- PR number: 3172
+- Source review ID: 6179820464
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792514178
+- Concern: The glob finds the test binary under one Cargo layout only, an empty binary would make the whole-binary loop pass without running a test, and the toolchain and feature set are not recorded.
+- Solution: The evidence now records the Cargo and rustc versions and the feature difference from the pre-push step, and V3 selects the binary from Cargo's JSON output and stops when it is not executable; AC2 asks for a default-features and an all-features run. The V1 glob is kept as what ran.
+- Current-tree verification: `git grep -n "message-format=json\|cargo 1.100.0" docs/issues/open/3171-2392-flaky-udp-listener-release-test/manual-verification-evidence.md` finds both; the V3 command was not run, because V3 runs after the fix.
+- Resolution reference: docs(issues): [#3171] record the toolchain and a layout-independent binary selection for the recheck
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F17 - AC1 does not yet account for #3171
+
+- PR number: 3172
+- Source review ID: 6179820464
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792514182
+- Concern: AC1's evidence row does not say it waits on the sub-issue link of #3171; the AC1 part of F6 was not done.
+- Solution: The AC1 evidence row now says order 12 is not linked yet and AC1 waits on that link. The link itself needs the maintainer; the bot account got a 404.
+- Current-tree verification: `git grep -n "AC1 waits on that link" docs/issues/open/2392-test-isolation/EPIC.md` finds the row.
+- Resolution reference: docs(issues): [#3171] say in the EPIC that AC1 waits on the link of order 12
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-03 21:58 UTC - Started audit.
-- 2026-12-03 21:59 UTC - CodeRabbit submitted review 6179341221 on head ee1291912 (the F1-F5 fixes and this audit, pushed before).
+- 2026-12-03 21:59 UTC - da2ce7 submitted review 6179341221, after the F1-F5 fixes and this audit were pushed.
 - 2026-12-03 22:00 UTC - Replied on the five threads of F1-F5 (times in GitHub: 22:00:41 to 22:00:51 UTC); the reply URLs are in the detail entries.
 - 2026-12-03 22:01 UTC - Resolving the threads of F1, F3 and F5 also resolved the five new F6-F10 threads by mistake, because the thread list held them; the five were reopened at once. F2 and F4 were already resolved by CodeRabbit.
 - 2026-12-03 22:15 UTC - Added F6-F10 and committed the fixes for F6, F8, F9 and F10 (F7 is NO_ACTION, see its detail entry).
-- 2026-12-03 22:16 UTC - Replied on the F6-F10 threads after pushing head ac97dfa45 (reply URLs in the detail entries) and resolved those five threads; the validator then reported F7's resolution reference, now its reply URL.
+- 2026-12-03 22:16 UTC - Replied on the F6-F10 threads after pushing the F6, F8, F9 and F10 fixes (reply URLs in the detail entries) and resolved those five threads; the validator then reported F7's resolution reference, now its reply URL.
+- 2026-12-03 22:35 UTC - da2ce7 submitted review 6179820464 (changes requested): F12-F17 plus the description points.
+- 2026-12-03 22:50 UTC - Correction, at the request of review 6179820464 (F14, F15): the entries of 21:59 and 22:16 UTC were rewritten in place. The 21:59 entry had credited review 6179341221 to CodeRabbit and named a PR-branch head id; the 22:16 entry had named a PR-branch head id. The Reviewer column of F6-F10 and the Findings introduction had the same wrong credit and were corrected too. No other entry was changed. Added F11-F17 and committed the fixes for F14-F17; F11-F13 were fixed by editing the pull request description.
 
 ## Completion Rules
 
