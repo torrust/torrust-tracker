@@ -30,9 +30,10 @@ semantic-links:
 ## Goal
 
 Settle, with evidence, what the tracker does when a scrape request carries more info hashes than
-the per-protocol cap, and make the outcome observable. Either the over-cap scrape is rejected on
-both protocols, or the silent truncation is registered as a deliberate tolerance (with the
-evidence of real clients) and counted.
+the per-protocol cap, and make the outcome observable. The over-cap scrape is rejected on both
+protocols (B), the silent truncation is registered as a deliberate tolerance with the evidence of
+real clients and counted (A), or the protocols split: HTTP rejects and UDP keeps truncating (C).
+The maintainer chooses among the three; see "Decision to make".
 
 ## Background
 
@@ -88,7 +89,16 @@ receives exactly 74 hashes and no remainder. Consequences for this issue:
 | ------ | -------- | ----- |
 | A. Keep, register, count | Keep truncating; add a row to the ADR's register of tolerances with evidence; add a counter incremented when a scrape is truncated | No client breaks. The counter makes the leniency observable and gives the "reconsider when" data. On UDP the counter needs the receive-path change above, or UDP is documented as not observable. |
 | B. Reject over-cap | Bencoded `failure reason` on HTTP; an error response on UDP | Explicit, matches the ADR's default (reject malformed values). Breaks any client that sends more than the cap today. |
-| C. Split | Reject on HTTP (where the cap is a pure policy value and the client can split requests), keep UDP truncation (a transport limit the kernel already enforces) | Protocols disagree on the verdict; the ADR's rule 7 allows that only for a range one wire format cannot express, so this needs the maintainer's explicit exception. |
+| C. Split | Reject on HTTP (where the cap is a pure policy value and the client can split requests), keep UDP truncation (a transport limit the kernel already enforces) | Protocols disagree on the verdict. Whether rule 7 of the tolerance ADR already allows that is an open question for the maintainer (see below and open question 5). |
+
+Rule 7 of the tolerance ADR reads: "The protocols agree on the verdict for a value both wire
+formats can express. [...] A range that only one wire format can express follows that protocol's
+own specification: the protocols may differ at the wire level and are equal in the domain, as in
+Cap scrape info hashes per protocol." The rule names this very cap as its example of a permitted
+difference. More than 74 hashes do not fit the tracker's UDP packet budget, so a reading of the
+rule is that a count above 74 is a range only HTTP can express and C needs no exception. The
+other reading is that the example covers the different cap values, not a different verdict
+(reject against truncate) for an over-cap request. This spec does not decide between the two.
 
 **Proposed conclusion (to be confirmed by the maintainer): option A, "keep, with counter".**
 Reasons:
@@ -233,7 +243,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1 | HTTP scrape with 101 info hashes against a local tracker | `curl` with 101 `info_hash` parameters | A: 100 entries and the counter incremented by 1. B or C: bencoded failure reason | TODO | `manual-verification-evidence.md` section V1 |
-| M2 | UDP scrape with 75 info hashes | `torrust-tracker-client` UDP scrape with 75 hashes, checking the transmitted count | A: 74 entries (counter per T3). B: error response | TODO | `manual-verification-evidence.md` section V2 |
+| M2 | UDP scrape with 75 info hashes | `torrust-tracker-client` UDP scrape with 75 hashes, checking the transmitted count | A: 74 entries (counter per T3). B: error response. C: 74 entries (UDP keeps truncating) | TODO | `manual-verification-evidence.md` section V2 |
 
 Record the toolchain or runtime for every validation command result.
 
@@ -263,8 +273,9 @@ None planned.
 - **UDP cannot be counted or rejected cheaply.** The kernel truncation at `MAX_PACKET_SIZE` hides
   over-cap datagrams. A larger receive buffer to detect them touches the hot path; the benefit is
   one counter on a case that BEP-conforming clients never produce.
-- **The two protocols may disagree** under option C. The ADR's rule 7 requires a maintainer
-  exception.
+- **The two protocols may disagree** under option C. Rule 7 of the tolerance ADR names the scrape
+  cap ADR as its example of a permitted wire-level difference; whether that example covers a
+  different verdict, or only different cap values, is for the maintainer (open question 5).
 - **Counter cardinality and ownership.** A per-protocol counter with no per-client labels is
   safe; labels must follow the cross-cutting rejection-counter issue to avoid two conventions.
 - **Not abuse protection.** Per ADR 20261005124222, a per-request cap bounds one request, not
@@ -279,7 +290,9 @@ None planned.
    (and so wait for it)?
 4. For UDP: accept the documented blind spot, or change the receive buffer to detect an
    over-cap datagram?
-5. Is C (protocols disagree) ever acceptable here, given rule 7?
+5. Does rule 7 of the tolerance ADR, whose example is "as in Cap scrape info hashes per
+   protocol", already cover C (HTTP rejects above 100, UDP truncates above 74), or does C need an
+   explicit exception?
 6. Should the HTTP rule "values past the cap are not decoded or validated" stay, or should the
    parameters past the cap at least be counted?
 
