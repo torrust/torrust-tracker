@@ -30,6 +30,9 @@ semantic-links:
 > (`peer_builder::from_request`, error `NegativeNumberOfBytes`) and the domain byte count is
 > non-negative by construction. Those statements, and the first row of the inventory, are in the past
 > tense.
+>
+> **Amended on 2026-12-03 (issue #2842 follow-up for `num_want`).** The decision stands. Rule 3 now says how
+> evidence is weighed. See [Amendments](#amendments).
 
 ## Scope
 
@@ -75,7 +78,11 @@ reject a bad configuration value. None of them says what to do with a value a cl
    there is evidence that a meaningful share of real clients relies on it. Evidence is one of: a
    named client and version that sends the value (an issue report, a packet capture, or the
    client's source), or the rejection metric described in point 5. A tolerance without evidence is
-   not added, and a "might break some client" argument alone is not evidence.
+   not added, and a "might break some client" argument alone is not evidence. Evidence is weighed
+   by who sends the value: only open-source clients count, because their behavior can be read and
+   they build the community, and the most widely used ones (libtorrent and the clients built on it,
+   such as qBittorrent and Deluge, and Transmission) weigh more than rarely used ones. Another
+   tracker's tolerance is not evidence; it is a reason to look for the client that needs it.
 
 4. **Record every tolerance in code and in this ADR.** A tolerance is one row in the register
    below, and its code carries a comment that links to this ADR. The row says the field, the
@@ -225,6 +232,20 @@ This ADR changes no code. Follow-up issues apply it field by field.
 ## Date
 
 2026-11-11
+
+## Amendments
+
+Entries are ordered oldest first. Each says what changed and why; the decision stands in every one.
+
+- **2026-12-02, follow-up of issue #2842.** Three statements described issue #2850 as a plan. #2850 is implemented (PR
+  #2872, merged 2026-11-16, which also closed #2838), so those statements and the first row of the inventory are now in
+  the past tense. The banner at the top of this ADR recorded this before this section existed.
+- **2026-12-03, issue for announce `num_want` / `numwant` (spec PR #3146).** Rule 3 gains how the evidence is weighed:
+  only open-source clients count, the most widely used ones weigh more than rarely used ones, and another tracker's
+  tolerance is not evidence by itself. Why: deciding `num_want` showed that the rule named what counts as evidence but
+  not how to compare it, and that a tolerant tracker (opentracker maps a negative HTTP `numwant` to the default) was easy
+  to mistake for a reason to be tolerant although no client was found that sends the value. The core decision, the
+  Alternatives Considered and the other rules are unchanged.
 
 ## References
 
