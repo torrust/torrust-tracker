@@ -21,6 +21,8 @@ semantic-links:
     - .claude/skills/fix-bug/SKILL.md
     - docs/adrs/20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md
     - docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md
+    - docs/adrs/index.md
+    - packages/axum-http-server/src/lib.rs
     - packages/http-protocol/src/v1/requests/announce.rs
     - packages/http-core/src/services/announce.rs
     - packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs
@@ -169,9 +171,21 @@ entry, in the form that ADR sets. This spec does not define the form; see T2.
   stated, and a link to the #2842 ADR as the rule.
 - Fix `Context`, which says non-IP values are "silently dropped", by stating it in the past tense
   as the pre-amendment behavior.
-- Check the doc-comments the old ADR calls "the module doc-comments" and any user-facing docs
-  (configuration docs for `use_ip_from_query_string`, HTTP tracker docs) for the "silently
-  ignored" wording; fix what is found.
+- Row A of Considered Alternatives keeps its original text as the record of the 2026-07-16
+  choice, and gets a short addition after "silently ignore non-IP values": "(amended: rejected
+  since `3820989e6`; see the amendment note)". The closing paragraph ("A future issue may choose
+  to return an explicit parse error ...") is rewritten in the past tense: commit `3820989e6` made
+  that choice and the amendment records it. Its last sentence ("Clients MUST NOT send hostnames
+  in the `ip` field ...") stays.
+- Fix the stale statements of the current behavior outside the ADR:
+  - the crate docs of `packages/axum-http-server/src/lib.rs`, which say the `ip` parameter "is
+    ignored by the tracker";
+  - the row of the `ip` ADR in `docs/adrs/index.md`, which says "DNS names are silently
+    ignored";
+  - any other doc-comment or user-facing doc (configuration docs for `use_ip_from_query_string`,
+    HTTP tracker docs) that a search for both `silently` and `ignored` finds about the `ip`
+    parameter.
+- The archived specs of #1985 and #1987 stay unchanged: they record the old behavior as history.
 - Check that the tests above pin every row of the table, including `ip=` (empty) falling back to
   the connection IP and a literal with the option off; add the missing ones.
 - Update the inventory row in the #2842 ADR that says the difference needs a follow-up, to point at
@@ -224,7 +238,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1  | DONE   | Maintainer confirms Option A                      | Confirmed on 2026-12-03 with the empty `ip=` fallback kept; see Decision and the progress log. |
 | T2  | TODO   | Amend the old ADR and the #2842 inventory row     | Amendment note with a patch-log entry, corrected Decision/Context/Consequences; links resolve; `linter all` passes. Depends on the ADR on patching ADRs (see "In-place amendment or a new ADR"); if it is not accepted when T2 starts, ask the maintainer before writing the patch log. |
 | T3  | TODO   | Pin every row of the table with tests             | Tests for empty `ip=` and for a literal with the override off exist or are added.         |
-| T4  | TODO   | Fix "silently ignored" wording in docs and comments | `grep -ri "silently"` over the `ip` docs finds no stale statement.                       |
+| T4  | TODO   | Fix "silently ignored" wording in docs and comments | `packages/axum-http-server/src/lib.rs` crate docs and the `ip` row of `docs/adrs/index.md` fixed; `grep -rniE "silently\|ignored"` over `docs/`, `packages/` and `src/` finds no stale statement of the current `ip` behavior. |
 | T5  | TODO   | Manual verification                               | M1 below recorded in `manual-verification-evidence.md`.                                   |
 
 ## Commit Points
@@ -264,7 +278,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   IP, the right-most `X-Forwarded-For` address behind a reverse proxy, or `network.external_ip` for
   a loopback address when it is set); a valid literal is used with `use_ip_from_query_string` on
   and rejected (`PeerIpOverrideDisabled`) with it off. The amendment is dated and names this issue.
-- [ ] AC2: No ADR, doc or code comment says a non-IP `ip` value is silently ignored.
+- [ ] AC2: No ADR, doc or code comment states, as the current behavior, that a non-IP `ip` value
+  is ignored. Historical statements stay: row A of the old ADR's Considered Alternatives (with the
+  amendment marker of the Scope section), its closing paragraph rewritten in the past tense, and
+  the archived specs of #1985 and #1987.
 - [ ] AC3: Tests pin every row of the behavior table in Background (including empty `ip=`).
 - [ ] AC4: The inventory row in the #2842 ADR no longer says the difference is unresolved, and says
   why the kept empty `ip=` fallback is not a tolerance (no register row).
