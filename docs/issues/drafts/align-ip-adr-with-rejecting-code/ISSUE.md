@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "{issue-number}-align-ip-adr-with-rejecting-code-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 16:44"
+last-updated-utc: "2026-12-03 16:46"
 semantic-links:
   skill-links:
     - create-issue
@@ -224,6 +224,7 @@ the amended ADR, where it stays after this spec is archived.
 
 | When (UTC)  | Where                                              | Decision                                                                                             | Why                                                                                                                                             | Why it replaced the one before                                                                                         |
 | ----------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 2024-10-02  | Release `v3.0.0` (tag `v3.0.0`, "release: version v3.0.0") | No `ip` handling. The HTTP announce parser (`src/servers/http/v1/requests/announce.rs` at the tag) reads `info_hash`, `peer_id`, `port`, `downloaded`, `uploaded`, `left`, `event`, `compact` and `numwant`, and no `ip`: an `ip` value of any form, empty or not, is not read and does not fail the announce. | No reason is recorded. | The released behavior, and the one clients of `v3.0.0` see today. On `develop`, the parser first read a peer-address parameter, `peer_addr`, in commit `a3172b12f` (2026-07-14; its message says invalid values are ignored); #1985 renamed it `ip` in commit `3de7341d6` (2026-07-16). Until `3820989e6` (2026-08-19) the announce service built the peer from the resolved client address only. |
 | 2026-07-16  | The `ip` ADR (#1985)                               | Accept only IP literals, never resolve DNS. A non-IP value is silently ignored; the connection IP is used. | No latency or DNS-based DoS; opentracker and chihaya do the same; "no known client sends a hostname". Ignoring was what the parser already did. | First decision. Its closing paragraph left open a later explicit error for non-IP values.                              |
 | 2026-08-18  | Spec of #1987 (`use_ip_from_query_string`), commit `3820989e6` of 2026-08-19 | A DNS name or another non-empty invalid value is rejected. A valid literal is rejected when the option is off. An absent or empty `ip` is accepted and uses the normal address. | "A client must receive a protocol failure rather than a successful announce that silently registers a different peer address." The empty value was accepted to support "clients that automatically emit all known query parameter names"; no client was named. | The new option made the `ip` value matter, so ignoring it could register an address the client did not ask for. The ADR was not updated: this is the origin of the conflict. |
 | 2026-11-14  | The #2842 ADR (commit `30af1a1ef`)                 | General rule: reject a malformed inbound value unless recorded evidence shows real clients need the tolerance. Its inventory records the `ip` conflict as needing a follow-up and calls the field "Not a leniency on HTTP today". | UDP and HTTP disagreed by accident; a tolerance without evidence cannot be reviewed later.                                                      | It did not change the `ip` behavior. It gave the rule the later rows are judged by.                                    |
@@ -259,7 +260,8 @@ What would change the decision again, and where to record it:
   `ip` parameters use the normal address-resolution path" and "An absent or empty `ip` preserves
   steps 2–4", and whose precedence list puts `network.external_ip` for a loopback connection
   before the right-most `X-Forwarded-For` address, the reverse of the code (see the resolved client
-  address in Background).
+  address in Background). Step 10 also states the change against the released `v3.0.0`, which
+  reads no `ip` parameter (see Risks).
 - Fix `Context`, which says non-IP values are "silently dropped", by stating it in the past tense
   as the pre-amendment behavior.
 - Row A of Considered Alternatives keeps its original text as the record of the 2026-07-16
@@ -348,7 +350,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T6  | TODO   | Reject an empty `ip=` (do this first, before T2)  | Red: the `empty` unit-test cases expect `PeerIpInvalid` under both policies and fail. Green: `select_peer_ip_with_policy` rejects `PeerIp::Empty`. The contract test has an empty `ip=` row. Doc-comments of `PeerIp::Empty` and of `use_ip_from_query_string` say the new behavior. The qBittorrent E2E jobs pass in CI. Follows the test-development loop below. |
 | T2  | TODO   | Amend the old ADR and the #2842 inventory row     | Amendment note with a patch-log entry and the Decision History table, corrected Decision/Context/Consequences; links resolve; `linter all` passes. Depends on the ADR on patching ADRs planned by the spec of [PR #3165](https://github.com/torrust/torrust-tracker/pull/3165) (see "In-place amendment or a new ADR"); if that ADR is not accepted when T2 starts, ask the maintainer before writing the patch log. |
 | T3  | TODO   | Pin every row of the agreed behavior with tests   | After T6, a test exists for each row: absent, empty, literal with the override on and off, DNS name, invalid, bad percent encoding. Each added test follows the test-development loop below; stop for maintainer review after the last increment, before final verification and commit. If every test exists, record that and add none. |
-| T4  | TODO   | Fix stale wording in docs and comments            | `packages/axum-http-server/src/lib.rs` crate docs, the `ip` row of `docs/adrs/index.md` and step 10 of `packages/configuration/docs/migrate-v2-to-v3.md` fixed (its empty-value wording and its precedence list, which must give the order of the code); `grep -rniE "silently\|ignored\|absent or empty"` over `docs/`, `packages/` and `src/` finds no stale statement of the current `ip` behavior. |
+| T4  | TODO   | Fix stale wording in docs and comments            | `packages/axum-http-server/src/lib.rs` crate docs, the `ip` row of `docs/adrs/index.md` and step 10 of `packages/configuration/docs/migrate-v2-to-v3.md` fixed (its empty-value wording, its precedence list, which must give the order of the code, and the change against the released `v3.0.0`); `grep -rniE "silently\|ignored\|absent or empty"` over `docs/`, `packages/` and `src/` finds no stale statement of the current `ip` behavior. |
 | T5  | TODO   | Manual verification                               | M1a and M1b below recorded in `manual-verification-evidence.md` (the reproduction V1 is already there). |
 
 ## Commit Points
@@ -402,6 +404,7 @@ final verification and commit.
 - 2026-12-03 16:41 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3142 (da2ce7, review 6172904604): read `resolve_remote_client_addr`, `external_ip_for_loopback_connection` and step 10 of the v2-to-v3 migration guide; the guide's precedence list puts `network.external_ip` before the right-most `X-Forwarded-For` address, the reverse of the code. Background no longer says the guide describes the same order, and the Scope and T4 add the precedence list as a further stale statement.
 - 2026-12-03 16:42 UTC - Claude Code (Claude Opus 5.5) - Open question 6 and the Out of Scope bullet on `event=` link PR #3167, the open spec PR for that issue (no GitHub issue yet).
 - 2026-12-03 16:44 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3142 (da2ce7, review 6173912888): the Decision History row of the reversal and the progress-log entry of 16:02 cite the `ACK` comments 7383261175 and 7383669330 instead of a PR-branch commit id, which a rebase would invalidate; that entry was edited in place for this reason only.
+- 2026-12-03 16:46 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3142 (da2ce7, review 6173912888): checked `git tag -l 'v3*'` (tag `v3.0.0`, 2024-10-02) and `git show v3.0.0:src/servers/http/v1/requests/announce.rs` (no `ip` parameter); the risk "3.0.0 is not released" is replaced by a risk for clients of `v3.0.0` that send `ip`; the Decision History starts with the release (and the first `peer_addr` parser commit on `develop`); Scope and T4 require step 10 of the migration guide to state the change; open questions 7 (does it change the decisions) and 8 (release notes) added. The decisions are unchanged.
 
 ## Acceptance Criteria
 
@@ -420,7 +423,7 @@ final verification and commit.
 - [ ] AC4: The inventory row in the #2842 ADR no longer says the difference is unresolved, and says
   that the `ip` field has no tolerance left, the empty value included (no register row).
 - [ ] AC7: The amended ADR holds the decision history of the `ip` behavior: one entry per change
-  (2026-07-16, 2026-08-18, 2026-12-03 twice), each with where it was decided, why, and why it
+  (the release `v3.0.0` of 2024-10-02, 2026-07-16, 2026-08-18, 2026-12-03 twice), each with where it was decided, why, and why it
   replaced the earlier one, and it says what evidence would change the decision again.
 - [ ] AC5: An announce with an empty `ip=` gets a failure response with "The announce ip parameter
   must be an IPv4 or IPv6 literal" under both values of `use_ip_from_query_string`, and stores no
@@ -473,7 +476,8 @@ new section of the same file; for those two M1b cases it is their first run.
 ## Risks and Trade-offs
 
 - A client that sends a hostname or a garbage `ip` and worked when the value was ignored now gets
-  a failure reply. This has been the behavior since 2026-08-19 and the old ADR's evidence says no
+  a failure reply. This has been the behavior of `develop` since 2026-08-19 (not of a release; see
+  the next risk) and the old ADR's evidence says no
   known client does it; no change here makes it worse. The maintainer chose Option A; client
   evidence that appears later goes to open question 5.
 - A client that sends an empty `ip=` and works today gets a failure reply after T6. No such client
@@ -481,7 +485,14 @@ new section of the same file; for those two M1b cases it is their first run.
   instead of an impression. Mitigations: the qBittorrent E2E jobs fail if that client depends on
   it; the rejection counter of the #2842 ADR (rule 5, its own issue) shows how many requests are
   rejected for the `ip` field; with a named client or that metric the tolerance is restored as a
-  registered row. 3.0.0 is not released, so no released version changes behavior.
+  registered row.
+- Behavior change for clients of the released `v3.0.0` (tag of 2024-10-02) that send `ip`. In that
+  release the HTTP announce parser reads no `ip` parameter: any `ip` value, empty or not, was not
+  read and did not fail the announce. After `3820989e6` (on `develop`, not released) and this
+  issue, an empty or non-literal value is refused, and a valid literal is refused with the default
+  configuration (`use_ip_from_query_string = false`). The implementation states this change against
+  `v3.0.0` in step 10 of `packages/configuration/docs/migrate-v2-to-v3.md` (Scope, T4). Whether it
+  changes the decisions on the empty `ip=` and on a literal with the option off is open question 7.
 - Amending in place rewrites the decision text of an accepted ADR, which two later ADRs rejected
   for their own amendments. Mitigation: the maintainer chose it for this issue knowing that; the
   amendment is dated, names this issue, carries a patch-log entry, and keeps the original
@@ -510,6 +521,13 @@ session that owns PR #3142, on 2026-12-03; the answers are recorded in
    clients send `event=`? Answered on 2026-12-03 (PR comment 7385042131, item 8): the maintainer
    wants a separate issue for it. Its spec is drafted in [PR #3167](https://github.com/torrust/torrust-tracker/pull/3167) (open, not merged on
    2026-12-03; no GitHub issue yet).
+7. The released `v3.0.0` reads no `ip` parameter, so its clients that send `ip` succeed today
+   and are refused after this issue (see Risks). Does that change the decisions to reject an empty
+   `ip=` and to reject a valid literal with `use_ip_from_query_string` off? Until answered, the
+   decisions of the Decision section stand.
+8. The repository keeps no tracked release notes; a release is created on GitHub from its tag
+   (`docs/release-process/tracker.md`, step 7). Should the release notes of the next release also
+   state the change against `v3.0.0`, besides step 10 of the migration guide?
 
 ## Implementation Completion Review
 
