@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md
-last-updated-utc: "2026-12-03 14:27"
+last-updated-utc: "2026-12-03 14:48"
 ---
 
 <!-- cspell:ignore hexbyte ipquery peerslee parametere literale disablede -->
@@ -168,6 +168,12 @@ both policies, and rejects malformed percent encoding (A6). An absent `ip` and a
 empty `ip=` fall back to the resolved client address (A1, A2, B1). A valid literal
 is rejected with the default policy (A7) and stored with the override on (B4).
 Every row matches the behavior table in the spec's Background.
+
+Coverage: the override-enabled tracker (port 17071) received only the empty
+`ip=`, `ip=localhost`, `ip=999.999.999.999` and `ip=192.0.2.1` (B1 to B4). An
+absent `ip` and `ip=%ZZ` were sent only to the default tracker (A1, A6) and were
+not reproduced with `use_ip_from_query_string = true`; scenario M1b of the spec
+runs them for the first time in the final recheck.
 
 ## Failures and Follow-up
 

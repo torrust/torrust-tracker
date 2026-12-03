@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "{issue-number}-align-ip-adr-with-rejecting-code-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 14:30"
+last-updated-utc: "2026-12-03 14:48"
 semantic-links:
   skill-links:
     - create-issue
@@ -279,6 +279,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 - 2026-12-02 17:48 UTC - Claude Code (Claude Sonnet 5.5) - Verified the finding against `torrust/develop` and drafted this spec - see Background.
 - 2026-12-03 14:30 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of PR #3142 (da2ce7, review 6166103041) and the maintainer's decisions: Option A confirmed with the empty `ip=` fallback kept (T1 done, open questions 1 to 3 answered, open question 5 added); the resolved client address described; the argument against an in-place amendment recorded next to the maintainer's choice and the patch-log dependency; stale-wording scope and AC2 narrowed; the reproduction run (outcome Reproduced) recorded in `manual-verification-evidence.md`; M1 split by configuration; package name and branch placeholder fixed. This PR keeps its branch `ip-param-adr-spec`.
+- 2026-12-03 14:48 UTC - Claude Code (Claude Opus 5.5) - Review round 2 of PR #3142 (CodeRabbit, review 6172063583): the M1 notes and the evidence file state that V1 did not send an absent `ip` or `ip=%ZZ` with the override on, so M1b has no V1 baseline for them.
 
 ## Acceptance Criteria
 
@@ -317,9 +318,12 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | M1a | Announce with each kind of `ip` value, default configuration (`use_ip_from_query_string = false`) | Run the tracker (`run-tracker-locally` skill) and `curl` an announce with `ip` absent, `ip=` empty, `ip=localhost`, `ip=999.999.999.999`, `ip=%ZZ`, `ip=192.0.2.1`; read the stored peer with the REST API | Absent and empty: accepted, peer stored with the resolved client address. `localhost`: "DNS names are not supported for the announce ip parameter". `999.999.999.999`: "The announce ip parameter must be an IPv4 or IPv6 literal". `%ZZ`: the malformed percent-encoding failure. `192.0.2.1`: "Client-supplied peer IPs are disabled". | TODO   | `manual-verification-evidence.md`, recheck section |
 | M1b | The same announces with `use_ip_from_query_string = true` | As M1a, against an HTTP tracker with the option on | Absent, empty, `localhost`, `999.999.999.999` and `%ZZ`: as M1a. `192.0.2.1`: accepted, peer stored as `192.0.2.1`. | TODO   | `manual-verification-evidence.md`, recheck section |
 
-Notes: the evidence file already holds the pre-review reproduction (V1), which ran these steps on
-both configurations against the unchanged code. M1a and M1b are rerun after the amendment as the
-final recheck, in a new section of the same file.
+Notes: the evidence file already holds the pre-review reproduction (V1), run against the unchanged
+code. V1 sent every M1a announce to the default configuration, but only the empty `ip=`,
+`ip=localhost`, `ip=999.999.999.999` and `ip=192.0.2.1` to the override-enabled one: an absent
+`ip` and `ip=%ZZ` were not reproduced with `use_ip_from_query_string = true`, so M1b has no V1
+baseline for those two cases. M1a and M1b are run after the amendment as the final recheck, in a
+new section of the same file; for those two M1b cases it is their first run.
 
 ### Acceptance Verification
 
