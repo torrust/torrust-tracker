@@ -9,7 +9,7 @@ github-issue: 3073
 spec-path: docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
 branch: "3073-close-text-only-friction-register-rows"
 related-pr: 3079
-last-updated-utc: "2026-12-03 07:56"
+last-updated-utc: "2026-12-03 07:59"
 semantic-links:
   skill-links:
     - create-issue
@@ -352,6 +352,7 @@ Each commit uses a Conventional Commit message with the narrow affected scope. N
 - 2026-12-02 01:22 UTC - Torrust Contributors - Recorded six further staged pre-commit passes, full lint and pre-push passes at three published tips, and audit-validator passes for twelve and thirteen rows. The published audit page rendered with 31 links; the pull request loaded, and the issue and review-comment targets appeared, the latter after loading hidden conversation entries. Navigation did not place the named comments in view. M3 and T16 remain in progress; this evidence change still needs node checks. Acceptance criteria remain for a reviewer.
 - 2026-12-03 07:53 UTC - Torrust Contributors - The current ownership code narrowed the Agent Skill link rule after the earlier row was prepared. Review also exposed a missing audit source form for pull-request conversation comments. Recorded those reusable lessons in the issue-local retrospective; the earlier no-retrospective assessment preceded these findings. M3 and T16 remain in progress.
 - 2026-12-03 07:56 UTC - Torrust Contributors - A second browser attempt made the named comments page targets but did not bring them into view, so M3 and T16 remain in progress. At the prior imported tip, the staged pre-commit hook, full lint run and pre-push hook passed on the node; these results do not cover the later documentation changes.
+- 2026-12-03 07:59 UTC - Torrust Contributors - The review audit now links to the maintainer's conversation comment. That added link and the retrospective page await observation after publication; M3 and T16 remain in progress.
 
 ## Acceptance Criteria
 
