@@ -158,7 +158,7 @@ Round 2: da2ce7 6175373824 (APPROVED; F8 to F15 inline). The rest of its body is
 - Current-tree verification: Read rule 3, rule 5 and the "Strict by default with no exceptions" alternative in `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`.
 - Resolution reference: docs(adrs): say how the rejection metric is read for closed-source clients
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789108100
 
 ### F9 - The pull request title does not name the ADR change it now carries
 
@@ -169,9 +169,9 @@ Round 2: da2ce7 6175373824 (APPROVED; F8 to F15 inline). The rest of its body is
 - Concern: The title names only the spec, while the PR now changes rule 3 of a repository ADR and the merge tool copies the title into the merge subject; the maintainer's request for the amendment is not stated in a PR comment.
 - Solution: Retitled the PR to `docs: draft the num_want parity spec and amend rule 3 of the inbound tolerance ADR`. The maintainer was told that the scope confirmation the reviewer asks for is his to post.
 - Current-tree verification: Read the PR title before and after the edit through the REST API.
-- Resolution reference: PENDING_COMMENT
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3146#issuecomment-7387450704
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789108695
 
 ### F10 - The parity path skips the HTTP parser
 
@@ -184,7 +184,7 @@ Round 2: da2ce7 6175373824 (APPROVED; F8 to F15 inline). The rest of its body is
 - Current-tree verification: Read `packages/http-protocol/src/v1/query.rs` (`impl FromStr for Query`, line 108) and `packages/http-protocol/src/v1/requests/announce.rs` (`impl TryFrom<Query> for Announce`, line 366; `extract_numwant` parses `u32`).
 - Resolution reference: docs(issues): answer the second review of the num_want parity spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789109232
 
 ### F11 - The processing log cites two branch commit ids
 
@@ -197,7 +197,7 @@ Round 2: da2ce7 6175373824 (APPROVED; F8 to F15 inline). The rest of its body is
 - Current-tree verification: The commit-id check of `.claude/skills/open-pull-request/SKILL.md`, run over `torrust/develop...HEAD` after the edits were committed, printed nothing.
 - Resolution reference: docs(pr-reviews): record review round 2 of PR 3146
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789109813
 
 ### F12 - T1 and T4 still describe D4 and D5 as open
 
@@ -210,7 +210,7 @@ Round 2: da2ce7 6175373824 (APPROVED; F8 to F15 inline). The rest of its body is
 - Current-tree verification: Read the T1 and T4 rows and the Acceptance Criteria introduction of `docs/issues/drafts/num-want-parity/ISSUE.md`.
 - Resolution reference: docs(issues): answer the second review of the num_want parity spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789110339
 
 ### F13 - M1's steps differ from the run recorded for it
 
@@ -223,7 +223,7 @@ Round 2: da2ce7 6175373824 (APPROVED; F8 to F15 inline). The rest of its body is
 - Current-tree verification: Compared the M1 row with V1 in `manual-verification-evidence.md`.
 - Resolution reference: docs(issues): answer the second review of the num_want parity spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789110996
 
 ### F14 - "four widely used clients" names three
 
@@ -236,7 +236,7 @@ Round 2: da2ce7 6175373824 (APPROVED; F8 to F15 inline). The rest of its body is
 - Current-tree verification: Read the finding line of `evidence/client-and-tracker-behavior.md`.
 - Resolution reference: docs(issues): answer the second review of the num_want parity spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789111486
 
 ### F15 - `git diff --check` reports a blank line at the end of the UDP capture
 
@@ -249,7 +249,7 @@ Round 2: da2ce7 6175373824 (APPROVED; F8 to F15 inline). The rest of its body is
 - Current-tree verification: `git diff --check` on the working tree printed nothing before the commit.
 - Resolution reference: docs(issues): answer the second review of the num_want parity spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789111940
 
 ## Processing Log
 
@@ -257,6 +257,7 @@ Round 2: da2ce7 6175373824 (APPROVED; F8 to F15 inline). The rest of its body is
 - 2026-12-03 17:29 UTC - Pushed the fixes and this record (head commit `docs(pr-reviews): record review round 1 of PR 3146`), replied on the six threads, rewrote the PR description (F7) and posted the consolidated response https://github.com/torrust/torrust-tracker/pull/3146#issuecomment-7386584781; recorded the reply URLs.
 - 2026-12-03 17:56 UTC - Correction (F11): the two entries above were edited in place to replace two branch commit ids with commit subjects; nothing else in them changed.
 - 2026-12-03 17:56 UTC - Started round 2 for review 6175373824 (da2ce7, submitted 2026-12-03 17:52 UTC). Fixed F8 to F15; retitled the PR (F9) and edited comment 7386584781 (F11).
+- 2026-12-03 18:00 UTC - Pushed round 2 (head commit `docs(pr-reviews): record review round 2 of PR 3146`), replied on the eight threads and posted the consolidated response https://github.com/torrust/torrust-tracker/pull/3146#issuecomment-7387450704; recorded the reply URLs.
 
 ## Completion Rules
 
