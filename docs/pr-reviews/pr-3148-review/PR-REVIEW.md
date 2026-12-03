@@ -32,7 +32,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its follow-up replies in reviews 6156908420 (F8) and 6157028000 (F9), and da2ce7 6166430950 (F10 to F20 inline, F21 from the review body). The follow-up replies of coderabbitai[bot] in reviews 6156874765 (r4774333400, thread of F6) and 6156895275 (r4774350974, thread of F4) only confirm the fixes and ask for nothing, so they have no row. The `claude[bot]` review 6156271226 only says that automated review is disabled for fork pull requests and has no row. The rest of the da2ce7 review body is a summary and checks with no further request.
+Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its follow-up replies in reviews 6156908420 (F8) and 6157028000 (F9), and da2ce7 6166430950 (F10 to F20 inline, F21 from the review body). Round 3: the coderabbitai[bot] follow-up in review 6175113377 (F22) and da2ce7 6175487352 (F23 to F25 inline, F26 from the review body). The follow-up replies of coderabbitai[bot] in reviews 6156874765 (r4774333400, thread of F6) and 6156895275 (r4774350974, thread of F4) only confirm the fixes and ask for nothing, so they have no row. The `claude[bot]` review 6156271226 only says that automated review is disabled for fork pull requests and has no row. The rest of the da2ce7 review body is a summary and checks with no further request.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -57,6 +57,11 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 | F19 | review-finding:pr-3148-f19 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F20 | review-finding:pr-3148-f20 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F21 | review-finding:pr-3148-f21 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F22 | review-finding:pr-3148-f22 | coderabbitai[bot] | Minor (inferred) | testing | ORIGINAL | FIXED | OPEN |
+| F23 | review-finding:pr-3148-f23 | da2ce7 | Minor | testing | RE_RAISE_OF:F22 | FIXED | OPEN |
+| F24 | review-finding:pr-3148-f24 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F25 | review-finding:pr-3148-f25 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
+| F26 | review-finding:pr-3148-f26 | da2ce7 | Minor (inferred) | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -333,11 +338,77 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#issuecomment-7386752636
 
+### F22 - A second random flood can add series in M3
+
+- PR number: 3148
+- Source review ID: 6175113377
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3148#pullrequestreview-6175113377
+- Concern: A follow-up reply (inline comment r4788805206, https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4788805206; it belongs to review 6175113377 and replies in the thread of F7, root r4774059382): a second random flood can reach label combinations the first did not, so "unchanged" can fail with correct code; compare with the bound or create every combination first.
+- Solution: M3 floods cycle through one fixed list of malformed cases, each request with a new peer id of one prefix that the T3 mapping collapses to `other`, so the second flood reaches the same combinations and must leave the count unchanged; M3 also checks that every label value is from the closed sets and that the count stays within the product of the closed sets. AC7 has a bound test with random values and a deterministic repeat test.
+- Current-tree verification: Read M3, the script section and AC7 of the spec.
+- Resolution reference: docs(issues): make the rejection counter spec's flood check deterministic and classify negative HTTP byte counts
+- Follow-up PR URL: N/A
+- Reply URL: Pending reply
+
+### F23 - The second flood can add series even when every label is closed
+
+- PR number: 3148
+- Source review ID: 6175487352
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789096011
+- Concern: Same as F22, adding that a random 20-byte peer id sometimes maps to a known client; assert the bound only, or make both floods deterministic.
+- Solution: The deterministic option, with the bound kept; see F22.
+- Current-tree verification: Same as F22.
+- Resolution reference: docs(issues): make the rejection counter spec's flood check deterministic and classify negative HTTP byte counts
+- Follow-up PR URL: N/A
+- Reply URL: Pending reply
+
+### F24 - HTTP cannot report reason negative without a T2 change
+
+- PR number: 3148
+- Source review ID: 6175487352
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789096022
+- Concern: HTTP refuses every bad byte count through `u64::from_str` with one `InvalidParam`, so M2's `reason="negative"` needs a parser change the spec did not ask for.
+- Solution: T2 now says HTTP classifies a value that parses as a negative integer as `reason=negative`, as UDP does, and other unparsable values with another reason of the closed set; M2 keeps `reason="negative"`, consistent with T2; AC6 is unchanged.
+- Current-tree verification: `extract_number_of_bytes_from_param` in `packages/http-protocol/src/v1/requests/announce.rs` maps any `u64::from_str` error to `ParseAnnounceQueryError::InvalidParam`; `packages/udp-core/src/services/announce.rs` documents and tests the refusal of a negative `left`.
+- Resolution reference: docs(issues): make the rejection counter spec's flood check deterministic and classify negative HTTP byte counts
+- Follow-up PR URL: N/A
+- Reply URL: Pending reply
+
+### F25 - Pass the hyphen-led peer id with an equals sign
+
+- PR number: 3148
+- Source review ID: 6175487352
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789096038
+- Concern: `--peer-id -qB0000-000000000001` is read as a flag cluster by a clap-style parser.
+- Solution: M1 uses `--peer-id=-qB0000-000000000001`; no other script command passes a peer id.
+- Current-tree verification: `grep -n 'peer-id '` on the spec finds nothing.
+- Resolution reference: docs(issues): make the rejection counter spec's flood check deterministic and classify negative HTTP byte counts
+- Follow-up PR URL: N/A
+- Reply URL: Pending reply
+
+### F26 - The audit has no row or reply for comment 4788805206
+
+- PR number: 3148
+- Source review ID: 6175487352
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3148#pullrequestreview-6175487352
+- Concern: Reply 4788805206, posted before the previous audit commit, asks for a change but had no row and no thread reply.
+- Solution: F22 records it, and its thread gets a reply in this round.
+- Current-tree verification: This record has the F22 row.
+- Resolution reference: docs(pr-reviews): record review round 3 of PR 3148
+- Follow-up PR URL: N/A
+- Reply URL: Pending reply
+
 ## Processing Log
 
 - 2026-12-03 17:29 UTC - Started audit late. Round 1 (coderabbitai[bot] review 6156559784, F1 to F7) was fixed in the commit `docs(issues): address review round 1 of the rejection counter spec` (committed 2026-12-02 18:33 UTC), and the seven replies were posted from 2026-12-02 18:36:51 UTC (first reply r4774120447) without this record, against the rule that the record exists before the first reply; the replies cited the commit id instead of its subject. All seven threads were resolved then. The CodeRabbit follow-ups 4774362336 (F8, 18:55 UTC) and 4774465848 (F9, 19:03 UTC) asked for more and stayed unanswered. The da2ce7 review 6166430950 (2026-12-03 08:51:46 UTC) was missed for about nine hours because the owning session stopped its poller after the hand-over; it was picked up only when the maintainer pointed at it.
 - 2026-12-03 17:29 UTC - Round 2: committed `docs(issues): correct the ADR readings and the code facts in the rejection counter spec` and `docs(issues): align the rejection counter spec's verification plan with the project rules` for F8 to F15 and F17 to F20; `linter markdown` and `linter cspell` passed before each commit and the pre-commit gate passed on each. This record goes in its own commit for F16; no reply posted yet in this round.
 - 2026-12-03 17:36 UTC - Pushed the two spec commits and `docs(pr-reviews): add the review audit record of PR 3148` (`git ls-remote` showed the new head). Then posted the 13 thread replies (2026-12-03 17:34:35 to 17:35:05 UTC: F8 and F9 on the threads of F2 and F7, F10 to F20 on their own threads), updated the PR description through the REST API (`gh-bot pr edit` failed on a GraphQL scope error) and posted the F21 response (17:35:24 UTC). `validate-audit-record.py --pr-number 3148` exited 0 (21 rows, 0 failures) with the reply URLs filled in; then resolved the 11 da2ce7 threads. A GraphQL refresh shows 18 threads, 0 unresolved. This entry is committed for a second push of the round, needed for the reply URLs.
+- 2026-12-03 18:02 UTC - Round 3: da2ce7 review 6175487352 (2026-12-03 17:59:21 UTC) has F23 to F25 inline and F26 in its body. F26 is right: the coderabbitai[bot] reply r4788805206 (17:35:58 UTC, F22) arrived after the round 2 replies and before the round 2 audit commit, and round 2 did not list the comments again for new follow-ups before that commit, so it was missed; it has a row now. Committed `docs(issues): make the rejection counter spec's flood check deterministic and classify negative HTTP byte counts` for F22 to F25; `linter markdown` and `linter cspell` passed before it and the pre-commit gate passed on it. This record goes in its own commit; no reply posted yet in this round.
 
 ## Completion Rules
 
