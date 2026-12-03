@@ -9,7 +9,7 @@ github-issue: 2982
 spec-path: docs/issues/open/2982-2278-review-round-tool/ISSUE.md
 branch: "2982-review-round-tool"
 related-pr: null
-last-updated-utc: "2026-12-03 13:32"
+last-updated-utc: "2026-12-03 14:37"
 semantic-links:
   skill-links:
     - create-issue
@@ -116,7 +116,7 @@ The EPIC also sets two limits this tool must respect:
 - A command with three steps, in this order:
   - **start**: list every unresolved thread and every review-body finding of the pull request, and write a work list. Report a review of the head commit that is still pending (see D3).
   - **check**: run the linter, the commit-id check and the audit validator, and fail when a work-list item has no commit and no recorded decision.
-  - **publish**: push once, post one reply per thread from a template that takes the commit subject from `git log`, resolve the threads, and confirm that no actionable thread is left unresolved.
+  - **publish**: push once, post one reply per thread from a template that takes the commit subject from `git log` (or, for an item decided with no fix commit, the no-fix reply form of D5), resolve the threads, and confirm that no actionable thread is left unresolved.
 - Replying and resolving a thread in the tool, with the thread shown first, in place of the Bash scripts (see D2).
 - The skill text that tells an author and the `pr-review-handler` agent to use the tool.
 - Tests of each step against fixtures, with no call to GitHub.
@@ -180,7 +180,7 @@ Recommendation: Option A. `check` calls `validate-audit-record.py` as it is toda
 
 The author must tell the tool, for each item, what was decided and which commit fixes it. The format of that file, and the template of a reply, are not designed yet.
 
-Recommendation: decide both in a short design note in this specification's folder before any code (task T3). The fixed points: one entry per thread or review-body finding, keyed by the GitHub id; the author writes the disposition and the reason; the tool fills the commit subject from `git log` and refuses a commit that is not on the branch. The reply must still satisfy `process-pr-review`, step 7 ("Reply before resolving").
+Recommendation: decide both in a short design note in this specification's folder before any code (task T3). The fixed points: one entry per thread or review-body finding, keyed by the GitHub id; the author writes the disposition and the reason; the tool fills the commit subject from `git log` and refuses a commit that is not on the branch. An item with a recorded decision and no fix commit also gets a reply, and that reply cites no commit subject. For a duplicate, superseded or no-change thread it is the exact reply that `process-pr-review`, step 7, prescribes: `Superseded by <FindingId>: <reason>.`, with `Disposition=NO_ACTION` and `Thread state=SUPERSEDED`. The design note says which reply form each other no-fix disposition uses, and adds none that `process-pr-review` does not allow. The reply must still satisfy `process-pr-review`, step 7 ("Reply before resolving").
 
 ### D6: One push, and the reply URLs of the audit record
 
@@ -305,7 +305,7 @@ For the tasks that add tests, use the `write-unit-test` skill and do the design 
 - [ ] AC2: `start` lists every unresolved thread of the pull request, including threads on earlier commits, and every review-body finding of a review that the work list does not cover yet.
 - [ ] AC3: `check` exits non-zero, and names the cause, when the linter fails, when a changed file cites a commit id of the branch, when the audit validator fails, or when a work-list item has neither a commit nor a recorded decision.
 - [ ] AC4: `publish` refuses to act when `check` has not passed on the current `HEAD`.
-- [ ] AC5: `publish` pushes at most the number of times D6 decides, and every reply it posts cites the subject of a commit that is on the pushed branch.
+- [ ] AC5: `publish` pushes at most the number of times D6 decides. Every reply it posts for an item with a fix commit cites the subject of a commit that is on the pushed branch. Every reply it posts for an item with a recorded decision and no fix commit uses the no-fix reply form of D5 and cites no commit.
 - [ ] AC6: `publish` resolves no thread without a reply, resolves no thread the identity cannot resolve, and ends with the count of unresolved actionable threads.
 - [ ] AC7: `publish --dry-run` changes nothing on GitHub and on the remote branch.
 - [ ] AC8: A second `publish` after a failure in the middle posts no reply twice.
@@ -336,7 +336,7 @@ The command name `review-round` below is a placeholder until D2 is decided.
 
 | ID  | Scenario                              | Human-oriented command/steps                                                                                                                                              | Expected Result                                                                                         | Status | Evidence                                     |
 | --- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | A real round, start to publish        | On the implementation pull request of this issue, after a review with at least two threads: run `review-round start`, fix and commit, run `check`, then `publish`.         | One push; one reply per thread that cites a commit subject; all threads resolved; final count zero.     | TODO   | `manual-verification-evidence.md` section V1 |
+| M1  | A real round, start to publish        | On the implementation pull request of this issue, after a review with at least two threads: run `review-round start`, fix and commit, run `check`, then `publish`.         | One push; one reply per thread: a fixed thread cites a commit subject, a thread decided with no fix commit has the no-fix reply of D5; all threads resolved; final count zero. | TODO   | `manual-verification-evidence.md` section V1 |
 | M2  | The wrong order fails                 | Run `review-round publish` right after `start`, before any commit and before `check`.                                                                                     | A refusal that names the missing step; nothing pushed, nothing posted.                                  | TODO   | `manual-verification-evidence.md` section V2 |
 | M3  | A branch commit id is caught          | Cite an abbreviated commit id of the branch in a changed Markdown file, commit, run `review-round check`.                                                                  | Non-zero exit that names the id and the file.                                                           | TODO   | `manual-verification-evidence.md` section V3 |
 | M4  | Dry run                               | Run `review-round publish --dry-run` on a prepared round, then `git ls-remote` for the branch and `github-review-threads fetch` for the pull request.                      | The planned actions are printed; the remote head and the threads are unchanged.                         | TODO   | `manual-verification-evidence.md` section V4 |
