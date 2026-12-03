@@ -83,7 +83,7 @@ Round 3: da2ce7 6179681026 (APPROVED; F4 and F5 inline). F4 raises the point of 
 - Current-tree verification: `gh-bot pr view` reports #3144 and #3146 merged and #3142 and #3148 open; `git ls-tree torrust/develop` has the `port = 0` and `num_want` draft folders and not the `ip` or rejection-counter ones.
 - Resolution reference: docs(issues): say which scrape-cap siblings are merged
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-F3
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3174#issuecomment-7394334816
 
 ### F4 - The edited row contradicts the prose around the table
 
@@ -96,7 +96,7 @@ Round 3: da2ce7 6179681026 (APPROVED; F4 and F5 inline). F4 raises the point of 
 - Current-tree verification: `gh-bot pr view` reports #3144 and #3146 merged and #3142 and #3148 open; `git ls-tree torrust/develop` has the `port = 0` and `num_want` draft folders and not the `ip` or rejection-counter ones.
 - Resolution reference: docs(issues): say which scrape-cap siblings are merged
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-F4
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3174#discussion_r4792472776
 
 ### F5 - The record omits the second finding of review 6179287465
 
@@ -109,7 +109,7 @@ Round 3: da2ce7 6179681026 (APPROVED; F4 and F5 inline). F4 raises the point of 
 - Current-tree verification: Review 6179287465's body lists two actionable comments; this record has a row for each (F2, F3).
 - Resolution reference: docs(pr-reviews): record review round 3 of PR 3174
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-F5
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3174#discussion_r4792473289
 
 ## Processing Log
 
@@ -118,6 +118,7 @@ Round 3: da2ce7 6179681026 (APPROVED; F4 and F5 inline). F4 raises the point of 
 - 2026-12-03 21:57 UTC - Started round 2 for review 6179287465 (coderabbitai[bot], submitted 2026-12-03 21:55 UTC). Fixed F2 in F1's verification line.
 - 2026-12-03 22:00 UTC - Pushed round 2 (head commit `docs(pr-reviews): record review round 2 of PR 3174`), replied on the F2 thread and resolved it; recorded the reply URL.
 - 2026-12-03 22:27 UTC - Started round 3 for review 6179681026 (da2ce7, submitted 2026-12-03 22:25 UTC, APPROVED). It showed that round 2 missed the outside-diff finding of review 6179287465; recorded it as F3, with F4 and F5. Correction (F5): the Findings summary was edited in place to name F3 under round 2; nothing else in it changed.
+- 2026-12-03 22:32 UTC - Pushed round 3 (head commit `docs(pr-reviews): record review round 3 of PR 3174`), posted the consolidated response https://github.com/torrust/torrust-tracker/pull/3174#issuecomment-7394334816, replied on the two da2ce7 threads and resolved them; recorded the reply URLs.
 
 ## Completion Rules
 
