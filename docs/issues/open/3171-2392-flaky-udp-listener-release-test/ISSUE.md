@@ -114,7 +114,8 @@ absolute deadline, so a stalled release fails the test with the address named in
 
 Candidate causes to check in T1, in the order the code reaches them: the receive loop future
 (`Launcher::run_udp_server_main`) outliving the join that supervises it; clones of the socket
-`Arc` held by request processors or by the registration (`ServiceRegistration`, `Launcher::check`);
+`Arc` held by request processors (`Processor::new(receiver.socket.clone(), ..)`; the registration and
+`Launcher::check` hold no socket clone);
 the test runtime scheduling the final drop after the join resolves. Do not prescribe a fix before
 T1 names the holder. Review the design after the first green slice.
 
