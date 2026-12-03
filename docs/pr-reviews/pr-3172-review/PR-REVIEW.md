@@ -59,10 +59,10 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 | F11 | review-finding:pr-3172-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F12 | review-finding:pr-3172-f12 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F13 | review-finding:pr-3172-f13 | da2ce7 | Minor | documentation | RE_RAISE_OF:F11 | FIXED | NON_RESOLVABLE |
-| F14 | review-finding:pr-3172-f14 | da2ce7 | Major | correctness | ORIGINAL | FIXED | OPEN |
-| F15 | review-finding:pr-3172-f15 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F16 | review-finding:pr-3172-f16 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F17 | review-finding:pr-3172-f17 | da2ce7 | Nit | documentation | RE_RAISE_OF:F6 | FIXED | OPEN |
+| F14 | review-finding:pr-3172-f14 | da2ce7 | Major | correctness | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3172-f15 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3172-f16 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3172-f17 | da2ce7 | Nit | documentation | RE_RAISE_OF:F6 | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -246,7 +246,7 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - Current-tree verification: `gh api repos/torrust/torrust-tracker/pulls/3172/reviews/6179341221 --jq .user.login` prints da2ce7; `git grep -n "coderabbitai" docs/pr-reviews/pr-3172-review/PR-REVIEW.md` finds it only on F1-F5 and in the correction.
 - Resolution reference: docs(pr-reviews): [#3171] correct the reviewer of F6-F10 and drop branch commit ids from the audit of PR 3172
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792691724
 
 ### F15 - The processing log cites PR-branch commit ids
 
@@ -259,7 +259,7 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - Current-tree verification: `git grep -nE "[0-9a-f]{9}" docs/pr-reviews/pr-3172-review/PR-REVIEW.md` shows no PR-branch commit id in the Processing Log.
 - Resolution reference: docs(pr-reviews): [#3171] correct the reviewer of F6-F10 and drop branch commit ids from the audit of PR 3172
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792692074
 
 ### F16 - The binary selection fits one Cargo layout and no toolchain is named
 
@@ -272,7 +272,7 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - Current-tree verification: `git grep -n "message-format=json\|cargo 1.100.0" docs/issues/open/3171-2392-flaky-udp-listener-release-test/manual-verification-evidence.md` finds both; the V3 command was not run, because V3 runs after the fix.
 - Resolution reference: docs(issues): [#3171] record the toolchain and a layout-independent binary selection for the recheck
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792692430
 
 ### F17 - AC1 does not yet account for #3171
 
@@ -285,7 +285,7 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - Current-tree verification: `git grep -n "AC1 waits on that link" docs/issues/open/2392-test-isolation/EPIC.md` finds the row.
 - Resolution reference: docs(issues): [#3171] say in the EPIC that AC1 waits on the link of order 12
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792692862
 
 ## Processing Log
 
@@ -297,6 +297,7 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - 2026-12-03 22:16 UTC - Replied on the F6-F10 threads after pushing the F6, F8, F9 and F10 fixes (reply URLs in the detail entries) and resolved those five threads; the validator then reported F7's resolution reference, now its reply URL.
 - 2026-12-03 22:35 UTC - da2ce7 submitted review 6179820464 (changes requested): F12-F17 plus the description points.
 - 2026-12-03 22:50 UTC - Correction, at the request of review 6179820464 (F14, F15): the entries of 21:59 and 22:16 UTC were rewritten in place. The 21:59 entry had credited review 6179341221 to CodeRabbit and named a PR-branch head id; the 22:16 entry had named a PR-branch head id. The Reviewer column of F6-F10 and the Findings introduction had the same wrong credit and were corrected too. No other entry was changed. Added F11-F17 and committed the fixes for F14-F17; F11-F13 were fixed by editing the pull request description.
+- 2026-12-03 22:53 UTC - Pushed the round 3 fixes and the audit, replied on the F14-F17 threads and resolved them; F11-F13 are answered by the pull request conversation comment.
 
 ## Completion Rules
 
