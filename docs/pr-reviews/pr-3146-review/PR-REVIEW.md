@@ -32,7 +32,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Reviews processed: da2ce7 6166314293 (APPROVED; F1 to F6 inline, F7 from its body). The rest of the da2ce7 body is a summary, checks and verdict with no further request. The `claude` review only says its automated review is disabled for fork pull requests and has no row. The CodeRabbit conversation comment reports that its review limit was reached and has no finding.
+Reviews processed: da2ce7 6166314293 (APPROVED; F1 to F6 inline, F7 from its body).
+
+Round 2: da2ce7 6175373824 (APPROVED; F8 to F15 inline). The rest of its body is a summary, checks and verdict; its note that the amendment request is recorded only in the author's text is covered by F9. The rest of the da2ce7 body is a summary, checks and verdict with no further request. The `claude` review only says its automated review is disabled for fork pull requests and has no row. The CodeRabbit conversation comment reports that its review limit was reached and has no finding.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -43,6 +45,14 @@ Reviews processed: da2ce7 6166314293 (APPROVED; F1 to F6 inline, F7 from its bod
 | F5 | review-finding:pr-3146-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3146-f6 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3146-f7 | da2ce7 | Minor (inferred) | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F8 | review-finding:pr-3146-f8 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3146-f9 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3146-f10 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3146-f11 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3146-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3146-f13 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3146-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3146-f15 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -137,10 +147,116 @@ Reviews processed: da2ce7 6166314293 (APPROVED; F1 to F6 inline, F7 from its bod
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#issuecomment-7386584781
 
+### F8 - The amended rule 3 leaves open whether the rejection metric counts for a closed-source client
+
+- PR number: 3146
+- Source review ID: 6175373824
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789012729
+- Concern: Rule 3 still names the rejection metric of rule 5 as evidence, while the new sentence says only open-source clients count; a reader cannot tell whether metric data naming a closed-source family justifies a tolerance. The amendment also narrows the reason for rejecting "Strict by default with no exceptions", yet the entry says Alternatives Considered are unchanged.
+- Solution: Rule 3 now says rejections the metric attributes to a closed-source client family are reported but do not justify a tolerance; only open-source families do. The amendment entry records that this narrows the reason under "Strict by default with no exceptions" (a closed-source client that cannot be fixed may now be locked out) and that the alternative's text is not edited. This applies the maintainer's position that only open-source implementations are considered.
+- Current-tree verification: Read rule 3, rule 5 and the "Strict by default with no exceptions" alternative in `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`.
+- Resolution reference: docs(adrs): say how the rejection metric is read for closed-source clients
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F9 - The pull request title does not name the ADR change it now carries
+
+- PR number: 3146
+- Source review ID: 6175373824
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789012742
+- Concern: The title names only the spec, while the PR now changes rule 3 of a repository ADR and the merge tool copies the title into the merge subject; the maintainer's request for the amendment is not stated in a PR comment.
+- Solution: Retitled the PR to `docs: draft the num_want parity spec and amend rule 3 of the inbound tolerance ADR`. The maintainer was told that the scope confirmation the reviewer asks for is his to post.
+- Current-tree verification: Read the PR title before and after the edit through the REST API.
+- Resolution reference: PENDING_COMMENT
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F10 - The parity path skips the HTTP parser
+
+- PR number: 3146
+- Source review ID: 6175373824
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789012774
+- Concern: `http-core`'s `handle_announce` takes an already parsed `Announce` with `numwant: Option<u32>`, so HTTP `-1` and `-2` are refused earlier in `http-protocol`; the parity row lists them as UDP-only although rule 7 asks to go up to the refusal point.
+- Solution: D5, the parity row and AC6 now parse the HTTP query text with the public `Query` (`FromStr`) and `Announce` (`TryFrom<Query>`) of `http-protocol` before `http-core`'s `handle_announce`, and the table asserts the D4 difference for `-1` and the shared refusal of `-2` and `i32::MIN`. Only values HTTP cannot carry at all (`1.1`, `a`, above `u32::MAX`) stay listed with a reason.
+- Current-tree verification: Read `packages/http-protocol/src/v1/query.rs` (`impl FromStr for Query`, line 108) and `packages/http-protocol/src/v1/requests/announce.rs` (`impl TryFrom<Query> for Announce`, line 366; `extract_numwant` parses `u32`).
+- Resolution reference: docs(issues): answer the second review of the num_want parity spec
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F11 - The processing log cites two branch commit ids
+
+- PR number: 3146
+- Source review ID: 6175373824
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789012782
+- Concern: The open-pull-request commit-id check prints two branch commit ids cited in this record's Processing Log; consolidated comment 7386584781 cites one of them too.
+- Solution: Replaced both ids in the two earlier log entries with the commit subjects (an in-place edit, logged below as a correction), and edited comment 7386584781 to name the head by its last commit subject.
+- Current-tree verification: The commit-id check of `.claude/skills/open-pull-request/SKILL.md`, run over `torrust/develop...HEAD` after the edits were committed, printed nothing.
+- Resolution reference: docs(pr-reviews): record review round 2 of PR 3146
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F12 - T1 and T4 still describe D4 and D5 as open
+
+- PR number: 3146
+- Source review ID: 6175373824
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789012795
+- Concern: T1 is `IN_PROGRESS` and waits for D4 and D5, T4 says "(D4 recommended)", and the Acceptance Criteria say they are written for the recommended decisions.
+- Solution: T1 is `DONE`, T4 describes the decided D4, and the Acceptance Criteria say they follow the decisions as taken on 2026-12-03.
+- Current-tree verification: Read the T1 and T4 rows and the Acceptance Criteria introduction of `docs/issues/drafts/num-want-parity/ISSUE.md`.
+- Resolution reference: docs(issues): answer the second review of the num_want parity spec
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F13 - M1's steps differ from the run recorded for it
+
+- PR number: 3146
+- Source review ID: 6175373824
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789012805
+- Concern: M1 says three peers then a fourth, while V1 seeded four leechers, then a fifth UDP peer and a sixth HTTP peer.
+- Solution: M1 now describes the V1 steps.
+- Current-tree verification: Compared the M1 row with V1 in `manual-verification-evidence.md`.
+- Resolution reference: docs(issues): answer the second review of the num_want parity spec
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F14 - "four widely used clients" names three
+
+- PR number: 3146
+- Source review ID: 6175373824
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789012824
+- Concern: The evidence finding says four clients but names libtorrent, Transmission and aria2.
+- Solution: Now says three.
+- Current-tree verification: Read the finding line of `evidence/client-and-tracker-behavior.md`.
+- Resolution reference: docs(issues): answer the second review of the num_want parity spec
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F15 - `git diff --check` reports a blank line at the end of the UDP capture
+
+- PR number: 3146
+- Source review ID: 6175373824
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789012836
+- Concern: `reproduction-udp.txt` ends with a blank line.
+- Solution: Removed the trailing blank line.
+- Current-tree verification: `git diff --check` on the working tree printed nothing before the commit.
+- Resolution reference: docs(issues): answer the second review of the num_want parity spec
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
 ## Processing Log
 
-- 2026-12-03 17:25 UTC - Started audit for review 6166314293 (da2ce7, submitted 2026-12-03 08:43 UTC on `305adc6289cc0deef3520ddb96bb155192400b03`). Verified the six inline findings and the body finding against the current tree; fixed F1, F2, F4, F5 and F6 in the spec and ran the F3 reproduction.
-- 2026-12-03 17:29 UTC - Pushed the fixes and this record (head `fe520683454832bf7e99a5713c99fb05a5f25893`), replied on the six threads, rewrote the PR description (F7) and posted the consolidated response https://github.com/torrust/torrust-tracker/pull/3146#issuecomment-7386584781; recorded the reply URLs.
+- 2026-12-03 17:25 UTC - Started audit for review 6166314293 (da2ce7, submitted 2026-12-03 08:43 UTC on the head whose last commit was `docs(issues): draft the specification for num_want parity across UDP and HTTP`). Verified the six inline findings and the body finding against the current tree; fixed F1, F2, F4, F5 and F6 in the spec and ran the F3 reproduction.
+- 2026-12-03 17:29 UTC - Pushed the fixes and this record (head commit `docs(pr-reviews): record review round 1 of PR 3146`), replied on the six threads, rewrote the PR description (F7) and posted the consolidated response https://github.com/torrust/torrust-tracker/pull/3146#issuecomment-7386584781; recorded the reply URLs.
+- 2026-12-03 17:56 UTC - Correction (F11): the two entries above were edited in place to replace two branch commit ids with commit subjects; nothing else in them changed.
+- 2026-12-03 17:56 UTC - Started round 2 for review 6175373824 (da2ce7, submitted 2026-12-03 17:52 UTC). Fixed F8 to F15; retitled the PR (F9) and edited comment 7386584781 (F11).
 
 ## Completion Rules
 
