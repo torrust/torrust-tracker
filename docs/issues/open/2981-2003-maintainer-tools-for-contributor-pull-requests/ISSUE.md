@@ -9,7 +9,7 @@ github-issue: 2981
 spec-path: docs/issues/open/2981-2003-maintainer-tools-for-contributor-pull-requests/ISSUE.md
 branch: "2981-maintainer-tools-for-contributor-pull-requests"
 related-pr: null
-last-updated-utc: "2026-12-03 15:45"
+last-updated-utc: "2026-12-03 15:49"
 semantic-links:
   skill-links:
     - create-issue
@@ -363,7 +363,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T4  | TODO   | Security design review of the approve-runs helper  | Its own review, from `docs/templates/SECURITY-ANALYSIS.md`: threats, the sensitive-path list (D8), which diff is shown (the push or the whole pull request), the head-change race, what the helper must print for R5. Approved by the maintainer. Only if D5 keeps the helper. |
 | T5  | TODO   | Register the tool                                  | If D3 chooses a crate: follow `add-workspace-member`. In `members`, not in `default-members`, one `.dockerignore` line, a row in `docs/packages.md`. `cargo metadata --no-deps --format-version 1` and `docker build --target recipe --file Containerfile .` pass. |
 | T6  | TODO   | Build the read-only queue                          | Lists the open pull requests that need the maintainer, with the reason. Makes no write call (a test with a fake `gh` fails on any write). Refuses when not at a terminal (D7). Depends on T3 and T5.                                                          |
-| T6a | TODO   | Test-design review of the queue tests              | After the T6 tests pass focused validation and before T8 starts: the prose-first Arrange-Act-Assert comparison for each new test (temporary prose for each section, the code refactored until it says the same, redundant prose removed). The result is recorded in the task evidence. Depends on T6. |
+| T6a | TODO   | Test-design review of the queue tests              | After the T6 tests pass focused validation and before T8 starts: the prose-first Arrange-Act-Assert comparison for each new test (temporary prose for each section, the code refactored until it says the same, redundant prose removed). The review confirms three points for each new test: it exposes the one causal initial-state difference; its fixture owns only incidental mechanics; and the production Act and the independently specified expected result stay visible. It judges helper boundaries by meaningful named actions and by the level of abstraction, not by the number of callers. The result is recorded in the task evidence. Depends on T6. |
 | T7  | TODO   | Design review after the queue                      | Checkpoint: the interface, the fake `gh` boundary and the output are reviewed before a writing tool is added. Findings fixed or recorded.                                                                                                                      |
 | T8  | TODO   | Build the request-reviews helper                   | Only if D6 keeps it. Shows the pull request, the head commit and the reviewers, asks, then requests. Its own pull request. Depends on T7.                                                                                                                      |
 | T8a | TODO   | Test-design review of the request-reviews tests    | Only if D6 keeps the helper. As T6a, for the tests of T8, before the next test-producing task starts. Depends on T8.                                                                                                                                          |
