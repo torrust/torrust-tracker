@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md
-last-updated-utc: "2026-12-03 15:00"
+last-updated-utc: "2026-12-03 17:58"
 ---
 
 <!-- cspell:ignore hexbyte ipquery peerslee parametere literale disablede -->
@@ -175,7 +175,12 @@ absent `ip` and `ip=%ZZ` were sent only to the default tracker (A1, A6) and were
 not reproduced with `use_ip_from_query_string = true`; scenario M1b of the spec
 runs them for the first time in the final recheck. `ip=example.com` was also sent
 only to the default tracker (A4): the DNS name rejected under both policies is
-`ip=localhost` (A3, B2).
+`ip=localhost` (A3, B2). Each step used its own info hash (hex byte `a1` to
+`a7`, `b1` to `b4`), so no step announced to a torrent that an earlier step had
+stored a peer in; all steps used the same `peer_id` and port. The stored peers
+were read only after the accepted steps (A1, A2, B1, B4): for the rejected
+steps the table says "not read", so V1 does not show that a rejected announce
+stored no peer.
 
 ## Failures and Follow-up
 

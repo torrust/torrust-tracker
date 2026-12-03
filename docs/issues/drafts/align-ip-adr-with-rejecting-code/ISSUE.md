@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "{issue-number}-align-ip-adr-with-rejecting-code-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 17:56"
+last-updated-utc: "2026-12-03 17:58"
 semantic-links:
   skill-links:
     - create-issue
@@ -415,6 +415,7 @@ final verification and commit.
 - 2026-12-03 16:46 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3142 (da2ce7, review 6173912888): checked `git tag -l 'v3*'` (tag `v3.0.0`, 2024-10-02) and `git show v3.0.0:src/servers/http/v1/requests/announce.rs` (no `ip` parameter); the risk "3.0.0 is not released" is replaced by a risk for clients of `v3.0.0` that send `ip`; the Decision History starts with the release (and the first `peer_addr` parser commit on `develop`); Scope and T4 require step 10 of the migration guide to state the change; open questions 7 (does it change the decisions) and 8 (release notes) added. The decisions are unchanged.
 - 2026-12-03 16:47 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3142 (da2ce7, review 6173912888): the Decision History row of the #2842 ADR names one event, its merge into `develop` with PR #2851 on 2026-11-14 (merge commit `2e64dff3a`, an ancestor of `torrust/develop`), instead of the date of the merge and the id of the ADR commit.
 - 2026-12-03 17:56 UTC - Claude Code (Claude Opus 5.5) - Review round 5 of PR #3142 (CodeRabbit, review 6174510541): Background, the Decision section and the Decision History row of the reversal no longer conclude that a client sending an empty `ip=` also sends `numwant=` and `event=`; they say that the #1987 reason, read literally, describes clients that send every known parameter name with an empty value, which already fail on `numwant=` or `event=`, and that a client sending only an empty `ip=` is possible and none is known.
+- 2026-12-03 17:58 UTC - Claude Code (Claude Opus 5.5) - Review round 5 of PR #3142 (CodeRabbit, review 6174510541): M1a and M1b require a fresh announce identity (or a cleared store) for each case and read the peers of each case's torrent, so that "no peer stored" for a rejected case is checked against a torrent no earlier accepted case touched. The notes and the V1 coverage paragraph of `manual-verification-evidence.md` say that V1 used its own info hash per announce but did not read the stored peers of the rejected ones. No new run was made.
 
 ## Acceptance Criteria
 
@@ -460,8 +461,8 @@ final verification and commit.
 
 | ID  | Scenario                                   | Human-oriented command/steps                                                                                                         | Expected Result                                                                           | Status | Evidence                                     |
 | --- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1a | Announce with each kind of `ip` value, default configuration (`use_ip_from_query_string = false`) | Run the tracker (`run-tracker-locally` skill) and `curl` an announce with `ip` absent, `ip=` empty, `ip=localhost`, `ip=999.999.999.999`, `ip=%ZZ`, `ip=192.0.2.1`; read the stored peer with the REST API | Absent: accepted, peer stored with the resolved client address. Empty: "The announce ip parameter must be an IPv4 or IPv6 literal", no peer stored. `localhost`: "DNS names are not supported for the announce ip parameter". `999.999.999.999`: "The announce ip parameter must be an IPv4 or IPv6 literal". `%ZZ`: the malformed percent-encoding failure. `192.0.2.1`: "Client-supplied peer IPs are disabled". | TODO   | `manual-verification-evidence.md`, recheck section |
-| M1b | The same announces with `use_ip_from_query_string = true` | As M1a, against an HTTP tracker with the option on | Absent, empty, `localhost`, `999.999.999.999` and `%ZZ`: as M1a (empty is rejected here too). `192.0.2.1`: accepted, peer stored as `192.0.2.1`. | TODO   | `manual-verification-evidence.md`, recheck section |
+| M1a | Announce with each kind of `ip` value, default configuration (`use_ip_from_query_string = false`) | Run the tracker (`run-tracker-locally` skill) and `curl` an announce with `ip` absent, `ip=` empty, `ip=localhost`, `ip=999.999.999.999`, `ip=%ZZ`, `ip=192.0.2.1`. Use a fresh announce identity for each case (a distinct `info_hash`, or a distinct `peer_id` and port), or clear the store before each case, so that no case reads a torrent or peer that an earlier accepted case stored. After each case, read the peers of its torrent with the REST API | Absent: accepted, peer stored with the resolved client address. Empty: "The announce ip parameter must be an IPv4 or IPv6 literal". `localhost`: "DNS names are not supported for the announce ip parameter". `999.999.999.999`: "The announce ip parameter must be an IPv4 or IPv6 literal". `%ZZ`: the malformed percent-encoding failure. `192.0.2.1`: "Client-supplied peer IPs are disabled". Every rejected case: its torrent holds no peer. | TODO   | `manual-verification-evidence.md`, recheck section |
+| M1b | The same announces with `use_ip_from_query_string = true` | As M1a (a fresh announce identity per case, or a cleared store, and the peers of each case's torrent read after it), against an HTTP tracker with the option on | Absent, empty, `localhost`, `999.999.999.999` and `%ZZ`: as M1a (empty is rejected here too). `192.0.2.1`: accepted, peer stored as `192.0.2.1`. Every rejected case: its torrent holds no peer. | TODO   | `manual-verification-evidence.md`, recheck section |
 
 Notes: the evidence file already holds the pre-review reproduction (V1), run against the unchanged
 code, where the empty `ip=` was still accepted under both policies; that is the baseline the
@@ -469,7 +470,9 @@ empty row of M1a and M1b must differ from. V1 sent every M1a announce to the def
 `ip=localhost`, `ip=999.999.999.999` and `ip=192.0.2.1` to the override-enabled one: an absent
 `ip` and `ip=%ZZ` were not reproduced with `use_ip_from_query_string = true`, so M1b has no V1
 baseline for those two cases. M1a and M1b are run after the code change and the amendment as the final recheck, in a
-new section of the same file; for those two M1b cases it is their first run.
+new section of the same file; for those two M1b cases it is their first run. V1 used its own
+info hash for each announce, but read the stored peers only after the accepted ones: it does not
+show that a rejected announce stored no peer, so that check of M1a and M1b has no V1 baseline.
 
 ### Acceptance Verification
 
