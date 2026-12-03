@@ -9,7 +9,7 @@ github-issue: 2979
 spec-path: docs/issues/open/2979-2003-free-build-and-worktree-resources-when-their-use-ends/ISSUE.md
 branch: "2979-free-build-and-worktree-resources-when-their-use-ends"
 related-pr: null
-last-updated-utc: "2026-12-03 13:24"
+last-updated-utc: "2026-12-03 14:44"
 semantic-links:
   skill-links:
     - create-issue
@@ -117,7 +117,8 @@ changes.
 
 1. A principle in `AGENTS.md`: free a resource at the phase that ends its use.
 2. A close-out step that frees build output, and removes a worktree only when the safety
-   conditions in the acceptance criteria hold. Otherwise it cleans only `target/`.
+   conditions in the acceptance criteria hold. Otherwise it cleans only `target/`, and not while
+   another process uses the worktree (AC3).
 3. Replace the four "periodically" lines with a real step or a link to it.
 4. Optional: delete the temporary update branch in the two updater skills after the merge.
 5. A note in `docs/git-hooks.md` on copied or renamed checkouts with a stale `target/`, only if
@@ -218,11 +219,13 @@ it does not detect.
 No code is planned. The resource-cleanup concern applies to the procedure:
 
 - The step removes a worktree only when all three safety conditions hold (AC2). When one fails, or
-  cannot be checked, the step keeps the worktree and frees only its build output.
+  cannot be checked, the step keeps the worktree. It then frees the build output only when no
+  other process uses the worktree (AC3). A build that still runs must not lose its `target/`.
 - The step never uses `git worktree remove --force` and never deletes a worktree directory with
   `rm`.
 - An agent whose working directory is the worktree is itself a process that uses it. The step
-  must say what that agent does (clean `target/` and report that the worktree remains).
+  must say what that agent does (clean `target/` when no build of its own still runs and no other
+  process uses the worktree, and report that the worktree remains).
 
 ## Bug-Fix Process
 
@@ -301,8 +304,13 @@ Use a Conventional Commit message with a narrow scope and sign every commit with
   - no commit is missing from every remote branch (`git rev-list HEAD --not --remotes` prints
     nothing, after a fetch);
   - no process uses it (the command chosen in D7).
-- [ ] AC3: When a condition of AC2 fails or cannot be checked, the step keeps the worktree, frees
-  only its `target/`, and tells the user which condition failed.
+- [ ] AC3: When a condition of AC2 fails or cannot be checked, the step keeps the worktree and
+  tells the user which condition failed. When the failed condition is the status or the commits,
+  and no other process uses the worktree, the step frees only its `target/`. When another process
+  uses the worktree, the step does not clean `target/` either: it keeps the build output until
+  that process ends, and reports the cleanup as pending. The process that runs the step itself
+  (for example an agent whose working directory is the worktree) is not "another process", if it
+  started no build that still runs.
 - [ ] AC4: The step uses `git worktree remove` without `--force` and never deletes a worktree
   directory with `rm`.
 - [ ] AC5: The step says what is lost when a worktree is removed and is not covered by AC2:
@@ -343,7 +351,7 @@ and follows the written step exactly.
 | M1  | All conditions hold                  | Build in the scratch worktree, push its branch to the fork, then follow the step                                     | The worktree is removed with `git worktree remove`; `git worktree list` omits it   | TODO   | `manual-verification-evidence.md` section V1 |
 | M2  | Status is not clean                  | Leave one modified tracked file and one untracked file, then follow the step                                         | The worktree stays; only `target/` is freed; the step names the failed condition   | TODO   | `manual-verification-evidence.md` section V2 |
 | M3  | A commit is on no remote branch      | Commit in the scratch worktree and do not push, then follow the step                                                 | The worktree stays; only `target/` is freed; `git rev-list HEAD --not --remotes` lists the commit | TODO   | `manual-verification-evidence.md` section V3 |
-| M4  | A process uses the worktree          | Keep a shell or a `cargo` process running inside the worktree, then follow the step from another terminal            | The D7 command finds the process; the worktree stays                               | TODO   | `manual-verification-evidence.md` section V4 |
+| M4  | A process uses the worktree          | Keep a shell or a `cargo` process running inside the worktree, then follow the step from another terminal            | The D7 command finds the process; the worktree stays; `target/` is not cleaned while the process runs, and the step reports the cleanup as pending | TODO   | `manual-verification-evidence.md` section V4 |
 | M5  | Disk space is freed                  | Run `du -sh target` before and after the step in M2                                                                  | The size after the step is close to zero                                           | TODO   | `manual-verification-evidence.md` section V5 |
 | M6  | Stale path after a copy (T1)         | Build, copy the checkout with `cp -a`, run `./contrib/dev-tools/git/hooks/pre-push.sh` in the copy                   | The failure is reproduced and matches the note, or it is recorded as not reproduced | TODO   | `manual-verification-evidence.md` section V6 |
 
