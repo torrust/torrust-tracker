@@ -77,7 +77,8 @@ them; it does not reopen them.
    to a partly superseded ADR (`Partly superseded by`, naming the replaced part).
 5. **Where the rule appears.** The `create-adr` skill holds the procedure. `docs/adrs/README.md` has a
    short summary that links to the ADR and the skill. `docs/adrs/index.md` adds the new ADR's row and a
-   one-line pointer; its rows carry no "amended" marker, because each ADR carries its own.
+   one-line pointer; no row gets a new "amended" marker, because each ADR carries its own. The five rows that
+   already say "amended <date>" are left as they are (decision 6); the implementation neither removes nor adds markers.
 6. **Existing ADRs.** Left as history. The rule applies from the date the ADR merges. An existing
    ADR gets an `Amendments` section the next time it is patched, and the older notes are collected
    into it then.
@@ -106,7 +107,7 @@ them; it does not reopen them.
 ### Out of Scope
 
 - Retro-fitting a log into the ADRs that were already amended (decision 6).
-- Per-row "amended" markers in `docs/adrs/index.md` (decision 5).
+- New per-row "amended" markers in `docs/adrs/index.md`, and removing the five existing ones (decisions 5 and 6).
 - Package-local ADR collections beyond stating that the same rule applies to them.
 - A code or CI check that enforces the log. Membership is enforced by review, as for the other ADR
   rules.
@@ -143,20 +144,20 @@ Not applicable.
 
 Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
-| ID  | Status | Task                                                    | Notes / Expected Output                                                                                                    |
-| --- | ------ | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| T1  | TODO   | Write the ADR                                           | Root ADR with scope, decisions 1 to 8, Alternatives (always supersede; size limit; banner log; sidecar log), Consequences. |
-| T2  | TODO   | Update the `create-adr` skill                           | "Maintaining an ADR" section; reconcile "ADR Status"; version bump of the skill.                                           |
-| T3  | TODO   | Update `docs/adrs/README.md`, `docs/adrs/index.md`, `docs/templates/ADR.md` | Summary and links; index row and pointer; template placement of `Amendments`.                       |
-| T4  | TODO   | Verify                                                  | `linter all`; every link resolves; the skill's example entry follows the ADR's format.                                     |
+| ID  | Status | Task | Depends on | Expected output | Verified by |
+| --- | ------ | ---- | ---------- | --------------- | ----------- |
+| T1  | TODO | Write the ADR (not its index row) | This spec merged | Root ADR with scope, decisions 1 to 8, Alternatives (always supersede; size limit; banner log; sidecar log), Consequences. | `linter markdown` and `linter cspell` on the file; every decision of this spec appears in it (AC1 to AC4, AC6). |
+| T2  | TODO | Update the `create-adr` skill | T1 (links to the ADR) | "Maintaining an ADR" section with the criterion, the `Amendments` entry format and an example, the immutable parts and the `Status` rule; "ADR Status" reconciled; skill version bumped. | `linter markdown`; the example entry follows the ADR's format (M1). |
+| T3  | TODO | Update `docs/adrs/index.md` (the ADR's row and the pointer), `docs/adrs/README.md` and `docs/templates/ADR.md` | T1, T2 | Index row and pointer; README summary linking the ADR and the skill; template shows where `Amendments` goes. | `linter markdown`; every added link resolves (AC5). |
+| T4  | TODO | Verify | T1 to T3 | All acceptance criteria checked with evidence. | `linter all`; M1 and M2. |
 
 ## Commit Points
 
 | Task | Coherent change set                                          | Commit policy                                        |
 | ---- | ------------------------------------------------------------ | ---------------------------------------------------- |
-| T1   | The ADR and its index row                                    | Commit after focused validation and required review. |
+| T1   | The ADR                                                      | Commit after focused validation and required review. |
 | T2   | The `create-adr` skill section                               | Commit after focused validation and required review. |
-| T3   | README summary, index pointer and template                   | Commit after focused validation and required review. |
+| T3   | Index row and pointer, README summary and template           | Commit after focused validation and required review. |
 
 ## Progress Tracking
 
@@ -229,6 +230,12 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 ## Implementation Completion Review
 
 - Retrospective: `Not yet assessed`
+- After implementation, compare the result with this specification and record the outcome of that
+  review in the progress log with evidence (the checks that ran and their results).
+- Create an issue-local `implementation-retrospective.md` (from
+  `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md`) when the review finds an invalidated assumption, a
+  material design change (for example a decision of this spec that changed), or a reusable lesson.
+- When none applies, add a progress-log entry that says why the work had no material discovery.
 
 ## References
 
