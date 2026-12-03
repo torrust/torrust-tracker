@@ -9,7 +9,7 @@ github-issue: 3073
 spec-path: docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
 branch: "3073-close-text-only-friction-register-rows"
 related-pr: 3079
-last-updated-utc: "2026-12-03 07:50"
+last-updated-utc: "2026-12-03 07:53"
 semantic-links:
   skill-links:
     - create-issue
@@ -294,7 +294,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T13 | DONE | Other skills | The 3 T13 rows applied. Verified by `linter all`. No dependency. |
 | T14 | DONE | Guides, ADR and release notes | The 4 T14 rows applied. Verified by `linter all`. No dependency. |
 | T15 | DONE | Reviewer skill | The 7 T15 rows applied in the same implementation pull request, against the text merged by #3070. Verified by `linter all` and M1 on those rows. |
-| T16 | IN_PROGRESS | Verification and evidence | M1 and M2 are complete in `manual-verification-evidence.md`; M3 records browser navigation for the thirty-two pages and 37 links at the observed published tip. The review audit page rendered with 31 link occurrences; the pull request loaded, and the issue and review-comment targets appeared, the latter after pagination. Scrolling to the named comments was not established. Six further staged pre-commit runs, `linter all` and full pre-push checks passed on published changes; audit validation passed at twelve and thirteen rows. This evidence change still needs node checks. Acceptance criteria remain for a reviewer. `implementation-retrospective.md` is included if the completion-review conditions require it. Required agent replies use issue-local JSON files in `agent-replies/`; a review on a branch without the reviewer agent uses `agent-review-reports.md`. The implementation pull request's required review audit is a process artifact. Depends on T1 to T15. |
+| T16 | IN_PROGRESS | Verification and evidence | M1 and M2 are complete in `manual-verification-evidence.md`; M3 records browser navigation for the thirty-two pages and 37 links at the observed published tip. The review audit page rendered with 31 link occurrences; the pull request loaded, and the issue and review-comment targets appeared, the latter after pagination. Scrolling to the named comments was not established. Six further staged pre-commit runs, `linter all` and full pre-push checks passed on published changes; audit validation passed at twelve and thirteen rows. This evidence change still needs node checks. Acceptance criteria remain for a reviewer. `implementation-retrospective.md` records reusable lessons from the review. Required agent replies use issue-local JSON files in `agent-replies/`; a review on a branch without the reviewer agent uses `agent-review-reports.md`. The implementation pull request's required review audit is a process artifact. Depends on T1 to T15. |
 | T17 | TODO | Report to the register | One comment on #2003 listing each closed label with its file and line on `develop` and its landing commit. Depends on the implementation merge. |
 
 ## Commit Points
@@ -350,6 +350,7 @@ Each commit uses a Conventional Commit message with the narrow affected scope. N
 - 2026-12-01 23:54 UTC - Torrust Contributors - Recorded seven further staged pre-commit runs, all exit 0, and `linter all` at the published tip, exit 0. With stable Rust installed on the node, the pre-push hook then passed all six checks, exit 0. The earlier pre-push failure remains recorded as its earlier result. New changes still need their own checks before the automatic-verification checkpoint can be marked complete.
 - 2026-12-02 00:16 UTC - Torrust Contributors - Committed the pull-request review audit with eleven findings, ten resolved threads and one open candidate follow-up. Five further staged pre-commit runs, `linter all` and the six-check pre-push hook passed on the node at the prior published tip, all exit 0. The audit and this evidence update still need node checks; the audit page and any links it adds still need browser observation, so M3 and T16 remain in progress.
 - 2026-12-02 01:22 UTC - Torrust Contributors - Recorded six further staged pre-commit passes, full lint and pre-push passes at three published tips, and audit-validator passes for twelve and thirteen rows. The published audit page rendered with 31 links; the pull request loaded, and the issue and review-comment targets appeared, the latter after loading hidden conversation entries. Navigation did not place the named comments in view. M3 and T16 remain in progress; this evidence change still needs node checks. Acceptance criteria remain for a reviewer.
+- 2026-12-03 07:53 UTC - Torrust Contributors - The current ownership code narrowed the Agent Skill link rule after the earlier row was prepared. Review also exposed a missing audit source form for pull-request conversation comments. Recorded those reusable lessons in the issue-local retrospective; the earlier no-retrospective assessment preceded these findings. M3 and T16 remain in progress.
 
 ## Acceptance Criteria
 
@@ -413,7 +414,7 @@ No disposable verification script is planned.
 
 After implementation, compare the result with this specification. Record invalidated assumptions, material design changes, unexpected validation findings, and reusable lessons.
 
-- Retrospective: `Not yet assessed`
+- Retrospective: `implementation-retrospective.md` records the ownership and audit-source lessons found during review.
 - Create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this directory if a row's change could not be carried by its basis as planned, if a decision above changed, or if the work found a reusable lesson; otherwise add a progress-log entry explaining why none was needed.
 - When an independent reviewer receives this folder-style specification, it writes a JSON reply file in `agent-replies/`, validated against `docs/schemas/agent-reply-v1.schema.json`. A review on a branch without the reviewer agent uses `agent-review-reports.md` from `docs/templates/AGENT-REVIEW-REPORTS.md`.
 
