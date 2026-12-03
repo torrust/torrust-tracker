@@ -283,7 +283,7 @@ Round 4: coderabbitai[bot] 6175837889 (COMMENTED, empty body; its reply on threa
 - Current-tree verification: The ADR's Consequences section has the new line, and the 2026-12-03 amendment entry no longer cites a rule.
 - Resolution reference: docs: answer the fourth review of the num_want parity spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-F17
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789704983
 
 ### F18 - The swarm.js line is cited without a permalink
 
@@ -296,7 +296,7 @@ Round 4: coderabbitai[bot] 6175837889 (COMMENTED, empty body; its reply on threa
 - Current-tree verification: Line 152 at that commit in the local clone is `while ((peerId = ite()) && peers.length < numwant) {`.
 - Resolution reference: docs: answer the fourth review of the num_want parity spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-F18
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789705446
 
 ### F19 - The notes on the first review sit in the round 2 paragraph
 
@@ -309,7 +309,7 @@ Round 4: coderabbitai[bot] 6175837889 (COMMENTED, empty body; its reply on threa
 - Current-tree verification: The Findings section of this record shows each note under the review it is about.
 - Resolution reference: docs: answer the fourth review of the num_want parity spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-F19
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789705984
 
 ## Processing Log
 
@@ -321,6 +321,7 @@ Round 4: coderabbitai[bot] 6175837889 (COMMENTED, empty body; its reply on threa
 - 2026-12-03 18:13 UTC - Started round 3 for review 6175706453 (coderabbitai[bot], submitted 2026-12-03 18:11 UTC). Verified F16 against the bittorrent-tracker clone and fixed it in the evidence file and the spec.
 - 2026-12-03 18:17 UTC - Pushed round 3 (head commit `docs(pr-reviews): record review round 3 of PR 3146`), replied on the F16 thread and resolved it; recorded the reply URL.
 - 2026-12-03 18:42 UTC - Started round 4 for reviews 6175837889 (coderabbitai[bot], no finding) and 6176162452 (da2ce7, submitted 2026-12-03 18:41 UTC, APPROVED with an ACK on the head whose last commit is `docs(pr-reviews): record the reply URL of review round 3 of PR 3146`). Fixed F17 to F19. Correction (F19): the Findings summary paragraphs were edited in place to move three notes back to the paragraph of review 6166314293; nothing else in them changed.
+- 2026-12-03 18:47 UTC - Pushed round 4 (head commit `docs(pr-reviews): record review round 4 of PR 3146`), replied on the three threads and resolved them; recorded the reply URLs.
 
 ## Completion Rules
 
