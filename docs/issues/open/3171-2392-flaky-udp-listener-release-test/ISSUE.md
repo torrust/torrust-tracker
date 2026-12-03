@@ -8,7 +8,7 @@ epic: 2392
 github-issue: 3171
 spec-path: docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md
 branch: "2392-flaky-udp-release-test-spec"
-related-pr: null
+related-pr: 3172
 last-updated-utc: "2026-12-03 18:30"
 semantic-links:
   skill-links:
