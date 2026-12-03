@@ -57,7 +57,7 @@ Reviews processed: da2ce7 6166314293 (APPROVED; F1 to F6 inline, F7 from its bod
 - Current-tree verification: Read `packages/udp-server/src/error.rs` (`_ => internal_failure("announce", request_id)`, and `InvalidAnnounceRequest` mapped to `Invalid announce request: {source}`), `packages/udp-server/src/event.rs` (`invalid_request @ ... => Self::BadRequest`, `unknown => Self::InternalServer`) and `packages/udp-core/src/services/announce.rs` (`#[non_exhaustive] pub enum UdpAnnounceError`, `InvalidAnnounceRequest { source: FromRequestError }`).
 - Resolution reference: docs(issues): answer the first review of the num_want parity spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4788710394
 
 ### F2 - The parity test cannot compare PeersWanted on the HTTP side
 
@@ -70,7 +70,7 @@ Reviews processed: da2ce7 6166314293 (APPROVED; F1 to F6 inline, F7 from its bod
 - Current-tree verification: Read `packages/http-core/src/services/announce.rs` (`fn peers_wanted` without `pub`, line 319; `pub async fn handle_announce`, line 203), `packages/udp-core/src/services/announce.rs` (`pub async fn handle_announce`, line 96) and the root `Cargo.toml` (dependencies `torrust-tracker-http-core` and `torrust-tracker-udp-core`).
 - Resolution reference: docs(issues): answer the first review of the num_want parity spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4788711087
 
 ### F3 - No reproduction outcome is recorded before review
 
@@ -83,7 +83,7 @@ Reviews processed: da2ce7 6166314293 (APPROVED; F1 to F6 inline, F7 from its bod
 - Current-tree verification: Over UDP `0`, `-1`, `-2` and `-2147483648` each returned all four other peers and `1` returned one; over HTTP `numwant=0` returned an empty peer list, `numwant=1` one peer and `numwant=-1` the failure reason `Invalid announce request: invalid param value -1 for numwant` (captured outputs).
 - Resolution reference: docs(issues): record the reproduction of the num_want disagreement over UDP and HTTP
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4788711659
 
 ### F4 - The HTTP server docs also say numwant is not implemented
 
@@ -96,7 +96,7 @@ Reviews processed: da2ce7 6166314293 (APPROVED; F1 to F6 inline, F7 from its bod
 - Current-tree verification: Read `packages/axum-http-server/src/lib.rs` line 55: the `numwant` row says `**Not implemented**` with default `50`.
 - Resolution reference: docs(issues): answer the first review of the num_want parity spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4788712302
 
 ### F5 - The BEP statements behind D1 go further than the tree records
 
@@ -109,7 +109,7 @@ Reviews processed: da2ce7 6166314293 (APPROVED; F1 to F6 inline, F7 from its bod
 - Current-tree verification: `grep -n -i numwant` over `beps/bep_0003.html` printed nothing; `grep -n -i num_want beps/bep_0015.rst` printed only line 178 (`92 32-bit integer num_want -1 // default`); `grep -rln -i numwant beps` listed only BEP 8 and BEP 15 files.
 - Resolution reference: docs(issues): answer the first review of the num_want parity spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4788712841
 
 ### F6 - Cite the recorded decision and evidence that D1 and D3 change
 
@@ -122,7 +122,7 @@ Reviews processed: da2ce7 6166314293 (APPROVED; F1 to F6 inline, F7 from its bod
 - Current-tree verification: Read DEC-10 (reason 5: `from_client_request(i32)` replaces the `From` impls) and `docs/issues/closed/2246-2243-review-domain-numeric-conversions/manual-verification-evidence.md` V1 (`0` and `-1` each returned 2 peers, expected "As many as possible").
 - Resolution reference: docs(issues): answer the first review of the num_want parity spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4788713651
 
 ### F7 - The PR description lists neither the files touched nor the validation performed
 
@@ -133,13 +133,14 @@ Reviews processed: da2ce7 6166314293 (APPROVED; F1 to F6 inline, F7 from its bod
 - Concern: The open-pull-request skill asks the description to list the files touched and the validation performed; the description had neither.
 - Solution: Rewrote the PR description: files touched, validation performed, the scope change (the PR now also amends an ADR) and the decisions taken. Stated in a PR conversation response.
 - Current-tree verification: Read `.claude/skills/open-pull-request/SKILL.md` and the PR description before the edit.
-- Resolution reference: PENDING
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3146#issuecomment-7386584781
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#issuecomment-7386584781
 
 ## Processing Log
 
 - 2026-12-03 17:25 UTC - Started audit for review 6166314293 (da2ce7, submitted 2026-12-03 08:43 UTC on `305adc6289cc0deef3520ddb96bb155192400b03`). Verified the six inline findings and the body finding against the current tree; fixed F1, F2, F4, F5 and F6 in the spec and ran the F3 reproduction.
+- 2026-12-03 17:29 UTC - Pushed the fixes and this record (head `fe520683454832bf7e99a5713c99fb05a5f25893`), replied on the six threads, rewrote the PR description (F7) and posted the consolidated response https://github.com/torrust/torrust-tracker/pull/3146#issuecomment-7386584781; recorded the reply URLs.
 
 ## Completion Rules
 
