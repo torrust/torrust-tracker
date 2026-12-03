@@ -75,7 +75,7 @@ Reviews processed: coderabbitai[bot] 6156637540 (COMMENTED; F1 to F4, inline) an
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3143#discussion_r4774127664
 - Concern: The task table records neither each task's dependencies nor how it is verified, so T4 could start against an undecided policy or counter.
 - Solution: Added "Depends on" and "Verified by" columns to the task table: T4 depends on T2 and, for A, on T3.
-- Current-tree verification: Read the task table of `docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md`: six rows, eight columns.
+- Current-tree verification: Read the task table of `docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md`: six rows, six columns (ID, Status, Task, Notes / Expected Output, Depends on, Verified by).
 - Resolution reference: docs(issues): add dependencies, verification and the tolerance ADR rules to the scrape cap plan
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3143#discussion_r4784684956
@@ -205,7 +205,7 @@ Reviews processed: coderabbitai[bot] 6156637540 (COMMENTED; F1 to F4, inline) an
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3143#discussion_r4781876324
 - Concern: `Scrape` holds only the kept hashes, so `http-core`, which sends `TcpScrape`, cannot see a drop; and the plan omits the objective event, the ADR comment and the parity test (tolerance ADR rules 5, 4, 7).
 - Solution: T3 now settles where the HTTP drop is reported (a change to the public `Scrape` type or the service call); T4, T5 and AC2 name the objective event, the ADR comment and the parity test.
-- Current-tree verification: Read `packages/http-protocol/src/v1/requests/scrape.rs` (`Scrape { info_hashes }`, `extract_info_hashes` with `.take`), `packages/http-core/src/container.rs` (`Event::TcpScrape`), and rules 4, 5 and 7 of the tolerance ADR.
+- Current-tree verification: Read `packages/http-protocol/src/v1/requests/scrape.rs` (`Scrape { info_hashes }`, `extract_info_hashes` with `.take`), `packages/http-core/src/services/scrape.rs` (`Event::TcpScrape` sent at line 136), and rules 4, 5 and 7 of the tolerance ADR.
 - Resolution reference: docs(issues): add dependencies, verification and the tolerance ADR rules to the scrape cap plan
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3143#discussion_r4784689011
@@ -231,7 +231,7 @@ Reviews processed: coderabbitai[bot] 6156637540 (COMMENTED; F1 to F4, inline) an
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3143#discussion_r4781876340
 - Concern: The 100/101 and 74/75 tests exist and would stay green if the counter were never incremented, so AC4 is already true.
 - Solution: T5 and AC4 now name the existing tests by file and function, and ask under A for a test that fails when a truncated scrape is not counted and one showing 100 or 74 are not counted; under B or C, the listed tests are rewritten.
-- Current-tree verification: `grep -n "fn "` in `packages/http-protocol/src/v1/requests/scrape.rs`, `packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_scrape_request.rs`, `packages/udp-protocol/src/request.rs`, `packages/udp-server/src/handlers/mod.rs` and `packages/udp-server/tests/server/contract.rs` found the six named tests.
+- Current-tree verification: `grep -n "fn "` in `packages/http-protocol/src/v1/requests/scrape.rs`, `packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_scrape_request.rs`, `packages/udp-protocol/src/request.rs`, `packages/udp-server/src/handlers/mod.rs` and `packages/udp-server/tests/server/contract.rs` found the eight named tests in five files (two HTTP parser, one HTTP contract, three UDP parser, one handler, one UDP contract).
 - Resolution reference: docs(issues): add dependencies, verification and the tolerance ADR rules to the scrape cap plan
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3143#discussion_r4784689944
@@ -251,9 +251,10 @@ Reviews processed: coderabbitai[bot] 6156637540 (COMMENTED; F1 to F4, inline) an
 
 ## Processing Log
 
-- 2026-12-03 12:29 UTC - Six signed fix commits pushed to the fork; `git ls-remote` shows head `87ce0757a`. Updated the PR description with a validation paragraph (F6), REST `updated_at` 2026-12-03T12:29:31Z.
+- 2026-12-03 12:29 UTC - Six signed fix commits pushed to the fork; `git ls-remote` showed the pushed head, the commit `docs(issues): use the manifest package names in the scrape cap test command`. Updated the PR description with a validation paragraph (F6), REST `updated_at` 2026-12-03T12:29:31Z.
 - 2026-12-03 12:30 UTC - Posted the PR conversation response for F5 and F6 (created 12:30:02Z) and replies on the fourteen inline threads (created 12:30:10Z to 12:30:42Z).
 - 2026-12-03 12:31 UTC - The thread fetch showed that coderabbitai[bot] had already resolved its four threads (F1 to F4) itself. Resolved the ten da2ce7 threads (F6 to F15) after a `reply-status` check (`all_replied`); a GraphQL refresh shows 14 threads and 0 unresolved. Created this audit record after the replies, a late start: the skill asks for it before the first reply. F5 has no thread (`NON_RESOLVABLE`). This audit commit stays local and goes up with the next push of the branch.
+- 2026-12-03 13:05 UTC - Correction (round 2, da2ce7 review 6170267010): rewrote four statements in place. The F2 verification said "eight columns" (the table has six); the F14 verification said "the six named tests" (eight tests in five files); the F12 verification cited `packages/http-core/src/container.rs` for `Event::TcpScrape`, where it appears only in tests (it is sent in `packages/http-core/src/services/scrape.rs`); and the 12:29 entry named the pushed head by its commit id, which the `open-pull-request` skill forbids in durable records, so it now names the commit by its subject. The other entries are unchanged.
 
 ## Completion Rules
 
