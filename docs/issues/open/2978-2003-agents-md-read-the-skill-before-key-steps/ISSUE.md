@@ -9,7 +9,7 @@ github-issue: 2978
 spec-path: docs/issues/open/2978-2003-agents-md-read-the-skill-before-key-steps/ISSUE.md
 branch: "2978-agents-md-read-the-skill-before-key-steps"
 related-pr: null
-last-updated-utc: "2026-12-03 14:46"
+last-updated-utc: "2026-12-03 15:47"
 semantic-links:
   skill-links:
     - create-issue
@@ -220,7 +220,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1  | Every named skill exists | For each skill the new or changed text names, run `ls .claude/skills/<name>/SKILL.md` | Each file exists | TODO | `manual-verification-evidence.md` section V1 |
 | M2  | The close-out sentence matches the skill | Read the new sentence next to the Lifecycle and "When to Archive" sections of `.claude/skills/cleanup-completed-issues/SKILL.md` | The sentence says nothing the skill does not say | TODO | `manual-verification-evidence.md` section V2 |
-| M3  | The size stays small | Run `wc -l -c AGENTS.md` on `develop` and on the branch head | The difference is only the text approved in T2; both results are recorded | TODO | `manual-verification-evidence.md` section V3 |
+| M3  | Only the approved text changes, and the size stays small | Run `git diff develop...HEAD -- AGENTS.md` and compare every added and every removed line with the text approved in T2. Then run `wc -l -c AGENTS.md` on `develop` and on the branch head | Every changed line of the diff is part of the text approved in T2, and the diff has no other change. The diff output, the result of the comparison and both size results are recorded. The size is supporting evidence: it cannot show which text changed | TODO | `manual-verification-evidence.md` section V3 |
 
 No disposable verification script is planned.
 
@@ -238,7 +238,7 @@ No disposable verification script is planned.
 ## Risks and Trade-offs
 
 - **A sentence does not make an agent read a skill.** The failure may continue. Mitigation: none in this issue. It is the cheapest step, and a check is out of scope.
-- **Every added line costs tokens in every session.** Mitigation: AC4 limits the change to the approved text, and M3 records the size.
+- **Every added line costs tokens in every session.** Mitigation: AC4 limits the change to the approved text, and M3 compares the diff with that text and records the size.
 - **A list of four skills goes stale** when a skill is renamed. Mitigation: `linter all` checks links, and the `--skill-layout` check covers the skill index. Plain skill names in backticks are not checked, which M1 covers once.
 - **The close-out sentence may be read as the full definition of "done".** The specification template has more checkpoints before the move. Mitigation: the sentence says "closed out", not "done", and T6 reads it against the template.
 - **Assumption.** The four steps are the right ones. They come from the coordinator session's notes, which T1 asks the maintainer to confirm.
