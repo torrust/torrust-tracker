@@ -9,7 +9,7 @@ github-issue: 2974
 spec-path: docs/issues/open/2974-2003-check-links-in-claude-markdown-files/ISSUE.md
 branch: "2974-check-links-in-claude-markdown-files"
 related-pr: null
-last-updated-utc: "2026-12-03 14:40"
+last-updated-utc: "2026-12-03 15:46"
 semantic-links:
   skill-links:
     - create-issue
@@ -294,8 +294,12 @@ Notes:
 - M3 compares two configurations on the same tree, not two branches. The implementation branch
   adds Markdown files outside `.claude/` (for example `manual-verification-evidence.md` from T2),
   and a comparison with `develop` would count them as new files. For the "before" run, take the
-  old `lychee.toml` from `develop` (`git show develop:lychee.toml`) into a scratch file and pass
-  it with `--config`; with option B of D1, use the argument list of the old linter version.
+  old `lychee.toml` from the commit on which the implementation branch is based, not from the
+  `develop` branch name: `develop` moves during the implementation, and its `lychee.toml` may
+  change. Find that commit with `git merge-base develop HEAD`, record its hash in the evidence,
+  and put the file into a scratch file with `git show <base commit hash>:lychee.toml`. Pass the
+  scratch file with `--config`. With option B of D1, use the argument list of the old linter
+  version.
 - Create `manual-verification-evidence.md` from
   `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` when executing these scenarios.
 - If a scenario fails, record the failure and the diagnosis in the progress log before proceeding.
