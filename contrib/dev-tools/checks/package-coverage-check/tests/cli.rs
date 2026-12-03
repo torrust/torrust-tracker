@@ -90,3 +90,29 @@ fn it_should_print_the_summary_markdown_in_the_markdown_field_of_one_json_object
     assert!(markdown.starts_with("## Package Coverage Regression"));
     assert!(markdown.contains("No directly changed workspace package was selected."));
 }
+
+#[test]
+fn it_should_name_the_missing_discovery_input_when_the_discovery_file_is_empty() {
+    // Arrange
+    let directory = tempdir().unwrap();
+    let discovery = directory.path().join("discovery.json");
+    fs::write(&discovery, "").unwrap();
+    let missing_artifacts = directory.path().join("missing");
+
+    // Act
+    let output = run(&[OsStr::new("summary"), discovery.as_os_str(), missing_artifacts.as_os_str()]);
+
+    // Assert
+    assert_failed(&output, "runtime_error", 1);
+    let stderr = String::from_utf8(output.stderr).expect("stderr is UTF-8");
+    let record: Value = serde_json::from_str(stderr.lines().next().unwrap()).unwrap();
+    let message = record["message"].as_str().unwrap();
+    assert!(
+        message.contains("discovery produced no output"),
+        "unexpected message: {message}"
+    );
+    assert!(
+        !message.contains("invalid JSON"),
+        "the cause must not be a parse error: {message}"
+    );
+}
