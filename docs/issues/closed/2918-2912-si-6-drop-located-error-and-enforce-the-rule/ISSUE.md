@@ -268,7 +268,7 @@ None planned for this issue.
 | AC1 | DONE | `grep -rn located --include=Cargo.toml .` finds no manifest; `Cargo.lock` has no `torrust-located-error` |
 | AC2 | DONE | `source-location-check` unit and CLI tests; `manual-verification-evidence.md` V1 |
 | AC3 | DONE | `pre-commit.sh` step and the `Source Locations` job of `testing.yaml` |
-| AC4 | TODO | `upstream-issue-info-hash.md`, `upstream-issue-located-error.md`; links after the maintainer opens them |
+| AC4 | TODO | `upstream-issue-info-hash.md`, `upstream-issue-located-error.md`; issues opened later, see the external follow-ups table of `docs/issues/open/2912-remove-source-locations-from-errors/EPIC.md` (torrust/torrust-bittorrent#99, torrust/torrust-located-error#1) |
 
 ## Risks and Trade-offs
 
