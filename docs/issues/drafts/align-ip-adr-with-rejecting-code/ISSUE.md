@@ -61,12 +61,27 @@ the `use_ip_from_query_string` option) took that door. The ADR was not updated.
 
 | Request `ip` value                    | Parsed as                         | Result today                                              |
 | ------------------------------------- | --------------------------------- | --------------------------------------------------------- |
-| absent                                | `PeerIp::Absent`                  | connection IP                                             |
-| `ip=` (empty)                         | `PeerIp::Empty`                   | connection IP (the only tolerated non-literal form)       |
+| absent                                | `PeerIp::Absent`                  | resolved client address (see below)                       |
+| `ip=` (empty)                         | `PeerIp::Empty`                   | resolved client address (see below); the only non-literal form that is not rejected |
 | IPv4 or IPv6 literal                  | `PeerIp::Literal`                 | used if `use_ip_from_query_string` is on; `PeerIpOverrideDisabled` error if off |
 | DNS name (`localhost`, `example.com`) | `PeerIp::DnsName`                 | rejected, `PeerIpDnsNameUnsupported`, with any policy     |
 | other non-empty (`999.999.999.999`)   | `PeerIp::Invalid`                 | rejected, `PeerIpInvalid`, with any policy                |
 | bad percent encoding (`%ZZ`)          | `ParseAnnounceQueryError`         | rejected before the service is reached                    |
+
+The **resolved client address** of the absent and empty rows is not always the IP of the TCP
+connection. `select_peer_ip_with_policy` starts from the client address the HTTP server resolved,
+and `external_ip_for_loopback_connection` may replace it:
+
+1. Without a reverse proxy (`network.on_reverse_proxy = false`), it is the IP of the connection.
+2. Behind a reverse proxy (`network.on_reverse_proxy = true`), it is the right-most address of the
+   `X-Forwarded-For` header (`ClientIpSources` in
+   `packages/http-protocol/src/v1/services/peer_ip_resolver.rs`).
+3. If the address from step 1 or 2 is a loopback address and `network.external_ip` is set, the
+   tracker uses `network.external_ip` instead.
+
+Step 10 of `packages/configuration/docs/migrate-v2-to-v3.md` describes the same order ("the normal
+address-resolution path"). The loopback replacement applies only to the absent and empty rows; a
+literal accepted under `use_ip_from_query_string` is used as sent.
 
 Evidence:
 
@@ -85,7 +100,7 @@ Evidence:
   ADR and the code needs its own follow-up; no metric".
 
 So the finding is confirmed, with two details the original report did not have: an empty `ip=` is
-still tolerated (and falls back to the connection IP), and a valid literal is itself rejected when
+still tolerated (and falls back to the resolved client address), and a valid literal is itself rejected when
 `use_ip_from_query_string` is off. The old ADR is silent on the second one because the option did
 not exist when it was written.
 
@@ -96,15 +111,30 @@ The code already follows it. The old ADR's own evidence points the same way: ope
 chihaya accept only IP literals, and "no known client sends a hostname in this field", so there is
 no known client to protect with a silent fallback.
 
-## Decision to make
+## Decision
 
 | Option                                                         | Effect                                                                                                         |
 | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **A. Amend the old ADR to match the code (proposed)**          | Non-IP, non-empty values are rejected with a distinct failure reason. No code change. ADR, tests and docs agree. |
+| **A. Amend the old ADR to match the code (chosen)**            | Non-IP, non-empty values are rejected with a distinct failure reason. No code change. ADR, tests and docs agree. |
 | B. Restore the tolerance                                       | Ignore non-IP values again. Needs evidence of a real client that sends a hostname or garbage in `ip`; a code change, and the #2842 rule would need an exception. |
 
-Proposed: **A**. No client evidence for B is known; B would also reverse a behavior that has been
-in `develop` since 2026-08-19. The open question below asks the maintainer to confirm.
+The maintainer chose **A** on 2026-12-03 (review round 1 of PR #3142). No client evidence for B is
+known, and B would reverse a behavior that has been in `develop` since 2026-08-19. The behavior to
+document, with no code change:
+
+- A DNS name, another non-empty value that is not an IP literal, and malformed percent encoding are
+  rejected, each with its own failure reason.
+- An absent `ip` and an empty `ip=` fall back to the resolved client address (the three cases in
+  Background).
+- A valid IPv4 or IPv6 literal is used when `use_ip_from_query_string` is on and rejected
+  (`PeerIpOverrideDisabled`) when it is off. Rejecting it with the option off was a deliberate
+  decision of #1987 and stays.
+
+The empty `ip=` fallback is kept. It needs no row in the register of tolerances of the #2842 ADR:
+that ADR's own inventory row already classifies the `ip` field as "Not a leniency on HTTP today",
+because an empty value carries no address and is handled as the absent optional parameter, not as
+a malformed value normalized to something else. The inventory row is updated to say that the empty
+fallback is kept for this reason (T2).
 
 How earlier ADRs were amended: an ADR is amended in place with a dated note naming the issue (the
 secrecy ADR: "amendment of 2026-11-24, issue #2999"; the errors ADR: "Amended on 2026-11-25 by"
@@ -119,8 +149,9 @@ ADR.
 
 - Amend `20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md` in place: a dated
   amendment note (issue number of this issue), the Decision and Consequences text corrected to
-  "rejected with a client-visible failure reason; an empty `ip=` falls back to the connection IP",
-  the interplay with `use_ip_from_query_string` stated, and a link to the #2842 ADR as the rule.
+  "rejected with a client-visible failure reason; an absent or empty `ip` falls back to the
+  resolved client address" (with its three cases), the interplay with `use_ip_from_query_string`
+  stated, and a link to the #2842 ADR as the rule.
 - Fix `Context`, which says non-IP values are "silently dropped", by stating it in the past tense
   as the pre-amendment behavior.
 - Check the doc-comments the old ADR calls "the module doc-comments" and any user-facing docs
@@ -129,7 +160,8 @@ ADR.
 - Check that the tests above pin every row of the table, including `ip=` (empty) falling back to
   the connection IP and a literal with the option off; add the missing ones.
 - Update the inventory row in the #2842 ADR that says the difference needs a follow-up, to point at
-  this issue's outcome (a one-line change, in the amendment commit).
+  this issue's outcome and to say why the kept empty `ip=` fallback is not a tolerance (a one-row
+  change, in the amendment commit).
 
 ### Out of Scope
 
@@ -138,8 +170,9 @@ ADR.
 - Resolving DNS names (Option B of the old ADR) or any change to the peer list model.
 - Changing the behavior of `use_ip_from_query_string` or the reverse-proxy handling
   (`X-Forwarded-For`); issue #163 reviews the proxy side.
-- Whether empty `ip=` should also be rejected. It is tolerated today and the #2842 ADR keeps it;
-  see the open questions.
+- Rejecting an empty `ip=`. The maintainer decided to keep the fallback (see Decision).
+- Ignoring instead of rejecting a valid literal with `use_ip_from_query_string` off. That would be
+  a code change; open question 5 says when it is considered, in a separate issue.
 
 ## Architectural Decisions
 
@@ -173,7 +206,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                              | Notes / Expected Output                                                                  |
 | --- | ------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| T1  | TODO   | Maintainer confirms Option A                      | Answer to the first open question, recorded in the progress log.                          |
+| T1  | DONE   | Maintainer confirms Option A                      | Confirmed on 2026-12-03 with the empty `ip=` fallback kept; see Decision and the progress log. |
 | T2  | TODO   | Amend the old ADR and the #2842 inventory row     | Amendment note, corrected Decision/Context/Consequences; links resolve; `linter all` passes. |
 | T3  | TODO   | Pin every row of the table with tests             | Tests for empty `ip=` and for a literal with the override off exist or are added.         |
 | T4  | TODO   | Fix "silently ignored" wording in docs and comments | `grep -ri "silently"` over the `ip` docs finds no stale statement.                       |
@@ -210,12 +243,16 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ## Acceptance Criteria
 
-- [ ] AC1: The `ip` ADR states that a non-empty value that is not an IP literal is rejected with a
-  client-visible failure reason, that an empty `ip=` falls back to the connection IP, and how
-  `use_ip_from_query_string` interacts; the amendment is dated and names this issue.
+- [ ] AC1: The `ip` ADR states the behavior of the Decision section: a DNS name, another non-empty
+  value that is not an IP literal, and malformed percent encoding are rejected, each with its own
+  failure reason; an absent or empty `ip` falls back to the resolved client address (the connection
+  IP, the right-most `X-Forwarded-For` address behind a reverse proxy, or `network.external_ip` for
+  a loopback address when it is set); a valid literal is used with `use_ip_from_query_string` on
+  and rejected (`PeerIpOverrideDisabled`) with it off. The amendment is dated and names this issue.
 - [ ] AC2: No ADR, doc or code comment says a non-IP `ip` value is silently ignored.
 - [ ] AC3: Tests pin every row of the behavior table in Background (including empty `ip=`).
-- [ ] AC4: The inventory row in the #2842 ADR no longer says the difference is unresolved.
+- [ ] AC4: The inventory row in the #2842 ADR no longer says the difference is unresolved, and says
+  why the kept empty `ip=` fallback is not a tolerance (no register row).
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -252,20 +289,24 @@ Notes: the evidence file is created from `docs/templates/MANUAL-VERIFICATION-EVI
 
 - A client that sends a hostname or a garbage `ip` and worked when the value was ignored now gets
   a failure reply. This has been the behavior since 2026-08-19 and the old ADR's evidence says no
-  known client does it; no change here makes it worse. Mitigation: the maintainer decides Option A
-  or B (first open question) with any client evidence in hand.
+  known client does it; no change here makes it worse. The maintainer chose Option A; client
+  evidence that appears later goes to open question 5.
 - Amending in place rewrites the decision text of an accepted ADR. Mitigation: the amendment is
   dated, names this issue, and keeps the original Alternatives and Evidence unchanged.
 
 ## Open Questions for the Maintainer
 
-1. Confirm Option A (amend the ADR to match the code), or name a client that needs the tolerance.
+1. Answered on 2026-12-03: Option A (amend the ADR to match the code); see Decision.
 2. Amend in place (proposed, as the secrecy and errors ADRs were) or write a new ADR that
    supersedes it?
-3. Keep tolerating an empty `ip=` (the #2842 ADR and the code do), or reject it too? Some clients
-   may send an empty `ip`; no evidence either way yet.
+3. Answered on 2026-12-03: keep the empty `ip=` fallback to the resolved client address; see
+   Decision for why it needs no register row.
 4. Parent: this is standalone. Does it belong under an existing EPIC? The #2842 ADR's own EPIC is
    not obvious from the repo; the bot cannot link sub-issues (404), so the maintainer links it.
+5. If real clients are shown to send a valid `ip` literal to a tracker with the default
+   configuration (`use_ip_from_query_string = false`), they get `PeerIpOverrideDisabled` today.
+   With that evidence, the maintainer decides in a separate issue whether to ignore the literal
+   (fall back to the resolved client address) instead of rejecting it. Not part of this issue.
 
 ## Implementation Completion Review
 
