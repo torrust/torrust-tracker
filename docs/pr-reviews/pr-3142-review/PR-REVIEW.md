@@ -146,7 +146,7 @@ own row.
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4781865734
 - Concern: The `fix-bug` skill asks for a reproduction attempt with a classified outcome, recorded in `manual-verification-evidence.md`, before review.
-- Solution: Built the tracker and ran it with two HTTP trackers (default policy and `use_ip_from_query_string = true`); sent announces with an absent, empty, DNS-name, invalid, badly percent-encoded and literal `ip`, in turn, and read the stored peers through the REST API. The new `manual-verification-evidence.md` (V1) holds the configuration, the script and the responses; `ip=localhost` and `ip=example.com` were rejected under both policies. The Bug-Fix Process section states the outcome, Reproduced.
+- Solution: Built the tracker and ran it with two HTTP trackers (default policy and `use_ip_from_query_string = true`); sent announces with an absent, empty, DNS-name, invalid, badly percent-encoded and literal `ip`, in turn, and read the stored peers through the REST API. The new `manual-verification-evidence.md` (V1) holds the configuration, the script and the responses; `ip=localhost` and `ip=example.com` were rejected under both policies. (Corrected by review-finding:pr-3142-f13: `ip=example.com` was sent only to the default policy.) The Bug-Fix Process section states the outcome, Reproduced.
 - Current-tree verification: Read `docs/issues/drafts/align-ip-adr-with-rejecting-code/manual-verification-evidence.md` and the Bug-Fix Process section of the spec.
 - Resolution reference: docs(issues): record the announce ip reproduction and split M1 by configuration
 - Follow-up PR URL: N/A
