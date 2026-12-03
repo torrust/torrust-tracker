@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/inbound-rejection-counter/ISSUE.md
 branch: "docs/inbound-rejection-counter-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 18:35"
+last-updated-utc: "2026-12-03 18:47"
 semantic-links:
   skill-links:
     - create-issue
@@ -216,8 +216,22 @@ Per the Events ADR, the producer states the fact (a request was rejected because
 reason R, in request kind K, from the connection context, with the bounded client family) and the
 statistics listener maps it to the counter. The producer derives the client family from the peer id
 before it emits the event, with the shared function of T3, so the raw `PeerId` never enters the
-payload. The service does not depend on the metrics package. The event payload carries only the
-bounded enums, never an error string or a raw client value. Exact shape follows the accepted error-event contract; this spec does not define it.
+payload. The service does not depend on the metrics package. The event has two parts:
+
+- **The connection context:** the existing `ConnectionContext` of the layer, unchanged, as every
+  other event of that layer carries it (`packages/udp-core/src/event.rs`,
+  `packages/http-core/src/event.rs`): the configuration instance id, the client socket address,
+  the server service binding (protocol, IP and port) and the optional `public_url`. These are
+  facts of the transport and the configuration, not values the client wrote in the request. The
+  listener maps them to the labels the other counters already use (`server_binding_protocol`,
+  binding IP, port and address type and family, `client_address_ip_family`,
+  `client_address_ip_type`, and `public_url` if the contract keeps it); the client IP itself is
+  never a label (see Counter).
+- **The rejection fields:** `field`, `reason`, `request_kind` and `client_family`, all bounded
+  enums. The rule "only bounded enums, never an error string or a raw client value" applies to
+  these fields: no field value, no peer id, no user agent, no error message.
+
+Exact shape follows the accepted error-event contract; this spec does not define it.
 
 ## Options
 
@@ -355,13 +369,17 @@ owns the decision for its field; the parity test only pins the verdict that issu
 - 2026-12-03 17:27 UTC - Claude Code (Opus 5.5) - Addressed review 6166430950 (da2ce7) and the CodeRabbit follow-ups 4774362336 and 4774465848: ADR readings (Agreements 3 and 5, Option 3 needs an amendment), protocol label values, metrics endpoint `/api/v1/metrics`, in-tree package for the client family, AC8 pass rules and instruments, one parity-test rule, full manual commands and the disposable script rationale.
 - 2026-12-03 18:01 UTC - Claude Code (Opus 5.5) - Addressed review 6175487352 (da2ce7) and the CodeRabbit follow-up 4788805206: deterministic M3 floods with the series bound, AC7 split into a bound test and a deterministic repeat test, T2 asks HTTP to classify a negative integer as `negative`, and `--peer-id=` for the hyphen-led peer id.
 - 2026-12-03 18:35 UTC - Claude Code (Opus 5.5) - Addressed the Nit of review 6176042281 (da2ce7) and the CodeRabbit follow-up 4789240056: T8 now names the two cardinality tests of AC7 (bound for random input, no new series only for the repeated fixed cases).
+- 2026-12-03 18:47 UTC - Claude Code (Opus 5.5) - Addressed CodeRabbit review 6176223111: the event carries the layer's existing connection context plus the bounded rejection fields (AC2 aligned), and the agreed tolerance replaces the strict median rule for the rejection-path microbenchmark only (AC8 and Open Question 8).
 
 ## Acceptance Criteria
 
 - [ ] AC1: A counter of requests rejected for a malformed inbound value exists for UDP and HTTP, with
       labels for protocol, field, reason and client family, all drawn from closed sets.
 - [ ] AC2: The rejection is raised as an objective event under the accepted error-event contract; no
-      service depends on the metrics package and no payload carries a raw client value or an error string.
+      service depends on the metrics package. The event carries the layer's existing connection
+      context unchanged plus the bounded rejection fields of Event and ownership; no rejection
+      field carries a raw value from the request (field value, peer id, user agent) or an error
+      string.
 - [ ] AC3: Every rejection in the ADR scope increments the counter exactly once, including parse-level
       rejections on both protocols; a request accepted by the tracker increments nothing.
 - [ ] AC4: The client family comes from the peer id, is one of the closed set, and collapses unknown
@@ -393,9 +411,13 @@ owns the decision for its field; the parity test only pins the verdict that issu
       3 Criterion runs and 5 load-test runs of 30 seconds, before and after, on the same machine with
       the same build profile, configuration and load. Pass rules: the load-test after mean is not
       below the lowest baseline run, and each after Criterion median is not above the highest
-      baseline median. The rejection-path microbenchmark deliberately adds work (the event and the
-      family derivation), so for it the expected cost or an explicit tolerance is agreed with the
-      maintainer in T1, before the after measurement (Open Question 8).
+      baseline median. These strict rules apply to the load test and to every success-path
+      measurement. The rejection-path microbenchmark deliberately adds work (the event and the
+      family derivation), so for it an explicit tolerance `t` (a fraction, for example `0.10`) is
+      agreed with the maintainer in T1, before the after measurement (Open Question 8), and recorded
+      in the spec and in `performance-evidence.md`. For that benchmark the tolerance replaces the
+      strict median rule: it passes when each after Criterion median is at most the highest baseline
+      median multiplied by `1 + t`. Changing `t` after the after measurement is not allowed.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -512,8 +534,9 @@ Steps before M1, from the repository root:
 7. **Scope of fields.** The spec fixes the parity-test fields to the ADR inventory (see
    Parity-test fields). Confirm, or name more fields.
 8. **Benchmark tolerance.** The rejection-path microbenchmark of AC8 measures work this issue adds
-   on purpose, so the one-sided rule cannot pass for it as written. What expected cost or tolerance
-   is acceptable? It is agreed in T1, before the after measurement.
+   on purpose, so the strict one-sided rule cannot pass for it as written. Which tolerance `t` is
+   acceptable? It is agreed in T1, before the after measurement, and replaces the strict median
+   rule for that benchmark only (after median at most the highest baseline median times `1 + t`).
 
 ## Implementation Completion Review
 
