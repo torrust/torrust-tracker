@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/announce-port-zero-udp-http-parity/ISSUE.md
 branch: "port-zero-parity-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 13:45"
+last-updated-utc: "2026-12-03 16:36"
 semantic-links:
   skill-links:
     - create-issue
@@ -109,7 +109,10 @@ the counter lands.
 
 ## Decisions
 
-Recorded by the maintainer on 2026-12-03, in review of PR #3144:
+The maintainer (`josecelano`) gave these decisions on 2026-12-03 (UTC) to the agent session that
+owns PR #3144, outside GitHub, in answer to the open questions of the first draft. That session
+writes them here; this section is their record, and the maintainer's `ACK` of a head that contains
+it confirms them. No GitHub comment holds them.
 
 1. Verdict: **reject** `port = 0` on both protocols.
 2. Place: **the first project-owned conversion** on both protocols, per ADR rule 6. The UDP parser
@@ -223,7 +226,11 @@ before committing and before starting the next task: the prose-first Arrange-Act
 (write temporary prose for each section, refactor until the code expresses it, remove the redundant
 prose), confirming that the test exposes the one causal difference (the port value), its fixture
 owns only incidental mechanics, and the production Act and the independently specified expected
-verdict stay visible. Record the review in the task evidence. After T3, stop for maintainer review
+verdict stay visible. The review judges helper boundaries by meaningful named actions and
+abstraction-level alignment, not by how many callers a helper has, and test authors use the test
+refactoring-pattern catalog (`docs/testing/refactoring-patterns/`) when a pattern applies. Record the review in the task
+evidence. The independent Task Reviewer does the final pre-PR review of the completed issue. After
+T3, stop for maintainer review
 before T4, final verification and the pull request.
 
 ## Progress Tracking
@@ -247,6 +254,7 @@ before T4, final verification and the pull request.
 
 - 2026-12-02 17:55 UTC - Claude Code (Claude Sonnet 5.5) - Verified the finding on `develop` and drafted this specification - `packages/udp-protocol/src/request.rs`, `packages/http-protocol/src/v1/requests/announce.rs`
 - 2026-12-03 13:45 UTC - Claude Code (Claude Opus 5.5) - Reproduced on a real tracker (outcome Reproduced); recorded the maintainer's decisions (reject on both, at the first project-owned conversion, bug, no parent); addressed the first review of PR #3144 - [manual-verification-evidence.md](manual-verification-evidence.md)
+- 2026-12-03 16:36 UTC - Claude Code (Claude Opus 5.5) - Addressed the second `da2ce7` review of PR #3144: the Decisions section now says where the decisions were given and what confirms them; the test-development paragraph adds the pattern catalog, the helper-boundary rule and the Task Reviewer
 
 ## Acceptance Criteria
 
