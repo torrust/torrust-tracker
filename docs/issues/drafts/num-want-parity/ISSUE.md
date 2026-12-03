@@ -192,7 +192,8 @@ rtorrent sends HTTP `-1`; closed-source clients are out of scope.
 Context: BEP 15 `-1` is a sentinel for "not specified". Over HTTP the parameter is simply omitted. No BEP defines `numwant`
 for HTTP (BEP 3 does not mention it); it is a de facto parameter that clients send as a count. After D1 to D3 the domain value is the same for both protocols (default, or a count), so the verdicts agree on
 every value except the literal HTTP `-1`. Today HTTP rejects it (`u32` parse). Other trackers differ: chihaya and aquatic
-reject it, opentracker maps it to the default, the JavaScript tracker reads it as the default.
+reject it, opentracker maps it to the default, and the JavaScript tracker keeps the negative, so it returns no peers (only
+`0` and a non-number select its default there).
 
 | Option | Behavior | Pros | Cons |
 | ------ | -------- | ---- | ---- |

@@ -44,7 +44,7 @@ parameter over HTTP and sends `-1` only over UDP, where BEP 15 defines it.
 | chihaya, HTTP | `0` peers (the store loops stop at `numWant == 0`) | **Rejected**: an invalid value, `-1` included, is a client error `failed to parse parameter: numwant` | [`frontend/http/parser.go#L95-L101`](https://github.com/chihaya/chihaya/blob/e523d25f530580a5b7ab2f21ce153dbc5d1e7d4a/frontend/http/parser.go#L95-L101), [`storage/memory/peer_store.go#L447`](https://github.com/chihaya/chihaya/blob/e523d25f530580a5b7ab2f21ce153dbc5d1e7d4a/storage/memory/peer_store.go#L447) |
 | aquatic, UDP | `<= 0` means the maximum (same as Torrust today) | same | [`crates/udp/src/swarm.rs#L342-L349`](https://github.com/greatest-ape/aquatic/blob/822a801c7694516df542c7e8d8f6f4a7195cbec9/crates/udp/src/swarm.rs#L342-L349) |
 | aquatic, HTTP | `Some(0)` means the maximum | Parsed as `usize`; a negative is a parse error (rejected) | [`crates/http/src/workers/swarm/storage.rs#L268-L271`](https://github.com/greatest-ape/aquatic/blob/822a801c7694516df542c7e8d8f6f4a7195cbec9/crates/http/src/workers/swarm/storage.rs#L268-L271), [`crates/http_protocol/src/request.rs#L136`](https://github.com/greatest-ape/aquatic/blob/822a801c7694516df542c7e8d8f6f4a7195cbec9/crates/http_protocol/src/request.rs#L136) |
-| bittorrent-tracker (JavaScript) | `0` means the default (`\|\| DEFAULT`) | UDP: read as unsigned, so `-1` is huge and is capped. HTTP: `Number(x) \|\| DEFAULT`, then capped | [`lib/server/parse-udp.js#L40-L43`](https://github.com/webtorrent/bittorrent-tracker/blob/4ad7c6da7de982b6b92261cc92778d12edb078ff/lib/server/parse-udp.js#L40-L43), [`lib/server/parse-http.js#L31-L34`](https://github.com/webtorrent/bittorrent-tracker/blob/4ad7c6da7de982b6b92261cc92778d12edb078ff/lib/server/parse-http.js#L31-L34) |
+| bittorrent-tracker (JavaScript) | `0` means the default (`\|\| DEFAULT`) | UDP: read as unsigned, so `-1` is huge and is capped. HTTP: `Number(x) \|\| DEFAULT`, then capped with `Math.min`, so `0` and a non-number give the default but a negative is kept and the swarm returns no peers | [`lib/server/parse-udp.js#L40-L43`](https://github.com/webtorrent/bittorrent-tracker/blob/4ad7c6da7de982b6b92261cc92778d12edb078ff/lib/server/parse-udp.js#L40-L43), [`lib/server/parse-http.js#L31-L34`](https://github.com/webtorrent/bittorrent-tracker/blob/4ad7c6da7de982b6b92261cc92778d12edb078ff/lib/server/parse-http.js#L31-L34) |
 
 Findings:
 
@@ -53,7 +53,9 @@ Findings:
 - No tracker gives a meaning to a UDP value below `-1`. The ones that read the field as unsigned cap it to the maximum,
   which turns `-2` into the same answer as `-1` by accident.
 - On HTTP, a negative is rejected by chihaya and aquatic, mapped to the default by opentracker (and a non-number is a
-  400 there), and read as the default by the JavaScript tracker. This is the data for D4.
+  400 there), and kept by the JavaScript tracker: `Number("-1")` is truthy, so `-1` survives `Math.min` and the peer
+  loop (`peers.length < numwant`, `lib/server/swarm.js` line 152) returns no peers. Only `0` and a non-number select its
+  default. This is the data for D4.
 
 ## History of the opentracker tolerance
 
