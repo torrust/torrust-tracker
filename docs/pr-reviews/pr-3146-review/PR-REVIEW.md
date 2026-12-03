@@ -265,7 +265,7 @@ Round 3: coderabbitai[bot] 6175706453 (COMMENTED; F16 inline). The rest of its b
 - Current-tree verification: In the clone at `4ad7c6da7de982b6b92261cc92778d12edb078ff`, `lib/server/parse-http.js` lines 31-34 and `lib/server/swarm.js` line 152 (`peers.length < numwant`) confirm it.
 - Resolution reference: docs(issues): correct the JavaScript tracker's negative numwant reading
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3146#discussion_r4789346176
 
 ## Processing Log
 
@@ -275,6 +275,7 @@ Round 3: coderabbitai[bot] 6175706453 (COMMENTED; F16 inline). The rest of its b
 - 2026-12-03 17:56 UTC - Started round 2 for review 6175373824 (da2ce7, submitted 2026-12-03 17:52 UTC). Fixed F8 to F15; retitled the PR (F9) and edited comment 7386584781 (F11).
 - 2026-12-03 18:00 UTC - Pushed round 2 (head commit `docs(pr-reviews): record review round 2 of PR 3146`), replied on the eight threads and posted the consolidated response https://github.com/torrust/torrust-tracker/pull/3146#issuecomment-7387450704; recorded the reply URLs.
 - 2026-12-03 18:13 UTC - Started round 3 for review 6175706453 (coderabbitai[bot], submitted 2026-12-03 18:11 UTC). Verified F16 against the bittorrent-tracker clone and fixed it in the evidence file and the spec.
+- 2026-12-03 18:17 UTC - Pushed round 3 (head commit `docs(pr-reviews): record review round 3 of PR 3146`), replied on the F16 thread and resolved it; recorded the reply URL.
 
 ## Completion Rules
 
