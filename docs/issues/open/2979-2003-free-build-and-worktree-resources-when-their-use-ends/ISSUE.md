@@ -120,7 +120,8 @@ changes.
 2. A close-out step that frees build output, and removes a worktree only when the safety
    conditions in the acceptance criteria hold. Otherwise it cleans only `target/`, and not while
    another process uses the worktree (AC3).
-3. Replace the four "periodically" lines with a real step or a link to it.
+3. Replace the four "periodically" lines with a real step or a link to it, unless D4 selects
+   Option C.
 4. Optional: delete the temporary update branch in the two updater skills after the merge.
 5. A note in `docs/git-hooks.md` on copied or renamed checkouts with a stale `target/`, only if
    T1 confirms the failure.
@@ -252,7 +253,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T3  | TODO   | Write the close-out step in the owner chosen in D2   | The step lists the commands in order: check the three safety conditions, remove the worktree or clean `target/`, delete the branch. Each condition has one concrete command (D7). Depends on T2.                                                      |
 | T4  | TODO   | Review the step on a real worktree                   | Design review: run the T3 step by hand on a scratch worktree for the pass case and for each failing condition (M1 to M4). Output: evidence, and the step corrected where it was unclear. Depends on T3.                                               |
 | T5  | TODO   | Add the principle to `AGENTS.md`                     | Only if D1 chooses Option A: the rule from D1, with a link to the T3 step. No procedure text in `AGENTS.md`. With Option B the task is dropped, and the owner skill of T3 states the principle. Depends on T3.                                        |
-| T6  | TODO   | Replace the four "periodically" lines                | The lines in `push-changes`, `run-pre-push-checks` (two) and `run-pre-commit-checks` follow D4. A search for "periodically" in these three skills returns nothing. Depends on T3.                                                                     |
+| T6  | TODO   | Apply D4 to the four "periodically" lines            | The lines in `push-changes`, `run-pre-push-checks` (two) and `run-pre-commit-checks` follow D4. With Option A or B, a search for "periodically" in these three skills returns nothing. With Option C the four lines stay, no skill file changes, and the choice is recorded here. Depends on T3. |
 | T7  | TODO   | Update the two updater skills                        | Only if D5 chooses Option A: `update-dependencies` and `update-github-workflow-actions` link to the step for the temporary branch. Depends on T3.                                                                                                     |
 | T8  | TODO   | Add the note to `docs/git-hooks.md`                  | Only if T1 reproduced the failure: the symptom, the cause and the fix (`cargo clean` in the copied checkout). Depends on T1.                                                                                                                          |
 | T9  | TODO   | Link the step from the workflows that end a branch   | `cleanup-completed-issues` and the after-merge step of the pull-request loop link to the T3 step and do not repeat it. Skill-link markers of the changed skills are reviewed (Essential Rule 7). Depends on T3.                                       |
@@ -266,7 +267,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T3   | The close-out step in its owner skill             | Commit after focused validation and required review. |
 | T4   | Evidence and corrections to the step              | Commit after the scenarios are recorded.             |
 | T5   | The `AGENTS.md` rule (only with D1 Option A)      | Commit after focused validation and required review. |
-| T6   | The four replaced lines                           | Commit after focused validation and required review. |
+| T6   | The four replaced lines (none with D4 Option C)   | Commit after focused validation and required review. |
 | T7   | The two updater skills                            | Commit after focused validation and required review. |
 | T8   | The `docs/git-hooks.md` note                      | Commit after focused validation and required review. |
 | T9   | Links from the other workflows                    | Commit after focused validation and required review. |
