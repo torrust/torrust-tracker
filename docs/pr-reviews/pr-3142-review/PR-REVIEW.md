@@ -48,6 +48,10 @@ assertion: review 6156568717 by `claude[bot]` (automated review disabled for for
 CodeRabbit comment 7355389659 (review limit reached), and the `ACK` comments 7372308871 (da2ce7)
 and 7377908168 (josecelano).
 
+F11 and F12 are the two inline findings of review 6172063583 by `coderabbitai[bot]` (round 2), in
+the order of its review body. The review body lists the same two findings and holds no other
+actionable assertion, so it gets no row of its own.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3142-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
@@ -60,6 +64,8 @@ and 7377908168 (josecelano).
 | F8 | review-finding:pr-3142-f8 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3142-f9 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3142-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F11 | review-finding:pr-3142-f11 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3142-f12 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -193,10 +199,37 @@ and 7377908168 (josecelano).
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#issuecomment-7381789350
 
+### F11 - The M1 notes claim V1 ran every announce on both configurations
+
+- PR number: 3142
+- Source review ID: 6172063583
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786438237
+- Concern: V1 did not send an absent `ip` or `ip=%ZZ` to the tracker with `use_ip_from_query_string = true`, so M1b has no like-for-like V1 result for those two cases; the notes below the Manual Verification Scenarios said V1 ran these steps on both configurations.
+- Solution: The notes say which announces V1 sent to each configuration, that the two cases were not reproduced with the override on, and that the final recheck is their first run. The Conclusion of V1 in `manual-verification-evidence.md` gets the same coverage statement. No new run was made.
+- Current-tree verification: In `manual-verification-evidence.md`, the V1 script and the Observed Result table send A1 to A7 to port 17070 and only B1 (`ip=`), B2 (`localhost`), B3 (`999.999.999.999`) and B4 (`192.0.2.1`) to port 17071; read the notes below the Manual Verification Scenarios table of the spec.
+- Resolution reference: docs(issues): state which announce ip cases the reproduction did not cover
+- Follow-up PR URL: N/A
+- Reply URL: {pending}
+
+### F12 - T3 does not require the progressive test-development loop
+
+- PR number: 3142
+- Source review ID: 6172063583
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786438213
+- Concern: The `create-issue` skill asks a plan that adds or changes tests to include the progressive test-development loop: the prose-first Arrange-Act-Assert review after each increment and a maintainer review stop before final verification. T3 may add tests and named neither.
+- Solution: The T3 row requires the loop and the stop, and says to record that no test is added when both exist. A paragraph after the Commit Points table states the loop: `write-unit-test`, one test at a time, the prose-first Arrange-Act-Assert review with the checks the skill names, the review recorded in the T3 evidence, and the maintainer review stop after the last increment.
+- Current-tree verification: Read lines 201 to 215 of `.claude/skills/create-issue/SKILL.md`; read the T3 row and the paragraph after the Commit Points table of the spec.
+- Resolution reference: docs(issues): require the test-development loop for the announce ip tests
+- Follow-up PR URL: N/A
+- Reply URL: {pending}
+
 ## Processing Log
 
 - 2026-12-03 14:32 UTC - Started audit for round 1: da2ce7 review 6166103041 (APPROVED) with nine inline findings (F1 to F9) and one review-body Nit (F10). The five spec commits of this round were made before this record; no reply was posted yet.
 - 2026-12-03 14:39 UTC - The six commits were pushed by the second `git-bot-push` run, before the description edit (`git ls-remote` then showed head `7b5455ffa`); its first run stopped in the pre-push hook at the test `it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails` (`AddrInUse`), which passed when rerun alone. Then the PR description was edited (14:38:03 UTC), the nine threads were replied to (14:38:10 to 14:38:31 UTC), the F10 conversation reply was posted (14:38:37 UTC), and the nine threads were resolved; each mutation returned `isResolved: true`. `validate-audit-record.py` was not run by this agent: it calls plain `gh`, the maintainer's identity.
+- 2026-12-03 14:51 UTC - Started round 2: `coderabbitai[bot]` review 6172063583 (COMMENTED, on head `ff4768968`) with two inline Minor findings (F11, F12); both verified against the current tree and fixed in one commit each. No reply was posted yet.
 
 ## Completion Rules
 
