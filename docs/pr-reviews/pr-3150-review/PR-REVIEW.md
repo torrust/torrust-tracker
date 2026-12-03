@@ -232,9 +232,9 @@ neither carried a finding. F10 to F12 come from the CodeRabbit review 6175216550
 - Concern: The description's fourth bullet still proposes #1347 although Q1 rules it out, and its first line omits the audit record that the PR now adds; the body is copied into the merge commit.
 - Solution: Edited the PR description (outside the tree): Q1 bullet and first line corrected. Stated in the consolidated PR conversation response.
 - Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/3150 --jq .body` shows the corrected first line and the Q1 bullet.
-- Resolution reference: RESPONSE2_URL
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3150#issuecomment-7387984588
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_F13
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3150#discussion_r4789382039
 
 ### F14 - Reusing the persisted-downloads wait in the restart test cannot work
 
@@ -247,7 +247,7 @@ neither carried a finding. F10 to F12 come from the CodeRabbit review 6175216550
 - Current-tree verification: `integration.rs` lines 287-326 set `core_config.database = None`; `test_env.rs` `wait_for_global_downloads_persisted` starts with `persistence.as_ref().expect(...)`.
 - Resolution reference: docs(issues): [#2986] address da2ce7's second review of the TestEnv sleep spec
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_F14
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3150#discussion_r4789383049
 
 ### F15 - The stamp and the progress log miss the second spec revision
 
@@ -260,7 +260,7 @@ neither carried a finding. F10 to F12 come from the CodeRabbit review 6175216550
 - Current-tree verification: The spec's progress log has the new entry and its frontmatter carries the new stamp.
 - Resolution reference: docs(issues): [#2986] address da2ce7's second review of the TestEnv sleep spec
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_F15
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3150#discussion_r4789382572
 
 ## Processing Log
 
@@ -270,6 +270,7 @@ neither carried a finding. F10 to F12 come from the CodeRabbit review 6175216550
 - 2026-12-03 17:44 UTC - CodeRabbit review 6175216550 arrived on the second head (2026-12-03 17:42 UTC) with F10 to F12. Correction to the 17:34 UTC entry and to the Findings introduction: they cited PR-branch commit IDs, now replaced by commit subjects as F12 asks; the entry's other content is unchanged.
 - 2026-12-03 17:49 UTC - Pushed the F10 to F12 fixes, replied on the three CodeRabbit threads and resolved them. Swept my earlier replies and the consolidated PR comment for the same mistake as F12 and removed the commit IDs from them. `validate-audit-record.py` reported 12 rows, 0 failures. The earlier `ACK`s name earlier heads, so the head needs new ones.
 - 2026-12-03 18:17 UTC - da2ce7's review 6175774829 arrived on the third head (2026-12-03 18:15 UTC, with an ACK) with F13 to F15, none blocking; processed as round 3 of the review loop.
+- 2026-12-03 18:20 UTC - Pushed the F14 and F15 fixes, edited the PR description (F13), posted the consolidated response https://github.com/torrust/torrust-tracker/pull/3150#issuecomment-7387984588, replied on the three threads and resolved them. `validate-audit-record.py` reported 15 rows, 0 failures. The earlier `ACK`s name earlier heads, so the head needs new ones.
 
 ## Completion Rules
 
