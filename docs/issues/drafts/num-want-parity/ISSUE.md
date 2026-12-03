@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/num-want-parity/ISSUE.md
 branch: "{issue-number}-num-want-parity-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 16:46"
+last-updated-utc: "2026-12-03 17:00"
 semantic-links:
   skill-links:
     - create-issue
@@ -81,57 +81,106 @@ refusing in a fallible conversion in `udp-core`.
 
 ## Decisions to make
 
-The maintainer decides these. Each has a recommendation and the reason.
+The maintainer decides these one at a time. Each decision records its context, every alternative with its pros and
+cons, the recommendation and the outcome. The evidence behind them is in
+[`evidence/client-and-tracker-behavior.md`](evidence/client-and-tracker-behavior.md).
 
 ### D1. What does zero mean?
 
-**Decided (maintainer, 2026-12-03 16:46 UTC): option A, zero means zero peers on both protocols.** The evidence is in
-[`evidence/client-and-tracker-behavior.md`](evidence/client-and-tracker-behavior.md): libtorrent, Transmission and aria2 send
-`0` on purpose to mean "no peers", and none of the sources read sends `0` to mean "default".
+**Status: decided (maintainer, 2026-12-03 16:46 UTC): option A.**
 
-- **Recommended:** zero asks for zero peers on both protocols. The announce is still processed
-  (the peer is registered, or removed on `stopped`) and the response carries an empty peer list
-  plus the swarm counts. This is what HTTP does today, and it is the literal meaning of "the number
-  of peers the client wants" in BEP 15 and BEP 3.
-- **Alternative:** zero means "default" on both protocols. Rejected as the recommendation: it
-  changes the working HTTP behavior and makes a `stopped` announce return a list nobody reads.
+Context: BEP 15 and BEP 3 do not define `0`. Over HTTP `numwant=0` returns no peers; over UDP `num_want = 0` returns up to
+74. Example: a client sends `0` on a `stopped` announce because it needs no list. HTTP answers with an empty list; UDP builds
+and sends a full list nobody reads. libtorrent, Transmission and aria2 send `0` on purpose to mean "no peers"; no source read
+sends `0` to mean "default".
 
-This changes UDP behavior for a value real clients send, so it is the one visible change in the
-issue (see Risks).
+| Option | Behavior | Pros | Cons |
+| ------ | -------- | ---- | ---- |
+| **A (chosen)** | Zero means zero peers on both protocols. The announce is still processed (the peer is registered, or removed on `stopped`) and the response holds an empty peer list plus the swarm counts | Keeps the working HTTP behavior; literal meaning of "peers wanted"; a `stopped` announce stops building a useless list; no domain special case; needs no tolerance | Visible UDP behavior change; a client that sends `0` and relies on peers over UDP would break (none known); neither BEP backs it explicitly |
+| B | Zero means "default" on both protocols | UDP unchanged; most tolerant for a client that sends `0` by mistake | Changes working HTTP behavior; a `stopped` announce keeps getting a useless list; a client can no longer ask for an empty list; it is a tolerance, so the ADR needs evidence and a register row, and there is none |
+| C | Leave the disagreement | No work | Contradicts ADR rule 7 (the protocols agree on the verdict for a value both can express) |
+
+Recommendation was A: it is the only option that needs no tolerance and it matches the clients' intent.
 
 ### D2. What happens to a value below `-1` over UDP?
 
-- **Recommended:** reject it with a BEP 15 error packet, with no source path in the text (the
-  failure-reason rule of #2915). `-1` stays the BEP 15 "default" and means `AsManyAsPossible`.
-  No client is known to send another negative value; a tolerance needs evidence (ADR rule 3).
-- **Alternative:** keep normalizing to "default". Needs a named client and version, or rejection
-  metric data, and a register row in the ADR with a comment in the code.
+**Status: decided (maintainer, 2026-12-03 16:56 UTC): option A.**
 
-### D3. What does the domain look like after the change?
+Context: `num_want` is a signed 32-bit integer on the wire. BEP 15 defines one negative value, `-1`, meaning "use the
+default". Today every value `<= 0` becomes "as many as possible", so `-2` and `i32::MIN` silently behave like `-1`. HTTP cannot
+express the case: it parses `u32`, so every negative is rejected. Example: `num_want = i32::MIN` registers the peer and returns
+up to 74 peers today. No client sends a value below `-1`, and no tracker gives it a meaning (the ones that read the field as
+unsigned cap it to the maximum by accident).
 
-- **Recommended:** the wire-to-domain conversion lives in `udp-core` and is fallible. It maps
-  `-1` to the default, `0..=i32::MAX` to `Only`, and anything else to an error wrapped by
-  `UdpAnnounceError`. `PeersWanted::from_client_request(i32)` is removed from `tracker-core`, so
-  the domain accepts only what it can represent. This follows ADR rules 6, 8 and 9.
-- **Alternative:** keep `from_client_request` and add the check inside it. Smaller diff, but wire
-  knowledge stays in the domain and the error type cannot name the protocol.
+| Option | Behavior | Pros | Cons |
+| ------ | -------- | ---- | ---- |
+| **A (chosen)** | Reject with a BEP 15 error packet (no source path in the text, as in #2915); the peer is not registered. `-1` stays the default | Follows ADR rules 1 and 3 (strict by default, tolerance needs evidence); the domain never sees a meaningless value; UDP and HTTP both refuse negatives other than the default sentinel; a buggy client gets an error instead of a silent default | A client that sends a garbage negative loses its announce (none known, no packet captures); stricter than every tracker read; one error packet per bad request (bans stay with the ban service) |
+| B | Keep normalizing to the default | Zero breakage risk; same as aquatic and the unsigned-reading trackers | A tolerance without evidence (ADR rule 3); needs an ADR register row and a code comment linking the ADR; the silent normalization and the domain special case stay |
+| C | `-1` is the default, any other negative means zero peers | No rejection | Invents a meaning nobody asked for; `0` and `-2` would collide silently |
+
+Recommendation was A: it is the ADR's default rule and nothing in the evidence argues for B. A rejection can be relaxed
+later with evidence; the cross-cutting rejection counter (sibling issue) will measure real traffic.
+
+### D3. Where does the UDP conversion live, and what does the domain look like?
+
+**Status: decided (maintainer, 2026-12-03 17:00 UTC): option A.**
+
+Context: `udp-core` calls `PeersWanted::from_client_request(i32::from(request.peers_wanted.0))`
+(`packages/udp-core/src/services/announce.rs`), and that `tracker-core` function holds the rule (`<= 0` means "as many as
+possible"). Wire knowledge (`-1` is the BEP 15 default) and the tolerance sit inside the domain. HTTP builds `PeersWanted` in
+`http-core` from a typed `u32`. The repository already has the precedent: for negative byte counts (#2850), `udp-core`
+refuses in a fallible `peer_builder::from_request`, which returns `FromRequestError::NegativeNumberOfBytes`, and the domain
+never sees the bad value. ADR rules 6, 8 and 9 say the same: refuse at the first project-owned type; the domain carries no
+special cases for malformed input.
+
+Sketch of the chosen shape:
+
+```rust
+// udp-core
+fn peers_wanted(wire: NumberOfPeers) -> Result<PeersWanted, FromRequestError> {
+    match i32::from(wire.0) {
+        -1 => Ok(PeersWanted::AsManyAsPossible),
+        n if n >= 0 => Ok(PeersWanted::only(n.unsigned_abs())),
+        n => Err(FromRequestError::NegativePeersWanted { value: n }),
+    }
+}
+```
+
+| Option | Behavior | Pros | Cons |
+| ------ | -------- | ---- | ---- |
+| **A (chosen)** | Fallible conversion in `udp-core`; `PeersWanted::from_client_request` is removed from `tracker-core` | Same pattern as the byte-count fix; the domain accepts only values it can represent; the wire rule stays with the wire protocol; the error type names the field; HTTP and UDP both build `PeersWanted` from already valid values | Bigger diff (new error variant, call site, rewriting the `from_client_request` tests whose expectations change); removing a public `tracker-core` function breaks any outside caller (none found in this workspace), so the PR description flags it |
+| B | Keep `from_client_request` and add the check inside it | Smallest diff | Wire knowledge stays in `tracker-core`; the function must return `Result` anyway (so it breaks the API too) with an error that cannot name the protocol; contradicts the byte-count precedent and ADR rule 6 |
+| C | A new validated newtype in `primitives` (for example `PeersWantedWire`) | Strongest guarantee (ADR rule 9) | Over-engineered: `PeersWanted` is already valid by construction once the bad value is refused; adds a type with one use |
+
+Recommendation was A.
 
 ### D4. HTTP `numwant=-1`
 
-BEP 15 `-1` is a sentinel for "not specified"; over HTTP the parameter is simply omitted, and BEP 3
-defines `numwant` as a count. The domain value after conversion is the same for both protocols
-(default, or a count), so the verdicts agree on every value except the literal HTTP `-1`.
+**Status: open.**
 
-- **Recommended:** keep rejecting it. A tolerance needs evidence (ADR rule 3), and none is known.
-- **Alternative:** accept it as "default" on HTTP and record a tolerance row in the ADR. Choose this
-  only if T1 finds a real client that sends it.
+Context: BEP 15 `-1` is a sentinel for "not specified". Over HTTP the parameter is simply omitted, and BEP 3 defines `numwant`
+as a count. After D1 to D3 the domain value is the same for both protocols (default, or a count), so the verdicts agree on
+every value except the literal HTTP `-1`. Today HTTP rejects it (`u32` parse). Other trackers differ: chihaya and aquatic
+reject it, opentracker maps it to the default, the JavaScript tracker reads it as the default.
+
+| Option | Behavior | Pros | Cons |
+| ------ | -------- | ---- | ---- |
+| A (recommended) | Keep rejecting it | No tolerance without evidence (ADR rule 3); matches chihaya and aquatic; unchanged behavior | UDP accepts `-1` and HTTP refuses the same number; a client that sends HTTP `-1` (rtorrent's default setting is `-1`, wire value unverified) would be refused |
+| B | Accept it as "default" on HTTP | Same literal verdict on both protocols; tolerant for a client that copies the UDP convention | A tolerance: needs a named client or metric data, an ADR register row and a code comment; widens the parser beyond BEP 3 |
 
 ### D5. Where does the parity test live?
 
-ADR rule 7 asks for a test that sends the same values through both protocols up to the point where
-the request is accepted or refused, including the wire-to-domain conversion. `tracker-core` cannot
-see the protocol packages, so the test sits in a crate that depends on both `udp-core` and
-`http-core`, most likely the root `tests/` crate. T2 confirms the location and records why.
+**Status: open.**
+
+Context: ADR rule 7 asks for a test that sends the same values through both protocols up to the point where the request is
+accepted or refused, including the wire-to-domain conversion. `tracker-core` cannot see the protocol packages, so the test
+sits in a crate that depends on both `udp-core` and `http-core`.
+
+| Option | Pros | Cons |
+| ------ | ---- | ---- |
+| A (recommended) Root `tests/` crate | Already assembles both protocol cores; matches the testing guide's use of root tests for behavior across services | Further from the code than a package test; slower to compile |
+| B A new dev-dependency in `udp-core` on `http-core` (or the reverse) | Closer to the code | Adds a dependency edge between two sibling delivery cores |
+| C Two package tests that share one value table (a constant or a small test-support crate) | No new edge; each layer keeps its own test | The table has to live somewhere shared; the two tests can drift unless they are semantically linked |
 
 ## Scope
 
@@ -141,7 +190,8 @@ see the protocol packages, so the test sits in a crate that depends on both `udp
   maintainer's answers.
 - Move the UDP wire-to-domain conversion to `udp-core` as a fallible conversion and drop
   `PeersWanted::from_client_request` (D3).
-- Parity tests over the shared value table (D5) and an HTTP end-to-end test for `numwant=0`.
+- Tests for every edge case at every layer that handles the value (wire, application, domain, delivery integration, parity), each
+  layer proving its own responsibility and naming its counterpart in the neighboring layer (see Regression Test Strategy).
 - Fix the stale `num_want` notice in `packages/udp-server/src/lib.rs` and the doc comments on
   `PeersWanted` and `AnnouncePolicy::max_peers_per_announce`.
 - Update the `num_want` row of the ADR inventory (a record of the result, not a rule change), and
@@ -187,18 +237,49 @@ peers versus up to 74), and UDP treats a meaningless value as valid. Follow
 
 ## Regression Test Strategy
 
-- **Unit, `udp-core`:** the fallible conversion over `i32::MIN`, `-2`, `-1`, `0`, `1`, `74`,
-  `i32::MAX`. The expected result of each value is what D1 to D3 decide; the table is the
-  specification of the expected result.
-- **Parity, shared test crate (D5):** the same table through the UDP path and the HTTP path to the
-  accept-or-refuse point, with the resulting `PeersWanted` compared. The rows the protocols cannot
-  both express (UDP `-1` and HTTP `-1`) are listed with their intended verdict and the reason.
-- **Integration, HTTP:** `numwant=0` returns an empty peer list with correct `complete` and
-  `incomplete`.
-- **Integration, UDP:** `num_want = 0` returns an empty peer list; `-2` returns an error packet.
+### Principle: test at the innermost layer that owns the rule, and test each layer's own responsibility
 
-The unit table is the smallest boundary that can fail for the defect. The integration tests exist
-because the symptom is visible on the wire.
+The [testing strategy](../../../testing.md) says to test as close to the code as possible. The rule here is stricter about
+edge cases: **a behavior is proved in the innermost layer that can express it, and every outer layer that handles the same
+value also gets its own test for its own responsibility.** A test in an outer layer never replaces a test in an inner one.
+
+This matters because the layers deliberately disagree on one thing: the wire layer follows BEP 15 and accepts any `i32`, while
+the application layer refuses what the domain cannot represent (ADR rule 6). Each of those two facts is a requirement of its own
+layer, so each gets a test, and the pair is linked so a reader of one finds the other.
+
+**Semantic link between layers.** When a value is accepted in one layer and refused or changed in the next, the test in each
+layer names its counterpart in a doc comment, following the existing `Refer to the ... counterpart at ...` convention (for
+example in `rest-api-protocol`). The comment says what the counterpart proves and why this layer does not.
+
+### Test plan by layer
+
+The value table used by every row is `i32::MIN`, `-2`, `-1`, `0`, `1`, `74`, `75` (above the default cap), `i32::MAX`. HTTP
+rows use the same numbers in text form (`-2`, `-1`, `0`, ...), plus `1.1`, `a` and `4294967296` (above `u32::MAX`).
+
+| Layer (package) | What this layer owns | Tests | Counterpart link |
+| --------------- | -------------------- | ----- | ---------------- |
+| Wire, UDP (`udp-protocol`) | Parses the packet; follows BEP 15, so it does not narrow the type | `parse_bytes` accepts every value of the table, including `i32::MIN` and `-1`, and returns it unchanged | Points to the `udp-core` conversion test: "negative values are refused there, not here" |
+| Wire, HTTP (`http-protocol`) | Parses the query string; `u32` only | `0` and positives parse; absent is `None`; `-1`, `1.1`, `a` and overflow are `InvalidParam`; the message holds no source path | Points to the `udp-core` test: "UDP carries the sign on the wire; HTTP cannot" |
+| Application, UDP (`udp-core`) | Wire-to-domain conversion (D3): the primary regression tests | Unit table: `-1` gives `AsManyAsPossible`; `0` gives `Only(0)`; positives give `Only(n)`; `-2` and `i32::MIN` give the error. The announce service refuses before the handler registers the peer | Points to the `udp-protocol` test (accepted there) and the domain test (domain never receives a negative) |
+| Application, HTTP (`http-core`) | `numwant` to `PeersWanted` | `None` gives `AsManyAsPossible`; `Some(0)` gives `Only(0)`; `Some(n)` gives `Only(n)` | Points to the `udp-core` table: same expected `PeersWanted` for the same count |
+| Domain (`tracker-core`) | What each `PeersWanted` means | `Only(0)` limits to `0` peers and the announce still registers the peer and returns the swarm counts; `AsManyAsPossible` limits to the cap; `Only(n)` above the cap is capped, never refused. No negative case exists: the type cannot hold one, and that is the point | Points to the `udp-core` test: "the refusal of negatives lives there" |
+| Delivery integration (`udp-server`, `axum-http-server`) | The observable wire behavior | UDP: `num_want = 0` returns an empty peer list with correct counts; `-2` returns an error packet whose text holds no source path and the peer is not registered. HTTP: `numwant=0` returns an empty list with correct `complete` and `incomplete` | Each names its sibling in the other protocol |
+| Parity (D5) | Rule 7: both protocols give the same verdict | The same value table through the UDP path and the HTTP path up to the accept-or-refuse point, comparing the resulting `PeersWanted` or the refusal; rows only one wire format can express (UDP `-1`, negatives below `-1`; HTTP `1.1`, `a`) are listed with the intended verdict and the reason | Names every layer test above |
+
+### Boundary choice, as the bug-fix process requires
+
+The smallest deterministic maintained test that fails for the defect and passes for the fix is the `udp-core` unit table: it
+fails today (`-2` is accepted, `0` maps to the maximum) and passes after the change. The domain, wire, integration and
+parity tests exist because each protects a different responsibility, not because the unit test is weak. T2 records, for
+every row above, whether the test is added, already exists, or is not needed, and why.
+
+### Edge cases the plan must not forget
+
+- `i32::MIN` and `i32::MAX` (sign and overflow boundaries); `-1` (the sentinel) next to `-2` (the first refused value);
+  `0` (zero peers) next to `1`.
+- A value above `max_peers_per_announce`: capped, never refused (both protocols).
+- A `stopped` announce with `0`: the peer is removed and the response is empty, over both protocols.
+- The error text for a refused value holds no source path.
 
 ## Implementation Plan
 
@@ -207,7 +288,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | -- | ------ | ---- | ----------------------- |
 | T1 | IN_PROGRESS | Gather client evidence and confirm D1 to D5 | First pass done in `evidence/client-and-tracker-behavior.md` (clients and trackers, with file and line). Remaining: rtorrent's HTTP wire value (needs `rakshasa/libtorrent`) and any packet capture the maintainer wants. Done when the maintainer has approved each decision. |
-| T2 | TODO | Add the red tests | The unit table, the parity test and the HTTP and UDP integration tests, failing for the right reason on today's code. Record the failing output. |
+| T2 | TODO | Add the red tests, one set per layer | Follow the layer table in Regression Test Strategy: wire, application, domain, delivery integration and parity, each with its own tests and a counterpart comment naming the test in the neighboring layer. For every row record whether the test is added, already exists or is not needed, and why. The tests that can fail on today's code are shown failing for the right reason; record the output. |
 | T3 | TODO | UDP fallible conversion | Implement D1 to D3 in `udp-core`; remove `PeersWanted::from_client_request`; add the `UdpAnnounceError` variant; keep the error text free of source paths. |
 | T4 | TODO | HTTP verification | No production change expected (D4 recommended). Confirm `numwant=0` behavior with the new test; adjust only if D4 chose a tolerance. |
 | T5 | TODO | Documentation | Fix the `udp-server` notice and the `PeersWanted` and `AnnouncePolicy` doc comments; update the ADR inventory row; add a register row only if a tolerance was chosen. |
@@ -248,6 +329,8 @@ commit with GPG.
 
 - 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5) - Verified the reported finding against `torrust/develop` at `7db78c6a5`; drafted this spec - `packages/tracker-core/src/announce_handler.rs`, `packages/http-core/src/services/announce.rs`
 - 2026-12-03 16:46 UTC - Claude Code (Sonnet 5.5) - Read other clients and trackers at pinned commits and recorded the result with file and line; maintainer decided D1 (option A) - `evidence/client-and-tracker-behavior.md`
+- 2026-12-03 16:56 UTC - Claude Code (Sonnet 5.5) - Maintainer decided D2 (option A, reject below `-1` over UDP) - `evidence/client-and-tracker-behavior.md`
+- 2026-12-03 17:00 UTC - Claude Code (Sonnet 5.5) - Maintainer decided D3 (option A, fallible conversion in `udp-core`); recorded every alternative with pros and cons for D1 to D5; added the layered test strategy with semantic links between layers - `ISSUE.md`
 
 ## Acceptance Criteria
 
@@ -261,6 +344,7 @@ Written for the recommended decisions; update them if the maintainer chooses oth
 - [ ] AC6: A parity test sends one value table through both protocols up to the accept-or-refuse point and compares the resulting `PeersWanted`; the cases only one protocol can express are listed with the reason.
 - [ ] AC7: The `udp-server` notice about `num_want` being ignored is gone, and the `PeersWanted` doc comments match the behavior.
 - [ ] AC8: The ADR inventory row for `num_want` records the result; a register row exists if and only if a tolerance was chosen.
+- [ ] AC9: Every row of the layer table in Regression Test Strategy has its test or a recorded reason for none, the edge-case list is covered, and each test whose value is accepted in one layer and refused in the next names its counterpart in a doc comment.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -309,6 +393,7 @@ None planned.
 | AC6 | TODO | {test/log/PR link} |
 | AC7 | TODO | {test/log/PR link} |
 | AC8 | TODO | {test/log/PR link} |
+| AC9 | TODO | {test/log/PR link} |
 
 ## Risks and Trade-offs
 
@@ -330,8 +415,8 @@ None planned.
 ## Open Questions for the Maintainer
 
 1. D1: decided, zero peers on both protocols.
-2. D2: reject below `-1` on UDP (recommended) or tolerate, and if tolerate, on what evidence?
-3. D3: move the conversion to `udp-core` and remove the domain constructor (recommended)?
+2. D2: decided, reject below `-1` on UDP.
+3. D3: decided, fallible conversion in `udp-core`, domain constructor removed.
 4. D4: keep rejecting HTTP `numwant=-1` (recommended)?
 5. D5: root `tests/` crate for the parity test?
 6. Is this a standalone issue, or should it be linked to a parent EPIC? None is established in
