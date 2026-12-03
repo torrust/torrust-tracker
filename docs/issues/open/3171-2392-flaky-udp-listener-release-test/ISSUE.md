@@ -59,13 +59,11 @@ The maintainer decided to wait after the first report; the second occurrence reo
 - **Hypothesis (a), the reserved port is taken by another test or process, is not supported.** A
   diagnostic added to the failing assertion showed `/proc/net/udp` holding a socket bound to
   exactly the reserved address (random `127.x.y.z` plus the port), and a retry bound it again
-  within 100 ms, with the application still alive. A stranger cannot hold a random
-  `127.x.y.z:port` it never chose, so the tracker's own listener socket was still open when
-  `run_after_setup` returned.
-- **Hypothesis (b), a release-timing defect, is supported.** `start_jobs` cancels the job manager
+  within 100 ms, with the application still alive. The address is random per run, so a
+  socket of this process is the likely holder, but the table does not name its owner.
+- **Hypothesis (b), a release-timing defect, is the working hypothesis, not an established cause.** `start_jobs` cancels the job manager
   and waits for all jobs when a later component fails, then returns the error. The test observes
-  the socket still held for a short time afterwards. The holder inside the process is not yet
-  identified.
+  the socket still held for a short time afterwards. The owner of the socket is open until T1 identifies it.
 - **The test also accepts the wrong failure.** `assert!(result.is_err())` passes for any error,
   including a UDP bind failure, so it does not prove the HTTP startup was the failure that
   triggered the release.
