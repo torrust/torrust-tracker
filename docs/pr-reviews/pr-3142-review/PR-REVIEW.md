@@ -1,0 +1,217 @@
+---
+semantic-links:
+  skill-links:
+    - process-pr-review
+  related-artifacts:
+    - .claude/skills/process-pr-review/SKILL.md
+---
+
+<!-- skill-link: process-pr-review -->
+
+# PR #3142 Review Audit
+
+Source: pull-request reviews and inline review threads for https://github.com/torrust/torrust-tracker/pull/3142.
+
+## Ownership
+
+The PR author owns this tracked audit record. Reviewers, including repository review agents,
+deliver findings through GitHub and have no repository-artifact obligation.
+
+- Post-merge workflow approval: N/A
+
+## Status Values
+
+- Relationship: `ORIGINAL`, `RE_RAISE_OF:<FindingId>`
+- Disposition: `FIXED`, `NO_ACTION`, `SUPERSEDED`, `FOLLOW_UP`
+- Thread state: `OPEN`, `RESOLVED`, `NON_RESOLVABLE`, `SUPERSEDED`. `OPEN` applies prospectively
+  to audits created or updated for approved follow-up work; historical audits remain valid without
+  bulk migration.
+- Severity: `Blocker`, `Major`, `Minor`, `Nit`, `Suggestion`; append `(inferred)` when derived
+  from free prose.
+- Reviewer: the author's GitHub login, for example `da2ce7` or `coderabbitai[bot]`; `unknown`
+  when GitHub shows no author
+- Category: `link-integrity`, `formatting`, `metadata`, `testing`, `correctness`,
+  `documentation`, `maintainability`, `security`, `other`
+- An outdated thread whose concern was fixed is `FIXED`/`RESOLVED`, even when GitHub marks the
+  original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
+  for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work.
+- When the current identity cannot resolve a thread (`viewerCanResolve` is `false`), keep the
+  disposition established from the current tree and record `Thread state=OPEN`. The reviewer or PR
+  author resolves it; permission says nothing about whether the concern was fixed.
+
+## Findings
+
+F1 to F9 are the inline findings of review 6166103041 by da2ce7, in source order. F10 is the
+review-body Nit of the same review. Not recorded as findings, because they hold no actionable
+assertion: review 6156568717 by `claude[bot]` (automated review disabled for forks), the
+CodeRabbit comment 7355389659 (review limit reached), and the `ACK` comments 7372308871 (da2ce7)
+and 7377908168 (josecelano).
+
+| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
+| ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
+| F1 | review-finding:pr-3142-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F2 | review-finding:pr-3142-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F3 | review-finding:pr-3142-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F4 | review-finding:pr-3142-f4 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F5 | review-finding:pr-3142-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F6 | review-finding:pr-3142-f6 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3142-f7 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3142-f8 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
+| F9 | review-finding:pr-3142-f9 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
+| F10 | review-finding:pr-3142-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+
+## Finding Details
+
+### F1 - T4's completion check misses the stale `ip` text that exists
+
+- PR number: 3142
+- Source review ID: 6166103041
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4781865678
+- Concern: A search for `silently` misses the crate docs of `packages/axum-http-server/src/lib.rs` ("is ignored by the tracker") and the `ip` row of `docs/adrs/index.md` ("DNS names are silently ignored"); neither is in scope.
+- Solution: The Scope section and T4 name both files, and T4's check searches for `silently` and `ignored`. Both files are added to the related artifacts.
+- Current-tree verification: `grep -n "ignored\|silently" packages/axum-http-server/src/lib.rs docs/adrs/index.md` shows lib.rs line 68 and index.md line 32; read the Scope section and the T4 row of the spec.
+- Resolution reference: docs(issues): name every stale ip statement and limit AC2 to the current behavior
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F2 - AC2 conflicts with keeping the Alternatives unchanged
+
+- PR number: 3142
+- Source review ID: 6166103041
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4781865686
+- Concern: Row A of the old ADR's Considered Alternatives and its closing paragraph say "silently ignore", and the archived specs of #1985 and #1987 record the old behavior; AC2 as written would forbid them.
+- Solution: AC2 covers only statements of the current behavior. The Scope section says row A keeps its text with an amendment marker, the closing paragraph is rewritten in the past tense (keeping its last sentence), and the archived specs stay as history.
+- Current-tree verification: Read AC2 and the Scope section of the spec; read row A and the closing paragraph of `docs/adrs/20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md`.
+- Resolution reference: docs(issues): name every stale ip statement and limit AC2 to the current behavior
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F3 - The amendment precedents leave out the recorded argument against editing in place
+
+- PR number: 3142
+- Source review ID: 6166103041
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4781865702
+- Concern: The ADRs 20261106102632 and 20261124120307 rejected editing in place because an ADR records a decision at a date; the spec cites only in-place precedents.
+- Solution: The maintainer already decided to patch the old ADR in place for this issue. The new section "In-place amendment or a new ADR" records the argument against it (both ADRs, and why the cited precedents are weaker), the maintainer's choice and why it fits (the core decision stands, only the failure mode changed, the closing paragraph anticipated it), and the dependency on the separate ADR on patching ADRs (a patch-log entry in the amendment). T2, the risk and open question 2 (answered) follow.
+- Current-tree verification: `grep -n "Edit the original ADR in place" docs/adrs/20261106102632_*.md docs/adrs/20261124120307_*.md` finds lines 117 and 111; read the new section and T2 of the spec.
+- Resolution reference: docs(issues): record the argument against amending the announce ip ADR in place
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F4 - The inbound-tolerance ADR does not say that it keeps the empty `ip=`
+
+- PR number: 3142
+- Source review ID: 6166103041
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4781865712
+- Concern: AC1 fixes the answer of open question 3 before the maintainer answered; if the empty fallback stays, say whether it needs a register row (rule 4) or why not.
+- Solution: The maintainer kept the empty fallback. AC1 now follows the Decision section. The Decision section says no register row is needed, because the #2842 ADR's inventory classifies the `ip` field as "Not a leniency on HTTP today": an empty value carries no address and is handled as the absent optional parameter, not as a malformed value normalized to something else. The inventory row update (scope, T2, AC4) states that reason. Open question 3 is marked answered.
+- Current-tree verification: Read line 161 (the `ip` inventory row) and rules 3 and 4 of `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`; read the Decision section, AC1 and AC4 of the spec.
+- Resolution reference: docs(issues): record the maintainer's announce ip decision and the resolved client address
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F5 - "connection IP" is only part of the result for an absent or empty `ip`
+
+- PR number: 3142
+- Source review ID: 6166103041
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4781865720
+- Concern: The fallback is the resolved client address: the right-most `X-Forwarded-For` address behind a reverse proxy, and `network.external_ip` for a loopback connection when set.
+- Solution: Both table rows say "resolved client address", defined below the table with its three cases (connection IP, right-most `X-Forwarded-For` address with `on_reverse_proxy`, `network.external_ip` for a loopback address), citing `select_peer_ip_with_policy`, `external_ip_for_loopback_connection`, `ClientIpSources` and step 10 of the v2-to-v3 migration guide. AC1 names the three cases.
+- Current-tree verification: Read `select_peer_ip_with_policy` and `external_ip_for_loopback_connection` (`packages/http-core/src/services/announce.rs` lines 274 to 302) and `ClientIpSources` in `packages/http-protocol/src/v1/services/peer_ip_resolver.rs`.
+- Resolution reference: docs(issues): record the maintainer's announce ip decision and the resolved client address
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F6 - The reproduction is not recorded before the review
+
+- PR number: 3142
+- Source review ID: 6166103041
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4781865734
+- Concern: The `fix-bug` skill asks for a reproduction attempt with a classified outcome, recorded in `manual-verification-evidence.md`, before review.
+- Solution: Built the tracker and ran it with two HTTP trackers (default policy and `use_ip_from_query_string = true`); sent announces with an absent, empty, DNS-name, invalid, badly percent-encoded and literal `ip`, in turn, and read the stored peers through the REST API. The new `manual-verification-evidence.md` (V1) holds the configuration, the script and the responses; `ip=localhost` and `ip=example.com` were rejected under both policies. The Bug-Fix Process section states the outcome, Reproduced.
+- Current-tree verification: Read `docs/issues/drafts/align-ip-adr-with-rejecting-code/manual-verification-evidence.md` and the Bug-Fix Process section of the spec.
+- Resolution reference: docs(issues): record the announce ip reproduction and split M1 by configuration
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F7 - `torrust-axum-http-tracker-server` is not a package of this workspace
+
+- PR number: 3142
+- Source review ID: 6166103041
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4781865744
+- Concern: The package is `torrust-tracker-axum-http-server`.
+- Solution: Fixed the name in Automatic Checks.
+- Current-tree verification: `grep -m1 '^name' packages/axum-http-server/Cargo.toml` prints `name = "torrust-tracker-axum-http-server"`.
+- Resolution reference: docs(issues): fix the package name and branch placeholder of the announce ip spec
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F8 - M1 does not say which configuration it runs
+
+- PR number: 3142
+- Source review ID: 6166103041
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4781865757
+- Concern: `use_ip_from_query_string` defaults to `false`, so a default run checks only one half of the literal row.
+- Solution: M1 is split into M1a (default configuration) and M1b (`use_ip_from_query_string = true`), each with an expected result per value. The reproduction V1 ran both.
+- Current-tree verification: Read the Manual Verification Scenarios table of the spec.
+- Resolution reference: docs(issues): record the announce ip reproduction and split M1 by configuration
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F9 - The branch name follows none of the documented forms
+
+- PR number: 3142
+- Source review ID: 6166103041
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4781865766
+- Concern: `ip-param-adr-spec` has no issue number and no prefix; drafts use a placeholder.
+- Solution: The frontmatter `branch` is `{issue-number}-align-ip-adr-with-rejecting-code-spec`. This pull request keeps its branch, as the reviewer allows.
+- Current-tree verification: Read the frontmatter of the spec.
+- Resolution reference: docs(issues): fix the package name and branch placeholder of the announce ip spec
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F10 - The PR description gives no validation performed
+
+- PR number: 3142
+- Source review ID: 6166103041
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#pullrequestreview-6166103041
+- Concern: The `open-pull-request` skill asks for the validation performed; the description gives none.
+- Solution: The PR description gets a Validation section listing the checks that ran in this round; the closing attribution line is kept. A PR conversation reply states the edit.
+- Current-tree verification: `gh-bot pr view 3142 --json body` after the edit.
+- Resolution reference: N/A
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+## Processing Log
+
+- 2026-12-03 14:32 UTC - Started audit for round 1: da2ce7 review 6166103041 (APPROVED) with nine inline findings (F1 to F9) and one review-body Nit (F10). The five spec commits of this round were made before this record; no reply was posted yet.
+
+## Completion Rules
+
+- Re-derive the reply claim against the current tree before replying or resolving a thread.
+- Reply on every resolvable thread before resolving it.
+- For an outdated thread whose concern was fixed, record `Disposition=FIXED` and
+  `Thread state=RESOLVED`, even if GitHub marks the thread outdated after the push. For a
+  duplicate, superseded, or no-change in-PR thread, reply exactly
+  `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
+  `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work. When the current identity cannot resolve a thread
+  (`viewerCanResolve` is `false`), still reply, keep the disposition established from the current
+  tree, and record `Thread state=OPEN`; the reviewer or PR author resolves it.
+- A consolidated PR conversation response may cover multiple review rounds only when it names
+  every review ID and every finding ID with its disposition and resolution reference. Record its
+  durable URL in each related row.
+- Cite a fix by its unique Conventional Commit subject or durable reply URL, never by a branch SHA
+  that can change after a rebase.
+- Refresh review threads using GraphQL and confirm that no unresolved actionable thread remains.
