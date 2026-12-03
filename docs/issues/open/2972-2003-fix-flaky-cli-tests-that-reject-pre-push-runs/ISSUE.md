@@ -1,0 +1,433 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: bug
+status: planned
+priority: p1
+epic: 2003
+github-issue: 2972
+spec-path: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
+branch: "2972-fix-flaky-cli-tests-that-reject-pre-push-runs"
+related-pr: null
+last-updated-utc: "2026-12-03 13:27"
+semantic-links:
+  skill-links:
+    - create-issue
+    - fix-bug
+    - write-unit-test
+    - run-pre-push-checks
+  related-artifacts:
+    - .claude/skills/create-issue/SKILL.md
+    - .claude/skills/fix-bug/SKILL.md
+    - .claude/skills/write-unit-test/SKILL.md
+    - .claude/skills/run-pre-push-checks/SKILL.md
+    - .claude/skills/wait-for-pr-review/tool/tests/cli.rs
+    - .claude/skills/wait-for-pr-review/tool/src/main.rs
+    - contrib/dev-tools/checks/shipped-features-check/tests/cli.rs
+    - contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs
+    - contrib/dev-tools/git/hooks/pre-push.sh
+    - docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md
+    - docs/issues/closed/2822-2003-wait-for-pr-review-gh-option/manual-verification-evidence.md
+    - docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/evidence/m3-run-records.md
+    - "issue #2003"
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #2972 - Fix the flaky CLI tests that reject pre-push runs
+
+**Parent EPIC:** #2003 - Overhaul: Automation Tools and AI Agent Guardrails
+
+## Goal
+
+Make the CLI tests of the developer tools that have failed a pre-push run and passed on retry
+deterministic. There are up to four such tests today.
+
+## Background
+
+The pre-push hook (`contrib/dev-tools/git/hooks/pre-push.sh`) runs the whole workspace test suite
+(`cargo +stable test --tests --benches --examples --workspace --all-targets --all-features`). The
+developer-tool crates are workspace members, so their CLI tests run in that step.
+
+Several agent sessions reported that one of these tests failed in a pre-push run and passed when
+it was run again. **Nobody has reproduced any of these failures in isolation, and the cause of
+none of them is known.** Everything below that is called a hypothesis is a guess from reading the
+test code. It is not a finding.
+
+Classification: `bug`, because a test that fails without a change in the code is broken behaviour
+of the test suite.
+
+### What happens
+
+1. A contributor or an agent runs `git push`. The pre-push hook starts the test step, which takes
+   several minutes and loads the machine.
+2. One CLI test of a developer tool fails. The branch does not touch that tool.
+3. The hook rejects the push.
+4. The same test passes when it is run alone or when the push is repeated.
+
+This violates the expectation that the pre-push gate fails only when the pushed code is wrong. The
+impact is on contributors only: no shipped behaviour is wrong. Each failure costs several minutes
+and a retry. A gate that fails at random also teaches contributors and agents to retry without
+reading the failure.
+
+### The four reported tests
+
+Paths and test names were checked on `develop` at `939c3dd79`.
+
+| ID  | Test                                                                                                                                                        | Reports                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F1  | `.claude/skills/wait-for-pr-review/tool/tests/cli.rs`, `it_should_stop_on_sigterm_during_the_lookup_without_running_another_command`                         | The #2866 session reported that it rejected one pre-push run on the close-out PR #2892 (2026-11-16), and that it failed again and passed on retry (final report, 2026-11-17). That session estimated about 1 failure in 3 runs under load. The estimate is the session's, not a measurement.                                                                                                                                                 |
+| F2  | `contrib/dev-tools/checks/shipped-features-check/tests/cli.rs`, `it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output` | The same two reports of the #2866 session.                                                                                                                                                                                                                                                                                                                                                                                                  |
+| F3  | A `wait-for-pr-review` CLI test named only as "gh_identity"                                                                                                 | The #2904 session named it at its close-out (2026-12-02) as a flaky pre-push test. The test is not identified: see below.                                                                                                                                                                                                                                                                                                                  |
+| F4  | `contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs`, `it_should_accept_supported_documented_attribute_shapes`                                      | Recorded in the tree: on 2026-11-19 it rejected a push of a documentation-only branch of #2904. `git init` of the test fixture reported "File exists". `cargo test -p clippy-allow-reasons --test cli` then passed (10 of 10). See `docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/evidence/m3-run-records.md` and `docs/pr-reviews/pr-2963-review/PR-REVIEW.md`. The #2904 session named the package again on 2026-12-02. |
+
+What the tree records and what it does not:
+
+- The audit record `docs/pr-reviews/pr-2892-review/PR-REVIEW.md` records one push "rejected by a
+  test that failed in the pre-push run and passed when rerun" (2026-11-16). It does not name the
+  test. The names of F1 and F2 come from the session's report, which is not in the tree.
+- The two close-out reports of 2026-12-02 are not in the tree. The folder
+  `docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/` does not contain the text
+  `gh_identity`.
+- **F3 is not identified.** In `tests/cli.rs` of `wait-for-pr-review`, one test has `gh_identity`
+  in its name: `it_should_report_the_command_in_wait_started_and_the_login_in_gh_identity`. Five
+  other places also assert the `gh_identity` record: two kind-sequence tests,
+  `it_should_report_a_null_login_when_the_lookup_fails_and_still_print_the_result`, and the helper
+  `start_and_wait_until_running`, which four signal tests use. The first task for F3 is to find out
+  which test failed.
+
+### The EPIC finding this specification now owns
+
+The EPIC specification, section "Findings Without an Owning Subissue", records a finding with the
+register label `clippy-allow-reasons-cli-test-flake` (OPEN): one test of
+`contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs` failed once with `Git command failed`
+on a fork mirror of `develop` and passed unchanged elsewhere. That report does not name the test.
+
+**This specification is now the owner of that finding.** F4 covers it. The finding proposes two
+changes so that the failure explains itself:
+
+- include the `git` command and its stderr in the assertion message;
+- fail loudly when the temporary root of the fixture already exists.
+
+Both are in scope here as part of F4.
+
+### What the test code shows
+
+These are facts read from the code on `develop` at `939c3dd79`. They are not causes.
+
+- F1, F2 and every F3 candidate use the same mechanism: the test writes a `/bin/sh` script to a new
+  temporary directory, makes it executable, and runs it at once through the tool under test. In
+  `wait-for-pr-review` the script is the fake `gh` (`Sandbox::with_pull`). In
+  `shipped-features-check` it is `fake-cargo`, passed through the `CARGO` environment variable.
+- Cargo runs the tests of one test binary in parallel threads, and every one of these tests starts
+  child processes.
+- #2822 already recorded flaky fake-`gh` scenarios in the same file: "a fake script that fails to
+  start", one failing run in seven full runs of `cargo test --test cli`
+  (`docs/issues/closed/2822-2003-wait-for-pr-review-gh-option/manual-verification-evidence.md`).
+  #2822 left it to "a separate issue". No such issue was found; this one takes it for the tests
+  named here.
+- F1 waits a fixed 500 ms after the `wait_started` record and then sends `SIGTERM`. It asserts
+  that the fake served no pull request call and no `auth status` call. In `main.rs` the identity
+  lookup runs before the `auth status` check.
+- F4: `FixtureRepository::new` names its root
+  `clippy-allow-reasons-<process id>-<nanosecond timestamp>` under `std::env::temp_dir()`. All
+  tests of the binary share the process id, so only the timestamp keeps the names apart. It then
+  calls `fs::create_dir_all`, which succeeds when the directory already exists. The `git` helper
+  asserts only `"Git command failed"`: it prints neither the command nor its stderr.
+- `pre-push.sh` does not set `TMPDIR`. The #2904 record says the F4 fixture was in `.tmp`, so that
+  session ran with a temporary directory inside the workspace.
+
+### Hypotheses to check
+
+- H1 (F1, F2, F3): the script sometimes cannot be started because another test thread forks a
+  child while the script file is still open for writing, and the kernel refuses to execute a file
+  that is open for writing ("Text file busy"). This matches "a fake script that fails to start" in
+  the #2822 evidence, but nobody has captured the error text.
+- H2 (F1): when the lookup ends early for any reason (for example H1), the poller goes on to
+  `auth status` within the 500 ms sleep, and the assertion on `auth status` fails. The fixed sleep
+  may also be too short or too long under load.
+- H3 (F4): two fixtures get the same root name, or a root is left over from an earlier run, and
+  two `git init` calls meet in one directory.
+
+## Scope
+
+### In Scope
+
+- Find out which test F3 is.
+- Reproduce each of F1 to F4 and record the failure output.
+- Find and fix the cause of each, in the test or in the tool, following the `fix-bug` skill.
+- For F4, the two changes the EPIC finding proposes (see above).
+- A check, after the fixes, that the same reproduction no longer fails.
+
+### Out of Scope
+
+- Other flaky tests, unless the same cause explains them. If one cause is shared (for example H1),
+  the fix covers every test that uses the shared fixture.
+- Changing what the pre-push hook runs, or adding a retry to it.
+- Changing the behaviour of the tools, unless a tool defect is the cause.
+- The tracker's own integration tests and their shared resources: those belong to EPIC #2392.
+
+## Architectural Decisions
+
+- Related ADRs: none known.
+- ADRs to create: `None known`.
+
+### Open Decisions
+
+The maintainer has not decided these. Each has a recommendation.
+
+**D1. How to reproduce.**
+
+- Option A: repeat the one test binary in a loop (`cargo test -p <package> --test cli`) while a
+  full workspace test run loads the machine.
+- Option B: repeat the test step of the pre-push hook itself.
+- Recommendation: A first, because one round is short. Use B when A does not show the failure,
+  because B is the condition in which the failures were seen. The number of rounds is not fixed
+  here; the implementer records the number used and the number that failed.
+
+**D2. What to do when a failure cannot be reproduced.**
+
+- Option A: record the attempt as infeasible (commands, number of rounds, blocking constraint), as
+  the `fix-bug` skill asks, make the test report its own failure clearly (the command and the error
+  text), and close that item. A later failure then explains itself.
+- Option B: keep the issue open until the failure is seen again.
+- Recommendation: A.
+
+**D3. One pull request or several.**
+
+- Option A: one pull request for all four.
+- Option B: one pull request for each independent cause.
+- Recommendation: B. The four items are independent unless H1 is true, and a small pull request is
+  easier to review. If H1 explains F1, F2 and F3, they share one pull request.
+
+## Design and Ownership Review
+
+The work touches test fixtures that own child processes and temporary directories. Before a
+fixture is changed, the implementer writes down for it:
+
+- who creates the script or the directory, who starts the child, and who removes them;
+- that no child outlives its test, also when the test fails;
+- the deadline that bounds every wait (today F1 uses a fixed 500 ms sleep and the poller's own
+  `--timeout-seconds`); and
+- a design-review checkpoint after the first fixed test, before the same change is applied to the
+  other tests that share the fixture.
+
+No private type is prescribed here.
+
+## Bug-Fix Process
+
+Follow `.claude/skills/fix-bug/SKILL.md` for each of F1 to F4, in this order:
+
+1. Analysis and local hypothesis (H1 to H3 above are starting points).
+2. Reproduction against the real test binary, recorded in issue-local
+   `manual-verification-evidence.md` with the command, the toolchain, the number of rounds and the
+   failure output. Reproduction outcome today: **not attempted** for any of the four. This
+   specification was written to synchronize the repository with GitHub, and nobody implements now.
+   The reproduction is the first task of each item.
+3. Regression-test boundary (see below).
+4. Red evidence: the recorded failing rounds before the fix.
+5. The fix.
+6. Green evidence and the like-for-like recheck: the same loop, the same load, after the fix.
+
+## Regression Test Strategy
+
+The flaky test is itself the maintained test. The red evidence is the failure rate of the
+reproduction loop before the fix; the green evidence is the same loop after the fix with no
+failure. A loop cannot prove that a rare failure is gone, so the evidence must also name the cause
+and show why the fix removes it.
+
+When the cause is at a seam that a unit test can reach (for example the helper that creates a
+fixture root, or the helper that writes and starts a script), add a deterministic unit test at that
+seam and show it red before the fix. When no deterministic test is practical, record why.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+Strategy: independent work streams, one for each test, because the four items do not depend on
+each other unless H1 is true. Each stream follows the `fix-bug` order.
+
+| ID  | Status | Task                                                    | Notes / Expected Output                                                                                                                                                                         |
+| --- | ------ | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1  | TODO   | Decide D1, D2 and D3 with the maintainer                | The three decisions are recorded in this specification.                                                                                                                                         |
+| T2  | TODO   | F3: find out which test "gh_identity" is                | The test name, with its source (the session's report or a new failing run), is recorded here. If it cannot be found, F3 is closed as not identified and the reason is recorded.                 |
+| T3  | TODO   | F1: reproduce the `SIGTERM` lookup test failure         | Command, rounds, failures and the failure output in `manual-verification-evidence.md`, or the infeasibility record.                                                                             |
+| T4  | TODO   | F1: design review of the fix                            | The cause is named. The fix is compared with at least one alternative. The ownership points of the Design and Ownership Review are written down.                                                |
+| T5  | TODO   | F1: fix and recheck                                     | The loop of T3 runs again with no failure. Evidence recorded.                                                                                                                                   |
+| T6  | TODO   | F2: reproduce the `shipped-features-check` test failure | As T3.                                                                                                                                                                                          |
+| T7  | TODO   | F2: design review of the fix                            | As T4. Says whether the cause is the same as F1's.                                                                                                                                              |
+| T8  | TODO   | F2: fix and recheck                                     | As T5, with the loop of T6.                                                                                                                                                                     |
+| T9  | TODO   | F3: reproduce the failure of the test found in T2       | As T3. Depends on T2.                                                                                                                                                                           |
+| T10 | TODO   | F3: design review of the fix                            | As T4. Says whether the cause is the same as F1's.                                                                                                                                              |
+| T11 | TODO   | F3: fix and recheck                                     | As T5, with the loop of T9.                                                                                                                                                                     |
+| T12 | TODO   | F4: reproduce the `clippy-allow-reasons` test failure   | As T3. The evidence quotes the `git` error text.                                                                                                                                                |
+| T13 | TODO   | F4: make the fixture failure explain itself             | The `git` helper's assertion message has the command and its stderr. Creating a fixture root that already exists fails with a message that names the path. A test shows each message.           |
+| T14 | TODO   | F4: design review of the fix                            | As T4. Compares a unique root from the `tempfile` crate (as the two other test files use) with keeping the hand-made name.                                                                      |
+| T15 | TODO   | F4: fix and recheck                                     | As T5, with the loop of T12.                                                                                                                                                                    |
+| T16 | TODO   | Update the EPIC record                                  | The EPIC finding `clippy-allow-reasons-cli-test-flake` names #2972 as its owner and its register row is updated when F4 is done.                                                                |
+| T17 | TODO   | Final verification                                      | `linter all` exits `0`. The pre-push hook passes. Acceptance criteria reviewed.                                                                                                                 |
+
+Test changes use the `write-unit-test` skill. After each test change passes focused validation, a
+recorded design review (prose-first Arrange-Act-Assert) is done before the next test-producing
+task. The work stops for maintainer review after the final test increment, before final
+verification, commit and pull request.
+
+## Commit Points
+
+| Task          | Coherent change set                                      | Commit policy                                        |
+| ------------- | -------------------------------------------------------- | ---------------------------------------------------- |
+| T1, T2        | The decisions and the identified test in this spec       | Commit after the maintainer's answer.                |
+| T3, T6, T9, T12 | The reproduction evidence of one test                  | One commit for each test, before its fix.            |
+| T5            | The fix of F1 and its green evidence                     | Commit after focused validation and required review. |
+| T8            | The fix of F2 and its green evidence                     | Commit after focused validation and required review. |
+| T11           | The fix of F3 and its green evidence                     | Commit after focused validation and required review. |
+| T13           | The self-explaining failure messages of the F4 fixture   | Commit after focused validation and required review. |
+| T15           | The fix of F4 and its green evidence                     | Commit after focused validation and required review. |
+| T16           | The EPIC record                                          | Commit after focused validation.                     |
+
+A design review that changes no file is recorded in the evidence of its task, without an empty
+commit. Every commit uses a Conventional Commit message with the narrow scope and is signed with
+GPG.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [ ] Folder-style spec drafted in `docs/issues/drafts/{short-description}/ISSUE.md`
+- [ ] Spec reviewed and approved by user/maintainer
+- [x] GitHub issue created and issue number added to this spec
+- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+- 2026-12-03 13:27 UTC - AI assistant (Claude Code, Claude Fable 5.2, EPIC #2003 coordinator session) - Specification written after the GitHub issue, which was filed on 2026-11-19 without one, to synchronize the repository with GitHub. Not yet reviewed by the maintainer. Claims checked on `develop` at `939c3dd79`.
+
+## Acceptance Criteria
+
+- [ ] AC1: The test reported as "gh_identity" (F3) is named in this specification, or F3 is closed
+      as not identified with the reason recorded.
+- [ ] AC2: For each of F1 to F4, `manual-verification-evidence.md` records the reproduction
+      command, the toolchain, the number of rounds, the number of failures and the failure output,
+      or the infeasibility record that the `fix-bug` skill asks for.
+- [ ] AC3: For each reproduced failure, the cause is named and the fix removes that cause. The
+      same loop, with the same load and at least the same number of rounds, runs after the fix with
+      no failure.
+- [ ] AC4: For each failure that was not reproduced, the test now reports the command it ran and
+      the error text when it fails (decision D2).
+- [ ] AC5: The `git` helper of `contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs`
+      reports the command and its stderr when a `git` command fails, and a fixture root that
+      already exists is reported as an error that names the path.
+- [ ] AC6: No test was removed, ignored or given a retry to make it pass.
+- [ ] AC7: The EPIC finding `clippy-allow-reasons-cli-test-flake` names #2972 as its owner and
+      its state matches the result of F4.
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] Documentation is updated when behavior/workflow changes
+
+## Verification Plan
+
+Define verification before implementation starts and execute it before closing the issue.
+
+### Automatic Checks
+
+- `linter all`
+- `cargo test -p wait-for-pr-review`
+- `cargo test -p shipped-features-check`
+- `cargo test -p clippy-allow-reasons`
+- The pre-push hook: `./contrib/dev-tools/git/hooks/pre-push.sh`
+
+### Manual Verification Scenarios
+
+Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+
+The loop of each scenario is the one decision D1 selects. The commands below are Option A.
+
+| ID  | Scenario                             | Human-oriented command/steps                                                                                                                                                                                              | Expected Result                                                              | Status | Evidence                                     |
+| --- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------ | -------------------------------------------- |
+| M1  | F1 before and after the fix          | While `cargo +stable test --workspace --all-targets --all-features` runs in a second terminal, repeat `cargo test -p wait-for-pr-review --test cli it_should_stop_on_sigterm_during_the_lookup` and count the failures.     | Before: at least one failure with its output. After: no failure.             | TODO   | `manual-verification-evidence.md` section V1 |
+| M2  | F2 before and after the fix          | Same load. Repeat `cargo test -p shipped-features-check --test cli it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output`.                                                              | As M1.                                                                       | TODO   | `manual-verification-evidence.md` section V2 |
+| M3  | F3 before and after the fix          | Same load. Repeat `cargo test -p wait-for-pr-review --test cli <the test found in T2>`.                                                                                                                                    | As M1.                                                                       | TODO   | `manual-verification-evidence.md` section V3 |
+| M4  | F4 before and after the fix          | Same load. Repeat `cargo test -p clippy-allow-reasons --test cli`.                                                                                                                                                         | As M1. A failure before the fix of T13 may show only `Git command failed`.   | TODO   | `manual-verification-evidence.md` section V4 |
+| M5  | The F4 failure message               | Make one fixture `git` command fail on purpose in a temporary local edit (not committed) and run `cargo test -p clippy-allow-reasons --test cli`.                                                                          | The failure message shows the `git` command and its stderr.                  | TODO   | `manual-verification-evidence.md` section V5 |
+| M6  | The pre-push hook                    | Run `./contrib/dev-tools/git/hooks/pre-push.sh` on the fixed branch.                                                                                                                                                       | Every step passes.                                                           | TODO   | `manual-verification-evidence.md` section V6 |
+
+Notes:
+
+- Manual verification is mandatory even when automated tests pass.
+- Every recorded command result names the Rust toolchain that produced it, and the machine load
+  under which it ran.
+- Create `manual-verification-evidence.md` from
+  `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` when executing these scenarios. Record the
+  actual commands, the number of rounds and the output there.
+- If a scenario fails, record the failure and the diagnosis in the progress log before proceeding.
+
+### Disposable Verification Scripts
+
+A loop script that repeats one test command and counts the failures may be used. If one is used,
+it is kept in this folder, named in the evidence file, and removed or kept by the implementer's
+decision recorded there. A shell loop is enough; it is not a maintained test, because it measures
+a failure rate and does not assert a behaviour.
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence |
+| ----- | ---------------------- | -------- |
+| AC1   | TODO                   |          |
+| AC2   | TODO                   |          |
+| AC3   | TODO                   |          |
+| AC4   | TODO                   |          |
+| AC5   | TODO                   |          |
+| AC6   | TODO                   |          |
+| AC7   | TODO                   |          |
+
+## Risks and Trade-offs
+
+- A rare failure may not show in a loop of practical length. Then the cause stays a hypothesis.
+  Decision D2 says what is delivered in that case.
+- A loop with no failure after a fix is not a proof. The evidence must name the cause.
+- The failures were seen under the load of the whole test suite. A loop without that load may
+  never fail and would then say nothing.
+- The reports of F1, F2 and F3 come from session notes that are not in the tree. The test of F3
+  may never be identified.
+- Assumption: the four items are independent. If H1 is true, one fixture change fixes several
+  tests, and the same pattern may exist in other test files that write and run a script.
+- A fix that only makes a wait longer hides the cause and makes the suite slower. The design
+  review of each fix must say why the fix is not such a change.
+
+## Implementation Completion Review
+
+After implementation, compare the result with this specification. Record
+invalidated assumptions, material design changes, unexpected validation
+findings, and reusable lessons.
+
+- Retrospective: `Not yet assessed`
+- If needed, create `implementation-retrospective.md` from the repository
+  template at `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this issue
+  specification's directory.
+- If no retrospective is needed, add a concise progress-log entry explaining
+  why the work had no material discovery.
+- When an independent reviewer receives this folder-style specification, it
+  writes its result as a JSON reply file in the `agent-replies/` folder of the
+  specification, named `<agent>-<subject>-r<round>.json` and validated against
+  `docs/schemas/agent-reply-v1.schema.json`.
+
+## References
+
+- Related issues: #2003 (parent EPIC), #2822 (recorded the flaky fake-`gh` scenarios), #2866 and
+  #2904 (the sessions that reported the failures), #2392 (test isolation of the tracker's own
+  tests, out of scope here)
+- Related PRs: #2892, #2963 (the pull requests whose pushes were rejected)
+- EPIC finding: `docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md`, section
+  "Findings Without an Owning Subissue", register label `clippy-allow-reasons-cli-test-flake`
+- Related ADRs: none
