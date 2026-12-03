@@ -51,11 +51,12 @@ Reviews processed: coderabbitai[bot] 6179191768 (COMMENTED; F1 as an outside-dif
 - Current-tree verification: `grep -rn "drafts/num-want-parity" docs` finds only the spec's own historical checkpoint line.
 - Resolution reference: docs(issues): point the scrape-cap sibling row at the open num_want spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3174#issuecomment-7393447773
 
 ## Processing Log
 
 - 2026-12-03 21:49 UTC - Started audit for review 6179191768 (coderabbitai[bot], submitted 2026-12-03 21:48 UTC on the head whose last commit is `docs(issues): move the num_want parity spec to open for #3173`). Verified F1 against the tree and fixed it.
+- 2026-12-03 21:53 UTC - Pushed round 1 (head commit `docs(pr-reviews): record review round 1 of PR 3174`), posted the consolidated response https://github.com/torrust/torrust-tracker/pull/3174#issuecomment-7393447773 and updated the PR description; recorded the reply URL.
 
 ## Completion Rules
 
