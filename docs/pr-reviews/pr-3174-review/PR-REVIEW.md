@@ -32,12 +32,17 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Reviews processed: coderabbitai[bot] 6179191768 (COMMENTED; F1 as an outside-diff comment in its body, no inline thread). The rest of its body is the fix prompt for F1 and tool settings. Round 2: coderabbitai[bot] 6179287465 (COMMENTED; F2 inline). The CodeRabbit conversation comment 7393291148 is a walkthrough summary whose only concern is F1 and has no row.
+Reviews processed: coderabbitai[bot] 6179191768 (COMMENTED; F1 as an outside-diff comment in its body, no inline thread). The rest of its body is the fix prompt for F1 and tool settings. Round 2: coderabbitai[bot] 6179287465 (COMMENTED; F2 inline, F3 as an outside-diff comment in its body).
+
+Round 3: da2ce7 6179681026 (APPROVED; F4 and F5 inline). F4 raises the point of F3 again. The rest of its body is a summary, checks and verdict. The CodeRabbit conversation comment 7393291148 is a walkthrough summary whose only concern is F1 and has no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3174-f1 | coderabbitai[bot] | Minor | link-integrity | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F2 | review-finding:pr-3174-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3174-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F4 | review-finding:pr-3174-f4 | da2ce7 | Minor | documentation | RE_RAISE_OF:F3 | FIXED | RESOLVED |
+| F5 | review-finding:pr-3174-f5 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -67,12 +72,52 @@ Reviews processed: coderabbitai[bot] 6179191768 (COMMENTED; F1 as an outside-dif
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3174#discussion_r4792140561
 
+### F3 - The sibling status prose contradicts the edited row
+
+- PR number: 3174
+- Source review ID: 6179287465
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3174#pullrequestreview-6179287465
+- Concern: Lines 45-46 and 55-56 of `docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md` say every sibling has no issue number and that none of their spec PRs is merged, while the row edited for F1 names issue #3173.
+- Solution: The prose now says, with a UTC time, which siblings are drafts in open PRs (`ip`, rejection counter), which are merged with an issue (`port = 0` #3169, `num_want` #3173), and that only the two open ones have paths missing from `develop`.
+- Current-tree verification: `gh-bot pr view` reports #3144 and #3146 merged and #3142 and #3148 open; `git ls-tree torrust/develop` has the `port = 0` and `num_want` draft folders and not the `ip` or rejection-counter ones.
+- Resolution reference: docs(issues): say which scrape-cap siblings are merged
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-F3
+
+### F4 - The edited row contradicts the prose around the table
+
+- PR number: 3174
+- Source review ID: 6179681026
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3174#discussion_r4792405250
+- Concern: Same as F3; it adds that the `port = 0` statements were already stale at the merge base.
+- Solution: Fixed with F3.
+- Current-tree verification: `gh-bot pr view` reports #3144 and #3146 merged and #3142 and #3148 open; `git ls-tree torrust/develop` has the `port = 0` and `num_want` draft folders and not the `ip` or rejection-counter ones.
+- Resolution reference: docs(issues): say which scrape-cap siblings are merged
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-F4
+
+### F5 - The record omits the second finding of review 6179287465
+
+- PR number: 3174
+- Source review ID: 6179681026
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3174#discussion_r4792405265
+- Concern: The round 2 summary named one inline finding of review 6179287465 and had no row for its outside-diff finding.
+- Solution: Added F3 for it, named it in the round 2 summary, and answered it in the consolidated response.
+- Current-tree verification: Review 6179287465's body lists two actionable comments; this record has a row for each (F2, F3).
+- Resolution reference: docs(pr-reviews): record review round 3 of PR 3174
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-F5
+
 ## Processing Log
 
 - 2026-12-03 21:49 UTC - Started audit for review 6179191768 (coderabbitai[bot], submitted 2026-12-03 21:48 UTC on the head whose last commit is `docs(issues): move the num_want parity spec to open for #3173`). Verified F1 against the tree and fixed it.
 - 2026-12-03 21:53 UTC - Pushed round 1 (head commit `docs(pr-reviews): record review round 1 of PR 3174`), posted the consolidated response https://github.com/torrust/torrust-tracker/pull/3174#issuecomment-7393447773 and updated the PR description; recorded the reply URL.
 - 2026-12-03 21:57 UTC - Started round 2 for review 6179287465 (coderabbitai[bot], submitted 2026-12-03 21:55 UTC). Fixed F2 in F1's verification line.
 - 2026-12-03 22:00 UTC - Pushed round 2 (head commit `docs(pr-reviews): record review round 2 of PR 3174`), replied on the F2 thread and resolved it; recorded the reply URL.
+- 2026-12-03 22:27 UTC - Started round 3 for review 6179681026 (da2ce7, submitted 2026-12-03 22:25 UTC, APPROVED). It showed that round 2 missed the outside-diff finding of review 6179287465; recorded it as F3, with F4 and F5. Correction (F5): the Findings summary was edited in place to name F3 under round 2; nothing else in it changed.
 
 ## Completion Rules
 
