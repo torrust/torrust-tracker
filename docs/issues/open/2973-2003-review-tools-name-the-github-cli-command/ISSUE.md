@@ -9,7 +9,7 @@ github-issue: 2973
 spec-path: docs/issues/open/2973-2003-review-tools-name-the-github-cli-command/ISSUE.md
 branch: "2973-review-tools-name-the-github-cli-command"
 related-pr: null
-last-updated-utc: "2026-12-03 13:29"
+last-updated-utc: "2026-12-03 14:42"
 semantic-links:
   skill-links:
     - create-issue
@@ -128,7 +128,8 @@ scripts of `resolve-review-threads` were "not checked one by one"; the table abo
 - Choosing or naming any account, role or wrapper command in the tools. The tools name no
   account; the caller chooses.
 - Changing what the tools check or write, their exit codes, or their output records, except for
-  the added field or line that reports the command.
+  the added field or line that reports the command, the login lookup if decision D2 selects it,
+  and the failed listing if decision D5 selects option A.
 - Catching the uncaught `gh` failure of G1's comment listing, unless the maintainer adds it
   (decision D5).
 
@@ -324,8 +325,10 @@ maintainer decides otherwise.
       split, and no shell runs it. An empty value is a usage error.
 - [ ] AC3: Each tool reports the command it ran. The three scripts that write also report the
       login, or no login when the lookup fails, and a failed lookup does not stop them.
-- [ ] AC4: Apart from the report of AC3, the output, the exit codes and the GitHub calls of each
-      tool are unchanged for the default command.
+- [ ] AC4: For the default command, the output, the exit codes and the GitHub calls of each tool
+      are unchanged, with these intended exceptions only: the report of AC3; the one login lookup
+      call (`api user`) that the three writing scripts make for AC3; and the exit code and the
+      message of the failed listing of AC6.
 - [ ] AC5: The tests of a custom command reach the fake command only through `--gh-command`. No
       test puts a stand-in named `gh` on `PATH` for it.
 - [ ] AC6: A failed comment or review listing in `validate-audit-record.py` exits `2` and names
