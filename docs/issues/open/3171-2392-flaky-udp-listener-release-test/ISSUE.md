@@ -147,9 +147,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | TODO | Name the holder and choose the regression boundary | Evidence of which task or clone holds the socket; decision recorded in the progress log. |
-| T2 | TODO | Add the deterministic regression test and see it red | Red output recorded. |
+| T2 | TODO | Add the deterministic regression test and see it red | Red output recorded. Follows the `write-unit-test` progressive loop and its prose-first Arrange-Act-Assert design review before the maintainer reviews it; stop for that review before final verification and commit. |
 | T3 | TODO | Fix the release ordering (or document the unavoidable delay) | Smallest production change; green regression test. |
-| T4 | TODO | Tighten the app test to assert the HTTP startup error | The test fails for any other error. |
+| T4 | TODO | Tighten the app test to assert the HTTP startup error | The test fails for any other error. Same loop and prose-first review as T2, completed before T5 starts, with the maintainer-review stop before final verification and commit. |
 | T5 | TODO | Repeated-run recheck under load | Acceptance criteria AC2 evidence. |
 
 ## Commit Points
