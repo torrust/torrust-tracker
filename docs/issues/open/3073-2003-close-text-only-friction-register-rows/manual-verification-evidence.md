@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
-last-updated-utc: "2026-12-02 01:24"
+last-updated-utc: "2026-12-03 07:53"
 ---
 
 # Manual Verification Evidence
@@ -99,7 +99,7 @@ The cited passages support the corresponding changed text. No planned row was al
 | `cleanup-completed-issues-pr-body-omits-required-items` | `.claude/skills/cleanup-completed-issues/SKILL.md` | .claude/skills/open-pull-request/SKILL.md:180 PR body must include: | Verified |
 | `issues-closed-readme-legacy-skill-paths` | `docs/issues/closed/README.md` | .github/skills/README.md:3 The agent skills moved to [.claude/skills/](../../../../.claude/skills/README.md) in | Verified |
 | `link-convention-issue-spec-rule-restated-thrice` | `docs/skills/semantic-skill-link-convention.md` | AGENTS.md:113 6. Documentation single source of truth: do | Verified |
-| `semantic-link-convention-skill-placement-unstated` | `docs/skills/semantic-skill-link-convention.md` | contrib/dev-tools/checks/frontmatter-validator/src/lib.rs:127 /// Repository-owned documents validate top-level semantic-links. Externally | Verified |
+| `semantic-link-convention-skill-placement-unstated` | `docs/skills/semantic-skill-link-convention.md` | contrib/dev-tools/checks/frontmatter-validator/src/repository.rs:81-87 `ownership` treats `SKILL.md` as externally governed and other files as repository-owned. | Verified |
 | `write-markdown-docs-checklist-requires-optional-frontmatter` | `.claude/skills/write-markdown-docs/SKILL.md` | .claude/skills/write-markdown-docs/SKILL.md:66 Frontmatter use in docs/ varies by document | Verified |
 | `actions-update-commit-allowlist-condition-conflict` | `.claude/skills/update-github-workflow-actions/SKILL.md` | .claude/skills/update-github-workflow-actions/SKILL.md:31 - When an organization allowed-actions policy update | Verified |
 | `actions-update-skill-link-step-reads-as-add` | `.claude/skills/update-github-workflow-actions/SKILL.md` | .github/workflows/labels.yaml:2 # skill-link: update-github-workflow-actions | Verified |
@@ -178,7 +178,7 @@ M2 passed. The hook's static `STEPS` array also has the same thirteen executable
 
 - Goal: open each changed file on the pushed branch and follow every link and anchor this implementation adds.
 - Initial state: the implementation branch was published with the same tree as this checkout's prepared tip.
-- Status: `IN_PROGRESS`; browser navigation passed at the observed thirty-two-file tip. The review audit page rendered and its link targets were found later, but navigation to the named comments in the viewport was not established.
+- Status: `IN_PROGRESS`; browser navigation passed at the observed thirty-two-file tip. The review audit page rendered and its link targets were found later, but navigation to the named comments in the viewport was not established. The new retrospective page awaits publication and observation.
 
 On the published branch, open every changed file page below in a browser, including the review audit and any other conditional artifact once added. Follow every link occurrence the pull request adds from its source page, including any added by a conditional artifact. A relative link passes when it opens the named file and its anchor selects the heading or passage the source sentence names; the external link passes when its destination opens. Record the published ref, observation time, each source and destination, and any failure. A later branch change that adds or alters a link requires repeating the affected observation. The thirty-two existing pages and their 37 added link occurrences have been observed. The review audit's page and 31 link occurrences were inspected, but their navigation remains to be verified.
 
@@ -207,8 +207,9 @@ Pages to open on the published branch:
 - `docs/discussions/AGENTS.md`
 - `docs/issues/closed/README.md`
 - `docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md`
+- `docs/issues/open/3073-2003-close-text-only-friction-register-rows/implementation-retrospective.md` (once published)
 - `docs/issues/open/3073-2003-close-text-only-friction-register-rows/manual-verification-evidence.md`
-- `docs/pr-reviews/pr-3130-review/PR-REVIEW.md` (once committed)
+- `docs/pr-reviews/pr-3130-review/PR-REVIEW.md` (published)
 - `docs/release-process/workspace-packages.md`
 - `docs/skills/semantic-skill-link-convention.md`
 - `docs/templates/AGENT-REVIEW-REPORTS.md`
@@ -365,10 +366,10 @@ The audit validator was run against the published audit and the forge's comment 
 
 ## File-set assessment
 
-The sixteen prepared commits change exactly the thirty files planned under T1 to T15. The hook changes by one comment in `STEPS`, with its thirteen executable entries unchanged. The issue specification and this evidence file make the base plan thirty-two files. The committed pull-request review audit adds one process artifact, bringing the branch to thirty-three changed files.
+The sixteen prepared commits change exactly the thirty files planned under T1 to T15. The hook changes by one comment in `STEPS`, with its thirteen executable entries unchanged. The issue specification and this evidence file make the base plan thirty-two files. The committed pull-request review audit and issue-local retrospective add two allowed artifacts, bringing the branch to thirty-four changed files.
 
-No implementation retrospective is presently required: the row changes remain supported by their bases, no specification decision changed, and the replay produced no reusable lesson. No issue-local agent reply file or legacy review report is presently required by this work. Add each such file only if its condition occurs; pull-request review findings use the separate audit record.
+The issue-local retrospective records reusable lessons found during review after the earlier no-retrospective assessment. No issue-local agent reply file or legacy review report is presently required by this work. Add each such file only if its condition occurs; pull-request review findings use the separate audit record.
 
 ## Failures and Follow-up
 
-M3's rendered-page and anchor checks passed by the API method, and browser navigation passed at the observed thirty-two-file tip. The published review audit page rendered with 31 link occurrences; the pull request loaded, and the issue and review-comment targets appeared, the latter after the conversation's hidden entries were loaded. Navigation that placed the named comments in view was not established. Any later conditional artifact also needs observation if added. The earlier pre-push hook exited 1 at the stable-toolchain step, then later runs passed all six checks after the stable toolchain was installed. Published audit revisions through thirteen rows passed node checks; the twelve- and thirteen-row audits passed validation. This evidence change still needs node checks, and the changed audit detail needs validation against the current comment list. No issue-local agent reply artifact was required by this work.
+M3's rendered-page and anchor checks passed by the API method, and browser navigation passed at the observed thirty-two-file tip. The published review audit page rendered with 31 link occurrences; the pull request loaded, and the issue and review-comment targets appeared, the latter after the conversation's hidden entries were loaded. Navigation that placed the named comments in view was not established. The new retrospective page also needs observation after publication. Any later conditional artifact needs observation if added. The earlier pre-push hook exited 1 at the stable-toolchain step, then later runs passed all six checks after the stable toolchain was installed. Published audit revisions through thirteen rows passed node checks; the twelve- and thirteen-row audits passed validation. This evidence change still needs node checks, and the changed audit detail needs validation against the current comment list. No issue-local agent reply artifact was required by this work.
