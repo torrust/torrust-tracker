@@ -27,8 +27,28 @@ the fix) is not run yet.
 
 #### Steps Performed
 
-1. Test alone, 200 times: `$BIN <test name> --exact`.
-2. Whole lib test binary (all tests in one process), 300 times: `$BIN`, counting non-zero exits.
+0. Built the binary and selected it, from the repository root:
+
+   ```bash
+   cargo test -p torrust-tracker --lib --no-run
+   BIN=$(ls -t target/debug/build/torrust-tracker/*/out/torrust_tracker_lib-* | grep -v '\.d$' | head -1)
+   T=app::tests::it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails
+   ```
+
+1. Test alone, 200 times:
+
+   ```bash
+   fa=0; for i in $(seq 200); do $BIN $T --exact >/dev/null 2>&1 || fa=$((fa+1)); done; echo "isolated fails=$fa/200"
+   ```
+
+2. Whole lib test binary (all tests in one process), 300 times, counting non-zero exits and
+   collecting the failed test names and panic messages (`$S` is a scratch directory):
+
+   ```bash
+   fb=0; for i in $(seq 300); do $BIN >$S/b.log 2>&1 || { fb=$((fb+1)); sed -n '/^failures:$/,/^test result/p' $S/b.log | grep '^    ' >>$S/fails.txt; grep -h "panicked at" -A1 $S/b.log | grep -v panicked | grep -v '^--' >>$S/msgs.txt; }; done; echo "suite fails=$fb/300"
+   ```
+
+   The post-fix recheck (V3) runs the same step 2 with `seq 1000`.
 
 #### Observed Result
 
