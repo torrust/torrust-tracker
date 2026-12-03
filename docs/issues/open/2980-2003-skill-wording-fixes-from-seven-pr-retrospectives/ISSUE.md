@@ -9,7 +9,7 @@ github-issue: 2980
 spec-path: docs/issues/open/2980-2003-skill-wording-fixes-from-seven-pr-retrospectives/ISSUE.md
 branch: "2980-skill-wording-fixes-from-seven-pr-retrospectives"
 related-pr: null
-last-updated-utc: "2026-12-03 14:49"
+last-updated-utc: "2026-12-03 15:48"
 semantic-links:
   skill-links:
     - create-issue
@@ -222,7 +222,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T6   | `.claude/skills/commit-changes/SKILL.md`, only under D2 Option A | One commit after the pre-commit hook passes. Under D2 Option B, no own commit: W2 is in the T5 commit. |
 | T7   | `.claude/skills/fix-bug/SKILL.md`; `.claude/skills/write-unit-test/SKILL.md` in its own commit if D3 is Option B | One commit per skill. |
 | T8   | `.claude/skills/create-issue/SKILL.md`, `docs/templates/ISSUE.md` and `docs/skills/semantic-skill-link-convention.md` | One commit: the three files state one convention. |
-| T9   | `.claude/skills/process-pr-review/SKILL.md` and `docs/templates/PR-REVIEW-TEMPLATE.md`, only under D5 Option A | One commit: the two files must agree. |
+| T9   | `.claude/skills/process-pr-review/SKILL.md` and `docs/templates/PR-REVIEW-TEMPLATE.md`, only under D5 Option A. If T9 adds a check to `contrib/dev-tools/checks/agent-review-report-contract` (Regression Test Strategy), the changed files of that checker belong to this change set | One commit: the two files must agree. If T9 adds the check, the check is in the same commit as the text it guards. Its red run happens before the text is fixed and is recorded in the evidence, and the commit comes after the test-design review and the maintainer review of the check. |
 | T11  | `manual-verification-evidence.md` and this specification's tracking sections | One `docs(issues)` commit. |
 
 Each commit body names the items it closes and, for each, the retrospective sentence it rests on. No task adds or changes tests, so the progressive test-development loop of `create-issue` does not apply. The one exception is T9 under D5 Option A, if it adds a check to the report-contract checker (Regression Test Strategy): that check then follows the loop, with the `write-unit-test` skill, the recorded prose-first Arrange-Act-Assert review and the stop for maintainer review. Each commit uses a Conventional Commit message and is signed with GPG.
