@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/announce-port-zero-udp-http-parity/ISSUE.md
 branch: "port-zero-parity-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 16:36"
+last-updated-utc: "2026-12-03 16:38"
 semantic-links:
   skill-links:
     - create-issue
@@ -109,16 +109,21 @@ the counter lands.
 
 ## Decisions
 
-The maintainer (`josecelano`) gave these decisions on 2026-12-03 (UTC) to the agent session that
-owns PR #3144, outside GitHub, in answer to the open questions of the first draft. That session
-writes them here; this section is their record, and the maintainer's `ACK` of a head that contains
-it confirms them. No GitHub comment holds them.
+The maintainer (`josecelano`) gave these four decisions in the session chat of the agent session
+that owns PR #3144, on 2026-12-03 between 13:27 and 13:30 UTC, in answer to the open questions of
+the first draft. They were not given in a PR review, and no GitHub comment holds them. This section
+is their record; the repository is the source of truth.
 
-1. Verdict: **reject** `port = 0` on both protocols.
-2. Place: **the first project-owned conversion** on both protocols, per ADR rule 6. The UDP parser
-   check is removed, so the wire parser accepts what BEP 15 allows.
-3. Type: **bug**.
-4. Parent: **none** (`epic: null`), like the sibling follow-ups.
+### Decision log
+
+| Date and time (UTC) | Decision | Given by |
+| ------------------- | -------- | -------- |
+| 2026-12-03 13:27 | 1. Verdict: **reject** `port = 0` on both protocols. | Maintainer, session chat |
+| 2026-12-03 13:28 | 2. Place: **the first project-owned conversion** on both protocols, per ADR rule 6. The UDP parser check is removed, so the wire parser accepts what BEP 15 allows. | Maintainer, session chat |
+| 2026-12-03 13:29 | 3. Type: **bug**. | Maintainer, session chat |
+| 2026-12-03 13:30 | 4. Parent: **none** (`epic: null`), like the sibling follow-ups. | Maintainer, session chat |
+
+The times are those of the maintainer's answers in the session transcript.
 
 Consequences of decision 2 on UDP, accepted with it:
 
@@ -255,6 +260,7 @@ before T4, final verification and the pull request.
 - 2026-12-02 17:55 UTC - Claude Code (Claude Sonnet 5.5) - Verified the finding on `develop` and drafted this specification - `packages/udp-protocol/src/request.rs`, `packages/http-protocol/src/v1/requests/announce.rs`
 - 2026-12-03 13:45 UTC - Claude Code (Claude Opus 5.5) - Reproduced on a real tracker (outcome Reproduced); recorded the maintainer's decisions (reject on both, at the first project-owned conversion, bug, no parent); addressed the first review of PR #3144 - [manual-verification-evidence.md](manual-verification-evidence.md)
 - 2026-12-03 16:36 UTC - Claude Code (Claude Opus 5.5) - Addressed the second `da2ce7` review of PR #3144: the Decisions section now says where the decisions were given and what confirms them; the test-development paragraph adds the pattern catalog, the helper-boundary rule and the Task Reviewer
+- 2026-12-03 16:38 UTC - Claude Code (Claude Opus 5.5) - On the maintainer's instruction (relayed by the EPIC #1347 coordinator session), rewrote the Decisions section: the decisions were given in the session chat between 13:27 and 13:30 UTC, not in a PR review, and are now a dated decision log; this replaces the sentence of the previous entry about the `ACK` confirming them
 
 ## Acceptance Criteria
 
