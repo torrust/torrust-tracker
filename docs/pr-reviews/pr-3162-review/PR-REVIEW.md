@@ -159,7 +159,7 @@ F29 to F33 are the five findings of da2ce7's review 6172743509 (`APPROVED`), in 
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4785975763
 - Concern: The 2980 specification counts 265 rows `NO_ACTION` with `SUPERSEDED` and 37 with `RESOLVED` (302). The reviewer recomputed 271 and 39 (310).
 - Solution: Recomputed over the Findings rows of the 490 `PR-REVIEW.md` files under `docs/pr-reviews/`: 271 and 39. Both places in the specification use these figures and the first names the scope of the count.
-- Current-tree verification: A script that reads every table row whose last two cells are a disposition and a thread state counted 271 `NO_ACTION`/`SUPERSEDED`, 39 `NO_ACTION`/`RESOLVED` and 1 `SUPERSEDED`/`SUPERSEDED` in 490 files.
+- Current-tree verification: A script that reads every table row whose last two cells are a disposition and a thread state counted 271 `NO_ACTION`/`SUPERSEDED`, 39 `NO_ACTION`/`RESOLVED` and 1 `SUPERSEDED`/`SUPERSEDED` in the 490 `PR-REVIEW.md` files of the base commit `939c3dd79`. The current tree has 491 such files: the extra one is this record, which the count does not include.
 - Resolution reference: docs(issues): [#2980] correct the counts of NO_ACTION audit rows
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4786137283
