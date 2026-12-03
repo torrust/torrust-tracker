@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
-last-updated-utc: "2026-12-03 07:53"
+last-updated-utc: "2026-12-03 07:56"
 ---
 
 # Manual Verification Evidence
@@ -265,6 +265,8 @@ At 2026-12-01 23:36–23:45 UTC, a desktop browser at the published tip titled `
 
 At 2026-12-02 01:18 UTC, a signed-out browser with a 1280 by 900 viewport opened the published audit page at the tip titled `docs(pr-reviews): [#3073] record commit-id scan follow-up`. The page rendered its title, sections and thirteen finding rows. It contained 31 external link occurrences, reaching 28 distinct targets: the pull request, the issue comment and 26 review comments. The pull-request page loaded; the issue comment's target element appeared 377 px from the viewport top. After one click on the conversation's "Load more" control, setting the address to each review-comment fragment made all 26 target elements exist with non-zero height; resolved threads expanded. A fresh deep link to one comment in a collapsed, paged-out thread remained at the page top for 20 seconds until the hidden entries were loaded. The later fragment changes did not establish scrolling to the target: positions read after 1.3 seconds were not near the viewport top. This was one signed-out browser and viewport; no signed-in view or other browser was tried. The audit page and target existence are established, but the expected link navigation to the named comments is not, so M3 remains in progress.
 
+At about 2026-12-02 01:26 UTC, a second attempt used the same browser with the conversation entries already expanded. After waits of 2.5 to 4.5 seconds, fragment navigation and clicks on each comment's own permalink made the comment element the page target, but did not change the scroll position. This does not establish navigation that brings the named comments into view; M3 remains in progress.
+
 ## Automatic Verification
 
 The node reported the following results for clean checkouts of the prepared commits. Its Rust toolchain was `rustc 1.102.0-nightly (75a3786af 2026-11-30)` and `cargo 1.102.0-nightly (39eba940b 2026-11-27)`; the linter was version `0.2.0`.
@@ -363,6 +365,8 @@ At each of the three published tips below, `linter all` exited 0 and the full pr
 | `docs(pr-reviews): [#3073] record commit-id scan follow-up` | 01:09:11–01:10:24, 73 s | 01:10:24–01:12:22, 118 s |
 
 The audit validator was run against the published audit and the forge's comment and commit lists. On 2026-12-02 at the tip titled `docs(skills): [#3073] qualify commit-id scan output`, it used 29 review comments and 35 commits; it reported status `ok`, 12 rows, 10 log entries and 0 failures, with exit 0 and wall 6 s, ending at 01:04:57 UTC. At the tip titled `docs(pr-reviews): [#3073] record commit-id scan follow-up`, the reported run used 30 review comments and 36 commits; it reported status `ok`, 13 rows, 13 log entries and 0 failures, with exit 0 and wall 7 s, ending at 01:13:42 UTC. The first result is in the validator output; the second is reported with the browser observation. Both results cover the audit as published at their named tips, before this evidence change.
+
+On 2026-12-02, the node checked the imported but unpublished tip titled `docs(issues): [#3073] record audit-page observation and node checks` in a clean checkout. With that change staged on its parent, `TORRUST_GIT_HOOKS_LOG_DIR=.tmp ./contrib/dev-tools/git/hooks/pre-commit.sh` ran 01:27:29–01:29:01 UTC (wall 92 s), printed thirteen passing checks and exited 0. `linter all` ran at the tip 01:29:01–01:30:23 UTC (wall 82 s), reported passing Markdown, local-link, YAML, TOML, spelling, Clippy, Rust formatting and shell checks, and exited 0. `TORRUST_GIT_HOOKS_LOG_DIR=.tmp ./contrib/dev-tools/git/hooks/pre-push.sh` ran there 01:30:23–01:32:20 UTC (wall 117 s), printed six passing checks and exited 0. The installed nightly, stable and linter versions matched those listed above. These results cover that named tip, not the later changes.
 
 ## File-set assessment
 
