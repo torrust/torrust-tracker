@@ -72,14 +72,14 @@ The maintainer decided to wait after the first report; the second occurrence reo
 
 | Issue | Relationship |
 | --- | --- |
-| #2393 | Restored this test and chose a random loopback address for the reservation. That removed the port-steal race this test had; the failure that remains is a different cause. |
+| #2393 | Restored this test and chose a random loopback address for the reservation. That removed the port-steal race its own reservation had; whether the failure that remains has a different cause is open until T1 identifies the holder. |
 | #1488 (closed) | Overhauled tracker shutdown, which built the job manager and cancellation path this test exercises. Read its spec before changing shutdown ordering. |
 
 ## Scope
 
 ### In Scope
 
-- Identify which in-process owner still holds the UDP socket after startup failure returns.
+- Identify which owner still holds the UDP socket after startup failure returns (in this process or not).
 - Fix that cause in production code, or, if the delay is unavoidable runtime behavior, document
   why and change the contract the test asserts, with the maintainer's agreement.
 - Make the test assert that the HTTP startup caused the failure.
