@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-One row for each inline review comment; the review bodies hold no other actionable assertion (reviews 6166149557, 6170939427 and 6171557288 for findings; the later CodeRabbit reviews hold only thread replies).
+One row for each inline review comment; the review bodies hold no other actionable assertion (reviews 6166149557, 6170939427, 6171557288 and 6174524085 for findings; the later CodeRabbit reviews hold only thread replies).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -61,6 +61,7 @@ One row for each inline review comment; the review bodies hold no other actionab
 | F13 | review-finding:pr-3144-f13 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3144-f14 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3144-f15 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3144-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -259,12 +260,26 @@ One row for each inline review comment; the review bodies hold no other actionab
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3144#discussion_r4788054945
 
+### F16 - The `num_want` specification already exists in an open pull request
+
+- PR number: 3144
+- Source review ID: 6174524085
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3144#discussion_r4788330711
+- Concern: The spec said `num_want` had no specification yet, but its draft is in PR #3146, so the sibling list was one short.
+- Solution: Out of Scope and the Related PRs line of References now name PR #3146; the sentence that none of the siblings has a GitHub issue number is kept. The F2 entry above describes the earlier wording as it was when F2 was fixed.
+- Current-tree verification: `grep -n 3146` on the spec shows Out of Scope and References; `gh-bot pr view 3146` shows the open `num_want` parity draft.
+- Resolution reference: docs(issues): name the num_want parity spec among the port=0 siblings
+- Follow-up PR URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3144#discussion_r4788597541
+
 ## Processing Log
 
 - 2026-12-03 13:38 UTC - Late start: replied to and resolved the nine `da2ce7` threads (review 6166149557) without this record; the fix commit had been pushed first.
 - 2026-12-03 13:48 UTC - Replied to and resolved the four `coderabbitai[bot]` threads (review 6170939427) after pushing their fix commit, still without this record.
 - 2026-12-03 13:56 UTC - Created this record from the template after CodeRabbit noted that the audit must precede thread resolution; recorded F1 to F13 with their reply URLs.
 - 2026-12-03 16:42 UTC - Recorded F14 and F15 from review 6171557288 (`da2ce7`, APPROVED) after pushing their fix commits and replying on both threads.
+- 2026-12-03 17:22 UTC - Recorded F16 from review 6174524085 (`da2ce7`, APPROVED at the previous head) after pushing its fix commit and replying on its thread; the maintainer chose to fix it in this pull request.
 
 ## Completion Rules
 
