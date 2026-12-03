@@ -90,7 +90,7 @@ What the tree records and what it does not:
   `docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/` does not contain the text
   `gh_identity`.
 - **F3 is not identified.** In `tests/cli.rs` of `wait-for-pr-review`, one test has `gh_identity`
-  in its name: `it_should_report_the_command_in_wait_started_and_the_login_in_gh_identity`. Five
+  in its name: `it_should_report_the_command_in_wait_started_and_the_login_in_gh_identity`. Four
   other places also assert the `gh_identity` record: two kind-sequence tests,
   `it_should_report_a_null_login_when_the_lookup_fails_and_still_print_the_result`, and the helper
   `start_and_wait_until_running`, which four signal tests use. The first task for F3 is to find out
