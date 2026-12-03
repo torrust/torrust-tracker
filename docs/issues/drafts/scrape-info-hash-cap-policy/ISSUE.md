@@ -49,7 +49,7 @@ and are out of scope here.
 | Protocol | Cap | Where | Over-cap behavior |
 | -------- | --- | ----- | ----------------- |
 | HTTP | `MAX_SCRAPE_INFO_HASHES = 100` | `packages/http-protocol/src/v1/requests/scrape.rs`, `extract_info_hashes`: `.take(MAX_SCRAPE_INFO_HASHES)` | First 100 `info_hash` parameters kept; the rest are neither counted, decoded nor validated, so an invalid value past the 100th is ignored. The response is a normal success with up to 100 entries. |
-| UDP | `MAX_SCRAPE_INFO_HASHES = 74`, computed from `MAX_PACKET_SIZE` | `packages/udp-protocol/src/request.rs`, `Request::parse_bytes`: `.take(max_scrape_info_hashes)` | First 74 kept. A trailing partial hash is already rejected ("Invalid info hash list"). |
+| UDP | `MAX_SCRAPE_INFO_HASHES = 74`, computed from `MAX_PACKET_SIZE` | `packages/udp-protocol/src/request.rs`, `Request::parse_bytes`: `.take(max_scrape_info_hashes)` | First 74 kept. A trailing partial hash is rejected ("Invalid info hash list") only when the whole datagram fits the 1496-byte receive buffer; a partial 75th hash after 74 full ones is cut off by the kernel (see below) and the scrape succeeds with 74. |
 
 The decision to truncate silently was recorded on 2026-10-05 in
 [ADR 20261005124222](../../../adrs/20261005124222_cap_scrape_info_hashes_per_protocol.md) and the
@@ -72,6 +72,12 @@ receives exactly 74 hashes and no remainder. Consequences for this issue:
 - Rejecting an over-cap UDP scrape needs the receiver to tell a datagram that filled the buffer
   from one that fit (for example a buffer one byte larger than the cap), which is a change to the
   receive path and has a cost on the hot path.
+- A buffer one byte larger is not neutral. With 1497 bytes, a 75-hash datagram (1516 bytes) is
+  cut to 1497 bytes, so `Request::parse_bytes` sees 1481 bytes after the 16-byte header: 74 hashes
+  and one leftover byte, which it refuses with "Invalid info hash list". That is option B's
+  verdict. Under option A the receiver has to note that the buffer was filled and cut the payload
+  back to 1496 bytes before parsing, or the change made for the counter breaks the truncation it
+  is meant to keep. T3 decides this.
 - BEP 15 itself says "up to about 74 torrents": 74 is a transport limit, not a policy. A client
   that follows the BEP never exceeds it, and the HTTP cap of 100 is a policy value with no BEP
   behind it (BEP 48 sets no maximum).
