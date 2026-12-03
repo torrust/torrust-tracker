@@ -93,3 +93,7 @@ succeeds within the first 100 ms retry. The address is random per run, so a sock
 ### V3 - Recheck after the fix
 
 - Status: `TODO`
+
+## Failures and Follow-up
+
+None yet. The investigation runs in V1 and V2 completed as planned; V3 is pending the fix.
