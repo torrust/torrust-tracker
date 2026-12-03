@@ -49,7 +49,7 @@ are merged, so the four specs are on `develop` (checked 2026-12-09):
 | ------- | ---- | ------- |
 | HTTP announce `ip` parameter | `docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md` | #3142 (merged 2026-12-04); issue #3175 |
 | Announce `port = 0` | `docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md` | #3144 (merged 2026-12-03); issue #3169 |
-| Announce `num_want` | `docs/issues/drafts/num-want-parity/ISSUE.md` | #3146 (merged 2026-12-03) |
+| Announce `num_want` | `docs/issues/open/3173-num-want-parity/ISSUE.md` | #3146 (merged 2026-12-03); issue #3173 |
 | Cross-cutting rejection counter and parity tests | `docs/issues/drafts/inbound-rejection-counter/ISSUE.md` | #3148 (merged 2026-12-08) |
 
 The `ip` and `port = 0` specs were promoted to the open issues #3175 and #3169, so their paths
