@@ -416,7 +416,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: `grep -n 'no new series'` on the spec finds only T8's repeat clause; read T8, AC7 and the script section.
 - Resolution reference: docs(issues): align T8 of the rejection counter spec with the two cardinality tests of AC7
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789633438
 
 ### F28 - Align T8 with AC7
 
@@ -429,7 +429,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: Same as F27.
 - Resolution reference: docs(issues): align T8 of the rejection counter spec with the two cardinality tests of AC7
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#issuecomment-7388519523
 
 ## Processing Log
 
@@ -439,6 +439,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - 2026-12-03 18:02 UTC - Round 3: da2ce7 review 6175487352 (2026-12-03 17:59:21 UTC) has F23 to F25 inline and F26 in its body. F26 is right: the coderabbitai[bot] reply r4788805206 (17:35:58 UTC, F22) arrived after the round 2 replies and before the round 2 audit commit, and round 2 did not list the comments again for new follow-ups before that commit, so it was missed; it has a row now. Committed `docs(issues): make the rejection counter spec's flood check deterministic and classify negative HTTP byte counts` for F22 to F25; `linter markdown` and `linter cspell` passed before it and the pre-commit gate passed on it. This record goes in its own commit; no reply posted yet in this round.
 - 2026-12-03 18:08 UTC - Round 3: the first push of the two round 3 commits failed in the pre-push hook on one test (`it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails`, `AddrInUse`); the retry passed and `git ls-remote` showed the new head. Then posted the four thread replies (18:07:32 to 18:07:41 UTC: F22 on the thread of F7, which was already resolved, and F23 to F25 on their own threads) and the F26 response (18:07:43 UTC). No new comment or review had arrived since review 6175487352. `validate-audit-record.py --pr-number 3148` exited 0 (26 rows, 0 failures) with the reply URLs filled in; then resolved the three da2ce7 threads. A GraphQL refresh shows 21 threads, 0 unresolved. This entry is committed for a second push of the round, needed for the reply URLs.
 - 2026-12-03 18:37 UTC - Round 4: da2ce7 approved at 9bfd8384c (review 6176042281, 18:33:10 UTC) with one Nit (F28) and posted an ACK comment for that head (7388317346). Listed all reviews, review comments and issue comments again: the coderabbitai[bot] reply r4789240056 (review 6175667619, 18:08:58 UTC, F27) was the only other item without an answer; it came after the round 3 check for new comments and was missed. Committed `docs(issues): align T8 of the rejection counter spec with the two cardinality tests of AC7`; `linter markdown` and `linter cspell` passed before it and the pre-commit gate passed on it. These commits make the ACK on 9bfd8384c stale. This record goes in its own commit; no reply posted yet in this round.
+- 2026-12-03 18:42 UTC - Round 4: the first push failed in the pre-push hook on the same `AddrInUse` test as in round 3; the retry passed and `git ls-remote` showed the new head. Then posted the F27 reply on the thread of F7 (18:41:04 UTC; the thread was already resolved) and the F28 response (18:41:06 UTC). No new comment or review had arrived since review 6176042281. `validate-audit-record.py --pr-number 3148` exited 0 (28 rows, 0 failures) with the reply URLs filled in. No thread needed resolving: a GraphQL refresh shows 21 threads, 0 unresolved. This entry is committed for a second push of the round, needed for the reply URLs.
 
 ## Completion Rules
 
