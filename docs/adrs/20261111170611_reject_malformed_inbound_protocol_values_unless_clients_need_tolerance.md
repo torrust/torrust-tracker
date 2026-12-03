@@ -81,7 +81,9 @@ reject a bad configuration value. None of them says what to do with a value a cl
    not added, and a "might break some client" argument alone is not evidence. Evidence is weighed
    by who sends the value: only open-source clients count, because their behavior can be read and
    they build the community, and the most widely used ones (libtorrent and the clients built on it,
-   such as qBittorrent and Deluge, and Transmission) weigh more than rarely used ones. Another
+   such as qBittorrent and Deluge, and Transmission) weigh more than rarely used ones. The same holds
+   for the rejection metric: rejections it attributes to a closed-source client family are reported
+   but do not justify a tolerance; only rejections from open-source client families do. Another
    tracker's tolerance is not evidence; it is a reason to look for the client that needs it.
 
 4. **Record every tolerance in code and in this ADR.** A tolerance is one row in the register
@@ -244,8 +246,12 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
   only open-source clients count, the most widely used ones weigh more than rarely used ones, and another tracker's
   tolerance is not evidence by itself. Why: deciding `num_want` showed that the rule named what counts as evidence but
   not how to compare it, and that a tolerant tracker (opentracker maps a negative HTTP `numwant` to the default) was easy
-  to mistake for a reason to be tolerant although no client was found that sends the value. The core decision, the
-  Alternatives Considered and the other rules are unchanged.
+  to mistake for a reason to be tolerant although no client was found that sends the value. Rule 3 also says how the
+  rejection metric of rule 5 is read: a closed-source client family in it does not justify a tolerance. This narrows
+  the reason recorded under "Strict by default with no exceptions": a widely deployed client that cannot be fixed may
+  now be locked out when it is closed source; the alternative stays rejected for open-source clients, and its text is
+  not edited, as an amendment keeps Alternatives Considered unchanged. The core decision and the other rules are
+  unchanged.
 
 ## References
 
