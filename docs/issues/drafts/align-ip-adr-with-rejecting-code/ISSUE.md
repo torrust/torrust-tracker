@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "{issue-number}-align-ip-adr-with-rejecting-code-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 16:38"
+last-updated-utc: "2026-12-03 16:40"
 semantic-links:
   skill-links:
     - create-issue
@@ -282,8 +282,8 @@ What would change the decision again, and where to record it:
   (`X-Forwarded-For`); issue #163 reviews the proxy side.
 - The empty values of the other optional parameters: they are already rejected.
 - Whether `event=` with no value should be accepted. BEP 3 says an `event` may be `empty`, "which
-  is the same as not being present"; the code accepts the word `empty` and rejects no value. See
-  open question 6.
+  is the same as not being present"; the code accepts the word `empty` and rejects no value. It
+  gets a separate issue (open question 6).
 - Ignoring instead of rejecting a valid literal with `use_ip_from_query_string` off. That would be
   a code change; open question 5 says when it is considered, in a separate issue.
 
@@ -388,6 +388,7 @@ final verification and commit.
 - 2026-12-03 16:05 UTC - Claude Code (Claude Fable 5.2) - Maintainer request: added the Decision History section (every answer to the `ip` question since 2026-07-16, with its reason and the reason it changed) and required T2 to copy it into the amended ADR (AC7), so the record outlives this spec.
 - 2026-12-03 16:36 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3142 (da2ce7, reviews 6172904604 and 6173912888): the Decision section, the Decision History row of review round 1, T1 and open questions 1 to 3 say that the maintainer gave his decisions outside GitHub, in the session that owns the PR, on 2026-12-03, and link PR comment 7385042131, which records them.
 - 2026-12-03 16:38 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3142 (da2ce7, review 6172904604): the dependency of T2 and of "In-place amendment or a new ADR" links PR #3165, the open spec for the ADR on amending and superseding ADRs.
+- 2026-12-03 16:40 UTC - Claude Code (Claude Opus 5.5) - Maintainer answers (PR comment 7385042131, items 7 and 8): open question 4, the issue is standalone; open question 6, `event=` with no value gets a separate issue, whose spec a separate session is drafting (no issue or pull request reference yet).
 
 ## Acceptance Criteria
 
@@ -485,16 +486,17 @@ session that owns PR #3142, on 2026-12-03; the answers are recorded in
 3. Answered on 2026-12-03, in two steps: first "keep the empty `ip=` fallback"; then, after the
    comparison with the other optional parameters, **reject it** (the answer that stands); see
    Decision.
-4. Parent: this is standalone. Does it belong under an existing EPIC? The #2842 ADR's own EPIC is
-   not obvious from the repo; the bot cannot link sub-issues (404), so the maintainer links it.
+4. Answered on 2026-12-03 (PR comment 7385042131, item 7): the issue is standalone, not a
+   sub-issue of an EPIC.
 5. If real clients are shown to send a valid `ip` literal to a tracker with the default
    configuration (`use_ip_from_query_string = false`), they get `PeerIpOverrideDisabled` today.
    With that evidence, the maintainer decides in a separate issue whether to ignore the literal
    (fall back to the resolved client address) instead of rejecting it. Not part of this issue.
 6. `event=` with no value is rejected, while BEP 3 says an `event` may be `empty`, "which is the
    same as not being present". Is the BEP's `empty` the word or the empty string, and do real
-   clients send `event=`? This looks like its own finding for the #2842 inventory. Does the
-   maintainer want an issue for it?
+   clients send `event=`? Answered on 2026-12-03 (PR comment 7385042131, item 8): the maintainer
+   wants a separate issue for it. A separate session is drafting its spec; it has no issue or pull
+   request reference yet.
 
 ## Implementation Completion Review
 
