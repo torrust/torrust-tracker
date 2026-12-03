@@ -95,17 +95,16 @@ git diff -z --name-only --diff-filter=d "$UPSTREAM_REMOTE/develop"...HEAD |
 )
 ```
 
-After a successful fetch, empty output means the current working-tree text of changed files yielded
-no token that resolved to a local commit outside `develop`. Check unresolved references separately.
-The output is the result, not the exit status: when no changed file holds a
-hexadecimal token, `grep` matches nothing and `xargs` exits 123, so a caller that sets `pipefail`
-sees a failure on a clean branch.
-The subshell stops the scan if the fetch fails without closing an interactive shell. Otherwise,
-the fetch updates the remote-tracking ref used
-by the scan, even when the remote's configured fetch mapping excludes `develop`. A stale local copy
-can put commits that landed on `develop` since the last fetch into the diff and report the ids they
-cite. The check scans every
-changed text file, not only the issue folder, so it also covers review audits and evidence files.
+After a successful fetch, empty output means the current working-tree text of changed files
+yielded no token that resolved to a local commit outside `develop`. Check unresolved references
+separately. The output is the result, not the exit status: when no changed file holds a hexadecimal
+token, `grep` matches nothing and `xargs` exits 123, so a caller that sets `pipefail` sees a failure
+on a clean branch.
+The subshell stops the scan if the fetch fails without closing an interactive shell. On success,
+the fetch updates the remote-tracking ref used by the scan, even when the remote's configured fetch
+mapping excludes `develop`. A stale local copy can put commits that landed on `develop` since the
+last fetch into the diff and report the ids they cite. The check scans every changed text file, not
+only the issue folder, so it also covers review audits and evidence files.
 It keeps all-digit tokens, because an abbreviated commit id can be all digits. It reports a token
 only when it resolves to a local commit outside `develop`, so `develop` commits, info-hashes,
 checksums, GitHub review or comment IDs, and decimal values pass without a manual read. It skips
