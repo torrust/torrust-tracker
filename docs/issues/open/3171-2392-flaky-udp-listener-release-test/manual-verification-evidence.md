@@ -92,7 +92,7 @@ addr=127.193.226.105:59566 released_after_100ms_steps=Some(0)  table: local 127.
 #### Conclusion
 
 At the failing assertion a socket is bound to exactly the reserved random address, and the bind
-succeeds within the first 100 ms retry. The address is random per run, so a socket of this process is the likely holder, but the table does not name its owner. Hypothesis (a) is not supported; (b), a late release, is the working hypothesis. The holder is to be named (T1).
+succeeds within the first 100 ms retry. The address is random per run, so a socket of this process is the likely holder, but the table does not name its owner. Hypothesis (a) is not ruled out but is made less likely; (b), a late release, is the working hypothesis. The holder is to be named (T1).
 
 ### V3 - Recheck after the fix
 

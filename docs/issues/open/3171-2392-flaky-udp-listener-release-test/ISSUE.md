@@ -56,7 +56,7 @@ The maintainer decided to wait after the first report; the second occurrence reo
 - **Reproduced.** Running the whole `torrust-tracker` lib test binary (one process, all tests in
   parallel threads) failed 7 of 300 runs (about 2.3%), every time on this test and with this
   message. The test alone passed 200 of 200 runs. The failure needs load from other tests.
-- **Hypothesis (a), the reserved port is taken by another test or process, is not supported.** A
+- **Hypothesis (a), the reserved port is taken by another test or process, is not ruled out, only made less likely.** A
   diagnostic added to the failing assertion showed `/proc/net/udp` holding a socket bound to
   exactly the reserved address (random `127.x.y.z` plus the port), and a retry bound it again
   within 100 ms, with the application still alive. The address is random per run, so a
@@ -184,8 +184,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 ### Progress Log
 
 - 2026-12-03 18:30 UTC - Claude Code (Claude Sonnet 5.5) - Investigated and drafted the spec;
-  reproduced the failure (7/300 whole-binary runs, 0/200 isolated) and showed the address is still
-  held by the process itself shortly after startup returns - `manual-verification-evidence.md`.
+  reproduced the failure (7/300 whole-binary runs, 0/200 isolated) and observed that the reserved
+  address was still bound shortly after startup returned; its holder is unidentified until T1 -
+  `manual-verification-evidence.md`.
 - 2026-12-03 22:03 UTC - Claude Code (Claude Sonnet 5.5) - Maintainer approved the spec ("Yes, create both"); created GitHub issue #3171, moved the spec to `open/` with `status: planned` and added order 12 to EPIC #2392; spec PR #3172 opened.
 - 2026-12-03 22:03 UTC - Claude Code (Claude Sonnet 5.5) - Addressed the first CodeRabbit review of PR #3172 (F1-F5, audit `docs/pr-reviews/pr-3172-review/PR-REVIEW.md`).
 
@@ -221,7 +222,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | M1 | Reproduce under load (done on the unfixed code) | Loop the lib test binary 300 times | Intermittent failure of this test only | DONE | `manual-verification-evidence.md` V1 |
-| M2 | Show the address is held by the process after the failure | Diagnostic at the failing assertion | Socket on the reserved address in `/proc/net/udp`, free within 100 ms | DONE | `manual-verification-evidence.md` V2 |
+| M2 | Show the reserved address is still bound shortly after the failure | Diagnostic at the failing assertion | Socket on the reserved address in `/proc/net/udp`, free within 100 ms | DONE | `manual-verification-evidence.md` V2 |
 | M3 | Recheck after the fix | Loop the lib test binary 1000 times | Zero failures | TODO | `manual-verification-evidence.md` V3 |
 
 ### Acceptance Verification
