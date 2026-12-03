@@ -50,6 +50,8 @@ F29 to F33 are the five findings of da2ce7's review 6172743509 (`APPROVED`), in 
 
 F34 to F43 are the ten findings of CodeRabbit's review 6173080815 (`COMMENTED`), in the order of its body: two Major, then eight Minor. They come as nine inline comments; comment 4787198692 holds two findings (F38 and F39) and has one reply for both. The review gives no finding IDs.
 
+F44 is the one finding of CodeRabbit's review 6173412847 (`COMMENTED`). The review gives no finding ID.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3162-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
@@ -95,6 +97,7 @@ F34 to F43 are the ten findings of CodeRabbit's review 6173080815 (`COMMENTED`),
 | F41 | review-finding:pr-3162-f41 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F42 | review-finding:pr-3162-f42 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F43 | review-finding:pr-3162-f43 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F44 | review-finding:pr-3162-f44 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -657,6 +660,19 @@ F34 to F43 are the ten findings of CodeRabbit's review 6173080815 (`COMMENTED`),
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787415192
 
+### F44 - Make every later test-producing task wait for the test-design reviews
+
+- PR number: 3162
+- Source review ID: 6173412847
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787465063
+- Concern: In the 2981 specification, if D6 drops T8, T11 could start after T7 without waiting for the test-design review T6a, while `create-issue` requires that review before the next test-producing subtask.
+- Solution: T6a comes before the next test-producing task (T8, or T11 if D6 drops T8). T8 depends on T6a and T7. T11 depends on T4, T6a and T7, and on T8a if D6 keeps the request-reviews helper.
+- Current-tree verification: Rows T6a, T8 and T11 of the Implementation Plan of the 2981 specification.
+- Resolution reference: docs(issues): [#2981] make every later test-producing task wait for the test-design reviews
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787525862
+
 ## Processing Log
 
 - 2026-12-03 14:22 UTC - Started audit. Review 6171476729 (da2ce7, `APPROVED`, submitted 2026-12-03 14:14 UTC on the head commit `docs(issues): [#2278] add order 12 for the review-round tool (#2982)`) has seven inline findings, recorded as F1 to F7. Each is fixed in its own commit, not yet pushed; the threads are open and have no reply yet, so the rows say `OPEN` and the reply URLs say `N/A`.
@@ -669,6 +685,8 @@ F34 to F43 are the ten findings of CodeRabbit's review 6173080815 (`COMMENTED`),
 - 2026-12-03 15:25 UTC - Correction to the 14:22 UTC entry about review 6171082328 by `claude[bot]`: the reason it gives ("not a listed reviewer") is not a reason of `process-pr-review`, which processes every author. The review needs no row because it carries no finding: its body only says that automated review is disabled for a pull request from a fork, and it has no inline comment. It needs no reply and no fix.
 - 2026-12-03 15:28 UTC - Round 3. 14:59 UTC: CodeRabbit submitted review 6172316167 (`COMMENTED`), a reply on the F8 thread that says the fix addresses the finding; no new finding. 15:21 UTC: da2ce7 submitted review 6172743509 (`APPROVED`) with five findings, recorded as F29 to F33. Four fix commits and one audit correction commit followed, pushed once. 15:28 UTC: replied on the five threads, edited the pull request description for F30, and resolved the threads. Refreshed the review threads with GraphQL: no unresolved thread remains. The push dismissed the approval of da2ce7.
 - 2026-12-03 15:57 UTC - Round 4. 15:40 UTC: CodeRabbit submitted review 6173080815 (`COMMENTED`) with ten findings, recorded as F34 to F43. 15:48 UTC: da2ce7 submitted review 6173206373 (`APPROVED`, at the head before this round) with no new finding; it repeats one remark that holds nothing up (R6 of the 2981 specification stated a reported fact as verified), which the commit `docs(issues): [#2981] say in r6 that the unmet precondition is reported and not verified` corrects. Nine fix commits to the specifications and one to this record (F41) followed, pushed once. 15:56 UTC: replied on the nine threads and resolved them. Refreshed the review threads with GraphQL: no unresolved thread remains. The push dismissed the approval of da2ce7.
+- 2026-12-03 16:04 UTC - Round 5. 15:59 UTC: CodeRabbit submitted review 6173412847 (`COMMENTED`) with one finding, recorded as F44. One fix commit followed, pushed alone. Replied on the thread and resolved it. Refreshed the review threads with GraphQL: no unresolved thread remains. This is the fifth round of fixes; the `wait-for-pr-review` skill says to ask the contributor before a sixth.
+- 2026-12-03 16:05 UTC - 16:03 and 16:04 UTC: CodeRabbit submitted reviews 6173476213 and 6173485989 (`COMMENTED`), replies on the F42 and F43 threads that say the changes address the findings; no new finding. Both say CodeRabbit could not run the audit validator; it passes on this record with 44 rows and no failure.
 
 ## Completion Rules
 
