@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: draft
+status: planned
 priority: p2
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/num-want-parity/ISSUE.md
-branch: "{issue-number}-num-want-parity-spec"
+github-issue: 3173
+spec-path: docs/issues/open/3173-num-want-parity/ISSUE.md
+branch: "3173-num-want-parity-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 17:54"
+last-updated-utc: "2026-12-03 21:43"
 semantic-links:
   skill-links:
     - create-issue
@@ -26,7 +26,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Make announce `num_want` / `numwant` mean the same over UDP and HTTP
+# Issue #3173 - Make announce `num_want` / `numwant` mean the same over UDP and HTTP
 
 ## Goal
 
@@ -367,9 +367,9 @@ commit with GPG.
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/num-want-parity/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Spec reviewed and approved by user/maintainer
+- [x] GitHub issue created and issue number added to this spec
+- [x] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -388,6 +388,7 @@ commit with GPG.
 - 2026-12-03 17:04 UTC - Claude Code (Sonnet 5.5) - Read rtorrent's tracker code in `rakshasa/libtorrent` (omits HTTP `numwant` when negative) and opentracker's history for its negative-as-default line (no recorded reason) - `evidence/client-and-tracker-behavior.md`
 - 2026-12-03 17:13 UTC - Claude Code (Sonnet 5.5) - Maintainer decided D4 (option A, keep rejecting HTTP `numwant=-1`) and D5 (option A, root `tests/` crate plus table-driven tests in each layer); closed-source clients are out of scope; the maintainer asked to amend the inbound tolerance ADR to weigh evidence by client popularity, open source only - `ISSUE.md`
 - 2026-12-03 17:54 UTC - Claude Code (Opus 5.5) - Answered review rounds 1 and 2 of PR #3146 (da2ce7): BEP statements, error class, parity path through the HTTP parser, reproduction (Reproduced), stale HTTP docs, DEC-10 and #2246 citations, T1 done - `manual-verification-evidence.md`, `docs/pr-reviews/pr-3146-review/PR-REVIEW.md`
+- 2026-12-03 21:43 UTC - Claude Code (Opus 5.5) - Spec-only PR #3146 merged (maintainer and da2ce7 ACK); created issue #3173 and moved this spec to `docs/issues/open/3173-num-want-parity/` - `ISSUE.md`
 
 ## Acceptance Criteria
 

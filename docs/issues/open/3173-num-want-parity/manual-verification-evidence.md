@@ -1,6 +1,6 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/drafts/num-want-parity/ISSUE.md
+issue-spec: docs/issues/open/3173-num-want-parity/ISSUE.md
 last-updated-utc: "2026-12-03 17:21"
 ---
 
