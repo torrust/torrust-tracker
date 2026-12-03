@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "{issue-number}-align-ip-adr-with-rejecting-code-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 16:05"
+last-updated-utc: "2026-12-03 16:36"
 semantic-links:
   skill-links:
     - create-issue
@@ -141,14 +141,16 @@ no known client to protect with a silent fallback.
 | **A. Amend the old ADR to match the code (chosen)**            | Non-IP, non-empty values are rejected with a distinct failure reason. No code change for them (the empty `ip=` is decided below). ADR, tests and docs agree. |
 | B. Restore the tolerance                                       | Ignore non-IP values again. Needs evidence of a real client that sends a hostname or garbage in `ip`; a code change, and the #2842 rule would need an exception. |
 
-The maintainer chose **A** on 2026-12-03 (review round 1 of PR #3142). No client evidence for B is
+The maintainer, `josecelano`, chose **A** on 2026-12-03. He gave this decision, like the others
+in this section, outside GitHub, in the agent session that owns PR #3142; they are recorded in
+[PR comment 7385042131](https://github.com/torrust/torrust-tracker/pull/3142#issuecomment-7385042131). No client evidence for B is
 known, and B would reverse a behavior that has been in `develop` since 2026-08-19. For the values
 the code already rejects, Option A needs no code change.
 
 ### The empty `ip=` is rejected too (one code change)
 
 In review round 1 the empty `ip=` fallback was kept. Later on 2026-12-03 the maintainer reversed
-that, after the comparison in Background showed that `ip` is the only optional parameter whose
+that (given outside GitHub in the same session, recorded in PR comment 7385042131, item 5), after the comparison in Background showed that `ip` is the only optional parameter whose
 empty value is accepted: **an empty `ip=` is rejected**. His reasons:
 
 - Be coherent with the rule of the #2842 ADR: a tolerance needs recorded evidence, and a decision
@@ -191,7 +193,8 @@ ADR got a dated note that points to a new ADR ("Amended on 2026-11-25 by" a link
 ADR's in-place amendment (2026-11-24, issue #2999) only added to its decision. Here the failure
 mode of the decision changes, from ignoring a non-IP value to rejecting it.
 
-The maintainer's choice (2026-12-03, for this issue): **patch the old ADR in place**. Why it fits
+The maintainer's choice (2026-12-03, for this issue; given outside GitHub in the session that owns
+PR #3142, recorded in PR comment 7385042131, item 2): **patch the old ADR in place**. Why it fits
 here: the core decision of the old ADR (accept only IP literals, never resolve DNS names) stands;
 only the failure mode for a non-IP value changed, and the old ADR's closing paragraph already
 anticipated that change ("A future issue may choose to return an explicit parse error"). Its
@@ -214,7 +217,7 @@ the amended ADR, where it stays after this spec is archived.
 | 2026-07-16  | The `ip` ADR (#1985)                               | Accept only IP literals, never resolve DNS. A non-IP value is silently ignored; the connection IP is used. | No latency or DNS-based DoS; opentracker and chihaya do the same; "no known client sends a hostname". Ignoring was what the parser already did. | First decision. Its closing paragraph left open a later explicit error for non-IP values.                              |
 | 2026-08-18  | Spec of #1987 (`use_ip_from_query_string`), commit `3820989e6` of 2026-08-19 | A DNS name or another non-empty invalid value is rejected. A valid literal is rejected when the option is off. An absent or empty `ip` is accepted and uses the normal address. | "A client must receive a protocol failure rather than a successful announce that silently registers a different peer address." The empty value was accepted to support "clients that automatically emit all known query parameter names"; no client was named. | The new option made the `ip` value matter, so ignoring it could register an address the client did not ask for. The ADR was not updated: this is the origin of the conflict. |
 | 2026-11-14  | The #2842 ADR (commit `30af1a1ef`)                 | General rule: reject a malformed inbound value unless recorded evidence shows real clients need the tolerance. Its inventory records the `ip` conflict as needing a follow-up and calls the field "Not a leniency on HTTP today". | UDP and HTTP disagreed by accident; a tolerance without evidence cannot be reviewed later.                                                      | It did not change the `ip` behavior. It gave the rule the later rows are judged by.                                    |
-| 2026-12-03  | This spec, review round 1 of PR #3142              | Amend the ADR to match the code (Option A). Keep rejecting a valid literal when the option is off. Keep accepting an empty `ip=`, with no register row. | The code already follows the #2842 rule and no client is known to need the old fallback. The literal: a deliberate decision of #1987, a valid literal is not malformed, and no evidence of affected clients. The empty value: seen as the same as an absent optional parameter, so not a tolerance. | It replaced nothing in the code: it chose which of the two records (ADR or code) is right.                             |
+| 2026-12-03  | The maintainer, outside GitHub, during review round 1 of PR #3142 (recorded in PR comment 7385042131, item 4) | Amend the ADR to match the code (Option A). Keep rejecting a valid literal when the option is off. Keep accepting an empty `ip=`, with no register row. | The code already follows the #2842 rule and no client is known to need the old fallback. The literal: a deliberate decision of #1987, a valid literal is not malformed, and no evidence of affected clients. The empty value: seen as the same as an absent optional parameter, so not a tolerance. | It replaced nothing in the code: it chose which of the two records (ADR or code) is right.                             |
 | 2026-12-03  | This spec, after both ACKs of head `8cb975bb8`     | Reject an empty `ip=` too.                                                                           | Reading the parser showed that `ip` is the only optional parameter whose empty value is accepted, so "empty means absent" is not a rule of the tracker but an exception for one field. The reason given in #1987 names no client, and a client of that kind would already fail on `numwant=` or `event=`. The #2842 rule asks for evidence, not for an impression of what clients do. | The round 1 answer rested on an assumption (empty is handled as absent everywhere) that the code does not support.     |
 
 What would change the decision again, and where to record it:
@@ -329,7 +332,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                              | Notes / Expected Output                                                                  |
 | --- | ------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| T1  | DONE   | Maintainer confirms the behavior                  | Option A confirmed on 2026-12-03; the empty `ip=` first kept, then rejected the same day; see Decision and the progress log. |
+| T1  | DONE   | Maintainer confirms the behavior                  | Option A confirmed on 2026-12-03; the empty `ip=` first kept, then rejected the same day. Given by the maintainer outside GitHub, in the session that owns PR #3142, and recorded in PR comment 7385042131; see Decision and the progress log. |
 | T6  | TODO   | Reject an empty `ip=` (do this first, before T2)  | Red: the `empty` unit-test cases expect `PeerIpInvalid` under both policies and fail. Green: `select_peer_ip_with_policy` rejects `PeerIp::Empty`. The contract test has an empty `ip=` row. Doc-comments of `PeerIp::Empty` and of `use_ip_from_query_string` say the new behavior. The qBittorrent E2E jobs pass in CI. Follows the test-development loop below. |
 | T2  | TODO   | Amend the old ADR and the #2842 inventory row     | Amendment note with a patch-log entry and the Decision History table, corrected Decision/Context/Consequences; links resolve; `linter all` passes. Depends on the ADR on patching ADRs (see "In-place amendment or a new ADR"); if it is not accepted when T2 starts, ask the maintainer before writing the patch log. |
 | T3  | TODO   | Pin every row of the agreed behavior with tests   | After T6, a test exists for each row: absent, empty, literal with the override on and off, DNS name, invalid, bad percent encoding. Each added test follows the test-development loop below; stop for maintainer review after the last increment, before final verification and commit. If every test exists, record that and add none. |
@@ -381,6 +384,7 @@ final verification and commit.
 - 2026-12-03 15:00 UTC - Claude Code (Claude Opus 5.5) - Review round 3 of PR #3142 (CodeRabbit, review 6172294333): the Bug-Fix Process section and the V1 coverage note say that V1 sent `ip=example.com` only to the default policy; `ip=localhost` is the DNS name it rejected under both.
 - 2026-12-03 16:02 UTC - Claude Code (Claude Fable 5.2) - Maintainer decision after both ACKs of head `8cb975bb8`: an empty `ip=` is rejected (it was kept in round 1), because `ip` is the only optional parameter whose empty value is accepted and no client evidence supports it. The issue now has one code change (T6, AC5, AC6); title, Goal, Background, Decision, Scope, Bug-Fix Process, Regression Test Strategy, plan, criteria, M1 expectations, risks and open questions 3 and 6 updated. The other parameters' behavior was read from the parser, not run.
 - 2026-12-03 16:05 UTC - Claude Code (Claude Fable 5.2) - Maintainer request: added the Decision History section (every answer to the `ip` question since 2026-07-16, with its reason and the reason it changed) and required T2 to copy it into the amended ADR (AC7), so the record outlives this spec.
+- 2026-12-03 16:36 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3142 (da2ce7, reviews 6172904604 and 6173912888): the Decision section, the Decision History row of review round 1, T1 and open questions 1 to 3 say that the maintainer gave his decisions outside GitHub, in the session that owns the PR, on 2026-12-03, and link PR comment 7385042131, which records them.
 
 ## Acceptance Criteria
 
@@ -467,6 +471,10 @@ new section of the same file; for those two M1b cases it is their first run.
   Alternatives and Evidence.
 
 ## Open Questions for the Maintainer
+
+Questions 1 to 3 were answered by the maintainer, `josecelano`, outside GitHub, in the agent
+session that owns PR #3142, on 2026-12-03; the answers are recorded in
+[PR comment 7385042131](https://github.com/torrust/torrust-tracker/pull/3142#issuecomment-7385042131).
 
 1. Answered on 2026-12-03: Option A (amend the ADR to match the code); see Decision.
 2. Answered on 2026-12-03: patch the old ADR in place, with the argument against it recorded in
