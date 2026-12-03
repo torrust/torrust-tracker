@@ -1,0 +1,8 @@
+$ curl -s 'http://127.0.0.1:17079/announce?info_hash=%9c%38%42%22%13%e3%0b%ff%21%2b%30%c3%60%d2%6f%9a%02%13%64%22&peer_id=-qB00000000000000008&port=7008&left=100&compact=0'
+d8:completei0e10:incompletei6e8:intervali120e12:min intervali120e5:peersld2:ip9:127.0.0.17:peer id20:-qB000000000000000014:porti7001eed2:ip9:127.0.0.17:peer id20:-qB000000000000000024:porti7002eed2:ip9:127.0.0.17:peer id20:-qB000000000000000034:porti7003eed2:ip9:127.0.0.17:peer id20:-qB000000000000000044:porti7004eed2:ip9:127.0.0.17:peer id20:-qB000000000000000094:porti7009eeee
+$ curl -s 'http://127.0.0.1:17079/announce?info_hash=%9c%38%42%22%13%e3%0b%ff%21%2b%30%c3%60%d2%6f%9a%02%13%64%22&peer_id=-qB00000000000000008&port=7008&left=100&compact=0&numwant=0'
+d8:completei0e10:incompletei6e8:intervali120e12:min intervali120e5:peerslee
+$ curl -s 'http://127.0.0.1:17079/announce?info_hash=%9c%38%42%22%13%e3%0b%ff%21%2b%30%c3%60%d2%6f%9a%02%13%64%22&peer_id=-qB00000000000000008&port=7008&left=100&compact=0&numwant=1'
+d8:completei0e10:incompletei6e8:intervali120e12:min intervali120e5:peersld2:ip9:127.0.0.17:peer id20:-qB000000000000000014:porti7001eeee
+$ curl -s 'http://127.0.0.1:17079/announce?info_hash=%9c%38%42%22%13%e3%0b%ff%21%2b%30%c3%60%d2%6f%9a%02%13%64%22&peer_id=-qB00000000000000008&port=7008&left=100&compact=0&numwant=-1'
+d14:failure reason60:Invalid announce request: invalid param value -1 for numwante

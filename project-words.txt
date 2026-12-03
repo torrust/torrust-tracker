@@ -156,6 +156,7 @@ alives
 alloca
 alnum
 alpn
+anacrolix
 analyse
 analysed
 appuser
@@ -257,6 +258,7 @@ envcontainer
 epoll
 eprint
 eprintln
+erdgeist
 esac
 eventfd
 exploitability
