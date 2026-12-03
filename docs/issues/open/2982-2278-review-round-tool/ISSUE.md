@@ -9,7 +9,7 @@ github-issue: 2982
 spec-path: docs/issues/open/2982-2278-review-round-tool/ISSUE.md
 branch: "2982-review-round-tool"
 related-pr: null
-last-updated-utc: "2026-12-03 14:37"
+last-updated-utc: "2026-12-03 14:43"
 semantic-links:
   skill-links:
     - create-issue
@@ -54,7 +54,7 @@ EPIC #2278 is itself a child of EPIC #2003 - Overhaul: Automation Tools and AI A
 
 ## Goal
 
-One tool runs the mechanical steps of a review round in a fixed order: list every open thread, check the work before the push, then push once, reply, resolve and confirm that no thread is left open. A wrong order then fails with a message, and the facts in the replies come from `git` and GitHub, not from typing.
+One tool runs the mechanical steps of a review round in a fixed order: list every open thread, check the work before the push, then push once (D6 decides whether a second push for the audit record is allowed), reply, resolve and confirm that no thread is left open. A wrong order then fails with a message, and the facts in the replies come from `git` and GitHub, not from typing.
 
 ## Background
 
@@ -116,7 +116,7 @@ The EPIC also sets two limits this tool must respect:
 - A command with three steps, in this order:
   - **start**: list every unresolved thread and every review-body finding of the pull request, and write a work list. Report a review of the head commit that is still pending (see D3).
   - **check**: run the linter, the commit-id check and the audit validator, and fail when a work-list item has no commit and no recorded decision.
-  - **publish**: push once, post one reply per thread from a template that takes the commit subject from `git log` (or, for an item decided with no fix commit, the no-fix reply form of D5), resolve the threads, and confirm that no actionable thread is left unresolved.
+  - **publish**: push once (or twice, if D6 selects its option B), post one reply per thread from a template that takes the commit subject from `git log` (or, for an item decided with no fix commit, the no-fix reply form of D5), resolve the threads, and confirm that no actionable thread is left unresolved.
 - Replying and resolving a thread in the tool, with the thread shown first, in place of the Bash scripts (see D2).
 - The skill text that tells an author and the `pr-review-handler` agent to use the tool.
 - Tests of each step against fixtures, with no call to GitHub.
@@ -254,7 +254,7 @@ Strategy: progressive, with a design note first, because the open decisions chan
 | T5  | TODO   | Implement `start`                                   | Lists every unresolved thread and review-body finding, writes the work list, reports pending requested reviews as D3 decides. Unit tests with fixtures.                                                                 |
 | T6  | TODO   | Design review of the first vertical slice           | T4 and T5 compared with the Design and Ownership Review and the design note; one progress-log line, or changes made before T7.                                                                                          |
 | T7  | TODO   | Implement `check`                                   | Runs the linter, the commit-id check and the validator as D4 decides; fails on a work-list item with no commit and no decision; unit tests for each failure.                                                            |
-| T8  | TODO   | Implement `publish`                                 | One push, replies from the template, resolution, final count of unresolved threads; `--dry-run`; refusal cases of the invariants above; unit tests against the fakes.                                                   |
+| T8  | TODO   | Implement `publish`                                 | The number of pushes D6 decides (one with option A or C, two with option B), replies from the template, resolution, final count of unresolved threads; `--dry-run`; refusal cases of the invariants above; unit tests against the fakes. |
 | T9  | TODO   | Compare with the existing scripts and skills        | Each of the three Bash scripts and the commit-id snippet is either replaced by the tool and removed, or kept with a recorded reason. No rule is stated twice.                                                            |
 | T10 | TODO   | Update the skills and the agent                     | `process-pr-review`, `resolve-review-threads`, `wait-for-pr-review`, `open-pull-request` and `pr-review-handler` name the tool as D8 decides; new skill versions. Depends on T9.                                        |
 | T11 | TODO   | Record the verification                             | M1 to M5 in `manual-verification-evidence.md`; acceptance criteria reviewed; completion review recorded.                                                                                                                |
@@ -336,7 +336,7 @@ The command name `review-round` below is a placeholder until D2 is decided.
 
 | ID  | Scenario                              | Human-oriented command/steps                                                                                                                                              | Expected Result                                                                                         | Status | Evidence                                     |
 | --- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | A real round, start to publish        | On the implementation pull request of this issue, after a review with at least two threads: run `review-round start`, fix and commit, run `check`, then `publish`.         | One push; one reply per thread: a fixed thread cites a commit subject, a thread decided with no fix commit has the no-fix reply of D5; all threads resolved; final count zero. | TODO   | `manual-verification-evidence.md` section V1 |
+| M1  | A real round, start to publish        | On the implementation pull request of this issue, after a review with at least two threads: run `review-round start`, fix and commit, run `check`, then `publish`.         | The number of pushes D6 decides (one with option A or C; two with option B, the second with only the audit commit); one reply per thread: a fixed thread cites a commit subject, a thread decided with no fix commit has the no-fix reply of D5; all threads resolved; final count zero. | TODO   | `manual-verification-evidence.md` section V1 |
 | M2  | The wrong order fails                 | Run `review-round publish` right after `start`, before any commit and before `check`.                                                                                     | A refusal that names the missing step; nothing pushed, nothing posted.                                  | TODO   | `manual-verification-evidence.md` section V2 |
 | M3  | A branch commit id is caught          | Cite an abbreviated commit id of the branch in a changed Markdown file, commit, run `review-round check`.                                                                  | Non-zero exit that names the id and the file.                                                           | TODO   | `manual-verification-evidence.md` section V3 |
 | M4  | Dry run                               | Run `review-round publish --dry-run` on a prepared round, then `git ls-remote` for the branch and `github-review-threads fetch` for the pull request.                      | The planned actions are printed; the remote head and the threads are unchanged.                         | TODO   | `manual-verification-evidence.md` section V4 |
