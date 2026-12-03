@@ -241,7 +241,7 @@ own row.
 - Current-tree verification: In `manual-verification-evidence.md`, the V1 script and the Observed Result table send `ip=example.com` only as A4 to port 17070; port 17071 gets B1 (`ip=`), B2 (`localhost`), B3 (`999.999.999.999`) and B4 (`192.0.2.1`). `grep -rn "example.com" docs/issues/drafts/align-ip-adr-with-rejecting-code docs/pr-reviews/pr-3142-review` lists every remaining mention.
 - Resolution reference: docs(issues): say that the announce ip reproduction sent example.com only to the default tracker
 - Follow-up PR URL: N/A
-- Reply URL: TODO
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786688643
 
 ## Processing Log
 
@@ -250,6 +250,7 @@ own row.
 - 2026-12-03 14:51 UTC - Started round 2: `coderabbitai[bot]` review 6172063583 (COMMENTED, on head `ff4768968`) with two inline Minor findings (F11, F12); both verified against the current tree and fixed in one commit each. No reply was posted yet.
 - 2026-12-03 14:55 UTC - The two fix commits and the round 2 audit commit were pushed by one `git-bot-push` run (`git ls-remote` then showed head `77760575b`). Then the F11 and F12 threads were replied to (14:54:53 and 14:54:55 UTC) and resolved; each mutation returned `isResolved: true`, and a refresh showed 0 unresolved threads. `validate-audit-record.py` was not run by this agent: it calls plain `gh`, the maintainer's identity.
 - 2026-12-03 15:00 UTC - Started round 3: `coderabbitai[bot]` review 6172294333 (COMMENTED, on head `9cb34e9f7`), whose only content is the reply 4786596856 in the resolved F11 thread: one new finding (F13), verified against the current tree and fixed in one commit. The sweep found the same claim in the F6 Solution of this record and in the F6 reply; F13 corrects both. No reply was posted yet.
+- 2026-12-03 15:05 UTC - The F13 fix commit and the round 3 audit commit were pushed by one `git-bot-push` run (`git ls-remote` then showed head `bbd2013f1`). Then the F11 thread got the F13 reply (15:05:06 UTC) and the F6 thread a correction reply (https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786689260, 15:05:08 UTC). Both threads were already resolved and stayed resolved after the replies; a refresh showed 0 unresolved threads. `validate-audit-record.py` was not run by this agent: it calls plain `gh`, the maintainer's identity.
 
 ## Completion Rules
 
