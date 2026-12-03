@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
-last-updated-utc: "2026-12-03 07:56"
+last-updated-utc: "2026-12-03 07:59"
 ---
 
 # Manual Verification Evidence
@@ -178,7 +178,7 @@ M2 passed. The hook's static `STEPS` array also has the same thirteen executable
 
 - Goal: open each changed file on the pushed branch and follow every link and anchor this implementation adds.
 - Initial state: the implementation branch was published with the same tree as this checkout's prepared tip.
-- Status: `IN_PROGRESS`; browser navigation passed at the observed thirty-two-file tip. The review audit page rendered and its link targets were found later, but navigation to the named comments in the viewport was not established. The new retrospective page awaits publication and observation.
+- Status: `IN_PROGRESS`; browser navigation passed at the observed thirty-two-file tip. The review audit page rendered and its link targets were found later, but navigation to the named comments in the viewport was not established. The new retrospective page awaits publication and observation, and the audit log now adds a link to the maintainer's conversation comment that has not been observed.
 
 On the published branch, open every changed file page below in a browser, including the review audit and any other conditional artifact once added. Follow every link occurrence the pull request adds from its source page, including any added by a conditional artifact. A relative link passes when it opens the named file and its anchor selects the heading or passage the source sentence names; the external link passes when its destination opens. Record the published ref, observation time, each source and destination, and any failure. A later branch change that adds or alters a link requires repeating the affected observation. The thirty-two existing pages and their 37 added link occurrences have been observed. The review audit's page and 31 link occurrences were inspected, but their navigation remains to be verified.
 
@@ -376,4 +376,4 @@ The issue-local retrospective records reusable lessons found during review after
 
 ## Failures and Follow-up
 
-M3's rendered-page and anchor checks passed by the API method, and browser navigation passed at the observed thirty-two-file tip. The published review audit page rendered with 31 link occurrences; the pull request loaded, and the issue and review-comment targets appeared, the latter after the conversation's hidden entries were loaded. Navigation that placed the named comments in view was not established. The new retrospective page also needs observation after publication. Any later conditional artifact needs observation if added. The earlier pre-push hook exited 1 at the stable-toolchain step, then later runs passed all six checks after the stable toolchain was installed. Published audit revisions through thirteen rows passed node checks; the twelve- and thirteen-row audits passed validation. This evidence change still needs node checks, and the changed audit detail needs validation against the current comment list. No issue-local agent reply artifact was required by this work.
+M3's rendered-page and anchor checks passed by the API method, and browser navigation passed at the observed thirty-two-file tip. The published review audit page rendered with 31 link occurrences; the pull request loaded, and the issue and review-comment targets appeared, the latter after the conversation's hidden entries were loaded. Navigation that placed the named comments in view was not established. The new retrospective page also needs observation after publication, as does the audit's newly added conversation-comment link. Any later conditional artifact needs observation if added. The earlier pre-push hook exited 1 at the stable-toolchain step, then later runs passed all six checks after the stable toolchain was installed. Published audit revisions through thirteen rows passed node checks; the twelve- and thirteen-row audits passed validation. This evidence change still needs node checks, and the changed audit detail needs validation against the current comment list. No issue-local agent reply artifact was required by this work.
