@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-One row for each inline review comment; the review bodies hold no other actionable assertion.
+One row for each inline review comment; the review bodies hold no other actionable assertion (reviews 6166149557, 6170939427 and 6171557288 for findings; the later CodeRabbit reviews hold only thread replies).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -59,6 +59,8 @@ One row for each inline review comment; the review bodies hold no other actionab
 | F11 | review-finding:pr-3144-f11 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3144-f12 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 | F13 | review-finding:pr-3144-f13 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3144-f14 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3144-f15 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -231,11 +233,38 @@ One row for each inline review comment; the review bodies hold no other actionab
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3144#discussion_r4785628736
 
+### F14 - The record of the four decisions cannot be found where the spec pointed
+
+- PR number: 3144
+- Source review ID: 6171557288
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3144#discussion_r4786041716
+- Concern: The spec said the maintainer recorded the four decisions in review of PR #3144, but no maintainer review or comment on the pull request states them, so a reader could not check them.
+- Solution: On the maintainer's instruction (relayed by the EPIC #1347 coordinator session), the Decisions section says the decisions were given in the session chat on 2026-12-03 between 13:27 and 13:30 UTC, not in a PR review, and writes them out as a dated decision log; no GitHub comment is asked for.
+- Current-tree verification: Read the Decisions section on the current tree: the "Decision log" table has four rows dated 13:27 to 13:30 UTC; the times come from the maintainer's answers in the session transcript.
+- Resolution reference: docs(issues): record the port=0 decisions as a dated decision log
+- Follow-up PR URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3144#discussion_r4788054350
+
+### F15 - The test-development paragraph left out three parts of the `create-issue` requirement
+
+- PR number: 3144
+- Source review ID: 6171557288
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3144#discussion_r4786041729
+- Concern: The paragraph omitted the test refactoring-pattern catalog, the helper-boundary rule (named actions and abstraction level, not caller count) and the independent Task Reviewer for the final pre-PR review.
+- Solution: Added the three parts to the paragraph after the Commit Points table.
+- Current-tree verification: Read that paragraph on the current tree: it names `docs/testing/refactoring-patterns/`, the helper-boundary rule and the Task Reviewer.
+- Resolution reference: docs(issues): say where the port=0 decisions were given and complete the test loop
+- Follow-up PR URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3144#discussion_r4788054945
+
 ## Processing Log
 
 - 2026-12-03 13:38 UTC - Late start: replied to and resolved the nine `da2ce7` threads (review 6166149557) without this record; the fix commit had been pushed first.
 - 2026-12-03 13:48 UTC - Replied to and resolved the four `coderabbitai[bot]` threads (review 6170939427) after pushing their fix commit, still without this record.
 - 2026-12-03 13:56 UTC - Created this record from the template after CodeRabbit noted that the audit must precede thread resolution; recorded F1 to F13 with their reply URLs.
+- 2026-12-03 16:42 UTC - Recorded F14 and F15 from review 6171557288 (`da2ce7`, APPROVED) after pushing their fix commits and replying on both threads.
 
 ## Completion Rules
 
