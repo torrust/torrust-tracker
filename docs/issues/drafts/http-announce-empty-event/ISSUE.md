@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/http-announce-empty-event/ISSUE.md
 branch: "http-announce-empty-event-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 16:31"
+last-updated-utc: "2026-12-03 17:01"
 semantic-links:
   skill-links:
     - create-issue
@@ -116,7 +116,8 @@ construction, so whichever way this issue is decided, tests are missing.
 Full tables, with commits, files and lines, are in [external-evidence.md](external-evidence.md).
 In short:
 
-- **Trackers.** Of nine other trackers read, six accept `event=` and five accept `event=empty`.
+- **Trackers.** Of nine other trackers read, six accept `event=` and six accept `event=empty`
+  (two different sets of six).
   opentracker, XBT Tracker and Ocelot accept any value. webtorrent `bittorrent-tracker` and the
   qBittorrent embedded tracker accept exactly the two forms. chihaya accepts the empty string and
   refuses the word. aquatic accepts the word and refuses the empty string. BitTorrent "mainline"
@@ -137,7 +138,7 @@ because the tracker has no rejection counter yet and logs nothing for a refused 
 
 | Option | Behavior | Under the #2842 rule |
 | ------ | -------- | -------------------- |
-| A. Keep rejecting `event=` | No behavior change. Add the missing tests and say in the docs and in the ADR inventory that the HTTP set is `started`, `completed`, `stopped` and the word `empty`. | The tracker chooses reading 1 and treats the empty string as not allowed. |
+| A. Keep rejecting `event=` | No behavior change against `develop`. Add the missing tests and say in the docs and in the ADR inventory that the HTTP set is `started`, `completed`, `stopped` and the word `empty`. | The tracker chooses reading 1 and treats the empty string as not allowed. |
 | B. Accept `event=` as absent, as specification-allowed | `event=` is a regular announce, like an absent key and like `event=empty`. No row in the register of tolerances: the value is one the specification allows, not a tolerated malformed value. | The tracker accepts both readings of an unclear sentence. |
 | C. Accept `event=` as a registered tolerance | Same behavior as B, with a row in the register (evidence, metric, "reconsider when"). | Needs evidence that real clients send `event=` (rule 3). There is none: no client read sends it. |
 
@@ -187,7 +188,7 @@ implementation copies the rows that matter into the ADR amendment.
 | When (UTC) | Where | Decision | Why | Why it replaced the one before |
 | ---------- | ----- | -------- | --- | ------------------------------ |
 | 2023-02-15 | Commit `74ed59221` (#184, Axum HTTP tracker, optional announce params) | `Event` has `started`, `stopped`, `completed`. Any other value of a present key, including the empty string and the word `empty`, is an invalid parameter. | Not recorded. On 2023-03-30 commit `11d87317b` (#266) added the rustdoc "If the event is not present or empty that means that the peer is just updating its status"; the parser did not implement "or empty". | First implementation. |
-| 2025-02-27 | Commit `81675988c` (#1309, "align our HTTP Announce Events with the aquatic one") | Add `Event::Empty`, parsed from the word `empty`. The empty string is still refused. | The commit message: "To simplify conversions" with the aquatic UDP event type, and "To properly implement BEP 3. The new `empty` option is defined in the protocol and was missing in our implementation." | It took reading 1 of BEP 3, as aquatic's HTTP protocol crate does. Nothing shows that reading 2 was considered. No client evidence was recorded. |
+| 2025-02-27 | Commit `81675988c` (#1309, "align our HTTP Announce Events with the aquatic one") | Add `Event::Empty`, parsed from the word `empty`. The empty string is still refused. | The commit message: "To simplify conversions" with the aquatic UDP event type, and "To properly implement BEP 3. The new `empty` option is defined in the protocol and was missing in our implementation." | It took reading 1 of BEP 3, as aquatic's HTTP protocol crate does. Nothing shows that reading 2 was considered. No client evidence was recorded. The commit is in no release tag: at `v3.0.0`, the latest one, the parser matches `started`, `stopped` and `completed` only, so the released tracker refuses both `event=` and `event=empty`. |
 | 2026-11-11 | The #2842 ADR | General rule: reject what the specification does not allow; tolerate only with evidence. Inventory row: event outside the defined set is rejected on both protocols, "Consistent". | UDP and HTTP disagreed about `left` by accident. | The row did not look at what "the defined set" is on HTTP. |
 | 2026-12-03 | Spec of the `ip` issue (PR #3142), open question 6 | No decision. The finding is recorded: `event=` is refused while BEP 3 may allow it. | Found while reading the parser for the `ip` parameter. | Opened the question this issue answers. |
 | 2026-12-03 | This spec | Proposed: B (accept `event=` as absent, specification-allowed). Not decided. | See "Decision to make". | Waits for the maintainer. |
@@ -208,8 +209,9 @@ What would change the decision later, and where to record it:
 - The maintainer's decision among A, B and C, recorded in the Decision History.
 - The parser change for B or C (`extract_event` or `FromStr for Event`).
 - Tests for `event=` and `event=empty` at the parser and at the HTTP contract level.
-- The rustdoc of `Event` and `Announce::event`, which today says "not present or empty" without
-  saying what empty means.
+- The rustdoc of `Event` and of `Announce::event`. Today the first says "not present or empty"
+  without saying what empty means, and the second says "It can be `Started`, `Stopped` or
+  `Completed`" and does not mention `empty`.
 - The amendment of the #2842 ADR inventory row.
 
 ### Out of Scope
@@ -315,6 +317,7 @@ for maintainer review after the final increment, before final verification or a 
 ### Progress Log
 
 - 2026-12-03 16:31 UTC - Claude Code (Claude Fable 5.2) - Drafted the spec. Verified the finding on `develop` at `3ba958773` by reading the parser and by running a local tracker (`manual-verification-evidence.md`, V1). Read the specifications, nine other trackers and nine clients (`external-evidence.md`). Searched the issues and the specs of this repository for a duplicate and found none; #1309 (closed) is where the word `empty` came from.
+- 2026-12-03 17:01 UTC - Claude Code (Claude Fable 5.2) - Applied the four findings of da2ce7 review 6174467474 on PR #3167, each checked against the tree: six other trackers accept `event=empty`, not five (also in `external-evidence.md`); the rustdoc of `Announce::event` does not mention `empty`; the word `empty` is in no release tag (`v3.0.0` refuses both forms), recorded in the Decision History, option A and open question 4.
 
 ## Acceptance Criteria
 
@@ -389,7 +392,8 @@ None planned.
    send them for partial seeds. Should a separate issue be opened for it now? It looks more
    urgent than this one, because it has client evidence.
 4. Should the word `empty` stay accepted? This spec keeps it (reading 1, and #1309 added it on
-   purpose). No client read sends it and mainline refuses it.
+   purpose). No client read sends it and mainline refuses it. The word is accepted only on
+   `develop`: `v3.0.0` refuses it, so keeping or removing it changes no released behavior.
 
 ## Implementation Completion Review
 

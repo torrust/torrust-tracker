@@ -1,7 +1,7 @@
 ---
 doc-type: external-evidence
 issue-spec: docs/issues/drafts/http-announce-empty-event/ISSUE.md
-last-updated-utc: "2026-12-03 16:31"
+last-updated-utc: "2026-12-03 17:01"
 ---
 
 # External Evidence: the HTTP announce `event` parameter with an empty value
@@ -49,7 +49,8 @@ Verdict for an HTTP announce. "None" means the request is accepted as a regular 
 | BitTornado tracker | rejected ("invalid event") | rejected | rejected | `03f64f2` of `effigies/BitTornado`, `BitTornado/Tracker/track.py` lines 689-690, 949-958, 994 |
 | BitTorrent "mainline" 5.2.2 tracker | rejected ("invalid event") | rejected | rejected | `bfff959` of the mirror `kenorb-contrib/BitTorrent`, `BitTorrent/track.py` lines 493-494, 679-684, 709 |
 
-Summary: of the nine other trackers, six accept `event=` and five accept `event=empty`. Three
+Summary: of the nine other trackers, six accept `event=` and six accept `event=empty`
+(two different sets of six). Three
 accept every value. Two accept exactly the two forms (webtorrent, qBittorrent). One reads the
 sentence as the empty string only (chihaya), one as the word only (aquatic, which this tracker
 copied in 2025), and two accept neither (mainline and its descendant BitTornado).
