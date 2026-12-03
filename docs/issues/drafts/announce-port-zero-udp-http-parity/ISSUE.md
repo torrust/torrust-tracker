@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/announce-port-zero-udp-http-parity/ISSUE.md
 branch: "port-zero-parity-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 16:38"
+last-updated-utc: "2026-12-03 17:18"
 semantic-links:
   skill-links:
     - create-issue
@@ -148,9 +148,8 @@ Consequences of decision 2 on UDP, accepted with it:
 ### Out of Scope
 
 - The sibling inventory findings, each in its own specification: the HTTP `ip` ADR alignment
-  (PR #3142), the over-cap scrape info-hash policy (PR #3143) and the rejection counter (PR #3148).
-  `num_want` has no specification yet; it is still to be filed. None of them has a GitHub issue
-  number yet.
+  (PR #3142), the over-cap scrape info-hash policy (PR #3143, merged), `num_want` parity
+  (PR #3146) and the rejection counter (PR #3148). None of them has a GitHub issue number yet.
 - `left`, `downloaded`, `uploaded` (#2838, #2850).
 - Building the rejection counter. If it exists when this is implemented, the new refusal uses it.
 - UDP source port 0 (#1450).
@@ -261,6 +260,7 @@ before T4, final verification and the pull request.
 - 2026-12-03 13:45 UTC - Claude Code (Claude Opus 5.5) - Reproduced on a real tracker (outcome Reproduced); recorded the maintainer's decisions (reject on both, at the first project-owned conversion, bug, no parent); addressed the first review of PR #3144 - [manual-verification-evidence.md](manual-verification-evidence.md)
 - 2026-12-03 16:36 UTC - Claude Code (Claude Opus 5.5) - Addressed the second `da2ce7` review of PR #3144: the Decisions section now says where the decisions were given and what confirms them; the test-development paragraph adds the pattern catalog, the helper-boundary rule and the Task Reviewer
 - 2026-12-03 16:38 UTC - Claude Code (Claude Opus 5.5) - On the maintainer's instruction (relayed by the EPIC #1347 coordinator session), rewrote the Decisions section: the decisions were given in the session chat between 13:27 and 13:30 UTC, not in a PR review, and are now a dated decision log; this replaces the sentence of the previous entry about the `ACK` confirming them
+- 2026-12-03 17:18 UTC - Claude Code (Claude Opus 5.5) - Addressed the third `da2ce7` review of PR #3144: named the `num_want` parity specification (PR #3146) among the siblings, in Out of Scope and References
 
 ## Acceptance Criteria
 
@@ -332,6 +332,6 @@ script file.
 
 - Related issues: #2842 (ADR and inventory), #1450 (UDP source port 0, closed), #2838 and #2850
   (the first application of the ADR rule)
-- Related PRs: #3142, #3143, #3148 (sibling specifications from the same inventory)
+- Related PRs: #3142, #3143, #3146, #3148 (sibling specifications from the same inventory)
 - Related ADRs: `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
 - [libtorrent port=0 on IPv6 announce (Launchpad 1801164)](https://bugs.launchpad.net/bugs/1801164)
