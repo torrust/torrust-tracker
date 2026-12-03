@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "{issue-number}-align-ip-adr-with-rejecting-code-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 15:00"
+last-updated-utc: "2026-12-03 16:02"
 semantic-links:
   skill-links:
     - create-issue
@@ -27,16 +27,19 @@ semantic-links:
     - packages/http-core/src/services/announce.rs
     - packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs
     - docs/issues/drafts/align-ip-adr-with-rejecting-code/manual-verification-evidence.md
+    - packages/configuration/docs/migrate-v2-to-v3.md
+    - docs/issues/closed/1987-add-config-option-to-use-ip-from-announce-query-string/ISSUE.md
 ---
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Align the HTTP announce `ip` ADR with the code that rejects non-IP values
+# Issue #[To be assigned] - Align the HTTP announce `ip` ADR with the code and reject an empty `ip=`
 
 ## Goal
 
 The ADR for the HTTP announce `ip` parameter and the code say opposite things about a non-IP value.
-Make them agree, and pin the agreed behavior with tests.
+Make them agree, reject an empty `ip=` like every other malformed value (the one case the code
+still tolerates, without evidence), and pin the agreed behavior with tests.
 
 ## Background
 
@@ -107,6 +110,23 @@ still tolerated (and falls back to the resolved client address), and a valid lit
 `use_ip_from_query_string` is off. The old ADR is silent on the second one because the option did
 not exist when it was written.
 
+### The empty `ip=` is the only empty optional parameter that is accepted
+
+Read from `packages/http-protocol/src/v1/requests/announce.rs` on 2026-12-03 (the other parameters
+were not sent to a running tracker; `compact` was not read):
+
+| Optional parameter               | Empty value (`param=`)                                                         |
+| -------------------------------- | ------------------------------------------------------------------------------ |
+| `ip`                             | accepted (`PeerIp::Empty`), handled as absent                                  |
+| `numwant`                        | rejected: `u32::from_str("")` fails, `InvalidParam`                            |
+| `downloaded`, `uploaded`, `left` | rejected: `u64::from_str("")` fails, `InvalidParam`                            |
+| `event`                          | rejected: only `started`, `stopped`, `completed` and the word `empty` parse    |
+
+The spec of #1987 gives the reason for accepting `ip=`: it "deliberately supports clients that
+automatically emit all known query parameter names while omitting values that are not relevant".
+It names no client. Such a client would also send `numwant=` and `event=`, which are rejected, so
+the tolerance of `ip=` alone protects no client of that kind. BEP 3 does not define an empty `ip`.
+
 ### The rule that applies
 
 The ADR of #2842 says to reject a malformed inbound value unless real clients need the tolerance.
@@ -118,26 +138,47 @@ no known client to protect with a silent fallback.
 
 | Option                                                         | Effect                                                                                                         |
 | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **A. Amend the old ADR to match the code (chosen)**            | Non-IP, non-empty values are rejected with a distinct failure reason. No code change. ADR, tests and docs agree. |
+| **A. Amend the old ADR to match the code (chosen)**            | Non-IP, non-empty values are rejected with a distinct failure reason. No code change for them (the empty `ip=` is decided below). ADR, tests and docs agree. |
 | B. Restore the tolerance                                       | Ignore non-IP values again. Needs evidence of a real client that sends a hostname or garbage in `ip`; a code change, and the #2842 rule would need an exception. |
 
 The maintainer chose **A** on 2026-12-03 (review round 1 of PR #3142). No client evidence for B is
-known, and B would reverse a behavior that has been in `develop` since 2026-08-19. The behavior to
-document, with no code change:
+known, and B would reverse a behavior that has been in `develop` since 2026-08-19. For the values
+the code already rejects, Option A needs no code change.
 
-- A DNS name, another non-empty value that is not an IP literal, and malformed percent encoding are
-  rejected, each with its own failure reason.
-- An absent `ip` and an empty `ip=` fall back to the resolved client address (the three cases in
-  Background).
+### The empty `ip=` is rejected too (one code change)
+
+In review round 1 the empty `ip=` fallback was kept. Later on 2026-12-03 the maintainer reversed
+that, after the comparison in Background showed that `ip` is the only optional parameter whose
+empty value is accepted: **an empty `ip=` is rejected**. His reasons:
+
+- Be coherent with the rule of the #2842 ADR: a tolerance needs recorded evidence, and a decision
+  is not made on an impression of what BitTorrent clients do.
+- The tolerance comes back only when it is shown that real clients send an empty `ip` (alone, or
+  together with the other empty parameters). It is then added as a row of the register of
+  tolerances, with that evidence.
+- The E2E tests run a real qBittorrent client against the tracker in CI
+  (`qbittorrent_e2e_runner` in `.github/workflows/testing.yaml`). They fail if the change breaks
+  what that client sends.
+
+The agreed behavior:
+
+- An absent `ip` uses the resolved client address (the three cases in Background). Absent is the
+  only way to send no peer IP.
+- An empty `ip=`, a DNS name, another value that is not an IP literal, and malformed percent
+  encoding are rejected, each with a client-visible failure reason, under any policy.
 - A valid IPv4 or IPv6 literal is used when `use_ip_from_query_string` is on and rejected
   (`PeerIpOverrideDisabled`) when it is off. Rejecting it with the option off was a deliberate
   decision of #1987 and stays.
 
-The empty `ip=` fallback is kept. It needs no row in the register of tolerances of the #2842 ADR:
-that ADR's own inventory row already classifies the `ip` field as "Not a leniency on HTTP today",
-because an empty value carries no address and is handled as the absent optional parameter, not as
-a malformed value normalized to something else. The inventory row is updated to say that the empty
-fallback is kept for this reason (T2).
+Proposed shape of the code change (the implementer may refine it; a different client-visible text
+needs the maintainer): the parser keeps classifying `ip=` as `PeerIp::Empty`, and
+`select_peer_ip_with_policy` returns `HttpAnnounceError::PeerIpInvalid` for it, so the client
+reads "The announce ip parameter must be an IPv4 or IPv6 literal". No new error variant.
+
+With this, the `ip` field has no tolerance left: nothing is added to the register of tolerances
+of the #2842 ADR, and its inventory row for `ip` says so (T2). This reverses one line of the
+contract of #1987 ("Empty (`ip=`): Accept; treat as absent"); the archived spec of #1987 stays as
+history.
 
 ### In-place amendment or a new ADR
 
@@ -167,9 +208,17 @@ entry, in the form that ADR sets. This spec does not define the form; see T2.
 
 - Amend `20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md` in place: a dated
   amendment note (issue number of this issue), the Decision and Consequences text corrected to
-  "rejected with a client-visible failure reason; an absent or empty `ip` falls back to the
-  resolved client address" (with its three cases), the interplay with `use_ip_from_query_string`
-  stated, and a link to the #2842 ADR as the rule.
+  "rejected with a client-visible failure reason, an empty `ip=` included; an absent `ip` uses
+  the resolved client address" (with its three cases), the interplay with
+  `use_ip_from_query_string` stated, and a link to the #2842 ADR as the rule.
+- Reject an empty `ip=` in the code (T6): `select_peer_ip_with_policy` in
+  `packages/http-core/src/services/announce.rs`, its unit tests (the `empty` cases that today
+  expect the fallback), the HTTP contract tests, and the doc-comments that describe `PeerIp::Empty`
+  and `use_ip_from_query_string` ("a non-empty BEP 3 `ip` query parameter" in
+  `packages/configuration/src/v3_0_0/http_tracker.rs`).
+- Update step 10 of `packages/configuration/docs/migrate-v2-to-v3.md`, which says "absent or empty
+  `ip` parameters use the normal address-resolution path" and "An absent or empty `ip` preserves
+  steps 2–4".
 - Fix `Context`, which says non-IP values are "silently dropped", by stating it in the past tense
   as the pre-amendment behavior.
 - Row A of Considered Alternatives keeps its original text as the record of the 2026-07-16
@@ -187,11 +236,11 @@ entry, in the form that ADR sets. This spec does not define the form; see T2.
     HTTP tracker docs) that a search for both `silently` and `ignored` finds about the `ip`
     parameter.
 - The archived specs of #1985 and #1987 stay unchanged: they record the old behavior as history.
-- Check that the tests above pin every row of the table, including `ip=` (empty) falling back to
-  the connection IP and a literal with the option off; add the missing ones.
+- Check that the tests pin every row of the agreed behavior, including an empty `ip=` rejected
+  under both policies and a literal with the option off; add or change what is missing.
 - Update the inventory row in the #2842 ADR that says the difference needs a follow-up, to point at
-  this issue's outcome and to say why the kept empty `ip=` fallback is not a tolerance (a one-row
-  change, in the amendment commit).
+  this issue's outcome and to say that the `ip` field has no tolerance left, the empty value
+  included (a one-row change, in the amendment commit).
 
 ### Out of Scope
 
@@ -200,7 +249,10 @@ entry, in the form that ADR sets. This spec does not define the form; see T2.
 - Resolving DNS names (Option B of the old ADR) or any change to the peer list model.
 - Changing the behavior of `use_ip_from_query_string` or the reverse-proxy handling
   (`X-Forwarded-For`); issue #163 reviews the proxy side.
-- Rejecting an empty `ip=`. The maintainer decided to keep the fallback (see Decision).
+- The empty values of the other optional parameters: they are already rejected.
+- Whether `event=` with no value should be accepted. BEP 3 says an `event` may be `empty`, "which
+  is the same as not being present"; the code accepts the word `empty` and rejects no value. See
+  open question 6.
 - Ignoring instead of rejecting a valid literal with `use_ip_from_query_string` off. That would be
   a code change; open question 5 says when it is considered, in a separate issue.
 
@@ -217,9 +269,11 @@ Not applicable.
 
 ## Bug-Fix Process
 
-The defect is a stale decision record, not a behavior of the tracker. Per the
-[fix-bug](../../../../.claude/skills/fix-bug/SKILL.md) skill: the hypothesis (code changed in
-`3820989e6`, ADR not) is confirmed above by reading the code and the tests.
+There are two defects: a stale decision record, and one behavior of the tracker (an empty `ip=`
+is tolerated without evidence, against the #2842 rule). Per the
+[fix-bug](../../../../.claude/skills/fix-bug/SKILL.md) skill: the hypothesis for the first (code
+changed in `3820989e6`, ADR not) is confirmed above by reading the code and the tests; the second
+is confirmed by the same run, which recorded the empty `ip=` as accepted under both policies.
 
 Reproduction outcome: **Reproduced** (2026-12-03, before review). A tracker built from this
 branch's base, with one HTTP tracker on the default policy and one with
@@ -228,15 +282,20 @@ the announce ip parameter" under both policies, and `ip=example.com`, sent only 
 policy, with the same reason, where the ADR says a non-IP value is silently ignored. Every other row of the Background table was observed as well. Commands,
 configuration and responses: `manual-verification-evidence.md`, V1.
 
-There is no production fix with Option A; the regression boundary is the existing unit and
-contract tests plus any added in T3; M1 is the final recheck after the amendment.
+The production fix is T6 (reject an empty `ip=`): first change the `empty` unit-test cases to
+expect the rejection and see them fail (red), then change `select_peer_ip_with_policy` (green).
+The rest of Option A needs no production fix. M1 is the final recheck after the change and the
+amendment; V1 is its baseline, taken before the change.
 
 ## Regression Test Strategy
 
-The causal seam is `AnnounceService::select_peer_ip_with_policy` (unit tests, already present for
-`DnsName` and `Invalid`) and the HTTP contract test for the failure reasons. T3 adds a unit test
-for `PeerIp::Empty` under both policies and one for a literal with the override off if either is
-missing. The boundary stays at unit level; the contract test already covers the wire.
+The causal seam is `AnnounceService::select_peer_ip_with_policy`. Its unit tests already reject
+`DnsName` and `Invalid` under both policies, and two `rstest` groups have an `empty` case next to
+the `absent` one that expects the fallback. T6 moves the `empty` cases to a test that expects
+`PeerIpInvalid` under both policies (the red/green test of the fix); the `absent` cases stay. The
+contract test `it_should_return_distinct_failure_reasons_for_non_literal_peer_ip_parameters` gets
+an empty `ip=` row, so the wire is covered. The parser tests that expect `PeerIp::Empty` for `ip=`
+stay: the classification does not change. T3 checks the remaining rows.
 
 ## Implementation Plan
 
@@ -244,28 +303,30 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                              | Notes / Expected Output                                                                  |
 | --- | ------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| T1  | DONE   | Maintainer confirms Option A                      | Confirmed on 2026-12-03 with the empty `ip=` fallback kept; see Decision and the progress log. |
+| T1  | DONE   | Maintainer confirms the behavior                  | Option A confirmed on 2026-12-03; the empty `ip=` first kept, then rejected the same day; see Decision and the progress log. |
+| T6  | TODO   | Reject an empty `ip=` (do this first, before T2)  | Red: the `empty` unit-test cases expect `PeerIpInvalid` under both policies and fail. Green: `select_peer_ip_with_policy` rejects `PeerIp::Empty`. The contract test has an empty `ip=` row. Doc-comments of `PeerIp::Empty` and of `use_ip_from_query_string` say the new behavior. The qBittorrent E2E jobs pass in CI. Follows the test-development loop below. |
 | T2  | TODO   | Amend the old ADR and the #2842 inventory row     | Amendment note with a patch-log entry, corrected Decision/Context/Consequences; links resolve; `linter all` passes. Depends on the ADR on patching ADRs (see "In-place amendment or a new ADR"); if it is not accepted when T2 starts, ask the maintainer before writing the patch log. |
-| T3  | TODO   | Pin every row of the table with tests             | Tests for empty `ip=` and for a literal with the override off exist or are added. Each added test follows the test-development loop below; stop for maintainer review after the last increment, before final verification and commit. If both tests exist, record that and add none. |
-| T4  | TODO   | Fix "silently ignored" wording in docs and comments | `packages/axum-http-server/src/lib.rs` crate docs and the `ip` row of `docs/adrs/index.md` fixed; `grep -rniE "silently\|ignored"` over `docs/`, `packages/` and `src/` finds no stale statement of the current `ip` behavior. |
+| T3  | TODO   | Pin every row of the agreed behavior with tests   | After T6, a test exists for each row: absent, empty, literal with the override on and off, DNS name, invalid, bad percent encoding. Each added test follows the test-development loop below; stop for maintainer review after the last increment, before final verification and commit. If every test exists, record that and add none. |
+| T4  | TODO   | Fix stale wording in docs and comments            | `packages/axum-http-server/src/lib.rs` crate docs, the `ip` row of `docs/adrs/index.md` and step 10 of `packages/configuration/docs/migrate-v2-to-v3.md` fixed; `grep -rniE "silently\|ignored\|absent or empty"` over `docs/`, `packages/` and `src/` finds no stale statement of the current `ip` behavior. |
 | T5  | TODO   | Manual verification                               | M1a and M1b below recorded in `manual-verification-evidence.md` (the reproduction V1 is already there). |
 
 ## Commit Points
 
 | Task | Coherent change set                                  | Commit policy                                        |
 | ---- | ---------------------------------------------------- | ---------------------------------------------------- |
+| T6   | The red/green tests and the rejection of an empty `ip=`, with its doc-comments | Commit after focused validation and required review. |
 | T2   | The ADR amendment and the one-line inventory update  | Commit after `linter all`.                           |
 | T3   | The added tests, if any                              | Commit after focused validation and required review. |
 | T4   | Doc and comment wording fixes                        | Commit after `linter all`.                           |
 
-Test-development loop for T3: use the `write-unit-test` skill and add one test at a time, the
+Test-development loop for T6 and T3: use the `write-unit-test` skill and add one test at a time, the
 smallest behavior-focused increment. After each test passes focused validation, do the prose-first
 Arrange-Act-Assert design review before the next test: write temporary prose for each section,
 refactor until the code expresses it, remove the redundant prose, and confirm that the test exposes
 the one causal initial-state difference (the `ip` value or the policy), that its fixture owns only
 incidental mechanics, and that the production Act and the independently specified expected result
 stay visible. Judge helpers by meaningful named actions and abstraction level, not caller count.
-Record each review in the T3 evidence. After the last increment, stop for maintainer review before
+Record each review in the evidence of its task. After the last increment, stop for maintainer review before
 final verification and commit.
 
 ## Progress Tracking
@@ -292,22 +353,29 @@ final verification and commit.
 - 2026-12-03 14:48 UTC - Claude Code (Claude Opus 5.5) - Review round 2 of PR #3142 (CodeRabbit, review 6172063583): the M1 notes and the evidence file state that V1 did not send an absent `ip` or `ip=%ZZ` with the override on, so M1b has no V1 baseline for them.
 - 2026-12-03 14:48 UTC - Claude Code (Claude Opus 5.5) - Review round 2 of PR #3142 (CodeRabbit, review 6172063583): T3 and the Commit Points section require the progressive test-development loop of `create-issue` (prose-first Arrange-Act-Assert review per test, maintainer review stop after the last increment).
 - 2026-12-03 15:00 UTC - Claude Code (Claude Opus 5.5) - Review round 3 of PR #3142 (CodeRabbit, review 6172294333): the Bug-Fix Process section and the V1 coverage note say that V1 sent `ip=example.com` only to the default policy; `ip=localhost` is the DNS name it rejected under both.
+- 2026-12-03 16:02 UTC - Claude Code (Claude Fable 5.2) - Maintainer decision after both ACKs of head `8cb975bb8`: an empty `ip=` is rejected (it was kept in round 1), because `ip` is the only optional parameter whose empty value is accepted and no client evidence supports it. The issue now has one code change (T6, AC5, AC6); title, Goal, Background, Decision, Scope, Bug-Fix Process, Regression Test Strategy, plan, criteria, M1 expectations, risks and open questions 3 and 6 updated. The other parameters' behavior was read from the parser, not run.
 
 ## Acceptance Criteria
 
-- [ ] AC1: The `ip` ADR states the behavior of the Decision section: a DNS name, another non-empty
-  value that is not an IP literal, and malformed percent encoding are rejected, each with its own
-  failure reason; an absent or empty `ip` falls back to the resolved client address (the connection
-  IP, the right-most `X-Forwarded-For` address behind a reverse proxy, or `network.external_ip` for
-  a loopback address when it is set); a valid literal is used with `use_ip_from_query_string` on
-  and rejected (`PeerIpOverrideDisabled`) with it off. The amendment is dated and names this issue.
+- [ ] AC1: The `ip` ADR states the agreed behavior of the Decision section: an empty `ip=`, a DNS
+  name, another value that is not an IP literal, and malformed percent encoding are rejected, each
+  with a client-visible failure reason; an absent `ip` uses the resolved client address (the
+  connection IP, the right-most `X-Forwarded-For` address behind a reverse proxy, or
+  `network.external_ip` for a loopback address when it is set); a valid literal is used with
+  `use_ip_from_query_string` on and rejected (`PeerIpOverrideDisabled`) with it off. The amendment
+  is dated and names this issue.
 - [ ] AC2: No ADR, doc or code comment states, as the current behavior, that a non-IP `ip` value
-  is ignored. Historical statements stay: row A of the old ADR's Considered Alternatives (with the
+  is ignored or that an empty `ip=` is accepted. Historical statements stay: row A of the old ADR's Considered Alternatives (with the
   amendment marker of the Scope section), its closing paragraph rewritten in the past tense, and
   the archived specs of #1985 and #1987.
-- [ ] AC3: Tests pin every row of the behavior table in Background (including empty `ip=`).
+- [ ] AC3: Tests pin every row of the agreed behavior in Decision.
 - [ ] AC4: The inventory row in the #2842 ADR no longer says the difference is unresolved, and says
-  why the kept empty `ip=` fallback is not a tolerance (no register row).
+  that the `ip` field has no tolerance left, the empty value included (no register row).
+- [ ] AC5: An announce with an empty `ip=` gets a failure response with "The announce ip parameter
+  must be an IPv4 or IPv6 literal" under both values of `use_ip_from_query_string`, and stores no
+  peer.
+- [ ] AC6: The qBittorrent E2E jobs of `.github/workflows/testing.yaml` pass on the implementation
+  PR.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -322,19 +390,21 @@ final verification and commit.
 - `cargo test -p torrust-tracker-http-core -p torrust-tracker-http-protocol` and the
   `torrust-tracker-axum-http-server` contract tests for the announce `ip` cases (package names as
   in each package's `Cargo.toml`)
+- The qBittorrent E2E jobs in CI (`qbittorrent_e2e_runner`, three database drivers)
 
 ### Manual Verification Scenarios
 
 | ID  | Scenario                                   | Human-oriented command/steps                                                                                                         | Expected Result                                                                           | Status | Evidence                                     |
 | --- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1a | Announce with each kind of `ip` value, default configuration (`use_ip_from_query_string = false`) | Run the tracker (`run-tracker-locally` skill) and `curl` an announce with `ip` absent, `ip=` empty, `ip=localhost`, `ip=999.999.999.999`, `ip=%ZZ`, `ip=192.0.2.1`; read the stored peer with the REST API | Absent and empty: accepted, peer stored with the resolved client address. `localhost`: "DNS names are not supported for the announce ip parameter". `999.999.999.999`: "The announce ip parameter must be an IPv4 or IPv6 literal". `%ZZ`: the malformed percent-encoding failure. `192.0.2.1`: "Client-supplied peer IPs are disabled". | TODO   | `manual-verification-evidence.md`, recheck section |
-| M1b | The same announces with `use_ip_from_query_string = true` | As M1a, against an HTTP tracker with the option on | Absent, empty, `localhost`, `999.999.999.999` and `%ZZ`: as M1a. `192.0.2.1`: accepted, peer stored as `192.0.2.1`. | TODO   | `manual-verification-evidence.md`, recheck section |
+| M1a | Announce with each kind of `ip` value, default configuration (`use_ip_from_query_string = false`) | Run the tracker (`run-tracker-locally` skill) and `curl` an announce with `ip` absent, `ip=` empty, `ip=localhost`, `ip=999.999.999.999`, `ip=%ZZ`, `ip=192.0.2.1`; read the stored peer with the REST API | Absent: accepted, peer stored with the resolved client address. Empty: "The announce ip parameter must be an IPv4 or IPv6 literal", no peer stored. `localhost`: "DNS names are not supported for the announce ip parameter". `999.999.999.999`: "The announce ip parameter must be an IPv4 or IPv6 literal". `%ZZ`: the malformed percent-encoding failure. `192.0.2.1`: "Client-supplied peer IPs are disabled". | TODO   | `manual-verification-evidence.md`, recheck section |
+| M1b | The same announces with `use_ip_from_query_string = true` | As M1a, against an HTTP tracker with the option on | Absent, empty, `localhost`, `999.999.999.999` and `%ZZ`: as M1a (empty is rejected here too). `192.0.2.1`: accepted, peer stored as `192.0.2.1`. | TODO   | `manual-verification-evidence.md`, recheck section |
 
 Notes: the evidence file already holds the pre-review reproduction (V1), run against the unchanged
-code. V1 sent every M1a announce to the default configuration, but only the empty `ip=`,
+code, where the empty `ip=` was still accepted under both policies; that is the baseline the
+empty row of M1a and M1b must differ from. V1 sent every M1a announce to the default configuration, but only the empty `ip=`,
 `ip=localhost`, `ip=999.999.999.999` and `ip=192.0.2.1` to the override-enabled one: an absent
 `ip` and `ip=%ZZ` were not reproduced with `use_ip_from_query_string = true`, so M1b has no V1
-baseline for those two cases. M1a and M1b are run after the amendment as the final recheck, in a
+baseline for those two cases. M1a and M1b are run after the code change and the amendment as the final recheck, in a
 new section of the same file; for those two M1b cases it is their first run.
 
 ### Acceptance Verification
@@ -345,6 +415,8 @@ new section of the same file; for those two M1b cases it is their first run.
 | AC2   | TODO   | {grep output}      |
 | AC3   | TODO   | {test names}       |
 | AC4   | TODO   | {ADR diff link}    |
+| AC5   | TODO   | {test names, M1}   |
+| AC6   | TODO   | {CI run link}      |
 
 ## Risks and Trade-offs
 
@@ -352,6 +424,12 @@ new section of the same file; for those two M1b cases it is their first run.
   a failure reply. This has been the behavior since 2026-08-19 and the old ADR's evidence says no
   known client does it; no change here makes it worse. The maintainer chose Option A; client
   evidence that appears later goes to open question 5.
+- A client that sends an empty `ip=` and works today gets a failure reply after T6. No such client
+  is known, and no evidence either way was collected: this is the cost of following the rule
+  instead of an impression. Mitigations: the qBittorrent E2E jobs fail if that client depends on
+  it; the rejection counter of the #2842 ADR (rule 5, its own issue) shows how many requests are
+  rejected for the `ip` field; with a named client or that metric the tolerance is restored as a
+  registered row. 3.0.0 is not released, so no released version changes behavior.
 - Amending in place rewrites the decision text of an accepted ADR, which two later ADRs rejected
   for their own amendments. Mitigation: the maintainer chose it for this issue knowing that; the
   amendment is dated, names this issue, carries a patch-log entry, and keeps the original
@@ -362,14 +440,19 @@ new section of the same file; for those two M1b cases it is their first run.
 1. Answered on 2026-12-03: Option A (amend the ADR to match the code); see Decision.
 2. Answered on 2026-12-03: patch the old ADR in place, with the argument against it recorded in
    "In-place amendment or a new ADR".
-3. Answered on 2026-12-03: keep the empty `ip=` fallback to the resolved client address; see
-   Decision for why it needs no register row.
+3. Answered on 2026-12-03, in two steps: first "keep the empty `ip=` fallback"; then, after the
+   comparison with the other optional parameters, **reject it** (the answer that stands); see
+   Decision.
 4. Parent: this is standalone. Does it belong under an existing EPIC? The #2842 ADR's own EPIC is
    not obvious from the repo; the bot cannot link sub-issues (404), so the maintainer links it.
 5. If real clients are shown to send a valid `ip` literal to a tracker with the default
    configuration (`use_ip_from_query_string = false`), they get `PeerIpOverrideDisabled` today.
    With that evidence, the maintainer decides in a separate issue whether to ignore the literal
    (fall back to the resolved client address) instead of rejecting it. Not part of this issue.
+6. `event=` with no value is rejected, while BEP 3 says an `event` may be `empty`, "which is the
+   same as not being present". Is the BEP's `empty` the word or the empty string, and do real
+   clients send `event=`? This looks like its own finding for the #2842 inventory. Does the
+   maintainer want an issue for it?
 
 ## Implementation Completion Review
 
