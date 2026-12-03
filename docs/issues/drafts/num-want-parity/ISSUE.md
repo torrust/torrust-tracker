@@ -60,8 +60,8 @@ Consequences:
    leaves the swarm and does not need a list: libtorrent, Transmission and aria2 do (source lines in
    [the evidence](evidence/client-and-tracker-behavior.md)). A UDP tracker that answers with a full peer list there does
    needless work and sends needless bytes.
-2. **UDP accepts negative values that mean nothing.** BEP 15 defines `-1` as "default". `-2` and
-   `i32::MIN` have no meaning in BEP 15 or BEP 3, yet are silently treated as "default". Under ADR
+2. **UDP accepts negative values that mean nothing.** BEP 15's packet table gives `num_want` only as
+   `-1 // default`. `-2` and `i32::MIN` have no meaning in any BEP, yet are silently treated as "default". Under ADR
    rule 1 a value the specification does not allow is rejected, not normalized.
 3. **The tests pin the disagreement without naming it.** `announce_handler.rs` has
    `it_should_convert_the_peers_wanted_number_from_i32_via_from_client_request`, which asserts that
@@ -74,10 +74,37 @@ Consequences:
    the domain carries no special cases for malformed input. `from_client_request(i32)` puts wire
    knowledge (`-1` is the default) and the tolerance (`<= 0`) inside `tracker-core`.
 5. **Stale documentation.** `packages/udp-server/src/lib.rs` still says `num_want` "is being
-   ignored by the tracker" (issue #262), but issue #569 is closed and the value is honored.
+   ignored by the tracker" (issue #262), and `packages/axum-http-server/src/lib.rs` documents `numwant` as
+   "**Not implemented**" with a default of `50`. Issue #569 is closed and both services honor the value.
 
 Prior art in the repository: issue #2838 / #2850 (negative `left`) applies the same design,
 refusing in a fallible conversion in `udp-core`.
+
+Recorded decisions and evidence this issue reverses (kept visible on purpose):
+
+- **DEC-10** in [`docs/issues/open/1669-overhaul-packages/DECISIONS.md`](../../open/1669-overhaul-packages/DECISIONS.md)
+  adopted `PeersWanted::from_client_request(i32)` in place of the `From<i32/u32>` impls, to make the point where the cap
+  is injected explicit. D3 removes that function; the cap injection DEC-10 chose (`PeersWanted::limit` at call time) is
+  kept. DEC-10 gets a note when D3 lands (T5).
+- The manual evidence of issue #2246
+  ([`docs/issues/closed/2246-2243-review-domain-numeric-conversions/manual-verification-evidence.md`](../../closed/2246-2243-review-domain-numeric-conversions/manual-verification-evidence.md),
+  V1) records a UDP `num_want = 0` returning as many peers as possible as the *expected* result. D1 reverses that
+  expectation; the #2246 record stays as history of what was expected then.
+
+## What the BEPs say
+
+Checked against the `bittorrent/bittorrent.org` repository at commit `7b7b41f46d57ff1d1cb1e24ed6e9bacfbf958c06`:
+
+- [BEP 15](https://github.com/bittorrent/bittorrent.org/blob/7b7b41f46d57ff1d1cb1e24ed6e9bacfbf958c06/beps/bep_0015.rst#L178)
+  (`beps/bep_0015.rst`, line 178): the announce packet lists offset 92, `32-bit integer`, `num_want`, `-1 // default`.
+  Nothing else is said about the field: no meaning for `0` and no other negative value.
+- BEP 3 (`beps/bep_0003.html`): the tracker request parameters do not include `numwant`; only `ip` and `event` are
+  described as optional. This matches the tree's HTTP documentation (`packages/axum-http-server/src/lib.rs`, the NOTICE
+  under the parameter table).
+- BEP 8 (`beps/bep_0008.rst`) uses `numwant` only as a variable name in sample code (`min(numwant, MAX_PEERS)`); it does
+  not define the parameter.
+
+So `numwant` over HTTP is a de facto parameter, and `0` is defined by no BEP on either protocol.
 
 ## Decisions to make
 
@@ -89,7 +116,9 @@ cons, the recommendation and the outcome. The evidence behind them is in
 
 **Status: decided (maintainer, 2026-12-03 16:46 UTC): option A.**
 
-Context: BEP 15 and BEP 3 do not define `0`. Over HTTP `numwant=0` returns no peers; over UDP `num_want = 0` returns up to
+Context: no BEP defines `0`. BEP 15 lists `num_want` only as `-1 // default`, and BEP 3 does not mention `numwant` at all
+(it names only `ip` and `event` as optional announce parameters); see [What the BEPs say](#what-the-beps-say). The decision
+therefore rests on what clients mean and on the current HTTP behavior, not on a BEP. Over HTTP `numwant=0` returns no peers; over UDP `num_want = 0` returns up to
 74. Example: a client sends `0` on a `stopped` announce because it needs no list. HTTP answers with an empty list; UDP builds
 and sends a full list nobody reads. libtorrent, Transmission and aria2 send `0` on purpose to mean "no peers"; no source read
 sends `0` to mean "default".
@@ -141,7 +170,7 @@ fn peers_wanted(wire: NumberOfPeers) -> Result<PeersWanted, FromRequestError> {
     match i32::from(wire.0) {
         -1 => Ok(PeersWanted::AsManyAsPossible),
         n if n >= 0 => Ok(PeersWanted::only(n.unsigned_abs())),
-        n => Err(FromRequestError::NegativePeersWanted { value: n }),
+        n => Err(FromRequestError::PeersWantedBelowDefault { value: n }), // wrapped by UdpAnnounceError::InvalidAnnounceRequest
     }
 }
 ```
@@ -160,8 +189,8 @@ Recommendation was A.
 trackers accept, and the most used clients over rare ones (see the evidence file). None of libtorrent, Transmission, aria2 or
 rtorrent sends HTTP `-1`; closed-source clients are out of scope.
 
-Context: BEP 15 `-1` is a sentinel for "not specified". Over HTTP the parameter is simply omitted, and BEP 3 defines `numwant`
-as a count. After D1 to D3 the domain value is the same for both protocols (default, or a count), so the verdicts agree on
+Context: BEP 15 `-1` is a sentinel for "not specified". Over HTTP the parameter is simply omitted. No BEP defines `numwant`
+for HTTP (BEP 3 does not mention it); it is a de facto parameter that clients send as a count. After D1 to D3 the domain value is the same for both protocols (default, or a count), so the verdicts agree on
 every value except the literal HTTP `-1`. Today HTTP rejects it (`u32` parse). Other trackers differ: chihaya and aquatic
 reject it, opentracker maps it to the default, the JavaScript tracker reads it as the default.
 
@@ -176,6 +205,12 @@ reject it, opentracker maps it to the default, the JavaScript tracker reads it a
 The root `tests/` crate holds the cross-protocol check. Each layer keeps its own table-driven test over the same value table
 (see Regression Test Strategy), because each layer proves a different thing; the layer tests and the root test link to each
 other.
+
+How the root test observes the verdict: `http-core`'s `AnnounceService::peers_wanted` is private, so the root test does not
+compare `PeersWanted` values. It calls the public `handle_announce` of both services (`udp-core` and `http-core`) against the
+same swarm and compares what they return: the number of peers in the `AnnounceData`, or the refusal. That covers the
+wire-to-domain conversion and the accept-or-refuse point without widening any visibility. The `PeersWanted` value itself
+is compared in the per-layer unit tests, where it is visible.
 
 Context: ADR rule 7 asks for a test that sends the same values through both protocols up to the point where the request is
 accepted or refused, including the wire-to-domain conversion. `tracker-core` cannot see the protocol packages, so the test
@@ -197,8 +232,11 @@ sits in a crate that depends on both `udp-core` and `http-core`.
   `PeersWanted::from_client_request` (D3).
 - Tests for every edge case at every layer that handles the value (wire, application, domain, delivery integration, parity), each
   layer proving its own responsibility and naming its counterpart in the neighboring layer (see Regression Test Strategy).
-- Fix the stale `num_want` notice in `packages/udp-server/src/lib.rs` and the doc comments on
-  `PeersWanted` and `AnnouncePolicy::max_peers_per_announce`.
+- Fix the stale `num_want` notice in `packages/udp-server/src/lib.rs`, the `numwant` row of the parameter table in
+  `packages/axum-http-server/src/lib.rs` ("Not implemented", default `50`), and the doc comments on `PeersWanted` and
+  `AnnouncePolicy::max_peers_per_announce`.
+- Add a note to DEC-10 in `docs/issues/open/1669-overhaul-packages/DECISIONS.md` that D3 removed
+  `PeersWanted::from_client_request`.
 - Update the `num_want` row of the ADR inventory (a record of the result, not a rule change), and
   add a register row only if D2 or D4 ends in a tolerance.
 - Gather evidence on real clients (T1).
@@ -221,7 +259,9 @@ sits in a crate that depends on both `udp-core` and `http-core`.
 
 - Related ADRs: [inbound tolerance](../../../adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md)
   (rules 1, 3, 6, 7, 8, 9),
-  [keep protocol and domain types decoupled](../../../adrs/20260527175600_keep_protocol_and_domain_types_decoupled.md).
+  [keep protocol and domain types decoupled](../../../adrs/20260527175600_keep_protocol_and_domain_types_decoupled.md),
+  [tell clients what they can act on](../../../adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md)
+  (a malformed client value is a bad request, so the refusal of D2 uses the bad-request class).
 - ADRs to create: None. The inbound tolerance ADR is amended in place (rule 3, how evidence is weighed): the core
   decision stands and a clause is refined. D2 and D4 ended in rejections, so no tolerance row is added.
 
@@ -237,9 +277,9 @@ peers versus up to 74), and UDP treats a meaningless value as valid. Follow
 [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
 
 1. Analysis: the table in Background.
-2. Reproduce on a real tracker: a UDP announce with `num_want = 0` against a swarm that holds
-   several peers returns peers; the same announce over HTTP with `numwant=0` returns none. Record
-   the commands and output in `manual-verification-evidence.md`.
+2. Reproduce on a real tracker: **done while drafting, outcome Reproduced** (2026-12-03, see
+   [`manual-verification-evidence.md`](manual-verification-evidence.md), V1). Over UDP `num_want = 0`, `-1`, `-2` and
+   `i32::MIN` each returned all four other peers; over HTTP `numwant=0` returned none and `numwant=-1` was refused.
 3. Regression-test boundary: see the next section.
 4. Red tests before the fix (T2), then the fix (T3), then green tests and the like-for-like recheck (T6).
 
@@ -272,7 +312,7 @@ rows use the same numbers in text form (`-2`, `-1`, `0`, ...), plus `1.1`, `a` a
 | Application, HTTP (`http-core`) | `numwant` to `PeersWanted` | `None` gives `AsManyAsPossible`; `Some(0)` gives `Only(0)`; `Some(n)` gives `Only(n)` | Points to the `udp-core` table: same expected `PeersWanted` for the same count |
 | Domain (`tracker-core`) | What each `PeersWanted` means | `Only(0)` limits to `0` peers and the announce still registers the peer and returns the swarm counts; `AsManyAsPossible` limits to the cap; `Only(n)` above the cap is capped, never refused. No negative case exists: the type cannot hold one, and that is the point | Points to the `udp-core` test: "the refusal of negatives lives there" |
 | Delivery integration (`udp-server`, `axum-http-server`) | The observable wire behavior | UDP: `num_want = 0` returns an empty peer list with correct counts; `-2` returns an error packet whose text holds no source path and the peer is not registered. HTTP: `numwant=0` returns an empty list with correct `complete` and `incomplete` | Each names its sibling in the other protocol |
-| Parity, root `tests/` crate (D5) | Rule 7: both protocols give the same verdict in one place | The same value table through the UDP path and the HTTP path up to the accept-or-refuse point, comparing the resulting `PeersWanted` or the refusal; rows only one wire format can express (UDP `-1`, negatives below `-1`; HTTP `1.1`, `a`) are listed with the intended verdict and the reason | Names every layer test above, and each layer test names this one |
+| Parity, root `tests/` crate (D5) | Rule 7: both protocols give the same verdict in one place | The same value table through the UDP path and the HTTP path up to the accept-or-refuse point, calling the public `handle_announce` of `udp-core` and `http-core` against the same swarm and comparing the number of peers in the returned `AnnounceData`, or the refusal (the `PeersWanted` value is compared in the layer unit tests, because `http-core`'s `peers_wanted` is private); rows only one wire format can express (UDP `-1`, negatives below `-1`; HTTP `1.1`, `a`) are listed with the intended verdict and the reason | Names every layer test above, and each layer test names this one |
 
 ### Boundary choice, as the bug-fix process requires
 
@@ -297,9 +337,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | -- | ------ | ---- | ----------------------- |
 | T1 | IN_PROGRESS | Gather client evidence and confirm D1 to D5 | First pass done in `evidence/client-and-tracker-behavior.md` (clients and trackers, with file and line). rtorrent's wire values were read in `rakshasa/libtorrent`. Closed-source clients are out of scope (maintainer decision); nothing else remains except the decisions D4 and D5. Done when the maintainer has approved each decision. |
 | T2 | TODO | Add the red tests, one set per layer | Follow the layer table in Regression Test Strategy: wire, application, domain, delivery integration and parity, each with its own tests and a counterpart comment naming the test in the neighboring layer. For every row record whether the test is added, already exists or is not needed, and why. The tests that can fail on today's code are shown failing for the right reason; record the output. |
-| T3 | TODO | UDP fallible conversion | Implement D1 to D3 in `udp-core`; remove `PeersWanted::from_client_request`; add the `UdpAnnounceError` variant; keep the error text free of source paths. |
+| T3 | TODO | UDP fallible conversion | Implement D1 to D3 in `udp-core`; remove `PeersWanted::from_client_request`. The refusal is a new `FromRequestError` variant carried by the existing `UdpAnnounceError::InvalidAnnounceRequest`, **not** a new `UdpAnnounceError` variant: `UdpAnnounceError` is `#[non_exhaustive]` and `udp-server` maps unknown variants to an internal failure (`packages/udp-server/src/error.rs`, `_ => internal_failure(..)`; `packages/udp-server/src/event.rs`, `unknown => Self::InternalServer(..)`), while `InvalidAnnounceRequest` already maps to the bad-request text and event, as for the negative byte counts. The text names the field and the value and holds no source path. |
 | T4 | TODO | HTTP verification | No production change expected (D4 recommended). Confirm `numwant=0` behavior with the new test; adjust only if D4 chose a tolerance. |
-| T5 | TODO | Documentation | Fix the `udp-server` notice and the `PeersWanted` and `AnnouncePolicy` doc comments; update the ADR inventory row; add a register row only if a tolerance was chosen. |
+| T5 | TODO | Documentation | Fix the `udp-server` notice, the `numwant` row in the `axum-http-server` crate docs, and the `PeersWanted` and `AnnouncePolicy` doc comments; add the DEC-10 note; update the ADR inventory row. No register row: D2 and D4 chose rejection. |
 | T6 | TODO | Verification and close-out | Green tests, like-for-like recheck of the reproduction, `linter all`, acceptance review, completion review. |
 
 ## Commit Points
@@ -348,11 +388,11 @@ Written for the recommended decisions; update them if the maintainer chooses oth
 
 - [ ] AC1: A UDP announce with `num_want = 0` returns an empty peer list and the correct swarm counts; an HTTP announce with `numwant=0` does the same.
 - [ ] AC2: A UDP announce with `num_want = -1` returns the default number of peers, equal to an HTTP announce without `numwant`.
-- [ ] AC3: A UDP announce with `num_want` below `-1` (including `i32::MIN`) gets a BEP 15 error packet, whose text holds no source path, and does not register the peer.
+- [ ] AC3: A UDP announce with `num_want` below `-1` (including `i32::MIN`) gets a BEP 15 error packet with the bad-request text (`Invalid announce request: ...`) that names the field and the value and holds no source path; the request is recorded as a bad request, not an internal failure, and the peer is not registered.
 - [ ] AC4: A positive `num_want` or `numwant` above `max_peers_per_announce` is capped, never rejected, on both protocols.
 - [ ] AC5: `PeersWanted::from_client_request` no longer exists; the UDP conversion is fallible and lives in `udp-core`.
-- [ ] AC6: A parity test sends one value table through both protocols up to the accept-or-refuse point and compares the resulting `PeersWanted`; the cases only one protocol can express are listed with the reason.
-- [ ] AC7: The `udp-server` notice about `num_want` being ignored is gone, and the `PeersWanted` doc comments match the behavior.
+- [ ] AC6: A parity test sends one value table through both protocols up to the accept-or-refuse point through their public `handle_announce` methods against the same swarm and compares the number of peers returned, or the refusal; the cases only one protocol can express are listed with the reason.
+- [ ] AC7: The `udp-server` notice about `num_want` being ignored is gone, the `axum-http-server` crate docs no longer say `numwant` is not implemented or default to `50`, the `PeersWanted` doc comments match the behavior, and DEC-10 notes the removal of `from_client_request`.
 - [ ] AC8: The ADR inventory row for `num_want` records the result; a register row exists if and only if a tolerance was chosen.
 - [ ] AC9: Every row of the layer table in Regression Test Strategy has its test or a recorded reason for none, the edge-case list is covered, and each test whose value is accepted in one layer and refused in the next names its counterpart in a doc comment.
 - [ ] `linter all` exits with code `0`
@@ -378,8 +418,8 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1 | Reproduce the zero disagreement before the fix | Run the tracker (`run-tracker-locally`); announce three peers to one torrent; then announce a fourth with `num_want = 0` over UDP and `numwant=0` over HTTP | Before: UDP lists peers, HTTP lists none. After: both list none | TODO | `manual-verification-evidence.md` section V1 |
-| M2 | Default and negative values over UDP | Same swarm; UDP announces with `num_want` of `-1`, `-2` and `i32::MIN` | `-1` lists peers; `-2` and `i32::MIN` get an error packet | TODO | `manual-verification-evidence.md` section V2 |
+| M1 | Reproduce the zero disagreement before the fix | Run the tracker (`run-tracker-locally`); announce three peers to one torrent; then announce a fourth with `num_want = 0` over UDP and `numwant=0` over HTTP | Before: UDP lists peers, HTTP lists none. After: both list none | IN_PROGRESS (before-fix run done, Reproduced) | `manual-verification-evidence.md` section V1; the after-fix recheck adds its own section |
+| M2 | Default and negative values over UDP | Same swarm; UDP announces with `num_want` of `-1`, `-2` and `i32::MIN` | `-1` lists peers; `-2` and `i32::MIN` get an error packet | IN_PROGRESS (before-fix run done in V1: `-2` and `i32::MIN` were accepted) | `manual-verification-evidence.md` section V1; the after-fix recheck adds its own section |
 | M3 | A real client on `stopped` | Start and stop a real client (for example Transmission or qBittorrent) against the local tracker over UDP | The `stopped` announce succeeds, the peer is removed, the response holds no peers | TODO | `manual-verification-evidence.md` section V3 |
 
 Notes: manual verification is mandatory and is a real use of the tracker, not a rerun of the
@@ -408,8 +448,9 @@ None planned.
 ## Risks and Trade-offs
 
 - **UDP zero becomes visible behavior change.** A client that sends `0` and relies on getting a
-  list gets none. Mitigation: T1 looks for such a client; BEP 15 and BEP 3 read `0` as zero peers;
-  HTTP already behaves this way. If T1 finds one, D1 flips to the alternative or a tolerance is
+  list gets none. Mitigation: T1 found no such client among the open-source clients read, and the
+  ones read send `0` to mean "no peers"; HTTP already behaves this way. No BEP defines `0`, so the BEPs neither support nor
+  forbid it. If T1 finds one, D1 flips to the alternative or a tolerance is
   registered with its evidence.
 - **Rejecting `< -1` could lock out a client we do not know.** Mitigation: the rejection is a
   normal error packet naming the field; the cross-cutting rejection counter (sibling issue) will
@@ -417,8 +458,8 @@ None planned.
 - **Source reading, not captures.** The client evidence comes from reading source at pinned commits, not from packet
   captures; a client's behavior can depend on its configuration. The qBittorrent and Deluge repositories were not
   read.
-- **Test placement.** The parity test needs a crate that sees both protocol cores; a wrong choice
-  adds a dependency edge. Mitigation: D5 and T2 decide it explicitly.
+- **Test placement.** The parity test needs a crate that sees both protocol cores. The root crate already depends on
+  both, so D5 adds no dependency edge, and it uses only public APIs (`handle_announce`), so no visibility is widened.
 - **The cap is not malformed input.** Treating "above the cap" as an error would break every
   client that asks for 200. The spec keeps capping.
 
@@ -444,5 +485,6 @@ None planned.
   design), #569 (closed: `num_want` was ignored), #2915 (failure reasons hold no source path)
 - Related ADRs: `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
 - Evidence: [`evidence/client-and-tracker-behavior.md`](evidence/client-and-tracker-behavior.md)
-- Specifications: [BEP 15](https://www.bittorrent.org/beps/bep_0015.html) (`num_want`, `-1` is
-  default), [BEP 3](https://www.bittorrent.org/beps/bep_0003.html) (`numwant`)
+- Specifications: [BEP 15](https://www.bittorrent.org/beps/bep_0015.html) (`num_want`, only `-1 // default`),
+  [BEP 3](https://www.bittorrent.org/beps/bep_0003.html) (does not define `numwant`). `numwant` for HTTP has no BEP; it is
+  a de facto parameter, see [What the BEPs say](#what-the-beps-say).
