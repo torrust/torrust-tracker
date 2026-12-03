@@ -58,6 +58,8 @@ own row.
 
 F14 to F19 are the six inline findings of review 6172904604 by da2ce7 (round 4, submitted on the head `ACK`ed in comments 7383261175 and 7383669330, now dismissed), in source order. That review was missed when it arrived: the poller of the session that owns the pull request had timed out two minutes earlier, and two commits were pushed after it before it was processed (see the Processing Log). F20 to F22 are the three inline findings of review 6173912888 by da2ce7 (round 4, on the head "docs(issues): record the decision history of the announce ip behavior"), in source order. F23 is the one new actionable assertion of that review's body: the decision pointer now also covers the reversal of the empty `ip=` decision. The rest of that body restates that the six threads of review 6172904604 are open, which is a verdict and gets no row.
 
+F24 to F26 are the three inline findings of review 6174510541 by `coderabbitai[bot]` (round 5, on the head "docs(pr-reviews): drop the branch commit id quoted in the F20 concern of PR 3142"), in source order of their comments. The review body lists the same three findings and holds no other actionable assertion, so it gets no row of its own.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3142-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
@@ -83,6 +85,9 @@ F14 to F19 are the six inline findings of review 6172904604 by da2ce7 (round 4, 
 | F21 | review-finding:pr-3142-f21 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F22 | review-finding:pr-3142-f22 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 | F23 | review-finding:pr-3142-f23 | da2ce7 | Minor (inferred) | documentation | RE_RAISE_OF:F14 | FIXED | NON_RESOLVABLE |
+| F24 | review-finding:pr-3142-f24 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F25 | review-finding:pr-3142-f25 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F26 | review-finding:pr-3142-f26 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -385,6 +390,45 @@ F14 to F19 are the six inline findings of review 6172904604 by da2ce7 (round 4, 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#issuecomment-7385770700
 
+### F24 - The spec concludes that a client sending an empty `ip=` also sends `numwant=` and `event=`
+
+- PR number: 3142
+- Source review ID: 6174510541
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4788319838
+- Concern: Background said a client covered by the #1987 rationale "would also send `numwant=` and `event=`", and the Decision History row of the reversal said such a client "would already fail on `numwant=` or `event=`". A client can send an empty `ip=` with a non-empty `numwant` and no `event`; the quoted rationale does not establish the conclusion.
+- Solution: Background, the Decision section and the Decision History row of the reversal say what the evidence shows: read literally, the #1987 reason describes a client that sends every known parameter name with an empty value where it has none, and such a client fails today on any announce where it sends `numwant=` or `event=`; a client that sends only an empty `ip=` is possible, and none is known. The libtorrent source evidence that the session owning the pull request gathered is recorded in Background by the separate commit "docs(issues): record the maintainer's answers to open questions 7 and 8 of the announce ip spec". Sweep: the PR description, the decisions comment 7385042131 and the earlier replies of the bot hold no such conclusion (`gh-bot api` listing of the bot's review and conversation comments, filtered for `numwant`, `event=`, `would also` and `already fail`, returned only comment 7385042131, whose item 5 says only that the #1987 reason names no client); the progress-log entry of 16:02 UTC, the evidence file and this record (outside this entry) do not state it.
+- Current-tree verification: `grep -n "numwant=\|event=" docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md` after the fix; read the parameter table in Background against `packages/http-protocol/src/v1/requests/announce.rs`.
+- Resolution reference: docs(issues): limit the announce ip conclusion about #1987 clients to what the parser shows
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F25 - M1a and M1b do not isolate the peer of each manual case
+
+- PR number: 3142
+- Source review ID: 6174510541
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4788319854
+- Concern: If every announce of M1a and M1b reuses one announce identity, the accepted absent-`ip` case stores a peer before the empty-`ip` case runs, so "no peer stored" for a rejected case cannot be checked.
+- Solution: M1a and M1b require a fresh announce identity for each case (a distinct `info_hash`, or a distinct `peer_id` and port) or a cleared store, and read the stored peers of each rejected case's torrent, which must hold none. The notes say so. Sweep of the evidence file: V1 used its own info hash for every step (`a1` to `a7`, `b1` to `b4`), so no step shared a torrent with an earlier one, but it read the stored peer only for accepted steps ("not read" for the rejected ones); no statement there claims that a rejected announce stored no peer. Its Coverage paragraph now states both facts. No new run was made.
+- Current-tree verification: In `manual-verification-evidence.md`, the V1 script calls `announce` with a distinct hex byte per step and `peers` only after A1, A2, B1 and B4; the Observed Result table says "not read" for A3 to A7, B2 and B3. Read the M1a and M1b rows and the notes of the spec.
+- Resolution reference: docs(issues): isolate the peer of each manual announce ip case
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F26 - The round 4 rows say RESOLVED with pending reply URLs
+
+- PR number: 3142
+- Source review ID: 6174510541
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4788319861
+- Concern: On the reviewed head, F14 to F22 were `RESOLVED` while their reply URLs were pending and the last log entry said no reply was posted.
+- Solution: Already fixed on the current tree by the commit pushed after the reviewed head: the nine reply URLs are recorded and the log entry of 16:59 UTC records the replies, the resolutions and the refresh. No further change.
+- Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/comments/<id>` for each recorded reply (4788268533 to 4788273591) shows a `josecelano-bot` comment whose `in_reply_to_id` is the source comment of its row (4787055597 to 4787850689), posted 16:58:28 to 16:58:50 UTC; a GraphQL query of the review threads shows those nine threads `isResolved: true`. This thread was already resolved when it was read in this round (`viewerCanResolve: false`).
+- Resolution reference: docs(pr-reviews): record the round 4 reply URLs of PR 3142
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-03 14:32 UTC - Started audit for round 1: da2ce7 review 6166103041 (APPROVED) with nine inline findings (F1 to F9) and one review-body Nit (F10). The five spec commits of this round were made before this record; no reply was posted yet.
@@ -397,6 +441,7 @@ F14 to F19 are the six inline findings of review 6172904604 by da2ce7 (round 4, 
 - 2026-12-03 16:49 UTC - Correction (review-finding:pr-3142-f18): the entries of 14:39, 14:51, 14:55, 15:00 and 15:05 UTC were edited in place, only to replace the abbreviated PR-branch commit id of each head they name with that commit's subject ("docs(pr-reviews): audit review round 1 of PR 3142", "docs(pr-reviews): record the round 1 reply URLs of PR 3142", "docs(pr-reviews): audit review round 2 of PR 3142", "docs(pr-reviews): record the round 2 reply URLs of PR 3142" and "docs(pr-reviews): audit review round 3 of PR 3142"). The commit-id check of `open-pull-request` forbids PR-branch commit ids in a review audit, and the Processing Log is append-only; replacing only the ids is the least rewriting that makes the check pass. No other text of those entries changed.
 - 2026-12-03 16:52 UTC - Round 4: da2ce7 reviews 6172904604 (submitted 2026-12-03 15:30:23 UTC on the head `ACK`ed in comments 7383261175 and 7383669330, now DISMISSED) and 6173912888 (COMMENTED, 16:27:25 UTC, on the head "docs(issues): record the decision history of the announce ip behavior"), processed together from 16:30 UTC. Late start: review 6172904604 was missed when it arrived, because the poller of the session that owns the pull request had timed out two minutes earlier; its six threads had no reply, no audit row and no resolution, and two spec commits were pushed after it before it was processed. Findings F14 to F23 verified against the current tree; F17 was already fixed by one of those two commits. Fix commits made: one per finding (F18 and F19 in this record), one commit for the maintainer's answers to open questions 4 and 6, and one linking PR #3167 for open question 6. Sweep: the F3 and F4 Solutions get pointers to PR comment 7385042131; the earlier replies hold no PR-branch commit id; the PR description repeats the branch id and the open questions, and is corrected after the push. No reply was posted yet.
 - 2026-12-03 16:59 UTC - The round 4 commits (twelve: ten fix or answer commits and two audit commits) were pushed by one `git-bot-push` run, whose pre-push hook passed on the first run (`git ls-remote` then showed the head commit "docs(pr-reviews): drop the branch commit id quoted in the F20 concern of PR 3142"). The commit-id check of `open-pull-request` printed nothing before the push. Then the nine threads of F14 to F22 were replied to (16:58:28 to 16:58:50 UTC), the PR description was edited (16:59:00 UTC) to drop the branch commit id, the round 1 pointer and the stale open-question line, the review-body reply for F23 was posted (16:59:04 UTC), and the nine threads were resolved; each mutation returned `isResolved: true`, and a refresh showed 0 unresolved threads. `validate-audit-record.py` was not run by this agent: it calls plain `gh`; the PR-owning session runs it.
+- 2026-12-03 18:02 UTC - Round 5: `coderabbitai[bot]` review 6174510541 (COMMENTED, 17:02:23 UTC, on the head "docs(pr-reviews): drop the branch commit id quoted in the F20 concern of PR 3142") with three inline Minor findings (F24 to F26), verified against the current tree. F24 and F25 fixed in one commit each; F26 was already fixed by the commit "docs(pr-reviews): record the round 4 reply URLs of PR 3142", and its thread was already resolved when read. Also committed: the maintainer's answers to open questions 7 and 8 with the libtorrent evidence, and the fixes found by a re-read of the whole spec. No reply was posted yet.
 
 ## Completion Rules
 
