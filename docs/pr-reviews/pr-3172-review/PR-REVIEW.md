@@ -63,8 +63,8 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 | F15 | review-finding:pr-3172-f15 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3172-f16 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3172-f17 | da2ce7 | Nit | documentation | RE_RAISE_OF:F6 | FIXED | RESOLVED |
-| F18 | review-finding:pr-3172-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F19 | review-finding:pr-3172-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F18 | review-finding:pr-3172-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3172-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -300,7 +300,7 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - Current-tree verification: `git grep -n "AC1: All required\|^| AC1 " docs/issues/open/2392-test-isolation/EPIC.md` shows the cleared checkbox and the TODO row.
 - Resolution reference: docs(issues): [#3171] mark AC1 of EPIC #2392 TODO until order 12 is linked
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792950082
 
 ### F19 - Keep socket ownership open throughout the record
 
@@ -313,7 +313,7 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - Current-tree verification: `git grep -n "held by the process itself\|is not supported" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test` finds nothing.
 - Resolution reference: docs(issues): [#3171] keep the holder of the socket unresolved throughout the spec
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792950463
 
 ## Processing Log
 
@@ -328,6 +328,7 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - 2026-12-03 22:53 UTC - Pushed the round 3 fixes and the audit, replied on the F14-F17 threads and resolved them; F11-F13 are answered by the pull request conversation comment.
 - 2026-12-03 23:03 UTC - CodeRabbit submitted review 6180186701 with F18 and F19.
 - 2026-12-03 23:15 UTC - Added F18-F19 and committed their fixes.
+- 2026-12-03 23:18 UTC - Pushed the F18-F19 fixes and the audit rows, replied on both threads and resolved them.
 
 ## Completion Rules
 
