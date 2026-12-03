@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "{issue-number}-align-ip-adr-with-rejecting-code-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 16:02"
+last-updated-utc: "2026-12-03 16:05"
 semantic-links:
   skill-links:
     - create-issue
@@ -202,6 +202,29 @@ superseded. It will require a patch log inside each patched ADR (what was patche
 This issue's amendment follows that rule once it exists, so the amendment carries a patch-log
 entry, in the form that ADR sets. This spec does not define the form; see T2.
 
+## Decision History
+
+The question "what does the tracker do with an `ip` value it cannot use?" has been answered
+several times. This table is the record of each answer, why it was given, and why it changed, so
+that the next person who asks finds the reasons and not only the last result. T2 copies it into
+the amended ADR, where it stays after this spec is archived.
+
+| When (UTC)  | Where                                              | Decision                                                                                             | Why                                                                                                                                             | Why it replaced the one before                                                                                         |
+| ----------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 2026-07-16  | The `ip` ADR (#1985)                               | Accept only IP literals, never resolve DNS. A non-IP value is silently ignored; the connection IP is used. | No latency or DNS-based DoS; opentracker and chihaya do the same; "no known client sends a hostname". Ignoring was what the parser already did. | First decision. Its closing paragraph left open a later explicit error for non-IP values.                              |
+| 2026-08-18  | Spec of #1987 (`use_ip_from_query_string`), commit `3820989e6` of 2026-08-19 | A DNS name or another non-empty invalid value is rejected. A valid literal is rejected when the option is off. An absent or empty `ip` is accepted and uses the normal address. | "A client must receive a protocol failure rather than a successful announce that silently registers a different peer address." The empty value was accepted to support "clients that automatically emit all known query parameter names"; no client was named. | The new option made the `ip` value matter, so ignoring it could register an address the client did not ask for. The ADR was not updated: this is the origin of the conflict. |
+| 2026-11-14  | The #2842 ADR (commit `30af1a1ef`)                 | General rule: reject a malformed inbound value unless recorded evidence shows real clients need the tolerance. Its inventory records the `ip` conflict as needing a follow-up and calls the field "Not a leniency on HTTP today". | UDP and HTTP disagreed by accident; a tolerance without evidence cannot be reviewed later.                                                      | It did not change the `ip` behavior. It gave the rule the later rows are judged by.                                    |
+| 2026-12-03  | This spec, review round 1 of PR #3142              | Amend the ADR to match the code (Option A). Keep rejecting a valid literal when the option is off. Keep accepting an empty `ip=`, with no register row. | The code already follows the #2842 rule and no client is known to need the old fallback. The literal: a deliberate decision of #1987, a valid literal is not malformed, and no evidence of affected clients. The empty value: seen as the same as an absent optional parameter, so not a tolerance. | It replaced nothing in the code: it chose which of the two records (ADR or code) is right.                             |
+| 2026-12-03  | This spec, after both ACKs of head `8cb975bb8`     | Reject an empty `ip=` too.                                                                           | Reading the parser showed that `ip` is the only optional parameter whose empty value is accepted, so "empty means absent" is not a rule of the tracker but an exception for one field. The reason given in #1987 names no client, and a client of that kind would already fail on `numwant=` or `event=`. The #2842 rule asks for evidence, not for an impression of what clients do. | The round 1 answer rested on an assumption (empty is handled as absent everywhere) that the code does not support.     |
+
+What would change the decision again, and where to record it:
+
+- Evidence that a real client sends an empty `ip=` (a named client and version, a capture, or the
+  rejection counter of the #2842 ADR): the tolerance is restored as a row of the register of
+  tolerances, with that evidence, and a new row is added to the history in the ADR.
+- Evidence that real clients send a valid literal to a tracker with the option off: open
+  question 5.
+
 ## Scope
 
 ### In Scope
@@ -211,6 +234,9 @@ entry, in the form that ADR sets. This spec does not define the form; see T2.
   "rejected with a client-visible failure reason, an empty `ip=` included; an absent `ip` uses
   the resolved client address" (with its three cases), the interplay with
   `use_ip_from_query_string` stated, and a link to the #2842 ADR as the rule.
+- Copy the Decision History table of this spec into the amended ADR (as, or next to, the patch
+  log that the ADR on patching ADRs will define), so each change of the `ip` behavior keeps its
+  date, its source, its reason and the reason it replaced the earlier one.
 - Reject an empty `ip=` in the code (T6): `select_peer_ip_with_policy` in
   `packages/http-core/src/services/announce.rs`, its unit tests (the `empty` cases that today
   expect the fallback), the HTTP contract tests, and the doc-comments that describe `PeerIp::Empty`
@@ -305,7 +331,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | T1  | DONE   | Maintainer confirms the behavior                  | Option A confirmed on 2026-12-03; the empty `ip=` first kept, then rejected the same day; see Decision and the progress log. |
 | T6  | TODO   | Reject an empty `ip=` (do this first, before T2)  | Red: the `empty` unit-test cases expect `PeerIpInvalid` under both policies and fail. Green: `select_peer_ip_with_policy` rejects `PeerIp::Empty`. The contract test has an empty `ip=` row. Doc-comments of `PeerIp::Empty` and of `use_ip_from_query_string` say the new behavior. The qBittorrent E2E jobs pass in CI. Follows the test-development loop below. |
-| T2  | TODO   | Amend the old ADR and the #2842 inventory row     | Amendment note with a patch-log entry, corrected Decision/Context/Consequences; links resolve; `linter all` passes. Depends on the ADR on patching ADRs (see "In-place amendment or a new ADR"); if it is not accepted when T2 starts, ask the maintainer before writing the patch log. |
+| T2  | TODO   | Amend the old ADR and the #2842 inventory row     | Amendment note with a patch-log entry and the Decision History table, corrected Decision/Context/Consequences; links resolve; `linter all` passes. Depends on the ADR on patching ADRs (see "In-place amendment or a new ADR"); if it is not accepted when T2 starts, ask the maintainer before writing the patch log. |
 | T3  | TODO   | Pin every row of the agreed behavior with tests   | After T6, a test exists for each row: absent, empty, literal with the override on and off, DNS name, invalid, bad percent encoding. Each added test follows the test-development loop below; stop for maintainer review after the last increment, before final verification and commit. If every test exists, record that and add none. |
 | T4  | TODO   | Fix stale wording in docs and comments            | `packages/axum-http-server/src/lib.rs` crate docs, the `ip` row of `docs/adrs/index.md` and step 10 of `packages/configuration/docs/migrate-v2-to-v3.md` fixed; `grep -rniE "silently\|ignored\|absent or empty"` over `docs/`, `packages/` and `src/` finds no stale statement of the current `ip` behavior. |
 | T5  | TODO   | Manual verification                               | M1a and M1b below recorded in `manual-verification-evidence.md` (the reproduction V1 is already there). |
@@ -354,6 +380,7 @@ final verification and commit.
 - 2026-12-03 14:48 UTC - Claude Code (Claude Opus 5.5) - Review round 2 of PR #3142 (CodeRabbit, review 6172063583): T3 and the Commit Points section require the progressive test-development loop of `create-issue` (prose-first Arrange-Act-Assert review per test, maintainer review stop after the last increment).
 - 2026-12-03 15:00 UTC - Claude Code (Claude Opus 5.5) - Review round 3 of PR #3142 (CodeRabbit, review 6172294333): the Bug-Fix Process section and the V1 coverage note say that V1 sent `ip=example.com` only to the default policy; `ip=localhost` is the DNS name it rejected under both.
 - 2026-12-03 16:02 UTC - Claude Code (Claude Fable 5.2) - Maintainer decision after both ACKs of head `8cb975bb8`: an empty `ip=` is rejected (it was kept in round 1), because `ip` is the only optional parameter whose empty value is accepted and no client evidence supports it. The issue now has one code change (T6, AC5, AC6); title, Goal, Background, Decision, Scope, Bug-Fix Process, Regression Test Strategy, plan, criteria, M1 expectations, risks and open questions 3 and 6 updated. The other parameters' behavior was read from the parser, not run.
+- 2026-12-03 16:05 UTC - Claude Code (Claude Fable 5.2) - Maintainer request: added the Decision History section (every answer to the `ip` question since 2026-07-16, with its reason and the reason it changed) and required T2 to copy it into the amended ADR (AC7), so the record outlives this spec.
 
 ## Acceptance Criteria
 
@@ -371,6 +398,9 @@ final verification and commit.
 - [ ] AC3: Tests pin every row of the agreed behavior in Decision.
 - [ ] AC4: The inventory row in the #2842 ADR no longer says the difference is unresolved, and says
   that the `ip` field has no tolerance left, the empty value included (no register row).
+- [ ] AC7: The amended ADR holds the decision history of the `ip` behavior: one entry per change
+  (2026-07-16, 2026-08-18, 2026-12-03 twice), each with where it was decided, why, and why it
+  replaced the earlier one, and it says what evidence would change the decision again.
 - [ ] AC5: An announce with an empty `ip=` gets a failure response with "The announce ip parameter
   must be an IPv4 or IPv6 literal" under both values of `use_ip_from_query_string`, and stores no
   peer.
@@ -417,6 +447,7 @@ new section of the same file; for those two M1b cases it is their first run.
 | AC4   | TODO   | {ADR diff link}    |
 | AC5   | TODO   | {test names, M1}   |
 | AC6   | TODO   | {CI run link}      |
+| AC7   | TODO   | {ADR diff link}    |
 
 ## Risks and Trade-offs
 
