@@ -92,7 +92,7 @@ F27 to F31 are round 6, in the order the reviews were submitted. F27 and F28 are
 | F26 | review-finding:pr-3142-f26 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 | F27 | review-finding:pr-3142-f27 | da2ce7 | Minor (inferred) | correctness | RE_RAISE_OF:F24 | FIXED | NON_RESOLVABLE |
 | F28 | review-finding:pr-3142-f28 | da2ce7 | Minor (inferred) | testing | RE_RAISE_OF:F25 | FIXED | NON_RESOLVABLE |
-| F29 | review-finding:pr-3142-f29 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F29 | review-finding:pr-3142-f29 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F30 | review-finding:pr-3142-f30 | coderabbitai[bot] | Minor (inferred) | testing | RE_RAISE_OF:F29 | FIXED | RESOLVED |
 | F31 | review-finding:pr-3142-f31 | da2ce7 | Minor (inferred) | testing | RE_RAISE_OF:F29 | FIXED | NON_RESOLVABLE |
 
@@ -447,7 +447,7 @@ F27 to F31 are round 6, in the order the reviews were submitted. F27 and F28 are
 - Current-tree verification: `grep -n "numwant" docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md` lists only the empty-parameter table row, the new Background sentence that says the reading does not show `numwant=`, the parameter list of the `v3.0.0` Decision History row, and the progress-log entries of rounds 5 and 6; `Event::from_str` in `packages/http-protocol/src/v1/requests/announce.rs` parses only `started`, `completed`, `stopped` and `empty`; the libtorrent bullets of Background say it never sends an empty `ip=` and never sends `event=`.
 - Resolution reference: docs(issues): narrow the announce ip conclusion about #1987 clients to event=
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#issuecomment-7393027222
 
 ### F28 - M1 should give each announce its own info hash
 
@@ -460,7 +460,7 @@ F27 to F31 are round 6, in the order the reviews were submitted. F27 and F28 are
 - Current-tree verification: Read the M1a and M1b rows of the spec; `grep -rn "fresh announce identity\|distinct .peer_id" docs/issues/drafts/align-ip-adr-with-rejecting-code` finds only the M1a sentence that rejects the alternative and the progress-log entries of rounds 5 and 6.
 - Resolution reference: docs(issues): give each manual announce ip case its own info hash
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#issuecomment-7393027222
 
 ### F29 - M1a and M1b let a rejected case reuse a torrent that already holds a peer
 
@@ -473,7 +473,7 @@ F27 to F31 are round 6, in the order the reviews were submitted. F27 and F28 are
 - Current-tree verification: Read the M1a and M1b rows of the spec; `grep -rn "fresh announce identity\|distinct .peer_id" docs/issues/drafts/align-ip-adr-with-rejecting-code` finds only the M1a sentence that rejects the alternative and the progress-log entries of rounds 5 and 6.
 - Resolution reference: docs(issues): give each manual announce ip case its own info hash
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4791861530
 
 ### F30 - The F25 thread: M1a still allows a shared `info_hash`
 
@@ -486,7 +486,7 @@ F27 to F31 are round 6, in the order the reviews were submitted. F27 and F28 are
 - Current-tree verification: As F29. The F25 thread was resolved when read in this round (`viewerCanResolve: false`).
 - Resolution reference: docs(issues): give each manual announce ip case its own info hash
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4791862106
 
 ### F31 - One gap: M1a and M1b accept a distinct `peer_id` and port
 
@@ -499,7 +499,7 @@ F27 to F31 are round 6, in the order the reviews were submitted. F27 and F28 are
 - Current-tree verification: As F29.
 - Resolution reference: docs(issues): give each manual announce ip case its own info hash
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#issuecomment-7393027222
 
 ## Processing Log
 
@@ -516,6 +516,7 @@ F27 to F31 are round 6, in the order the reviews were submitted. F27 and F28 are
 - 2026-12-03 18:02 UTC - Round 5: `coderabbitai[bot]` review 6174510541 (COMMENTED, 17:02:23 UTC, on the head "docs(pr-reviews): drop the branch commit id quoted in the F20 concern of PR 3142") with three inline Minor findings (F24 to F26), verified against the current tree. F24 and F25 fixed in one commit each; F26 was already fixed by the commit "docs(pr-reviews): record the round 4 reply URLs of PR 3142", and its thread was already resolved when read. Also committed: the maintainer's answers to open questions 7 and 8 with the libtorrent evidence, and the fixes found by a re-read of the whole spec. No reply was posted yet.
 - 2026-12-03 18:09 UTC - The five round 5 commits were pushed by one `git-bot-push` run, whose pre-push hook passed on the first run (`git ls-remote` then showed the head commit "docs(pr-reviews): audit review round 5 of PR 3142"). The commit-id check of `open-pull-request` printed nothing before the push. Then the maintainer's answers to open questions 7 and 8 were recorded in PR comment https://github.com/torrust/torrust-tracker/pull/3142#issuecomment-7387631554 (18:06:59 UTC), the F24, F25 and F26 threads were replied to (18:07:09 to 18:07:15 UTC), the F24 and F25 threads were resolved (each mutation returned `isResolved: true`; the F26 thread was already resolved), a refresh showed 0 unresolved threads, and the PR description was edited (18:07:33 UTC) for the answered open questions and the round 5 validation. The spec pointer to that comment is committed separately ("docs(issues): point the announce ip spec at the comment that records answers 7 and 8"). `validate-audit-record.py` was not run by this agent: it calls plain `gh`; the PR-owning session runs it.
 - 2026-12-03 21:31 UTC - Round 6, approved by the maintainer: da2ce7 review 6174874899 (17:22:55 UTC, now DISMISSED; two body assertions, F27 and F28, both re-raises of round 5 findings), `coderabbitai[bot]` review 6175709078 (18:11:33 UTC, one inline finding, F29), `coderabbitai[bot]` review 6175793931 (18:16:51 UTC, a reply in the resolved F25 thread, F30) and da2ce7 review 6176039561 (18:32:59 UTC, APPROVED, one body assertion, F31), all verified against the current tree. Correction (review-finding:pr-3142-f29): the round 5 fix of F25 introduced the inconsistency that F29, F30 and F31 report: it allowed a distinct `peer_id` and port on a shared `info_hash`, while the rows expect each rejected case's torrent to hold no peer. The F25 entry and its reply are kept as written; F29 records the correction, the spec drops the alternative, and the F25 thread gets a correction reply. F27 completes the round 5 fix of F24, which still named `numwant=`; the F24 entry is kept as written. Fix commits made: "docs(issues): narrow the announce ip conclusion about #1987 clients to event=" (F27) and "docs(issues): give each manual announce ip case its own info hash" (F28 to F31). `manual-verification-evidence.md` states no such procedure and is unchanged. No reply was posted yet.
+- 2026-12-03 21:35 UTC - The three round 6 commits were pushed by one `git-bot-push` run, whose pre-push hook passed on the first run (`git ls-remote` then showed the head commit "docs(pr-reviews): audit review round 6 of PR 3142"). Then the F29 thread was replied to (21:35:34 UTC), the F25 thread got the F30 correction reply (21:35:36 UTC), the da2ce7 review bodies got the conversation reply for F27, F28 and F31 (21:35:47 UTC), and the F29 thread was resolved (the mutation returned `isResolved: true`; the F25 thread was already resolved); a refresh showed 0 unresolved threads of 24. Before this audit commit, `validate-audit-record.py`, run as the bot, reported only the pending F29 reply URL.
 
 ## Completion Rules
 
