@@ -44,13 +44,19 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-One row for each independent concern, from CodeRabbit inline comments (review 6171627972).
+One row for each independent concern, from CodeRabbit inline comments (review 6171627972) and from da2ce7 (review 6172172786).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3165-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3165-f2 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3165-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3165-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3165-f2 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3165-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3165-f4 | da2ce7 | Major | correctness | ORIGINAL | FIXED | OPEN |
+| F5 | review-finding:pr-3165-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F6 | review-finding:pr-3165-f6 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3165-f7 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3165-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F9 | review-finding:pr-3165-f9 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -60,9 +66,9 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Source review ID: 6171627972
 - Reviewer finding ID: NA
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4786097296
-- Concern: The spec said index rows carry no "amended" marker but not whether the five existing markers are removed or kept, so T3 had no verifiable outcome.
-- Solution: Decision 5 and the Out of Scope list now state that the five existing markers stay as history, no new marker is added, and the implementation neither removes nor adds markers.
-- Current-tree verification: Counted `amended` in `docs/adrs/index.md`: 5 rows. Read decision 5 and Out of Scope in the spec: both state the outcome.
+- Concern: The spec said index rows carry no "amended" marker but not whether the four existing markers are removed or kept, so T3 had no verifiable outcome.
+- Solution: Decision 5 and the Out of Scope list now state that the four existing markers stay as history, no new marker is added, and the implementation neither removes nor adds markers.
+- Current-tree verification: Counted `amended 20` in `docs/adrs/index.md`: 4 rows (corrected from 5 in round 2, finding F5). Read decision 5 and Out of Scope in the spec: both state the outcome.
 - Resolution reference: docs(issues): [ADR maintenance] address CodeRabbit findings on index markers, task table and completion review
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4786184192
@@ -93,11 +99,91 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4786185495
 
+### F4 - Record says threads are open and unanswered, but they are answered and resolved
+
+- PR number: 3165
+- Source review ID: 6172172786
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4786512785
+- Concern: The audit rows said `Thread state` OPEN and the Reply URLs were PENDING, so the validator would fail; the F1 verification also carried the wrong marker count.
+- Solution: The reply URLs were recorded in the audit commit "docs(pr-reviews): [PR 3165] record reply URLs for round 1" and the threads of F1 to F3 are resolved; the rows now say RESOLVED and the F1 count is corrected to 4.
+- Current-tree verification: Ran `validate-audit-record.py --pr-number 3165` with the bot token: 3 rows, 0 failures (before this round). Read rows F1 to F3: RESOLVED, reply URLs present.
+- Resolution reference: docs(pr-reviews): [PR 3165] record reply URLs for round 1
+- Follow-up PR URL: NA
+- Reply URL: PENDING
+
+### F5 - Index has four `amended <date>` markers, not five
+
+- PR number: 3165
+- Source review ID: 6172172786
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4786512796
+- Concern: `grep -c amended` prints 4; the fifth match is a description, and `<date>` outside a code span renders as an HTML tag.
+- Solution: The spec and the audit say four and write `amended <date>` in backticks.
+- Current-tree verification: `grep -c "amended 20" docs/adrs/index.md` prints 4; searched the spec and the audit for "five": no remaining match about markers.
+- Resolution reference: docs(issues): [ADR maintenance] address da2ce7 review on markers, placement and task ownership
+- Follow-up PR URL: NA
+- Reply URL: PENDING
+
+### F6 - `Amendments` placement has no rule for an ADR without `## References`
+
+- PR number: 3165
+- Source review ID: 6172172786
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4786512808
+- Concern: Decision 2 puts the section before `## References`, but 9 of 54 root ADRs have none, including `20260716000000`, the first case of M1.
+- Solution: Decision 2, AC2 and the T3 template task now say: before `## References`, or last when there is none.
+- Current-tree verification: Counted root ADRs without a `## References` heading: 9 of 54. Read decision 2, AC2 and T3 in the spec.
+- Resolution reference: docs(issues): [ADR maintenance] address da2ce7 review on markers, placement and task ownership
+- Follow-up PR URL: NA
+- Reply URL: PENDING
+
+### F7 - Keep the ADR index row in T1
+
+- PR number: 3165
+- Source review ID: 6172172786
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4786512818
+- Concern: The `create-adr` skill registers a new ADR in the index before the commit, so T1 should keep the row and T3 the pointer.
+- Solution: T1 and its commit point include the ADR row; T3 and its commit point have the pointer only.
+- Current-tree verification: Read the plan and commit-points tables in the spec; read Quick Reference steps 4 and 5 of the `create-adr` skill.
+- Resolution reference: docs(issues): [ADR maintenance] address da2ce7 review on markers, placement and task ownership
+- Follow-up PR URL: NA
+- Reply URL: PENDING
+
+### F8 - Two background statements are narrower than the ADRs
+
+- PR number: 3165
+- Source review ID: 6172172786
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4786512825
+- Concern: The errors ADR note is also an example of the third form, and the placement ADR also covers supersession of a local ADR.
+- Solution: The Background table and the placement description say so.
+- Current-tree verification: Read `20261118045443` line 81 and the placement ADR `Supersession` section; read the Background in the spec.
+- Resolution reference: docs(issues): [ADR maintenance] address da2ce7 review on markers, placement and task ownership
+- Follow-up PR URL: NA
+- Reply URL: PENDING
+
+### F9 - `last-updated-utc` and the progress log were not updated
+
+- PR number: 3165
+- Source review ID: 6172172786
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4786512839
+- Concern: Commit `dd216be79` changed the spec without a progress-log entry or an updated timestamp.
+- Solution: `last-updated-utc` is updated and two progress-log entries record rounds 1 and 2.
+- Current-tree verification: Read the front matter and the Progress Log of the spec.
+- Resolution reference: docs(issues): [ADR maintenance] address da2ce7 review on markers, placement and task ownership
+- Follow-up PR URL: NA
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-03 14:25 UTC - Started audit before the first reply. Review 6171592997 by `claude[bot]` is not from a listed reviewer account and was not processed; the maintainer was told.
 - 2026-12-03 14:25 UTC - CodeRabbit comment 7381290062 is a review-in-progress notice and carries no finding.
 - 2026-12-03 14:29 UTC - Fixes (commit f10cf43f7's parent) and this audit were pushed; replied to F1 to F3 and recorded the reply URLs. Threads are resolved after the validator runs.
+- 2026-12-03 15:51 UTC - Round 2: review 6172172786 by `da2ce7` (CHANGES_REQUESTED, 14:52 UTC) has 6 findings, F4 to F9. CodeRabbit comments 4786217769 and 4786224121 only confirm F1 and F2 and carry no finding.
+- 2026-12-03 15:51 UTC - Correction: while resolving the F1 to F3 threads, the six `da2ce7` threads were resolved too, before they had been read. They were reopened right away and are processed here. The F1 rows and detail entries were also corrected in place (marker count 5 to 4, `Thread state` to RESOLVED); this entry names that rewrite.
 
 ## Completion Rules
 
