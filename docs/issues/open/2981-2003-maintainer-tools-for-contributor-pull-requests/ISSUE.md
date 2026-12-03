@@ -9,7 +9,7 @@ github-issue: 2981
 spec-path: docs/issues/open/2981-2003-maintainer-tools-for-contributor-pull-requests/ISSUE.md
 branch: "2981-maintainer-tools-for-contributor-pull-requests"
 related-pr: null
-last-updated-utc: "2026-12-03 14:50"
+last-updated-utc: "2026-12-03 14:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -363,12 +363,16 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T4  | TODO   | Security design review of the approve-runs helper  | Its own review, from `docs/templates/SECURITY-ANALYSIS.md`: threats, the sensitive-path list (D8), which diff is shown (the push or the whole pull request), the head-change race, what the helper must print for R5. Approved by the maintainer. Only if D5 keeps the helper. |
 | T5  | TODO   | Register the tool                                  | If D3 chooses a crate: follow `add-workspace-member`. In `members`, not in `default-members`, one `.dockerignore` line, a row in `docs/packages.md`. `cargo metadata --no-deps --format-version 1` and `docker build --target recipe --file Containerfile .` pass. |
 | T6  | TODO   | Build the read-only queue                          | Lists the open pull requests that need the maintainer, with the reason. Makes no write call (a test with a fake `gh` fails on any write). Refuses when not at a terminal (D7). Depends on T3 and T5.                                                          |
+| T6a | TODO   | Test-design review of the queue tests              | After the T6 tests pass focused validation and before T8 starts: the prose-first Arrange-Act-Assert comparison for each new test (temporary prose for each section, the code refactored until it says the same, redundant prose removed). The result is recorded in the task evidence. Depends on T6. |
 | T7  | TODO   | Design review after the queue                      | Checkpoint: the interface, the fake `gh` boundary and the output are reviewed before a writing tool is added. Findings fixed or recorded.                                                                                                                      |
 | T8  | TODO   | Build the request-reviews helper                   | Only if D6 keeps it. Shows the pull request, the head commit and the reviewers, asks, then requests. Its own pull request. Depends on T7.                                                                                                                      |
+| T8a | TODO   | Test-design review of the request-reviews tests    | Only if D6 keeps the helper. As T6a, for the tests of T8, before the next test-producing task starts. Depends on T8.                                                                                                                                          |
 | T9  | TODO   | Document the tools                                 | A maintainer-facing page for the tools. The agent-facing lines for R2: `watch-pull-request-checks` and `docs/agents/orchestration.md` say the tools are maintainer actions. `docs/self-hosted-runner.md` links to the sensitive-path list (D8). Skill-link markers reviewed. |
 | T10 | TODO   | Record the CLI output contract decision            | The ADR amendment for D4, and the binary table updated if the decision says so. Depends on T3.                                                                                                                                                                 |
 | T11 | TODO   | Build the approve-runs helper                      | Only if D5 keeps it. Last, in its own pull request with its own security review (R4). Implements the T4 design under R3 and R5. Depends on T4 and T7.                                                                                                          |
+| T11a | TODO  | Test-design review of the approve-runs tests       | Only if D5 keeps the helper. As T6a, for the tests of T11. Depends on T11.                                                                                                                                                                                    |
 | T12 | TODO   | Independent review of the approve-runs helper      | A reviewer who did not write it checks T11 against T4 and against control 1 of the runner ADR. Output: the review record. The pull request is not merged before it.                                                                                           |
+| T13 | TODO   | Stop for maintainer review of the tests            | In each pull request that adds tests: after its last test-design review (T6a, T8a or T11a) the work stops, and the maintainer reviews the tests before the final verification, the commit and the pull request. His answer is recorded in the progress log.    |
 
 ## Commit Points
 
@@ -387,8 +391,12 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T11  | The approve-runs helper and its tests, separate PR    | Commit after focused validation and required review. |
 | T12  | Review record                                         | Commit after the review.                             |
 
-For test-producing work use the `write-unit-test` skill. Use a Conventional Commit message with a
-narrow scope and sign every commit with GPG.
+For test-producing work (T6, T8 and T11) use the `write-unit-test` skill and make the smallest
+behavior-focused increment. Each of these tasks is followed by its test-design review (T6a, T8a,
+T11a), which is recorded with the evidence of the task and has no commit of its own unless it
+changes a file. T13 stops the work for the maintainer before the final verification and the pull
+request. This is the loop that `create-issue` requires when a plan adds tests. Use a Conventional
+Commit message with a narrow scope and sign every commit with GPG.
 
 ## Progress Tracking
 
