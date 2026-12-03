@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/maintain-adrs-by-amending-or-superseding/ISSUE.md
 branch: "{issue-number}-maintain-adrs-by-amending-or-superseding"
 related-pr: null
-last-updated-utc: "2026-12-03 15:50"
+last-updated-utc: "2026-12-03 16:18"
 semantic-links:
   skill-links:
     - create-issue
@@ -148,7 +148,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | ---- | ---------- | --------------- | ----------- |
 | T1  | TODO | Write the ADR and its row in `docs/adrs/index.md` | This spec merged | Root ADR with scope, decisions 1 to 8, Alternatives (always supersede; size limit; banner log; sidecar log), Consequences. | `linter markdown` and `linter cspell` on the files; every decision of this spec appears in it (AC1 to AC4, AC6). |
 | T2  | TODO | Update the `create-adr` skill | T1 (links to the ADR) | "Maintaining an ADR" section with the criterion, the `Amendments` entry format and an example, the immutable parts and the `Status` rule; "ADR Status" reconciled; skill version bumped. | `linter markdown`; the example entry follows the ADR's format (M1). |
-| T3  | TODO | Update `docs/adrs/index.md` (the one-line pointer only), `docs/adrs/README.md` and `docs/templates/ADR.md` | T1, T2 | Index pointer; README summary linking the ADR and the skill; template shows where `Amendments` goes. | `linter markdown`; every added link resolves (AC5). |
+| T3  | TODO | Update `docs/adrs/index.md` (the one-line pointer only), `docs/adrs/README.md` and `docs/templates/ADR.md` | T1, T2 | Index pointer; README summary linking the ADR and the skill; template shows where `Amendments` goes (before `## References`, or last when there is none; decision 2). | `linter markdown`; every added link resolves (AC5). |
 | T4  | TODO | Verify | T1 to T3 | All acceptance criteria checked with evidence. | `linter all`; M1 and M2. |
 
 ## Commit Points
@@ -181,6 +181,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-03 14:15 UTC - Claude Code (Claude Sonnet 5.5) - Spec drafted; decisions 1 to 6 settled with the maintainer in the session; 7 and 8 proposed for review.
 - 2026-12-03 14:27 UTC - Claude Code (Claude Sonnet 5.5) - Round 1 (CodeRabbit): index markers, task table and completion review clarified; see the [audit](../../../pr-reviews/pr-3165-review/PR-REVIEW.md).
 - 2026-12-03 15:50 UTC - Claude Code (Claude Sonnet 5.5) - Round 2 (da2ce7): four existing index markers, `Amendments` placement without `References`, the ADR's index row back in T1, background statements corrected; see the [audit](../../../pr-reviews/pr-3165-review/PR-REVIEW.md).
+- 2026-12-03 16:18 UTC - Claude Code (Claude Sonnet 5.5) - Round 3 (da2ce7, CodeRabbit): T3 now states the `Amendments` placement rule; audit citations use commit subjects; see the [audit](../../../pr-reviews/pr-3165-review/PR-REVIEW.md).
 
 ## Acceptance Criteria
 
