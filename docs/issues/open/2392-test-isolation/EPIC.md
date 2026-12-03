@@ -6,7 +6,7 @@ epic: null
 github-issue: 2392
 spec-path: docs/issues/open/2392-test-isolation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-11-30 16:37"
+last-updated-utc: "2026-12-02 17:35"
 semantic-links:
   skill-links:
     - create-issue
@@ -21,7 +21,7 @@ semantic-links:
     - docs/issues/closed/2907-2392-remove-leaked-test-temporary-files/ISSUE.md
     - docs/issues/open/2908-2392-compose-cleanup-after-failed-start/ISSUE.md
     - docs/issues/closed/2924-2392-sqlite-test-database-guard/ISSUE.md
-    - docs/issues/open/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md
+    - docs/issues/closed/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md
     - docs/issues/open/2943-2392-figment-jail-process-environment/ISSUE.md
     - docs/issues/open/1840-improve-pr-workflow-performance-epic/EPIC.md
     - docs/issues/closed/2386-1840-self-hosted-runner-minimum-capacity/ISSUE.md
@@ -115,7 +115,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | 7 | #2907 - Remove the temporary TOML and PEM files tests leave behind | `docs/issues/closed/2907-2392-remove-leaked-test-temporary-files/ISSUE.md` | DONE | Bug (#2394 D2, F2). Narrowed on 2026-11-17 to the `test_config_*.toml` and PEM files that tests leave in the system temporary directory. The `data_*.db` files, 301 of the 303 files one full run leaves, moved to orders 9 and 10. PR #2938 moved the two TOML tests into a `TempDir` and made the TLS helper return a `NamedTempFile`; after it, a full run leaves 0 TOML and 0 PEM files (V2). Found during the work: 18 `figment::Jail` tests in `packages/configuration/src/lib.rs` call `clear_env()`, which removes `TMPDIR` from the whole process while they run, so leaked-file counts are lower bounds (no issue yet). |
 | 8 | #2908 - Tear down the qBittorrent E2E stack when it fails to start | `docs/issues/open/2908-2392-compose-cleanup-after-failed-start/ISSUE.md` | TODO | Bug (#2394 D3, C9). A failed `docker compose up` leaves the stack running on the Docker host. Touches the qBittorrent E2E runner, like order 4. |
 | 9 | #2924 - Add a guard-owned SQLite test database | `docs/issues/closed/2924-2392-sqlite-test-database-guard/ISSUE.md` | DONE | Bug, split from order 7. Adds to the test helpers a guard that owns the SQLite database's directory and a factory that returns a configuration with its guard, next to the existing `ephemeral*()` functions; converts the helpers outside `tracker-core` that build the database path themselves. PR #2923 (#2902) fixes `tracker-core` with the same shape. Done with PRs #3011 (spec), #3029 (guard, factory and the `http-core` conversion) and #3035 (close-out). |
-| 10 | #2925 - Move tests to the guard-owned SQLite database and default to no database | `docs/issues/open/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md` | IN_PROGRESS | Bug, split from order 7. Moves the tests that need persistence to order 9's factory, one pull request per package, then removes the database from `ephemeral*()`. Owns the check that a fresh `TMPDIR` is empty after the suite. Depends on order 9. Progress on 2026-11-30: T1 (the spec, PR #3067) and T2 (`udp-server`, PR #3082) are merged; T3 has started with `http-core` (PR #3088, open). |
+| 10 | #2925 - Move tests to the guard-owned SQLite database and default to no database | `docs/issues/closed/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md` | DONE | Bug, split from order 7. Moves the tests that need persistence to order 9's factory, one pull request per package, then removes the database from `ephemeral*()`. Owns the check that a fresh `TMPDIR` is empty after the suite. Depends on order 9. Done on 2026-12-02: PRs #3067 (spec), #3082, #3088, #3100, #3108, #3113, #3117 and the close-out #3131 are merged; the full suite on a fresh `TMPDIR` leaves 0 entries (V1 left 249). `tracker-core` keeps its own `EphemeralConfiguration` wrappers; no issue owns adopting the shared guard there. The maintainer accepted the T2 migration pattern on 2026-12-02 17:35 UTC, after merging it in #3082 and the later package pull requests. The maintainer closes GitHub issue #2925. |
 | 11 | #2943 - Keep `figment::Jail` tests from changing the environment other tests see | `docs/issues/open/2943-2392-figment-jail-process-environment/ISSUE.md` | TODO | Bug, found by #2907. The `Jail` tests of `packages/configuration` clear and set the process environment and change the current directory while tests of the same binary that do not use `Jail` run. The order 2 audit classified this resource (G2) as isolated; this issue corrects that row and rechecks G1. The maintainer chooses the design in its T2. Independent of the other orders. |
 
 ## Delivery Strategy
@@ -344,6 +344,12 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 - 2026-11-30 16:37 UTC - Claude Code (Claude Sonnet 5.5), EPIC coordinator - Order 10 progress: PRs #3067 (T1 spec) and
   #3082 (T2, `udp-server`) are merged, and T3 has started with `http-core` (PR #3088, open). Order 10
   stays IN_PROGRESS. AC2 still waits on orders 6 and 10.
+- 2026-12-02 16:22 UTC - Claude Code (Claude Sonnet 5.5), EPIC coordinator - Order 10 (#2925) is DONE: its spec moved to
+  `docs/issues/closed/` (PR #3131) and the full suite on a fresh `TMPDIR` leaves 0 entries. AC2 now waits only on
+  order 6.
+- 2026-12-02 17:35 UTC - Claude Code (Claude Sonnet 5.5), EPIC coordinator - The maintainer accepted the T2 migration pattern of
+  #2925 (his words: "Record as accepted", in the coordinator session), so the pattern review that PR #3082 left open
+  is closed and order 10 stays DONE. Recorded after review finding `review-finding:pr-3138-f2`.
 
 ## Acceptance Criteria
 
@@ -362,7 +368,7 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
 | AC1 | DONE | GitHub sub-issues of #2392 (checked on 2026-11-26): #2393, #2394, #2395, #2396, #1419; the audit added #2906, #2907 and #2908; the split of #2907 added #2924 and #2925; #2907 then found #2943 (order 11). The maintainer linked #2924, #2925 and #2943 and closed #2394. |
-| AC2 | TODO | Order 1 `manual-verification-evidence.md` (V6: 150 of 150 full-suite runs passed with no #2393 test ignored, after PR #2874). The order 2 audit found two more shared resources that make the suite fail: fixed ports that collide across concurrent runs (order 6) and leaked temporary files that fill the disk (order 7, split into orders 7, 9 and 10). Orders 7 and 9 are done (PRs #2938 and #3029). Stays TODO until orders 6 and 10 are done. |
+| AC2 | TODO | Order 1 `manual-verification-evidence.md` (V6: 150 of 150 full-suite runs passed with no #2393 test ignored, after PR #2874). The order 2 audit found two more shared resources that make the suite fail: fixed ports that collide across concurrent runs (order 6) and leaked temporary files that fill the disk (order 7, split into orders 7, 9 and 10). Orders 7, 9 and 10 are done (PRs #2938, #3029 and #3131). Order 10 is done (PR #3131). Stays TODO until order 6 is done. |
 | AC3 | TODO | Orders 3 and 4 `manual-verification-evidence.md` |
 | AC4 | DONE | Order 2 `inventory.md`: 38 findings: isolated (28), a deliberate exception (1), or tracked by a subissue (5 covered by orders 1, 3 and 4; 3 new problems, orders 6 to 8; and G2, order 11). The inventory itself still counts G2 as isolated (29) until order 11 corrects its row. |
 | AC5 | TODO | Documentation PR |

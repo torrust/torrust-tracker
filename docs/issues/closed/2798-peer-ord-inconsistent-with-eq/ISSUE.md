@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: in-progress
+status: done
 priority: p3
 epic: null
 github-issue: 2798
-spec-path: docs/issues/open/2798-peer-ord-inconsistent-with-eq/ISSUE.md
+spec-path: docs/issues/closed/2798-peer-ord-inconsistent-with-eq/ISSUE.md
 branch: "2798-peer-ord-inconsistent-with-eq"
 related-pr: 2811
-last-updated-utc: "2026-11-10 19:22"
+last-updated-utc: "2026-12-02 17:26"
 semantic-links:
   skill-links:
     - create-issue
@@ -279,7 +279,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/open/2798-peer-ord-inconsistent-with-eq/ISSUE.md`
+- [x] Folder-style spec drafted in `docs/issues/open/2798-peer-ord-inconsistent-with-eq/ISSUE.md` (now archived in `docs/issues/closed/`)
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
 - [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation (PR 2800)
@@ -291,10 +291,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer reports recorded in issue-local `agent-review-reports.md` when reviewers received this folder-style specification
 - [ ] Committer verified spec progress is up to date before commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
+- 2026-12-02 17:26 UTC - Claude Code (Claude Sonnet 5.5) - Fix PR #2811 merged and issue #2798 closed on 2026-11-11; spec archived to `docs/issues/closed/` with `status: done` and the references repaired. Re-checked against `develop`: `Peer` still derives only `Debug, Clone, Serialize, Copy, PartialEq, Eq, Hash`, the `compile_fail` doctest is in `peer.rs`, and `PeerList` and `Torrent` derive no `Ord`; the only stale statements were the References (an `impl Ord for Peer` that no longer exists, and an "unpublished" #2824 record), now corrected. The checkpoints "Reviewer validated acceptance criteria", "Independent reviewer reports" and "Committer verified spec progress" stay unticked: no reviewer ticked the criteria, and `agent-review-reports.md` never existed - `ISSUE.md`, `manual-verification-evidence.md`
 - 2026-11-10 19:22 UTC - Claude Code (Claude Sonnet 5.5) - Review round 2 of PR 2811: stated only the red runs that happened for the doctest and recorded a new red run against the reintroduced id-only impls, listed the versioning ADR under Related ADRs, and recorded why no retrospective is needed: the two discoveries (the id-only `Ord` came from the `AnnounceEvent` swap, and the red doctest could not be committed alone so T4 and T5 became one commit) are already recorded in the T1 findings and the evidence, so nothing remains for a separate retrospective - `ISSUE.md`, `manual-verification-evidence.md`
 - 2026-11-10 17:46 UTC - Claude Code (Claude Sonnet 5.5) - Review round 1 of PR 2811 (the `da2ce7` findings): restored the major-version note and corrected the publishability reason, brought the checkpoints, completion review and frontmatter up to date, fixed stale cross-references and an overstated claim, reworded two commit messages, and fixed the evidence file. No Task Reviewer pass ran before this PR was opened, so `agent-review-reports.md` does not exist; the PR review by `da2ce7` and Copilot is the independent review - `ISSUE.md`, `manual-verification-evidence.md`
 - 2026-11-10 17:40 UTC - Claude Code (Claude Sonnet 5.5) - Review round 1 of PR 2811: changed the doctest bound from `Ord` to `PartialOrd` so it also guards a `PartialOrd`-only implementation - `ISSUE.md`, `peer.rs`, evidence
@@ -365,6 +366,6 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ## References
 
-- Origin: found while adding tests to `packages/primitives` (EPIC #1347), where it is finding F1 of that work. That test spec and findings register are not yet published in the repository; this issue is the record. What the finding said: `Ord` by `peer_id` disagrees with the derived `Eq`, confirmed with a throwaway test (see `manual-verification-evidence.md`).
-- `packages/primitives/src/peer.rs` (`impl Ord for Peer`)
+- Origin: found while adding tests to `packages/primitives` (EPIC #1347), where it is finding F1 of #2824 (`docs/issues/closed/2824-1347-add-tests-primitives/ISSUE.md`). What the finding said: `Ord` by `peer_id` disagrees with the derived `Eq`, confirmed with a throwaway test (see `manual-verification-evidence.md`). Fixed by PR #2811 (merged 2026-11-11).
+- `packages/primitives/src/peer.rs` (`impl Ord for Peer`, removed by PR #2811; the `compile_fail` doctest on `Peer` guards it)
 - `packages/torrent-repository-benchmarking/src/entry/peer_list.rs`

@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/2798-peer-ord-inconsistent-with-eq/ISSUE.md
-last-updated-utc: "2026-11-10 17:46"
+issue-spec: docs/issues/closed/2798-peer-ord-inconsistent-with-eq/ISSUE.md
+last-updated-utc: "2026-12-02 17:26"
 ---
 
 # Manual Verification Evidence

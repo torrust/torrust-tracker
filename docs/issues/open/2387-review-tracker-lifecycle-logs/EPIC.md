@@ -6,7 +6,7 @@ epic: null
 github-issue: 2387
 spec-path: docs/issues/open/2387-review-tracker-lifecycle-logs/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-02 13:10"
+last-updated-utc: "2026-12-02 18:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -50,13 +50,13 @@ The captures of a real run at the current `develop` ([baseline-lifecycle-logs.md
 | --- | --- |
 | The listener is identified five ways | `local_addr`, `service_binding`, `address`, `bind_address`, `bind_addr` |
 | Targets mix two styles | `UDP TRACKER:`, `HEALTH CHECK API:`, `METRICS:` beside Rust module paths such as `torrust_tracker_lib::bootstrap::jobs::manager:` |
-| Spans print internal `Debug` output on every line of a job | `start_job{… cancellation_token=CancellationToken { is_cancelled: false } request_drain_deadline=5s …}` |
+| Spans print internal `Debug` output on every line of a job (text output; the JSON output of #2766 has no span fields) | `start_job{… cancellation_token=CancellationToken { is_cancelled: false } request_drain_deadline=5s …}` |
 | A start line is false when printed | `Starting on: <url>` is logged after the socket is bound, next to `Started on: <url>` |
 | `Started` is logged before the service is registered | The health check cannot see the service yet |
 | Durations have four forms | `timeout_seconds=25`, `drain_timeout=15s`, `request_drain_deadline=5s`, `in 15s` inside a message |
 | A supported configuration logs `WARN` for every request | With usage statistics disabled, three statistics listeners log `Ignoring … event from an unknown or metrics-disabled listener` for every event |
 | Metrics registration floods `INFO` | 28 `METRICS:` lines with `description=Some(MetricDescription(…))` |
-| One event spans about 110 lines | `Configuration:` followed by indented JSON |
+| One event spans about 110 lines (text output; the JSON output carries the dump as one record with `\n` in `message`) | `Configuration:` followed by indented JSON |
 | Shutdown messages vary | `!! Shutting down … !!`, `Received cancellation request, draining … event listener.`, `Job completed after cooperative cancellation job=…` |
 | Facts are missing | Version and commit, how long the start took, how long each job took to stop, one final line with the outcome |
 | Other programs parse the message text | The E2E runner and the test fixture read service URLs from `Started on: …` |
@@ -95,11 +95,11 @@ Decisions of 2026-11-24, after the coordinator compared the specifications with 
 1. **Order B′** (D1 changed): SI-1, then #2766, then SI-2 to SI-23. See D1 in [decisions.md](decisions.md).
 2. **One specification pull request** records B′ and corrects the facts the check found wrong, and each draft gets the missing cases as a list. Design choices inside a sub-issue stay for that sub-issue's own specification review.
 3. **The test-only executable `packages/hung-component-tracker` is in scope** as a log reader and a second binary: it runs the same start and shutdown code as the tracker, and its tests read log text. Every sub-issue that changes a line it runs or asserts updates it in the same pull request. New process-level lines (SI-16, SI-17, SI-18) are logged from the library, not from `src/main.rs`, so both binaries print them.
-4. **The signal name leaves the message text in SI-18.** Today `Torrust tracker shutting down (SIGTERM) ...` (`src/app.rs:158`) carries it, and tests read it there.
-5. **#2999 (EPIC #2993) goes before SI-19.** Both rewrite the same three `TraceLayer` blocks; SI-19 adapts to #2999's code. The #2993 coordinator corrects its own specification.
+4. **The signal name leaves the message text in SI-18.** Today `Torrust tracker shutting down (SIGTERM) ...` (`src/app.rs:180`; the success line is `:196` and the error line `:198`) carries it, and tests read it there.
+5. **#2999 (EPIC #2993) goes before SI-19.** Both rewrite the same three `TraceLayer` blocks; SI-19 adapts to #2999's code. The #2993 coordinator corrects its own specification. **Done:** #2999 closed on 2026-11-25 (PR 3042); the three blocks now use `RedactedMakeSpan` (`packages/axum-http-server/src/v1/routes.rs:15,86`), and the SI-19 session reads that code.
 6. **SI-9 keeps its place before SI-12.** Its AC1 excludes span fields, which SI-12 removes, and lines from dependency targets.
 7. **SI-19 covers every request-log duration**: `latency_ms`, the `latency` of the three `response failed` lines and the UDP `?latency` trace, all as `latency_in_ms`, recorded as integers.
-8. **The `tracing::debug!(target = …)` bug** in `packages/udp-core/src/services/announce.rs:178` and `scrape.rs:140` (a field named `target` instead of the target) is its own bug issue, outside this EPIC, run after SI-1.
+8. **The `tracing::debug!(target = …)` bug (#3060, closed on 2026-11-26)** in `packages/udp-core/src/services/announce.rs:178` and `scrape.rs:140` (a field named `target` instead of the target) is its own bug issue, outside this EPIC, run after SI-1.
 
 ## Scope
 
@@ -133,7 +133,7 @@ The sub-issues are drafts. Each gets its GitHub issue number when its session st
 | SI | Issue | Local Spec | Status | Decisions | Depends on |
 | --- | --- | --- | --- | --- | --- |
 | 1 | #3031 - Bug: statistics listeners log a `WARN` for every event when usage statistics are disabled | `docs/issues/closed/3031-2387-si-1-statistics-disabled-warning-per-event/ISSUE.md` | DONE | D8 | - |
-| 2 | #[To be assigned] - Record the logging convention: ADR, `docs/logging.md`, inventory and skill | `docs/issues/drafts/2387-si-2-logging-convention-adr-and-docs/ISSUE.md` | TODO | D2, D3, D4, D5, D6, D9, D11, D12 | #2766 |
+| 2 | #[To be assigned] - Record the logging convention: ADR, `docs/logging.md`, inventory and skill | `docs/issues/drafts/2387-si-2-logging-convention-adr-and-docs/ISSUE.md` | TODO | D2, D3, D4, D5, D6, D9, D11, D12 | #2766 (closed on 2026-12-02: satisfied) |
 | 3 | #[To be assigned] - Reject private mode with UDP trackers configured at startup | `docs/issues/drafts/2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md` | TODO | D9 | - |
 | 4 | #[To be assigned] - Add the unit to the three duration configuration keys that have none | `docs/issues/drafts/2387-si-4-configuration-keys-with-units/ISSUE.md` | TODO | D6 | - |
 | 5 | #[To be assigned] - Add named targets to lifecycle lines that have none | `docs/issues/drafts/2387-si-5-add-missing-named-log-targets/ISSUE.md` | TODO | D2 | SI-2 |
@@ -150,7 +150,7 @@ The sub-issues are drafts. Each gets its GitHub issue number when its session st
 | 16 | #[To be assigned] - Log the build and run identity as the first line | `docs/issues/drafts/2387-si-16-build-and-run-identity-start-line/ISSUE.md` | TODO | D10 | SI-5 |
 | 17 | #[To be assigned] - Log `Tracker started` when every job has started | `docs/issues/drafts/2387-si-17-tracker-started-line/ISSUE.md` | TODO | D10 | SI-16 |
 | 18 | #[To be assigned] - Log how long each job took to stop and one final `Tracker stopped` line | `docs/issues/drafts/2387-si-18-job-stop-duration-and-tracker-stopped-line/ISSUE.md` | TODO | D10 | SI-9, SI-14 |
-| 19 | #[To be assigned] - Rename `latency_ms` to `latency_in_ms` in request logs | `docs/issues/drafts/2387-si-19-request-log-latency-field/ISSUE.md` | TODO | D6 | SI-9, #2999 |
+| 19 | #[To be assigned] - Rename `latency_ms` to `latency_in_ms` in request logs | `docs/issues/drafts/2387-si-19-request-log-latency-field/ISSUE.md` | TODO | D6 | SI-9, #2999 (closed: satisfied) |
 | 20 | #[To be assigned] - Check the lifecycle log convention automatically | `docs/issues/drafts/2387-si-20-automated-lifecycle-log-check/ISSUE.md` | TODO | D11 | SI-1 to SI-19 |
 | 21 | #[To be assigned] - Summarize metrics registration in one line | `docs/issues/drafts/2387-si-21-metrics-registration-summary-line/ISSUE.md` | BLOCKED | D7a | A `torrust-metrics` release with the fix |
 | 22 | #[To be assigned] - Add `run_id` to every log record | `docs/issues/drafts/2387-si-22-run-id-on-every-record/ISSUE.md` | TODO | D10 | #2766, SI-16 |
@@ -173,7 +173,7 @@ Order B′ (D1, 2026-11-24):
 
 1. `SI-1`.
 2. The `target =` bug issue (item 8 of the decisions of 2026-11-24 above), outside this EPIC.
-3. #2766 (EPIC #2758): JSON logs on stderr. The coordinator holds `SI-2` until #2766 is closed (its fourth pull request creates `docs/logging.md`).
+3. #2766 (EPIC #2758): JSON logs on stderr. #2766 closed on 2026-12-02 (PR 3136; PR 3127 created `docs/logging.md`), so `SI-2` is no longer held.
 4. `SI-2` to `SI-20`, in the order of their numbers.
 5. `SI-22`, after `SI-16` and #2766.
 6. `SI-21` when its blocker is gone.
@@ -182,14 +182,14 @@ Order B′ (D1, 2026-11-24):
 Reasons for the order:
 
 - **SI-1 first.** It is the only defect that harms a production tracker today, and bugs go before other work. It depends on nothing: the fields it needs already exist. It is the default state, not an opt-in: the per-tracker `tracker_usage_statistics` defaults to `false`.
-- **#2766 after SI-1 and before SI-2.** The convention does not depend on the output format (D1), so the format goes first and the convention is reviewed once, in its final format. #2766 keeps reading service URLs from the `message` field of the JSON records until SI-11 moves the readers to fields.
-- **SI-2 next.** SI-2 extends the `docs/logging.md` that #2766 creates. Every later sub-issue adds its lines to `docs/logging.md` and its entries to the list of changes, so the documents must exist.
+- **#2766 after SI-1 and before SI-2.** The convention does not depend on the output format (D1), so the format goes first and the convention is reviewed once, in its final format. #2766 (closed) left the readers reading service URLs from the `message` field of the JSON records until SI-11 moves the readers to fields.
+- **SI-2 next.** SI-2 extends the `docs/logging.md` that #2766 created. Every later sub-issue adds its lines to `docs/logging.md` and its entries to the list of changes, so the documents must exist.
 - **SI-3 and SI-4 early.** They change behavior and the configuration schema. An early merge gives the most time before 4.0.0 to find a problem.
 - **Targets (SI-5, SI-6) before lines.** The lines that later sub-issues rewrite then already have their final target.
 - **SI-7 before SI-8 and SI-10.** The value of `service_binding` has its final form before it is added to more lines.
 - **SI-10 then SI-11.** SI-10 only adds the new lines, so no reader breaks. SI-11 moves the readers and deletes the old lines. Between the two, `develop` has both old and new start lines.
 - **SI-20 near the end.** A check written before the lines are final would need an exception list that changes in every pull request.
-- **SI-19 after #2999 (EPIC #2993).** Both change the same three `TraceLayer` blocks, and #2999 is a security fix.
+- **SI-19 after #2999 (EPIC #2993).** Both change the same three `TraceLayer` blocks, and #2999 is a security fix. #2999 is closed (2026-11-25).
 
 The coordinator may change the order when a sub-issue's specification shows a dependency this table does not have. It records the change in the progress log.
 
@@ -267,6 +267,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 16:52 UTC - Claude Code (Fable 5.2) - Renumbered the sub-issues by working order (review finding F4 of PR 3010): the `si-{N}` segment of a sub-issue folder means the implementation order. The old numbers 2, 1, 15, 12, 3, 4, 5, 6, 10, 7, 8, 9, 13, 14, 17, 18, 19, 20, 11, 21, 16, 22, 23 are now 1 to 23 in that sequence. The draft folders, the decisions and the specification of #2766 use the new numbers.
 - 2026-11-24 12:46 UTC - Claude Code (Fable 5.2, then Opus 5.5), EPIC coordinator - The specification PR 3010 merged (45424f182); the EPIC is `in-progress` with `josecelano` as owner. Compared the EPIC, the decisions and the 23 drafts with the code at `develop` `6a058dd4d`: no drift since the drafts were written (no commit since `ff3600f10` changes a lifecycle log line, target, span, job name or log reader), but wrong facts and missing cases that were already there. The maintainer answered ten questions (the decisions of 2026-11-24 under Maintainer Decisions). Changed D1 to order B′ (his decision of 2026-11-24, taken in the session that wrote the specification); SI-22 is no longer blocked. Corrected the facts in `decisions.md` and the drafts, and added the missing cases to each draft.
 - 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - SI-1 and the `target =` bug are done. Rechecked the drafts against `develop` `26fffbcfe` after the JSON logs of #2766: SI-2 extends `docs/logging.md`, the JSON record has no span fields (SI-12), and the reserved record keys bind the field names of SI-8, SI-9, SI-16 and SI-18.
+- 2026-12-02 17:51 UTC - Claude Code (Sonnet 5.5), spec sync session - #2766 closed on 2026-12-02 (PR 3136; PR 3127 created `docs/logging.md`), so SI-2 is no longer held; #2999 (PR 3042, 2026-11-25) and #3060 (2026-11-26) are closed, so the dependency of SI-19 is satisfied. Rechecked the EPIC, `decisions.md`, the baselines and the drafts against `develop` `7db78c6a5` (three read-only verification agents) and corrected the wrong facts and added the missing cases. Line numbers in the drafts are as of the commit named in each recheck paragraph and are not refreshed one by one: each sub-issue session rechecks its draft at start, and corrects a line number only when it edits that claim. The `tracker_container.rs:125` panic check no longer sees panics since #2766; it is tracked in issue #3145.
 
 ## Acceptance Criteria
 
@@ -325,7 +326,8 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 ## References
 
 - Origin: PR #2382 Copilot review finding F4; issue #2370 (EPIC #1488 SI-15)
-- Related issues: #1166 (tracing level usage in request handling), #2766 (daemon JSON logs, after SI-1 and before SI-2 of this EPIC), #2758 (EPIC of #2766), #2993 and its sub-issue #2999 (secrets in request logs, before SI-19), #1488 (shutdown overhaul, closed), closed #387 (syslog format)
+- Related open issues: #3122 (`tracker_client` to the flat JSON record shape), #3124 (shared crate for the CLI output contract), #3125 (the container entry script writes a `set -x` trace on stderr).
+- Related issues: #1166 (tracing level usage in request handling), #2766 (daemon JSON logs, after SI-1 and before SI-2 of this EPIC), #2758 (EPIC of #2766), #2993 and its sub-issue #2999 (secrets in request logs, before SI-19; closed), #1488 (shutdown overhaul, closed), closed #387 (syslog format)
 - Decisions: [decisions.md](decisions.md)
 - Baseline: [baseline-lifecycle-logs.md](baseline-lifecycle-logs.md), [baseline-lifecycle-logs-debug.md](baseline-lifecycle-logs-debug.md), [baseline-lifecycle-logs-statistics-disabled.md](baseline-lifecycle-logs-statistics-disabled.md)
 - Related ADRs: the logging ADR created by SI-2; the private-mode ADR created by SI-3

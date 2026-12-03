@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/2361-1347-package-coverage-summary-discovery-failure/ISSUE.md
-last-updated-utc: "2026-09-28 10:00"
+last-updated-utc: "2026-12-03 07:07"
 ---
 
 # Manual Verification Evidence
@@ -67,6 +67,31 @@ exit=0
 
 The summary fails on empty discovery input with a parse error that does not name the cause, while
 a valid empty discovery renders an informational report. The bug is reproduced at the tool level.
+
+### V1 - Recheck After the Fix (Like-for-Like)
+
+- Date and time (UTC): 2026-12-03 07:07; `develop` at `ba4db8810` plus the fix; stable Rust.
+- Red run before the fix: `cargo test -q -p package-coverage-check --test cli` failed the new test:
+  `unexpected message: /tmp/.tmp1of3N0/discovery.json: invalid JSON: EOF while parsing a value at line 1 column 0`.
+- Test review (Arrange-Act-Assert, prose first): the empty discovery file is arranged with a missing
+  results directory; the act runs the real binary; the assertions check exit `1`, one `runtime_error`
+  record on stderr, empty stdout, a message naming the discovery output, and no parse error.
+- V0's commands on the fixed tool (empty file `d.json`, then the control):
+
+```text
+{"kind":"runtime_error","message":".tmp/fu-b/d.json: the package coverage discovery produced no output; the discover-package-coverage job failed, was cancelled or was skipped"}
+exit=1
+```
+
+Control (valid empty discovery) is unchanged:
+
+```text
+{"markdown":"## Package Coverage Regression\n\nThis report is informational and does not block merging.\n\nNo directly changed workspace package was selected.\n"}
+exit=0
+```
+
+- `cargo test -q -p package-coverage-check`: all tests pass.
+- Conclusion: AC1 and AC2 hold at the tool level. The hosted check was not run.
 
 ## Failures and Follow-up
 

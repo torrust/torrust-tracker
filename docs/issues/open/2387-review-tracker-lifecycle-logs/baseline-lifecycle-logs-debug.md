@@ -1,10 +1,12 @@
 ---
 doc-type: log-capture
 issue-spec: docs/issues/open/2387-review-tracker-lifecycle-logs/EPIC.md
-last-updated-utc: "2026-11-23 16:05"
+last-updated-utc: "2026-12-02 17:51"
 ---
 
 # Baseline Lifecycle Logs at `debug`
+
+> **Note (2026-12-02):** this capture is in the text format and was made before #2766 (JSON logs on stderr) and SI-1 (no per-event `WARN` with usage statistics disabled). Today the tracker writes JSON records on stderr and an empty stdout, so a recapture differs in format as well as in content. It is kept as the baseline of the lines that the sub-issues of EPIC #2387 change.
 
 ## Purpose
 
@@ -163,7 +165,7 @@ This configuration emits no `WARN` and no `ERROR` line.
 2026-11-23T16:05:57.562333Z DEBUG initialize: sqlx::query: summary="PRAGMA foreign_keys = ON; …" db.statement="\n\nPRAGMA foreign_keys = ON; \n" rows_affected=0 rows_returned=0 elapsed=25.688µs elapsed_secs=2.5688e-5
 2026-11-23T16:05:57.562477Z DEBUG initialize: sqlx::query: summary="SELECT COUNT(*) FROM sqlite_master …" db.statement="\n\nSELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = '_sqlx_migrations'\n" rows_affected=0 rows_returned=1 elapsed=116.288µs elapsed_secs=0.000116288
 2026-11-23T16:05:57.562621Z DEBUG initialize: sqlx::query: summary="PRAGMA foreign_keys = ON; …" db.statement="\n\nPRAGMA foreign_keys = ON; \n" rows_affected=0 rows_returned=0 elapsed=5.08µs elapsed_secs=5.08e-6
-2026-11-23T16:05:57.562703Z DEBUG initialize: sqlx::query: summary="CREATE TABLE IF NOT …" db.statement="\n\n\nCREATE TABLE IF NOT EXISTS _sqlx_migrations (\n    version BIGINT PRIMARY KEY,\n    description TEXT NOT NULL,\n    installed_on TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    success BOOLEAN NOT NULL,\n    checksum BLOB NOT NULL,\n    execution_time BIGINT NOT NULL\n);\n                \n" rows_affected=0 rows_returned=0 elapsed=63.008µs elapsed_secs=6.3008e-5
+2026-11-23T16:05:57.562703Z DEBUG initialize: sqlx::query: summary="CREATE TABLE IF NOT …" db.statement="\n\n\nCREATE TABLE IF NOT EXISTS _sqlx_migrations (\n    version BIGINT PRIMARY KEY,\n    description TEXT NOT NULL,\n    installed_on TIME2026-12-02 17:51 NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    success BOOLEAN NOT NULL,\n    checksum BLOB NOT NULL,\n    execution_time BIGINT NOT NULL\n);\n                \n" rows_affected=0 rows_returned=0 elapsed=63.008µs elapsed_secs=6.3008e-5
 2026-11-23T16:05:57.562756Z DEBUG initialize: sqlx::query: summary="SELECT version FROM _sqlx_migrations …" db.statement="\n\nSELECT version FROM _sqlx_migrations WHERE success = false ORDER BY version LIMIT 1\n" rows_affected=0 rows_returned=0 elapsed=37.019µs elapsed_secs=3.7019e-5
 2026-11-23T16:05:57.562787Z DEBUG initialize: sqlx::query: summary="SELECT version, checksum FROM …" db.statement="\n\nSELECT version, checksum FROM _sqlx_migrations ORDER BY version\n" rows_affected=0 rows_returned=4 elapsed=19.055µs elapsed_secs=1.9055e-5
 2026-11-23T16:05:57.562803Z  INFO initialize: METRICS: type="counter" name="tracker_core_persistent_torrents_downloads_total" unit=Some(Count) description=Some(MetricDescription("Deprecated: use tracker_core_in_session_torrents_downloads_total or tracker_core_persisted_torrents_downloads_total. This counter is process-local unless persisted completed statistics are enabled."))

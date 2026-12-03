@@ -6,7 +6,7 @@ epic: null
 github-issue: 1347
 spec-path: docs/issues/open/1347-overhaul-packages-testing/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-01 10:30"
+last-updated-utc: "2026-12-02 18:04"
 semantic-links:
   skill-links:
     - create-issue
@@ -87,7 +87,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Order | Issue                                             | Local Spec                                                                        | Status | Notes                                                                                                                |
 | ----- | ------------------------------------------------- | --------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------- |
 | 1     | #1348 - Add tests to the udp-core package         | `docs/issues/closed/1348-1347-add-tests-udp-core/ISSUE.md`                        | DONE   | Every package source file processed through a reviewed per-file plan; unit-only lines 72.49% → 98.04% (includes #2458, #2505, #2517, and #2521); bounded mutation sample and manual verification recorded; merged through PR #2538. |
-| 2     | #1349 - Add tests to the http-core package        | `docs/issues/closed/1349-1347-add-tests-http-core/ISSUE.md`                       | DONE        | S0 (spec), S1 (inventory, merged through #2558), S2 (the announce service and its error mapping, merged through #2575) and S3 (the scrape service, merged through #2586) and S4 (events and container composition, merged through #2593) and S5 (statistics, merged through #2608) are done; S6 (crate root and wiring, then the final verification, mutation run and manual verification) is done and merged through #2616. Unit-only lines went from 88.88% to 99.28%. Implementation is delivered in several pull-request slices. |
+| 2     | #1349 - Add tests to the http-core package        | `docs/issues/closed/1349-1347-add-tests-http-core/ISSUE.md`                       | DONE   | S0 (spec), S1 (inventory, merged through #2558), S2 (the announce service and its error mapping, merged through #2575) and S3 (the scrape service, merged through #2586) and S4 (events and container composition, merged through #2593) and S5 (statistics, merged through #2608) are done; S6 (crate root and wiring, then the final verification, mutation run and manual verification) is done and merged through #2616. Unit-only lines went from 88.88% to 99.28%. Implementation is delivered in several pull-request slices. |
 | 3     | #2136 - Add tests to the axum-http-server package | `docs/issues/closed/2136-1347-add-tests-axum-http-server/ISSUE.md`                | DONE   | Added fast package-local response, request-ID, and lifecycle tests; verification and final review evidence recorded. |
 | 4     | #2140 - Review axum-http-server integration tests | `docs/issues/closed/2140-1347-review-axum-http-server-integration-tests/ISSUE.md` | DONE   | Inventory, coverage/domain analysis, and test-design review completed.                                               |
 | 5     | #2149 - Add focused UDP server package tests      | `docs/issues/closed/2149-1347-add-focused-udp-server-package-tests/ISSUE.md`        | DONE   | Focused transport, dispatch, socket, event/error, and overload tests added through reviewed per-file plans; separate coverage scopes, bounded mutation sample, and manual verification recorded; merged via PR #2174. |
@@ -96,11 +96,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | 8     | #2301 - Review package coverage rollout           | `docs/issues/open/2301-1347-review-package-coverage-rollout/ISSUE.md`             | TODO   | After the EPIC completes, review real rollout evidence before retaining, revising, or proposing a required coverage check. |
 | 9     | #2361 - Keep the report-only package coverage summary from failing on a discovery failure | `docs/issues/open/2361-1347-package-coverage-summary-discovery-failure/ISSUE.md` | TODO | Bug follow-up of #2347 (`review-finding:pr-2293-f1`): the #2222 summary check goes red with a JSON parse error when discovery fails. |
 | 10    | #2637 - Add tests to the axum-rest-api-server package | `docs/issues/closed/2637-1347-add-tests-axum-rest-api-server/ISSUE.md` | DONE | S0 (spec and T1 baseline) merged through #2638; S1 (authentication and shared responses) merged through #2667; S2 (routes) merged through #2687; S3 (auth-key and whitelist contexts) merged through #2702; S4 (torrent and stats contexts) merged through #2718; S5 (server lifecycle) merged through #2744; S6 (crate root, wiring and final tasks) merged through #2772; the issue is closed. Replaces the former draft that was misfiled under #1349. |
-| 11    | #2824 - Add tests to the primitives package | `docs/issues/closed/2824-1347-add-tests-primitives/ISSUE.md` | DONE | S0 (the spec, #2828), S1 (the `PeerRole` JSON casing fix, #2834), S2 (the `peer.rs` tests, #2841), S3 (the configuration defaults and bounded values, #2852) and S4 (`swarm_metadata.rs`, the no-change files, the mutation run, the manual checks, #2864) are merged; the issue is closed. Unit-only lines 60.56% → 94.07%. Findings F1 (fixed through #2811), F2 (fixed in S1), F3 (#2804), F4 (#2823), F6 (#2838, #2850) and F5 (#2876, drafted through #2865) have owners. |
+| 11    | #2824 - Add tests to the primitives package | `docs/issues/closed/2824-1347-add-tests-primitives/ISSUE.md` | DONE | S0 (the spec, #2828), S1 (the `PeerRole` JSON casing fix, #2834), S2 (the `peer.rs` tests, #2841), S3 (the configuration defaults and bounded values, #2852) and S4 (`swarm_metadata.rs`, the no-change files, the mutation run, the manual checks, #2864) are merged; the issue is closed. Unit-only lines 60.56% → 94.07%. Findings F1 (fixed through #2811), F2 (fixed in S1), F3 (#2804), F4 (#2823), F6 (#2838, #2850) and F5 (#2876, spec through #2878, implemented through #2888) are fixed or closed. |
 | 12    | #2838 - UDP tracker accepts announces with a negative left, uploaded or downloaded | `docs/issues/closed/2838-1347-udp-reject-negative-announce-bytes/ISSUE.md` | DONE | Bug found by the #2824 primitives tests work. Fixed by the standalone issue #2850 (`docs/issues/closed/2850-non-negative-number-of-bytes/ISSUE.md`): its implementation PR #2872 merged on 2026-11-16 and closed this issue. The patch of PR #2839 was not merged; its tests were taken over by PR #2872. |
 | 13    | #2876 - Move `peer::Id::new` to a realistic test helper and decide whether `peer::fixture` goes behind a `testing` feature | `docs/issues/closed/2876-1347-peer-id-test-helper/ISSUE.md` | DONE | Finding F5 of #2824. Spec through #2878, implementation through #2888: `Id::new` removed, `qbittorrent_peer_id` helper, `peer::fixture` behind the new `testing` feature of `primitives`, test-support ADR amended. Breaking for the published `primitives` 3.0.0; adds to the 4.0.0 it owes (#2583). |
 | 14    | #2902 - Add tests to the tracker-core package | `docs/issues/closed/2902-1347-add-tests-tracker-core/ISSUE.md` | DONE | Lowest unit-only lines of the packages in the EPIC coverage table: 79.32% (MySQL/PostgreSQL drivers 0-4%, SQLite failure branches, `statistics/` reached only by the integration binary). Slices S0-S5 merged; S5 (#3098) closed the issue on 2026-12-01. Final unit-only lines 88.87% (aggregate 88.87%). |
-| 15    | Additional package-testing subissues              | Create a folder-style spec when a concrete package need is identified             | TODO   | Permitted but not required upfront; retain scope in this EPIC.                                                       |
+| 15    | Additional package-testing subissues              | Create a folder-style spec when a concrete package need is identified             | TODO   | Permitted but not required upfront; retain scope in this EPIC. The packages still to assess are listed in [Remaining Package Needs](#remaining-package-needs). |
 
 **Publishing gate (maintainer decision of 2026-11-18).** A workspace crate may be published
 under #2583 (a first publish, or the next publish of an already published crate) once its own
@@ -110,6 +110,36 @@ column of the
 [#2583 Per-Crate Checklist](../2583-1669-first-publish-of-workspace-crates/ISSUE.md#per-crate-checklist),
 which also lists the 13 publishable crates that have no subissue here yet and the pending
 maintainer decisions about them. This EPIC still owns which subissues are created and when.
+
+## Remaining Package Needs
+
+Recorded 2026-12-02 from the Phase 3 coverage assessment (a read-only measurement on `torrust/develop`
+of 2026-11-09 with stable Rust 1.99.1 and `cargo-llvm-cov 0.6.16`, `--all-features`, figures filtered to
+`packages/<package>/src/`), minus the packages finished since (`primitives`, `tracker-core`). The
+figures include in-file test modules and were not re-measured; each subissue re-measures its package
+before adding tests. The risk, recommendation and order are judgment; the maintainer decides which
+subissue starts next, one package at a time. A package with no row here is finished (see the tables
+above) or not applicable.
+
+| Order | Package | Unit-only lines (2026-11-09) | Risk | Recommendation | Blockers and notes |
+| ----- | ------- | ---------------------------- | ---- | -------------- | ------------------ |
+| 1 | `http-protocol` | 79.0% (1068 / 1352) | High: parses untrusted network input (bencode, request parsing) | New subissue; property and fuzz candidates | None. Largest gaps: `requests/announce.rs`, `responses/announce/encoding.rs`, `requests/scrape_builder.rs` |
+| 1 | `udp-protocol` | 83.1% (443 / 533) | High: parses untrusted UDP bytes | New subissue, one per protocol or combined (maintainer's choice); round-trip and malformed-packet tests | None. Largest gaps: `request.rs`, `response.rs`, `announce.rs`, `common.rs` |
+| 2 | `configuration` | 91.0% (2934 / 3224) | Medium-high: parses and validates operator configuration, published | New small subissue (validation and error paths, logging, database configuration) | None |
+| 3 | REST API support packages: `rest-api-application` (0%), `rest-api-runtime-adapter` (31.3%), `rest-api-protocol` (78.6%) | see the left | Medium | One grouped subissue | Their code is exercised by the `axum-rest-api-server` integration tests, which per-package coverage does not attribute |
+| 4 | `axum-health-check-api-server` | 81.2% (560 / 690) | Low-medium: small API used by container health checks | New small subissue | The test-environment gating it waited on (#2757) is closed |
+| 5 | `axum-server` | 65.2% (238 / 365) | Medium: TLS and the server wrapper | New small subissue | The axum-server 0.9 timeouts change it waited on (#2776) is closed; re-measure first |
+| 6 | `rest-api-client` and the `tracker-client` library | 13.5% and 47.3% | Medium for consumers; real coverage comes through the `axum-rest-api-server` integration tests | Maintainer's call: mock-server tests, or defer | `tracker-client` is coupled with #2594 (extraction of the console client) |
+| defer | `swarm-coordination-registry` | 97.9% | High but already well covered | Defer with this rationale; an optional tiny follow-up on `statistics/event/listener.rs` | None |
+| defer | `events` | 90.2% | Medium-low: internal event bus | Defer with this rationale; the gaps are drain and receiver plumbing | None |
+
+Not applicable: the root crate `torrust-tracker` (covered by the root integration tests and the e2e
+suite), `test-helpers`, `e2e-tools`, `persistence-benchmark`, `torrent-repository-benchmarking`, and
+the unpublished repository tooling owned by other EPICs.
+
+Other open issues that touch these packages and stay outside this EPIC: #2301 (rollout review, after
+this EPIC), #2361 (the summary check, row 9), #2594 and #1775 (the console client; #1775 is already done
+by #2765 and needs closing by its owner).
 
 ## Package Coverage Tracking
 
@@ -379,13 +409,14 @@ For each subissue implementation, the completion policy is:
 - 2026-11-25 16:50 UTC - Claude Code (Sonnet 5.5) - #2902 S4 measured again after the branch was rebased on `develop` `8f8202582` (#3042) and after the first review of its pull request, from a clean coverage target at the head and at the base (the head without the slice's changes under `packages/`): `tracker-core` unit-only lines 88.20% (87.45% on the base), aggregate 88.20% (87.45% on the base); the EPIC rows above hold these values and supersede the 15:53 entry's. The slice's two production bugs are now #3051 (an overflowing random-key duration panics) and #3052 (concurrent identical whitelist adds fail). Row 14 stays `IN_PROGRESS`.
 - 2026-11-30 17:40 UTC - Claude Code (Sonnet 5.5) - #2902 S5 (the torrents, the handlers and the container) measured on `develop` at the merge of #3082: `tracker-core` unit-only lines 88.87% (88.16% on the base), aggregate 88.87% (88.18% on the base); the issue ends at lines +9.55 pp unit-only (+7.72 pp aggregate) over its baseline, with 387 unit tests. The bounded mutation run gave 92 caught, 2 missed and 34 unviable of 128 mutants ([mutation evidence](../../closed/2902-1347-add-tests-tracker-core/mutation-evidence.md)); the manual scenarios M1-M3 passed. The S5 pull request closes #2902; row 14 turns `DONE` when its spec moves to `closed/`.
 - 2026-12-01 10:30 UTC - Claude Code (Sonnet 5.5) - #2902 closed by the merge of #3098 (S5) on 2026-12-01; the spec moved to `docs/issues/closed/` and row 14 is `DONE`. Final `tracker-core` unit-only lines 88.87% (79.32% at the start), aggregate 88.87% (81.15% at the start).
+- 2026-12-02 18:04 UTC - Claude Code (Sonnet 5.5) - Synchronized this spec with the repository and GitHub state. Added the Phase 3 result as the new "Remaining Package Needs" section (the packages still to assess, their risk and order, and the deferrals with rationale; the 2026-11-09 assessment figures were not re-measured) and ticked the checkbox about remaining package needs. Corrected row 11: F5 is fixed (#2876 through #2878 and #2888), not drafted. The bugs found by the `primitives` and `tracker-core` work were filed and handled outside this EPIC: #2838 and #2850 (row 12), #3051, #3052 and #3055 (closed), and the open follow-ups #2986 (the fixed listener-start sleep in the `tracker-core` test environment) and #3095 (`PeerKey` enforcing the maximum expiry by construction). The ADR of #2842 (`docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`) was amended: its statements that described #2850 as planned are in the past tense.
 
 ## Acceptance Criteria
 
 - [ ] All required package-testing subissues are created and linked.
 - [x] Implementation order and package-scoped delivery strategy are explicit.
 - [x] Coverage policy requires a recorded baseline, an aim to increase it, and prioritization of critical behavior over an arbitrary percentage for each subissue.
-- [ ] Dependencies, blockers, and remaining package needs are documented and current.
+- [x] Dependencies, blockers, and remaining package needs are documented and current ([Remaining Package Needs](#remaining-package-needs), recorded 2026-12-02).
 - [x] Epic status reflects actual state of linked subissues.
 - [x] Every completed subissue includes automated verification evidence.
 - [x] Every completed subissue includes manual verification evidence.

@@ -121,10 +121,104 @@ impl TrackerContainer {
     fn assert_there_are_no_panics_in_logs(&self) {
         let logs = Docker::logs(&self.name).expect("Logs should be captured from running container");
 
-        assert!(
-            !(logs.contains(" panicked at ") || logs.contains("RUST_BACKTRACE=1")),
-            "{}",
-            format!("Panics found is logs:\n{logs}")
+        assert!(!logs_hold_a_panic(&logs), "{}", format!("Panics found is logs:\n{logs}"));
+    }
+}
+
+/// Whether the tracker logs hold a panic.
+///
+/// A panic is a record with `"kind":"panic"` (see `docs/logging.md`), whatever the position of the
+/// field. A line that is not a JSON object is ignored, and a line that a log collector prefixed is
+/// read from its first `{`.
+fn logs_hold_a_panic(logs: &str) -> bool {
+    logs.lines().any(|line| {
+        line.find('{')
+            .and_then(|start| serde_json::from_str::<serde_json::Value>(&line[start..]).ok())
+            .is_some_and(|record| record.get("kind").and_then(serde_json::Value::as_str) == Some("panic"))
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::logs_hold_a_panic;
+
+    const LOG_RECORD: &str = r#"{"timestamp":"2026-12-02T10:00:00.000000Z","level":"INFO","kind":"log","target":"HTTP TRACKER","message":"Started on: http://0.0.0.0:7070"}"#;
+
+    #[test]
+    fn it_should_detect_a_panic_record_with_the_kind_first() {
+        // Arrange
+        let logs = format!(
+            "{LOG_RECORD}\n{}\n",
+            r#"{"kind":"panic","level":"ERROR","message":"boom","location":"src/main.rs:1","thread":"main"}"#
         );
+
+        // Act
+        let holds_a_panic = logs_hold_a_panic(&logs);
+
+        // Assert
+        assert!(holds_a_panic);
+    }
+
+    #[test]
+    fn it_should_detect_a_panic_record_with_the_kind_last() {
+        // Arrange
+        let logs = format!(
+            "{LOG_RECORD}\n{}\n",
+            r#"{"timestamp":"2026-12-02T10:00:01.000000Z","level":"ERROR","message":"boom","location":"src/main.rs:1","thread":"main","kind":"panic"}"#
+        );
+
+        // Act
+        let holds_a_panic = logs_hold_a_panic(&logs);
+
+        // Assert
+        assert!(holds_a_panic);
+    }
+
+    #[test]
+    fn it_should_detect_a_panic_record_that_a_log_collector_prefixed() {
+        // Arrange
+        let logs = r#"tracker  | {"level":"ERROR","kind":"panic","message":"boom"}"#;
+
+        // Act
+        let holds_a_panic = logs_hold_a_panic(logs);
+
+        // Assert
+        assert!(holds_a_panic);
+    }
+
+    #[test]
+    fn it_should_not_report_a_panic_for_a_run_with_only_log_records() {
+        // Arrange
+        let logs = format!("{LOG_RECORD}\n{LOG_RECORD}\n");
+
+        // Act
+        let holds_a_panic = logs_hold_a_panic(&logs);
+
+        // Assert
+        assert!(!holds_a_panic);
+    }
+
+    #[test]
+    fn it_should_not_report_a_panic_when_a_log_record_only_mentions_one() {
+        // Arrange
+        let logs = r#"{"level":"INFO","kind":"log","target":"x","message":"the kind is \"panic\" in a panic record"}"#;
+
+        // Act
+        let holds_a_panic = logs_hold_a_panic(logs);
+
+        // Assert
+        assert!(!holds_a_panic);
+    }
+
+    #[test]
+    fn it_should_ignore_lines_that_are_not_json_objects() {
+        // Arrange
+        let logs = "not json\n[1,2]\n\"panic\"\n";
+
+        // Act
+        let holds_a_panic = logs_hold_a_panic(logs);
+
+        // Assert
+        assert!(!holds_a_panic);
     }
 }

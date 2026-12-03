@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-4-configuration-keys-with-units/ISSUE.md
 branch: "{issue-number}-2387-si-4-configuration-keys-with-units-spec"
 related-pr: null
-last-updated-utc: "2026-11-24 12:46"
+last-updated-utc: "2026-12-02 17:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -71,6 +71,10 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 - Two more durations without a unit: `[core.announce_policy]` `interval` and `interval_min` (`packages/primitives/src/announce.rs:34,48`, type `AnnounceIntervalInSecs`), also without `deny_unknown_fields`. They mirror BitTorrent protocol names, which may justify a recorded exception.
 - Places that name the old keys: `share/default/config/tracker.development.sqlite3.toml:13,36`; `contrib/dev-tools/experiments/dual-stack-sockets/config/tracker.dual-stack.toml:10,15`; `.claude/skills/manual-torrent-cleanup-e2e/SKILL.md:42,48`; `packages/configuration/docs/migrate-v2-to-v3.md:431,442`; `src/lib.rs:179,196`; `packages/tracker-core/src/lib.rs:61,79`; `packages/configuration/src/v3_0_0/mod.rs:229,240,581,592,619,630`; `packages/primitives/src/policy.rs:40,93,116`; `docs/features/shutdown-process/task-inventory.md:132`; `packages/test-helpers/src/configuration.rs:66` and two `udp-server` examples (`cookie_lifetime`).
 - No environment-variable override of these keys and no configuration JSON schema exist in the repository.
+
+The bullets below come from the recheck of 2026-12-02 against `develop` `7db78c6a5`, after #2766 closed (PR 3136; the JSON logs landed in PRs 3083, 3103, 3114 and 3127). Line numbers in this draft are as of the commit named in the paragraph that introduced them; the session that takes this sub-issue rechecks the draft at its start (see the EPIC, Progress Log of 2026-12-02).
+
+- Other users of the old duration keys and their Rust identifiers that the draft does not list: `src/bootstrap/jobs/torrent_cleanup.rs`, `src/bootstrap/jobs/udp_tracker.rs:63,77`, `src/bootstrap/jobs/activity_metrics_updater.rs:19`, `src/app.rs:786,938,1272`, `packages/udp-server/src/server/*`, `packages/tracker-core/src/container.rs:394` and `packages/swarm-coordination-registry/src/statistics/activity_metrics_updater.rs`. Most are Rust identifiers, but a TOML and documentation search is still needed.
 
 ## Architectural Decisions
 
@@ -141,6 +145,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 16:53 UTC - Claude Code (Fable 5.2) - Renumbered the sub-issues by working order after review round 1 of PR 3010 (finding F4); this draft's number and its references to other sub-issues follow the new numbers.
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
+- 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5), spec sync session - Rechecked against `develop` `7db78c6a5` after #2766 closed: corrected the facts the code contradicts and added the missing cases (recheck bullets of 2026-12-02).
 
 ## Acceptance Criteria
 

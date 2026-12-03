@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-20-automated-lifecycle-log-check/ISSUE.md
 branch: "{issue-number}-2387-si-20-automated-lifecycle-log-check-spec"
 related-pr: null
-last-updated-utc: "2026-12-01 19:49"
+last-updated-utc: "2026-12-02 17:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -73,6 +73,11 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 The bullets below come from the recheck of 2026-12-01 against `develop` `c5d7f8017`, after the JSON logs of #2766 (PRs 3083, 3103 and 3114).
 
 - The JSON record has no span fields (see the finding of SI-12): a line that gets `service_role` and `instance_index` only from a span does not carry them in the default output. The specification of this issue does not rely on a span for them until SI-12 decides.
+
+The bullets below come from the recheck of 2026-12-02 against `develop` `7db78c6a5`, after #2766 closed (PR 3136; the JSON logs landed in PRs 3083, 3103, 3114 and 3127). Line numbers in this draft are as of the commit named in the paragraph that introduced them; the session that takes this sub-issue rechecks the draft at its start (see the EPIC, Progress Log of 2026-12-02).
+
+- Reuse `tests/common/native_tracker/command.rs` (`UDP_TRACKER_CONFIGURATION` `:37`, `with_statistics_disabled_udp_tracker` `:92`, `append_udp_tracker` `:209`) and `tests/metrics/statistics_disabled_logs.rs` (SI-1). The fixture now parses JSON records (`parse_records`, `records()`, `has_field`) and stdout is always empty.
+- Issue #3125 (the container entry script writes a `set -x` trace on stderr, mixed with the JSON logs) matters to the log parsing of a container run.
 
 ## Architectural Decisions
 
@@ -147,6 +152,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
 - 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
 - 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): dated the lead-in of the recheck bullets.
+- 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5), spec sync session - Rechecked against `develop` `7db78c6a5` after #2766 closed: corrected the facts the code contradicts and added the missing cases (recheck bullets of 2026-12-02).
 
 ## Acceptance Criteria
 

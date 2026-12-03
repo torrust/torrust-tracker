@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-2-logging-convention-adr-and-docs/ISSUE.md
 branch: "{issue-number}-2387-si-2-logging-convention-adr-and-docs-spec"
 related-pr: null
-last-updated-utc: "2026-12-01 19:49"
+last-updated-utc: "2026-12-02 17:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -75,6 +75,12 @@ The bullets below come from the recheck of 2026-12-01 against `develop` `c5d7f80
 
 - #2766 creates `docs/logging.md` (its decision D7, task T8, in the fourth pull request of that issue), so this issue extends the page and does not create it. It starts when #2766 is closed, not when PR 3103 merges. If the page does not exist when this issue starts, stop and ask the maintainer.
 - The JSON record owns the keys `timestamp`, `level`, `kind` and `target`, and writes an event field with one of those names as `field_<name>` (and a name that an earlier field took, repeated until it is free); the event's own `message` field is the record's `message` and is not renamed (`src/bootstrap/logging/record.rs`). The field rules of `docs/logging.md` list them as reserved, and the catalogue shows the `kind` of each record. The kinds on `develop` `c5d7f8017` (PR 3114 of #2766 is merged) are `log`, `startup_failure`, `usage_error`, `help` and `panic` (`Kind` in `src/bootstrap/logging/record.rs`); the catalogue lists the kinds that exist when this issue runs.
+
+The bullets below come from the recheck of 2026-12-02 against `develop` `7db78c6a5`, after #2766 closed (PR 3136; the JSON logs landed in PRs 3083, 3103, 3114 and 3127). Line numbers in this draft are as of the commit named in the paragraph that introduced them; the session that takes this sub-issue rechecks the draft at its start (see the EPIC, Progress Log of 2026-12-02).
+
+- `docs/index.md` already links `docs/logging.md` (`docs/index.md:50`): AC2 and T4 only keep that link. `docs/logging.md` has the styles, the exit codes and "Changes in 4.0.0" (7 entries from #2766) but no catalogue of lifecycle lines.
+- The inventory of `Logging initialized` also has the sources `src/console/ci/e2e/runner.rs:136` and `src/console/ci/qbittorrent_e2e/runner.rs:151`; the tracker's own line is `src/bootstrap/logging.rs:210`.
+- #2766 is closed (2026-12-02), so this sub-issue is no longer held.
 
 ## Architectural Decisions
 
@@ -148,6 +154,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-01 17:51 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Rechecked against `develop` `26fffbcfe` after the JSON logs of #2766 (PRs 3083 and 3103) and recorded what changes for this draft.
 - 2026-12-01 18:03 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 1 of PR 3115: #2766 is recorded as open, and the record kinds are the ones that `develop` emits.
 - 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): removed the sources that #2766 deleted, said that `message` is not renamed, said that the page gets entries and that the kinds on `develop` include those of PR 3114.
+- 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5), spec sync session - Rechecked against `develop` `7db78c6a5` after #2766 closed: corrected the facts the code contradicts and added the missing cases (recheck bullets of 2026-12-02).
 
 ## Acceptance Criteria
 

@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2387-si-5-add-missing-named-log-targets/ISSUE.md
 branch: "{issue-number}-2387-si-5-add-missing-named-log-targets-spec"
 related-pr: null
-last-updated-utc: "2026-11-24 12:46"
+last-updated-utc: "2026-12-02 17:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -66,10 +66,16 @@ Some lifecycle lines use a named target constant and the others take the default
 
 The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` on 2026-11-24. Nothing changed since the draft was written; these are cases the draft did not name. The session that completes the draft checks each one and decides how its specification uses it.
 
-- Lifecycle lines without a named target that the draft does not name: `src/main.rs:32`; `src/app.rs:343,499,501,686,753,787`; `src/bootstrap/app.rs:66`; `src/bootstrap/jobs/http_tracker.rs:70`; `src/bootstrap/jobs/torrent_cleanup.rs:53,59,61`; `src/bootstrap/jobs/manager.rs` (11 sites, `:727-863`); `packages/axum-server/src/signals.rs:33,41,45,53` and `tls.rs:38,39`; `packages/axum-http-server/src/server.rs:118,132,237,239` (`Started HTTP tracker`); `packages/axum-rest-api-server/src/server.rs:196,214`; `packages/swarm-coordination-registry/src/statistics/activity_metrics_updater.rs:44,51,68,83`; `packages/configuration/src/lib.rs:196-223`; `packages/tracker-client/src/udp/client.rs:248,259` (logged inside the tracker by the health check's UDP probes). `packages/tracker-core/src/torrent/manager.rs:119,130` may be lifecycle lines too.
-- `PROCESS_LOG_TARGET` is a private constant in `src/app.rs:141`, and `Logging initialized` is logged in `packages/configuration`, a lower layer. `APPLICATION` needs a home that package can reach, or that line moves (SI-16 adds the identity line after the logging setup).
+- Lifecycle lines without a named target that the draft does not name: `src/app.rs:343,499,501,686,753,787`; `src/bootstrap/app.rs:84`; `src/bootstrap/jobs/http_tracker.rs:70`; `src/bootstrap/jobs/torrent_cleanup.rs:53,59,61`; `src/bootstrap/jobs/manager.rs` (11 sites, `:727-863`); `packages/axum-server/src/signals.rs:33,41,45,53` and `tls.rs:38,39`; `packages/axum-http-server/src/server.rs:118,132,237,239` (`Started HTTP tracker`); `packages/axum-rest-api-server/src/server.rs:196,214`; `packages/swarm-coordination-registry/src/statistics/activity_metrics_updater.rs:44,51,68,83`; `packages/configuration/src/lib.rs:196-223`; `packages/tracker-client/src/udp/client.rs:248,259` (logged inside the tracker by the health check's UDP probes). `packages/tracker-core/src/torrent/manager.rs:119,130` may be lifecycle lines too.
+- `PROCESS_LOG_TARGET` is a private constant in `src/app.rs:163`, and `Logging initialized` is logged by `src/bootstrap/logging.rs:210` in the main crate (see the recheck of 2026-12-02 below); SI-16 adds the identity line after the logging setup.
 - Candidate targets for periodic jobs: `TRACKER_CORE` for torrent cleanup, `SWARM_COORDINATION_REGISTRY` for the activity metrics updater.
 - The bug `tracing::debug!(target = …)` in `packages/udp-core/src/services/announce.rs:178` and `scrape.rs:140` is fixed by its own issue before #2766, not here (maintainer, 2026-11-24).
+
+The bullets below come from the recheck of 2026-12-02 against `develop` `7db78c6a5`, after #2766 closed (PR 3136; the JSON logs landed in PRs 3083, 3103, 3114 and 3127). Line numbers in this draft are as of the commit named in the paragraph that introduced them; the session that takes this sub-issue rechecks the draft at its start (see the EPIC, Progress Log of 2026-12-02).
+
+- `Logging initialized` is logged by `src/bootstrap/logging.rs:210` in the main crate, not in `packages/configuration`: the "lower layer" problem does not exist and `APPLICATION` can live next to `PROCESS_LOG_TARGET` (`src/app.rs:163`).
+- `src/main.rs` has no tracing call now; the `Configuration:` line is `src/bootstrap/app.rs:84` (not `:66`).
+- `src/bootstrap/logging/record.rs` has a second constant with the value `"torrust_tracker"`, `STANDALONE_TARGET`, the target of every `startup_failure`, `usage_error`, `help` and `panic` record. `APPLICATION` must cover it, or the draft must exclude those records explicitly.
 
 ## Architectural Decisions
 
@@ -142,6 +148,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-11-23 16:53 UTC - Claude Code (Fable 5.2) - Renumbered the sub-issues by working order after review round 1 of PR 3010 (finding F4); this draft's number and its references to other sub-issues follow the new numbers.
 - 2026-11-23 17:29 UTC - Claude Code (Fable 5.2) - Corrected after the CodeRabbit review of PR 3010 (audit findings F15 to F22): this draft now names the maintainer's approval before the GitHub issue is created; the drafts of SI-4, SI-8, SI-9, SI-13 and SI-23 have one more correction each.
 - 2026-11-24 12:46 UTC - Claude Code (Opus 5.5), EPIC coordinator - Compared with the code at `develop` `6a058dd4d`: corrected the claims the code contradicts, recorded the maintainer's answers of 2026-11-24 that concern this draft, and added "Findings of the coordinator's check" (order B′ of D1 places #2766 after SI-1 and before SI-2).
+- 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5), spec sync session - Rechecked against `develop` `7db78c6a5` after #2766 closed: corrected the facts the code contradicts and added the missing cases (recheck bullets of 2026-12-02).
 
 ## Acceptance Criteria
 

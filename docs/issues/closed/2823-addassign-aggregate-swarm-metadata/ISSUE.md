@@ -9,7 +9,7 @@ github-issue: 2823
 spec-path: docs/issues/closed/2823-addassign-aggregate-swarm-metadata/ISSUE.md
 branch: "2823-addassign-aggregate-swarm-metadata"
 related-pr: 2827
-last-updated-utc: "2026-11-11 13:44"
+last-updated-utc: "2026-12-02 17:26"
 semantic-links:
   skill-links:
     - create-issue
@@ -167,7 +167,7 @@ Not applicable: no user-visible behaviour changes.
   `a += b` on the type. Its next publish is a major version under
   `docs/adrs/20260629000000_adopt_independent_package_versioning.md`. That major version is already
   required because `Ord` was removed from `Peer` (see the Risks section of
-  `docs/issues/open/2798-peer-ord-inconsistent-with-eq/ISSUE.md`). No external user of the impl is
+  `docs/issues/closed/2798-peer-ord-inconsistent-with-eq/ISSUE.md`). No external user of the impl is
   expected (not verified).
 
 ## Implementation Completion Review

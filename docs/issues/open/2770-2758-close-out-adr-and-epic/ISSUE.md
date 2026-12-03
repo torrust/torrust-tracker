@@ -9,7 +9,7 @@ github-issue: 2770
 spec-path: docs/issues/open/2770-2758-close-out-adr-and-epic/ISSUE.md
 branch: "2770-close-out-adr-and-epic"
 related-pr: null
-last-updated-utc: "2026-11-23 22:06"
+last-updated-utc: "2026-12-02 18:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -24,7 +24,7 @@ semantic-links:
 
 # Issue #2770 - Close the CLI contract migration: update the ADR notes and the EPIC
 
-**Parent EPIC:** #2758 - Migrate the CLI tools to the global output contract. Order 11 of 13, wave 3 (the close-out, after all the others, including EPIC subissues 12 and 13, #3004 and #3006).
+**Parent EPIC:** #2758 - Migrate the CLI tools to the global output contract. Order 11 of 15, wave 3 (the close-out, after all the others, including EPIC subissues 12 to 15: #3004, #3006, #3122 and #3125).
 
 ## Goal
 
@@ -46,6 +46,8 @@ The global CLI output contract (`docs/adrs/20260519000000_define_global_cli_outp
 - Update the `http_health_check` row of the ADR binary table: it is still marked currently non-compliant, but #2764 (PR 2889) made it `no-stdout-result` with NDJSON on stderr. Do the same check for every other row against the merged children (#2761, #2762, #2764, #2765 and the later ones).
 - Record the leftovers of the merged children that the audit must account for: the untested write-failure path of `http_health_check` (exit code kept when the stderr write fails; verified by reading the code only, #2764) and the missing tests for the e2e checker helper's log-limit selection (full log on a failure, 64 KiB excerpt on success; finding F28 of the PR 2901 audit, `docs/pr-reviews/pr-2901-review/PR-REVIEW.md`). F28 is a non-blocking test gap that the maintainer decided to leave (record: https://github.com/torrust/torrust-tracker/pull/2921#issuecomment-6956412285); the implemented policy is not reopened. Each leftover is covered by a test elsewhere or recorded with an issue; this issue changes no code.
 - Account for the two issues added from the #2768 leftovers: #3004 (the tracker key in `tracker_client` output, a breach of the ADR redaction rule) and #3006 (the schema version rule). #3006 amends the ADR text and must be merged before this issue starts; both must be closed, or their leftover recorded with an issue, before the EPIC closes.
+- Account for the two issues added from the #2766 leftovers: #3122 (`tracker_client` to the daemon's flat record shape) and #3125 (the container entry script trace on stderr). Both must be closed, or their leftover recorded with an issue, before the EPIC closes. Record the other #2766 leftovers: acceptance criterion AC8 of #2766 has only partial evidence (no shipped binary can panic on demand, so a panic through the real binary was not run), and #3124 (the shared crate) is a follow-up outside the EPIC.
+- The `torrust-tracker` row of the ADR binary table still says "currently non-compliant": #2766 made it compliant, with `trace_style` text styles as an operator's opt-in (ADR `docs/adrs/20261127063102_write_the_daemon_logs_as_json_on_stderr_by_default.md`). The table also has a third class, `external-protocol`, added by #2904; the audit checks it too.
 - Verify with a fresh audit that no in-scope tool is non-compliant, or that the leftover is recorded with an issue.
 
 ### Out of Scope
@@ -124,6 +126,7 @@ Use a Conventional Commit message with the narrow affected scope, and sign every
 - 2026-11-23 14:03 UTC - Claude Code (Claude Opus 5.5) - Added #3004 and #3006 to the scope; #3006 merges before this issue.
 - 2026-11-23 14:25 UTC - Claude Code (Claude Opus 5.5) - Widened the child-spec glob to `*-2758-*` so #3004 and #3006 are covered, and updated the order line (PR 3007 review).
 - 2026-11-23 22:06 UTC - Claude Code (Claude Opus 5.5) - Named EPIC subissues 12 and 13 by their issue numbers (PR 3007 review).
+- 2026-12-02 18:03 UTC - Claude Code (Claude Opus 5.5) - Added the #2766 leftovers (#3122, #3125, AC8, #3124), the `torrust-tracker` table row and the `external-protocol` class to the scope; EPIC total is now 15.
 
 ## Acceptance Criteria
 
