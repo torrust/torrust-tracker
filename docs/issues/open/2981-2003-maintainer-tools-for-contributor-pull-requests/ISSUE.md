@@ -9,7 +9,7 @@ github-issue: 2981
 spec-path: docs/issues/open/2981-2003-maintainer-tools-for-contributor-pull-requests/ISSUE.md
 branch: "2981-maintainer-tools-for-contributor-pull-requests"
 related-pr: null
-last-updated-utc: "2026-12-03 13:27"
+last-updated-utc: "2026-12-03 14:39"
 semantic-links:
   skill-links:
     - create-issue
@@ -152,6 +152,12 @@ These hold whatever the open decisions become.
 - **R5: The helper does not weaken control 1 of the runner ADR.** The maintainer still reviews the
   full diff before approving. The list of sensitive paths focuses that review; it does not replace
   it. The helper must say so in its output.
+- **R6: An agent's execution environment cannot reach a credential that can do these actions.**
+  The shell, the user account and the files that an agent session can use hold no GitHub login,
+  token or key with the right to approve workflow runs or to request reviewers. R1 and R2 depend
+  on this: with such a credential in reach, an agent needs none of these tools to do the action.
+  This repository cannot enforce R6. It is a precondition on the machine where agents run. It is
+  not met today on the maintainer's own machine (see D7).
 
 ## Scope
 
@@ -269,7 +275,21 @@ pseudo-terminal, so the check alone is not a security boundary. The boundary is 
 account has no right to approve runs or request reviewers. T2 confirms which GitHub permission
 each action needs.
 
-Recommendation: all five measures, and state the limit in the tool's documentation.
+That boundary holds only when R6 holds: the agent process must not be able to use the maintainer's
+login. The fourth measure makes this visible: the tool uses the maintainer's own `gh` login, so
+that login is on the machine where the tool runs. Where agent sessions run on the same machine
+and as the same user as the maintainer, the default `gh` login is his, and a rule in a document
+is the only thing that keeps an agent from it. This is reported from the maintainer's session
+instructions, which are outside this repository; it was not verified here. Nothing in this
+repository can change it.
+
+Open point for the maintainer, not solved here: how R6 is met where agents run. Possible answers,
+none chosen: agents run only on a machine or as a user that holds the contributor account alone;
+or the maintainer's login is kept where an agent process cannot read it; or the maintainer accepts
+the gap in writing, and R2 is then a rule and not a boundary on that machine. T1 records the
+answer. M9 checks it.
+
+Recommendation: all five measures, and state both limits in the tool's documentation.
 
 ### D8: The list of sensitive paths
 
@@ -337,7 +357,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                              | Notes / Expected Output                                                                                                                                                                                                                                      |
 | --- | ------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| T1  | TODO   | Confirm the reported statements and the decisions | The maintainer answers D1, D2, D5, D6 and D9, and says how the "gatekeeper" relates to these tools. Answers recorded here. If D2 splits the issue, the new issues and specifications exist before T5.                                                         |
+| T1  | TODO   | Confirm the reported statements and the decisions | The maintainer answers D1, D2, D5, D6 and D9, says how the "gatekeeper" relates to these tools, and says how R6 is met where agents run (the open point of D7). Answers recorded here. If D2 splits the issue, the new issues and specifications exist before T5.                                                         |
 | T2  | TODO   | Confirm the GitHub facts                           | For each state of the queue and each action: the `gh` or REST call, and the permission it needs. Checked read-only against a real pull request. Output: a table in an issue-local evidence file. Confirms that the contributor account cannot do the actions. |
 | T3  | TODO   | Design the tools and compare the shapes            | D3, D4 and D7 answered with the comparison written down. The states of the queue are defined precisely (what "ready for the `ACK`" means, taken from `merge-pull-request`). Reviewed by the maintainer. Depends on T1 and T2.                                 |
 | T4  | TODO   | Security design review of the approve-runs helper  | Its own review, from `docs/templates/SECURITY-ANALYSIS.md`: threats, the sensitive-path list (D8), which diff is shown (the push or the whole pull request), the head-change race, what the helper must print for R5. Approved by the maintainer. Only if D5 keeps the helper. |
@@ -415,6 +435,10 @@ narrow scope and sign every commit with GPG.
   its row in `docs/packages.md`; `docker build --target recipe --file Containerfile .` passes.
 - [ ] AC10: The CLI output contract decision (D4) is recorded in an ADR, and the tools follow it.
 - [ ] AC11: No tool prints or stores a token.
+- [ ] AC12 (R6): This specification records the maintainer's answer to the open point of D7, and
+  M9 was run in each environment where agents run. If a credential that can approve runs or
+  request reviewers is in reach there, the evidence says so, and the tool's documentation states
+  that R2 is not a boundary in that environment.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -450,6 +474,7 @@ with his own account, because the tools need it. An agent does not run them (R2)
 | M6  | The head changes before the answer     | Start the approve-runs helper, push a new commit to the pull request, then confirm                         | The helper detects the new head, approves nothing and exits with a non-zero code                | TODO   | `manual-verification-evidence.md` section V6 |
 | M7  | No terminal, no approval               | Run the approve-runs helper with `< /dev/null` and with the confirmation piped in (`echo y \|`)             | It exits with a non-zero code and approves nothing                                              | TODO   | `manual-verification-evidence.md` section V7 |
 | M8  | The contributor account cannot act     | With the contributor account's login, call the approve action on a waiting run (T2 gives the call)         | GitHub refuses; recorded as the real boundary behind R2                                         | TODO   | `manual-verification-evidence.md` section V8 |
+| M9  | The agent environment cannot act       | The maintainer opens a shell the way an agent session gets one (same machine, same user, same environment). There he runs the plain GitHub CLI, with no wrapper and no token set by hand: first the call that shows which login it uses, then the approve call of M8 on a waiting run of a test pull request | The login is not one that can approve runs or request reviewers, and GitHub refuses the call. If the call succeeds, R6 is not met: record `FAILED` and the answer to the open point of D7 | TODO   | `manual-verification-evidence.md` section V9 |
 
 Notes:
 
@@ -470,6 +495,10 @@ Notes:
   unseen. AC7 requires the helper to bind the approval to the head commit it showed.
 - **The terminal check is not a boundary.** See D7. The account's permissions are the boundary;
   M8 verifies it.
+- **The account boundary fails when an agent can use the maintainer's login.** See R6 and D7. On
+  a machine where agents run as the maintainer's user, his default `gh` login is in reach. This
+  repository cannot prevent that. R6 states it as a precondition, the open point of D7 asks the
+  maintainer how it is met, and M9 tests it.
 - **Two programs that approve runs.** With the reported "gatekeeper", the helper may duplicate or
   contradict it. D5 settles this before work on tool 3.
 - **The need may have shrunk.** Since #3037, requesting reviews is rare (D6). Building tools that
