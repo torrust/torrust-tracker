@@ -287,7 +287,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Current-tree verification: Read rows F12 and F16 and the processing log.
 - Resolution reference: docs(pr-reviews): [PR 3165] correct the round 3 body finding and the F12 severity
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4788149899
 
 ## Processing Log
 
@@ -302,6 +302,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - 2026-12-03 16:23 UTC - Round 3 fixes and audit pushed (after "docs(pr-reviews): [PR 3165] address round 3 findings"); replied to F10, F11, F13, F14 and F15, updated the description and posted the conversation comment for F12. Threads are resolved after the validator runs.
 - 2026-12-03 16:44 UTC - Round 4: review 6174170014 by `da2ce7` (APPROVED) has one nit, F17, and its body finding F16 is the review 6173708679 body (the two threads, rows F10 and F11). CodeRabbit comments 4787817477 and 4787818610 followed the round 3 push; the second withdraws its finding and the first read `Reply URL: PENDING` from the earlier commit, so neither adds a finding.
 - 2026-12-03 16:44 UTC - Correction: the round 3 entry said the body finding of review 6173708679 was the description item; it was the two CodeRabbit threads (F10, F11) and the description item is the inline finding F13. Row F12's severity was also changed from Minor to Nit to match its source. This entry names both rewrites.
+- 2026-12-03 16:49 UTC - Round 4 fix pushed (after "docs(pr-reviews): [PR 3165] correct the round 3 body finding and the F12 severity"); replied to F17 and recorded the reply URL. The thread is resolved after the validator runs.
 
 ## Completion Rules
 
