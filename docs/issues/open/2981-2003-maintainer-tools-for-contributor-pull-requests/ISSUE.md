@@ -9,7 +9,7 @@ github-issue: 2981
 spec-path: docs/issues/open/2981-2003-maintainer-tools-for-contributor-pull-requests/ISSUE.md
 branch: "2981-maintainer-tools-for-contributor-pull-requests"
 related-pr: null
-last-updated-utc: "2026-12-03 14:39"
+last-updated-utc: "2026-12-03 14:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -378,7 +378,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2   | Evidence file with the GitHub facts                   | Commit after the facts are recorded.                 |
 | T3   | Design section of this specification                  | Commit after maintainer approval.                    |
 | T4   | Security analysis document                            | Commit after maintainer approval.                    |
-| T5   | Crate skeleton and its registration                   | Commit after the two registration commands pass.     |
+| T5   | Crate skeleton and its registration (only with a crate) | Commit after the two registration commands pass.   |
 | T6   | The queue and its tests                               | Commit after focused validation and required review. |
 | T7   | Review findings and their fixes                       | Commit after focused validation and required review. |
 | T8   | The request-reviews helper and its tests              | Commit after focused validation and required review. |
@@ -431,8 +431,11 @@ narrow scope and sign every commit with GPG.
   approves nothing.
 - [ ] AC8 (R4): The approve-runs helper is merged by its own pull request, after the queue, with a
   security analysis (T4) and an independent review (T12) recorded.
-- [ ] AC9: A new crate is in `members`, not in `default-members`, has its `.dockerignore` line and
-  its row in `docs/packages.md`; `docker build --target recipe --file Containerfile .` passes.
+- [ ] AC9: If D3 chooses a crate: the new crate is in `members`, not in `default-members`, has
+  its `.dockerignore` line and its row in `docs/packages.md`;
+  `docker build --target recipe --file Containerfile .` passes. If D3 chooses shell scripts
+  (Option C), this criterion is marked not applicable with a link to the decision, and the test
+  command that T3 chose passes.
 - [ ] AC10: The CLI output contract decision (D4) is recorded in an ADR, and the tools follow it.
 - [ ] AC11: No tool prints or stores a token.
 - [ ] AC12 (R6): This specification records the maintainer's answer to the open point of D7, and
@@ -452,11 +455,16 @@ If D5 or D6 drops a tool, its criteria are marked not applicable with a link to 
 ### Automatic Checks
 
 - `linter all`
-- `cargo test -p <tool crate>` with a fake `gh`, including the "no write call" test of the queue
-  and the head-change test of the approve-runs helper
-- `cargo machete`
-- `cargo metadata --no-deps --format-version 1` and
-  `docker build --target recipe --file Containerfile .` for the registration
+- The tests of the tools with a fake `gh`, including the "no write call" test of the queue and
+  the head-change test of the approve-runs helper. The command depends on D3:
+  - Option A or B (a crate): `cargo test -p <tool crate>`.
+  - Option C (shell scripts): the command that runs the script tests. T3 chooses how the scripts
+    are tested and writes the exact command here before T6. The repository has no test runner
+    for shell scripts today, so this choice is part of the comparison in T3. `linter all` also
+    runs `shellcheck` on the scripts.
+- Only if D3 chooses a crate: `cargo machete`, and for the registration
+  `cargo metadata --no-deps --format-version 1` and
+  `docker build --target recipe --file Containerfile .`
 - Pre-push checks
 
 ### Manual Verification Scenarios
@@ -479,7 +487,7 @@ with his own account, because the tools need it. An agent does not run them (R2)
 Notes:
 
 - Manual verification is mandatory even when automated tests pass.
-- Record the Rust toolchain and the `gh` version with each result.
+- Record the `gh` version with each result, and the Rust toolchain when D3 chooses a crate.
 - If a scenario fails, record the failure and the diagnosis in the progress log before proceeding.
 
 ## Risks and Trade-offs
