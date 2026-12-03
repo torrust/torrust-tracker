@@ -51,6 +51,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 | F1 | review-finding:pr-3166-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3166-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3166-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3166-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -93,6 +94,19 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788264863
 
+### F4 - M3 fails on the policy's owning record
+
+- PR number: 3166
+- Source review ID: 6174544387
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788347065
+- Concern: M3 searches every Markdown file including `AGENTS.md`, so once policy 9 exists its text matches the search, and the expected result accepted only unrelated hits or links, so M3 could not pass.
+- Solution: The expected result now names policy 9 in `AGENTS.md` as the one accepted occurrence of the rule text; hits in any other document must be unrelated or only link to it.
+- Current-tree verification: Read the M3 row on the current tree: its expected result accepts policy 9 in `AGENTS.md` and still requires other documents to be unrelated or link-only.
+- Resolution reference: docs(issues): accept the AGENTS.md policy as the owning record in manual scenario M3
+- Follow-up PR URL: NA
+- Reply URL: NA
+
 ## Processing Log
 
 - 2026-12-03 16:45 UTC - Started audit.
@@ -102,6 +116,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - 2026-12-03 16:51 UTC - CodeRabbit review 6174284148 and its reply 4788140945 confirm the F1 fix, but were written against the earlier head, where the reply URL still read `NA`. The URL was already recorded and the validator passed on the current head; no new finding.
 - 2026-12-03 16:55 UTC - Round 2: review 6174360914 by `coderabbitai[bot]` has one inline comment with two findings; added F2 and F3 after the fix commit and before replying.
 - 2026-12-03 16:58 UTC - Replied to F2 and F3 and resolved the thread after the push; recorded the reply URL.
+- 2026-12-03 17:08 UTC - Round 3: review 6174544387 by `coderabbitai[bot]` has one inline finding; added F4 after the fix commit and before replying.
 
 ## Completion Rules
 
