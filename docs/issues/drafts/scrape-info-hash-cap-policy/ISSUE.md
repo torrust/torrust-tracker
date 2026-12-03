@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md
 branch: "scrape-info-hash-cap-policy-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 12:25"
+last-updated-utc: "2026-12-03 13:04"
 semantic-links:
   skill-links:
     - create-issue
@@ -280,6 +280,7 @@ final increment, before final verification, commit, or pull request.
 
 - 2026-12-02 17:50 UTC - Claude Code (Claude Sonnet 5.5) - Drafted the spec from the #2842 ADR inventory; verified the behavior against `torrust/develop` at `7db78c6a5`.
 - 2026-12-03 12:25 UTC - Claude Code (Claude Opus 5.5) - Applied the findings of PR #3143 reviews 6156637540 (coderabbitai[bot]) and 6166115542 (da2ce7), checked against the tree: corrected the kernel-cut and one-byte-larger buffer statements; kept option C open with the text of tolerance ADR rule 7; linked the sibling spec PRs #3142, #3144, #3146 and #3148 (no GitHub issues yet) and the `generalize-error-events` draft; added dependencies, verification, the HTTP drop-report question, the ADR rules 4, 5 and 7, the existing boundary tests, the async I/O items and the test-loop checkpoints to the plan; aligned the checkpoints with the template; fixed the package names in the test command. The policy (A, B or C) and the GitHub issue stay with the maintainer.
+- 2026-12-03 13:04 UTC - Claude Code (Claude Opus 5.5) - Applied round 2 of PR #3143 (coderabbitai[bot] review 6169874182, da2ce7 review 6170267010), checked against the tree: listed the three HTTP parser tests that send 101 parameters and tied the order of the count and value checks to open question 6 (with a proposal to confirm); T5 requires a socket-level UDP boundary test; Background states that the sibling draft paths are only on their open PR branches. The policy (A, B or C) and the GitHub issue stay with the maintainer.
 
 ## Acceptance Criteria
 
