@@ -58,6 +58,7 @@ bind_address = "127.0.0.1:21313"
 ```
 
 ```bash
+mkdir -p .tmp/port-zero-repro
 TORRUST_TRACKER_CONFIG_TOML="$(cat tracker.toml)" ./target/debug/torrust-tracker > .tmp/port-zero-repro/tracker.log 2>&1 &
 ```
 

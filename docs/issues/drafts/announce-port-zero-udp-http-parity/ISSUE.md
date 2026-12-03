@@ -102,7 +102,10 @@ so the default (reject) applies. What was found:
 - The I2P documentation says clients generally send a fake `port=6881`. This points away from 0.
 
 If real clients turn out to send `port = 0`, the rejection counter planned in the rejection-counter
-specification (PR #3148) shows it, and a tolerance can be added through the ADR register.
+specification (PR #3148) shows it, and a tolerance can be added through the ADR register. That
+detection depends on the counter: if it is not implemented when this fix ships, the only signals are
+the tracker's error logs and client bug reports, and no metric counts the refused announces until
+the counter lands.
 
 ## Decisions
 
@@ -214,13 +217,22 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T4   | ADR inventory row | Commit after `linter all`. |
 | T5   | Recheck evidence | Commit after `linter all`. |
 
+T1, T2 and T3 produce tests. For each of them, use the `write-unit-test` skill, make the smallest
+behavior-focused increment, and after it passes focused validation record an explicit design review
+before committing and before starting the next task: the prose-first Arrange-Act-Assert comparison
+(write temporary prose for each section, refactor until the code expresses it, remove the redundant
+prose), confirming that the test exposes the one causal difference (the port value), its fixture
+owns only incidental mechanics, and the production Act and the independently specified expected
+verdict stay visible. Record the review in the task evidence. After T3, stop for maintainer review
+before T4, final verification and the pull request.
+
 ## Progress Tracking
 
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/announce-port-zero-udp-http-parity/ISSUE.md`
 - [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
+- [ ] GitHub issue created, issue number added to this spec, and the folder moved to `docs/issues/open/{number}-announce-port-zero-udp-http-parity/` with `spec-path`, `related-artifacts` and the evidence file's `issue-spec` updated
 - [ ] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
