@@ -103,54 +103,54 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 ### F4 - The scenario cannot use the issue comment if Open Question 6 chooses another way
 
 - PR number: 3149
-- Source review ID: 6156920237
+- Source review ID: 6156596095
 - Reviewer finding ID: N/A
-- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774372353
-- Concern: The verification scenario opens each spec from an issue comment that Open Question 6 may reject.
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774091705
+- Concern: The verification scenario opens each spec from an issue comment that Open Question 6 may reject. (raised in CodeRabbit's reply 4774372353 on this thread; the validator keys a thread by its first comment, so the first comment is cited as source)
 - Solution: Split the manual verification into two scenarios: the first runs on the PR branch by path, the second runs only if Open Question 6 is approved and follows the approved way.
 - Current-tree verification: Read the Delivery Strategy of the EPIC at the head: two numbered scenarios, the second conditional.
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788778745
 
 ### F5 - The verification plan must include the issue-local manual-verification-evidence.md
 
 - PR number: 3149
-- Source review ID: 6156920237
+- Source review ID: 6156596095
 - Reviewer finding ID: N/A
-- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774372353
-- Concern: `create-issue` requires the commands and output in `manual-verification-evidence.md`; the draft named only the progress log.
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774091705
+- Concern: `create-issue` requires the commands and output in `manual-verification-evidence.md`; the draft named only the progress log. (raised in CodeRabbit's reply 4774372353 on this thread; the validator keys a thread by its first comment, so the first comment is cited as source)
 - Solution: The plan now records commands and output in the issue-local `manual-verification-evidence.md` of each batch sub-issue.
 - Current-tree verification: Read the Delivery Strategy and AC6 of the EPIC: the evidence file is named.
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788778745
 
 ### F6 - The review audit record and its validator were not run
 
 - PR number: 3149
-- Source review ID: 6156922604
+- Source review ID: 6156596095
 - Reviewer finding ID: N/A
-- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774374327
-- Concern: The reviewer would not mark the finding addressed because the PR has no review audit record validated by the repository's script.
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774091681
+- Concern: The reviewer would not mark the finding addressed because the PR has no review audit record validated by the repository's script. (raised in CodeRabbit's reply 4774374327 on this thread; the validator keys a thread by its first comment, so the first comment is cited as source)
 - Solution: Created this record from the template with a late-start entry and ran `validate-audit-record.py` before resolving.
 - Current-tree verification: Listed `docs/pr-reviews/pr-3149-review/PR-REVIEW.md` at the head and ran the validator (exit code in the Processing Log).
 - Resolution reference: docs(pr-reviews): record the review of PR 3149
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788778212
 
 ### F7 - The review audit record and its validator were not run (re-raise)
 
 - PR number: 3149
-- Source review ID: 6157080652
+- Source review ID: 6156596095
 - Reviewer finding ID: N/A
-- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774510607
-- Concern: The same request on the thread about #2986 and #3095: no thread resolution without the validated record.
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774091720
+- Concern: The same request on the thread about #2986 and #3095: no thread resolution without the validated record. (raised in CodeRabbit's reply 4774510607 on this thread; the validator keys a thread by its first comment, so the first comment is cited as source)
 - Solution: Same fix as F6.
 - Current-tree verification: See F6.
 - Resolution reference: docs(pr-reviews): record the review of PR 3149
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788779940
 
 ### F8 - Review replies are posted and resolved, but the head carries no review audit record
 
@@ -163,7 +163,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Listed the record at the head; the Processing Log has the late-start entry.
 - Resolution reference: docs(pr-reviews): record the review of PR 3149
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788784806
 
 ### F9 - The manual verification plan omits the issue-local evidence file
 
@@ -176,7 +176,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: See F5.
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788782670
 
 ### F10 - The template checkpoint for manual verification is missing
 
@@ -189,7 +189,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read the Workflow Checkpoints of the EPIC: the line sits before the acceptance-criteria line.
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788782670
 
 ### F11 - The scenario depends on an undecided question and the later change that carries the result is not named
 
@@ -202,7 +202,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read the Delivery Strategy of the EPIC: both points are stated.
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788782670
 
 ### F12 - `status: proposed` is not an allowed frontmatter value
 
@@ -215,7 +215,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read `STATUS_VALUES` in `contrib/dev-tools/checks/frontmatter-validator/src/profile.rs` and grepped the EPIC for `proposed`: none left.
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788777091
 
 ### F13 - Batch 1 no longer matches the CLI output contract EPIC on develop
 
@@ -228,7 +228,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read the Subissues table of EPIC #2758 on `torrust/develop` (`git show`): rows 14 and 15 exist, line 120 keeps #3124 outside.
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788779336
 
 ### F14 - Issue #3137 already has a spec on develop
 
@@ -241,7 +241,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Listed `docs/issues/open/` on `torrust/develop`: `3137-do-not-block-on-workflow-run-approval` exists.
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788784315
 
 ### F15 - EPIC #1347 does not take #2986 and #3095
 
@@ -254,7 +254,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Grepped `torrust/develop`'s EPIC #1347 for 2986 and 3095: the progress log entry lists both.
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788783817
 
 ### F16 - The sub-issue process of the coordinator model is not defined in the repository
 
@@ -267,7 +267,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Grepped the EPIC for `coordinator model`: none left.
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788781715
 
 ### F17 - The plan changes a documented policy but does not update it
 
@@ -280,7 +280,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read the README note and the EPIC Scope.
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788782138
 
 ### F18 - The PR description counts six open questions, the head has seven
 
@@ -291,9 +291,9 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Concern: The merge tool copies the description into the merge commit.
 - Solution: Edited the PR description: seven questions, with the spec-link question named.
 - Current-tree verification: Read the description with `gh-bot pr view` after the edit.
-- Resolution reference: pending
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3149#issuecomment-7386701659
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788783193
 
 ### F19 - The exit criterion of Phase 1 omits EPIC #2278
 
@@ -306,7 +306,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read Phase 1 of the EPIC.
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788781249
 
 ### F20 - "The rest of Batch 6" is empty and #1166 is not only a discussion
 
@@ -319,7 +319,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read Open Question 4; grepped `docs/issues` for #1166: the #2387 and #2993 specs cite it.
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788780635
 
 ### F21 - Say which link form the comment uses
 
@@ -332,7 +332,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read Open Question 6.
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788785305
 
 ### F22 - Name a limit for the issue listing
 
@@ -345,11 +345,13 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read the AC1 verification row.
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788777604
 
 ## Processing Log
 
 - 2026-12-03 17:30 UTC - Started audit, late: the first review round (CodeRabbit, 2026-12-02 18:34 UTC) was answered and resolved on 2026-12-02 18:40 UTC before this record existed, and the review of `da2ce7` (2026-12-03 09:07 UTC) was read at 17:25 UTC because the review poller was not running.
+- 2026-12-03 17:34 UTC - Round 2: fixes pushed (`docs(issues): address review round 2 on the sync EPIC spec`, `docs(pr-reviews): record the review of PR 3149`), the description corrected through the REST API (`gh pr edit` failed with a missing GraphQL scope; the conversation comment about F18 was posted a minute before the edit finished), replies posted on the 16 threads, reply URLs recorded in this entry's commit.
+- 2026-12-03 17:35 UTC - `validate-audit-record.py --pr-number 3149 --base torrust/develop` (run with the bot token) printed status ok, 22 rows, 0 failures.
 
 ## Completion Rules
 
