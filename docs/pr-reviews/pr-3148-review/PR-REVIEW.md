@@ -64,10 +64,10 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 | F26 | review-finding:pr-3148-f26 | da2ce7 | Minor (inferred) | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F27 | review-finding:pr-3148-f27 | coderabbitai[bot] | Minor (inferred) | testing | RE_RAISE_OF:F22 | FIXED | RESOLVED |
 | F28 | review-finding:pr-3148-f28 | da2ce7 | Nit | testing | RE_RAISE_OF:F27 | FIXED | NON_RESOLVABLE |
-| F29 | review-finding:pr-3148-f29 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F30 | review-finding:pr-3148-f30 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F29 | review-finding:pr-3148-f29 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F30 | review-finding:pr-3148-f30 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F31 | review-finding:pr-3148-f31 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
-| F32 | review-finding:pr-3148-f32 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F32 | review-finding:pr-3148-f32 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -446,7 +446,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: `ConnectionContext` in `packages/udp-core/src/event.rs` holds `configuration_instance_id`, `client_socket_addr`, `server_service_binding` and `public_url`; the one in `packages/http-core/src/event.rs` holds the instance id, client and server contexts and `public_url`; its label set has the binding protocol, IP, port, address type and family, the client address family and type, and `public_url`.
 - Resolution reference: docs(issues): define the rejection event's context fields and the benchmark tolerance rule
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789778281
 
 ### F30 - Apply the agreed tolerance to the rejection benchmark
 
@@ -459,7 +459,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: Read AC8 and Open Question 8 of the spec.
 - Resolution reference: docs(issues): define the rejection event's context fields and the benchmark tolerance rule
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789778883
 
 ### F31 - F28 said its thread had a reply before the reply existed
 
@@ -472,7 +472,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: Read F27 and F28: F27 has reply r4789633438.
 - Resolution reference: docs(pr-reviews): record the replies of PR 3148 review round 4
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789779474
 
 ### F32 - Use a durable reference for the approved head
 
@@ -485,7 +485,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: `grep -nE '[0-9a-f]{7,40}'` on this record finds the id only in the round 4 entry, which the correction entry addresses.
 - Resolution reference: docs(pr-reviews): record review round 5 of PR 3148
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789780127
 
 ## Processing Log
 
@@ -498,6 +498,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - 2026-12-03 18:42 UTC - Round 4: the first push failed in the pre-push hook on the same `AddrInUse` test as in round 3; the retry passed and `git ls-remote` showed the new head. Then posted the F27 reply on the thread of F7 (18:41:04 UTC; the thread was already resolved) and the F28 response (18:41:06 UTC). No new comment or review had arrived since review 6176042281. `validate-audit-record.py --pr-number 3148` exited 0 (28 rows, 0 failures) with the reply URLs filled in. No thread needed resolving: a GraphQL refresh shows 21 threads, 0 unresolved. This entry is committed for a second push of the round, needed for the reply URLs.
 - 2026-12-03 18:48 UTC - Correction to the 18:37 UTC entry (F32): the commit id after "approved at" and "that head" in the ACK clause mean the head that review 6176042281 approved, the commit `docs(pr-reviews): record the replies and resolutions of PR 3148 review round 3`. The entry is not rewritten, because this log is append-only.
 - 2026-12-03 18:48 UTC - Round 5: coderabbitai[bot] review 6176223111 (18:45:28 UTC, on the round 4 rows commit) has four inline findings, F29 to F32; the round 4 GraphQL refresh ran before it arrived. Listed all reviews, review comments and issue comments again at 18:46 UTC: nothing else after 18:33:20 UTC besides this review and my own replies. Committed `docs(issues): define the rejection event's context fields and the benchmark tolerance rule` for F29 and F30; `linter markdown` and `linter cspell` passed before it and the pre-commit gate passed on it. F31 was fixed by the round 4 completion commit and CodeRabbit resolved its thread. This record goes in its own commit; no reply posted yet in this round.
+- 2026-12-03 18:53 UTC - Round 5: pushed the round 5 commits (`git ls-remote` showed the new head), then posted the four thread replies (18:52:55 to 18:53:02 UTC). `validate-audit-record.py --pr-number 3148` exited 0 (32 rows, 0 failures) with the reply URLs filled in; then resolved the threads of F29, F30 and F32 (F31's was already resolved by coderabbitai[bot]). This entry is committed for a second push of the round, needed for the reply URLs; the GraphQL refresh and the comment re-list run after that push.
 
 ## Completion Rules
 
