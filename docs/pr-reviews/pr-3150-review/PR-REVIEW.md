@@ -43,9 +43,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-All findings come from the review da2ce7 submitted at head `a5eb4361b` (review 6166659925).
-CodeRabbit (rate limit notice) and `claude[bot]` (automated review disabled on fork PRs) posted
-no finding.
+The first nine findings come from the review da2ce7 submitted on the first head of the PR, the commit `docs(issues): [#2986] add the spec to replace the TestEnv listener-start sleep` (review 6166659925).
+CodeRabbit first posted a rate limit notice and `claude[bot]` an automated-review-disabled notice;
+neither carried a finding. F10 to F12 come from the CodeRabbit review 6175216550 on the second head.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -58,6 +58,9 @@ no finding.
 | F7 | review-finding:pr-3150-f7 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3150-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3150-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3150-f10 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3150-f11 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3150-f12 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -178,11 +181,51 @@ no finding.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3150#discussion_r4788770880
 
+### F10 - T1 does not cover the persistent listener's immediate-event handling
+
+- PR number: 3150
+- Source review ID: 6175216550
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3150#discussion_r4788889684
+- Concern: T1 asserts only the in-memory counter after publishing `PeerDownloadCompleted` right after `started()`, so a late subscription in the persistent or swarm statistics listener would go undetected.
+- Solution: T1 now runs with persistence enabled and waits for the effect of each of the three listeners, all of which handle the event.
+- Current-tree verification: `handler.rs` of `swarm-coordination-registry` (line 29) and `tracker-core` (lines 30 and 95) all match `Event::PeerDownloadCompleted`; the T1 row names the three effects.
+- Resolution reference: docs(issues): [#2986] address CodeRabbit's review of the TestEnv sleep spec
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_F10
+
+### F11 - Remove the sleep during the negative probe
+
+- PR number: 3150
+- Source review ID: 6175216550
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3150#discussion_r4788889695
+- Concern: The M1 row moved the subscription into the task but left the 100 ms sleep, so the task subscribes during the sleep and the test can pass. I missed this row when I fixed the same problem in T1 (F1).
+- Solution: M1 now names both temporary changes of the T1 probe and requires reverting both.
+- Current-tree verification: Re-read the M1 and T1 rows: both describe the same two changes. Swept the spec for other mentions of the probe: none left.
+- Resolution reference: docs(issues): [#2986] address CodeRabbit's review of the TestEnv sleep spec
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_F11
+
+### F12 - Remove PR-branch commit IDs from the audit
+
+- PR number: 3150
+- Source review ID: 6175216550
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3150#discussion_r4788889705
+- Concern: The audit cites head commit IDs, which a rebase can invalidate; the review ID and the Conventional Commit subject identify the review and the fix.
+- Solution: Replaced the IDs in the Findings introduction and in the processing log entry (a correction entry records the rewrite) with commit subjects.
+- Current-tree verification: `grep -n` for the two short IDs in the audit and the spec returns nothing.
+- Resolution reference: docs(pr-reviews): [#3150] remove commit ids from the audit and record CodeRabbit's review
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_F12
+
 ## Processing Log
 
 - 2026-12-03 17:29 UTC - Started audit. The review arrived 2026-12-03 09:08 UTC, and the poller had timed out without
   waking this session, so processing started on the maintainer's instruction on 2026-12-03, before any reply.
-- 2026-12-03 17:34 UTC - Pushed the spec fix (head `cb67a821b`), replied on the nine threads, edited the PR description (F9) and posted the consolidated response https://github.com/torrust/torrust-tracker/pull/3150#issuecomment-7386689999, then resolved the nine threads. `validate-audit-record.py` reported 9 rows, 0 failures. The earlier `ACK`s name `a5eb4361b`, so the head needs new ones.
+- 2026-12-03 17:34 UTC - Pushed the spec fix (commit `docs(issues): [#2986] address da2ce7's review of the TestEnv sleep spec`), replied on the nine threads, edited the PR description (F9) and posted the consolidated response https://github.com/torrust/torrust-tracker/pull/3150#issuecomment-7386689999, then resolved the nine threads. `validate-audit-record.py` reported 9 rows, 0 failures. The earlier `ACK`s name the first head, so the head needs new ones.
+- 2026-12-03 17:44 UTC - CodeRabbit review 6175216550 arrived on the second head (2026-12-03 17:42 UTC) with F10 to F12. Correction to the 17:34 UTC entry and to the Findings introduction: they cited PR-branch commit IDs, now replaced by commit subjects as F12 asks; the entry's other content is unchanged.
 
 ## Completion Rules
 
