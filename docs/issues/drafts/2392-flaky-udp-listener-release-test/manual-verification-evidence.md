@@ -1,0 +1,77 @@
+---
+doc-type: manual-verification-evidence
+issue-spec: docs/issues/drafts/2392-flaky-udp-listener-release-test/ISSUE.md
+last-updated-utc: "2026-12-03 18:30"
+---
+
+# Manual Verification Evidence
+
+Investigation evidence gathered while drafting the spec, on the unfixed code. V3 (the recheck after
+the fix) is not run yet.
+
+## Environment and Prerequisites
+
+- Date and time (UTC): 2026-12-03, about 17:00 to 18:20
+- Artifact under test: `torrust/develop` at the merge of PR 3143 (`3ba958773`), no code changes
+  except the temporary diagnostic in V2, which was reverted (`git checkout src/app.rs`).
+- Operating system: Linux 7.0.0-44-generic, 32 CPUs. Rust toolchain: the repository default
+  (`cargo test` profile `test`, optimized + debuginfo).
+- Setup: `cargo test -p torrust-tracker --lib --no-run`, then the produced test binary run directly.
+
+## Verification Processes
+
+### V1 - Reproduce under load
+
+- Goal: show the failure needs load and not the test alone.
+- Status: `DONE`
+
+#### Steps Performed
+
+1. Test alone, 200 times: `$BIN <test name> --exact`.
+2. Whole lib test binary (all tests in one process), 300 times: `$BIN`, counting non-zero exits.
+
+#### Observed Result
+
+```text
+isolated: fails=0/200
+whole binary: suite fails=7/300   (every failure: app::tests::it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails)
+panic: UDP listener should be released before startup returns: Os { code: 98, kind: AddrInUse, message: "Address already in use" }
+```
+
+An earlier 150-run pass of the whole binary gave 5/150 failures of the same test.
+
+#### Conclusion
+
+Reproduced at about 2.3% under the whole-binary load, never alone.
+
+### V2 - Who holds the address at the failure
+
+- Goal: tell a stolen port (hypothesis a) from a late release (hypothesis b).
+- Status: `DONE`
+
+#### Steps Performed
+
+1. Temporarily replaced the final `UdpSocket::bind(udp_address).expect(..)` of the test with code
+   that, on failure, prints the `/proc/net/udp` lines for the port and retries the bind every
+   100 ms for 3 s, then panics with the result.
+2. Looped the whole lib binary until failures appeared. Reverted the diagnostic.
+
+#### Observed Result
+
+Full output: [`evidence/diagnostic-output.txt`](evidence/diagnostic-output.txt). Two failures:
+
+```text
+addr=127.153.198.182:32892 released_after_100ms_steps=Some(0)  table: local 127.153.198.182:32892 (B6C6997F:807C), state 07
+addr=127.193.226.105:59566 released_after_100ms_steps=Some(0)  table: local 127.193.226.105:59566 (69E2C17F:E8AE), state 07
+```
+
+#### Conclusion
+
+At the failing assertion a socket is bound to exactly the reserved random address, and the bind
+succeeds within the first 100 ms retry. The address is random per test, so the holder is this
+process's tracker listener, released shortly after `run_after_setup` returned. Hypothesis (a) is
+not supported; (b) is. The exact holder is still to be named (T1).
+
+### V3 - Recheck after the fix
+
+- Status: `TODO`
