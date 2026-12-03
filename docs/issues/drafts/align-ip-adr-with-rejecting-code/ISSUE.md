@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "{issue-number}-align-ip-adr-with-rejecting-code-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 16:40"
+last-updated-utc: "2026-12-03 16:41"
 semantic-links:
   skill-links:
     - create-issue
@@ -25,6 +25,7 @@ semantic-links:
     - packages/axum-http-server/src/lib.rs
     - packages/http-protocol/src/v1/requests/announce.rs
     - packages/http-core/src/services/announce.rs
+    - packages/http-protocol/src/v1/services/peer_ip_resolver.rs
     - packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs
     - docs/issues/drafts/align-ip-adr-with-rejecting-code/manual-verification-evidence.md
     - packages/configuration/docs/migrate-v2-to-v3.md
@@ -85,8 +86,15 @@ and `external_ip_for_loopback_connection` may replace it:
 3. If the address from step 1 or 2 is a loopback address and `network.external_ip` is set, the
    tracker uses `network.external_ip` instead.
 
-Step 10 of `packages/configuration/docs/migrate-v2-to-v3.md` describes the same order ("the normal
-address-resolution path"). The loopback replacement applies only to the absent and empty rows; a
+This is the order of the code: `resolve_remote_client_addr` in
+`packages/http-protocol/src/v1/services/peer_ip_resolver.rs` takes the right-most
+`X-Forwarded-For` address when the reverse proxy mode is on, and
+`external_ip_for_loopback_connection` replaces only an address that is itself a loopback address.
+The precedence list of step 10 of `packages/configuration/docs/migrate-v2-to-v3.md` gives another
+order: `network.external_ip` for a loopback connection (its step 2) before the right-most
+`X-Forwarded-For` address (its step 3). With a reverse proxy on the same host it suggests that
+`external_ip` wins, while the code keeps the forwarded address. That list is a further stale
+statement (Scope, T4). The loopback replacement applies only to the absent and empty rows; a
 literal accepted under `use_ip_from_query_string` is used as sent.
 
 Evidence:
@@ -249,7 +257,9 @@ What would change the decision again, and where to record it:
   `packages/configuration/src/v3_0_0/http_tracker.rs`).
 - Update step 10 of `packages/configuration/docs/migrate-v2-to-v3.md`, which says "absent or empty
   `ip` parameters use the normal address-resolution path" and "An absent or empty `ip` preserves
-  steps 2–4".
+  steps 2–4", and whose precedence list puts `network.external_ip` for a loopback connection
+  before the right-most `X-Forwarded-For` address, the reverse of the code (see the resolved client
+  address in Background).
 - Fix `Context`, which says non-IP values are "silently dropped", by stating it in the past tense
   as the pre-amendment behavior.
 - Row A of Considered Alternatives keeps its original text as the record of the 2026-07-16
@@ -338,7 +348,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T6  | TODO   | Reject an empty `ip=` (do this first, before T2)  | Red: the `empty` unit-test cases expect `PeerIpInvalid` under both policies and fail. Green: `select_peer_ip_with_policy` rejects `PeerIp::Empty`. The contract test has an empty `ip=` row. Doc-comments of `PeerIp::Empty` and of `use_ip_from_query_string` say the new behavior. The qBittorrent E2E jobs pass in CI. Follows the test-development loop below. |
 | T2  | TODO   | Amend the old ADR and the #2842 inventory row     | Amendment note with a patch-log entry and the Decision History table, corrected Decision/Context/Consequences; links resolve; `linter all` passes. Depends on the ADR on patching ADRs planned by the spec of [PR #3165](https://github.com/torrust/torrust-tracker/pull/3165) (see "In-place amendment or a new ADR"); if that ADR is not accepted when T2 starts, ask the maintainer before writing the patch log. |
 | T3  | TODO   | Pin every row of the agreed behavior with tests   | After T6, a test exists for each row: absent, empty, literal with the override on and off, DNS name, invalid, bad percent encoding. Each added test follows the test-development loop below; stop for maintainer review after the last increment, before final verification and commit. If every test exists, record that and add none. |
-| T4  | TODO   | Fix stale wording in docs and comments            | `packages/axum-http-server/src/lib.rs` crate docs, the `ip` row of `docs/adrs/index.md` and step 10 of `packages/configuration/docs/migrate-v2-to-v3.md` fixed; `grep -rniE "silently\|ignored\|absent or empty"` over `docs/`, `packages/` and `src/` finds no stale statement of the current `ip` behavior. |
+| T4  | TODO   | Fix stale wording in docs and comments            | `packages/axum-http-server/src/lib.rs` crate docs, the `ip` row of `docs/adrs/index.md` and step 10 of `packages/configuration/docs/migrate-v2-to-v3.md` fixed (its empty-value wording and its precedence list, which must give the order of the code); `grep -rniE "silently\|ignored\|absent or empty"` over `docs/`, `packages/` and `src/` finds no stale statement of the current `ip` behavior. |
 | T5  | TODO   | Manual verification                               | M1a and M1b below recorded in `manual-verification-evidence.md` (the reproduction V1 is already there). |
 
 ## Commit Points
@@ -389,6 +399,7 @@ final verification and commit.
 - 2026-12-03 16:36 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3142 (da2ce7, reviews 6172904604 and 6173912888): the Decision section, the Decision History row of review round 1, T1 and open questions 1 to 3 say that the maintainer gave his decisions outside GitHub, in the session that owns the PR, on 2026-12-03, and link PR comment 7385042131, which records them.
 - 2026-12-03 16:38 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3142 (da2ce7, review 6172904604): the dependency of T2 and of "In-place amendment or a new ADR" links PR #3165, the open spec for the ADR on amending and superseding ADRs.
 - 2026-12-03 16:40 UTC - Claude Code (Claude Opus 5.5) - Maintainer answers (PR comment 7385042131, items 7 and 8): open question 4, the issue is standalone; open question 6, `event=` with no value gets a separate issue, whose spec a separate session is drafting (no issue or pull request reference yet).
+- 2026-12-03 16:41 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3142 (da2ce7, review 6172904604): read `resolve_remote_client_addr`, `external_ip_for_loopback_connection` and step 10 of the v2-to-v3 migration guide; the guide's precedence list puts `network.external_ip` before the right-most `X-Forwarded-For` address, the reverse of the code. Background no longer says the guide describes the same order, and the Scope and T4 add the precedence list as a further stale statement.
 
 ## Acceptance Criteria
 
