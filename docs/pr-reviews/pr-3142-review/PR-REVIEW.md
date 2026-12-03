@@ -210,7 +210,7 @@ actionable assertion, so it gets no row of its own.
 - Current-tree verification: In `manual-verification-evidence.md`, the V1 script and the Observed Result table send A1 to A7 to port 17070 and only B1 (`ip=`), B2 (`localhost`), B3 (`999.999.999.999`) and B4 (`192.0.2.1`) to port 17071; read the notes below the Manual Verification Scenarios table of the spec.
 - Resolution reference: docs(issues): state which announce ip cases the reproduction did not cover
 - Follow-up PR URL: N/A
-- Reply URL: {pending}
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786544454
 
 ### F12 - T3 does not require the progressive test-development loop
 
@@ -223,13 +223,14 @@ actionable assertion, so it gets no row of its own.
 - Current-tree verification: Read lines 201 to 215 of `.claude/skills/create-issue/SKILL.md`; read the T3 row and the paragraph after the Commit Points table of the spec.
 - Resolution reference: docs(issues): require the test-development loop for the announce ip tests
 - Follow-up PR URL: N/A
-- Reply URL: {pending}
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786545215
 
 ## Processing Log
 
 - 2026-12-03 14:32 UTC - Started audit for round 1: da2ce7 review 6166103041 (APPROVED) with nine inline findings (F1 to F9) and one review-body Nit (F10). The five spec commits of this round were made before this record; no reply was posted yet.
 - 2026-12-03 14:39 UTC - The six commits were pushed by the second `git-bot-push` run, before the description edit (`git ls-remote` then showed head `7b5455ffa`); its first run stopped in the pre-push hook at the test `it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails` (`AddrInUse`), which passed when rerun alone. Then the PR description was edited (14:38:03 UTC), the nine threads were replied to (14:38:10 to 14:38:31 UTC), the F10 conversation reply was posted (14:38:37 UTC), and the nine threads were resolved; each mutation returned `isResolved: true`. `validate-audit-record.py` was not run by this agent: it calls plain `gh`, the maintainer's identity.
 - 2026-12-03 14:51 UTC - Started round 2: `coderabbitai[bot]` review 6172063583 (COMMENTED, on head `ff4768968`) with two inline Minor findings (F11, F12); both verified against the current tree and fixed in one commit each. No reply was posted yet.
+- 2026-12-03 14:55 UTC - The two fix commits and the round 2 audit commit were pushed by one `git-bot-push` run (`git ls-remote` then showed head `77760575b`). Then the F11 and F12 threads were replied to (14:54:53 and 14:54:55 UTC) and resolved; each mutation returned `isResolved: true`, and a refresh showed 0 unresolved threads. `validate-audit-record.py` was not run by this agent: it calls plain `gh`, the maintainer's identity.
 
 ## Completion Rules
 
