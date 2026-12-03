@@ -6,7 +6,7 @@ epic: null
 github-issue: 2912
 spec-path: docs/issues/open/2912-remove-source-locations-from-errors/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-11-25 16:00"
+last-updated-utc: "2026-12-03 17:30"
 semantic-links:
   skill-links:
     - create-issue
@@ -128,8 +128,12 @@ existing issue #384. SI-8 is issue #2996, created by `josecelano-bot` on 2026-11
 
 | Repository | Change | Owner | Status |
 | --- | --- | --- | --- |
-| `torrust/torrust-info-hash` | Remove the location from `ConversionError` (`info_hash.rs:273`, `:279` in 0.2.0), then update the dependency here | Maintainer opens the issue from the SI-6 draft | TODO |
-| `torrust/torrust-located-error` | Decide the future of the crate once the tracker no longer uses it | Maintainer opens the issue from the SI-6 draft | TODO |
+| `torrust/torrust-bittorrent` (crate `torrust-info-hash`) | Remove the location from `ConversionError` (`info_hash.rs:273`, `:279` in 0.2.0), then update the dependency here | Issue torrust/torrust-bittorrent#99; PR torrust/torrust-bittorrent#100 (merged); `torrust-info-hash` 0.3.0 published; tracker bump in #3099 (merged) | DONE |
+| `torrust/torrust-located-error` | Decide the future of the crate once the tracker no longer uses it | Issue torrust/torrust-located-error#1; README notice PR torrust/torrust-located-error#2 (merged); the maintainer chose option 1 (archive, nothing yanked) and the repository is archived | DONE |
+
+The draft named `torrust/torrust-info-hash`, which does not exist: the crate lives in
+`torrust/torrust-bittorrent`. The archived `torrust-located-error` repository cannot take comments,
+so the maintainer's decision is recorded here and in its README notice, and issue #1 stays open.
 
 ## Delivery Strategy
 
@@ -180,12 +184,12 @@ For each subissue implementation in this EPIC, the default completion policy is:
 - [x] Epic spec reviewed and approved by user/maintainer
 - [x] GitHub epic issue created and issue number added to this spec
 - [x] Subissues created and linked in this spec
-- [ ] Subissue statuses kept up to date in the `Subissues` table
-- [ ] For each implemented subissue: automatic checks completed and recorded
-- [ ] For each implemented subissue: manual verification completed and recorded
-- [ ] For each implemented subissue: acceptance criteria reviewed post-implementation
-- [ ] For each implemented subissue: implementation completion review recorded
-- [ ] Epic acceptance criteria reviewed and checked off
+- [x] Subissue statuses kept up to date in the `Subissues` table
+- [x] For each implemented subissue: automatic checks completed and recorded
+- [x] For each implemented subissue: manual verification completed and recorded
+- [x] For each implemented subissue: acceptance criteria reviewed post-implementation
+- [x] For each implemented subissue: implementation completion review recorded
+- [x] Epic acceptance criteria reviewed and checked off
 - [ ] Epic issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
@@ -199,38 +203,39 @@ the model that produced them.
 - 2026-11-17 17:01 UTC - Claude Code (Claude Opus 5.5) - Maintainer approved the specification. Created EPIC #2912 and sub-issues #2913 to #2918 as `josecelano-bot`, commented on #384, and moved the specification and the six sub-issue specifications from `docs/issues/drafts/` to `docs/issues/open/`. GitHub sub-issue links wait for the maintainer (the bot account cannot add them).
 - 2026-11-22 14:24 UTC - Claude Code (Claude Sonnet 5.5) - Added SI-8 (#2996, share the `assert_names_no_source_path` test helper, finding F5 of PR #2991) as row 8 of the `Subissues` table with its specification; the maintainer approved the specification on 2026-11-22.
 - 2026-11-25 16:00 UTC - Claude Code (Claude Sonnet 5.5) - SI-8 (#2996) is done: PR #3041 merged on 2026-11-25 and the issue is closed. The helper is defined once in `torrust-tracker-test-helpers` for the four packages that use it, and the four other definitions (`http-protocol`, `primitives`, `configuration`, `axum-server`) are cross-linked; nine copies are now five definitions. Archived the SI-8 specification to `docs/issues/closed/` and marked row 8 DONE.
+- 2026-12-03 17:30 UTC - Claude Code (Claude Sonnet 5.5) - EPIC close-out. The two external follow-ups are done: `torrust-info-hash` (issue torrust/torrust-bittorrent#99, PR #100, 0.3.0 published, tracker bump #3099) and `torrust-located-error` (issue torrust/torrust-located-error#1, README notice PR #2, maintainer chose to archive the repository). Filled the acceptance table, checked the checkpoints and removed the `located-error` row from `docs/packages.md`. Not done here: the maintainer closes #2912 and the spec moves to `docs/issues/closed/` after this PR merges.
 
 ## Acceptance Criteria
 
-- [ ] All required subissues are created and linked.
-- [ ] Implementation order is explicit and justified.
-- [ ] Dependencies and blockers are documented and current.
-- [ ] Epic status reflects actual state of linked subissues.
-- [ ] Every completed subissue includes automated verification evidence.
-- [ ] Every completed subissue includes manual verification evidence.
-- [ ] Every completed subissue includes post-implementation acceptance criteria review.
-- [ ] Every completed subissue includes an implementation completion review.
-- [ ] Documentation and governance updates are included when required.
-- [ ] No non-test code in the workspace uses `Location::caller()`, `#[track_caller]` or `torrust-located-error`, enforced by the check of SI-6.
-- [ ] No reply to an HTTP, UDP or REST client holds a source path, shown by the recheck of SI-7.
-- [ ] The removal landed before the first publish of each affected crate, or the extra release is recorded.
+- [x] All required subissues are created and linked.
+- [x] Implementation order is explicit and justified.
+- [x] Dependencies and blockers are documented and current.
+- [x] Epic status reflects actual state of linked subissues.
+- [x] Every completed subissue includes automated verification evidence.
+- [x] Every completed subissue includes manual verification evidence.
+- [x] Every completed subissue includes post-implementation acceptance criteria review.
+- [x] Every completed subissue includes an implementation completion review.
+- [x] Documentation and governance updates are included when required.
+- [x] No non-test code in the workspace uses `Location::caller()`, `#[track_caller]` or `torrust-located-error`, enforced by the check of SI-6.
+- [x] No reply to an HTTP, UDP or REST client holds a source path, shown by the recheck of SI-7.
+- [x] The removal landed before the first publish of each affected crate, or the extra release is recorded.
 
 ### Acceptance Verification
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | {issue/spec/PR links} |
-| AC2 | TODO | {issue/spec/PR links} |
-| AC3 | TODO | {issue/spec/PR links} |
-| AC4 | TODO | {issue/spec/PR links} |
-| AC5 | TODO | {issue/spec/PR links} |
-| AC6 | TODO | {issue/spec/PR links} |
-| AC7 | TODO | {issue/spec/PR links} |
-| AC8 | TODO | {issue/spec/PR links} |
-| AC9 | TODO | {issue/spec/PR links} |
-| AC10 | TODO | {issue/spec/PR links} |
-| AC11 | TODO | {issue/spec/PR links} |
-| AC12 | TODO | {issue/spec/PR links} |
+| AC1 | DONE | Sub-issues #2913 to #2918, #384 and #2996, all closed and linked under #2912 (checked on GitHub 2026-12-03); rows 1 to 8 of the `Subissues` table |
+| AC2 | DONE | `Subissues` table order and the `Delivery Strategy` section of this spec |
+| AC3 | DONE | `Notes` column of the `Subissues` table and the `Delivery Strategy` section |
+| AC4 | DONE | `Subissues` table: all eight rows DONE and every sub-issue closed on GitHub |
+| AC5 | DONE | `evidence/tests-*.txt` and the automatic-check records in each archived spec under `docs/issues/closed/2913-*` to `2918-*`, `384-*` and `2996-*` |
+| AC6 | DONE | `manual-verification-evidence.md` in each archived sub-issue folder under `docs/issues/closed/` |
+| AC7 | DONE | Acceptance criteria re-review recorded in each archived `ISSUE.md` |
+| AC8 | DONE | Completion review and retrospective decision recorded in each archived `ISSUE.md` progress log |
+| AC9 | DONE | ADR `docs/adrs/20261118045443_errors_do_not_record_source_locations.md` and the `handle-errors-in-code` skill (SI-1, PR #2930); `packages/AGENTS.md` and `docs/packages.md` (SI-6, PR #3018; this close-out removes the last `located-error` row of `docs/packages.md`); `run-pre-commit-checks` skill (SI-6) |
+| AC10 | DONE | `source-location-check` in `contrib/dev-tools/checks/source-location-check/` with an empty allow-list, in pre-commit and the CI job "Source Locations" (SI-6, PRs #3018 and #3023); `develop` has no non-test `Location::caller()`, `#[track_caller]` or `torrust_located_error` (the remaining `#[track_caller]` are in `#[cfg(test)]` code and test helpers) |
+| AC11 | DONE | Recheck of SI-7: 13 of 24 baseline replies held a source path, none does now over HTTP, UDP and REST (PR #3028, evidence under `docs/issues/closed/384-2912-si-7-strip-location-from-errors-sent-to-clients/`; outcome comment on #384) |
+| AC12 | DONE | No affected workspace crate is published since the removal: the first publish (#2583) is still open as of 2026-12-03. The one published crate touched, `torrust-info-hash`, got a deliberate minor release 0.3.0 (torrust/torrust-bittorrent#100) |
 
 ## Risks and Trade-offs
 
