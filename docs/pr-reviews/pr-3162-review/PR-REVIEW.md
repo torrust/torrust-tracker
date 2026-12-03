@@ -46,13 +46,13 @@ F1 to F7 are the seven inline comments of da2ce7's review 6171476729 (`APPROVED`
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3162-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3162-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3162-f3 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3162-f4 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3162-f5 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3162-f6 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3162-f7 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3162-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3162-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3162-f3 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3162-f4 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3162-f5 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3162-f6 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3162-f7 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -151,6 +151,8 @@ F1 to F7 are the seven inline comments of da2ce7's review 6171476729 (`APPROVED`
 
 - 2026-12-03 14:22 UTC - Started audit. Review 6171476729 (da2ce7, `APPROVED`, submitted 2026-12-03 14:14 UTC on the head commit `docs(issues): [#2278] add order 12 for the review-round tool (#2982)`) has seven inline findings, recorded as F1 to F7. Each is fixed in its own commit, not yet pushed; the threads are open and have no reply yet, so the rows say `OPEN` and the reply URLs say `N/A`.
 - 2026-12-03 14:22 UTC - Not processed: review 6171082328 by `claude[bot]` (13:51 UTC), which is not a listed reviewer; the maintainer was told. Comment 7380495412 by `coderabbitai[bot]` (13:51 UTC) is a rate-limit notice with no finding.
+- 2026-12-03 14:26 UTC - Pushed the seven fix commits (committed 14:15 to 14:21 UTC; the push finished before the first reply). Replied to the seven threads (14:25:09 to 14:25:24 UTC) and recorded the reply URLs. `validate-audit-record.py --pr-number 3162` reported ok for 7 rows before the threads were resolved. Resolved the threads (14:26 UTC); a GraphQL refresh shows 7 threads and no unresolved thread.
+- 2026-12-03 14:29 UTC - Correction: the commit `docs(pr-reviews): [#2003] record round 1 in the review audit of PR #3162` carries this record with the reply URLs but with the seven rows still `OPEN` and without the 14:26 entry, because the edit that set them failed and the commit ran anyway. The next commit sets the rows to `RESOLVED` and adds these two entries. Any commit of this record after review 6171476729 makes its approval refer to an earlier head.
 
 ## Completion Rules
 
