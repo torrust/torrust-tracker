@@ -87,7 +87,7 @@ Its root cause section says: "What was missing is a fixed sequence of commands t
 
 ### Overlap with the existing orders of EPIC #2278
 
-The Subissues table of `docs/issues/open/2278-2003-strengthen-pr-review-author-self-audit/EPIC.md` has 11 orders. This tool touches these:
+The Subissues table of `docs/issues/open/2278-2003-strengthen-pr-review-author-self-audit/EPIC.md` has 12 orders, including this issue as order 12. This tool touches these:
 
 | Order | Issue | What it owns | How this tool relates |
 | ----- | ----- | ------------ | --------------------- |
