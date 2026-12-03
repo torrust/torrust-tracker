@@ -9,7 +9,7 @@ github-issue: 2976
 spec-path: docs/issues/open/2976-2003-wait-for-pr-review-report-runs-waiting-for-approval/ISSUE.md
 branch: "2976-wait-for-pr-review-report-runs-waiting-for-approval"
 related-pr: null
-last-updated-utc: "2026-12-03 13:32"
+last-updated-utc: "2026-12-03 14:38"
 semantic-links:
   skill-links:
     - create-issue
@@ -136,6 +136,8 @@ Recommendation: Option A. The exact option name is part of this decision.
 
 Recommendation: Option A if D1 removes the approval test from the shell loop; otherwise Option B, because the event would repeat what the loop already tells.
 
+A requirement for Option A, whatever the design: `checks_unblocked` is reported at most once per head commit. As Option A is written, it is not. The caller starts the poller again with the option of D3 still set to the same head, the runs still exist and none waits, so the poller returns `checks_unblocked` again at once, without end. The poller keeps no state (D3), so the caller must be able to tell it that it already read the result. How it does that is part of D3 and D4 and is not chosen here. Examples: a second option that names the head whose `checks_unblocked` was read, or a rule that the caller drops the option of D3 after `checks_unblocked` together with a rule that stops a new `checks_waiting_approval` for runs that already started.
+
 ### D5: Grace time before the first report
 
 Issue #3137, decision 3, gives a maintainer's own automation "a few minutes" before the agent tells the contributor, and names no number in the prose.
@@ -233,7 +235,7 @@ For the tasks that add tests, use the `write-unit-test` skill and do the design 
 
 ## Acceptance Criteria
 
-The criteria AC2 to AC6 apply when D1 selects the poller.
+The criteria AC2 to AC6 and AC8 apply when D1 selects the poller.
 
 - [ ] AC1: This specification records the maintainer's decision for each of D1 to D6.
 - [ ] AC2: When a run of the head commit waits for approval, and the caller has not named that commit as known, the poller exits `0` with one JSON object of the kind decided in D2 that carries the head commit.
@@ -242,6 +244,7 @@ The criteria AC2 to AC6 apply when D1 selects the poller.
 - [ ] AC5: A review, a comment, a closed or merged pull request and a head change are still reported as before, in the order decided in D6. The `cursor` rules do not change.
 - [ ] AC6: The `--timeout-seconds` budget and the signal handling hold for the new request, and a failed runs request is a failure (exit `1`), not a "not waiting" result.
 - [ ] AC7: Both skills describe the behavior the code has: no sentence tells an agent to ask for the approval or to stop for it, and the note stays once per head commit.
+- [ ] AC8: When D4 keeps `checks_unblocked`: after the caller read it for a head commit and starts the poller again as the skill says, the poller reports neither `checks_unblocked` nor `checks_waiting_approval` again for that commit. The skill states what the caller passes to record that it read the result.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -267,7 +270,7 @@ The option names below are placeholders until D3 and D5 are decided.
 | --- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
 | M1  | Runs wait for approval            | Push to the implementation pull request of this issue, which comes from a fork. Run `cargo run -q -p wait-for-pr-review -- --pr-number <PR> --since-head-sha "$(git rev-parse HEAD)" --gh-command gh-bot` with the grace option, stdout and stderr redirected to files. | One JSON object of the "waits for approval" kind with the pushed head commit; exit `0`.                 | TODO   | `manual-verification-evidence.md` section V1 |
 | M2  | The state is reported once        | Run the same command again with the option of D3 set to that head commit, with `--timeout-seconds 300`.                                                                                                                  | No approval result for that commit; `timeout` if nothing else happens.                                  | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | The runs start                    | With the poller of M2 running, the maintainer approves the runs.                                                                                                                                                         | The result decided in D4: `checks_unblocked`, or no result when D4 drops it.                            | TODO   | `manual-verification-evidence.md` section V3 |
+| M3  | The runs start                    | With the poller of M2 running, the maintainer approves the runs.                                                                                                                                                         | The result decided in D4: `checks_unblocked`, or no result when D4 drops it. When D4 keeps it: started once more as the skill says, the poller does not return `checks_unblocked` again for that commit. | TODO   | `manual-verification-evidence.md` section V3 |
 | M4  | A session is woken                | In the agent harness, start the poller in the background as the skill says and wait for M1's result without asking the session anything.                                                                                 | The session reads the result and writes one plain statement that names the head commit, with no question. | TODO   | `manual-verification-evidence.md` section V4 |
 
 Notes:
@@ -292,6 +295,7 @@ None planned.
 | AC5   | TODO                   |          |
 | AC6   | TODO                   |          |
 | AC7   | TODO                   |          |
+| AC8   | TODO                   |          |
 
 ## Risks and Trade-offs
 
