@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/inbound-rejection-counter/ISSUE.md
 branch: "docs/inbound-rejection-counter-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 18:47"
+last-updated-utc: "2026-12-03 18:58"
 semantic-links:
   skill-links:
     - create-issue
@@ -220,9 +220,13 @@ payload. The service does not depend on the metrics package. The event has two p
 
 - **The connection context:** the existing `ConnectionContext` of the layer, unchanged, as every
   other event of that layer carries it (`packages/udp-core/src/event.rs`,
-  `packages/http-core/src/event.rs`): the configuration instance id, the client socket address,
-  the server service binding (protocol, IP and port) and the optional `public_url`. These are
-  facts of the transport and the configuration, not values the client wrote in the request. The
+  `packages/http-core/src/event.rs`): the configuration instance id, the resolved client address,
+  the server service binding (protocol, IP and port) and the optional `public_url`. The resolved
+  client address is the socket address over UDP. Over HTTP it is the address that
+  `resolve_remote_client_addr` (`packages/http-protocol/src/v1/services/peer_ip_resolver.rs`)
+  returns: the IP from the `X-Forwarded-For` header in reverse-proxy mode, otherwise the connection
+  IP, with an optional port. These come from the transport, the configuration or the proxy
+  header, not from the announce or scrape values being validated. The
   listener maps them to the labels the other counters already use (`server_binding_protocol`,
   binding IP, port and address type and family, `client_address_ip_family`,
   `client_address_ip_type`, and `public_url` if the contract keeps it); the client IP itself is
@@ -370,6 +374,7 @@ owns the decision for its field; the parity test only pins the verdict that issu
 - 2026-12-03 18:01 UTC - Claude Code (Opus 5.5) - Addressed review 6175487352 (da2ce7) and the CodeRabbit follow-up 4788805206: deterministic M3 floods with the series bound, AC7 split into a bound test and a deterministic repeat test, T2 asks HTTP to classify a negative integer as `negative`, and `--peer-id=` for the hyphen-led peer id.
 - 2026-12-03 18:35 UTC - Claude Code (Opus 5.5) - Addressed the Nit of review 6176042281 (da2ce7) and the CodeRabbit follow-up 4789240056: T8 now names the two cardinality tests of AC7 (bound for random input, no new series only for the repeated fixed cases).
 - 2026-12-03 18:47 UTC - Claude Code (Opus 5.5) - Addressed CodeRabbit review 6176223111: the event carries the layer's existing connection context plus the bounded rejection fields (AC2 aligned), and the agreed tolerance replaces the strict median rule for the rejection-path microbenchmark only (AC8 and Open Question 8).
+- 2026-12-03 18:58 UTC - Claude Code (Opus 5.5) - Addressed the CodeRabbit follow-up 4789807301: the connection context names the resolved client address (socket address over UDP; over HTTP from `X-Forwarded-For` in reverse-proxy mode, with an optional port).
 
 ## Acceptance Criteria
 
