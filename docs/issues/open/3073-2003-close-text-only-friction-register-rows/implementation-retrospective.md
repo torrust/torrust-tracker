@@ -32,7 +32,8 @@ The frontmatter validator's current ownership rule treats only Agent Skills as e
 The convention and issue row had still named agent profiles, so both were narrowed after comparing
 them with the current code. Review also exposed a missing audit source form for pull-request
 conversation comments; the current validator rejects those source URLs. The comment is recorded in
-the audit's Processing Log, and a separate issue draft proposes the template and validator change.
+the audit's Processing Log, and [issue #3157](https://github.com/torrust/torrust-tracker/issues/3157)
+proposes the template and validator change.
 The browser opened the audit page and found its comment targets after loading hidden conversation
 entries, but did not establish that the links brought those comments into view.
 
@@ -52,8 +53,8 @@ the navigation behavior the manual scenario asks for.
    `.claude/skills/write-markdown-docs/SKILL.md` should link to that convention when describing
    placement. Recheck accepted wording against current code when upstream changes its owner.
 2. Extend the conversation-comment source contract in `.claude/skills/process-pr-review/SKILL.md`,
-   `docs/templates/PR-REVIEW-TEMPLATE.md` and its validator together. The separate issue draft
-   describes the change; the current audit records this comment in its Processing Log.
+   `docs/templates/PR-REVIEW-TEMPLATE.md` and its validator together. Issue #3157 describes the
+   change; the current audit records this comment in its Processing Log.
 
 ## Avoiding Overcorrection
 

@@ -136,7 +136,7 @@ Six inline findings came from review 6141655949, five from reviews 6141803012 an
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3130#discussion_r4762173716
 - Concern: An actionable pull-request conversation comment has no submitted-review ID, while the audit template requires one.
-- Solution: Record as a candidate follow-up. A sentinel in the template alone would not work: the audit validator accepts only discussion and review URLs and checks the submitted-review ID, so a truthful fix requires validator code outside this issue's text-only scope.
+- Solution: Filed as [issue #3157](https://github.com/torrust/torrust-tracker/issues/3157). A sentinel in the template alone would not work: the audit validator accepts only discussion and review URLs and checks the submitted-review ID, so a truthful fix requires validator code outside this issue's text-only scope.
 - Current-tree verification: The template requires `Source review ID`; `validate-audit-record.py` rejects a source URL that is neither a discussion nor a review URL. This inline finding has review ID 6141655949 and can be recorded normally.
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3130#discussion_r4762543714
 - Follow-up PR URL: N/A
@@ -250,6 +250,7 @@ Six inline findings came from review 6141655949, five from reviews 6141803012 an
 - 2026-12-02 01:04 UTC - A follow-up comment at 01:04:57 UTC accepted the wording correction and left the committed-content concern open; the thread remained open.
 - 2026-12-02 16:20 UTC - A maintainer's [pull-request conversation comment](https://github.com/torrust/torrust-tracker/pull/3130#issuecomment-7351800372) raised stale Agent Skill placement guidance, the scope of workflow policy advice, commit-id scan wording, the need to file the audit-source follow-up, and the retrospective assessment. It has no submitted-review ID or inline thread, so it is recorded here without a Findings row.
 - 2026-12-03 08:01 UTC - The Agent Skill guidance and issue row were corrected by `docs(skills): [#3073] scope nested links to Agent Skills`; workflow policy advice was narrowed by `docs(skills): [#3073] defer Actions policy assessment to administrator` and `docs(skills): [#3073] limit list instructions to list changes`; scan wording was clarified by `docs(skills): [#3073] clarify commit-id scan explanation`; the audit-source gap remains an open candidate follow-up with an issue draft awaiting filing; and reusable lessons were recorded by `docs(issues): [#3073] record review lessons in retrospective`. A browser retry and prior node results were recorded by `docs(issues): [#3073] record browser retry and node checks`. A response to the conversation comment has been drafted but has not been posted.
+- 2026-12-03 08:05 UTC - The audit-source follow-up was filed as [issue #3157](https://github.com/torrust/torrust-tracker/issues/3157). F6 retains `FOLLOW_UP` and `OPEN`; its resolution reference is the posted thread reply.
 
 ## Completion Rules
 
