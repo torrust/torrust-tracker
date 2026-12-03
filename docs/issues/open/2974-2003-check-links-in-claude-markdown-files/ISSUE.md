@@ -9,7 +9,7 @@ github-issue: 2974
 spec-path: docs/issues/open/2974-2003-check-links-in-claude-markdown-files/ISSUE.md
 branch: "2974-check-links-in-claude-markdown-files"
 related-pr: null
-last-updated-utc: "2026-12-03 13:31"
+last-updated-utc: "2026-12-03 14:40"
 semantic-links:
   skill-links:
     - create-issue
@@ -281,7 +281,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | --- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
 | M1  | The gap, before the change          | On a throwaway branch cut from `develop`, add a relative link to a file that does not exist to `.claude/skills/run-linters/SKILL.md`. Run `linter lychee; echo "exit=$?"`. Discard the edit.                       | `exit=0`: the broken link is not reported.                                                                | TODO   | `manual-verification-evidence.md` section V1 |
 | M2  | The guard, after the change         | On the implementation branch, make the same edit without committing it. Run `linter lychee; echo "exit=$?"`. Discard the edit and run it again.                                                                | A non-zero exit and a message that names the skill file and the link; then `exit=0` without the edit.     | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | The file list, before and after     | Run the linter's `lychee` command with `--dump-inputs` on `develop` and on the implementation branch, and compare the two sorted lists with `diff`.                                                            | The only new files are the tracked Markdown files under `.claude/`. No file disappears.                   | TODO   | `manual-verification-evidence.md` section V3 |
+| M3  | The file list, before and after     | On the implementation branch, in one checkout and on one tree, run the linter's `lychee` command with `--dump-inputs` twice: once with the configuration and arguments from before the change, once with those after it. Compare the two sorted lists with `diff`. | The only new files are the tracked Markdown files under `.claude/`. No file disappears.                   | TODO   | `manual-verification-evidence.md` section V3 |
 | M4  | The online check                    | Start the "External Link Check" workflow by hand on the fork branch, or run its `lychee` command locally with `.github/lychee-online.toml`. Read the report.                                                   | The report covers files under `.claude/`. Each failing URL is fixed or has a documented exclusion.        | TODO   | `manual-verification-evidence.md` section V4 |
 
 Notes:
@@ -291,6 +291,11 @@ Notes:
   list depends on both.
 - M3 must run in a checkout that has a `.tmp/` folder with Markdown files, and, where possible,
   a `.claude/worktrees/` folder, so that the exclusions are really exercised.
+- M3 compares two configurations on the same tree, not two branches. The implementation branch
+  adds Markdown files outside `.claude/` (for example `manual-verification-evidence.md` from T2),
+  and a comparison with `develop` would count them as new files. For the "before" run, take the
+  old `lychee.toml` from `develop` (`git show develop:lychee.toml`) into a scratch file and pass
+  it with `--config`; with option B of D1, use the argument list of the old linter version.
 - Create `manual-verification-evidence.md` from
   `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` when executing these scenarios.
 - If a scenario fails, record the failure and the diagnosis in the progress log before proceeding.
