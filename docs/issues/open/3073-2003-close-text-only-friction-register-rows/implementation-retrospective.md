@@ -35,15 +35,15 @@ conversation comments; the current validator rejects those source URLs. The comm
 the audit's Processing Log, and [issue #3157](https://github.com/torrust/torrust-tracker/issues/3157)
 proposes the template and validator change.
 The browser opened the audit page and found its comment targets after loading hidden conversation
-entries, but did not establish that the links brought those comments into view.
+entries, but did not click the rendered links from the audit page.
 
 ## Root Cause
 
 The row's original frontmatter basis described an earlier document-ownership rule. The later
 ownership change had not been reflected in the convention. The audit template and validator were
 designed around submitted reviews and inline threads, leaving conversation comments without a
-valid Findings-row source. A target element existing in a rendered page also did not establish
-the navigation behavior the manual scenario asks for.
+valid Findings-row source. A target element existing in a rendered page did not establish that
+the rendered source link had been followed.
 
 ## Improvements for Future Work
 
@@ -61,7 +61,7 @@ the navigation behavior the manual scenario asks for.
 The ownership correction changes only the Agent Skill sentence. The audit source form needs a
 validated change in its owning documents and code; a template-only sentinel would leave records
 that fail validation. The browser observation does not justify treating every comment permalink as
-either broken or verified across views.
+either broken or verified before its rendered source link is followed.
 
 ## Evidence
 
