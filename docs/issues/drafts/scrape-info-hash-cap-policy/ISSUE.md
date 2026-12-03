@@ -242,7 +242,7 @@ final increment, before final verification, commit, or pull request.
 
 ### Workflow Checkpoints
 
-- [ ] Folder-style spec drafted in `docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md`
+- [x] Folder-style spec drafted in `docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md`
 - [ ] Spec reviewed and approved by user/maintainer
 - [ ] GitHub issue created and issue number added to this spec
 - [ ] Spec-only PR merged into `develop` before implementation
@@ -252,6 +252,7 @@ final increment, before final verification, commit, or pull request.
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
 - [ ] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
@@ -346,6 +347,12 @@ None planned.
 - If needed, create `implementation-retrospective.md` from
   `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md`; otherwise record in the progress log why none
   was needed.
+- When an independent reviewer receives this folder-style specification, it writes its result as
+  a JSON reply file in the `agent-replies/` folder of the specification, named
+  `<agent>-<subject>-r<round>.json` and validated against
+  `docs/schemas/agent-reply-v1.schema.json`. A review made on a branch that does not have the
+  reviewer agent yet is recorded in `agent-review-reports.md`, created from
+  `docs/templates/AGENT-REVIEW-REPORTS.md`.
 
 ## References
 
