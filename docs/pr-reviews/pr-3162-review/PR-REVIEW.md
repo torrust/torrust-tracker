@@ -52,6 +52,8 @@ F34 to F43 are the ten findings of CodeRabbit's review 6173080815 (`COMMENTED`),
 
 F44 is the one finding of CodeRabbit's review 6173412847 (`COMMENTED`). The review gives no finding ID.
 
+F45 and F46 are the two findings of da2ce7's review 6173872152 (`APPROVED`), in the order of its inline comments. The review gives no finding IDs.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3162-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
@@ -98,6 +100,8 @@ F44 is the one finding of CodeRabbit's review 6173412847 (`COMMENTED`). The revi
 | F42 | review-finding:pr-3162-f42 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F43 | review-finding:pr-3162-f43 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F44 | review-finding:pr-3162-f44 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F45 | review-finding:pr-3162-f45 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F46 | review-finding:pr-3162-f46 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -673,6 +677,32 @@ F44 is the one finding of CodeRabbit's review 6173412847 (`COMMENTED`). The revi
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787525862
 
+### F45 - Measure the size of AGENTS.md at the merge base
+
+- PR number: 3162
+- Source review ID: 6173872152
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787818333
+- Concern: In the 2978 specification, M3 takes its diff from the merge base but measures the "before" size on `develop`, which moves and which #3073 is expected to edit.
+- Solution: M3 measures the "before" size at the recorded merge base.
+- Current-tree verification: Row M3 of the 2978 specification.
+- Resolution reference: docs(issues): [#2978] measure the size of agents.md at the merge base in m3
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4788888062
+
+### F46 - Add the reply left out of the log
+
+- PR number: 3162
+- Source review ID: 6173872152
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4787818350
+- Concern: The round 5 log entries of this record leave out review 6173497171, a reply submitted before them.
+- Solution: An appended entry adds it and names the later events. No entry is rewritten.
+- Current-tree verification: The Processing Log of this record.
+- Resolution reference: docs(pr-reviews): [#2003] add the reply left out of the log in the audit of PR #3162
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4788888609
+
 ## Processing Log
 
 - 2026-12-03 14:22 UTC - Started audit. Review 6171476729 (da2ce7, `APPROVED`, submitted 2026-12-03 14:14 UTC on the head commit `docs(issues): [#2278] add order 12 for the review-round tool (#2982)`) has seven inline findings, recorded as F1 to F7. Each is fixed in its own commit, not yet pushed; the threads are open and have no reply yet, so the rows say `OPEN` and the reply URLs say `N/A`.
@@ -688,6 +718,7 @@ F44 is the one finding of CodeRabbit's review 6173412847 (`COMMENTED`). The revi
 - 2026-12-03 16:04 UTC - Round 5. 15:59 UTC: CodeRabbit submitted review 6173412847 (`COMMENTED`) with one finding, recorded as F44. One fix commit followed, pushed alone. Replied on the thread and resolved it. Refreshed the review threads with GraphQL: no unresolved thread remains. This is the fifth round of fixes; the `wait-for-pr-review` skill says to ask the contributor before a sixth.
 - 2026-12-03 16:05 UTC - 16:03 and 16:04 UTC: CodeRabbit submitted reviews 6173476213 and 6173485989 (`COMMENTED`), replies on the F42 and F43 threads that say the changes address the findings; no new finding. Both say CodeRabbit could not run the audit validator; it passes on this record with 44 rows and no failure.
 - 2026-12-03 17:39 UTC - Addition to the last entry, which left out one event of its time: at 16:04 UTC CodeRabbit also submitted review 6173497171 (`COMMENTED`), a reply on the F41 thread that says the change addresses the finding; no new finding. Later events: 16:06 UTC, CodeRabbit review 6173527343 (`COMMENTED`), a reply on the F35 thread that says M9 now covers the credential gap; no new finding. 16:24 UTC, da2ce7 review 6173872152 (`APPROVED`) with two findings, to be recorded as F45 and F46. The maintainer approved a sixth round of fixes in the author's session.
+- 2026-12-03 17:42 UTC - Round 6. Two fix commits for F45 and F46, pushed once. Replied on the two threads and resolved them. Refreshed the review threads with GraphQL: no unresolved thread remains. The push dismissed the approval of da2ce7.
 
 ## Completion Rules
 
