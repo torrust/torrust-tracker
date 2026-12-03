@@ -133,10 +133,12 @@ were not sent to a running tracker; `compact` was not read):
 The spec of #1987 gives the reason for accepting `ip=`: it "deliberately supports clients that
 automatically emit all known query parameter names while omitting values that are not relevant".
 It names no client. Read literally, it describes a client that sends every known parameter name,
-with an empty value where it has none to give; such a client already fails today on any announce
-where it sends `numwant=` or `event=`, which are rejected. A client that sends only an empty `ip=`
-(with a non-empty `numwant` and no `event`) is possible, and none is known. BEP 3 does not define
-an empty `ip`.
+with an empty value where it has none to give. On a regular announce (no `started`, `stopped` or
+`completed` event) such a client has no event to give, so it sends `event=`, which is rejected (the
+table above): it already fails today on every regular announce. The reading does not show that it
+sends `numwant=`: a client usually has a value for `numwant`. A client that sends an empty `ip=`
+and no empty `event=` is possible, and none is known; the libtorrent source below sends neither.
+BEP 3 does not define an empty `ip`.
 
 ### Evidence from one client family: libtorrent
 
@@ -189,9 +191,10 @@ empty value is accepted: **an empty `ip=` is rejected**. His reasons:
   what that client sends.
 
 The reason #1987 gives for the tolerance names no client (Background). Read literally, it
-describes a client that sends every known parameter name with an empty value, and such a client
-already fails on any announce where it sends `numwant=` or `event=`. It does not cover a client
-that sends only an empty `ip=`: such a client is possible, and none is known.
+describes a client that sends every known parameter name with an empty value where it has none,
+and such a client sends `event=` on a regular announce, which is rejected: it already fails on
+every regular announce. It does not cover a client that sends an empty `ip=` and no empty
+`event=`: such a client is possible, and none is known.
 
 The agreed behavior:
 
@@ -265,7 +268,7 @@ the amended ADR, where it stays after this spec is archived.
 | 2026-08-18  | Spec of #1987 (`use_ip_from_query_string`), commit `3820989e6` of 2026-08-19 | A DNS name or another non-empty invalid value is rejected. A valid literal is rejected when the option is off. An absent or empty `ip` is accepted and uses the normal address. | "A client must receive a protocol failure rather than a successful announce that silently registers a different peer address." The empty value was accepted to support "clients that automatically emit all known query parameter names"; no client was named. | The new option made the `ip` value matter, so ignoring it could register an address the client did not ask for. The ADR was not updated: this is the origin of the conflict. |
 | 2026-11-14  | The #2842 ADR, merged into `develop` with PR #2851 (merge commit `2e64dff3a`) | General rule: reject a malformed inbound value unless recorded evidence shows real clients need the tolerance. Its inventory records the `ip` conflict as needing a follow-up and calls the field "Not a leniency on HTTP today". | UDP and HTTP disagreed by accident; a tolerance without evidence cannot be reviewed later.                                                      | It did not change the `ip` behavior. It gave the rule the later rows are judged by.                                    |
 | 2026-12-03  | The maintainer, outside GitHub, during review round 1 of PR #3142 (recorded in PR comment 7385042131, item 4) | Amend the ADR to match the code (Option A). Keep rejecting a valid literal when the option is off. Keep accepting an empty `ip=`, with no register row. | The code already follows the #2842 rule and no client is known to need the old fallback. The literal: a deliberate decision of #1987, a valid literal is not malformed, and no evidence of affected clients. The empty value: seen as the same as an absent optional parameter, so not a tolerance. | It replaced nothing in the code: it chose which of the two records (ADR or code) is right.                             |
-| 2026-12-03  | The maintainer, outside GitHub, after the `ACK` comments 7383261175 and 7383669330 on PR #3142 (recorded in PR comment 7385042131, item 5) | Reject an empty `ip=` too.                                                                           | Reading the parser showed that `ip` is the only optional parameter whose empty value is accepted, so "empty means absent" is not a rule of the tracker but an exception for one field. The reason given in #1987 names no client; read literally, it describes a client that sends every known parameter name with an empty value, and such a client already fails on any announce where it sends `numwant=` or `event=`. A client that sends only an empty `ip=` is possible, and none is known. The #2842 rule asks for evidence, not for an impression of what clients do. | The round 1 answer rested on an assumption (empty is handled as absent everywhere) that the code does not support.     |
+| 2026-12-03  | The maintainer, outside GitHub, after the `ACK` comments 7383261175 and 7383669330 on PR #3142 (recorded in PR comment 7385042131, item 5) | Reject an empty `ip=` too.                                                                           | Reading the parser showed that `ip` is the only optional parameter whose empty value is accepted, so "empty means absent" is not a rule of the tracker but an exception for one field. The reason given in #1987 names no client; read literally, it describes a client that sends every known parameter name with an empty value where it has none, and such a client sends `event=` on a regular announce, which is rejected, so it already fails on every regular announce. A client that sends an empty `ip=` and no empty `event=` is possible, and none is known. The #2842 rule asks for evidence, not for an impression of what clients do. | The round 1 answer rested on an assumption (empty is handled as absent everywhere) that the code does not support.     |
 | 2026-12-03  | The maintainer, outside GitHub, in the session that owns PR #3142, answering open question 7 (recorded in PR comment 7387631554, items a and b) | Decisions confirmed against `v3.0.0`: an empty `ip=` is rejected, and a valid literal is rejected when `use_ip_from_query_string` is off, although `v3.0.0` reads no `ip`, so an announce carrying either succeeds there. | The libtorrent source (branch `RC_2_0`, the engine of qBittorrent) never sends an empty `ip=`, and outside its I2P branch sends `ip=` only when its user sets `announce_ip`, which its documentation reserves for a seed on the tracker's own host. One client family, read from source, not captured; others not checked. | It changed no behavior: it confirmed the two earlier rows against the released version. |
 
 What would change the decision again, and where to record it:
@@ -451,6 +454,7 @@ final verification and commit.
 - 2026-12-03 18:00 UTC - Claude Code (Claude Opus 5.5) - Maintainer answers given on 2026-12-03 outside GitHub, in the session that owns PR #3142: open question 7, both decisions stand against the released `v3.0.0` (new Decision subsection and Decision History row, risks, AC7); open question 8, no separate release-notes entry, step 10 of the migration guide is the only record of the change (Scope). Background records the libtorrent source evidence (branch `RC_2_0`) that session gathered, with its limits.
 - 2026-12-03 18:01 UTC - Claude Code (Claude Opus 5.5) - Re-read of the whole spec after review round 5: the first risk pointed at "the next risk" for the release and sent hostname evidence to open question 5, which covers only a literal with the option off; both pointers fixed. The libtorrent statements say that, outside its I2P branch, it sends `ip=` only when `announce_ip` is set (not "a literal only").
 - 2026-12-03 18:07 UTC - Claude Code (Claude Opus 5.5) - The answers to open questions 7 and 8 and the libtorrent evidence were recorded in PR comment 7387631554 (posted by the bot at 2026-12-03 18:06 UTC, after the push of review round 5); the Decision subsection, the Decision History row and open questions 7 and 8 point at it.
+- 2026-12-03 21:27 UTC - Claude Code (Claude Opus 5.5) - Review round 6 of PR #3142 (da2ce7, review 6174874899): Background, the Decision section and the Decision History row of the reversal narrow the #1987 conclusion to `event=`. Read literally, the reason describes a client that sends `event=` on a regular announce, which the parser rejects; the reading does not show that it sends `numwant=`, for which a client usually has a value. The entry of 17:56 UTC above states the round 5 wording that this replaces.
 
 ## Acceptance Criteria
 
