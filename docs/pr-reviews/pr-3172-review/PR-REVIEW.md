@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6179341221 F12-F17 from da2ce7's review 6179820464 and F18-F19 from CodeRabbit's review 6180186701 (an earlier version of this record credited review 6179341221 to CodeRabbit; see the correction in the Processing Log). The `claude[bot]` review 6179091893 is from an account outside the processed reviewers and was not processed; the maintainer was told.
+F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6179341221 F12-F17 from da2ce7's review 6179820464 F18-F19 from CodeRabbit's review 6180186701 and F20 from CodeRabbit's review 6180470991 (an earlier version of this record credited review 6179341221 to CodeRabbit; see the correction in the Processing Log). The `claude[bot]` review 6179091893 is from an account outside the processed reviewers and was not processed; the maintainer was told.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -65,6 +65,7 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 | F17 | review-finding:pr-3172-f17 | da2ce7 | Nit | documentation | RE_RAISE_OF:F6 | FIXED | RESOLVED |
 | F18 | review-finding:pr-3172-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3172-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3172-f20 | coderabbitai[bot] | Minor (inferred) | correctness | RE_RAISE_OF:F19 | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -315,6 +316,19 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792950463
 
+### F20 - Keep the cause and the location of the holder open in the related issues and scope
+
+- PR number: 3172
+- Source review ID: 6180470991
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4793033193
+- Concern: The F19 reply thread: the Related Issues row still says the remaining failure is a different cause from a port-steal race, and the first In Scope bullet assumes the holder is in-process.
+- Solution: Reworded the #2393 row to say that whether the remaining failure has a different cause is open until T1, and the bullet to say the holder may be in this process or not.
+- Current-tree verification: `git grep -n "different cause\|in-process owner" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test` finds nothing. The commit-id check of the open-pull-request skill printed nothing.
+- Resolution reference: docs(issues): [#3171] leave the cause and the location of the holder open in the related issues and scope
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-03 21:58 UTC - Started audit.
@@ -329,6 +343,8 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - 2026-12-03 23:03 UTC - CodeRabbit submitted review 6180186701 with F18 and F19.
 - 2026-12-03 23:15 UTC - Added F18-F19 and committed their fixes.
 - 2026-12-03 23:18 UTC - Pushed the F18-F19 fixes and the audit rows, replied on both threads and resolved them.
+- 2026-12-03 23:27 UTC - CodeRabbit submitted review 6180470991 (a reply on the F19 thread, which it did not mark as addressed).
+- 2026-12-03 23:28 UTC - Added F20 and committed its fix.
 
 ## Completion Rules
 
