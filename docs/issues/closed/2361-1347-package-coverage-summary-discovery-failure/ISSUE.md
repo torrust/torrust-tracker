@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: in-progress
+status: done
 priority: p3
 epic: 1347
 github-issue: 2361
-spec-path: docs/issues/open/2361-1347-package-coverage-summary-discovery-failure/ISSUE.md
+spec-path: docs/issues/closed/2361-1347-package-coverage-summary-discovery-failure/ISSUE.md
 branch: "2361-1347-package-coverage-summary-discovery-failure"
-related-pr: null
-last-updated-utc: "2026-12-03 07:07"
+related-pr: 3156
+last-updated-utc: "2026-12-03 12:12"
 semantic-links:
   skill-links:
     - create-issue
@@ -162,12 +162,12 @@ review in the evidence file before committing.
 - [x] Implementation completed
 - [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer reports recorded in issue-local `agent-review-reports.md` when reviewers received this folder-style specification
-- [ ] Committer verified spec progress is up to date before commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Independent reviewer reports recorded in issue-local `agent-review-reports.md` when reviewers received this folder-style specification (not applicable: no independent reviewer received the folder)
+- [x] Committer verified spec progress is up to date before commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -175,6 +175,7 @@ review in the evidence file before committing.
 - 2026-09-28 10:00 UTC - GitHub Copilot - Maintainer approved the specification. Created GitHub issue #2361 with the `bug` label, linked it as a sub-issue of #1347 (`parent_issue_url` verified), registered it as order 9 in the #1347 EPIC, and moved this specification to `docs/issues/open/`.
 
 - 2026-12-03 07:07 UTC - Claude (EPIC #1347 coordinator) - Maintainer decided **Fail clearly** for both cases (T1). Discovery: `summary` now exits `1` with a `runtime_error` record that names the empty discovery input and the `discover-package-coverage` job. Download (AC4): the `Download Package Coverage Results` step has no `always()` or `continue-on-error`, so a failed download fails that step with the action's own message and the summary step does not run; a missing results directory with a valid discovery still renders the per-package "comparison unavailable" rows. No workflow change was needed. Regression test `it_should_name_the_missing_discovery_input_when_the_discovery_file_is_empty` observed red before the fix, green after (`manual-verification-evidence.md` V1). No retrospective: no reusable lesson beyond the fix.
+- 2026-12-03 12:12 UTC - Claude (EPIC #1347 coordinator) - Fix merged through PR #3156 (`Closes #2361`; issue closed). Archived this spec to `docs/issues/closed/` and marked row 9 of the EPIC DONE.
 
 ## Acceptance Criteria
 
@@ -186,11 +187,11 @@ review in the evidence file before committing.
       selected." and exits `0`.
 - [x] AC3: A maintained test covers AC1 and was observed failing before the fix.
 - [x] AC4: The failed-download case follows the approved decision.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -228,7 +229,7 @@ No disposable verification script is planned.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`. Record in the progress log why none is needed, unless the fix
+- Retrospective: none needed; the progress log of 2026-12-03 07:07 UTC records why. Record in the progress log why none is needed, unless the fix
   shows a reusable lesson about `always()` summary jobs.
 
 ## References
