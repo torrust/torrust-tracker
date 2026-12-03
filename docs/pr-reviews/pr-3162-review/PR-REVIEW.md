@@ -44,6 +44,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 F1 to F7 are the seven inline comments of da2ce7's review 6171476729 (`APPROVED`), in source order. Its body lists the same findings in four lines (three Minor, and one Nit line that covers F4 to F7) and makes no further request. The review gives no finding IDs, so they are assigned here.
 
+F8 to F28 are the 21 findings of CodeRabbit's review 6171804042 (`COMMENTED`), in the order of its body: three Major findings with inline threads (F8 to F10), then 18 Minor findings that exist only in the review body and have no thread (F11 to F28). The review gives no finding IDs. The 18 are answered in one PR conversation response.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3162-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
@@ -53,6 +55,27 @@ F1 to F7 are the seven inline comments of da2ce7's review 6171476729 (`APPROVED`
 | F5 | review-finding:pr-3162-f5 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3162-f6 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3162-f7 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3162-f8 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3162-f9 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3162-f10 | coderabbitai[bot] | Major | security | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3162-f11 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F12 | review-finding:pr-3162-f12 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F13 | review-finding:pr-3162-f13 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F14 | review-finding:pr-3162-f14 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F15 | review-finding:pr-3162-f15 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F16 | review-finding:pr-3162-f16 | coderabbitai[bot] | Minor | metadata | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
+| F17 | review-finding:pr-3162-f17 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F18 | review-finding:pr-3162-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F19 | review-finding:pr-3162-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F20 | review-finding:pr-3162-f20 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F21 | review-finding:pr-3162-f21 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F22 | review-finding:pr-3162-f22 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F23 | review-finding:pr-3162-f23 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F24 | review-finding:pr-3162-f24 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F25 | review-finding:pr-3162-f25 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F26 | review-finding:pr-3162-f26 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F27 | review-finding:pr-3162-f27 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F28 | review-finding:pr-3162-f28 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -147,6 +170,279 @@ F1 to F7 are the seven inline comments of da2ce7's review 6171476729 (`APPROVED`
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4786137820
 
+### F8 - Define the reply form for decisions that need no fix commit
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4786236814
+- Concern: In the 2982 specification, `check` accepts an item with a recorded decision and no commit, but the acceptance criterion requires every reply to cite a commit subject.
+- Solution: D5 says such an item gets a reply that cites no commit, and names the exact `Superseded by <FindingId>: <reason>.` reply of `process-pr-review` for a duplicate, superseded or no-change thread. AC5 separates replies with and without a fix commit.
+- Current-tree verification: D5 and AC5 of `docs/issues/open/2982-2278-review-round-tool/ISSUE.md`.
+- Resolution reference: docs(issues): [#2982] define the reply form for decisions that need no fix commit
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4786551860
+
+### F9 - Require that checks_unblocked is reported once per head commit
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4786236770
+- Concern: In the 2976 specification, a caller that passes the known head to suppress a second approval-wait report gets `checks_unblocked` again from each restarted poller.
+- Solution: D4 states the requirement (at most once per head commit; the caller must be able to record that it read the result) and leaves the design to D3 and D4. AC8 is new, and the expected result of M3 checks the restart.
+- Current-tree verification: D4, AC8 and M3 of the 2976 specification.
+- Resolution reference: docs(issues): [#2976] require that checks_unblocked is reported once per head commit
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4786552488
+
+### F10 - Require that the agent environment cannot reach a maintainer credential
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4786236795
+- Concern: In the 2981 specification, D7 says the account's permissions are the boundary. That holds only if an agent process cannot use the maintainer's login; no requirement said so, and M8 tests only the contributor account.
+- Solution: New hard requirement R6, stated as a precondition this repository cannot enforce and that is not met where agents run as the maintainer's user. D7 lists it as an open point for the maintainer. AC12 and scenario M9 are new.
+- Current-tree verification: R6, D7, AC12 and M9 of the 2981 specification.
+- Resolution reference: docs(issues): [#2981] require that the agent environment cannot reach a maintainer credential
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#discussion_r4786553190
+
+### F11 - Require explicit approval of a specification before a row starts
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#pullrequestreview-6171804042
+- Concern: The Subissues preamble of the EPIC 2003 specification marked a row approved when the maintainer reviews its specification, even if he asks for changes.
+- Solution: A row is approved only when the maintainer explicitly approves its specification; a review that asks for changes is not an approval. The gate of row 36 is kept.
+- Current-tree verification: The second paragraph of `## Subissues` in the EPIC 2003 specification.
+- Resolution reference: docs(issues): [#2003] require explicit approval of a specification before a row starts
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+
+### F12 - Describe the hold of #2360 as a deferral
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#pullrequestreview-6171804042
+- Concern: The decision entry "#2360 stays in this EPIC" said its tasks wait for upstream, while row 13 says the hold is a deferral and not an upstream dependency.
+- Solution: The entry says the tasks wait for the maintainer's next review, which checks the upstream status again, and that the hold is a deferral.
+- Current-tree verification: The entry "#2360 stays in this EPIC" under Decisions Recorded on This EPIC.
+- Resolution reference: docs(issues): [#2003] describe the hold of #2360 as a deferral, as row 13 does
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+
+### F13 - Limit the may-proceed statement to the approved rows
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#pullrequestreview-6171804042
+- Concern: Delivery Strategy said the subissues in the Subissues table may proceed now, which includes the unapproved rows 27 to 36.
+- Solution: The sentence names the approved rows 1 to 26 and says rows 27 to 36 may proceed once approved.
+- Current-tree verification: The second paragraph of `## Delivery Strategy` in the EPIC 2003 specification.
+- Resolution reference: docs(issues): [#2003] limit the may-proceed statement to the approved rows
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+
+### F14 - Compare the two link-check configurations on the same tree
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#pullrequestreview-6171804042
+- Concern: In the 2974 specification, T2 commits an evidence file before M3, so the file-list comparison against `develop` contains a new file outside `.claude/` even when the fix is correct.
+- Solution: M3 runs the command twice on the implementation branch, with the old and the new configuration, and compares the lists; a note under the table explains it.
+- Current-tree verification: M3 and the note under the manual scenarios table of the 2974 specification.
+- Resolution reference: docs(issues): [#2974] compare the two link-check configurations on the same tree in m3
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+
+### F15 - Add paths for failures that are not reproduced
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#pullrequestreview-6171804042
+- Concern: In the 2972 specification, D2 option A allows closing an item that cannot be reproduced, but M1 requires a failure before the fix, and M3 requires a test name although AC1 lets F3 stay unidentified.
+- Solution: A paragraph after the task table gives the task path for "not reproduced" under each option of D2 and for "F3 not identified"; a paragraph before the scenarios table gives the expected result and status for both outcomes.
+- Current-tree verification: The paragraphs after the Implementation Plan table and before the Manual Verification Scenarios table of the 2972 specification.
+- Resolution reference: docs(issues): [#2972] add task paths and expected results for failures that are not reproduced
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+
+### F16 - Keep the issue type enhancement
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#pullrequestreview-6171804042
+- Concern: The 2973 specification uses `issue-type: enhancement`; the `create-issue` skill says to classify an issue as `task`, `bug` or `feature`.
+- Solution: No change. `enhancement` is an allowed value: the schema, the issue template and the frontmatter convention list it, and 36 specifications use it. The skill is the source that disagrees; this pull request changes no skill.
+- Current-tree verification: `grep -n enhancement docs/schemas/frontmatter-v1.schema.json docs/templates/ISSUE.md` finds the value in both; `grep -rh "^issue-type:" docs/issues | sort | uniq -c` counts the specifications that use it.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+
+### F17 - Exempt the intended changes from the unchanged-behaviour criterion
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#pullrequestreview-6171804042
+- Concern: In the 2973 specification, AC3 needs a login lookup and AC6 changes a failure exit, but AC4 requires unchanged GitHub calls.
+- Solution: AC4 lists the intended exceptions, and the Out of Scope bullet names the same ones.
+- Current-tree verification: AC4 and Out of Scope of the 2973 specification.
+- Resolution reference: docs(issues): [#2973] exempt the login lookup and the listing failure from the unchanged-behaviour criterion
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+
+### F18 - Make the push count follow D6
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#pullrequestreview-6171804042
+- Concern: In the 2982 specification, D6 permits two pushes while T8 and a scenario require one.
+- Solution: The Goal, the `publish` scope bullet, T8 and the expected result of M1 say the number of pushes is what D6 decides.
+- Current-tree verification: Goal, In Scope, T8 and M1 of the 2982 specification.
+- Resolution reference: docs(issues): [#2982] make the push count of publish follow d6
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+
+### F19 - Keep build output while another process uses the worktree
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#pullrequestreview-6171804042
+- Concern: In the 2979 specification, AC3 required cleaning `target/` even when a process uses the worktree, which can break a running build.
+- Solution: AC3 says the step keeps `target/` until the other process ends and reports the cleanup as pending.
+- Current-tree verification: AC3, scope item 2 and M4 of the 2979 specification.
+- Resolution reference: docs(issues): [#2979] keep build output while another process uses the worktree
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+
+### F20 - Make the AGENTS.md rule depend on D1
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#pullrequestreview-6171804042
+- Concern: In the 2979 specification, T5 and AC6 require a rule in `AGENTS.md` even when D1 selects option B.
+- Solution: T5 applies only with option A of D1, and AC6 has both branches.
+- Current-tree verification: T5 and AC6 of the 2979 specification.
+- Resolution reference: docs(issues): [#2979] make the agents rule task and criterion depend on d1
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+
+### F21 - Make the plan support D1 option C
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#pullrequestreview-6171804042
+- Concern: In the 2978 specification, T2, T4 and AC4 assume an approved first sentence even when D1 selects option C.
+- Solution: T4 has a branch for option C, and T2, T6, AC4, M1 and M3 speak of the approved text.
+- Current-tree verification: T2, T4 and AC4 of the 2978 specification.
+- Resolution reference: docs(issues): [#2978] make the plan support d1 option c with no new sentence
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+
+### F22 - Let the periodic cleanup lines stay with D4 option C
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#pullrequestreview-6171804042
+- Concern: In the 2979 specification, T6 requires replacing the four lines even when D4 selects option C, which AC7 permits.
+- Solution: T6 says that with option C the lines stay and no skill changes.
+- Current-tree verification: T6 of the 2979 specification.
+- Resolution reference: docs(issues): [#2979] let the periodic cleanup lines stay when d4 selects option c
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+
+### F23 - Restate W9b as a wording gap
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#pullrequestreview-6171804042
+- Concern: The 2980 specification called `Thread state=OPEN` and the rule "no unresolved actionable thread remains" a disagreement; a thread can stay open without being actionable, so the rule can still pass.
+- Solution: W9b says the two passages do not contradict each other and that the gap is that no text says what "actionable" covers.
+- Current-tree verification: W9b of the 2980 specification.
+- Resolution reference: docs(issues): [#2980] restate w9b as a wording gap about actionable threads
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+
+### F24 - Account for D2 option B in the commit plan
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#pullrequestreview-6171804042
+- Concern: In the 2980 specification, with option B of D2 both T5 and T6 change `open-pull-request`, against the one-commit-per-skill rule of AC6.
+- Solution: T6 and the commit-point rows say that with that option T5 and T6 share one commit.
+- Current-tree verification: T6 and Commit Points of the 2980 specification.
+- Resolution reference: docs(issues): [#2980] account for d2 option b in the commit plan
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+
+### F25 - Plan the bug-fix evidence for W9
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#pullrequestreview-6171804042
+- Concern: In the 2980 specification, W9 under option A of D5 fixes misleading text, which is bug work, but the plan had no before and after evidence and no link to `fix-bug`.
+- Solution: Bug-Fix Process and Regression Test Strategy link `fix-bug` and list the steps with before and after evidence; scenario M5 is new.
+- Current-tree verification: Bug-Fix Process, Regression Test Strategy and M5 of the 2980 specification.
+- Resolution reference: docs(issues): [#2980] plan the bug-fix evidence for w9 under d5 option a
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+
+### F26 - Make the verification follow the tool shape
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#pullrequestreview-6171804042
+- Concern: In the 2981 specification, D3 permits shell scripts, but the mandatory check is a `cargo test` of a crate and AC9 assumes a crate.
+- Solution: Automatic Checks and AC9 depend on D3: the crate checks apply only with a crate, and for shell scripts T3 must name the test command before T6.
+- Current-tree verification: Automatic Checks and AC9 of the 2981 specification.
+- Resolution reference: docs(issues): [#2981] make the verification follow the tool shape that d3 selects
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+
+### F27 - Add the test-design review rows
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#pullrequestreview-6171804042
+- Concern: In the 2981 specification, T6, T8 and T11 add tests, but the plan had no design review for each test-producing increment and no final stop for maintainer review, which `create-issue` requires.
+- Solution: Task rows T6a, T8a and T11a add the prose-first Arrange-Act-Assert review, and T13 the stop for maintainer review.
+- Current-tree verification: The Implementation Plan and Commit Points of the 2981 specification.
+- Resolution reference: docs(issues): [#2981] add the test-design review rows and the maintainer stop for the tests
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+
+### F28 - Apply the recorded language decision to order 12
+
+- PR number: 3162
+- Source review ID: 6171804042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3162#pullrequestreview-6171804042
+- Concern: Order 12 of the EPIC 2278 table said the language of the tool is open, while the language decision of 2026-09-23 in the same file already settles it.
+- Solution: The row says that decision applies (a Rust workspace crate under `contrib/dev-tools/`) and that only the placement inside it is open.
+- Current-tree verification: Order 12 of the Subissues table of the EPIC 2278 specification.
+- Resolution reference: docs(issues): [#2278] apply the recorded language decision to order 12
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3162#issuecomment-7382264144
+
 ## Processing Log
 
 - 2026-12-03 14:22 UTC - Started audit. Review 6171476729 (da2ce7, `APPROVED`, submitted 2026-12-03 14:14 UTC on the head commit `docs(issues): [#2278] add order 12 for the review-round tool (#2982)`) has seven inline findings, recorded as F1 to F7. Each is fixed in its own commit, not yet pushed; the threads are open and have no reply yet, so the rows say `OPEN` and the reply URLs say `N/A`.
@@ -154,6 +450,8 @@ F1 to F7 are the seven inline comments of da2ce7's review 6171476729 (`APPROVED`
 - 2026-12-03 14:26 UTC - Pushed the seven fix commits (committed 14:15 to 14:21 UTC; the push finished before the first reply). Replied to the seven threads (14:25:09 to 14:25:24 UTC) and recorded the reply URLs. `validate-audit-record.py --pr-number 3162` reported ok for 7 rows before the threads were resolved. Resolved the threads (14:26 UTC); a GraphQL refresh shows 7 threads and no unresolved thread.
 - 2026-12-03 14:29 UTC - Correction: the commit `docs(pr-reviews): [#2003] record round 1 in the review audit of PR #3162` carries this record with the reply URLs but with the seven rows still `OPEN` and without the 14:26 entry, because the edit that set them failed and the commit ran anyway. The next commit sets the rows to `RESOLVED` and adds these two entries. Any commit of this record after review 6171476729 makes its approval refer to an earlier head.
 - 2026-12-03 14:30 UTC - Correction: the entry stamped 2026-12-03 14:29 UTC was written at 14:27 UTC with an estimated time, and its commit was made at 2026-12-03T14:27:25Z. The entry is kept unchanged. This entry's time comes from `date -u`.
+- 2026-12-03 14:58 UTC - Round 2. Events since the last entry, in order. 14:32 UTC: CodeRabbit submitted review 6171804042 (`COMMENTED`, at the head before the round 1 audit commits): 21 findings, recorded as F8 to F28. 14:46 UTC: da2ce7 submitted review 6172050212 (`APPROVED`) with no finding; its one observation (the 2980 specification counts 490 audit files, the tree has 491 with this record) needs no change because the specification states its count at the base commit. 14:33 to 14:51 UTC: 20 fix commits, one per fixed finding. Pushed once. 14:55 UTC: replied on the three threads (F8 to F10) and posted one PR conversation response for F11 to F28, which names the review ID and every finding ID with its disposition and resolution reference. F16 is `NO_ACTION`: the schema and the template allow `enhancement`. The push dismissed both approvals of da2ce7.
+- 2026-12-03 14:58 UTC - 14:58 UTC: CodeRabbit submitted review 6172287901 (`COMMENTED`), a reply on the F9 thread that says the fix addresses the finding; no new finding. The F10 thread was already resolved when the threads were listed. Resolved the F8 and F9 threads after the replies. Refreshed the review threads with GraphQL: no unresolved thread remains.
 
 ## Completion Rules
 
