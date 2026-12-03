@@ -194,7 +194,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T3  | TODO   | Survey `related-pr` | A table in `manual-verification-evidence.md`: every specification with a `related-pr` number, and the kind of that pull request (spec-only, implementation, close-out). Command recorded. Depends on T1. |
 | T4  | TODO   | Get the maintainer's decisions | D1 to D5 are answered and recorded in this specification. Depends on T2 and T3. |
 | T5  | TODO   | `open-pull-request` | W1 applied as D1 decides. Verified by `linter all`; M1 if D1 is Option A. Depends on T4. |
-| T6  | TODO   | `commit-changes` (or `open-pull-request`, as D2 decides) | W2 applied: the hook-rejection note with the two commands. Verified by `linter all` and M2. Depends on T4. |
+| T6  | TODO   | `commit-changes` (or `open-pull-request`, as D2 decides) | W2 applied: the hook-rejection note with the two commands. Under D2 Option B the note goes into `open-pull-request`; T5 and T6 are then done together and share one commit, so that skill still has one commit (AC6). Verified by `linter all` and M2. Depends on T4. |
 | T7  | TODO   | `fix-bug` and, under D3 Option B, `write-unit-test` | W3, W4 and W5 applied: output is pasted unedited with command and toolchain, also for the red and green runs; a new test fails against the old code for the stated reason; one wrong behaviour that still passes is named. Verified by `linter all` and M3. Depends on T4. |
 | T8  | TODO   | `create-issue`, `docs/templates/ISSUE.md` and the frontmatter convention | W6 applied as D4 decides, stated once and linked from the other places. Verified by `linter all` and the frontmatter validator. Depends on T4. |
 | T9  | TODO   | `process-pr-review` and `docs/templates/PR-REVIEW-TEMPLATE.md` | Under D5 Option A: W7 and W9 applied in both files with the same words. Under Option B: a comment on #2362 hands both items over, with the quoted passages, and nothing changes here. Verified by `linter all` and the report-contract check. Depends on T4. |
@@ -206,8 +206,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Task | Coherent change set | Commit policy |
 | ---- | ------------------- | ------------- |
 | T4   | This specification, with the decisions and the dropped items | One `docs(issues)` commit after the maintainer answers. |
-| T5   | `.claude/skills/open-pull-request/SKILL.md` | One commit after the pre-commit hook passes. |
-| T6   | `.claude/skills/commit-changes/SKILL.md` | One commit after the pre-commit hook passes. |
+| T5   | `.claude/skills/open-pull-request/SKILL.md` (W1; also W2 under D2 Option B) | One commit after the pre-commit hook passes. No commit when D1 is Option B and D2 is Option A, because the skill then does not change. |
+| T6   | `.claude/skills/commit-changes/SKILL.md`, only under D2 Option A | One commit after the pre-commit hook passes. Under D2 Option B, no own commit: W2 is in the T5 commit. |
 | T7   | `.claude/skills/fix-bug/SKILL.md`; `.claude/skills/write-unit-test/SKILL.md` in its own commit if D3 is Option B | One commit per skill. |
 | T8   | `.claude/skills/create-issue/SKILL.md`, `docs/templates/ISSUE.md` and `docs/skills/semantic-skill-link-convention.md` | One commit: the three files state one convention. |
 | T9   | `.claude/skills/process-pr-review/SKILL.md` and `docs/templates/PR-REVIEW-TEMPLATE.md`, only under D5 Option A | One commit: the two files must agree. |
