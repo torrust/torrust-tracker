@@ -191,7 +191,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   reproduction (same command, same machine class), end with zero failures of this test. The
   baseline was 7 failures in 300 runs.
 - [ ] AC3: A deterministic regression test, seen red against the defect, covers the release
-  contract without polling.
+  contract without polling. If T1 shows that immediate release cannot be guaranteed and the
+  maintainer approves a bounded wait instead, this spec is amended and re-approved before T3,
+  and AC3 is replaced by that approved contract: the test waits for the release under an absolute
+  deadline and fails, naming the address, when the deadline passes.
 - [ ] AC4: The app test asserts that the later HTTP startup caused the error.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
