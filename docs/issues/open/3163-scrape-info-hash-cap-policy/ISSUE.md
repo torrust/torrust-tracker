@@ -52,8 +52,9 @@ are merged, so the four specs are on `develop` (checked 2026-12-09):
 | Announce `num_want` | `docs/issues/open/3173-num-want-parity/ISSUE.md` | #3146 (merged 2026-12-03); issue #3173 |
 | Cross-cutting rejection counter and parity tests | `docs/issues/drafts/inbound-rejection-counter/ISSUE.md` | #3148 (merged 2026-12-08) |
 
-The `ip` and `port = 0` specs were promoted to the open issues #3175 and #3169, so their paths
-are under `docs/issues/open/`; the other two specs are still under `docs/issues/drafts/`. Related: the draft EPIC, which is on `develop`,
+The `ip`, `port = 0` and `num_want` specs were promoted to the open issues #3175, #3169 and #3173,
+so their paths are under `docs/issues/open/`; the rejection-counter spec is still under
+`docs/issues/drafts/`. Related: the draft EPIC, which is on `develop`,
 [`generalize-error-events`](../../drafts/generalize-error-events/EPIC.md). `HttpScrapeError` in
 `packages/http-core/src/services/scrape.rs` already says that a future rejected-request event
 must use the reason types that EPIC defines, so a counter for this issue (T3) follows it too.
