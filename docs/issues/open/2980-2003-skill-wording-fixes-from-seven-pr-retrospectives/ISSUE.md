@@ -9,7 +9,7 @@ github-issue: 2980
 spec-path: docs/issues/open/2980-2003-skill-wording-fixes-from-seven-pr-retrospectives/ISSUE.md
 branch: "2980-skill-wording-fixes-from-seven-pr-retrospectives"
 related-pr: null
-last-updated-utc: "2026-12-03 13:31"
+last-updated-utc: "2026-12-03 14:48"
 semantic-links:
   skill-links:
     - create-issue
@@ -81,7 +81,7 @@ The items below were rebuilt from the seven retrospectives, and each was checked
 
 ### Extra input: the review-audit template
 
-The #2904 session reported on 2026-12-02 a wording conflict in `docs/templates/PR-REVIEW-TEMPLATE.md` between "Status Values" and "Completion Rules". The report itself is not in git, so it does not say which sentences were meant. Reading the two sections on `develop` at `939c3dd79` gives two real disagreements. Task T1 confirms which one was reported. Both are listed as item W9.
+The #2904 session reported on 2026-12-02 a wording conflict in `docs/templates/PR-REVIEW-TEMPLATE.md` between "Status Values" and "Completion Rules". The report itself is not in git, so it does not say which sentences were meant. Reading the two sections on `develop` at `939c3dd79` gives one real disagreement (W9a) and one wording gap (W9b). Task T1 confirms which one was reported. Both are listed as item W9.
 
 **W9a: a `SUPERSEDED` disposition that no rule assigns.**
 
@@ -90,12 +90,12 @@ The #2904 session reported on 2026-12-02 a wording conflict in `docs/templates/P
 
 Status Values lists `SUPERSEDED` as a disposition, and its pair `NO_ACTION`/`SUPERSEDED` can be read as two dispositions. Completion Rules use `SUPERSEDED` only as a thread state. No rule says when the disposition `SUPERSEDED` applies. In the audits on this tree (the Findings rows of the 490 `PR-REVIEW.md` files under `docs/pr-reviews/`), 271 rows are `NO_ACTION` with thread state `SUPERSEDED`, and 1 row has the disposition `SUPERSEDED`.
 
-**W9b: a thread may stay `OPEN`, and completion asks for none.**
+**W9b: a thread may stay `OPEN`, and the completion rule does not say whether it counts.**
 
 - Status Values: "When the current identity cannot resolve a thread (`viewerCanResolve` is `false`), keep the disposition established from the current tree and record `Thread state=OPEN`. The reviewer or PR author resolves it".
 - Completion Rules, last rule: "Refresh review threads using GraphQL and confirm that no unresolved actionable thread remains."
 
-An author who cannot resolve threads follows the first rule and can then never meet the last one. In the audits on this tree, 91 rows have the thread state `OPEN`.
+These two sentences do not contradict each other. A thread can stay open without being actionable: the author replied, the concern is settled on the current tree, and only the permission to resolve is missing. Read that way, the last rule still passes. But the template does not say what "actionable" covers, and `process-pr-review` uses the same word in its close-the-loop step and in its checklist without defining it. So W9b is a wording gap, not a conflict: an author who cannot resolve threads has to guess whether a replied `OPEN` thread counts as "unresolved actionable". A fix would be one sentence that says it does not count. In the audits on this tree, 91 rows have the thread state `OPEN`.
 
 The same sentences are in `process-pr-review` (steps 5, 7 and 9), so a fix changes the skill and the template together.
 
