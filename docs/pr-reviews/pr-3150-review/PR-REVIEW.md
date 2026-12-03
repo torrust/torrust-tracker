@@ -192,7 +192,7 @@ neither carried a finding. F10 to F12 come from the CodeRabbit review 6175216550
 - Current-tree verification: `handler.rs` of `swarm-coordination-registry` (line 29) and `tracker-core` (lines 30 and 95) all match `Event::PeerDownloadCompleted`; the T1 row names the three effects.
 - Resolution reference: docs(issues): [#2986] address CodeRabbit's review of the TestEnv sleep spec
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_F10
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3150#discussion_r4788961810
 
 ### F11 - Remove the sleep during the negative probe
 
@@ -205,7 +205,7 @@ neither carried a finding. F10 to F12 come from the CodeRabbit review 6175216550
 - Current-tree verification: Re-read the M1 and T1 rows: both describe the same two changes. Swept the spec for other mentions of the probe: none left.
 - Resolution reference: docs(issues): [#2986] address CodeRabbit's review of the TestEnv sleep spec
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_F11
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3150#discussion_r4788962353
 
 ### F12 - Remove PR-branch commit IDs from the audit
 
@@ -218,7 +218,7 @@ neither carried a finding. F10 to F12 come from the CodeRabbit review 6175216550
 - Current-tree verification: `grep -n` for the two short IDs in the audit and the spec returns nothing.
 - Resolution reference: docs(pr-reviews): [#3150] remove commit ids from the audit and record CodeRabbit's review
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_F12
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3150#discussion_r4788961269
 
 ## Processing Log
 
@@ -226,6 +226,7 @@ neither carried a finding. F10 to F12 come from the CodeRabbit review 6175216550
   waking this session, so processing started on the maintainer's instruction on 2026-12-03, before any reply.
 - 2026-12-03 17:34 UTC - Pushed the spec fix (commit `docs(issues): [#2986] address da2ce7's review of the TestEnv sleep spec`), replied on the nine threads, edited the PR description (F9) and posted the consolidated response https://github.com/torrust/torrust-tracker/pull/3150#issuecomment-7386689999, then resolved the nine threads. `validate-audit-record.py` reported 9 rows, 0 failures. The earlier `ACK`s name the first head, so the head needs new ones.
 - 2026-12-03 17:44 UTC - CodeRabbit review 6175216550 arrived on the second head (2026-12-03 17:42 UTC) with F10 to F12. Correction to the 17:34 UTC entry and to the Findings introduction: they cited PR-branch commit IDs, now replaced by commit subjects as F12 asks; the entry's other content is unchanged.
+- 2026-12-03 17:49 UTC - Pushed the F10 to F12 fixes, replied on the three CodeRabbit threads and resolved them. Swept my earlier replies and the consolidated PR comment for the same mistake as F12 and removed the commit IDs from them. `validate-audit-record.py` reported 12 rows, 0 failures. The earlier `ACK`s name earlier heads, so the head needs new ones.
 
 ## Completion Rules
 
