@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "{issue-number}-align-ip-adr-with-rejecting-code-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 18:01"
+last-updated-utc: "2026-12-03 18:07"
 semantic-links:
   skill-links:
     - create-issue
@@ -217,8 +217,8 @@ history.
 
 The released `v3.0.0` reads no `ip` parameter (Risks), so its clients that send `ip` succeed
 there and are refused after this issue. Asked whether that changes the decisions (open question 7),
-the maintainer answered on 2026-12-03, outside GitHub, in the session that owns PR #3142: **both
-decisions stand**. An empty `ip=` is rejected, and a valid literal is rejected when
+the maintainer answered on 2026-12-03, outside GitHub, in the session that owns PR #3142
+(recorded in [PR comment 7387631554](https://github.com/torrust/torrust-tracker/pull/3142#issuecomment-7387631554), items a and b): **both decisions stand**. An empty `ip=` is rejected, and a valid literal is rejected when
 `use_ip_from_query_string` is off. The libtorrent evidence in Background is consistent with that:
 it never sends an empty `ip=`, and outside its I2P branch it sends `ip=` only when its user sets
 `announce_ip`, which its documentation reserves for a seed on the tracker's own host.
@@ -266,7 +266,7 @@ the amended ADR, where it stays after this spec is archived.
 | 2026-11-14  | The #2842 ADR, merged into `develop` with PR #2851 (merge commit `2e64dff3a`) | General rule: reject a malformed inbound value unless recorded evidence shows real clients need the tolerance. Its inventory records the `ip` conflict as needing a follow-up and calls the field "Not a leniency on HTTP today". | UDP and HTTP disagreed by accident; a tolerance without evidence cannot be reviewed later.                                                      | It did not change the `ip` behavior. It gave the rule the later rows are judged by.                                    |
 | 2026-12-03  | The maintainer, outside GitHub, during review round 1 of PR #3142 (recorded in PR comment 7385042131, item 4) | Amend the ADR to match the code (Option A). Keep rejecting a valid literal when the option is off. Keep accepting an empty `ip=`, with no register row. | The code already follows the #2842 rule and no client is known to need the old fallback. The literal: a deliberate decision of #1987, a valid literal is not malformed, and no evidence of affected clients. The empty value: seen as the same as an absent optional parameter, so not a tolerance. | It replaced nothing in the code: it chose which of the two records (ADR or code) is right.                             |
 | 2026-12-03  | The maintainer, outside GitHub, after the `ACK` comments 7383261175 and 7383669330 on PR #3142 (recorded in PR comment 7385042131, item 5) | Reject an empty `ip=` too.                                                                           | Reading the parser showed that `ip` is the only optional parameter whose empty value is accepted, so "empty means absent" is not a rule of the tracker but an exception for one field. The reason given in #1987 names no client; read literally, it describes a client that sends every known parameter name with an empty value, and such a client already fails on any announce where it sends `numwant=` or `event=`. A client that sends only an empty `ip=` is possible, and none is known. The #2842 rule asks for evidence, not for an impression of what clients do. | The round 1 answer rested on an assumption (empty is handled as absent everywhere) that the code does not support.     |
-| 2026-12-03  | The maintainer, outside GitHub, in the session that owns PR #3142, answering open question 7 | Decisions confirmed against `v3.0.0`: an empty `ip=` is rejected, and a valid literal is rejected when `use_ip_from_query_string` is off, although `v3.0.0` reads no `ip`, so an announce carrying either succeeds there. | The libtorrent source (branch `RC_2_0`, the engine of qBittorrent) never sends an empty `ip=`, and outside its I2P branch sends `ip=` only when its user sets `announce_ip`, which its documentation reserves for a seed on the tracker's own host. One client family, read from source, not captured; others not checked. | It changed no behavior: it confirmed the two earlier rows against the released version. |
+| 2026-12-03  | The maintainer, outside GitHub, in the session that owns PR #3142, answering open question 7 (recorded in PR comment 7387631554, items a and b) | Decisions confirmed against `v3.0.0`: an empty `ip=` is rejected, and a valid literal is rejected when `use_ip_from_query_string` is off, although `v3.0.0` reads no `ip`, so an announce carrying either succeeds there. | The libtorrent source (branch `RC_2_0`, the engine of qBittorrent) never sends an empty `ip=`, and outside its I2P branch sends `ip=` only when its user sets `announce_ip`, which its documentation reserves for a seed on the tracker's own host. One client family, read from source, not captured; others not checked. | It changed no behavior: it confirmed the two earlier rows against the released version. |
 
 What would change the decision again, and where to record it:
 
@@ -450,6 +450,7 @@ final verification and commit.
 - 2026-12-03 17:58 UTC - Claude Code (Claude Opus 5.5) - Review round 5 of PR #3142 (CodeRabbit, review 6174510541): M1a and M1b require a fresh announce identity (or a cleared store) for each case and read the peers of each case's torrent, so that "no peer stored" for a rejected case is checked against a torrent no earlier accepted case touched. The notes and the V1 coverage paragraph of `manual-verification-evidence.md` say that V1 used its own info hash per announce but did not read the stored peers of the rejected ones. No new run was made.
 - 2026-12-03 18:00 UTC - Claude Code (Claude Opus 5.5) - Maintainer answers given on 2026-12-03 outside GitHub, in the session that owns PR #3142: open question 7, both decisions stand against the released `v3.0.0` (new Decision subsection and Decision History row, risks, AC7); open question 8, no separate release-notes entry, step 10 of the migration guide is the only record of the change (Scope). Background records the libtorrent source evidence (branch `RC_2_0`) that session gathered, with its limits.
 - 2026-12-03 18:01 UTC - Claude Code (Claude Opus 5.5) - Re-read of the whole spec after review round 5: the first risk pointed at "the next risk" for the release and sent hostname evidence to open question 5, which covers only a literal with the option off; both pointers fixed. The libtorrent statements say that, outside its I2P branch, it sends `ip=` only when `announce_ip` is set (not "a literal only").
+- 2026-12-03 18:07 UTC - Claude Code (Claude Opus 5.5) - The answers to open questions 7 and 8 and the libtorrent evidence were recorded in PR comment 7387631554 (posted by the bot at 2026-12-03 18:06 UTC, after the push of review round 5); the Decision subsection, the Decision History row and open questions 7 and 8 point at it.
 
 ## Acceptance Criteria
 
@@ -554,6 +555,8 @@ show that a rejected announce stored no peer, so that check of M1a and M1b has n
 Questions 1 to 3 were answered by the maintainer, `josecelano`, outside GitHub, in the agent
 session that owns PR #3142, on 2026-12-03; the answers are recorded in
 [PR comment 7385042131](https://github.com/torrust/torrust-tracker/pull/3142#issuecomment-7385042131).
+Questions 7 and 8 were answered the same way and day; the answers are recorded in
+[PR comment 7387631554](https://github.com/torrust/torrust-tracker/pull/3142#issuecomment-7387631554).
 
 1. Answered on 2026-12-03: Option A (amend the ADR to match the code); see Decision.
 2. Answered on 2026-12-03: patch the old ADR in place, with the argument against it recorded in
@@ -575,12 +578,13 @@ session that owns PR #3142, on 2026-12-03; the answers are recorded in
 7. The released `v3.0.0` reads no `ip` parameter, so its clients that send `ip` succeed there
    and are refused after this issue (see Risks). Does that change the decisions to reject an empty
    `ip=` and to reject a valid literal with `use_ip_from_query_string` off? Answered on 2026-12-03,
-   outside GitHub, in the session that owns PR #3142: no, both decisions stand; see "Confirmed
+   outside GitHub, in the session that owns PR #3142 (PR comment 7387631554, item a): no, both decisions stand; see "Confirmed
    against the released `v3.0.0`" and the Decision History.
 8. The repository keeps no tracked release notes; a release is created on GitHub from its tag
    (`docs/release-process/tracker.md`, step 7). Should the release notes of the next release also
    state the change against `v3.0.0`, besides step 10 of the migration guide? Answered on
-   2026-12-03, outside GitHub, in the session that owns PR #3142: no separate release-notes entry.
+   2026-12-03, outside GitHub, in the session that owns PR #3142 (PR comment 7387631554, item c): no
+   separate release-notes entry.
    The project does not record behavior changes between versions so far, and recording only this
    one makes no sense; after tracker version 4.0.0 is released, the project will start a
    `CHANGELOG.md` for each released artifact. Step 10 of the migration guide is the only place
