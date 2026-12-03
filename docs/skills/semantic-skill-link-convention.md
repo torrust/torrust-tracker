@@ -94,11 +94,10 @@ semantic-links:
 ---
 ```
 
-An Agent Skill (`SKILL.md`) or agent profile (`*.agent.md`) has a top-level frontmatter schema
-governed outside this repository, so it nests the same block under `metadata`
-(`metadata.semantic-links`). The frontmatter validator reads only that nested block in those
-files and ignores a top-level `semantic-links` key, as the frontmatter v1 contract of issue #2265
-states.
+An Agent Skill (`SKILL.md`) has a top-level frontmatter schema governed outside this repository,
+so it nests the same block under `metadata` (`metadata.semantic-links`). The frontmatter validator
+reads only that nested block in Agent Skills and ignores a top-level `semantic-links` key, as the
+frontmatter v1 contract of issue #2265 states.
 
 ### Shell scripts (`.sh`) and Dockerfiles
 
