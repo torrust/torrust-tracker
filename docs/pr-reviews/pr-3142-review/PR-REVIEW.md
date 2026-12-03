@@ -52,6 +52,10 @@ F11 and F12 are the two inline findings of review 6172063583 by `coderabbitai[bo
 the order of its review body. The review body lists the same two findings and holds no other
 actionable assertion, so it gets no row of its own.
 
+F13 is the only content of review 6172294333 by `coderabbitai[bot]` (round 3): a reply inside the
+resolved F11 thread. It states that the F11 note is fixed and raises one new claim, so it gets its
+own row.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3142-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
@@ -66,6 +70,7 @@ actionable assertion, so it gets no row of its own.
 | F10 | review-finding:pr-3142-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F11 | review-finding:pr-3142-f11 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3142-f12 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3142-f13 | coderabbitai[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -225,12 +230,26 @@ actionable assertion, so it gets no row of its own.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786545215
 
+### F13 - The Bug-Fix Process says V1 sent `ip=example.com` under both policies
+
+- PR number: 3142
+- Source review ID: 6172294333
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786596856
+- Concern: The Bug-Fix Process section says V1 rejected `ip=localhost` and `ip=example.com` under both policies, but the evidence records `ip=example.com` only for the default policy (A4).
+- Solution: The Bug-Fix Process section says `ip=localhost` was rejected under both policies (A3, B2) and `ip=example.com` only with the default policy, the one it was sent to (A4). The Coverage paragraph of V1 in `manual-verification-evidence.md` adds `ip=example.com` to the cases sent only to the default tracker. Sweep for the same claim: the F6 Solution of this audit and the F6 reply (https://github.com/torrust/torrust-tracker/pull/3142#discussion_r4786314283) say the same of `ip=example.com`; the F6 entry is kept as written and corrected here, and the F6 thread gets a correction reply. No commit body on the branch makes the claim. No new run was made.
+- Current-tree verification: In `manual-verification-evidence.md`, the V1 script and the Observed Result table send `ip=example.com` only as A4 to port 17070; port 17071 gets B1 (`ip=`), B2 (`localhost`), B3 (`999.999.999.999`) and B4 (`192.0.2.1`). `grep -rn "example.com" docs/issues/drafts/align-ip-adr-with-rejecting-code docs/pr-reviews/pr-3142-review` lists every remaining mention.
+- Resolution reference: docs(issues): say that the announce ip reproduction sent example.com only to the default tracker
+- Follow-up PR URL: N/A
+- Reply URL: TODO
+
 ## Processing Log
 
 - 2026-12-03 14:32 UTC - Started audit for round 1: da2ce7 review 6166103041 (APPROVED) with nine inline findings (F1 to F9) and one review-body Nit (F10). The five spec commits of this round were made before this record; no reply was posted yet.
 - 2026-12-03 14:39 UTC - The six commits were pushed by the second `git-bot-push` run, before the description edit (`git ls-remote` then showed head `7b5455ffa`); its first run stopped in the pre-push hook at the test `it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails` (`AddrInUse`), which passed when rerun alone. Then the PR description was edited (14:38:03 UTC), the nine threads were replied to (14:38:10 to 14:38:31 UTC), the F10 conversation reply was posted (14:38:37 UTC), and the nine threads were resolved; each mutation returned `isResolved: true`. `validate-audit-record.py` was not run by this agent: it calls plain `gh`, the maintainer's identity.
 - 2026-12-03 14:51 UTC - Started round 2: `coderabbitai[bot]` review 6172063583 (COMMENTED, on head `ff4768968`) with two inline Minor findings (F11, F12); both verified against the current tree and fixed in one commit each. No reply was posted yet.
 - 2026-12-03 14:55 UTC - The two fix commits and the round 2 audit commit were pushed by one `git-bot-push` run (`git ls-remote` then showed head `77760575b`). Then the F11 and F12 threads were replied to (14:54:53 and 14:54:55 UTC) and resolved; each mutation returned `isResolved: true`, and a refresh showed 0 unresolved threads. `validate-audit-record.py` was not run by this agent: it calls plain `gh`, the maintainer's identity.
+- 2026-12-03 15:00 UTC - Started round 3: `coderabbitai[bot]` review 6172294333 (COMMENTED, on head `9cb34e9f7`), whose only content is the reply 4786596856 in the resolved F11 thread: one new finding (F13), verified against the current tree and fixed in one commit. The sweep found the same claim in the F6 Solution of this record and in the F6 reply; F13 corrects both. No reply was posted yet.
 
 ## Completion Rules
 
