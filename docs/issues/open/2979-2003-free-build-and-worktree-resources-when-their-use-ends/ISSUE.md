@@ -9,7 +9,7 @@ github-issue: 2979
 spec-path: docs/issues/open/2979-2003-free-build-and-worktree-resources-when-their-use-ends/ISSUE.md
 branch: "2979-free-build-and-worktree-resources-when-their-use-ends"
 related-pr: null
-last-updated-utc: "2026-12-03 14:44"
+last-updated-utc: "2026-12-03 14:45"
 semantic-links:
   skill-links:
     - create-issue
@@ -115,7 +115,8 @@ about `cargo clean`, `target/` size or any worktree.
 The five items below are proposals. The open decisions D1 to D7 settle them before any file
 changes.
 
-1. A principle in `AGENTS.md`: free a resource at the phase that ends its use.
+1. A principle: free a resource at the phase that ends its use. D1 decides whether it is in
+   `AGENTS.md` or only in the skill that owns the step.
 2. A close-out step that frees build output, and removes a worktree only when the safety
    conditions in the acceptance criteria hold. Otherwise it cleans only `target/`, and not while
    another process uses the worktree (AC3).
@@ -250,7 +251,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2  | TODO   | Review the decisions with the maintainer             | D1 to D5 and D7 are answered and recorded in this specification. The Background searches are run again on the current `develop` and the line numbers updated.                                                                                        |
 | T3  | TODO   | Write the close-out step in the owner chosen in D2   | The step lists the commands in order: check the three safety conditions, remove the worktree or clean `target/`, delete the branch. Each condition has one concrete command (D7). Depends on T2.                                                      |
 | T4  | TODO   | Review the step on a real worktree                   | Design review: run the T3 step by hand on a scratch worktree for the pass case and for each failing condition (M1 to M4). Output: evidence, and the step corrected where it was unclear. Depends on T3.                                               |
-| T5  | TODO   | Add the principle to `AGENTS.md`                     | The rule from D1, with a link to the T3 step. No procedure text in `AGENTS.md`. Depends on T3.                                                                                                                                                        |
+| T5  | TODO   | Add the principle to `AGENTS.md`                     | Only if D1 chooses Option A: the rule from D1, with a link to the T3 step. No procedure text in `AGENTS.md`. With Option B the task is dropped, and the owner skill of T3 states the principle. Depends on T3.                                        |
 | T6  | TODO   | Replace the four "periodically" lines                | The lines in `push-changes`, `run-pre-push-checks` (two) and `run-pre-commit-checks` follow D4. A search for "periodically" in these three skills returns nothing. Depends on T3.                                                                     |
 | T7  | TODO   | Update the two updater skills                        | Only if D5 chooses Option A: `update-dependencies` and `update-github-workflow-actions` link to the step for the temporary branch. Depends on T3.                                                                                                     |
 | T8  | TODO   | Add the note to `docs/git-hooks.md`                  | Only if T1 reproduced the failure: the symptom, the cause and the fix (`cargo clean` in the copied checkout). Depends on T1.                                                                                                                          |
@@ -264,7 +265,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2   | Decisions recorded in this specification          | Commit after maintainer approval.                    |
 | T3   | The close-out step in its owner skill             | Commit after focused validation and required review. |
 | T4   | Evidence and corrections to the step              | Commit after the scenarios are recorded.             |
-| T5   | The `AGENTS.md` rule                              | Commit after focused validation and required review. |
+| T5   | The `AGENTS.md` rule (only with D1 Option A)      | Commit after focused validation and required review. |
 | T6   | The four replaced lines                           | Commit after focused validation and required review. |
 | T7   | The two updater skills                            | Commit after focused validation and required review. |
 | T8   | The `docs/git-hooks.md` note                      | Commit after focused validation and required review. |
@@ -316,7 +317,9 @@ Use a Conventional Commit message with a narrow scope and sign every commit with
 - [ ] AC5: The step says what is lost when a worktree is removed and is not covered by AC2:
   git-ignored files such as `.tmp/` evidence and `storage/`. It tells the user to copy what is
   still needed first.
-- [ ] AC6: `AGENTS.md` states the principle (D1) and links to the step.
+- [ ] AC6: With D1 Option A, `AGENTS.md` states the principle and links to the step. With D1
+  Option B, `AGENTS.md` has no such rule, the skill that owns the step states the principle, and
+  the choice is recorded here.
 - [ ] AC7: A case-insensitive search for "periodically" in `push-changes`, `run-pre-push-checks`
   and `run-pre-commit-checks` returns nothing, or the maintainer chose D4 Option C and this is
   recorded.
