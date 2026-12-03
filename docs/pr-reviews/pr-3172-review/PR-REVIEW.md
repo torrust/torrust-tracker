@@ -136,7 +136,7 @@ account outside the processed reviewers and was not processed; the maintainer wa
 - Current-tree verification: `git grep -n "Order 12 (#3171)" docs/issues/open/2392-test-isolation/EPIC.md` finds the paragraph.
 - Resolution reference: docs(issues): [#3171] say in the EPIC why order 12 is in scope
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792296691
 
 ### F7 - The branch name does not follow the create-issue skill
 
@@ -147,9 +147,9 @@ account outside the processed reviewers and was not processed; the maintainer wa
 - Concern: The spec-only branch should be named `{issue-number}-{short-description}-spec` and `branch:` set to it; the current name starts with the EPIC number.
 - Solution: No change: the finding itself says the `branch:` value matches the PR branch, so the record is accurate, and renaming the head branch of an open pull request closes the pull request and drops its review threads. The coordinator started this work on that branch name. The maintainer is told so he can ask for a rename if he wants one.
 - Current-tree verification: `git rev-parse --abbrev-ref HEAD` gives `2392-flaky-udp-release-test-spec`, equal to the `branch:` value in the spec frontmatter.
-- Resolution reference: N/A
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792297091
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792297091
 
 ### F8 - The registration holds no clone of the socket
 
@@ -162,7 +162,7 @@ account outside the processed reviewers and was not processed; the maintainer wa
 - Current-tree verification: `sed -n 217,227p packages/udp-server/src/server/launcher.rs` shows `check` cloning only the service binding; `git grep -n "hold no socket clone" docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md` finds the new text.
 - Resolution reference: docs(issues): [#3171] drop the registration from the socket-clone candidates
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792297602
 
 ### F9 - The checkpoints and criteria leave out template lines
 
@@ -175,7 +175,7 @@ account outside the processed reviewers and was not processed; the maintainer wa
 - Current-tree verification: `git grep -n "Independent reviewer replies\|Documentation is updated\|Failures and Follow-up" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test` finds all three.
 - Resolution reference: docs(issues): [#3171] add the template checkpoints, criterion and evidence section
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792298194
 
 ### F10 - The progress log and last-updated-utc still stop at the draft
 
@@ -188,7 +188,7 @@ account outside the processed reviewers and was not processed; the maintainer wa
 - Current-tree verification: `git grep -n "Maintainer approved the spec" docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md` finds the entry.
 - Resolution reference: docs(issues): [#3171] log the approval, the move to open and the first review round
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4792298608
 
 ## Processing Log
 
@@ -197,6 +197,7 @@ account outside the processed reviewers and was not processed; the maintainer wa
 - 2026-12-03 22:00 UTC - Replied on the five threads of F1-F5 (times in GitHub: 22:00:41 to 22:00:51 UTC); the reply URLs are in the detail entries.
 - 2026-12-03 22:01 UTC - Resolving the threads of F1, F3 and F5 also resolved the five new F6-F10 threads by mistake, because the thread list held them; the five were reopened at once. F2 and F4 were already resolved by CodeRabbit.
 - 2026-12-03 22:15 UTC - Added F6-F10 and committed the fixes for F6, F8, F9 and F10 (F7 is NO_ACTION, see its detail entry).
+- 2026-12-03 22:16 UTC - Replied on the F6-F10 threads after pushing head ac97dfa45 (reply URLs in the detail entries) and resolved those five threads; the validator then reported F7's resolution reference, now its reply URL.
 
 ## Completion Rules
 
