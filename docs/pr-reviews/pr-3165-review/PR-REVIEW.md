@@ -65,7 +65,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Current-tree verification: Counted `amended` in `docs/adrs/index.md`: 5 rows. Read decision 5 and Out of Scope in the spec: both state the outcome.
 - Resolution reference: docs(issues): [ADR maintenance] address CodeRabbit findings on index markers, task table and completion review
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4786184192
 
 ### F2 - Add task dependencies and focused verification
 
@@ -78,7 +78,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Current-tree verification: Read the Implementation Plan and Commit Points tables in the spec: T1 names the ADR only; the index row appears only in T3.
 - Resolution reference: docs(issues): [ADR maintenance] address CodeRabbit findings on index markers, task table and completion review
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4786184839
 
 ### F3 - Define the completion-review decision
 
@@ -91,12 +91,13 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Current-tree verification: Read the Implementation Completion Review section in the spec: the three conditions are present.
 - Resolution reference: docs(issues): [ADR maintenance] address CodeRabbit findings on index markers, task table and completion review
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4786185495
 
 ## Processing Log
 
 - 2026-12-03 14:25 UTC - Started audit before the first reply. Review 6171592997 by `claude[bot]` is not from a listed reviewer account and was not processed; the maintainer was told.
 - 2026-12-03 14:25 UTC - CodeRabbit comment 7381290062 is a review-in-progress notice and carries no finding.
+- 2026-12-03 14:29 UTC - Fixes (commit f10cf43f7's parent) and this audit were pushed; replied to F1 to F3 and recorded the reply URLs. Threads are resolved after the validator runs.
 
 ## Completion Rules
 
