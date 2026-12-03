@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3145-e2e-panic-detection-json-record/ISSUE.md
-last-updated-utc: "2026-12-03 09:51"
+issue-spec: docs/issues/closed/3145-e2e-panic-detection-json-record/ISSUE.md
+last-updated-utc: "2026-12-03 11:41"
 ---
 
 # Manual Verification Evidence
