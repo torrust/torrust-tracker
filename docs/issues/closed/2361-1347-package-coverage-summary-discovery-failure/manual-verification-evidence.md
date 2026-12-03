@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/2361-1347-package-coverage-summary-discovery-failure/ISSUE.md
-last-updated-utc: "2026-12-03 07:07"
+issue-spec: docs/issues/closed/2361-1347-package-coverage-summary-discovery-failure/ISSUE.md
+last-updated-utc: "2026-12-03 12:12"
 ---
 
 # Manual Verification Evidence
