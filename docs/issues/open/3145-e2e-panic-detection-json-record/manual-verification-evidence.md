@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3145-e2e-panic-detection-json-record/ISSUE.md
-last-updated-utc: "2026-12-03 09:22"
+last-updated-utc: "2026-12-03 09:32"
 ---
 
 # Manual Verification Evidence
@@ -53,7 +53,7 @@ TORRUST_TRACKER_CONFIG_TOML_PATH=share/default/config/tracker.development.sqlite
   timeout -s INT 10 ./target/debug/torrust-tracker > .tmp/clean.stdout 2> .tmp/clean.log
 ```
 
-Standard output was empty, and `.tmp/clean.log` held 133 lines, every one a record with `"kind":"log"`. A temporary test (removed afterwards) read that file and called the check:
+Standard output was empty, and the log, kept as [`evidence/clean-run.log`](evidence/clean-run.log) (the run wrote it to `.tmp/clean.log`), held 133 lines, every one a record with `"kind":"log"`. A temporary test (removed afterwards) read that file and called the check:
 
 ```rust
 let logs = std::fs::read_to_string(".tmp/clean.log").unwrap();

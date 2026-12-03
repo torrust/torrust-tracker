@@ -108,6 +108,7 @@ A unit test of the extracted function in `tracker_container.rs`: it is the causa
 - 2026-12-02 18:03 UTC - Claude Code (Sonnet 5.5) - Spec approved by the maintainer; issue #3145 created.
 - 2026-12-02 18:09 UTC - Claude Code (Sonnet 5.5) - Fix, tests and manual verification done in the commit `fix(e2e): [#3145] detect the JSON panic record in the tracker logs`; no retrospective needed: the plan held, with no design change or surprise.
 - 2026-12-03 09:22 UTC - Claude Code (Sonnet 5.5) - Review round 1 of PR 3153: M2 repeated with a real recorded run, the acceptance criteria unticked until a reviewer confirms them, Arrange-Act-Assert comments added to the tests.
+- 2026-12-03 09:32 UTC - Claude Code (Sonnet 5.5) - Review round 2 of PR 3153: the captured clean-run log is kept in `evidence/clean-run.log`.
 
 ## Acceptance Criteria
 
