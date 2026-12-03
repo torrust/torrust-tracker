@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3145-e2e-panic-detection-json-record/ISSUE.md
-last-updated-utc: "2026-12-03 09:32"
+last-updated-utc: "2026-12-03 09:51"
 ---
 
 # Manual Verification Evidence
@@ -11,7 +11,7 @@ last-updated-utc: "2026-12-03 09:32"
 - Date and time (UTC): V1 on 2026-12-02 at 18:05; V2 on 2026-12-03 at 09:19
 - Artifact under test: the PR commit `fix(e2e): [#3145] detect the JSON panic record in the tracker logs`
 - Operating system / environment: Linux, stable Rust toolchain, no Docker needed (the check is a pure function over the log text)
-- Setup: two temporary tests, removed afterwards (`git status` showed only the intended changes). The first installed the real `panic_record` of `src/bootstrap/logging/report.rs` as the panic hook and wrote the record of a real panic to a file. The second fed that file to the old text check and to the new check.
+- Setup: three temporary tests, removed afterwards (`git status` showed only the intended changes). V1 used two of them: the first installed the real `panic_record` of `src/bootstrap/logging/report.rs` as the panic hook and wrote the record of a real panic to a file, and the second fed that file to the old text check and to the new check. V2 used the third, and a run of the tracker binary with the development configuration and an existing SQLite folder; its setup is in the V2 section.
 
 ## Verification Processes
 
@@ -69,7 +69,7 @@ clean run says panic: false
 clean run plus a panic record says panic: true
 ```
 
-Status: DONE. This does not run `e2e_tests_runner` against a container: the check is the pure function that the runner calls on the output of `docker logs`, and the Docker E2E job of CI covers the runner itself (it was skipped on this pull request).
+Status: DONE. This does not run `e2e_tests_runner` against a container: the check is the pure function that the runner calls on the output of `docker logs`. In CI the `Docker E2E` job of `testing.yaml` skips itself on a pull request that targets `develop`, and the `Test (Docker) (release)` job of `container.yaml` runs `e2e_tests_runner` (it passed on the first head of this pull request), but neither job makes the tracker panic, so CI covers the clean path only. The detection of a panic rests on the unit tests and on V1.
 
 ### Regression test, red then green
 
