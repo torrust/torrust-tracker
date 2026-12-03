@@ -57,6 +57,12 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 | F7 | review-finding:pr-3165-f7 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3165-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3165-f9 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3165-f10 | coderabbitai[bot] | Minor | correctness | ORIGINAL | NO_ACTION | SUPERSEDED |
+| F11 | review-finding:pr-3165-f11 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3165-f12 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F13 | review-finding:pr-3165-f13 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3165-f14 | da2ce7 | Minor | link-integrity | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3165-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -132,7 +138,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Reviewer finding ID: NA
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4786512808
 - Concern: Decision 2 puts the section before `## References`, but 9 of 54 root ADRs have none, including `20260716000000`, the first case of M1.
-- Solution: Decision 2, AC2 and the T3 template task now say: before `## References`, or last when there is none.
+- Solution: Decision 2, AC2 and the T3 task now say: before `## References`, or last when there is none (T3 gained the rule in round 3, finding F15).
 - Current-tree verification: Counted root ADRs without a `## References` heading: 9 of 54. Read decision 2, AC2 and T3 in the spec.
 - Resolution reference: docs(issues): [ADR maintenance] address da2ce7 review on markers, placement and task ownership
 - Follow-up PR URL: NA
@@ -170,21 +176,101 @@ One row for each independent concern, from CodeRabbit inline comments (review 61
 - Source review ID: 6172172786
 - Reviewer finding ID: NA
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4786512839
-- Concern: Commit `dd216be79` changed the spec without a progress-log entry or an updated timestamp.
+- Concern: The commit "docs(issues): [ADR maintenance] address CodeRabbit findings on index markers, task table and completion review" changed the spec without a progress-log entry or an updated timestamp.
 - Solution: `last-updated-utc` is updated and two progress-log entries record rounds 1 and 2.
 - Current-tree verification: Read the front matter and the Progress Log of the spec.
 - Resolution reference: docs(issues): [ADR maintenance] address da2ce7 review on markers, placement and task ownership
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787395588
 
+### F10 - Allow OPEN for unresolved in-PR findings
+
+- PR number: 3165
+- Source review ID: 6173277161
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787355649
+- Concern: The OPEN definition in the Status Values text is limited to approved follow-up work, while the text and rows use it for unresolved in-PR findings.
+- Solution: No change. The Status Values block is the template text copied verbatim and lines 41 to 43 of it already cover a thread the current identity cannot resolve; no row of this audit uses OPEN now.
+- Current-tree verification: Read lines 28 to 30 and 41 to 43 of this record: the identity case is stated; `grep -c "| OPEN |"` on the rows prints 0.
+- Resolution reference: REPLY
+- Follow-up PR URL: NA
+- Reply URL: PENDING
+
+### F11 - Cite the fix commit subject, not its id, in the processing log
+
+- PR number: 3165
+- Source review ID: 6173277161
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787355673
+- Concern: A processing-log entry named a branch commit id, which a rebase would change.
+- Solution: The entry now cites the Conventional Commit subject; the rewrite is named in a correction entry of the log.
+- Current-tree verification: Searched the record for 9-hex ids: none remain.
+- Resolution reference: docs(pr-reviews): [PR 3165] address round 3 findings
+- Follow-up PR URL: NA
+- Reply URL: PENDING
+
+### F12 - The description states no validation performed
+
+- PR number: 3165
+- Source review ID: 6172172786
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3165#pullrequestreview-6172172786
+- Concern: The review body asked the PR description to state the validation performed, as open-pull-request requires.
+- Solution: The description now has a Validation section and a PR conversation comment states the change.
+- Current-tree verification: Read the PR description on GitHub: it lists the linter, spell-check and validator runs.
+- Resolution reference: COMMENT
+- Follow-up PR URL: NA
+- Reply URL: N/A
+
+### F13 - No row for the review-body finding of review 6172172786
+
+- PR number: 3165
+- Source review ID: 6173708679
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787691884
+- Concern: Review 6172172786 had seven findings; its body finding had no row, and the description was unchanged.
+- Solution: Row F12 records the review-body finding as NON_RESOLVABLE and the description is updated.
+- Current-tree verification: Read row F12 and its detail entry; read the description.
+- Resolution reference: docs(pr-reviews): [PR 3165] address round 3 findings
+- Follow-up PR URL: NA
+- Reply URL: PENDING
+
+### F14 - Three branch commit ids in the record
+
+- PR number: 3165
+- Source review ID: 6173708679
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787691897
+- Concern: The record cited three branch commit ids that a rebase would leave naming nothing.
+- Solution: The ids are replaced by Conventional Commit subjects.
+- Current-tree verification: Searched the record and the spec for 9-hex ids: none remain.
+- Resolution reference: docs(pr-reviews): [PR 3165] address round 3 findings
+- Follow-up PR URL: NA
+- Reply URL: PENDING
+
+### F15 - F6 and its reply claim T3 states the placement rule
+
+- PR number: 3165
+- Source review ID: 6173708679
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3165#discussion_r4787691915
+- Concern: T3 said only that the template shows where Amendments goes; the rule was in decision 2 and AC2.
+- Solution: T3 now states the rule, and the F6 text says T3 gained it in round 3. The reply r4787394046 stays as posted; the reply of this round corrects it.
+- Current-tree verification: Read task T3 in the spec: it states "before `## References`, or last when there is none".
+- Resolution reference: docs(issues): [ADR maintenance] state the Amendments placement rule in task T3
+- Follow-up PR URL: NA
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-03 14:25 UTC - Started audit before the first reply. Review 6171592997 by `claude[bot]` is not from a listed reviewer account and was not processed; the maintainer was told.
 - 2026-12-03 14:25 UTC - CodeRabbit comment 7381290062 is a review-in-progress notice and carries no finding.
-- 2026-12-03 14:29 UTC - Fixes (commit f10cf43f7's parent) and this audit were pushed; replied to F1 to F3 and recorded the reply URLs. Threads are resolved after the validator runs.
+- 2026-12-03 14:29 UTC - Fixes ("docs(issues): [ADR maintenance] address CodeRabbit findings on index markers, task table and completion review") and this audit were pushed; replied to F1 to F3 and recorded the reply URLs. Threads are resolved after the validator runs.
 - 2026-12-03 15:51 UTC - Round 2: review 6172172786 by `da2ce7` (CHANGES_REQUESTED, 14:52 UTC) has 6 findings, F4 to F9. CodeRabbit comments 4786217769 and 4786224121 only confirm F1 and F2 and carry no finding.
 - 2026-12-03 15:51 UTC - Correction: while resolving the F1 to F3 threads, the six `da2ce7` threads were resolved too, before they had been read. They were reopened right away and are processed here. The F1 rows and detail entries were also corrected in place (marker count 5 to 4, `Thread state` to RESOLVED); this entry names that rewrite.
-- 2026-12-03 15:55 UTC - Round 2 fixes and audit pushed (head a3de5e512); replied to F4 to F9 and recorded the reply URLs. The F4 to F9 threads are resolved after the validator runs.
+- 2026-12-03 15:55 UTC - Round 2 fixes and audit pushed (after "docs(pr-reviews): [PR 3165] record round 2 findings"); replied to F4 to F9 and recorded the reply URLs. The F4 to F9 threads are resolved after the validator runs.
+- 2026-12-03 16:19 UTC - Round 3: review 6173277161 by `coderabbitai[bot]` (threads r4787355649 and r4787355673, resolved by mistake with no reply, see the next entry) and review 6173708679 by `da2ce7` (3 inline findings; its body finding on the description is the earlier review's missing row, F12). Rows F10 to F15.
+- 2026-12-03 16:19 UTC - Correction: the two CodeRabbit threads of review 6173277161 were resolved in the same loop as round 2, without being read or answered. They are processed here. Entries rewritten in place: the processing-log entries of 14:29 and 15:55 now cite commit subjects instead of commit ids (F11, F14), and the F6 solution says T3 gained the rule in round 3 (F15).
 
 ## Completion Rules
 
