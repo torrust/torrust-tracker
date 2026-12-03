@@ -55,6 +55,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F9 | review-finding:pr-3153-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3153-f10 | da2ce7 | Nit | other | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F11 | review-finding:pr-3153-f11 | coderabbitai[bot] | Minor | other | ORIGINAL | NO_ACTION | SUPERSEDED |
+| F12 | review-finding:pr-3153-f12 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -181,7 +182,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source review ID: 6167319237
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3153#pullrequestreview-6167319237
-- Concern: Four replies cite `bc8fcfd69` or `7afd211e5`, ids that a rebase changes; the skill asks for the commit subject.
+- Concern: Four replies cite the branch commit id of two fix commits, ids that a rebase changes; the skill asks for the commit subject.
 - Solution: The four replies were edited to cite the commit subjects; this is an edit outside the tree.
 - Current-tree verification: Read the four replies with `gh-bot api repos/torrust/torrust-tracker/pulls/comments/<id>`: none holds a branch commit id.
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3153#issuecomment-7374449520
@@ -201,12 +202,26 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3153#discussion_r4782974321
 
+### F12 - The audit record cites two branch commit ids
+
+- PR number: 3153
+- Source review ID: 6167882237
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3153#discussion_r4783242448
+- Concern: The concern text of F10 quoted two branch commit ids, which a rebase rewrites, and the skill expects a record without them.
+- Solution: The concern text of F10 says "the branch commit id of two fix commits" and the record holds no branch commit id.
+- Current-tree verification: `grep -nE '\b[0-9a-f]{9}\b'` over `PR-REVIEW.md` and the issue folder finds no branch commit id of this pull request (the matches are the numeric review ids).
+- Resolution reference: docs(pr-reviews): [#3145] name the commits of F10 by subject in the audit of PR 3153
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3153#discussion_r4783259522
+
 ## Processing Log
 
 - 2026-12-03 09:25 UTC - Started the audit late: the replies to the review `6166096676` were posted before the record existed (F1 to F5).
 - 2026-12-03 09:54 UTC - The eight open threads were resolved before `validate-audit-record.py` ran, which the skill orders the other way round.
 - 2026-12-03 09:55 UTC - Created the record. The comment of `claude[bot]` (it says automated review is disabled for a fork), the rate-limit notice of `coderabbitai[bot]` and the two `ACK` comments hold no request and have no row.
 - 2026-12-03 10:03 UTC - Round 4 of the audit: F11 added for the review `6167514635`, declined with the reply of its thread.
+- 2026-12-03 10:26 UTC - F12 added for the review `6167882237`: the concern text of F10 no longer quotes branch commit ids.
 
 ## Completion Rules
 
