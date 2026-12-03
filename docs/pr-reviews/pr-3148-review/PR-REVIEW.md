@@ -32,7 +32,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its follow-up replies in reviews 6156908420 (F8) and 6157028000 (F9), and da2ce7 6166430950 (F10 to F20 inline, F21 from the review body). Round 3: the coderabbitai[bot] follow-up in review 6175113377 (F22) and da2ce7 6175487352 (F23 to F25 inline, F26 from the review body). The follow-up replies of coderabbitai[bot] in reviews 6156874765 (r4774333400, thread of F6) and 6156895275 (r4774350974, thread of F4) only confirm the fixes and ask for nothing, so they have no row. The `claude[bot]` review 6156271226 only says that automated review is disabled for fork pull requests and has no row. The rest of the da2ce7 review body is a summary and checks with no further request.
+Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its follow-up replies in reviews 6156908420 (F8) and 6157028000 (F9), and da2ce7 6166430950 (F10 to F20 inline, F21 from the review body). Round 3: the coderabbitai[bot] follow-up in review 6175113377 (F22) and da2ce7 6175487352 (F23 to F25 inline, F26 from the review body). Round 4: the coderabbitai[bot] follow-up in review 6175667619 (F27) and the Nit in the body of the approving da2ce7 review 6176042281 (F28). The coderabbitai[bot] summary comment 7354592005 and the da2ce7 ACK comment 7388317346 ask for nothing and have no row. The follow-up replies of coderabbitai[bot] in reviews 6156874765 (r4774333400, thread of F6) and 6156895275 (r4774350974, thread of F4) only confirm the fixes and ask for nothing, so they have no row. The `claude[bot]` review 6156271226 only says that automated review is disabled for fork pull requests and has no row. The rest of the da2ce7 review body is a summary and checks with no further request.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -62,6 +62,8 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 | F24 | review-finding:pr-3148-f24 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F25 | review-finding:pr-3148-f25 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 | F26 | review-finding:pr-3148-f26 | da2ce7 | Minor (inferred) | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F27 | review-finding:pr-3148-f27 | coderabbitai[bot] | Minor (inferred) | testing | RE_RAISE_OF:F22 | FIXED | RESOLVED |
+| F28 | review-finding:pr-3148-f28 | da2ce7 | Nit | testing | RE_RAISE_OF:F27 | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -403,6 +405,32 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#issuecomment-7387652692
 
+### F27 - T8 still says random input adds no new series
+
+- PR number: 3148
+- Source review ID: 6175667619
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3148#pullrequestreview-6175667619
+- Concern: A follow-up reply (inline comment r4789240056, https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789240056; it belongs to review 6175667619 and replies in the thread of F7, root r4774059382): M3 and AC7 now separate the bound for random input from the deterministic repeat, but T8 still says random peer ids and values add no new series.
+- Solution: T8 now names the two cardinality tests of AC7: random input keeps every label value in the closed sets and the series count within the product of the closed label sets, and only a repeat of the same fixed cases with new peer ids of one `other` prefix must add no new series. The script rationale was swept and says the same.
+- Current-tree verification: `grep -n 'no new series'` on the spec finds only T8's repeat clause; read T8, AC7 and the script section.
+- Resolution reference: docs(issues): align T8 of the rejection counter spec with the two cardinality tests of AC7
+- Follow-up PR URL: N/A
+- Reply URL: Pending reply
+
+### F28 - Align T8 with AC7
+
+- PR number: 3148
+- Source review ID: 6176042281
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3148#pullrequestreview-6176042281
+- Concern: The Nit in the body of the approving review: T8 (line 303) still says a test with random peer ids and values adds no new series, while AC7 asserts only the bound for random input; comment 4789240056 makes the same point and had no row or answer.
+- Solution: Same change as F27; F27 records comment 4789240056 and its thread has a reply.
+- Current-tree verification: Same as F27.
+- Resolution reference: docs(issues): align T8 of the rejection counter spec with the two cardinality tests of AC7
+- Follow-up PR URL: N/A
+- Reply URL: Pending reply
+
 ## Processing Log
 
 - 2026-12-03 17:29 UTC - Started audit late. Round 1 (coderabbitai[bot] review 6156559784, F1 to F7) was fixed in the commit `docs(issues): address review round 1 of the rejection counter spec` (committed 2026-12-02 18:33 UTC), and the seven replies were posted from 2026-12-02 18:36:51 UTC (first reply r4774120447) without this record, against the rule that the record exists before the first reply; the replies cited the commit id instead of its subject. All seven threads were resolved then. The CodeRabbit follow-ups 4774362336 (F8, 18:55 UTC) and 4774465848 (F9, 19:03 UTC) asked for more and stayed unanswered. The da2ce7 review 6166430950 (2026-12-03 08:51:46 UTC) was missed for about nine hours because the owning session stopped its poller after the hand-over; it was picked up only when the maintainer pointed at it.
@@ -410,6 +438,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - 2026-12-03 17:36 UTC - Pushed the two spec commits and `docs(pr-reviews): add the review audit record of PR 3148` (`git ls-remote` showed the new head). Then posted the 13 thread replies (2026-12-03 17:34:35 to 17:35:05 UTC: F8 and F9 on the threads of F2 and F7, F10 to F20 on their own threads), updated the PR description through the REST API (`gh-bot pr edit` failed on a GraphQL scope error) and posted the F21 response (17:35:24 UTC). `validate-audit-record.py --pr-number 3148` exited 0 (21 rows, 0 failures) with the reply URLs filled in; then resolved the 11 da2ce7 threads. A GraphQL refresh shows 18 threads, 0 unresolved. This entry is committed for a second push of the round, needed for the reply URLs.
 - 2026-12-03 18:02 UTC - Round 3: da2ce7 review 6175487352 (2026-12-03 17:59:21 UTC) has F23 to F25 inline and F26 in its body. F26 is right: the coderabbitai[bot] reply r4788805206 (17:35:58 UTC, F22) arrived after the round 2 replies and before the round 2 audit commit, and round 2 did not list the comments again for new follow-ups before that commit, so it was missed; it has a row now. Committed `docs(issues): make the rejection counter spec's flood check deterministic and classify negative HTTP byte counts` for F22 to F25; `linter markdown` and `linter cspell` passed before it and the pre-commit gate passed on it. This record goes in its own commit; no reply posted yet in this round.
 - 2026-12-03 18:08 UTC - Round 3: the first push of the two round 3 commits failed in the pre-push hook on one test (`it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails`, `AddrInUse`); the retry passed and `git ls-remote` showed the new head. Then posted the four thread replies (18:07:32 to 18:07:41 UTC: F22 on the thread of F7, which was already resolved, and F23 to F25 on their own threads) and the F26 response (18:07:43 UTC). No new comment or review had arrived since review 6175487352. `validate-audit-record.py --pr-number 3148` exited 0 (26 rows, 0 failures) with the reply URLs filled in; then resolved the three da2ce7 threads. A GraphQL refresh shows 21 threads, 0 unresolved. This entry is committed for a second push of the round, needed for the reply URLs.
+- 2026-12-03 18:37 UTC - Round 4: da2ce7 approved at 9bfd8384c (review 6176042281, 18:33:10 UTC) with one Nit (F28) and posted an ACK comment for that head (7388317346). Listed all reviews, review comments and issue comments again: the coderabbitai[bot] reply r4789240056 (review 6175667619, 18:08:58 UTC, F27) was the only other item without an answer; it came after the round 3 check for new comments and was missed. Committed `docs(issues): align T8 of the rejection counter spec with the two cardinality tests of AC7`; `linter markdown` and `linter cspell` passed before it and the pre-commit gate passed on it. These commits make the ACK on 9bfd8384c stale. This record goes in its own commit; no reply posted yet in this round.
 
 ## Completion Rules
 
