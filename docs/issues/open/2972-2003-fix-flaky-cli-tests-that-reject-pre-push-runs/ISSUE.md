@@ -9,7 +9,7 @@ github-issue: 2972
 spec-path: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
 branch: "2972-fix-flaky-cli-tests-that-reject-pre-push-runs"
 related-pr: null
-last-updated-utc: "2026-12-03 14:41"
+last-updated-utc: "2026-12-03 15:44"
 semantic-links:
   skill-links:
     - create-issue
@@ -366,6 +366,12 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 The loop of each scenario is the one decision D1 selects. The commands below are Option A.
 
+Each loop of M1 to M4 runs the whole test binary. It does not select one test with a name filter.
+Hypothesis H1 needs the other tests of the same binary: they run as threads of the same process
+and start child processes. A loop that runs one test alone cannot show that cause. The scenario
+counts the rounds in which its own test fails. A failure of another test of the binary is recorded
+in the same evidence section with its output.
+
 The expected results of M1 to M4 below are for a failure that was reproduced. For the other
 outcomes that this plan allows:
 
@@ -379,9 +385,9 @@ outcomes that this plan allows:
 
 | ID  | Scenario                             | Human-oriented command/steps                                                                                                                                                                                              | Expected Result                                                              | Status | Evidence                                     |
 | --- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | F1 before and after the fix          | While `cargo +stable test --workspace --all-targets --all-features` runs in a second terminal, repeat `cargo test -p wait-for-pr-review --test cli it_should_stop_on_sigterm_during_the_lookup` and count the failures.     | Before: at least one failure with its output. After: no failure.             | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | F2 before and after the fix          | Same load. Repeat `cargo test -p shipped-features-check --test cli it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output`.                                                              | As M1.                                                                       | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | F3 before and after the fix          | Same load. Repeat `cargo test -p wait-for-pr-review --test cli <the test found in T2>`.                                                                                                                                    | As M1.                                                                       | TODO   | `manual-verification-evidence.md` section V3 |
+| M1  | F1 before and after the fix          | While `cargo +stable test --workspace --all-targets --all-features` runs in a second terminal, repeat `cargo test -p wait-for-pr-review --test cli` and count the rounds in which `it_should_stop_on_sigterm_during_the_lookup_without_running_another_command` fails. | Before: at least one failure with its output. After: no failure.             | TODO   | `manual-verification-evidence.md` section V1 |
+| M2  | F2 before and after the fix          | Same load. Repeat `cargo test -p shipped-features-check --test cli` and count the rounds in which `it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output` fails. | As M1.                                                                       | TODO   | `manual-verification-evidence.md` section V2 |
+| M3  | F3 before and after the fix          | Same load. Repeat `cargo test -p wait-for-pr-review --test cli` and count the rounds in which the test found in T2 fails. | As M1.                                                                       | TODO   | `manual-verification-evidence.md` section V3 |
 | M4  | F4 before and after the fix          | Same load. Repeat `cargo test -p clippy-allow-reasons --test cli`.                                                                                                                                                         | As M1. A failure before the fix of T13 may show only `Git command failed`.   | TODO   | `manual-verification-evidence.md` section V4 |
 | M5  | The F4 failure message               | Make one fixture `git` command fail on purpose in a temporary local edit (not committed) and run `cargo test -p clippy-allow-reasons --test cli`.                                                                          | The failure message shows the `git` command and its stderr.                  | TODO   | `manual-verification-evidence.md` section V5 |
 | M6  | The pre-push hook                    | Run `./contrib/dev-tools/git/hooks/pre-push.sh` on the fixed branch.                                                                                                                                                       | Every step passes.                                                           | TODO   | `manual-verification-evidence.md` section V6 |
