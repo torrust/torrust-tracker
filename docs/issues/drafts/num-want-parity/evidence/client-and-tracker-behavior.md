@@ -27,7 +27,7 @@ community, and their behavior cannot be read from source. A forum report that uT
 | rtorrent (`rakshasa/libtorrent`) | Setting default `-1`. **HTTP: omits `numwant` when it is negative and on `stopped`**, so it never sends HTTP `-1`. **UDP: writes the raw `int32`**, so it sends `-1` as the default, also on `stopped` | [`src/tracker/tracker_http.cc#L315-L316`](https://github.com/rakshasa/libtorrent/blob/b744a492dfcf80dc703cb0eddc3888d95cc47908/src/tracker/tracker_http.cc#L315-L316), [`src/tracker/tracker_udp.cc#L306`](https://github.com/rakshasa/libtorrent/blob/b744a492dfcf80dc703cb0eddc3888d95cc47908/src/tracker/tracker_udp.cc#L306), default in [`src/tracker/tracker_list.h#L130`](https://github.com/rakshasa/libtorrent/blob/b744a492dfcf80dc703cb0eddc3888d95cc47908/src/tracker/tracker_list.h#L130) and the rtorrent setting in [`rtorrent src/command_tracker.cc#L135`](https://github.com/rakshasa/rtorrent/blob/e33ccc36ad0d0b7969a7d20a4935f091dd8e6d5f/src/command_tracker.cc#L135) |
 | anacrolix/torrent (UDP client library) | Its documentation says `-1` means default. This is the library's API comment, not a measured value sent by an application | [`tracker/udp/announce.go#L24`](https://github.com/anacrolix/torrent/blob/96621c09c69b56b86e44014ce4c102faa1712e9f/tracker/udp/announce.go#L24) |
 
-Finding: four widely used clients send `0` on purpose to mean "no peers" (libtorrent, Transmission, aria2, and so every
+Finding: three widely used clients send `0` on purpose to mean "no peers" (libtorrent, Transmission and aria2, and so every
 client built on libtorrent). None of the sources read sends `0` to mean "default". The default is expressed by omitting the
 field or, on UDP, by `-1`.
 
