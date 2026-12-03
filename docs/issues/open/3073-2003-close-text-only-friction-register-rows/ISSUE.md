@@ -9,7 +9,7 @@ github-issue: 3073
 spec-path: docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
 branch: "3073-close-text-only-friction-register-rows"
 related-pr: 3079
-last-updated-utc: "2026-12-02 01:24"
+last-updated-utc: "2026-12-03 07:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -218,7 +218,7 @@ Tick a row when its commit is on the branch. The line numbers below were checked
 `docs/skills/semantic-skill-link-convention.md` and `.claude/skills/write-markdown-docs/SKILL.md`:
 
 - [x] `link-convention-issue-spec-rule-restated-thrice` (convention 28, 301-302), *amended*: the marker table and the maintenance workflow link Issue-spec lifecycle instead of restating it; the amendment names the class as a document that keeps the key, which covers both kinds the rule names, those in the issue's folder and those whose template prescribes the key.
-- [x] `semantic-link-convention-skill-placement-unstated` (convention, insert after 95): an Agent Skill or agent profile nests the block under `metadata`, and the frontmatter validator reads only that nested block in those files.
+- [x] `semantic-link-convention-skill-placement-unstated` (convention, insert after 95): an Agent Skill nests the block under `metadata`, and the frontmatter validator reads only that nested block in `SKILL.md` files. Agent profiles use top-level `semantic-links` under the current ownership rule.
 - [x] `write-markdown-docs-checklist-requires-optional-frontmatter` (write-markdown-docs 132): the checklist asks for frontmatter where the document type requires it, as the skill's own Frontmatter section does.
 
 ### T12 - Actions-update skill (3)
