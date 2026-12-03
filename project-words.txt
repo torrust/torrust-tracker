@@ -658,6 +658,7 @@ whitespaces
 withf
 wordexp
 worktree
+worktrees
 writeln
 xxxxxxxxxxxxxxxxxxxxd
 yyyyyyyyyyyyyyyyyyyyd
