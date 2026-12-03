@@ -153,6 +153,7 @@ F1 to F7 are the seven inline comments of da2ce7's review 6171476729 (`APPROVED`
 - 2026-12-03 14:22 UTC - Not processed: review 6171082328 by `claude[bot]` (13:51 UTC), which is not a listed reviewer; the maintainer was told. Comment 7380495412 by `coderabbitai[bot]` (13:51 UTC) is a rate-limit notice with no finding.
 - 2026-12-03 14:26 UTC - Pushed the seven fix commits (committed 14:15 to 14:21 UTC; the push finished before the first reply). Replied to the seven threads (14:25:09 to 14:25:24 UTC) and recorded the reply URLs. `validate-audit-record.py --pr-number 3162` reported ok for 7 rows before the threads were resolved. Resolved the threads (14:26 UTC); a GraphQL refresh shows 7 threads and no unresolved thread.
 - 2026-12-03 14:29 UTC - Correction: the commit `docs(pr-reviews): [#2003] record round 1 in the review audit of PR #3162` carries this record with the reply URLs but with the seven rows still `OPEN` and without the 14:26 entry, because the edit that set them failed and the commit ran anyway. The next commit sets the rows to `RESOLVED` and adds these two entries. Any commit of this record after review 6171476729 makes its approval refer to an earlier head.
+- 2026-12-03 14:30 UTC - Correction: the entry stamped 2026-12-03 14:29 UTC was written at 14:27 UTC with an estimated time, and its commit was made at 2026-12-03T14:27:25Z. The entry is kept unchanged. This entry's time comes from `date -u`.
 
 ## Completion Rules
 
