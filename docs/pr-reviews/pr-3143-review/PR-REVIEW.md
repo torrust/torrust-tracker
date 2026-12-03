@@ -34,6 +34,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 Reviews processed: coderabbitai[bot] 6156637540 (COMMENTED; F1 to F4, inline) and da2ce7 6166115542 (COMMENTED; F5 from its body, F6 to F15 inline). The rest of the da2ce7 review body is a summary and verdict with no request. The `claude[bot]` review 6156317769 only says that its automated review is disabled for fork pull requests and has no row; CodeRabbit's summary in the PR description has no finding.
 
+Round 2: coderabbitai[bot] 6169874182 (COMMENTED; F16, inline, missed in round 1) and da2ce7 6170267010 (COMMENTED; F17 from its body, F18 to F20 inline). The coderabbitai[bot] reviews 6169934062 and 6169980272 have empty bodies and carry the replies 4784752768 and 4784788712 on the F4 and F1 threads; both confirm a fix and make no request, so they have no row. The rest of the da2ce7 body is a summary, checks and notes with no further request; its note that the sibling spec PRs are not on `develop` is reflected in the spec.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3143-f1 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
@@ -51,6 +53,11 @@ Reviews processed: coderabbitai[bot] 6156637540 (COMMENTED; F1 to F4, inline) an
 | F13 | review-finding:pr-3143-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3143-f14 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3143-f15 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3143-f16 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3143-f17 | da2ce7 | Minor (inferred) | testing | RE_RAISE_OF:F16 | FIXED | NON_RESOLVABLE |
+| F18 | review-finding:pr-3143-f18 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3143-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3143-f20 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -249,12 +256,80 @@ Reviews processed: coderabbitai[bot] 6156637540 (COMMENTED; F1 to F4, inline) an
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3143#discussion_r4784690486
 
+### F16 - UDP boundary tests can pass without exercising socket truncation
+
+- PR number: 3143
+- Source review ID: 6169874182
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3143#discussion_r4784709643
+- Concern: T5 allowed UDP tests through `handle_packet`, which bypass the receive buffer; under B such a test can pass while a 75-hash datagram over the socket is still truncated and accepted, and under A a parser counter has the same blind spot.
+- Solution: T5 now requires at least one UDP test that sends a 75-hash datagram through the socket and `Receiver` and asserts the selected outcome (the existing UDP contract test today: keep under A and C, rewrite under B), and limits `handle_packet` tests to the parser cap.
+- Current-tree verification: Read `packages/udp-server/tests/server/contract.rs` (the 75-hash contract test sends through a UDP client to a started server) and the `handle_packet` test in `packages/udp-server/src/handlers/mod.rs`; read the T5 row of `docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md`.
+- Resolution reference: docs(issues): require a socket-level UDP boundary test in the scrape cap plan
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3143#discussion_r4785161997
+
+### F17 - Thread 4784709643 has no reply, row or resolution
+
+- PR number: 3143
+- Source review ID: 6170267010
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3143#pullrequestreview-6170267010
+- Concern: The review body says thread 4784709643 was opened before the round-1 audit commit and has no reply, row or resolution, and that the last sentence of T5 reads as if a parser-level test were enough.
+- Solution: Same current-tree change as F16 (re-raise): T5 fixed as in F16; the thread got its reply and row (F16).
+- Current-tree verification: Read the T5 row of `docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md`; the thread of 4784709643 has a reply from josecelano-bot.
+- Resolution reference: docs(issues): require a socket-level UDP boundary test in the scrape cap plan
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3143#issuecomment-7379431849
+
+### F18 - The list of existing tests leaves out two HTTP parser tests
+
+- PR number: 3143
+- Source review ID: 6170267010
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3143#discussion_r4785014864
+- Concern: Two HTTP parser tests send 101 parameters and expect 100 back and would fail under B or C; a third sends 101 parameters and expects `InvalidInfoHashParam`, whose outcome under B depends on whether count or values are checked first.
+- Solution: Added the three tests to the list, said what each asserts under B or C, proposed (for the maintainer to confirm with open question 6) checking the count first plus a new 100-parameter invalid-value test, extended open question 6 and AC4.
+- Current-tree verification: Read the five tests of the `limit` module in `packages/http-protocol/src/v1/requests/scrape.rs` and decision 4 of `docs/adrs/20261005124222_cap_scrape_info_hashes_per_protocol.md`.
+- Resolution reference: docs(issues): list the three HTTP parser tests that send 101 parameters in the scrape cap spec
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3143#discussion_r4785162492
+
+### F19 - Two counts in the verification text do not match the spec
+
+- PR number: 3143
+- Source review ID: 6170267010
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3143#discussion_r4785014886
+- Concern: The F2 verification said eight columns (the table has six) and the F14 verification said six tests (the spec named eight in five files); reply 4784689944 also said six.
+- Solution: Corrected both verifications in place with a correction entry in the Processing Log, and edited reply 4784689944. The sweep also corrected the F12 verification, which cited `container.rs` for `Event::TcpScrape`.
+- Current-tree verification: Read the task table header of `docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md` (six columns) and the round-1 list of tests (eight in five files); read the edited reply through the REST API.
+- Resolution reference: docs(pr-reviews): correct counts, a cited file and a commit id in the PR 3143 audit record
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3143#discussion_r4785162933
+
+### F20 - The log cites a branch commit id, and so does the description
+
+- PR number: 3143
+- Source review ID: 6170267010
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3143#discussion_r4785014913
+- Concern: The 12:29 log entry, the PR description and the fourteen round-1 replies cited a PR-branch commit id, which the `open-pull-request` skill forbids in durable references.
+- Solution: The log entry names the commit by its subject (correction entry appended); the PR description was edited through the REST API; the fourteen replies and the round-1 PR conversation response were edited through the REST API to drop the id.
+- Current-tree verification: Ran the commit-id check of the `open-pull-request` skill against `torrust/develop` before the push: no output. Listed the bot's review comments and PR comments through the REST API: none contains the id.
+- Resolution reference: docs(pr-reviews): correct counts, a cited file and a commit id in the PR 3143 audit record
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3143#discussion_r4785163386
+
 ## Processing Log
 
 - 2026-12-03 12:29 UTC - Six signed fix commits pushed to the fork; `git ls-remote` showed the pushed head, the commit `docs(issues): use the manifest package names in the scrape cap test command`. Updated the PR description with a validation paragraph (F6), REST `updated_at` 2026-12-03T12:29:31Z.
 - 2026-12-03 12:30 UTC - Posted the PR conversation response for F5 and F6 (created 12:30:02Z) and replies on the fourteen inline threads (created 12:30:10Z to 12:30:42Z).
 - 2026-12-03 12:31 UTC - The thread fetch showed that coderabbitai[bot] had already resolved its four threads (F1 to F4) itself. Resolved the ten da2ce7 threads (F6 to F15) after a `reply-status` check (`all_replied`); a GraphQL refresh shows 14 threads and 0 unresolved. Created this audit record after the replies, a late start: the skill asks for it before the first reply. F5 has no thread (`NON_RESOLVABLE`). This audit commit stays local and goes up with the next push of the branch.
 - 2026-12-03 13:05 UTC - Correction (round 2, da2ce7 review 6170267010): rewrote four statements in place. The F2 verification said "eight columns" (the table has six); the F14 verification said "the six named tests" (eight tests in five files); the F12 verification cited `packages/http-core/src/container.rs` for `Event::TcpScrape`, where it appears only in tests (it is sent in `packages/http-core/src/services/scrape.rs`); and the 12:29 entry named the pushed head by its commit id, which the `open-pull-request` skill forbids in durable records, so it now names the commit by its subject. The other entries are unchanged.
+- 2026-12-03 13:08 UTC - Edited the fourteen round-1 replies and the round-1 PR conversation response through the REST API to drop the branch commit id (F20, and "six" to "eight" in the F14 reply for F19), and the PR description's validation paragraph (F20).
+- 2026-12-03 13:10 UTC - Round 2: pushed three signed spec commits and the audit correction commit; `git ls-remote` showed the pushed head, the commit `docs(pr-reviews): correct counts, a cited file and a commit id in the PR 3143 audit record`.
+- 2026-12-03 13:11 UTC - Posted the PR conversation response for F17 (created 13:10:51Z) and replies on the threads of F16, F18, F19 and F20 (13:11:05Z to 13:11:13Z). coderabbitai[bot] had resolved the F16 thread itself; resolved the F18 to F20 threads after a `reply-status` check (`all_replied`). A GraphQL refresh shows 18 threads and 0 unresolved. F16's thread (review 6169874182, 2026-12-03 12:32Z) was missed in round 1: it arrived after that round's thread fetch and had no reply or row until now, a late start for that finding.
 
 ## Completion Rules
 
