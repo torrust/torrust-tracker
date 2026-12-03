@@ -210,7 +210,12 @@ counter were never incremented:
 
 - HTTP parser, `packages/http-protocol/src/v1/requests/scrape.rs`:
   `it_should_keep_all_100_info_hashes_when_the_request_has_exactly_100`,
-  `it_should_keep_only_the_first_100_info_hashes_in_request_order_when_the_request_has_101`.
+  `it_should_keep_only_the_first_100_info_hashes_in_request_order_when_the_request_has_101`,
+  `it_should_ignore_an_invalid_info_hash_after_the_first_100_without_validating_it` and
+  `it_should_count_repeated_info_hashes_toward_the_limit_of_100` (both send 101 parameters and
+  expect the first 100 back), and
+  `it_should_still_fail_for_an_invalid_info_hash_within_the_first_100` (101 parameters, the
+  invalid one first; expects `InvalidInfoHashParam`).
 - HTTP server contract,
   `packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_scrape_request.rs`:
   `should_return_only_the_first_100_files_when_the_request_has_101_infohashes`.
@@ -222,6 +227,20 @@ counter were never incremented:
   `it_should_scrape_only_the_first_74_info_hashes_of_a_payload_with_75`.
 - UDP server contract, `packages/udp-server/tests/server/contract.rs`:
   `should_return_only_the_first_74_torrent_stats_when_the_request_has_75_info_hashes`.
+
+Under B or C, every HTTP parser test above that sends 101 parameters changes, not only the two
+that assert truncation in their names:
+
+- `it_should_ignore_an_invalid_info_hash_after_the_first_100_without_validating_it`: what it
+  asserts is decided by open question 6 (is a request with an invalid value past the cap refused
+  for its count, or is the value still not read?).
+- `it_should_count_repeated_info_hashes_toward_the_limit_of_100`: expects the over-cap error, since
+  duplicates count toward the cap (decision 4 of the scrape cap ADR).
+- `it_should_still_fail_for_an_invalid_info_hash_within_the_first_100`: the error it gets depends on
+  whether the parser checks the count or the values first. Proposed, for the maintainer to confirm
+  with open question 6: check the count first, before any value is decoded, so this test expects
+  the over-cap error, and a new test with exactly 100 parameters, one of them invalid, keeps the
+  `InvalidInfoHashParam` check.
 
 ## Commit Points
 
@@ -266,7 +285,7 @@ final increment, before final verification, commit, or pull request.
 - [ ] AC1: The over-cap scrape policy is decided by the maintainer and recorded with the evidence from T1.
 - [ ] AC2: If kept (A): the tolerance is registered in the ADR (tolerated value, normalized-to value, evidence, metric, "reconsider when"), and a counter makes each truncated scrape observable on HTTP. The counter is emitted as an objective event (tolerance ADR rule 5), the truncating code carries a comment that links to the tolerance ADR (rule 4), and a parity test sends the same counts through both protocols (rule 7). For UDP the counter exists, or the spec and docs state why it cannot observe the wire case.
 - [ ] AC3: If rejected (B or C): an over-cap scrape on the chosen protocols gets an error response and does not reach `tracker-core`; the other protocol's behavior is documented.
-- [ ] AC4: Tests pin the chosen behavior at HTTP 100/101 and UDP 74/75 with literal counts. The existing truncation tests listed under "Implementation Plan" already pass on `develop`, so this criterion is met only by T5's additions: under A, a test that fails when a truncated scrape is not counted and one showing that 100 or 74 hashes are not counted; under B or C, the listed tests rewritten for rejection on the protocols that reject.
+- [ ] AC4: Tests pin the chosen behavior at HTTP 100/101 and UDP 74/75 with literal counts. The existing truncation tests listed under "Implementation Plan" already pass on `develop`, so this criterion is met only by T5's additions: under A, a test that fails when a truncated scrape is not counted and one showing that 100 or 74 hashes are not counted; under B or C, the listed tests rewritten for rejection on the protocols that reject, including the three HTTP parser tests that send 101 parameters without saying so in their names.
 - [ ] AC5: Documentation that states the scrape limit matches the final behavior.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
@@ -343,7 +362,10 @@ None planned.
    protocol", already cover C (HTTP rejects above 100, UDP truncates above 74), or does C need an
    explicit exception?
 6. Should the HTTP rule "values past the cap are not decoded or validated" stay, or should the
-   parameters past the cap at least be counted?
+   parameters past the cap at least be counted? Under B or C this also fixes the order of the
+   checks (count or values first) and so what
+   `it_should_ignore_an_invalid_info_hash_after_the_first_100_without_validating_it` and
+   `it_should_still_fail_for_an_invalid_info_hash_within_the_first_100` assert.
 
 ## Implementation Completion Review
 
