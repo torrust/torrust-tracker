@@ -500,7 +500,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: `resolve_remote_client_addr` in `packages/http-protocol/src/v1/services/peer_ip_resolver.rs` picks `ResolvedIp::FromXForwardedFor` when reverse-proxy mode is enabled and takes the port from the connection info; `client_port()` in `packages/http-core/src/event.rs` returns `Option<u16>`.
 - Resolution reference: docs(issues): name the resolved client address in the rejection event's connection context
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789912143
 
 ### F34 - The append-only log still holds a branch commit id
 
@@ -511,9 +511,9 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Concern: A follow-up reply (inline comment r4789804924, https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789804924; it belongs to review 6176370651 and replies in the thread of F32, root r4789685924): the correction is durable, but the round 4 entry still cites a branch commit id; the append-only rule and the no-branch-id rule conflict, and the maintainer should decide.
 - Solution: Not changed: rewriting the round 4 entry would break the append-only rule of this record, and keeping it leaves one branch commit id that the appended correction names durably. The maintainer decides; the thread stays open until then. The reply also notes that the repository's `pre-push.sh` has no commit-id check.
 - Current-tree verification: `grep -n 'commit' contrib/dev-tools/git/hooks/pre-push.sh` shows no commit-id step; the round 4 entry still has the id and the correction entry follows it.
-- Resolution reference: Pending reply
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789913269
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789913269
 
 ## Processing Log
 
@@ -528,6 +528,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - 2026-12-03 18:48 UTC - Round 5: coderabbitai[bot] review 6176223111 (18:45:28 UTC, on the round 4 rows commit) has four inline findings, F29 to F32; the round 4 GraphQL refresh ran before it arrived. Listed all reviews, review comments and issue comments again at 18:46 UTC: nothing else after 18:33:20 UTC besides this review and my own replies. Committed `docs(issues): define the rejection event's context fields and the benchmark tolerance rule` for F29 and F30; `linter markdown` and `linter cspell` passed before it and the pre-commit gate passed on it. F31 was fixed by the round 4 completion commit and CodeRabbit resolved its thread. This record goes in its own commit; no reply posted yet in this round.
 - 2026-12-03 18:53 UTC - Round 5: pushed the round 5 commits (`git ls-remote` showed the new head), then posted the four thread replies (18:52:55 to 18:53:02 UTC). `validate-audit-record.py --pr-number 3148` exited 0 (32 rows, 0 failures) with the reply URLs filled in; then resolved the threads of F29, F30 and F32 (F31's was already resolved by coderabbitai[bot]). This entry is committed for a second push of the round, needed for the reply URLs; the GraphQL refresh and the comment re-list run after that push.
 - 2026-12-03 18:59 UTC - Round 5, continued: the re-list after the round 5 completion push (18:57 UTC) found four coderabbitai[bot] replies posted between 18:50:05 and 18:54:57 UTC, during this round. Committed `docs(issues): name the resolved client address in the rejection event's connection context` for F33; `linter markdown` and `linter cspell` passed before it and the pre-commit gate passed on it. F34 waits for a maintainer decision. This record goes in its own commit; no reply posted yet for these four.
+- 2026-12-03 19:03 UTC - Round 5, continued: pushed the F33 and F34 commits (`git ls-remote` showed the new head), then posted four replies (19:02:58 to 19:03:06 UTC): r4789912143 (F33, thread of F29), r4789913269 (F34, thread of F32), and r4789911597 and r4789912702 answering the validator requests on the threads of F7 and F30. Reopened the thread of F32 for F34, which waits for the maintainer. `validate-audit-record.py --pr-number 3148` exited 0 with the reply URLs filled in. This entry is committed for a second push, needed for the reply URLs.
 
 ## Completion Rules
 
