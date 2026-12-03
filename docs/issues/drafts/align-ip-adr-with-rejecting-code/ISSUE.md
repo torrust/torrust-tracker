@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "{issue-number}-align-ip-adr-with-rejecting-code-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 16:36"
+last-updated-utc: "2026-12-03 16:38"
 semantic-links:
   skill-links:
     - create-issue
@@ -200,8 +200,10 @@ only the failure mode for a non-IP value changed, and the old ADR's closing para
 anticipated that change ("A future issue may choose to return an explicit parse error"). Its
 Alternatives and Evidence stay valid.
 
-Dependency: a separate session (no issue yet) is writing an ADR on how ADRs are patched and
-superseded. It will require a patch log inside each patched ADR (what was patched, when, why).
+Dependency: the spec "Record how the repository maintains ADRs (amend in place or supersede)", in
+[PR #3165](https://github.com/torrust/torrust-tracker/pull/3165) (open, not merged on 2026-12-03),
+plans one root ADR that decides when an ADR is patched in place and when it is superseded. It will
+require a patch log inside each patched ADR (what was patched, when, why).
 This issue's amendment follows that rule once it exists, so the amendment carries a patch-log
 entry, in the form that ADR sets. This spec does not define the form; see T2.
 
@@ -334,7 +336,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | T1  | DONE   | Maintainer confirms the behavior                  | Option A confirmed on 2026-12-03; the empty `ip=` first kept, then rejected the same day. Given by the maintainer outside GitHub, in the session that owns PR #3142, and recorded in PR comment 7385042131; see Decision and the progress log. |
 | T6  | TODO   | Reject an empty `ip=` (do this first, before T2)  | Red: the `empty` unit-test cases expect `PeerIpInvalid` under both policies and fail. Green: `select_peer_ip_with_policy` rejects `PeerIp::Empty`. The contract test has an empty `ip=` row. Doc-comments of `PeerIp::Empty` and of `use_ip_from_query_string` say the new behavior. The qBittorrent E2E jobs pass in CI. Follows the test-development loop below. |
-| T2  | TODO   | Amend the old ADR and the #2842 inventory row     | Amendment note with a patch-log entry and the Decision History table, corrected Decision/Context/Consequences; links resolve; `linter all` passes. Depends on the ADR on patching ADRs (see "In-place amendment or a new ADR"); if it is not accepted when T2 starts, ask the maintainer before writing the patch log. |
+| T2  | TODO   | Amend the old ADR and the #2842 inventory row     | Amendment note with a patch-log entry and the Decision History table, corrected Decision/Context/Consequences; links resolve; `linter all` passes. Depends on the ADR on patching ADRs planned by the spec of [PR #3165](https://github.com/torrust/torrust-tracker/pull/3165) (see "In-place amendment or a new ADR"); if that ADR is not accepted when T2 starts, ask the maintainer before writing the patch log. |
 | T3  | TODO   | Pin every row of the agreed behavior with tests   | After T6, a test exists for each row: absent, empty, literal with the override on and off, DNS name, invalid, bad percent encoding. Each added test follows the test-development loop below; stop for maintainer review after the last increment, before final verification and commit. If every test exists, record that and add none. |
 | T4  | TODO   | Fix stale wording in docs and comments            | `packages/axum-http-server/src/lib.rs` crate docs, the `ip` row of `docs/adrs/index.md` and step 10 of `packages/configuration/docs/migrate-v2-to-v3.md` fixed; `grep -rniE "silently\|ignored\|absent or empty"` over `docs/`, `packages/` and `src/` finds no stale statement of the current `ip` behavior. |
 | T5  | TODO   | Manual verification                               | M1a and M1b below recorded in `manual-verification-evidence.md` (the reproduction V1 is already there). |
@@ -385,6 +387,7 @@ final verification and commit.
 - 2026-12-03 16:02 UTC - Claude Code (Claude Fable 5.2) - Maintainer decision after both ACKs of head `8cb975bb8`: an empty `ip=` is rejected (it was kept in round 1), because `ip` is the only optional parameter whose empty value is accepted and no client evidence supports it. The issue now has one code change (T6, AC5, AC6); title, Goal, Background, Decision, Scope, Bug-Fix Process, Regression Test Strategy, plan, criteria, M1 expectations, risks and open questions 3 and 6 updated. The other parameters' behavior was read from the parser, not run.
 - 2026-12-03 16:05 UTC - Claude Code (Claude Fable 5.2) - Maintainer request: added the Decision History section (every answer to the `ip` question since 2026-07-16, with its reason and the reason it changed) and required T2 to copy it into the amended ADR (AC7), so the record outlives this spec.
 - 2026-12-03 16:36 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3142 (da2ce7, reviews 6172904604 and 6173912888): the Decision section, the Decision History row of review round 1, T1 and open questions 1 to 3 say that the maintainer gave his decisions outside GitHub, in the session that owns the PR, on 2026-12-03, and link PR comment 7385042131, which records them.
+- 2026-12-03 16:38 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3142 (da2ce7, review 6172904604): the dependency of T2 and of "In-place amendment or a new ADR" links PR #3165, the open spec for the ADR on amending and superseding ADRs.
 
 ## Acceptance Criteria
 
