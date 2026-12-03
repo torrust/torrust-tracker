@@ -88,7 +88,7 @@ The #2904 session reported on 2026-12-02 a wording conflict in `docs/templates/P
 - Status Values: "Disposition: `FIXED`, `NO_ACTION`, `SUPERSEDED`, `FOLLOW_UP`", and "For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only for a duplicate, superseded, or no-change concern."
 - Completion Rules: "For a duplicate, superseded, or no-change in-PR thread, reply exactly `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and `Thread state=SUPERSEDED`, then resolve it."
 
-Status Values lists `SUPERSEDED` as a disposition, and its pair `NO_ACTION`/`SUPERSEDED` can be read as two dispositions. Completion Rules use `SUPERSEDED` only as a thread state. No rule says when the disposition `SUPERSEDED` applies. In the audits on this tree, 265 rows are `NO_ACTION` with thread state `SUPERSEDED`, and 1 row has the disposition `SUPERSEDED`.
+Status Values lists `SUPERSEDED` as a disposition, and its pair `NO_ACTION`/`SUPERSEDED` can be read as two dispositions. Completion Rules use `SUPERSEDED` only as a thread state. No rule says when the disposition `SUPERSEDED` applies. In the audits on this tree (the Findings rows of the 490 `PR-REVIEW.md` files under `docs/pr-reviews/`), 271 rows are `NO_ACTION` with thread state `SUPERSEDED`, and 1 row has the disposition `SUPERSEDED`.
 
 **W9b: a thread may stay `OPEN`, and completion asks for none.**
 
@@ -164,7 +164,7 @@ No recommendation before the survey of task T3. The survey lists, for each speci
 - Option A: one fix in this issue. A declined thread that no earlier finding covers replies with a stated form without a finding ID, and the template and the skill say which disposition and thread state it gets. Status Values and Completion Rules are aligned for W9a and W9b in the same commit.
 - Option B: move W7 and W9 into #2362, which already rewrites the same sentence and owns the audit-contract rules, and keep this issue to W1 to W6.
 
-Recommendation: Option B. The fix chooses between status values that 302 audit rows already use in two ways (265 rows `NO_ACTION` with `SUPERSEDED`, 37 rows `NO_ACTION` with `RESOLVED`), which is a contract decision, and two issues that edit one sentence will conflict.
+Recommendation: Option B. The fix chooses between status values that 310 audit rows already use in two ways (271 rows `NO_ACTION` with `SUPERSEDED`, 39 rows `NO_ACTION` with `RESOLVED`), which is a contract decision, and two issues that edit one sentence will conflict.
 
 ## Architectural Decisions
 
