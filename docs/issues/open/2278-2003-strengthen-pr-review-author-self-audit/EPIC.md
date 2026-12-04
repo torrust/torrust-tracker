@@ -6,7 +6,7 @@ epic: 2003
 github-issue: 2278
 spec-path: docs/issues/open/2278-2003-strengthen-pr-review-author-self-audit/EPIC.md
 epic-owner: da2ce7
-last-updated-utc: "2026-10-13 12:32"
+last-updated-utc: "2026-12-03 13:35"
 semantic-links:
   skill-links:
     - create-issue
@@ -166,6 +166,7 @@ subissue specifications written before that date cite the earlier numbering (old
 | 9 | #[To be assigned] - Generate finding-detail skeletons from source comments | `docs/issues/open/{number}-2278-generate-finding-detail-skeleton/ISSUE.md` | TODO | PR #2270 tooling proposal 3. Consumes the thread data from 3 and the roster the validator enforces. Depends on 4 and 7. |
 | 10 | #[To be assigned] - Decide proportionate evidence for low-risk changes | `docs/issues/open/{number}-2278-proportionate-review-evidence/ISSUE.md` | TODO | PR #2272 proposals 3 and 4; F55 as a self-audit step; PR #2484 item 3 (non-blocking findings after an approval). Decision note first, maintainer approval, then the limited change. Depends on 5. |
 | 11 | #2362 - Reconcile the residual audit-contract rules from the PR #2313 post-merge review | `docs/issues/open/2362-2278-reconcile-residual-audit-contract-rules/ISSUE.md` | TODO | `review-finding:pr-2313-f4`, `-f5`, `-f6`, `-f7`, `-f9`, routed by #2347. Docs plus one pinned placeholder. Depends on 2; coordinates with 6 (pins) and 8 (copied-section byte-diff). |
+| 12 | #2982 - A review-round tool that runs start, check and publish in a fixed order | `docs/issues/open/2982-2278-review-round-tool/ISSUE.md` | TODO | From the retrospective of PR #2854 (issue #2853). One tool for the mechanical order of a review round; it reuses the thread tool of orders 3 and 4 and calls the validator of order 7. Filed on 2026-11-19 without a specification, which was written on 2026-12-03 and is not yet reviewed by the maintainer. The language decision of 2026-09-23 below applies to it: a Rust workspace crate under `contrib/dev-tools/`. Its placement inside `contrib/dev-tools/`, its write access to GitHub and its relation to order 5 (the self-audit gate, which stays a manual gate) are open decisions in the specification. Starts from the state after #2904, #2949 and #3037. |
 
 Subissue specifications are drafted one at a time as `docs/issues/drafts/2278-{slug}/ISSUE.md`
 and created only after maintainer approval, following the `create-issue` skill.
@@ -282,6 +283,7 @@ requests where possible; a fixture is used only when no real review produced the
 - 2026-10-08 17:28 UTC - da2ce7 - Answered review 5460432014 on PR #2494: the Decision Record, AC1 and References now cover the PR #2484 retrospective, and the matrix's pre-push sweep fails only on a current reference to a deleted or renamed path, allowing references marked historical.
 - 2026-10-09 11:16 UTC - da2ce7 - Carried the two findings that review 5467975631 on PR #2494 deferred to this change: R2 drops the References clause on when the PR #2484 retrospective reaches `develop`, since PR #2484 has merged, and R4 makes the PR #2484 sweep row's Disposition name its tree-wide tool checks Out of scope beside the deferred audit-body check.
 - 2026-10-13 12:32 UTC - da2ce7 - Maintainer approved the order 5 specification (PR #2431, merged as `c7aeaf46c`); created and linked subissue #2503 and moved its specification to `docs/issues/open/2503-2278-author-self-audit-gate/`.
+- 2026-12-03 13:35 UTC - AI assistant (Claude Code, Claude Fable 5.2, EPIC #2003 coordinator session) - Added order 12 (#2982, a review-round tool) with its open specification. The issue was filed on 2026-11-19 and linked as a GitHub sub-issue without a specification; the specification brings this file in step with GitHub. The GitHub issue body of this EPIC was replaced by a short pointer to this file on 2026-12-03 (maintainer).
 
 ## Acceptance Criteria
 
