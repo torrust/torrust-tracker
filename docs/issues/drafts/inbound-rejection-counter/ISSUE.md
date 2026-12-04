@@ -126,9 +126,14 @@ Task T0 is that review. It documents, in the issue folder:
 - the size of the `GET /api/v1/metrics` responses in JSON and in Prometheus text, before and with
   the new counters at that worst case;
 - the scrape cost (response time and bytes per scrape at that worst case);
-- the effect on Grafana dashboards (panels and queries that would gain series).
+- the effect on Grafana dashboards (panels and queries that would gain series);
+- a comparison of the exposure options of Open Question 10 (same endpoint always on, same endpoint
+  off by default behind a switch, or a separate internal endpoint).
 
-T2 does not start before the maintainer approves the T0 review (AC9).
+T0 reviews the final label contract: the labels kept and the closed value set of each label, as
+T1 settles them. T2 does not start before the maintainer approves the T0 review (AC9). If a later
+task changes a label or a closed value set, the review is updated for the new series bound and
+approved again before work continues.
 
 ## Scope
 
@@ -198,6 +203,8 @@ binding address type and family, `client_address_ip_family`, `client_address_ip_
 `public_url`) are kept only if the contract decides to keep them uniform; they multiply series by
 the number of listeners, which is bounded by the configuration, and by the closed IP family and
 type sets, not by clients. T6 and the series bound of AC7 count the label set this rule gives.
+Where the counter is exposed, and whether it is on by default, is subject to Open Question 10 and
+is settled in T0/T1 before implementation.
 
 The metric name does not repeat the protocol because the package prefix and the
 `server_binding_protocol` label already carry it, and a single query
@@ -338,13 +345,13 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                                           | Notes / Expected Output                                                                                                                                                  |
 | --- | ------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| T0  | TODO   | Cardinality and monitoring-load review (see Priority and Monitoring-Load Gate) | Documented worst-case series count per layer and per listener, `/api/v1/metrics` JSON and Prometheus response sizes, scrape cost and Grafana dashboard effect, from the labels this spec chooses. Output: an issue-local review document and the maintainer's approval. Blocks T2 onward (AC9). |
+| T0  | TODO   | Cardinality and monitoring-load review (see Priority and Monitoring-Load Gate) | Documented worst-case series count per layer and per listener, `/api/v1/metrics` JSON and Prometheus response sizes, scrape cost and Grafana dashboard effect, for the final label sets and closed values T1 settles, plus a comparison of the exposure options (Open Question 10). Output: an issue-local review document and the maintainer's approval; a later change to a label or a closed value set needs an updated review and a new approval. Blocks T2 onward (AC9). |
 | T1  | TODO   | Settle the event contract boundary with the maintainer         | Decision recorded (Open Questions 1, 2, 8): Option 1 or 2, shared or per-layer metric name, and the AC8 tolerance for the rejection-path microbenchmark. Output: updated spec, and ADR or amendment if needed. Blocks T2 onward.           |
 | T2  | TODO   | Closed `field` and `reason` enums on UDP and HTTP rejections   | `udp-protocol`, `udp-core`, `http-protocol` errors expose a bounded field and reason. HTTP needs a parser change for this: `extract_number_of_bytes_from_param` in `packages/http-protocol/src/v1/requests/announce.rs` refuses every bad `left`, `downloaded` or `uploaded` through `u64::from_str` with one `InvalidParam` error, so `-1` and `abc` look the same, while UDP reads an `i64` and refuses `-1` in `udp-core`. T2 makes HTTP classify a value that parses as a negative integer as `reason=negative` (as UDP does) and any other unparsable value with another reason of the closed set. Verified by unit tests per variant, built with the test-development loop below. Depends on T1.                                  |
 | T3  | TODO   | Bounded client-family derivation                               | One shared function from `PeerId` to a closed family name, in an in-tree package both producers depend on: `torrust-tracker-primitives` (`packages/primitives`), which `udp-core`, `udp-server`, `http-core` and `axum-http-server` already depend on and which already depends on the crates.io crate `torrust-peer-id` (no release of that external crate is needed); unit tests for every known client, `other`, `unknown`, built with the test-development loop below. Depends on T1.                                         |
 | T4  | TODO   | Rejection event and counter in `udp-server`                    | Event raised for parse-level and conversion-level rejections; listener increments the counter with the labels above; test that a malformed announce increments it, built with the test-development loop below. T2, T3 |
 | T5  | TODO   | Rejection event and counter in `http-core` / `axum-http-server`| Same for HTTP, including the parser/extractor failures that today skip the event bus; rejections before address resolution, or when resolution fails, get the connection context of Event and ownership (socket address, Open Question 9); tests built with the test-development loop below. T2, T3                                                                             |
-| T6  | TODO   | Expose and document the counter                                | Present in `GET /api/v1/metrics` in both formats (`format=json` and `format=prometheus`, per the stats and metrics endpoints ADR); `/api/v1/stats` unchanged; descriptions registered; doc page lists labels and their closed values. T4, T5                               |
+| T6  | TODO   | Expose and document the counter                                | Present in `GET /api/v1/metrics` in both formats (`format=json` and `format=prometheus`, per the stats and metrics endpoints ADR); `/api/v1/stats` unchanged; descriptions registered; doc page lists labels and their closed values. Endpoint and on/off default subject to Open Question 10, settled in T0/T1. T4, T5                               |
 | T7  | TODO   | Per-field parity tests                                         | One test per field in the ADR scope driving UDP and HTTP to accept/refuse including conversion; harness reusable by the per-leniency issues; built with the test-development loop below. T2                          |
 | T8  | TODO   | Performance and cardinality check                              | Measure with the instruments and pass rules of AC8 (rejection-path microbenchmark and end-to-end UDP load test), record every run in issue-local `performance-evidence.md`; the two cardinality tests of AC7: random peer ids and values keep every label value in the closed sets and the series count within the product of the closed label sets, and a repeat of the same fixed malformed cases with new peer ids of one `other` prefix adds no new series. The rejection-path microbenchmark is added in its own commit before any production change if none exists. T4, T5   |
 
@@ -406,6 +413,7 @@ owns the decision for its field; the parity test only pins the verdict that issu
 - 2026-12-03 18:58 UTC - Claude Code (Opus 5.5) - Addressed the CodeRabbit follow-up 4789807301: the connection context names the resolved client address (socket address over UDP; over HTTP from `X-Forwarded-For` in reverse-proxy mode, with an optional port).
 - 2026-12-04 19:13 UTC - Claude Code (Opus 5.5) - Addressed CodeRabbit review 6176644463 and the Nit of da2ce7 review 6177221222: the context of HTTP rejections without a resolved address (socket address, new Open Question 9), and one rule for the connection-context labels in Counter and Event and ownership.
 - 2026-12-04 19:26 UTC - Claude Code (Opus 5.5) - Added the maintainer's guidance given on 2026-12-04 in the coordinating session (relayed to this agent): not a priority now (`priority: p3`), and a cardinality and monitoring-load review (T0, AC9) approved before any implementation.
+- 2026-12-04 19:48 UTC - Claude Code (Opus 5.5) - Added Open Question 10 (audience and exposure), raised by the maintainer on 2026-12-04 in the coordinating session (relayed to this agent); no decision was taken. AC5, T6, Counter and the manual scenarios note that the endpoint and the on/off default follow it, and T0 compares the exposure options. Also addressed CodeRabbit comment 4805096743: T0 reviews the final label sets, and a later label change needs an updated review and approval (T0, gate section, AC9).
 
 ## Acceptance Criteria
 
@@ -424,7 +432,8 @@ owns the decision for its field; the parity test only pins the verdict that issu
       text (`format=prometheus`) with `# HELP` and `# TYPE`, as the
       [stats and metrics endpoints ADR](../../../adrs/20261105132341_define_the_stats_and_metrics_endpoints_and_require_help_and_type_in_prometheus_output.md)
       requires for new labelled metrics; `GET /api/v1/stats` is unchanged. Its labels and values are
-      documented.
+      documented. The endpoint and the on/off default are subject to Open Question 10 and are
+      settled in T0/T1 before implementation; AC5 follows that decision.
 - [ ] AC6: For each field of the list in Parity-test fields below there is a parity test that sends
       the same values through UDP and HTTP, including the wire-to-domain conversion, and asserts the
       same verdict (or records the documented wire-level difference). A test fails when a field of
@@ -456,7 +465,9 @@ owns the decision for its field; the parity test only pins the verdict that issu
       median multiplied by `1 + t`. Changing `t` after the after measurement is not allowed.
 - [ ] AC9: Before T2 starts, the T0 cardinality and monitoring-load review is documented (worst-case
       series count per layer and per listener, `/api/v1/metrics` JSON and Prometheus response sizes,
-      scrape cost, effect on Grafana dashboards) and the maintainer has approved it.
+      scrape cost, effect on Grafana dashboards, comparison of the exposure options) for the final
+      label sets and closed values, and the maintainer has approved it. A later change to a label or
+      a closed value set has an updated review and a new approval.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -476,6 +487,9 @@ owns the decision for its field; the parity test only pins the verdict that issu
 ### Manual Verification Scenarios
 
 Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+
+The scenarios read `/api/v1/metrics`, the current draft's exposure; if Open Question 10 settles
+another endpoint or an off-by-default switch, they use that endpoint with the counter enabled.
 
 | ID  | Scenario                                   | Human-oriented command/steps                                                                                              | Expected Result                                                                                         | Status | Evidence                                     |
 | --- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
@@ -581,6 +595,17 @@ Steps before M1, from the repository root:
 9. **Context of HTTP rejections without a resolved address.** Confirm that a rejection raised
    before `resolve_remote_client_addr` runs, or when it fails, uses the connection socket address
    as its client address (the proxy's address in reverse-proxy mode), or choose another source.
+10. **Audience and exposure.** Raised by the maintainer (josecelano) on 2026-12-04, not decided:
+    these metrics may serve tracker developers more than normal operators, and mixing them with
+    the user-facing metrics adds noise and series. Options:
+    (a) the same `GET /api/v1/metrics` endpoint, always on (the current draft);
+    (b) the same endpoint, off by default behind a configuration switch or feature toggle;
+    (c) a separate internal or diagnostics endpoint, optionally behind a toggle. This needs a
+    decision against the
+    [stats and metrics endpoints ADR](../../../adrs/20261105132341_define_the_stats_and_metrics_endpoints_and_require_help_and_type_in_prometheus_output.md),
+    whose Agreement 2 makes `/metrics` the supported endpoint for the extendable labelled metrics
+    and the place for new metrics.
+    The T0 review compares these options; the choice is settled in T0/T1 before implementation.
 
 ## Implementation Completion Review
 
