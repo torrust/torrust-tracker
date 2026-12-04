@@ -83,7 +83,7 @@ jobs:
 
       - id: tools
         name: Install Tools
-        uses: taiki-e/install-action@v2.90.11
+        uses: taiki-e/install-action@v2.90.12
         with:
           tool: cargo-llvm-cov, cargo-nextest
 
