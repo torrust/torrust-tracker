@@ -32,7 +32,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its follow-up replies in reviews 6156908420 (F8) and 6157028000 (F9), and da2ce7 6166430950 (F10 to F20 inline, F21 from the review body). Round 3: the coderabbitai[bot] follow-up in review 6175113377 (F22) and da2ce7 6175487352 (F23 to F25 inline, F26 from the review body). Round 4: the coderabbitai[bot] follow-up in review 6175667619 (F27) and the Nit in the body of the approving da2ce7 review 6176042281 (F28). The coderabbitai[bot] summary comment 7354592005 and the da2ce7 ACK comment 7388317346 ask for nothing and have no row. Round 5: coderabbitai[bot] review 6176223111 (F29 to F32, inline). Its follow-up replies: r4789807301 (review 6176373713, F33) and r4789804924 (review 6176370651, F34); r4789743117 (review 6176292219, thread of F7) and r4789796696 (review 6176359748, thread of F30) confirm the fixes and only ask for the audit validator to have run, which needs no change, so they have no row and are answered on their threads. The follow-up replies of coderabbitai[bot] in reviews 6156874765 (r4774333400, thread of F6) and 6156895275 (r4774350974, thread of F4) only confirm the fixes and ask for nothing, so they have no row. The `claude[bot]` review 6156271226 only says that automated review is disabled for fork pull requests and has no row. The rest of the da2ce7 review body is a summary and checks with no further request.
+Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its follow-up replies in reviews 6156908420 (F8) and 6157028000 (F9), and da2ce7 6166430950 (F10 to F20 inline, F21 from the review body). Round 3: the coderabbitai[bot] follow-up in review 6175113377 (F22) and da2ce7 6175487352 (F23 to F25 inline, F26 from the review body). Round 4: the coderabbitai[bot] follow-up in review 6175667619 (F27) and the Nit in the body of the approving da2ce7 review 6176042281 (F28). The coderabbitai[bot] summary comment 7354592005 and the da2ce7 ACK comment 7388317346 ask for nothing and have no row. Round 5: coderabbitai[bot] review 6176223111 (F29 to F32, inline). Its follow-up replies: r4789807301 (review 6176373713, F33) and r4789804924 (review 6176370651, F34); r4789743117 (review 6176292219, thread of F7) and r4789796696 (review 6176359748, thread of F30) confirm the fixes and only ask for the audit validator to have run, which needs no change, so they have no row and are answered on their threads. The coderabbitai[bot] replies 4789924755, 4789929367 and 4789934808 (19:04 UTC) asked for what the round 5 completion commit already held and have no row. Round 6: coderabbitai[bot] review 6176644463 (F35, F36) and the approving da2ce7 review 6177221222 (F37 inline); the four findings in that review's body each name the comment that carries them (F35, F34, F36, F37), so they have no rows of their own. The ACK comments 7390190330 (da2ce7) and 7409450995 (josecelano) ask for nothing and have no row. The follow-up replies of coderabbitai[bot] in reviews 6156874765 (r4774333400, thread of F6) and 6156895275 (r4774350974, thread of F4) only confirm the fixes and ask for nothing, so they have no row. The `claude[bot]` review 6156271226 only says that automated review is disabled for fork pull requests and has no row. The rest of the da2ce7 review body is a summary and checks with no further request.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -69,7 +69,10 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 | F31 | review-finding:pr-3148-f31 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F32 | review-finding:pr-3148-f32 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F33 | review-finding:pr-3148-f33 | coderabbitai[bot] | Minor (inferred) | correctness | RE_RAISE_OF:F29 | FIXED | RESOLVED |
-| F34 | review-finding:pr-3148-f34 | coderabbitai[bot] | Minor (inferred) | documentation | RE_RAISE_OF:F32 | FOLLOW_UP | OPEN |
+| F34 | review-finding:pr-3148-f34 | coderabbitai[bot] | Minor (inferred) | documentation | RE_RAISE_OF:F32 | NO_ACTION | SUPERSEDED |
+| F35 | review-finding:pr-3148-f35 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F36 | review-finding:pr-3148-f36 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | SUPERSEDED |
+| F37 | review-finding:pr-3148-f37 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -509,11 +512,50 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3148#pullrequestreview-6176370651
 - Concern: A follow-up reply (inline comment r4789804924, https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789804924; it belongs to review 6176370651 and replies in the thread of F32, root r4789685924): the correction is durable, but the round 4 entry still cites a branch commit id; the append-only rule and the no-branch-id rule conflict, and the maintainer should decide.
-- Solution: Not changed: rewriting the round 4 entry would break the append-only rule of this record, and keeping it leaves one branch commit id that the appended correction names durably. The maintainer decides; the thread stays open until then. The reply also notes that the repository's `pre-push.sh` has no commit-id check.
+- Solution: Not changed, by maintainer decision. The round 4 entry keeps the commit id and the appended correction names the approval durably. On 2026-12-04 the maintainer (josecelano) decided, in the coordinating session that started this agent, to keep the correction and not rewrite the append-only entry: old artifacts may not follow the latest rules, which is fine as an explicit, recorded exception and decision. It is an exception, not a rule violation to fix. No durable GitHub comment holds the decision; this record and the thread reply are its only written trace. The first reply on the thread (https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789913269) left the decision to the maintainer.
 - Current-tree verification: `grep -n 'commit' contrib/dev-tools/git/hooks/pre-push.sh` shows no commit-id step; the round 4 entry still has the id and the correction entry follows it.
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789913269
+- Resolution reference: Pending reply
 - Follow-up PR URL: N/A
-- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789913269
+- Reply URL: Pending reply
+
+### F35 - HTTP rejections before address resolution have no connection context
+
+- PR number: 3148
+- Source review ID: 6176644463
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4790016964
+- Concern: An HTTP parse rejection happens before `resolve_remote_client_addr` runs, and resolution fails in reverse-proxy mode without a valid `X-Forwarded-For`; the spec gave no context for either case, so AC2 and AC3 could not both hold.
+- Solution: Event and ownership and T5 now state that these rejections get their context from the connection socket address (`ResolvedIp::FromSocketAddr`), the only address that exists then, as the recommended source; in reverse-proxy mode that is the proxy's address. New Open Question 9 asks the maintainer to confirm the source.
+- Current-tree verification: `packages/axum-http-server/src/v1/handlers/announce.rs` takes `ExtractRequest` before `ExtractClientIpSources`; `resolve_remote_client_addr` is called in `packages/http-core/src/services/announce.rs` and `scrape.rs`; `ResolvedIp` has `FromXForwardedFor` and `FromSocketAddr`.
+- Resolution reference: docs(issues): state the context of unresolved HTTP rejections and one connection-label rule
+- Follow-up PR URL: N/A
+- Reply URL: Pending reply
+
+### F36 - The F32 row said RESOLVED while its thread was open for F34
+
+- PR number: 3148
+- Source review ID: 6176644463
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4790016976
+- Concern: The F32 row recorded `RESOLVED` while the shared thread had been reopened for F34.
+- Solution: No row change: the maintainer decided F34 and the shared thread is resolved again in this round, so the F32 row's `RESOLVED` is true.
+- Current-tree verification: GraphQL shows the thread of r4789685924 resolved after this round's resolution.
+- Resolution reference: Pending reply
+- Follow-up PR URL: N/A
+- Reply URL: Pending reply
+
+### F37 - Counter and Event and ownership disagree on the binding labels
+
+- PR number: 3148
+- Source review ID: 6177221222
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4790471935
+- Concern: Counter kept the binding IP, port and `public_url` labels only if the contract keeps them uniform, while Event and ownership mapped binding IP and port always.
+- Solution: Both now state one rule: `server_binding_protocol` always; the other connection-context labels (binding IP, port, binding address type and family, client address family and type, `public_url`) only if the contract keeps them uniform. Counter says T6 and the AC7 bound count the label set this rule gives.
+- Current-tree verification: Read Counter and Event and ownership of the spec.
+- Resolution reference: docs(issues): state the context of unresolved HTTP rejections and one connection-label rule
+- Follow-up PR URL: N/A
+- Reply URL: Pending reply
 
 ## Processing Log
 
@@ -529,6 +571,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - 2026-12-03 18:53 UTC - Round 5: pushed the round 5 commits (`git ls-remote` showed the new head), then posted the four thread replies (18:52:55 to 18:53:02 UTC). `validate-audit-record.py --pr-number 3148` exited 0 (32 rows, 0 failures) with the reply URLs filled in; then resolved the threads of F29, F30 and F32 (F31's was already resolved by coderabbitai[bot]). This entry is committed for a second push of the round, needed for the reply URLs; the GraphQL refresh and the comment re-list run after that push.
 - 2026-12-03 18:59 UTC - Round 5, continued: the re-list after the round 5 completion push (18:57 UTC) found four coderabbitai[bot] replies posted between 18:50:05 and 18:54:57 UTC, during this round. Committed `docs(issues): name the resolved client address in the rejection event's connection context` for F33; `linter markdown` and `linter cspell` passed before it and the pre-commit gate passed on it. F34 waits for a maintainer decision. This record goes in its own commit; no reply posted yet for these four.
 - 2026-12-03 19:03 UTC - Round 5, continued: pushed the F33 and F34 commits (`git ls-remote` showed the new head), then posted four replies (19:02:58 to 19:03:06 UTC): r4789912143 (F33, thread of F29), r4789913269 (F34, thread of F32), and r4789911597 and r4789912702 answering the validator requests on the threads of F7 and F30. Reopened the thread of F32 for F34, which waits for the maintainer. `validate-audit-record.py --pr-number 3148` exited 0 with the reply URLs filled in. This entry is committed for a second push, needed for the reply URLs.
+- 2026-12-04 19:14 UTC - Round 6: maintainer decision on F34, given by josecelano on 2026-12-04 in the coordinating session that started this agent and relayed to it (no durable GitHub comment URL exists for it): keep the appended correction and do not rewrite the append-only round 4 entry; old artifacts may not follow the latest rules, which is fine as an explicit, recorded exception and decision. F34 becomes NO_ACTION. Listed all reviews, review comments and issue comments again at 19:11 UTC: coderabbitai[bot] review 6176644463 (19:11:39 UTC on 2026-12-03; F35, F36), da2ce7 review 6177221222 (APPROVED, 19:45:28 UTC; F37 inline), the da2ce7 ACK comment 7390190330 and the josecelano ACK comment 7409450995 (2026-12-04 10:58:42 UTC); nothing else. Committed `docs(issues): state the context of unresolved HTTP rejections and one connection-label rule` for F35 and F37; `linter markdown` and `linter cspell` passed before it and the pre-commit gate passed on it. These commits make both ACKs stale. This record goes in its own commit; no reply posted yet in this round.
 
 ## Completion Rules
 
