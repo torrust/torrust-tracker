@@ -70,9 +70,9 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 | F32 | review-finding:pr-3148-f32 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F33 | review-finding:pr-3148-f33 | coderabbitai[bot] | Minor (inferred) | correctness | RE_RAISE_OF:F29 | FIXED | RESOLVED |
 | F34 | review-finding:pr-3148-f34 | coderabbitai[bot] | Minor (inferred) | documentation | RE_RAISE_OF:F32 | NO_ACTION | SUPERSEDED |
-| F35 | review-finding:pr-3148-f35 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F35 | review-finding:pr-3148-f35 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F36 | review-finding:pr-3148-f36 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | SUPERSEDED |
-| F37 | review-finding:pr-3148-f37 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
+| F37 | review-finding:pr-3148-f37 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -514,9 +514,9 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Concern: A follow-up reply (inline comment r4789804924, https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789804924; it belongs to review 6176370651 and replies in the thread of F32, root r4789685924): the correction is durable, but the round 4 entry still cites a branch commit id; the append-only rule and the no-branch-id rule conflict, and the maintainer should decide.
 - Solution: Not changed, by maintainer decision. The round 4 entry keeps the commit id and the appended correction names the approval durably. On 2026-12-04 the maintainer (josecelano) decided, in the coordinating session that started this agent, to keep the correction and not rewrite the append-only entry: old artifacts may not follow the latest rules, which is fine as an explicit, recorded exception and decision. It is an exception, not a rule violation to fix. No durable GitHub comment holds the decision; this record and the thread reply are its only written trace. The first reply on the thread (https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4789913269) left the decision to the maintainer.
 - Current-tree verification: `grep -n 'commit' contrib/dev-tools/git/hooks/pre-push.sh` shows no commit-id step; the round 4 entry still has the id and the correction entry follows it.
-- Resolution reference: Pending reply
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4805052183
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4805052183
 
 ### F35 - HTTP rejections before address resolution have no connection context
 
@@ -529,7 +529,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: `packages/axum-http-server/src/v1/handlers/announce.rs` takes `ExtractRequest` before `ExtractClientIpSources`; `resolve_remote_client_addr` is called in `packages/http-core/src/services/announce.rs` and `scrape.rs`; `ResolvedIp` has `FromXForwardedFor` and `FromSocketAddr`.
 - Resolution reference: docs(issues): state the context of unresolved HTTP rejections and one connection-label rule
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4805052637
 
 ### F36 - The F32 row said RESOLVED while its thread was open for F34
 
@@ -540,9 +540,9 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Concern: The F32 row recorded `RESOLVED` while the shared thread had been reopened for F34.
 - Solution: No row change: the maintainer decided F34 and the shared thread is resolved again in this round, so the F32 row's `RESOLVED` is true.
 - Current-tree verification: GraphQL shows the thread of r4789685924 resolved after this round's resolution.
-- Resolution reference: Pending reply
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4805053226
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4805053226
 
 ### F37 - Counter and Event and ownership disagree on the binding labels
 
@@ -555,7 +555,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: Read Counter and Event and ownership of the spec.
 - Resolution reference: docs(issues): state the context of unresolved HTTP rejections and one connection-label rule
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4805053711
 
 ## Processing Log
 
@@ -573,6 +573,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - 2026-12-03 19:03 UTC - Round 5, continued: pushed the F33 and F34 commits (`git ls-remote` showed the new head), then posted four replies (19:02:58 to 19:03:06 UTC): r4789912143 (F33, thread of F29), r4789913269 (F34, thread of F32), and r4789911597 and r4789912702 answering the validator requests on the threads of F7 and F30. Reopened the thread of F32 for F34, which waits for the maintainer. `validate-audit-record.py --pr-number 3148` exited 0 with the reply URLs filled in. This entry is committed for a second push, needed for the reply URLs.
 - 2026-12-04 19:14 UTC - Round 6: maintainer decision on F34, given by josecelano on 2026-12-04 in the coordinating session that started this agent and relayed to it (no durable GitHub comment URL exists for it): keep the appended correction and do not rewrite the append-only round 4 entry; old artifacts may not follow the latest rules, which is fine as an explicit, recorded exception and decision. F34 becomes NO_ACTION. Listed all reviews, review comments and issue comments again at 19:11 UTC: coderabbitai[bot] review 6176644463 (19:11:39 UTC on 2026-12-03; F35, F36), da2ce7 review 6177221222 (APPROVED, 19:45:28 UTC; F37 inline), the da2ce7 ACK comment 7390190330 and the josecelano ACK comment 7409450995 (2026-12-04 10:58:42 UTC); nothing else. Committed `docs(issues): state the context of unresolved HTTP rejections and one connection-label rule` for F35 and F37; `linter markdown` and `linter cspell` passed before it and the pre-commit gate passed on it. These commits make both ACKs stale. This record goes in its own commit; no reply posted yet in this round.
 - 2026-12-04 19:27 UTC - Round 6, continued: the first push attempt of this round stopped with `wrong_identity` (the bot SSH key was not available) and nothing was pushed or replied to. The maintainer then said, in the coordinating session on 2026-12-04 (relayed to this agent; no durable GitHub comment), to push the round 6 commits, accepting that this makes both ACKs stale, and gave guidance that is not a review finding: the spec is not a priority now and needs a cardinality and monitoring-load review before implementation. Committed `docs(issues): lower the rejection counter spec to p3 and gate it on a monitoring-load review`; `linter markdown` and `linter cspell` passed before it and the pre-commit gate passed on it. No reply posted yet in this round.
+- 2026-12-04 19:43 UTC - Round 6, continued: the maintainer confirmed the bot SSH key was loaded; the push of the four round 6 commits passed the pre-push hook and `git ls-remote` showed the new head. Then posted the four replies (2026-12-04 19:42:33 to 19:42:40 UTC): F34 and F36 with the `Superseded by` text, F35 and F37 with the fix. coderabbitai[bot] had already resolved the threads of F35 and F36; I resolved the threads of F32/F34 and F37. `validate-audit-record.py --pr-number 3148` ran with the reply URLs filled in. This entry is committed for a second push of the round, needed for the reply URLs.
 
 ## Completion Rules
 
