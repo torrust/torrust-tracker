@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/inbound-rejection-counter/ISSUE.md
 branch: "docs/inbound-rejection-counter-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 18:58"
+last-updated-utc: "2026-12-04 19:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -174,10 +174,12 @@ Labels (all from closed sets):
 | `client_family`            | A closed list of known client names, plus `unknown` (see below)                                  | Peer-id prefix                  |
 
 Not recommended as labels: client IP, the raw field value, the full peer id, the user agent, the
-`info_hash`, or the client software version (see Risks). The connection-context labels that the
-other layer counters carry (binding IP, port, `public_url`) are kept only if the contract decides
-to keep them uniform; they multiply series by the number of listeners, which is bounded by the
-configuration, not by clients.
+`info_hash`, or the client software version (see Risks). `server_binding_protocol` is always a
+label. The other connection-context labels that the layer counters carry (binding IP, port,
+binding address type and family, `client_address_ip_family`, `client_address_ip_type`,
+`public_url`) are kept only if the contract decides to keep them uniform; they multiply series by
+the number of listeners, which is bounded by the configuration, and by the closed IP family and
+type sets, not by clients. T6 and the series bound of AC7 count the label set this rule gives.
 
 The metric name does not repeat the protocol because the package prefix and the
 `server_binding_protocol` label already carry it, and a single query
@@ -227,10 +229,17 @@ payload. The service does not depend on the metrics package. The event has two p
   returns: the IP from the `X-Forwarded-For` header in reverse-proxy mode, otherwise the connection
   IP, with an optional port. These come from the transport, the configuration or the proxy
   header, not from the announce or scrape values being validated. The
-  listener maps them to the labels the other counters already use (`server_binding_protocol`,
-  binding IP, port and address type and family, `client_address_ip_family`,
-  `client_address_ip_type`, and `public_url` if the contract keeps it); the client IP itself is
-  never a label (see Counter).
+  listener maps them to labels by the rule of [Counter](#counter): `server_binding_protocol`
+  always, the other connection-context labels only if the contract keeps them uniform; the client
+  IP itself is never a label.
+- **Rejections without a resolved client address (HTTP):** an HTTP parse rejection happens in the
+  `ExtractRequest` extractor of `axum-http-server`, before the announce or scrape service calls
+  `resolve_remote_client_addr`, and in reverse-proxy mode resolution itself fails without a valid
+  `X-Forwarded-For` header. AC3 counts these rejections, so T5 builds their context from the
+  connection socket address (`ResolvedIp::FromSocketAddr`), the only address that exists then
+  (recommended). In reverse-proxy mode that is the proxy's address, so for these rejections the
+  client-address labels, if kept, describe the proxy. Open Question 9 asks the maintainer to
+  confirm this source.
 - **The rejection fields:** `field`, `reason`, `request_kind` and `client_family`, all bounded
   enums. The rule "only bounded enums, never an error string or a raw client value" applies to
   these fields: no field value, no peer id, no user agent, no error message.
@@ -315,7 +324,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2  | TODO   | Closed `field` and `reason` enums on UDP and HTTP rejections   | `udp-protocol`, `udp-core`, `http-protocol` errors expose a bounded field and reason. HTTP needs a parser change for this: `extract_number_of_bytes_from_param` in `packages/http-protocol/src/v1/requests/announce.rs` refuses every bad `left`, `downloaded` or `uploaded` through `u64::from_str` with one `InvalidParam` error, so `-1` and `abc` look the same, while UDP reads an `i64` and refuses `-1` in `udp-core`. T2 makes HTTP classify a value that parses as a negative integer as `reason=negative` (as UDP does) and any other unparsable value with another reason of the closed set. Verified by unit tests per variant, built with the test-development loop below. Depends on T1.                                  |
 | T3  | TODO   | Bounded client-family derivation                               | One shared function from `PeerId` to a closed family name, in an in-tree package both producers depend on: `torrust-tracker-primitives` (`packages/primitives`), which `udp-core`, `udp-server`, `http-core` and `axum-http-server` already depend on and which already depends on the crates.io crate `torrust-peer-id` (no release of that external crate is needed); unit tests for every known client, `other`, `unknown`, built with the test-development loop below. Depends on T1.                                         |
 | T4  | TODO   | Rejection event and counter in `udp-server`                    | Event raised for parse-level and conversion-level rejections; listener increments the counter with the labels above; test that a malformed announce increments it, built with the test-development loop below. T2, T3 |
-| T5  | TODO   | Rejection event and counter in `http-core` / `axum-http-server`| Same for HTTP, including the parser/extractor failures that today skip the event bus; tests built with the test-development loop below. T2, T3                                                                             |
+| T5  | TODO   | Rejection event and counter in `http-core` / `axum-http-server`| Same for HTTP, including the parser/extractor failures that today skip the event bus; rejections before address resolution, or when resolution fails, get the connection context of Event and ownership (socket address, Open Question 9); tests built with the test-development loop below. T2, T3                                                                             |
 | T6  | TODO   | Expose and document the counter                                | Present in `GET /api/v1/metrics` in both formats (`format=json` and `format=prometheus`, per the stats and metrics endpoints ADR); `/api/v1/stats` unchanged; descriptions registered; doc page lists labels and their closed values. T4, T5                               |
 | T7  | TODO   | Per-field parity tests                                         | One test per field in the ADR scope driving UDP and HTTP to accept/refuse including conversion; harness reusable by the per-leniency issues; built with the test-development loop below. T2                          |
 | T8  | TODO   | Performance and cardinality check                              | Measure with the instruments and pass rules of AC8 (rejection-path microbenchmark and end-to-end UDP load test), record every run in issue-local `performance-evidence.md`; the two cardinality tests of AC7: random peer ids and values keep every label value in the closed sets and the series count within the product of the closed label sets, and a repeat of the same fixed malformed cases with new peer ids of one `other` prefix adds no new series. The rejection-path microbenchmark is added in its own commit before any production change if none exists. T4, T5   |
@@ -375,6 +384,7 @@ owns the decision for its field; the parity test only pins the verdict that issu
 - 2026-12-03 18:35 UTC - Claude Code (Opus 5.5) - Addressed the Nit of review 6176042281 (da2ce7) and the CodeRabbit follow-up 4789240056: T8 now names the two cardinality tests of AC7 (bound for random input, no new series only for the repeated fixed cases).
 - 2026-12-03 18:47 UTC - Claude Code (Opus 5.5) - Addressed CodeRabbit review 6176223111: the event carries the layer's existing connection context plus the bounded rejection fields (AC2 aligned), and the agreed tolerance replaces the strict median rule for the rejection-path microbenchmark only (AC8 and Open Question 8).
 - 2026-12-03 18:58 UTC - Claude Code (Opus 5.5) - Addressed the CodeRabbit follow-up 4789807301: the connection context names the resolved client address (socket address over UDP; over HTTP from `X-Forwarded-For` in reverse-proxy mode, with an optional port).
+- 2026-12-04 19:13 UTC - Claude Code (Opus 5.5) - Addressed CodeRabbit review 6176644463 and the Nit of da2ce7 review 6177221222: the context of HTTP rejections without a resolved address (socket address, new Open Question 9), and one rule for the connection-context labels in Counter and Event and ownership.
 
 ## Acceptance Criteria
 
@@ -542,6 +552,9 @@ Steps before M1, from the repository root:
    on purpose, so the strict one-sided rule cannot pass for it as written. Which tolerance `t` is
    acceptable? It is agreed in T1, before the after measurement, and replaces the strict median
    rule for that benchmark only (after median at most the highest baseline median times `1 + t`).
+9. **Context of HTTP rejections without a resolved address.** Confirm that a rejection raised
+   before `resolve_remote_client_addr` runs, or when it fails, uses the connection socket address
+   as its client address (the proxy's address in reverse-proxy mode), or choose another source.
 
 ## Implementation Completion Review
 
