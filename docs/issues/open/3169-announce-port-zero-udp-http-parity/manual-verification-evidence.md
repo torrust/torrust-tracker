@@ -1,6 +1,6 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/drafts/announce-port-zero-udp-http-parity/ISSUE.md
+issue-spec: docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md
 last-updated-utc: "2026-12-03 13:31"
 ---
 
