@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md
 branch: "scrape-info-hash-cap-policy-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 13:04"
+last-updated-utc: "2026-12-04 07:27"
 semantic-links:
   skill-links:
     - create-issue
@@ -45,12 +45,16 @@ issue per leniency. This is the one for the scrape cap. The sibling leniencies a
 cross-cutting rejection counter have their own draft specs, each in an open spec-only PR and with
 no GitHub issue number yet (checked 2026-12-03), and are out of scope here:
 
-| Sibling | Draft spec | Spec PR |
-| ------- | ---------- | ------- |
-| HTTP announce `ip` parameter | `docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md` | #3142 |
+| Sibling | Spec | Spec PR |
+| ------- | ---- | ------- |
+| HTTP announce `ip` parameter | `docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md` | #3142 (merged); issue #3175 |
 | Announce `port = 0` | `docs/issues/drafts/announce-port-zero-udp-http-parity/ISSUE.md` | #3144 |
 | Announce `num_want` | `docs/issues/drafts/num-want-parity/ISSUE.md` | #3146 |
 | Cross-cutting rejection counter and parity tests | `docs/issues/drafts/inbound-rejection-counter/ISSUE.md` | #3148 |
+
+Update 2026-12-04 07:27 UTC: the spec of the `ip` sibling was merged with #3142 and promoted to the
+open issue #3175, so its path is under `docs/issues/open/`; the other rows are as checked on
+2026-12-03.
 
 Those PRs are open and none is merged, so the four draft paths exist only on their PR branches,
 not on `develop` (checked 2026-12-03). Related: the draft EPIC, which is on `develop`,
