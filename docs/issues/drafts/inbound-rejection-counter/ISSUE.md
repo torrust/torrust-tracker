@@ -3,7 +3,7 @@ schema-version: 1
 doc-type: issue
 issue-type: feature
 status: draft
-priority: p2
+priority: p3
 epic: null
 github-issue: null
 spec-path: docs/issues/drafts/inbound-rejection-counter/ISSUE.md
@@ -111,6 +111,24 @@ Consequence for planning: this issue is blocked on, or must be merged with, that
   new labelled metrics belong there, while `GET /api/v1/stats` keeps its fixed set of unlabelled
   values and is not changed by this issue. Adding the counter adds new series to both formats of
   `/api/v1/metrics`, which is additive.
+
+## Priority and Monitoring-Load Gate
+
+The maintainer reviewed this spec on 2026-12-04: the spec and the idea are good, but the work is
+not a priority now (hence `priority: p3`). Before any implementation, the implementation must be
+reviewed carefully for metric cardinality, so that it does not stress the REST API, Prometheus,
+Grafana or the rest of the monitoring stack: adding many labelled metrics needs care.
+
+Task T0 is that review. It documents, in the issue folder:
+
+- the worst-case series count: the product of the label value sets per layer, multiplied by the
+  number of listeners each layer can have in the configuration;
+- the size of the `GET /api/v1/metrics` responses in JSON and in Prometheus text, before and with
+  the new counters at that worst case;
+- the scrape cost (response time and bytes per scrape at that worst case);
+- the effect on Grafana dashboards (panels and queries that would gain series).
+
+T2 does not start before the maintainer approves the T0 review (AC9).
 
 ## Scope
 
@@ -320,6 +338,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                                           | Notes / Expected Output                                                                                                                                                  |
 | --- | ------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T0  | TODO   | Cardinality and monitoring-load review (see Priority and Monitoring-Load Gate) | Documented worst-case series count per layer and per listener, `/api/v1/metrics` JSON and Prometheus response sizes, scrape cost and Grafana dashboard effect, from the labels this spec chooses. Output: an issue-local review document and the maintainer's approval. Blocks T2 onward (AC9). |
 | T1  | TODO   | Settle the event contract boundary with the maintainer         | Decision recorded (Open Questions 1, 2, 8): Option 1 or 2, shared or per-layer metric name, and the AC8 tolerance for the rejection-path microbenchmark. Output: updated spec, and ADR or amendment if needed. Blocks T2 onward.           |
 | T2  | TODO   | Closed `field` and `reason` enums on UDP and HTTP rejections   | `udp-protocol`, `udp-core`, `http-protocol` errors expose a bounded field and reason. HTTP needs a parser change for this: `extract_number_of_bytes_from_param` in `packages/http-protocol/src/v1/requests/announce.rs` refuses every bad `left`, `downloaded` or `uploaded` through `u64::from_str` with one `InvalidParam` error, so `-1` and `abc` look the same, while UDP reads an `i64` and refuses `-1` in `udp-core`. T2 makes HTTP classify a value that parses as a negative integer as `reason=negative` (as UDP does) and any other unparsable value with another reason of the closed set. Verified by unit tests per variant, built with the test-development loop below. Depends on T1.                                  |
 | T3  | TODO   | Bounded client-family derivation                               | One shared function from `PeerId` to a closed family name, in an in-tree package both producers depend on: `torrust-tracker-primitives` (`packages/primitives`), which `udp-core`, `udp-server`, `http-core` and `axum-http-server` already depend on and which already depends on the crates.io crate `torrust-peer-id` (no release of that external crate is needed); unit tests for every known client, `other`, `unknown`, built with the test-development loop below. Depends on T1.                                         |
@@ -348,6 +367,7 @@ owns the decision for its field; the parity test only pins the verdict that issu
 
 | Task | Coherent change set                                       | Commit policy                                        |
 | ---- | --------------------------------------------------------- | ---------------------------------------------------- |
+| T0   | Cardinality and monitoring-load review document           | Commit after maintainer review and approval.         |
 | T1   | Spec update and ADR/amendment (if any)                    | Commit after maintainer review.                      |
 | T2   | Closed field/reason enums per protocol package            | Commit after focused validation and required review. |
 | T3   | Client-family function and tests                          | Commit after focused validation and required review. |
@@ -385,6 +405,7 @@ owns the decision for its field; the parity test only pins the verdict that issu
 - 2026-12-03 18:47 UTC - Claude Code (Opus 5.5) - Addressed CodeRabbit review 6176223111: the event carries the layer's existing connection context plus the bounded rejection fields (AC2 aligned), and the agreed tolerance replaces the strict median rule for the rejection-path microbenchmark only (AC8 and Open Question 8).
 - 2026-12-03 18:58 UTC - Claude Code (Opus 5.5) - Addressed the CodeRabbit follow-up 4789807301: the connection context names the resolved client address (socket address over UDP; over HTTP from `X-Forwarded-For` in reverse-proxy mode, with an optional port).
 - 2026-12-04 19:13 UTC - Claude Code (Opus 5.5) - Addressed CodeRabbit review 6176644463 and the Nit of da2ce7 review 6177221222: the context of HTTP rejections without a resolved address (socket address, new Open Question 9), and one rule for the connection-context labels in Counter and Event and ownership.
+- 2026-12-04 19:26 UTC - Claude Code (Opus 5.5) - Added the maintainer's guidance given on 2026-12-04 in the coordinating session (relayed to this agent): not a priority now (`priority: p3`), and a cardinality and monitoring-load review (T0, AC9) approved before any implementation.
 
 ## Acceptance Criteria
 
@@ -433,6 +454,9 @@ owns the decision for its field; the parity test only pins the verdict that issu
       in the spec and in `performance-evidence.md`. For that benchmark the tolerance replaces the
       strict median rule: it passes when each after Criterion median is at most the highest baseline
       median multiplied by `1 + t`. Changing `t` after the after measurement is not allowed.
+- [ ] AC9: Before T2 starts, the T0 cardinality and monitoring-load review is documented (worst-case
+      series count per layer and per listener, `/api/v1/metrics` JSON and Prometheus response sizes,
+      scrape cost, effect on Grafana dashboards) and the maintainer has approved it.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -502,13 +526,15 @@ Steps before M1, from the repository root:
 | AC6   | TODO                   | {test/log/PR link}     |
 | AC7   | TODO                   | {test/log/PR link}     |
 | AC8   | TODO                   | {benchmark comparison} |
+| AC9   | TODO                   | {review document and approval link} |
 
 ## Risks and Trade-offs
 
 - **Label cardinality (the main risk).** `peer_id` is client-controlled and unauthenticated on HTTP;
   over UDP the connection cookie limits spoofing but not a client that sends many peer ids. The
   existing `client_software_version` label already allows arbitrary prefix and version strings.
-  Mitigation: closed label sets, version dropped, `other` and `unknown` buckets, and the AC7 test.
+  Mitigation: closed label sets, version dropped, `other` and `unknown` buckets, the AC7 test, and
+  the T0 cardinality and monitoring-load review approved before any implementation (AC9).
   Existing metrics with the version label are not changed by this issue.
 - **Hot-path performance.** The counter is only touched on the rejection path, and the event is sent
   on the existing broadcast bus, but a flood of malformed requests would take the repository write
