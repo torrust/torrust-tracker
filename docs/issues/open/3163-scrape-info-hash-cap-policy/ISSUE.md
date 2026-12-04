@@ -47,7 +47,7 @@ no GitHub issue number yet (checked 2026-12-03), and are out of scope here:
 
 | Sibling | Draft spec | Spec PR |
 | ------- | ---------- | ------- |
-| HTTP announce `ip` parameter | `docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md` | #3142 |
+| HTTP announce `ip` parameter | `docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md` | #3142 |
 | Announce `port = 0` | `docs/issues/drafts/announce-port-zero-udp-http-parity/ISSUE.md` | #3144 |
 | Announce `num_want` | `docs/issues/drafts/num-want-parity/ISSUE.md` | #3146 |
 | Cross-cutting rejection counter and parity tests | `docs/issues/drafts/inbound-rejection-counter/ISSUE.md` | #3148 |
