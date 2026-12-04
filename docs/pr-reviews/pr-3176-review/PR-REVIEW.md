@@ -65,11 +65,12 @@ pull request processes: review 6185040140 (automated review disabled for forks).
 - Current-tree verification: Read the table, the update note and the frontmatter of `docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md`; `git log --oneline` shows the merge commit of #3142; `linter all` exited 0.
 - Resolution reference: docs(issues): note that the ip sibling of the scrape cap spec is now issue 3175
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3176#discussion_r4796816313
 
 ## Processing Log
 
 - 2026-12-04 07:28 UTC - Started audit for round 1: `coderabbitai[bot]` review 6185062349 (COMMENTED, 07:26:13 UTC, on the head "docs(issues): move the announce ip spec to open/ as issue 3175") with one inline Minor finding (F1), verified against the current tree and fixed in one commit, as the session lead decided. Review 6185040140 by `claude[bot]` was not processed. No reply was posted yet.
+- 2026-12-04 07:32 UTC - The fix commit and the round 1 audit commit were pushed by one `git-bot-push` run, whose pre-push hook passed on the first run (`git ls-remote` then showed the head commit "docs(pr-reviews): audit review round 1 of PR 3176"). Then the F1 thread was replied to (07:32:36 UTC) and resolved; the mutation returned `isResolved: true`, and a refresh showed 0 unresolved threads.
 
 ## Completion Rules
 
