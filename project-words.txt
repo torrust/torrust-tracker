@@ -449,6 +449,7 @@ pathlib
 pathonly
 pathspecs
 peekable
+peerkey
 peerlist
 peersld
 penalise
