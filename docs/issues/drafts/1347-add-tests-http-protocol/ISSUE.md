@@ -1,0 +1,470 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: task
+status: draft
+priority: p2
+epic: 1347
+github-issue: null
+spec-path: docs/issues/drafts/1347-add-tests-http-protocol/ISSUE.md
+branch: "1347-add-tests-http-protocol-spec"
+related-pr: null
+last-updated-utc: "2026-12-03 13:30"
+semantic-links:
+  skill-links:
+    - create-issue
+    - write-unit-test
+    - fix-bug
+  related-artifacts:
+    - .claude/skills/create-issue/SKILL.md
+    - .claude/skills/write-unit-test/SKILL.md
+    - .claude/skills/fix-bug/SKILL.md
+    - docs/issues/open/1347-overhaul-packages-testing/EPIC.md
+    - docs/issues/open/1347-overhaul-packages-testing/subissue-spec-guidelines.md
+    - docs/issues/closed/2902-1347-add-tests-tracker-core/ISSUE.md
+    - docs/issues/closed/2824-1347-add-tests-primitives/ISSUE.md
+    - docs/issues/closed/1349-1347-add-tests-http-core/ISSUE.md
+    - docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md
+    - docs/issues/drafts/1347-add-tests-http-protocol/coverage-evidence.md
+    - packages/http-protocol
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #[To be assigned] - Add Tests to the HTTP-Protocol Package
+
+Parent EPIC: #1347 - Overhaul: Packages Testing
+
+## Goal
+
+Increase the maintainable, package-local test coverage of `torrust-tracker-http-protocol` by going
+over every Rust source file in `packages/http-protocol/src/`, starting with the code that parses
+untrusted network input. For each file: review the existing tests against the `write-unit-test` skill,
+analyse coverage, add unit tests for the package-owned behavior, and record the resulting per-file
+coverage. Where a test would pin behavior that the
+[ADR on malformed inbound values](../../../adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md)
+contradicts, record a finding instead.
+
+The coverage goal is to **aim to increase** the unit-only coverage from the 81.40% baseline. Critical
+behavior (what a hostile or buggy client can make the parser do) takes priority over any percentage.
+
+Deliver the work as a short sequence of small pull requests, each merged before the next slice starts.
+
+## Background
+
+`torrust-tracker-http-protocol` holds the wire types of the BitTorrent HTTP tracker protocol (BEP 3
+and BEP 23): the query parser (`Query`), the announce and scrape request parsers
+(`Announce::try_from(Query)`, `Scrape::try_from(Query)`), percent-decoding of info-hashes and peer ids,
+the bencoded announce, scrape and error responses, the client-side request builders and response
+deserializers, and the peer-IP resolver for reverse-proxy mode. It is pure code (no I/O, no async),
+3,729 source lines in 23 files, 97 unit tests, 12 doctests and no `tests/` directory. It is the
+first function the tracker runs on every byte an unauthenticated client sends over HTTP.
+
+The Phase 3 assessment of EPIC #1347 ranked it first among the remaining packages ("High: parses
+untrusted network input (bencode, request parsing)"; recommended with property and fuzz candidates).
+The EPIC figure of 79.0% (1,068 / 1,352) was not re-measured; this spec re-measures it on current
+`torrust/develop`.
+
+## Baseline Coverage
+
+Measured 2026-12-03 at `torrust/develop` commit `939c3dd79` with `cargo-llvm-cov 0.9.1` and stable
+Rust 1.100.0 from a clean workspace; totals include only `packages/http-protocol/src/` (in-file test
+modules and `test_helpers` included).
+
+| Scope | Tests | Lines | Regions | Functions |
+| --- | ---: | ---: | ---: | ---: |
+| Unit-only (`--all-features --lib`) | 97 unit | 1,221 / 1,500 (81.40%) | 1,342 / 1,647 (81.48%) | 178 / 228 (78.07%) |
+| Aggregate (`--all-features`, all targets) | 97 unit | 1,221 / 1,500 (81.40%) | 1,342 / 1,647 (81.48%) | 178 / 228 (78.07%) |
+
+The two rows are equal because the package has no integration target. The per-file inventory, the
+uncovered groups and the technique assessment are in [coverage-evidence.md](coverage-evidence.md).
+Summary: the query parser, percent-decoding and echo are at 100%; the two client-side response
+deserializers (`announce/deserialization.rs`, `scrape/deserialization.rs`) are at 0% (100 lines);
+`requests/scrape_builder.rs` is at 34.8%; `requests/announce.rs` has 74 uncovered lines (the
+`failure reason` conversions, `Event::Empty`, `Compact::Accepted`, `Display for Announce`, the builder
+setters); `responses/announce/encoding.rs` has 29 (IPv6 and the compact peer conversions). Indirect
+coverage from other packages' tests is not accepted as evidence.
+
+## Key Package Responsibilities
+
+| Rank | Responsibility | Source modules | Why it matters |
+| ---: | --- | --- | --- |
+| 1 | Parsing of untrusted announce and scrape input | `query.rs`, `requests/announce.rs`, `requests/scrape.rs`, `percent_encoding.rs` | Every byte comes from an unauthenticated client. A panic, an unbounded allocation, a silent wrong parse (for example a wrong info-hash) or an accepted-but-malformed value changes which swarm a peer joins. The ADR makes strictness the default policy. |
+| 2 | Client-side request building | `requests/announce.rs` (`AnnounceBuilder`, `Display`), `requests/scrape_builder.rs` | Used by `tracker-client` and the tracker checker; a wrong query string makes them test the wrong thing. Round trip with rank 1. |
+| 3 | Response encoding and decoding | `responses/announce/*`, `responses/scrape/*`, `responses/error.rs` | What every client reads: bencoded peer lists (compact, IPv4 and IPv6), counts and the `failure reason` text. The client-side deserializers parse tracker responses, which are also untrusted input from the client's point of view. |
+| 4 | Peer-IP resolution | `services/peer_ip_resolver.rs` | Chooses which address a peer is announced as, from the proxy header or the connection. |
+| 5 | Wiring and text helpers | `echo.rs`, `auth.rs`, `lib.rs`, `mod.rs` files, `test_helpers.rs` | `echo` bounds what a reply repeats from the client; the rest is declarations. Already well covered. |
+
+## Coverage Objectives
+
+EPIC #1347 sets qualitative, risk-based objectives rather than a numeric target.
+
+1. **Highest** - rank 1: for every request parameter, the accepted and rejected values, the missing,
+   duplicated and empty cases, the percent-decoding edge cases, the ADR strictness policy, the scrape
+   cap, and the invariant "no input makes a parser panic". Property tests (never panics; round trip)
+   sit next to the examples.
+2. **High** - rank 2 and 3: round trips between the builders and the parsers, between the encoders and
+   the deserializers, the compact peer layout (6 and 18 bytes per peer), the client-visible error text.
+3. **Medium** - rank 4: the resolver decision table (proxy mode on and off, header missing).
+4. **Low** - rank 5, declaration-only code, `derive`-only lines and test support.
+
+The objective is met when every highest-risk and high package-owned decision is protected by a unit test
+or has a recorded owner-based reason, not when a percentage is reached. The package goes beyond the
+baseline where that protects behavior; a figure below a round number is not a failure.
+
+## Test-Technique Assessment
+
+See the table in [coverage-evidence.md](coverage-evidence.md#test-technique-assessment-initial). Unit
+tests are the only level (pure types). Decisions:
+
+- **Property tests (selected, `quickcheck`).** Three seams carry universal statements: the parsers
+  never panic on arbitrary text (this is what a fuzz target would check, at unit speed); percent-encode
+  and decode round-trip any 20 bytes; the announce request round-trips through its `Display` and the
+  parser over the representable states; the compact encoder round-trips and has a length law.
+  `quickcheck` is already a dev-dependency of four workspace packages; it is added here following
+  `add-rust-dependency` and `cargo machete --with-metadata`. A property is kept only if it protects a
+  state that examples miss (the `primitives` issue kept one because it alone killed a mutant); that is
+  recorded per seam in the file's decision record.
+- **Fuzz targets (`cargo-fuzz`, rejected for this issue).** A libFuzzer target finds inputs that a
+  100-case property does not, but it needs the nightly toolchain, a separate `fuzz/` crate outside the
+  workspace gate, a corpus policy and a decision on whether CI runs it, none of which this package
+  can decide alone. The never-panics properties are the in-tree substitute and every finding stays
+  reproducible as an ordinary unit test. If the maintainer wants continuous fuzzing it is a separate
+  issue, see Q2.
+- **Example tests (`rstest`)** for discrete policies: five `PeerIp` states, three events, two
+  compact values, the ADR strictness table.
+
+## Scope
+
+### In Scope
+
+- The complete per-file inventory and baseline ([coverage-evidence.md](coverage-evidence.md)).
+- Process every file through the per-file workflow below. Each file gets one concise decision record
+  (about 40 lines) in `test-refactor-plans/`; no-change files may share one record.
+- Focused, deterministic unit tests for package-owned decisions, including `quickcheck` properties for the
+  selected seams. Review existing tests against `write-unit-test` and refactor those that have smells only
+  when a record says so.
+- The dev-dependencies a record justifies (`quickcheck`, `quickcheck_macros`), following `add-rust-dependency`.
+- Documentation-comment corrections in the files under test (for example a comment that says the
+  opposite of the behavior).
+- Hand-off of production findings through the [findings procedure](#findings-during-implementation).
+- A bounded mutation sample after the last test increment.
+- Issue-local `lessons.md` for reusable lessons; promoting them elsewhere is a separate small PR.
+
+### Out of Scope
+
+- Production behavior changes in `packages/http-protocol/src/`, including every finding of the
+  [Findings Register](#findings-register). Each goes through its own draft spec, spec PR and issue.
+- Parity tests that send the same value through UDP and HTTP (ADR rule 7). `http-protocol` cannot depend
+  on `udp-protocol`, and the rule asks for the wire-to-domain conversion too; they belong to the field-by-field
+  follow-ups of the ADR (spec PRs for `port=0`, `numwant`, the scrape cap, the `ip` parameter and the
+  rejection counter, see below) and to `http-core` and `udp-core`.
+- Tests of other packages that use these types; the handlers in `http-core` and `axum-http-server`.
+- Moving the client-side builders and deserializers to another package or behind a `testing` feature
+  (question Q5; a design change, not a test).
+- Coverage-percentage targets, and tests added only to move line totals.
+- Cross-cutting process, skill or pattern-catalog edits.
+- Continuous fuzzing (Q2).
+
+## Architectural Decisions
+
+- Related ADRs: `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
+  (strict by default; tolerance only with recorded evidence; register of tolerances is empty),
+  `docs/adrs/20260527175600_keep_protocol_and_domain_types_decoupled.md` (`NumberOfBytes` and the response
+  DTOs are duplicated on purpose), `docs/adrs/20261005124222_cap_scrape_info_hashes_per_protocol.md`,
+  `docs/adrs/20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md` and
+  `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md`
+  (the `failure reason` text and `echo`).
+- No package-local ADRs. None to create. A finding that needs a policy decision may produce an ADR
+  amendment in its own issue, not here.
+
+## Design and Ownership Review
+
+Questions each file's record must answer. Each was probed with a throwaway test or by code reading on
+2026-12-03 and is recorded in the [Findings Register](#findings-register); a file's tests must not pin
+behavior a finding reports as wrong without a recorded maintainer decision.
+
+- **Who owns the strictness policy?** The ADR (rule 1 and 6): the wire parser accepts what the BEP type
+  allows and rejects the rest with the protocol's normal error. The `http-protocol` tests assert that policy
+  where the ADR states it (negative byte counts, unknown events, a non-IP `ip`); they never assert a
+  leniency as desired.
+- **What does the parser decide, and what does it forward?** The parser decides syntax: query shape,
+  percent-decoding, integer ranges, the event and compact vocabularies, the scrape cap. Authorization,
+  `numwant` limits and the domain meaning of `left` belong to `http-core` and `tracker-core`.
+- **Which existing leniencies are already owned elsewhere?** The ADR inventory lists announce `port=0`,
+  `numwant`, the scrape cap and the `ip` parameter, and each has a draft spec in flight (spec PRs
+  #3144, #3146, #3143 and #3142; the rejection counter is #3148). This issue does not pin their
+  current behavior; a slice that meets one of them records "owned by <spec>" and leaves it untested until
+  that work merges.
+- **Test-only code in a production crate.** `AnnounceBuilder::with_default_values` ("default test
+  values"), `scrape_builder::QueryBuilder` and the client deserializers are public API used by
+  `tracker-client`. They are tested as the client API they are (Q5), not as test support.
+
+## Findings During Implementation
+
+A finding that needs a production change is handled this way (same procedure as #1348, #1349, #2824):
+
+1. Stop the current increment at a clean point.
+2. Write a draft bug spec under `docs/issues/drafts/<short-topic>/ISSUE.md` on its own branch cut from
+   `develop` (never on a slice branch), with the `Bug-Fix Process` and `Regression Test Strategy`
+   sections, and a git-ignored `.tmp/<issue>-<short-topic>/HANDOFF.md`.
+3. Open its spec PR and tell the maintainer; he decides whether this work pauses. Bugs and security
+   findings go first.
+4. Record a progress-log entry and a `lessons.md` row naming the draft or issue.
+5. Resume after a pause: rebase, re-measure the affected rows, re-check their records.
+
+Non-bug findings (dead code, misleading docs) need only a `lessons.md` row.
+
+### Findings Register
+
+Probed 2026-12-03 with a throwaway integration test (not committed) at `939c3dd79`. None is fixed in this issue.
+
+| ID | Finding | Evidence | Owner | Status |
+| --- | --- | --- | --- | --- |
+| F1 | `percent_decode_info_hash` and `percent_decode_peer_id` use `percent_encoding::percent_decode_str`, which passes a malformed escape through as literal bytes: `%zz` followed by 17 `a` decodes to a 20-byte info-hash that starts `25 7a 7a`, and a peer id ending in a bare `%` is accepted. The `ip` parameter is strict (`MalformedIpEncoding`) and a malformed `%` there is rejected. A client that sends an unescaped `%` is silently given a different info-hash instead of an error. | Throwaway test: `percent_decode_info_hash("%zz" + "a" * 17)` is `Ok` with those bytes; `percent_decode_peer_id("a" * 19 + "%")` is `Ok`. | Proposed follow-up bug issue (draft spec after the maintainer's answer to Q3): reject malformed escapes in both decoders (ADR rules 1 and 9), one place for the decoding rule. | OPEN |
+| F2 | `CompactPeer::new_from_bytes` (public `const fn`) panics on a slice shorter than 6 bytes and silently reads 7 to 17 or 19 or more bytes as IPv4. The only caller in the workspace chunks by 6 (`DeserializedCompactParsed::from`), so no network input reaches the panic today. | Throwaway test: length 0 and 5 panic (`index out of bounds`); 6, 7, 17, 18, 19 return. | Proposed follow-up: return a `Result` (or take `&[u8; 6]` and `&[u8; 18]`). Low severity: client-side API, not reachable from network input in the tracker. | OPEN |
+| F3 | `DeserializedCompactParsed::from(DeserializedCompact)` ignores `peers6` and any trailing bytes of `peers` (`as_chunks::<6>` discards the remainder): a client library decoding a compact response silently loses every IPv6 peer. | Code reading, 2026-12-03 (the `peers6` field is deserialized and never read). | Proposed follow-up with F2, same file. | OPEN |
+| F4 | `event=` (present and empty) is rejected (`InvalidParam`), while the literal `event=empty` is accepted as `Event::Empty`. The `Event` doc comment says the event may be "not present or empty", and BEP 3 treats an empty event as the same as no event. The ADR inventory lists the event set as consistent and does not mention the empty value. | Throwaway test: `event=` gives `invalid param value  for event`; `event=empty` parses. | Maintainer decision (Q3): is `event=` a tolerance to register (with evidence) or correct to reject? | OPEN |
+| F5 | Other syntax leniencies, not in the ADR inventory: a duplicated parameter (for example `port=1&port=2`) silently uses the first value; an integer may carry a leading `+` and leading zeros (`port=+1`, as `u16::from_str` allows); `+` in an info-hash is the byte `0x2b`, not a space. | Throwaway test: `port=1&port=2` gives port 1; `port=+1` gives port 1. | Maintainer decision (Q3): reject ambiguous duplicates and a leading `+` (ADR rule 1) or leave. | OPEN |
+| F6 | The announce `Display` drops `PeerIp::DnsName` and `PeerIp::Invalid` without a trace, so the query string of such an `Announce` no longer carries the `ip` it was parsed from. By design for a client builder (the builder cannot produce them), but it limits the round-trip property to the other states. | Code reading. | No owner needed; recorded as the property's domain restriction. | NOTED |
+
+Already owned elsewhere (not findings of this issue; their draft specs are spec PRs in flight):
+announce `port=0` is accepted by the HTTP parser (PR #3144), `numwant=-1` is rejected (PR #3146), extra
+scrape info-hashes are dropped without a response error (PR #3143), the announce `ip` ADR is out of date
+against the code (PR #3142), and the inbound rejection counter (PR #3148). Their issue numbers and
+outcomes are re-checked at the start of each slice.
+
+## Bug-Fix Process
+
+The issue as a whole is coverage and test-design work, not a known defect. A defect found is handed off
+through the findings procedure and fixed in its own issue under the
+[fix-bug](../../../../.claude/skills/fix-bug/SKILL.md) skill, with its own regression test, real-artifact
+reproduction and final recheck in its own `manual-verification-evidence.md`. No slice of this issue changes
+production behavior.
+
+## Regression Test Strategy
+
+For each increment choose the smallest deterministic test that protects the package-owned behavior and
+record it in the file's decision record. A test of a suspected defect is never added in its current
+(wrong) form without a recorded maintainer decision: leave the behavior uncovered with the finding as
+owner until the fix merges, then test the fixed behavior in the fix. A `quickcheck` failure that
+shrinks to a defect is a finding, not a test to weaken. A test that guards a rule with several clauses
+(for example the ADR byte-count rule) is proven per clause with a mutation, per `write-unit-test`.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`, `DEFERRED`.
+
+| ID | Status | Task | Notes / Expected Output |
+| --- | ------ | ---- | ----------------------- |
+| T1 | DONE | Coverage evidence and complete module inventory | [coverage-evidence.md](coverage-evidence.md): baseline, per-file uncovered groups, property candidacy, initial hypothesis for the 23 files. Delivered with this spec (S0). |
+| T2 | TODO | Shared plan guidance | `test-refactor-plans/README.md`: two-phase sequence, guardrails, toolchain-pinned commands. First test slice (S1). |
+| T3 | TODO | Process every ledger row through the per-file workflow | Each row ends in exactly one of: test added, no-change with reason, deferred with owner. |
+| T4 | TODO | Bounded mutation assessment | `mutation-evidence.md`: configuration, survivors, reason for each unviable mutant. Slice S4. |
+| T5 | TODO | Reconcile evidence and progress state | Ledger, records, slice table, acceptance rows and both EPIC coverage tables agree; grep for `status: proposed` and stray `TODO` labels in finished records. Slice S5. |
+| T6 | TODO | Final verification, acceptance review, retrospective | Automatic checks, manual verification, acceptance review, `implementation-retrospective.md` (or a log entry saying none was needed). Slice S5. |
+
+After the last test-producing increment, stop for maintainer review before T4-T6 and the final PR.
+
+## Pull-Request Slices
+
+Each slice is one PR, merged before the next slice branch is cut from `develop`. Slicing is a proposal
+for the maintainer's approval (Q6), ordered by risk: untrusted-input parsing first.
+
+| Slice | Content | Ledger rows | Branch | PR | Status |
+| --- | --- | --- | --- | --- | --- |
+| S0 | This specification and the T1 evidence. The EPIC row and baseline follow after the issue exists (`create-issue` step 4) | - | `1347-add-tests-http-protocol-spec` | [To be assigned] | TODO |
+| S1 | T2, then the announce parsing path: `requests/announce.rs` (the parse side, `PeerIp`, `Event`, `Compact`, `NumberOfBytes`, the `failure reason` conversions), `query.rs`, `percent_encoding.rs`. Property tests: parsers never panic; percent round trip. | 1-3 | `<n>-1347-add-tests-http-protocol-announce-parsing` | [To be assigned] | TODO |
+| S2 | The scrape parser and the client-side request builders: `requests/scrape.rs` (cap, errors), `requests/scrape_builder.rs` (0 tests), `AnnounceBuilder` and `Display for Announce`. Property: announce round trip. | 4-5 | `<n>-1347-add-tests-http-protocol-scrape-and-builders` | [To be assigned] | TODO |
+| S3 | Responses: `responses/announce/encoding.rs`, `deserialization.rs` and `data.rs`, `responses/scrape/*`, `responses/error.rs`. Property: compact encode and decode round trip, length law. | 6-12 | `<n>-1347-add-tests-http-protocol-responses` | [To be assigned] | TODO |
+| S4 | `services/peer_ip_resolver.rs`, no-change decisions for the covered and wiring files, then T4 (mutation); updates the EPIC tables with the interim figures | 13-15 | `<n>-1347-add-tests-http-protocol-resolver` | [To be assigned] | TODO |
+| S5 | Final review: reconciliation (T5), final verification and manual scenarios (T6), acceptance review, retrospective; updates the EPIC tables; `Closes #<n>`. The spec moves to `docs/issues/closed/` in a separate `cleanup-completed-issues` PR after the issue closes. | - | `<n>-1347-add-tests-http-protocol-final` | [To be assigned] | TODO |
+
+Rules: S0 to S4 use `Related to #<n>`; only S5 uses `Closes #<n>`. Do not stack branches; keep at most
+one implementation PR open. Titles follow the repository convention, for example
+`test(http-protocol): [#<n>] cover the announce query parser`. Each PR updates the ledger, the slice
+table, the slice measurement in `coverage-evidence.md` and the EPIC "Latest" values. The manual scenarios
+(M1, M2) and the mutation run happen once, in S4 and S5. Re-measure the baseline at the start of every slice.
+
+## Commit Points
+
+| Task | Change set | Policy |
+| --- | --- | --- |
+| Spec (S0) | This specification and evidence | One signed `docs(issues)` commit after approval, plus follow-ups recording the PR number and review fixes. |
+| T3 | One source file: its decision record, tests and recorded coverage | One signed commit per completed file after the completed-file review. Never mix two source files. |
+| Slice close | Measurement, EPIC update, records | One documentation commit per slice. |
+| Review round | `docs/pr-reviews/pr-<PR>-review/PR-REVIEW.md` and fixes | Audit commit separate from fix commits, as `process-pr-review` requires. |
+
+Conventional Commit messages, for example `test(http-protocol): cover the announce event parameter`;
+all commits GPG signed. Cite commits in issue-local evidence by their unique subject, never by SHA,
+until merged. If work stops mid-task, record `interruption-note.md` (next action, validation state,
+uncommitted-work location) and remove it on resume.
+
+## Per-File Workflow
+
+T3 applies to every row, one file at a time, in the ledger order within a slice.
+
+Each file has one decision record `test-refactor-plans/<file>.md` of about 40 lines: current state
+(unit-only coverage, existing tests, hypothesis); review of existing tests (`clean` or `refactor`
+with smells); uncovered lines grouped by behavior, each classified **unit**, **collaborator-owned**,
+**finding**, or **unselected** (with the answer to "hard to test, owned elsewhere, or merely
+unselected?"); the property-test decision; the Prose-First AAA review of every added or changed test;
+and results (before/after, mutation proofs). No-change rows share one record.
+
+Two maintainer gates per file: approve the decision record before changing tests, then review the
+completed result. Intra-file steps proceed without stopping unless the record flags a risk. Validation
+per file: focused `cargo test -p torrust-tracker-http-protocol`, `cargo +nightly fmt --all -- --check`,
+`git diff --check`, and the pre-commit gate; then re-run unit-only coverage and record before and after.
+
+## Source File Ledger
+
+States: `PENDING`, `IN_PROGRESS`, `BLOCKED`, `DONE`. Unit-only lines are the baseline measurement.
+
+| Order | Source module | Rank | Slice | Unit-only lines | Initial hypothesis | State |
+| ---: | --- | ---: | --- | ---: | --- | --- |
+| 1 | `v1/requests/announce.rs` (parse side) | 1 | S1 | 459 / 533 | Test candidate (74 lines); property candidate; findings F4, F5 | PENDING |
+| 2 | `v1/query.rs` | 1 | S1 | 155 / 155 | Review breadth (empty segments, `=` in a value, duplicates); property candidate (never panics); finding F5 | PENDING |
+| 3 | `percent_encoding.rs` | 1 | S1 | 49 / 49 | Review breadth; property candidate (round trip); finding F1 | PENDING |
+| 4 | `v1/requests/scrape.rs` | 1 | S2 | 98 / 103 | Test candidate (error conversion); breadth of the cap; owner of the over-cap policy is PR #3143 | PENDING |
+| 5 | `v1/requests/scrape_builder.rs` and the builder half of `announce.rs` | 2 | S2 | 24 / 69 | Test candidate; property candidate (round trip) | PENDING |
+| 6 | `v1/responses/announce/encoding.rs` | 3 | S3 | 132 / 161 | Test candidate (IPv6, compact); property candidate; finding F2 | PENDING |
+| 7 | `v1/responses/announce/deserialization.rs` | 3 | S3 | 0 / 19 | Test candidate; finding F3 | PENDING |
+| 8 | `v1/responses/announce/data.rs` | 3 | S3 | 7 / 13 | Test candidate (`AnnouncePolicy::default`) | PENDING |
+| 9 | `v1/responses/scrape/encoding.rs` | 3 | S3 | 67 / 67 | No change; review test breadth | PENDING |
+| 10 | `v1/responses/scrape/deserialization.rs` | 3 | S3 | 0 / 81 | Test candidate | PENDING |
+| 11 | `v1/responses/scrape/data.rs` | 3 | S3 | 6 / 6 | No change | PENDING |
+| 12 | `v1/responses/error.rs` | 3 | S3 | 67 / 72 | Test candidate (one conversion) | PENDING |
+| 13 | `v1/services/peer_ip_resolver.rs` | 4 | S4 | 118 / 133 | Test candidate (accessors, `bool` conversions) | PENDING |
+| 14 | `v1/echo.rs` and `test_helpers.rs` | 5 | S4 | 26 / 26 and 13 / 13 | No change; style review; optional property | PENDING |
+| 15 | `lib.rs`, `v1/auth.rs` and the 6 `mod.rs` files | 5 | S4 | no executable entries | Wiring only; `auth.rs` is an error enum (messages are tested in `http-core`) | PENDING |
+
+The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files), each once.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Read EPIC #1347, the subissue guidelines, the `create-issue` workflow, the closed specs of #2824,
+      #2902 and #1349, and the ADR on malformed inbound values.
+- [x] Clean baseline coverage measured and the complete module inventory recorded (T1).
+- [ ] Specification and slicing reviewed and approved by the maintainer.
+- [ ] GitHub issue created. Linking it as a subissue of #1347 needs the maintainer (the bot account gets 404 from the sub-issues API).
+- [ ] Spec-only PR (S0) merged before implementation.
+- [ ] Every ledger row `DONE` with a decision record, merged through its slice.
+- [ ] Maintainer review after the final test-producing increment.
+- [ ] Automatic verification with toolchain-qualified evidence.
+- [ ] Manual verification in `manual-verification-evidence.md`.
+- [ ] Bounded mutation assessment in `mutation-evidence.md`.
+- [ ] Independent reviewer reports in `agent-review-reports.md` (if used).
+- [ ] Acceptance criteria and implementation retrospective.
+- [ ] Issue closed (by the S5 PR); spec moved to `docs/issues/closed/` (separate PR after the close).
+
+### Progress Log
+
+- 2026-12-03 13:30 UTC - Claude Code (Sonnet 5.5) - Draft written; baseline measured at `939c3dd79` (unit-only and aggregate 1,221 / 1,500 lines, 81.40%); six findings probed with a throwaway test (not committed); waiting for the maintainer's answers to the open design questions.
+
+## Open Design Questions
+
+Each has a recommendation; the maintainer decides.
+
+| ID | Question | Recommendation |
+| --- | --- | --- |
+| Q1 | Is `quickcheck` (already used by four packages) the property-test crate for this package? | Yes, for consistency and because no second property crate is needed. |
+| Q2 | Add continuous fuzzing (`cargo-fuzz` targets for `Query`, `Announce` and `Scrape` parsing)? | Not in this issue; the never-panics properties cover the same statement at unit speed. If wanted, a separate issue decides nightly, corpus and CI. |
+| Q3 | F1, F4 and F5 are policy questions under the ADR: should each become a bug or design issue (draft spec, spec PR, issue), and may a test pin the current behavior in the meantime? | File F1 first (it silently changes the info-hash, closest to a security issue); F4 and F5 as one design issue that either registers tolerances with evidence or rejects. Until each decision, no test pins the current behavior (leave it uncovered with the finding as owner). |
+| Q4 | F2 and F3 (client-side compact peer decoding) in one low-priority follow-up? | Yes, after F1. |
+| Q5 | The client-side builders and deserializers live in the protocol crate and are used by `tracker-client`. Test them as the public client API of this package? | Yes. Moving them is a design change for a separate issue. |
+| Q6 | Is the six-slice plan (S0 to S5, ordered by risk) right? | Yes; S1 and S2 are the parsing slices, so the highest-risk code is merged first. |
+| Q7 | Do the spec PRs #3142, #3143, #3144, #3146 and #3148 keep ownership of `ip`, the scrape cap, `port=0`, `numwant` and the rejection counter, so this issue never pins them? | Yes. |
+
+## Acceptance Criteria
+
+- [ ] AC1: Complete per-file inventory with unit-only coverage, property candidacy and hypothesis.
+- [ ] AC2: Every row ends in test-added, no-change-with-reason, or deferred-with-owner, with its
+      decision record and recorded coverage.
+- [ ] AC3: Clean, reproducible unit-only and aggregate coverage evidence with toolchain-qualified results.
+- [ ] AC4: Every highest-risk and high objective is protected by a unit test or has a recorded owner;
+      no parser input in the property tests makes a parser panic.
+- [ ] AC5: No-change and deferral decisions enumerate their uncovered lines with per-group reasons.
+- [ ] AC6: Each added or changed test has a recorded prose-first AAA review.
+- [ ] AC7: Bounded mutation assessment completed, with no score target or CI gate.
+- [ ] AC8: Reconciliation confirms records, evidence, slice table and the EPIC tables agree.
+- [ ] AC9: Every finding needing a production change has a draft spec, a log entry and a `lessons.md`
+      row, and no test pins its reported behavior without a recorded maintainer decision.
+- [ ] AC10: Merged through the planned slices; only the last PR closes the issue.
+- [ ] AC11: `cargo +nightly fmt --all -- --check`, `linter all`, `cargo machete --with-metadata` and
+      `cargo test -p torrust-tracker-http-protocol` pass.
+- [ ] AC12: Manual verification executed and recorded.
+
+## Verification Plan
+
+### Automatic Checks
+
+- `cargo llvm-cov clean --workspace`, then
+  `cargo llvm-cov -p torrust-tracker-http-protocol --all-features --lib --json --output-path .tmp/http-protocol-coverage/unit.json`
+  and the same without `--lib` for the aggregate (stable Rust)
+- `cargo test -p torrust-tracker-http-protocol` (stable Rust; includes the doctests)
+- `cargo +nightly fmt --all -- --check` (nightly rustfmt; the bare stable command is not valid evidence)
+- `cargo machete --with-metadata`
+- `linter all`
+- `TORRUST_GIT_HOOKS_LOG_DIR=.tmp ./contrib/dev-tools/git/hooks/pre-commit.sh --format=json`
+- Pre-push checks before each slice PR.
+
+Every evidence row names the toolchain that produced it. Raw JSON stays in git-ignored `.tmp/`.
+
+### Manual Verification
+
+Human-oriented interaction with the built tracker, run once at the end with an isolated configuration
+(automated tests never satisfy it):
+
+| ID | Scenario | Steps | Expected | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Malformed announces get a client-readable rejection | Start the tracker with a minimal configuration; send announces with a bad `port`, a short `info_hash`, a negative `left`, an unknown `event` and no query (for example with `curl`); read each bencoded `failure reason`. | Each reply is a bencoded `failure reason` naming the parameter and the rule (and no source path or panic); the tracker keeps serving. | TODO | `manual-verification-evidence.md` |
+| M2 | A well-formed announce and scrape still work | Announce one seeder and one leecher with `tracker_client`, then scrape and request a compact response. | Counts and the compact peer list match the announces. | TODO | `manual-verification-evidence.md` |
+
+### Acceptance Verification
+
+Reviewed against observed behavior after the last slice, before the issue is closed.
+
+| AC ID | Status | Evidence |
+| ----- | ------ | -------- |
+| AC1 | TODO | Inventory and T1 hypotheses in `coverage-evidence.md`. |
+| AC2 | TODO | Ledger rows and the records in `test-refactor-plans/`. |
+| AC3 | TODO | `coverage-evidence.md`, final measurement. |
+| AC4 | TODO | Records for the rank 1 and 2 files and the property tests. |
+| AC5 | TODO | No-change records. |
+| AC6 | TODO | AAA tables in the records. |
+| AC7 | TODO | `mutation-evidence.md`. |
+| AC8 | TODO | T5 reconciliation. |
+| AC9 | TODO | Findings Register with owners and `lessons.md`. |
+| AC10 | TODO | The slice table. |
+| AC11 | TODO | Automatic checks. |
+| AC12 | TODO | `manual-verification-evidence.md`. |
+
+## Risks and Trade-offs
+
+- A test of a suspected defect would pin wrong behavior; mitigate with the findings procedure and by
+  leaving F1, F4 and F5 untested until the maintainer decides.
+- `derive`-only and declaration lines count as uncovered but carry no decision; test documented
+  behavior, not line totals.
+- A property test can be slow or flaky; mitigate by a fixed case count, no I/O and the `quickcheck`
+  default seed behavior (a failure prints its seed and shrinks to an example that is added as a unit test).
+- The spec PRs in flight for the ADR inventory (#3142, #3143, #3144, #3146, #3148) may change parser
+  behavior while this work proceeds; mitigate by re-measuring and re-checking those rows at the start of
+  every slice.
+- `quickcheck` is a new dev-dependency; mitigate by requiring a recorded justification per seam.
+- `develop` moves under the work; mitigate by re-measuring at every slice start.
+
+## Implementation Completion Review
+
+After implementation, compare the result with this specification and create
+`implementation-retrospective.md` if there were material discoveries or deviations; otherwise add a
+progress-log entry saying none was needed.
+
+## References
+
+- Parent EPIC: https://github.com/torrust/torrust-tracker/issues/1347
+- Template sub-issues: #2824, #2902, #1349 (`docs/issues/closed/`)
+- Package: `packages/http-protocol/`
+- ADR: `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
+- BEP 3 (<https://www.bittorrent.org/beps/bep_0003.html>) and BEP 23 (<https://www.bittorrent.org/beps/bep_0023.html>)
