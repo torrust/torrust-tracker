@@ -75,7 +75,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 | F35 | review-finding:pr-3148-f35 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F36 | review-finding:pr-3148-f36 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | SUPERSEDED |
 | F37 | review-finding:pr-3148-f37 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
-| F38 | review-finding:pr-3148-f38 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F38 | review-finding:pr-3148-f38 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -571,7 +571,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - Current-tree verification: Read the Priority and Monitoring-Load Gate section, the T0 row and AC9 of the spec.
 - Resolution reference: docs(issues): add the exposure open question and reapprove T0 on label changes
 - Follow-up PR URL: N/A
-- Reply URL: Pending reply
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3148#discussion_r4805194514
 
 ## Processing Log
 
@@ -592,6 +592,7 @@ Reviews processed: coderabbitai[bot] 6156559784 (round 1; F1 to F7, inline), its
 - 2026-12-04 19:43 UTC - Round 6, continued: the maintainer confirmed the bot SSH key was loaded; the push of the four round 6 commits passed the pre-push hook and `git ls-remote` showed the new head. Then posted the four replies (2026-12-04 19:42:33 to 19:42:40 UTC): F34 and F36 with the `Superseded by` text, F35 and F37 with the fix. coderabbitai[bot] had already resolved the threads of F35 and F36; I resolved the threads of F32/F34 and F37. `validate-audit-record.py --pr-number 3148` ran with the reply URLs filled in. This entry is committed for a second push of the round, needed for the reply URLs.
 - 2026-12-04 19:50 UTC - Round 7: after the second push of round 6, listed all reviews, review comments and issue comments again at 19:46 UTC: coderabbitai[bot] review 6195729353 (19:46:24 UTC; F38 inline, comment 4805096743); nothing else new. Its finding is valid against the current tree and needs a spec change before the reply, so this round needs its own push.
 - 2026-12-04 19:50 UTC - Maintainer guidance, not a review finding (no row): josecelano raised on 2026-12-04, in the coordinating session that started this agent (relayed to it; no durable GitHub comment URL), that these metrics may serve tracker developers more than operators and that he is considering an internal endpoint and/or a feature toggle; no decision was taken. Added it to the spec as Open Question 10 (audience and exposure) with qualifiers in AC5, T6, Counter and the manual scenarios, and the T0 review compares the exposure options. Committed `docs(issues): add the exposure open question and reapprove T0 on label changes` for this and F38; `linter markdown` and `linter cspell` passed before it and the pre-commit gate passed on it. The commit subject uses "reapprove", so this record carries a file-local `cspell:ignore` directive, as earlier audits do. This record goes in its own commit; no reply posted yet in this round.
+- 2026-12-04 19:55 UTC - Round 7, continued: the push of the two round 7 commits passed the pre-push hook and `git ls-remote` showed the new head. Posted the F38 reply (2026-12-04 19:54:32 UTC); coderabbitai[bot] had already resolved its thread. `validate-audit-record.py --pr-number 3148` ran with the reply URL filled in. This entry is committed for a second push of the round, needed for the reply URL.
 
 ## Completion Rules
 
