@@ -181,22 +181,44 @@ All integration tests at this level must:
 ```text
 tests/
 ├── AGENTS.md                         # This file
+├── CLAUDE.md                         # Loads AGENTS.md
 ├── common/
 │   ├── configuration.rs              # Shared integration-test configurations
+│   ├── http_requests.rs              # HTTP tracker test helpers
 │   ├── mod.rs                        # Re-exports from submodules
-│   ├── workspace.rs                  # Workspace, lifecycle fixture, and URL discovery
-│   └── statistics.rs                 # Aggregate statistics query helpers
+│   ├── native_tracker/               # The tracker child process from startup through readiness, shutdown, or drop cleanup
+│   │   ├── command.rs                # Fixture configuration and child command construction
+│   │   ├── failed_start.rs           # Children expected to fail startup
+│   │   ├── health.rs                 # Endpoint log parsing and health probes
+│   │   ├── mod.rs                    # Running child lifecycle
+│   │   ├── output.rs                 # Child output capture
+│   │   └── ports.rs                  # Loopback port reservation
+│   ├── statistics.rs                 # Aggregate statistics query helpers
+│   ├── udp_requests.rs               # UDP tracker test helpers
+│   └── workspace.rs                  # Workspace, lifecycle fixture, and URL discovery
 ├── banning/
-│   └── udp_metrics_disabled_port_zero.rs # Disabled-listener ban statistics
+│   ├── udp_metrics_disabled_port_zero.rs # Disabled-listener ban statistics
+│   ├── udp_shared_connection_id_error_limit.rs # Two listeners share one connection-ID error budget
+│   └── udp_shared_connection_id_error_limit_reverse_order.rs # The same budget with the listener declarations reversed
+├── configuration/
+│   ├── cli_configuration.rs          # Executable-boundary configuration contracts for the tracker CLI
+│   └── cli_configuration/
+│       ├── base_source_precedence.rs # Base-source precedence
+│       ├── invalid_sources.rs        # Invalid configuration sources
+│       └── per_value_overrides.rs    # Per-value overrides
 ├── lifecycle/
-│   └── fixture_shutdown_assertion.rs # The fixture's shutdown fails when a component does not stop
+│   ├── fixture_shutdown_assertion.rs # The fixture's shutdown fails when a component does not stop
+│   ├── shutdown_policy.rs            # Shutdown policy of the tracker binary (Unix)
+│   └── signals.rs                    # Signal handling of the tracker binary (Unix)
 ├── metrics/
 │   ├── fixed_ports.rs                # Fixed-port metrics and routing
 │   ├── port_zero.rs                  # Port-zero metrics and identity
+│   ├── statistics_disabled_logs.rs   # Trackers with usage statistics disabled log no WARN or ERROR
 │   ├── udp_error_disabled_port_zero.rs # Disabled-listener error filtering
 │   └── udp_error_enabled_port_zero.rs # Enabled-listener error metrics
 ├── http_health_check.rs              # Black-box contract tests of the `http_health_check` binary
 ├── persistence/
+│   ├── completed_downloads_on_shutdown.rs # Completed downloads persisted by a graceful shutdown
 │   └── scrape_after_restart.rs       # Persisted scrape downloads after a restart
 └── scaffold.rs                       # Scaffolding demo — pattern reference for new binaries
 ```

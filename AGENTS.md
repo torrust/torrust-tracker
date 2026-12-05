@@ -37,7 +37,8 @@ in [package conventions](docs/packages.md#package-conventions).
 
 The `linter` binary has no configuration file of its own, and `.gitignore` does not exclude files
 from linting; the `run-linters` skill lists each tool's config and ignore mechanism. Cargo aliases
-and global `rustflags` are in `.cargo/config.toml`; formatting is in `rustfmt.toml`.
+are in `.cargo/config.toml`, the workspace lint levels in `[workspace.lints]` of `Cargo.toml`, and
+formatting in `rustfmt.toml`.
 
 ## 🧪 Build, Test, and Lint
 
@@ -58,10 +59,11 @@ Skills for these workflows (each is `.claude/skills/<name>/SKILL.md`): `run-lint
 
 ## 🎨 Code Style
 
-- **Compile flags**: `.cargo/config.toml` enables strict global `rustflags` (`-D warnings`,
-  `-D unused`, `-D rust-2018-idioms`, `-D future-incompatible`, and others). All code must
-  compile cleanly with these flags and pass clippy without warnings — no suppressions unless
-  absolutely necessary.
+- **Lint levels**: `[workspace.lints]` in `Cargo.toml` denies `warnings`, `unused`,
+  `rust_2018_idioms`, `future_incompatible` and other rustc lints, and clippy's `all` and
+  `pedantic` groups among others; member crates inherit them with `[lints] workspace = true`.
+  All code must compile cleanly with these levels and pass clippy without warnings — no
+  suppressions unless absolutely necessary.
 - **Imports**: All imports at the top of the file, grouped (std → external crates → internal
   crate). Prefer short imported names over fully-qualified paths
   (e.g., `Arc<MyType>` not `std::sync::Arc<crate::my::MyType>`). Use full paths only to
@@ -164,9 +166,9 @@ chore/<short-description>            # for maintenance tasks
 A spec-only branch adds a `-spec` suffix, so the base name stays free for implementation (see the
 `create-feature-branch` skill).
 
-**Commit messages** follow [Conventional Commits](https://www.conventionalcommits.org/):
-`type(scope): summary`, with the types `feat`, `fix`, `chore`, `docs`, `refactor`, `ci` and `test`.
-Scope names the affected package or area (e.g., `tracker-core`, `udp-protocol`, `ci`, `docs`).
+**Commit messages** follow [Conventional Commits](https://www.conventionalcommits.org/). The
+message structure, the commit types and when to name a scope are in the `commit-changes` skill
+(`.claude/skills/commit-changes/SKILL.md`).
 
 **Branch strategy**:
 

@@ -129,7 +129,7 @@ lowercase, for example `implementation-retrospective.md`.
 - [ ] Ordered lists use Markdown syntax (`1.` `2.` `3.`)
 - [ ] Any `#NUMBER` present is an intentional issue/PR reference
 - [ ] Tables are consistently formatted
-- [ ] Frontmatter is present and follows `docs/skills/semantic-skill-link-convention.md`
+- [ ] Frontmatter is present where the document type requires it (see [Frontmatter](#frontmatter)), and any frontmatter follows `docs/skills/semantic-skill-link-convention.md`
 - [ ] `linter markdown` and `linter cspell` pass
 
 ## Checklist Before Submitting to GitHub

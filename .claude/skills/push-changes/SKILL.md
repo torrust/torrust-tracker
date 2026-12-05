@@ -39,25 +39,10 @@ the workspace.
 
 ## Git Hook (Recommended Setup)
 
-The repository ships a `pre-push` Git hook that runs
-`./contrib/dev-tools/git/hooks/pre-push.sh` automatically on every `git push`. Install
-it once after cloning:
-
-```bash
-./contrib/dev-tools/git/install-git-hooks.sh
-```
-
-After installation the hook fires automatically; you do not need to invoke the script
-manually before each push.
-
-> **For AI agents**: before invoking the script manually, check whether the hook is installed:
->
-> ```bash
-> ./contrib/dev-tools/git/check-git-hooks.sh
-> ```
->
-> If installed, skip the manual run — `git push` will trigger it automatically.
-> Running both would execute every check twice.
+The repository ships a `pre-push` Git hook that runs `./contrib/dev-tools/git/hooks/pre-push.sh`
+on every `git push`; once it is installed you do not need to run the script by hand. To install it
+and to check whether it is installed, see "Git Hook (Recommended Setup)" in the
+[`run-pre-push-checks`](../run-pre-push-checks/SKILL.md#git-hook-recommended-setup) skill.
 
 ## Automated Checks
 
@@ -76,24 +61,14 @@ Recommended for AI-agent terminal execution:
 - Do not start a second `git push` while one is still running.
 - Wait for terminal completion (exit code + final output) before retrying.
 
-The pre-push script runs these steps in order:
-
-1. `cargo +nightly fmt --check` — nightly format check
-2. `cargo +nightly check ...` — nightly workspace check
-3. `cargo +nightly doc --no-deps --bins --examples ...` — nightly documentation build for binaries and examples
-4. `cargo +nightly doc --no-deps --lib ...` — nightly documentation build for libraries
-5. `cargo +stable package --workspace --no-verify --allow-dirty` — workspace packaging check
-6. `cargo +stable test --tests --benches --examples --workspace --all-targets --all-features` — all tests
-
-Steps already covered by pre-commit (machete, linters, doc tests) are intentionally
-omitted — they always run before each commit. E2E tests are excluded because they are
-slow and run in CI, which is the merge authority.
+The pre-push script's steps, and the checks it leaves to pre-commit and CI, are listed in the
+[`run-pre-push-checks`](../run-pre-push-checks/SKILL.md#automated-checks) skill.
 
 ## Check Tier Ownership
 
 Check ownership is intentionally split by gate:
 
-- Pre-commit: fast local gate (`cargo machete`, `linter all`, `cargo test --doc --workspace`)
+- Pre-commit: fast local gate (the [ordered checks](../run-pre-commit-checks/SKILL.md#automated-checks))
 - Pre-push: nightly toolchain checks + workspace packaging check + full stable test suite (no duplicates of
   pre-commit; no E2E)
 - CI: merge authority with full validation and E2E matrix jobs
