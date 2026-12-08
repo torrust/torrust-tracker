@@ -32,7 +32,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Rows F1 to F3 come from the first CodeRabbit review (the replies to them were posted before this record existed), F4 to F7 from the later CodeRabbit comments, and F8 to F22 from the review of `da2ce7` (review 6166654854), F23 to F29 from his review 6175479598, F30 to F37 from the CodeRabbit review 6248037640 of the head `d4b44fed1`, and F38 from its follow-up review 6248162808. The review of `claude[bot]` (6156290192) only says that automated review is disabled for a fork pull request and contains no request, so, as `process-pr-review` says, it has no row.
+Rows F1 to F3 come from the first CodeRabbit review (the replies to them were posted before this record existed), F4 to F7 from the later CodeRabbit comments, and F8 to F22 from the review of `da2ce7` (review 6166654854), F23 to F29 from his review 6175479598, F30 to F37 from the CodeRabbit review 6248037640 of the head `d4b44fed1`, F38 from its follow-up review 6248162808, and F39 from its follow-up review 6248167481. The review of `claude[bot]` (6156290192) only says that automated review is disabled for a fork pull request and contains no request, so, as `process-pr-review` says, it has no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -74,6 +74,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 | F36 | review-finding:pr-3149-f36 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F37 | review-finding:pr-3149-f37 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F38 | review-finding:pr-3149-f38 | coderabbitai[bot] | Minor | correctness | RE_RAISE_OF:F34 | FIXED | RESOLVED |
+| F39 | review-finding:pr-3149-f39 | coderabbitai[bot] | Minor | documentation | RE_RAISE_OF:F37 | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -85,7 +86,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774091681
 - Concern: The goal says each GitHub issue points to its spec, but the plan forbade editing the issues and no step added the link.
 - Solution: Added a step: after a batch's spec merges, the session posts one `Spec:` comment per issue, if the maintainer approves (Open Question 6); AC6 verifies it.
-- Current-tree verification: Read the Delivery Strategy and AC6 of the EPIC at the head: the step and the criterion are there. Superseded on 2026-12-08: the maintainer decisions replaced the open questions, the exemption for #2986 and #3095, the spec-link comments and the old AC numbering; the EPIC at the head holds the current plan (batches, decisions 1 to 10, AC1 to AC6).
+- Current-tree verification: Read the Delivery Strategy and AC6 of the EPIC at the head: the step and the criterion are there. Current outcome (2026-12-08): the maintainer decided that no spec-link comments are posted on GitHub issues, so the `Spec:` step is gone and the EPIC forbids editing or commenting on an issue; AC6 now checks the wording of the legacy-issue rules in the `create-issue` skill and `docs/issues/open/README.md`.
 - Resolution reference: docs(issues): address review round 1 on the sync EPIC spec
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774171515
@@ -98,7 +99,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774091705
 - Concern: The draft dropped the template's manual verification for these batches with the reason that no code changes.
 - Solution: Defined a manual verification scenario per batch and claimed no exception; added AC6 and its verification row.
-- Current-tree verification: Read the Delivery Strategy: the scenarios are defined, no exception is claimed. Superseded on 2026-12-08: the maintainer decisions replaced the open questions, the exemption for #2986 and #3095, the spec-link comments and the old AC numbering; the EPIC at the head holds the current plan (batches, decisions 1 to 10, AC1 to AC6).
+- Current-tree verification: Read the Delivery Strategy: the scenarios are defined, no exception is claimed. Current outcome (2026-12-08): the manual verification is one scenario per batch, recorded in the batch evidence file and checked by AC5; AC6 is the skill and README check.
 - Resolution reference: docs(issues): address review round 1 on the sync EPIC spec
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774172278
@@ -124,7 +125,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774091705
 - Concern: The verification scenario opens each spec from an issue comment that Open Question 6 may reject. (raised in CodeRabbit's reply 4774372353 on this thread; the validator keys a thread by its first comment, so the first comment is cited as source)
 - Solution: Split the manual verification into two scenarios: the first runs on the PR branch by path, the second runs only if Open Question 6 is approved and follows the approved way.
-- Current-tree verification: Read the Delivery Strategy of the EPIC at the head: two numbered scenarios, the second conditional. Superseded on 2026-12-08: the maintainer decisions replaced the open questions, the exemption for #2986 and #3095, the spec-link comments and the old AC numbering; the EPIC at the head holds the current plan (batches, decisions 1 to 10, AC1 to AC6).
+- Current-tree verification: Read the Delivery Strategy of the EPIC at the head: two numbered scenarios, the second conditional. Current outcome (2026-12-08): the second, conditional scenario was removed with the spec-link comments, so the EPIC has one path-based scenario that runs on the pull request branch.
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788778745
@@ -137,7 +138,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774091705
 - Concern: `create-issue` requires the commands and output in `manual-verification-evidence.md`; the draft named only the progress log. (raised in CodeRabbit's reply 4774372353 on this thread; the validator keys a thread by its first comment, so the first comment is cited as source)
 - Solution: The plan now records commands and output in the issue-local `manual-verification-evidence.md` of each batch sub-issue.
-- Current-tree verification: Read the Delivery Strategy and AC6 of the EPIC: the evidence file is named. Superseded on 2026-12-08: the maintainer decisions replaced the open questions, the exemption for #2986 and #3095, the spec-link comments and the old AC numbering; the EPIC at the head holds the current plan (batches, decisions 1 to 10, AC1 to AC6).
+- Current-tree verification: Read the Delivery Strategy and AC6 of the EPIC: the evidence file is named. Current outcome (2026-12-08): the evidence file is still required; it is checked by AC5 (the numbering moved from AC6).
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788778745
@@ -571,6 +572,19 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846746339
 
+### F39 - The supersession notes do not record the current outcomes of F1 and F4
+
+- PR number: 3149
+- Source review ID: 6248037640
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846556446
+- Concern: Raised in CodeRabbit's reply 4846658513 (review 6248167481) on the F37 thread (the validator keys a thread by its first comment, so the first comment is cited as source): F1 does not say that spec-link comments are forbidden or that AC6 checks the skill and README, and F4 does not say that the second scenario was removed.
+- Solution: The current-tree verification of F1 and F4 now records those outcomes, and F2 and F5 record the AC numbering; the original fixes stay as recorded.
+- Current-tree verification: Grepped this record for `Current outcome (2026-12-08)`: F1, F2, F4 and F5; read the Delivery Strategy and AC5 and AC6 of the EPIC.
+- Resolution reference: docs(pr-reviews): record review round 6 of PR 3149
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-03 17:30 UTC - Started audit, late: the first review round (CodeRabbit, 2026-12-02 18:34 UTC) was answered and resolved on 2026-12-02 18:40 UTC before this record existed, and the review of `da2ce7` (2026-12-03 09:07 UTC) was read at 17:25 UTC because the review poller was not running.
@@ -583,6 +597,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - 2026-12-08 19:41 UTC - Round 4: fixes pushed (`docs(issues): address review round 4 on the sync EPIC spec`, `docs(pr-reviews): record review round 4 of PR 3149`), replies posted on the 8 threads, `validate-audit-record.py --pr-number 3149 --base torrust/develop` (run with the bot token) printed status ok, 37 rows, 0 failures.
 - 2026-12-08 19:46 UTC - Round 5 started: CodeRabbit review 6248162808 (19:42 UTC) is a follow-up on the F34 thread (F38); the thread had been resolved by CodeRabbit and was not marked as addressed by it. Round 5 is the last round of fixes before asking the maintainer.
 - 2026-12-08 19:49 UTC - Round 5: fixes pushed (`docs(issues): apply the #2941 deferral to AC1 and Phase 2 of the sync EPIC`, `docs(pr-reviews): record review round 5 of PR 3149`), reply posted on the F34 thread, `validate-audit-record.py --pr-number 3149 --base torrust/develop` (run with the bot token) printed status ok, 38 rows, 0 failures.
+- 2026-12-08 21:14 UTC - Round 6 started with the maintainer's permission ("Yes, fix it", 2026-12-08), after five rounds of fixes: CodeRabbit review 6248167481 (19:43 UTC) is a follow-up on the F37 thread (F39).
 
 ## Completion Rules
 
