@@ -15,7 +15,7 @@ with `cargo-llvm-cov 0.9.1` and stable Rust 1.100.0 (`rustc 1.100.0 (0ef1bc386 2
 clean workspace (`cargo llvm-cov clean --workspace` before each run). Every figure is filtered to
 `packages/http-protocol/src/` (23 `.rs` files, 15 with executable lines). The totals include the
 helper functions of the in-file `#[cfg(test)]` modules, so they are not production-only coverage.
-The package has no `tests/` directory, no benches and no examples; its 12 doctests are not counted
+The package has no `tests/` directory, no benches and no examples; its 14 doctests (12 plain and 2 `compile_fail`) are not counted
 by `cargo llvm-cov` (they need nightly `--doctests`) and are not a coverage source here.
 
 ```console

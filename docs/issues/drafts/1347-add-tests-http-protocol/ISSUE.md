@@ -57,7 +57,7 @@ and BEP 23): the query parser (`Query`), the announce and scrape request parsers
 (`Announce::try_from(Query)`, `Scrape::try_from(Query)`), percent-decoding of info-hashes and peer ids,
 the bencoded announce, scrape and error responses, the client-side request builders and response
 deserializers, and the peer-IP resolver for reverse-proxy mode. It is pure code (no I/O, no async),
-3,729 source lines in 23 files, 97 unit tests, 12 doctests and no `tests/` directory. It is the
+3,729 source lines in 23 files, 97 unit tests, 14 doctests (12 plain, 2 `compile_fail`) and no `tests/` directory. It is the
 first function the tracker runs on every byte an unauthenticated client sends over HTTP.
 
 The Phase 3 assessment of EPIC #1347 ranked it first among the remaining packages ("High: parses
