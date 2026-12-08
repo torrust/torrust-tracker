@@ -273,7 +273,7 @@ for the maintainer's approval (Q6), ordered by risk: untrusted-input parsing fir
 
 | Slice | Content | Ledger rows | Branch | PR | Status |
 | --- | --- | --- | --- | --- | --- |
-| S0 | This specification and the T1 evidence. The EPIC row and baseline follow after the issue exists (`create-issue` step 4) | - | `1347-add-tests-http-protocol-spec` | [To be assigned] | TODO |
+| S0 | This specification and the T1 evidence. After the issue exists, its row is added to the EPIC's subissue table and to its Package Coverage Tracking tables (the move to `docs/issues/open/` is `create-issue` step 4) | - | `1347-add-tests-http-protocol-spec` | [To be assigned] | TODO |
 | S1 | T2, then the announce parsing path: `requests/announce.rs` (the parse side, `PeerIp`, `Event`, `Compact`, `NumberOfBytes`, the `failure reason` conversions), `query.rs`, `percent_encoding.rs`. Property tests: parsers never panic; percent round trip. | 1-3 | `<n>-1347-add-tests-http-protocol-announce-parsing` | [To be assigned] | TODO |
 | S2 | The scrape parser and the client-side request builders: `requests/scrape.rs` (cap, errors), `requests/scrape_builder.rs` (0 tests), `AnnounceBuilder` and `Display for Announce`. Property: announce round trip. | 4-5 | `<n>-1347-add-tests-http-protocol-scrape-and-builders` | [To be assigned] | TODO |
 | S3 | Responses: `responses/announce/encoding.rs`, `deserialization.rs` and `data.rs`, `responses/scrape/*`, `responses/error.rs`. Property: compact encode and decode round trip, length law. | 6-12 | `<n>-1347-add-tests-http-protocol-responses` | [To be assigned] | TODO |
