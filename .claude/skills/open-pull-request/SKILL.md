@@ -3,7 +3,7 @@ name: open-pull-request
 description: "Open a pull request from a feature branch with the GitHub CLI: fork base and head, title and body conventions, checks after. Use when asked to open a PR or submit a branch for review."
 metadata:
   author: torrust
-  version: "1.3"
+  version: "1.4"
 ---
 
 # Open a Pull Request
@@ -194,6 +194,8 @@ Choose the correct keyword based on what the PR contains:
 
 > **Rule:** only use `Closes`/`Fixes`/`Resolves` when the PR fully resolves the issue.
 > A spec-only PR does **not** resolve the issue — use `Related to #N` to avoid auto-closing it.
+> Exception: the spec-only PR that records a legacy issue which is already done (the `create-issue` skill, "Legacy
+> Issues") puts the spec in `docs/issues/closed/` and says `Closes #N`, because merging it closes the issue.
 
 The keyword closes the issue wherever it appears in the body, including a sentence that only
 mentions it (for example "the link will change to `Closes #N` later"): the merge tool copies the
@@ -239,7 +241,7 @@ Before writing the PR body, check the diff:
 git diff <upstream-remote>/develop...HEAD --name-only
 ```
 
-- Diff touches only `docs/issues/` → spec-only → use `Related to #N`
+- Diff touches only `docs/issues/` → spec-only → use `Related to #N` (`Closes #N` only for the closed spec of a legacy issue that is already done)
 - Diff touches source code, tests, or other non-spec files → implementation → use `Closes #N`
 - Diff touches both spec and implementation → combined → use `Closes #N`
 

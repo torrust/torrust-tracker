@@ -59,13 +59,15 @@ The maintainer decided these in the session of this EPIC; they replace the open 
    ago.
 5. **Special cases.**
    - #633 (Roadmap): will become its own document in the repository; it is not yet decided whether it is an EPIC or a
-     special document. Its spec only says that.
+     special document. Its spec only says that, and keeps a link to the issue instead of copying its body.
    - #601 (Live Demo status): its spec is written and the issue is closed with it. A link to the tracker demo repository
      can be added to the README if the demo is enabled again; it was disabled some months ago until some policies are
      defined.
    - #2429 (templated documentation): converted into a discussion (`docs/discussions/2429-templated-documentation/`),
      whose path is discussion, then feature spec, then issue spec. Its spec only says that the issue is still in the
-     discussion phase and points to the discussion documents.
+     discussion phase and points to the discussion documents, and keeps a link to the issue instead of copying its body.
+     Both specs are exempt from the "matches the issue body" checks (the delivery check and AC2); they are still marked
+     as not reviewed.
 6. **EPIC rows.** The batches add a row for each child to the Subissues tables of EPIC #2003 and EPIC #2278: rows only,
    appended at the end, status `TODO`; the maintainer orders them when he schedules the work.
 7. **The #2003 children are two pull requests**, not one.
@@ -98,7 +100,7 @@ The maintainer decided these in the session of this EPIC; they replace the open 
 | Batch | Issues | Decision |
 | --- | --- | --- |
 | 1 | #1775, #601 | Specs in `docs/issues/closed/`; the pull request says `Closes #1775` and `Closes #601` (decisions 1 and 5). #1775 was done by #2765 (PR #2901) |
-| 2 | #3124, #2986, #3095, #3069, #3085, #2941, #3058, #2332 | Copied specs. #2941's issue says its spec is written with the implementation pull request: the batch asks the maintainer whether to write it now |
+| 2 | #3124, #2986, #3095, #3069, #3085, #2941, #3058, #2332 | Copied specs. #2941's issue says its spec is written with the implementation pull request: the batch asks the maintainer whether to write it now; if he defers it, the batch skips #2941 and the exit criteria and AC1 exclude it until its implementation pull request writes the spec |
 | 3 | #2969, #2972, #2973, #2974, #2976, #2977 | Copied specs, children of EPIC #2003; rows in its table |
 | 4 | #2978, #2979, #2980, #2981 (children of EPIC #2003) and #2982 (child of EPIC #2278) | Copied specs; rows in both tables |
 | 5 | #1457 (EPIC), #1458, #1461 | An EPIC spec and two specs; #1459, #1460 and #1463 are already archived |
@@ -109,7 +111,8 @@ The maintainer decided these in the session of this EPIC; they replace the open 
 
 The lists are dated at the base `7db78c6a5`. `develop` moves while this EPIC is open (since the base it added the spec of #3137
 and rows 14 and 15 of EPIC #2758), so each batch session rechecks its list against `develop` and `gh issue list` when it
-starts, and removes any issue that gained a spec in the meantime. It does not review the content of the issues.
+starts, and does not write a duplicate spec for an issue that gained one in the meantime. It still adds the EPIC table
+row for that issue if the row is missing. It does not review the content of the issues.
 
 ## Subissues
 
@@ -139,7 +142,7 @@ scope, mark the spec as copied and not reviewed, set the frontmatter (`github-is
 
 For these sub-issues the default completion policy of the template applies with one adaptation: automatic checks
 (`linter all` and the frontmatter validator) pass, every issue of the batch has a spec whose frontmatter matches its
-folder, and the EPIC table rows named in the batch exist. The manual verification scenario runs on the pull request
+folder (except an issue the maintainer defers, such as #2941), and the EPIC table rows named in the batch exist. The manual verification scenario runs on the pull request
 branch before the merge: open each spec of the batch by its path, and check that the folder name, `github-issue`,
 `spec-path` and `epic` agree with the issue and that the body matches the issue text. The commands and their output are
 recorded in the issue-local `manual-verification-evidence.md` of the batch sub-issue (its status in the sub-issue's
@@ -149,7 +152,7 @@ exception to the template's manual verification rule is claimed.
 ### Phase 1: Recent work
 
 - Outcome: batches 1 to 4 merged.
-- Exit criteria: every issue of those batches has a spec, and the tables of EPIC #2003 and EPIC #2278 list their children.
+- Exit criteria: every issue of those batches has a spec (except #2941 if the maintainer defers it), and the tables of EPIC #2003 and EPIC #2278 list their children.
 
 ### Phase 2: Older work
 
@@ -183,10 +186,10 @@ exception to the template's manual verification rule is claimed.
 ## Acceptance Criteria
 
 - [ ] AC1: Every legacy issue of the triage table has a spec in `docs/issues/open/` or `docs/issues/closed/`. The open
-  issues without a folder at close-out are only the issues of non-maintainers, and #3122 and #3125 until EPIC #2758
-  writes their specs.
-- [ ] AC2: Every spec is marked as copied from the issue and not reviewed, and matches the issue body; no scope was
-  added.
+  issues without a folder at close-out are only the issues of non-maintainers, #2941 if the maintainer defers it, and #3122 and #3125 until
+  EPIC #2758 writes their specs.
+- [ ] AC2: Every spec is marked as copied from the issue and not reviewed, and matches the issue body (except the
+  special cases #633 and #2429); no scope was added.
 - [ ] AC3: The tables of EPIC #2003 and EPIC #2278 list their children, appended with status `TODO`.
 - [ ] AC4: `linter all` and the frontmatter validator pass in every batch pull request.
 - [ ] AC5: The manual verification of each batch is recorded in its `manual-verification-evidence.md`.

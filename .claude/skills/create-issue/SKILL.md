@@ -12,7 +12,7 @@ semantic-links:
     - docs/templates/MANUAL-VERIFICATION-EVIDENCE.md
 metadata:
   author: torrust
-  version: "1.2"
+  version: "1.3"
 ---
 
 # Creating Issues
@@ -65,10 +65,10 @@ criteria before code changes begin.
 
 ## Legacy Issues
 
-An open GitHub issue opened by a maintainer (josecelano or da2ce7) must have its spec in this repository (maintainer
+An open GitHub issue opened by a maintainer (josecelano, its bot account josecelano-bot, or da2ce7) must have its spec in this repository (maintainer
 decision, 2026-12-08). An issue filed before this rule is a **legacy issue**:
 
-- Write its spec by copying the issue body and comments into `docs/issues/open/{number}-{slug}/ISSUE.md`, without
+- Write its spec by copying the issue body and comments into `docs/issues/open/{number}-{slug}/ISSUE.md` (`EPIC.md` for an EPIC), without
   changing the scope, and say in a visible note that the spec was copied and **not reviewed** against the code. Do not
   review the issue to write the copy. When work on the issue starts, analyse the issue again and compare it with the
   current code first: a spec, however recent, describes something that happened in the past.
@@ -351,6 +351,8 @@ contains only the issue specification changes:
 > `Resolves #<number>`. Those keywords trigger GitHub auto-close on merge.
 > The issue must remain open until the implementation is merged.
 > See the `open-pull-request` skill for the full issue-linking rules.
+> The one exception is the spec-only pull request of a legacy issue that is already done (see "Legacy Issues"): its
+> body says `Closes #<number>`, because merging it must close the issue.
 
 Policy notes:
 
