@@ -46,12 +46,12 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 | F10 | review-finding:pr-3152-f10 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3152-f11 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3152-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
-| F13 | review-finding:pr-3152-f13 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | OPEN |
-| F14 | review-finding:pr-3152-f14 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | OPEN |
-| F15 | review-finding:pr-3152-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F16 | review-finding:pr-3152-f16 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F17 | review-finding:pr-3152-f17 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F18 | review-finding:pr-3152-f18 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | OPEN |
+| F13 | review-finding:pr-3152-f13 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3152-f14 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3152-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3152-f16 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3152-f17 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3152-f18 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -222,7 +222,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: `grep -n "| T3\|| T4" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` shows the two rows and the Commit Points entries.
 - Resolution reference: docs(issues): [#3095] sequence T3 and T4, split M3 into three runs and add the test loop
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845762229
 
 ### F14 - M3 cannot send a reload request while the oversized row is present
 
@@ -235,7 +235,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: Read `src/app.rs` `complete_startup`; `grep -n "M3" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` shows the three runs.
 - Resolution reference: docs(issues): [#3095] sequence T3 and T4, split M3 into three runs and add the test loop
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845760173
 
 ### F15 - Mark this startup consequence as proposed
 
@@ -248,7 +248,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: `grep -n "^## V3\|Today the loader accepts" docs/issues/open/3095-peerkey-expiry-by-construction/manual-verification-evidence.md` shows the heading and the sentence.
 - Resolution reference: docs(issues): [#3095] sequence T3 and T4, split M3 into three runs and add the test loop
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845763244
 
 ### F16 - Specify the required test-development loop
 
@@ -261,7 +261,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: `grep -n "progressive test-development loop" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` shows the paragraph.
 - Resolution reference: docs(issues): [#3095] sequence T3 and T4, split M3 into three runs and add the test loop
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845762742
 
 ### F17 - Use repository-relative paths in the verification commands
 
@@ -274,7 +274,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: `grep -n "grep -n\|sed -n" docs/pr-reviews/pr-3152-review/PR-REVIEW.md` shows only repository-relative paths.
 - Resolution reference: docs(issues): [#3095] sequence T3 and T4, split M3 into three runs and add the test loop
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845761706
 
 ### F18 - Replace the branch commit ID with its subject
 
@@ -287,7 +287,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: `grep -n "Pushed the head" docs/pr-reviews/pr-3152-review/PR-REVIEW.md` shows the entry citing the commit subject; no entry cites a branch commit id.
 - Resolution reference: docs(issues): [#3095] sequence T3 and T4, split M3 into three runs and add the test loop
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845760969
 
 ## Processing Log
 
@@ -296,6 +296,8 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - 2026-12-08 18:16 UTC - Posted the PR conversation response for F12, resolved the twelve threads (GraphQL refresh: 0 unresolved), and recorded the reply URLs in this record; the audit validator exits 0. This audit commit is the only push of the round after that push.
 - 2026-12-08 18:33 UTC - Round 2: review 6246899821 (coderabbitai[bot]) on the head after round 1 has six inline findings (F13 to F18). The fixes are in the commit "docs(issues): [#3095] sequence T3 and T4, split M3 into three runs and add the test loop", made before this entry.
 - 2026-12-08 18:33 UTC - Correction: for F18 the two round 1 entries above that cited a branch commit id were edited in place to cite the commit subject, and for F14 the Solution of F6 was edited in place to point to F14 for the corrected three-run M3. Their earlier wording is in the git history of this file.
+- 2026-12-08 18:36 UTC - Pushed the round 2 commits to the fork and replied on the six threads of review 6246899821.
+- 2026-12-08 18:37 UTC - Resolved the six threads (GraphQL refresh: 0 unresolved) and recorded the reply URLs in this record; the audit validator exits 0. This audit commit is the only push of the round after the push of its fixes.
 
 ## Completion Rules
 
