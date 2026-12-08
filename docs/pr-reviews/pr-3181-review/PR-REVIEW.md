@@ -48,10 +48,10 @@ One row for each independent concern, from the inline comments of the review `co
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3181-f1 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3181-f2 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3181-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3181-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3181-f1 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3181-f2 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3181-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3181-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -63,10 +63,10 @@ One row for each independent concern, from the inline comments of the review `co
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3181#discussion_r4846352616
 - Concern: The plan adds rejections but excludes the metric (ADR agreement 5); gate the fix on the counter work, include counting, or amend the ADR.
 - Solution: The spec now states the decision (not gated, no amendment): it says the counter issue owns agreement 5 for all rejections, existing ones are uncounted the same way, and the fix gives the counter something to count. Risk and counter-interaction sections updated. Of the reviewer's three options, the fix is a recorded decision that the counter is not a gate; the spec does not include counting and proposes no amendment.
-- Current-tree verification: PENDING
+- Current-tree verification: Read the "Does the rejection counter work interact?" section of `ISSUE.md` on the pushed head: it states the counter is not a gate and proposes no amendment.
 - Resolution reference: docs(issues): [review] fix: the percent-escape spec answers the four CodeRabbit findings
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3181#discussion_r4846442485
 
 ### F2 - Add the required test-development loop
 
@@ -76,10 +76,10 @@ One row for each independent concern, from the inline comments of the review `co
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3181#discussion_r4846352635
 - Concern: T2 bundled the regression tests with no recorded design review per increment and no maintainer-review stop.
 - Solution: T2 is now incremental with a recorded prose-first Arrange-Act-Assert design review per increment and a maintainer-review stop before the fix; the Regression Test Strategy and Commit Points say the same.
-- Current-tree verification: PENDING
+- Current-tree verification: Read T2, the Commit Points row and the Regression Test Strategy in `ISSUE.md` on the pushed head: all three carry the design review and the maintainer stop.
 - Resolution reference: docs(issues): [review] fix: the percent-escape spec answers the four CodeRabbit findings
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3181#discussion_r4846442990
 
 ### F3 - Define the completion-review decision
 
@@ -89,10 +89,10 @@ One row for each independent concern, from the inline comments of the review `co
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3181#discussion_r4846352643
 - Concern: The Implementation Completion Review did not say when a retrospective is created or why none is needed.
 - Solution: The section names both outcomes: create `implementation-retrospective.md` for lessons, material design changes or deviations, otherwise a progress-log entry saying why none was needed.
-- Current-tree verification: PENDING
+- Current-tree verification: Read the Implementation Completion Review section on the pushed head: both outcomes are named.
 - Resolution reference: docs(issues): [review] fix: the percent-escape spec answers the four CodeRabbit findings
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3181#discussion_r4846443457
 
 ### F4 - Require the zero-count scrape entry in the recheck
 
@@ -102,14 +102,15 @@ One row for each independent concern, from the inline comments of the review `co
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3181#discussion_r4846352656
 - Concern: V2 accepted "no entry" for the scrape of step 2, which would let a fix that drops valid scrape results pass.
 - Solution: V2 and M2 require an entry for that info-hash with complete 0. Verified in `packages/tracker-core/src/scrape_handler.rs` that an unknown hash gets `SwarmMetadata::zeroed()`.
-- Current-tree verification: PENDING
+- Current-tree verification: Read V2 and M2 on the pushed head: the zero-count entry is required; `scrape_handler.rs` line 178 uses `SwarmMetadata::zeroed()` for an unknown hash.
 - Resolution reference: docs(issues): [review] fix: the percent-escape spec answers the four CodeRabbit findings
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3181#discussion_r4846444095
 
 ## Processing Log
 
 - 2026-12-08 19:25 UTC - Started audit before replying. Review 6247776868 of `coderabbitai[bot]` (COMMENTED, 4 inline findings, head `e94a309d9`) reported by the poller at 2026-12-08 19:19 UTC. The `claude[bot]` review (fork, automated review disabled) is not from a listed reviewer and was not processed; the CodeRabbit issue comment 7528106849 is its walkthrough with no finding.
+- 2026-12-08 19:33 UTC - Pushed the fixes (`a4371c8f5` head with the audit), replied on the four threads (reply URLs above) and resolved them: F1 by me, F2 to F4 had already been resolved by CodeRabbit. GraphQL review threads show no unresolved thread.
 
 ## Completion Rules
 
