@@ -187,7 +187,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T4  | DONE   | Use it in the five workflows             | Nine `Enable sccache` steps replaced; `if:` conditions kept                             |
 | T5  | DONE   | Green: hosted run with the timeout forced | Same job passes and shows the warning (V4); temporary commit dropped                   |
 | T6  | DONE   | Normal hosted run                        | PR jobs pass and the sccache stats show cache hits (V5)                                 |
-| T6b | IN_PROGRESS | Hosted runs of jobs the PR does not run | After the merge: `coverage` and a Dependabot `docker-e2e` pass with cache hits (V6). `coverage` passed with the GitHub Actions cache backend but 0 hits, because the cache service failed; `docker-e2e` waits for a Dependabot branch push |
+| T6b | DONE | Hosted runs of jobs the PR does not run | Coverage and Dependabot Docker E2E passed with cache hits on 2026-11-25 (V6). |
 | T7  | DONE   | Amend the ADR                            | Fallback and the `SCCACHE_IGNORE_SERVER_IO_ERROR` analysis recorded                     |
 
 ## Commit Points
@@ -286,7 +286,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | M3  | Hosted red run                              | Draft PR #3033: temporary commit forcing the timeout on the current workflow                 | `unit` job fails with the original error                | DONE   | `manual-verification-evidence.md` section V3 |
 | M4  | Hosted green run                            | Draft PR #3034: same temporary commit on top of the fix                                      | `unit` job passes with the warning annotation           | DONE   | `manual-verification-evidence.md` section V4 |
 | M5  | Hosted normal run                           | PR checks without any temporary commit                                                       | Jobs pass; sccache stats show cache hits                | DONE   | `manual-verification-evidence.md` section V5 |
-| M6  | Jobs the PR checks do not run               | After the merge: the `coverage.yaml` run of the merge push; the next Dependabot branch push (`docker-e2e`) | Both jobs pass; sccache stats show cache hits | PARTIAL | `manual-verification-evidence.md` section V6 |
+| M6  | Jobs the PR checks do not run               | After the merge: the `coverage.yaml` run of the merge push; the next Dependabot branch push (`docker-e2e`) | Both jobs pass; sccache stats show cache hits | DONE | `manual-verification-evidence.md` section V6 |
 
 ### Acceptance Verification
 
