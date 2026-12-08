@@ -1,0 +1,297 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: bug
+status: draft
+priority: p3
+epic: null
+github-issue: null
+spec-path: docs/issues/drafts/compact-peer-decoding/ISSUE.md
+branch: "{issue-number}-compact-peer-decoding"
+related-pr: null
+last-updated-utc: "2026-12-08 19:15"
+semantic-links:
+  skill-links:
+    - create-issue
+    - fix-bug
+  related-artifacts:
+    - .claude/skills/fix-bug/SKILL.md
+    - .claude/skills/create-issue/SKILL.md
+    - docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md
+    - packages/http-protocol/src/v1/responses/announce/encoding.rs
+    - packages/http-protocol/src/v1/responses/announce/deserialization.rs
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #[To be assigned] - Decode compact announce responses without panicking or losing IPv6 peers
+
+## Goal
+
+A client library that decodes a compact announce response (BEP 23, BEP 7) never panics on a short
+peer entry, reports a malformed `peers` or `peers6` string as a typed error, and returns every
+IPv4 and IPv6 peer the tracker sent.
+
+## Background
+
+This is a follow-up of the `http-protocol` package tests
+spec (EPIC #1347, [PR #3161](https://github.com/torrust/torrust-tracker/pull/3161), draft `docs/issues/drafts/1347-add-tests-http-protocol/ISSUE.md`), which recorded two findings, F2 and
+F3, in its Findings Register. The maintainer decided on 2026-12-08 that they become one low-priority
+issue, filed after the F1 bug (a separate session). The tests issue tests the response encoders and
+deserializers in its slice S3 and leaves these two behaviors untested until this issue decides them.
+
+Both defects are client-side, in `packages/http-protocol/src/v1/responses/announce/`. The tracker
+server does not call this code on network input.
+
+**F2: `CompactPeer::new_from_bytes` (`encoding.rs`) panics or guesses.** It is a public `const fn`
+that takes `&[u8]`. If the slice has exactly 18 bytes it decodes IPv6; every other length is decoded
+as IPv4 by indexing `bytes[0..6]`. So a slice shorter than 6 bytes panics with `index out of bounds`
+(lengths 0 and 5 observed), and a slice of 7 to 17 or 19 or more bytes silently decodes the first 6
+bytes and ignores the rest. The one caller in the workspace (`DeserializedCompactParsed::from`)
+chunks by 6 first, so no input reaches the panic today. The panic is a latent defect of a public API:
+the next caller that passes a slice of unchecked length, such as an I2P-sized entry from the
+[I2P design discussion](../../../discussions/2491-i2p-peer-support/20261008-i2p-peer-support-design/review-pass-1.md),
+gets a panic or a wrong peer.
+
+**F3: `DeserializedCompactParsed::from(DeserializedCompact)` (`deserialization.rs`) drops data.** It
+splits `peers` with `as_chunks::<6>()` and throws the remainder away (`let (peer_chunks, _) = ...`),
+and it never reads `peers6`, although `DeserializedCompact` deserializes that field (BEP 7). A client
+that decodes a compact response through this type loses every IPv6 peer without an error, and loses
+the trailing bytes of a `peers` string whose length is not a multiple of 6.
+
+The step-by-step observation of both is in
+[`manual-verification-evidence.md`](manual-verification-evidence.md), section V1:
+
+1. F2: call `CompactPeer::new_from_bytes(&[1; 5])` (or an empty slice): the call panics. With 7, 17
+   or 19 bytes it returns an IPv4 peer built from the first 6 bytes.
+2. F3: build a `DeserializedCompact` with one IPv4 peer, 3 stray bytes after it, and one IPv6 peer in
+   `peers6`; convert it with `DeserializedCompactParsed::from`: the result has the IPv4 peer only.
+
+Contract violated: [BEP 23](https://www.bittorrent.org/beps/bep_0023.html) (`peers` is a string of
+6-byte entries), [BEP 7](https://www.bittorrent.org/beps/bep_0007.html) (`peers6` is a string of
+18-byte entries), and the repository's
+[ADR on malformed protocol values](../../../adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md):
+rule 6 (implement the public specification strictly; refuse at the first project-owned type), rule 8
+(`*-protocol` packages strictly implement the BEPs) and rule 9 (protect invariants with constructors
+or types, not by trusting callers).
+
+Impact: F3 is silent data loss in a public client-side API; F2 is a latent panic. Nothing wrong is
+observable in the tracker today. The consumers found by code reading are:
+
+- `packages/axum-http-server/tests/server/asserts.rs` (`assert_compact_announce_response`) is the
+  only caller of `DeserializedCompactParsed::from`. Because of F3 its contract tests cannot assert
+  IPv6 peers in a compact response.
+- `console/tracker-client` (`unified/http.rs`, `announce_command`) deserializes `DeserializedCompact`
+  and prints it as JSON, with `peers` and `peers6` as raw byte arrays. It never calls the parsed
+  conversion, so it does not lose peers, but it does not show addresses either.
+- The checker (`console/tracker-client/.../checker/checks/http.rs`) only decodes `DeserializedNormal`.
+- `packages/tracker-client` does not use these types.
+
+Classification: **bug** (F3 loses data, F2 is a latent panic in a public API), priority **p3**
+(client-side, nothing reaches it from the network in the tracker).
+
+## Design Decisions (maintainer to answer)
+
+Each has a recommendation. Nothing is implemented until the maintainer answers and this spec PR
+merges.
+
+| ID  | Question | Options | Recommendation |
+| --- | -------- | ------- | -------------- |
+| Q1  | How does `CompactPeer` stop panicking (F2)? | (a) `new_from_bytes` returns `Result<Self, CompactPeerError>` and checks the length is 6 or 18. (b) Replace it with two constructors on fixed-size arrays, `from_ipv4_bytes(&[u8; 6])` and `from_ipv6_bytes(&[u8; 18])`, so a wrong length does not compile. (c) Both: (b) plus `TryFrom<&[u8]>` for callers holding a slice. | **(b)**, per ADR rule 9: the type carries the invariant and the only caller already gets `&[u8; 6]` from `as_chunks::<6>()`. It removes the panic and the guessing together. Add (c) only if a caller with a slice appears. `new_from_bytes` is removed (breaking change to a public `0.x` API; see Risks). |
+| Q2  | Does the client decode `peers6` (BEP 7)? | (a) Yes. (b) No, document that IPv6 is raw-only. | **(a)**. A compact response carries IPv6 peers; dropping them is the bug. |
+| Q3  | Shape of the parsed result. | (a) Keep one `peers: CompactPeerList` that holds `CompactPeer::V4` and `CompactPeer::V6` entries (IPv4 first, then IPv6). (b) Add `peers6: CompactPeerList` next to `peers`, mirroring the wire. | **(a)**: `CompactPeer` is already an enum, so existing expected values keep their shape and the IPv4-only contract tests need no change. (b) is the choice if the maintainer wants the two wire fields kept apart. |
+| Q4  | What happens to a trailing partial entry (`peers` length not a multiple of 6, `peers6` not a multiple of 18)? | (a) Reject with a typed error that names the field, the length and the entry size. (b) Drop the remainder, as today. | **(a)**: ADR rules 1 and 6 refuse a value the specification does not allow, and no client-side evidence asks for tolerance (ADR rule 3). The conversion becomes `TryFrom<DeserializedCompact> for DeserializedCompactParsed` with a typed error (no `anyhow`, no panic). |
+| Q5  | What do the checker and the clients show? | (a) Nothing changes: the checker does not decode compact responses and the `tracker-client` announce command keeps printing raw `DeserializedCompact` JSON. (b) Also print decoded peer addresses in `tracker-client`. | **(a)** here. (b) changes the CLI output contract, which is a separate decision; file it as a follow-up if wanted. The test helper in `axum-http-server` is updated for the new `TryFrom` and gains IPv6 assertions. |
+
+## Scope
+
+### In Scope
+
+- Replace `CompactPeer::new_from_bytes` per Q1 (F2), in `encoding.rs`.
+- Decode `peers6` and refuse a trailing partial entry per Q2 to Q4 (F3), in `deserialization.rs`,
+  with a typed error enum.
+- Update the one caller (`assert_compact_announce_response` in `axum-http-server` tests) and add an
+  IPv6 compact contract assertion there if the existing test setup allows it without new fixtures.
+- Unit tests for both behaviors in the `http-protocol` package (regression tests, see below), and
+  documentation of the new public items.
+
+### Out of Scope
+
+- The F1 bug and the other findings (F4 to F6) of the tests spec; the tests issue itself (PR #3161).
+- Decoding of 32-byte I2P entries in a compact response (see the I2P discussion linked above).
+- Changing the encoder side (`Compact` to bencode), which already writes `peers` and `peers6`.
+- Printing decoded peers in `tracker-client` (Q5 option b), unless the maintainer chooses it.
+- Any server-side behavior: no network input reaches this code in the tracker.
+
+## Architectural Decisions
+
+- Related ADRs: `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
+  (rules 1, 6, 8, 9); `docs/adrs/20260527175600_keep_protocol_and_domain_types_decoupled.md`.
+- ADRs to create: None known. A client-side tolerance would be one row in the first ADR's register;
+  none is proposed.
+
+## Design and Ownership Review
+
+Not applicable: no child processes, asynchronous I/O, network readiness, resource cleanup or test
+fixtures are involved.
+
+## Bug-Fix Process
+
+Follows [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
+
+1. **Analysis (done).** Causal seams: `CompactPeer::new_from_bytes` (`encoding.rs`) trusts the slice
+   length; `DeserializedCompactParsed::from` (`deserialization.rs`) ignores `peers6` and the remainder.
+   Hypothesis: both come from the type consolidation of #1965, which added `peers6` to
+   `DeserializedCompact` without reading it and reused the server-side enum for decoding.
+2. **Reproduction (done, Reproduced).** A throwaway test against the public API on `develop` at
+   `eb9439295` shows the panic (lengths 0 and 5) and the lost IPv6 peer; recorded in
+   [`manual-verification-evidence.md`](manual-verification-evidence.md) V1. The tracker binary cannot
+   show it (no network input reaches this code), so a test at the public API is the real artifact.
+3. **Regression-test boundary.** Unit tests, see below.
+4. **Red evidence.** Write the maintained tests first and record their failing run (V2).
+5. **Fix.** Smallest change that applies Q1 to Q4.
+6. **Green and recheck.** Rerun the tests, then repeat V1 like-for-like after the last production
+   change, including changes made to answer review findings (V3).
+
+## Regression Test Strategy
+
+Unit tests at the causal seams, in the files under test, because both defects are pure functions of
+their input bytes and need no server:
+
+- `encoding.rs`: the constructors from Q1. Cases: a valid IPv4 entry and a valid IPv6 entry decode to
+  the expected address and port; if option (a) or (c) of Q1 is chosen, lengths 0, 5, 7, 17 and 19
+  return the typed error (no panic).
+- `deserialization.rs`: `peers` with two IPv4 entries and `peers6` with one IPv6 entry decode to all
+  three peers in the order chosen in Q3; a trailing partial entry in `peers` (length 7) and in
+  `peers6` (length 19) returns the typed error that names the field; empty `peers` and `peers6`
+  decode to an empty list; a response with no `peers6` key still decodes (the field defaults to
+  empty).
+
+A higher-level test is not needed: the unit tests fail for the defect and pass for the fix, and the
+`axum-http-server` contract test is only a consumer. Red proof: write the tests before the fix and
+record the failing output; they cannot compile against the old API (Q1 b), so the red run uses the
+mutate-then-restore method from `write-unit-test` on the behavior that still compiles (F3: remove the
+`peers6` decoding and observe the IPv6 test fail). Evidence goes to V2 and V3 in
+`manual-verification-evidence.md`.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+| ID  | Status | Task | Notes / Expected Output |
+| --- | ------ | ---- | ----------------------- |
+| T0  | DONE   | Analyse and reproduce F2 and F3 | `manual-verification-evidence.md` V1, outcome Reproduced. |
+| T1  | TODO   | Maintainer answers Q1 to Q5 | Spec updated with the decisions before any code. |
+| T2  | TODO   | Add the regression tests and record the red run | Tests for F2 and F3 as in the Regression Test Strategy; failing output in V2. Depends on T1. |
+| T3  | TODO   | Fix F2 in `encoding.rs` | New constructors, `new_from_bytes` removed or made fallible per Q1; doc comments updated. Depends on T2. |
+| T4  | TODO   | Fix F3 in `deserialization.rs` and update the caller | `TryFrom` with a typed error, `peers6` decoded; `assert_compact_announce_response` updated. Depends on T3. |
+| T5  | TODO   | Green run and final like-for-like recheck | Tests green; V1 repeated after the last production change, naming the commit subject (V3). Depends on T4. |
+| T6  | TODO   | Documentation and close-out | Rustdoc of the new items; spec moved per `create-issue`; tell the tests issue (PR #3161) that F2 and F3 are decided so its S3 tests can cover the new behavior. |
+
+## Commit Points
+
+| Task | Coherent change set | Commit policy |
+| ---- | ------------------- | ------------- |
+| T2   | The new unit tests (and the red evidence) | Commit after focused validation and required review. |
+| T3   | `CompactPeer` constructors (F2) | Commit after focused validation and required review. |
+| T4   | `TryFrom` and `peers6` decoding (F3) plus the updated test helper | Commit after focused validation and required review. |
+| T5   | Final evidence (V3) | Commit after the recheck. |
+
+Every commit is signed (GPG) with a Conventional Commit message scoped to `http-protocol`.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted in `docs/issues/drafts/compact-peer-decoding/ISSUE.md`
+- [ ] Spec reviewed and approved by user/maintainer
+- [ ] GitHub issue created and issue number added to this spec (not before the maintainer approves the spec)
+- [ ] Spec-only PR merged into `develop` before implementation
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Evidence-based implementation completion review recorded
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+- 2026-12-08 19:15 UTC - Claude Code (Sonnet 5.5) - Draft written; F2 and F3 reproduced at `eb9439295`; five design questions open for the maintainer - [evidence](manual-verification-evidence.md)
+
+## Acceptance Criteria
+
+- [ ] AC1 (F2): no public function of `CompactPeer` panics for any input length; a slice that is not 6
+      or 18 bytes cannot be turned into a peer (a compile error with fixed-size arrays, or a typed
+      error), per Q1.
+- [ ] AC2 (F3): decoding a `DeserializedCompact` that has `peers` and `peers6` returns every IPv4 and
+      IPv6 peer, in the order decided in Q3.
+- [ ] AC3 (F3): a `peers` length that is not a multiple of 6, or a `peers6` length that is not a
+      multiple of 18, is reported with a typed error naming the field (per Q4), not dropped.
+- [ ] AC4: the regression tests of the Regression Test Strategy exist, were seen red before the fix,
+      and pass after it.
+- [ ] AC5: `assert_compact_announce_response` compiles against the new API and the `axum-http-server`
+      compact contract tests still pass.
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] Documentation is updated (rustdoc of the new public items)
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+- `cargo test -p torrust-tracker-http-protocol`
+- `cargo test -p torrust-axum-http-server` (compact announce contract tests)
+- `cargo machete`; pre-push checks when applicable
+
+### Manual Verification Scenarios
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| -- | -------- | ---------------------------- | --------------- | ------ | -------- |
+| M1 | Reproduce F2 and F3 before the fix | Throwaway test at the public API, run with `cargo test -p torrust-tracker-http-protocol --test probe_tmp -- --nocapture` | Panic at lengths 0 and 5; IPv6 peer and stray bytes lost | DONE | `manual-verification-evidence.md` section V1 |
+| M2 | Like-for-like recheck after the last production change | Same test adapted to the new API | No panic or a typed error; IPv6 peer returned; partial entry reported | TODO | `manual-verification-evidence.md` section V3 |
+
+Notes: the probe is a temporary test, not a maintained one; the maintained tests are the unit tests
+above. Every recorded command names its toolchain (stable Rust unless stated).
+
+### Acceptance Verification
+
+| AC ID | Status | Evidence |
+| ----- | ------ | -------- |
+| AC1   | TODO   | {test/log/PR link} |
+| AC2   | TODO   | {test/log/PR link} |
+| AC3   | TODO   | {test/log/PR link} |
+| AC4   | TODO   | {test/log/PR link} |
+| AC5   | TODO   | {test/log/PR link} |
+
+## Risks and Trade-offs
+
+- **Breaking a public API.** Removing or changing `new_from_bytes` and `From<DeserializedCompact>`
+  breaks external users of the `0.x` crate. The workspace has one caller; the crate is not yet
+  published as a standalone library (#1669), so the cost is low now and grows later. Mitigation: do
+  it before publication and note it in the crate's changelog or release notes if one exists.
+- **Rejecting a partial entry** makes a client fail where it used to return a shorter list. The
+  spec-correct answer and the typed error make the cause visible; no client evidence asks for
+  tolerance (ADR rule 3).
+- **`CompactPeerList` has a private field and no accessor**, so code outside the crate can only
+  compare lists. If the contract test needs to inspect peers, add a minimal read accessor in T4 and
+  say so in the PR.
+- **Overlap with the tests issue (PR #3161).** Its S3 slice tests the same files. This issue lands
+  first for these two behaviors; S3 must not pin the old behavior (its spec already says so).
+
+## Implementation Completion Review
+
+- Retrospective: `Not yet assessed`
+- If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md`
+  in this directory; otherwise add a progress-log entry explaining why none is needed.
+
+## References
+
+- Related issues: EPIC #1347; F1 bug (separate issue)
+- Related PRs: [#3161](https://github.com/torrust/torrust-tracker/pull/3161) (tests spec with the Findings Register)
+- Related ADRs: `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
+- BEPs: [BEP 7](https://www.bittorrent.org/beps/bep_0007.html), [BEP 23](https://www.bittorrent.org/beps/bep_0023.html)

@@ -1,0 +1,87 @@
+---
+doc-type: manual-verification-evidence
+issue-spec: docs/issues/drafts/compact-peer-decoding/ISSUE.md
+last-updated-utc: "2026-12-08 19:05"
+---
+
+# Manual Verification Evidence
+
+Reproduction of F2 and F3 before the fix. The final like-for-like recheck (V1 again, after the last
+production change) is recorded in section V3 when the issue is implemented.
+
+## Environment and Prerequisites
+
+- Date and time (UTC): 2026-12-08 19:02
+- Artifact under test: `torrust/develop` at `eb9439295`, package `torrust-tracker-http-protocol`
+  (the `develop` tip of 2026-12-08; no PR-branch code).
+- Operating system / environment: Linux, stable Rust `rustc 1.100.0 (0ef1bc386 2026-11-09)`,
+  `cargo test` default `test` profile.
+- Setup: the throwaway integration test below was saved as
+  `packages/http-protocol/tests/probe_tmp.rs`, run, and removed. It is not committed.
+
+## V1 - Reproduction (before the fix)
+
+Outcome: **Reproduced** (the panic and the data loss were both observed).
+
+The wrong outcome is internal to a library (no CLI or server surface exposes it), so a temporary
+test at the public API is the real artifact. Its code, verbatim:
+
+```rust
+use torrust_tracker_http_protocol::v1::responses::announce::{CompactPeer, DeserializedCompact, DeserializedCompactParsed};
+
+#[test]
+fn f2_lengths() {
+    for len in [0usize, 5, 6, 7, 17, 18, 19] {
+        let bytes = vec![1u8; len];
+        let r = std::panic::catch_unwind(|| CompactPeer::new_from_bytes(&bytes));
+        println!("F2 len={len}: {:?}", r.map_err(|_| "PANIC"));
+    }
+}
+
+#[test]
+fn f3_peers6_and_remainder() {
+    // 1 IPv4 peer (6 bytes) + 1 IPv6 peer (18 bytes) in peers6; plus 3 stray bytes after the IPv4 peer.
+    let mut peers = vec![127, 0, 0, 1, 0x1f, 0x90];
+    peers.extend_from_slice(&[9, 9, 9]);
+    let mut peers6 = vec![0u8; 15];
+    peers6.push(1); // ::1
+    peers6.extend_from_slice(&[0x1f, 0x91]);
+    let raw = DeserializedCompact { complete: 1, incomplete: 0, interval: 120, min_interval: 120, peers, peers6 };
+    println!("F3 raw peers6 len = {}", raw.peers6.len());
+    let parsed = DeserializedCompactParsed::from(raw);
+    println!("F3 parsed = {parsed:?}");
+}
+```
+
+Command: `cargo test -p torrust-tracker-http-protocol --test probe_tmp -- --nocapture --test-threads=1`
+
+Output (relevant lines):
+
+```text
+thread 'f2_lengths' panicked at packages/http-protocol/src/v1/responses/announce/encoding.rs:248:36:
+index out of bounds: the len is 0 but the index is 0
+F2 len=0: Err("PANIC")
+
+thread 'f2_lengths' panicked at packages/http-protocol/src/v1/responses/announce/encoding.rs:249:54:
+index out of bounds: the len is 5 but the index is 5
+F2 len=5: Err("PANIC")
+F2 len=6: Ok(V4(CompactPeerData { ip: 1.1.1.1, port: 257 }))
+F2 len=7: Ok(V4(CompactPeerData { ip: 1.1.1.1, port: 257 }))
+F2 len=17: Ok(V4(CompactPeerData { ip: 1.1.1.1, port: 257 }))
+F2 len=18: Ok(V6(CompactPeerData { ip: 101:101:101:101:101:101:101:101, port: 257 }))
+F2 len=19: Ok(V4(CompactPeerData { ip: 1.1.1.1, port: 257 }))
+F3 raw peers6 len = 18
+F3 parsed = DeserializedCompactParsed { complete: 1, incomplete: 0, interval: 120, min_interval: 120,
+  peers: CompactPeerList { peers: [V4(CompactPeerData { ip: 127.0.0.1, port: 8080 })] } }
+```
+
+Reading: F2 panics at lengths 0 and 5 and returns a value for 7, 17 and 19 (read as IPv4, extra
+bytes ignored). F3: the input holds one IPv4 peer, 3 stray bytes after it and one IPv6 peer in
+`peers6`; the parsed result holds only the IPv4 peer. The IPv6 peer and the stray bytes are gone
+with no error.
+
+## Regression-test boundary
+
+To be recorded when the issue is implemented (unit tests in `encoding.rs` and `deserialization.rs`,
+see the spec's Regression Test Strategy), with the red run before the fix (V2) and the green run
+and the final recheck after it (V3).
