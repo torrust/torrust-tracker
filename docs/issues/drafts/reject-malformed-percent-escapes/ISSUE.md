@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/reject-malformed-percent-escapes/ISSUE.md
 branch: "{issue-number}-reject-malformed-percent-escapes-spec"
 related-pr: null
-last-updated-utc: "2026-12-08 19:30"
+last-updated-utc: "2026-12-08 19:45"
 semantic-links:
   skill-links:
     - create-issue
@@ -207,7 +207,10 @@ Follows [`.claude/skills/fix-bug/SKILL.md`](../../../../.claude/skills/fix-bug/S
   its focused validation, gets a recorded prose-first Arrange-Act-Assert design review (the test shows the one
   causal difference, the fixture owns only incidental mechanics, the production Act and the independently
   specified expected result stay visible) before its commit. The maintainer reviews the final increment
-  before the fix starts.
+  before the fix starts. For T2 the focused validation is the recorded red run: the increment's test must fail
+  on the old decoders at the expected assertion (the decoder returns `Ok`), for the defect and not for a
+  compile or fixture error. The fix is not needed for a T2 commit; the red-before-fix order of the Bug-Fix
+  Process and the maintainer stop before T3 stay.
 - Red before the fix: T2 commits tests only and records the failing run (the decoders return `Ok`).
 - Evidence: red and green output and the V2 recheck in
   [`manual-verification-evidence.md`](manual-verification-evidence.md).
@@ -255,6 +258,7 @@ specification is merged and the maintainer answered D1 to D5.
 
 - 2026-12-08 19:20 UTC - Claude Code (Sonnet 5.5) - Draft written; bug reproduced on the real tracker at `eb9439295` - [`manual-verification-evidence.md`](manual-verification-evidence.md)
 - 2026-12-08 19:30 UTC - Claude Code (Sonnet 5.5) - Review round 1 (CodeRabbit, 4 minor findings): test-development loop added to T2, completion-review outcomes defined, scrape recheck requires the zero-count entry, rejection counter stated as not a gate
+- 2026-12-08 19:45 UTC - Claude Code (Sonnet 5.5) - Review round 2 (CodeRabbit, 2 minor findings): focused validation for the red T2 increments defined as the recorded red run
 
 ## Acceptance Criteria
 
