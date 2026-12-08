@@ -262,7 +262,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`, `DEFERRED`.
 | T3 | TODO | Process every ledger row through the per-file workflow | Each row ends in exactly one of: test added, no-change with reason, deferred with owner. |
 | T4 | TODO | Bounded mutation assessment | `mutation-evidence.md`: configuration, survivors, reason for each unviable mutant. Slice S4. |
 | T5 | TODO | Reconcile evidence and progress state | Ledger, records, slice table, acceptance rows and both EPIC coverage tables agree; grep for `status: proposed` and stray `TODO` labels in finished records. Slice S5. |
-| T6 | TODO | Final verification, acceptance review, retrospective | Automatic checks, manual verification, acceptance review, `implementation-retrospective.md` (or a log entry saying none was needed). Slice S5. |
+| T6 | TODO | Final verification, acceptance review, retrospective | Automatic checks, manual verification, acceptance review, the independent task review of the completed issue (`review-task` skill, reply files in `agent-replies/`), `implementation-retrospective.md` (or a log entry saying none was needed). Slice S5. |
 
 After the last test-producing increment, stop for maintainer review before T4-T6 and the final PR.
 
@@ -278,7 +278,7 @@ for the maintainer's approval (Q6), ordered by risk: untrusted-input parsing fir
 | S2 | The scrape parser and the client-side request builders: `requests/scrape.rs` (cap, errors), `requests/scrape_builder.rs` (0 tests), `AnnounceBuilder` and `Display for Announce`. Property: announce round trip. | 4-5 | `<n>-1347-add-tests-http-protocol-scrape-and-builders` | [To be assigned] | TODO |
 | S3 | Responses: `responses/announce/encoding.rs`, `deserialization.rs` and `data.rs`, `responses/scrape/*`, `responses/error.rs`. Property: compact encode and decode round trip, length law. | 6-12 | `<n>-1347-add-tests-http-protocol-responses` | [To be assigned] | TODO |
 | S4 | `services/peer_ip_resolver.rs`, no-change decisions for the covered and wiring files, then T4 (mutation); updates the EPIC tables with the interim figures | 13-15 | `<n>-1347-add-tests-http-protocol-resolver` | [To be assigned] | TODO |
-| S5 | Final review: reconciliation (T5), final verification and manual scenarios (T6), acceptance review, retrospective; updates the EPIC tables; `Closes #<n>`. The spec moves to `docs/issues/closed/` in a separate `cleanup-completed-issues` PR after the issue closes. | - | `<n>-1347-add-tests-http-protocol-final` | [To be assigned] | TODO |
+| S5 | Final review: reconciliation (T5), final verification and manual scenarios (T6), acceptance review, retrospective, the independent task review (`review-task` skill, `task-reviewer` agent) of the completed issue before this PR; updates the EPIC tables; `Closes #<n>`. The spec moves to `docs/issues/closed/` in a separate `cleanup-completed-issues` PR after the issue closes. | - | `<n>-1347-add-tests-http-protocol-final` | [To be assigned] | TODO |
 
 Rules: S0 to S4 use `Related to #<n>`; only S5 uses `Closes #<n>`. Do not stack branches; keep at most
 one implementation PR open. Titles follow the repository convention, for example
@@ -355,7 +355,7 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 - [ ] Automatic verification with toolchain-qualified evidence.
 - [ ] Manual verification in `manual-verification-evidence.md`.
 - [ ] Bounded mutation assessment in `mutation-evidence.md`.
-- [ ] Independent reviewer reports in `agent-review-reports.md` (if used).
+- [ ] Independent task review of the completed issue before the final PR (`create-issue` requires it), with its reply files in `agent-replies/`.
 - [ ] Acceptance criteria and implementation retrospective.
 - [ ] Issue closed (by the S5 PR); spec moved to `docs/issues/closed/` (separate PR after the close).
 
