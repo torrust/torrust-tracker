@@ -52,6 +52,8 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 | F16 | review-finding:pr-3152-f16 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3152-f17 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3152-f18 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3152-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F20 | review-finding:pr-3152-f20 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -63,7 +65,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4782308617
 - Concern: Q4 named only `PartialEq` and `expiry_time` as readers that ignore fractions. `verify_key_expiration` compares the full `Duration`, so truncating makes a key expire up to one second earlier, and four tests pin the fraction.
 - Solution: Q4 is answered (truncate) and its decision entry names `verify_key_expiration`, the cost and the four tests; AC6 requires the new rule.
-- Current-tree verification: `grep -n "Q4\|verify_key_expiration\|AC6" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` shows the decision entry with the four test names and AC6.
+- Current-tree verification: `grep -n -A4 "it_should_ignore_the_fraction" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` prints the four test names of the Q4 entry, and `grep -n "AC6" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` prints AC6.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845497906
@@ -193,7 +195,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4782308705
 - Concern: The recommendation called the `Key` change one line, but `#[serde(try_from = "String")]` needs a `TryFrom<String> for Key`.
 - Solution: Q5 is answered as a separate issue and states the real change (`TryFrom<String>` plus the attribute and tests); the open question is gone.
-- Current-tree verification: `grep -n "Q5" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` shows the decision entry with the conversion.
+- Current-tree verification: `grep -n "TryFrom<String> for Key" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` prints the Q5 decision entry with the conversion.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845494428
@@ -289,6 +291,32 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845760969
 
+### F19 - The red regression tests have no path through the review gate
+
+- PR number: 3152
+- Source review ID: 6247253217
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845951377
+- Concern: T2 requires the loader and driver tests to run red, while the progressive loop asks for a passing focused run before each test-design review, so the plan did not say how a red run satisfies the gate.
+- Solution: The Commit Points section says the T2 regression tests are the exception: they fail first and their red run is the evidence (`fix-bug` step 4), so they are committed with that evidence and no review yet; their test-design review happens when they pass, at the end of T5, with the tests of T3 and T4.
+- Current-tree verification: `grep -n "exception to" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` prints the paragraph.
+- Resolution reference: docs(issues): [#3095] state how the red regression tests pass the test-design gate
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F20 - Show the evidence claimed by both commands
+
+- PR number: 3152
+- Source review ID: 6247253217
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845951399
+- Concern: The verification commands of F1 and F11 did not print the evidence they claim (the four test names, the `TryFrom` conversion).
+- Solution: The F1 command now prints the lines with the four test names and a second command prints AC6; the F11 command greps the `TryFrom<String> for Key` conversion itself.
+- Current-tree verification: Ran both new commands against the current spec; each prints the stated lines (the test names at lines 157 to 160, the conversion in the Q5 entry).
+- Resolution reference: docs(pr-reviews): [#3095] add round 3 of the review audit of PR 3152
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-08 18:03 UTC - Started audit: review 6166664096 (da2ce7, 12 inline findings). The fixes are in the commit "docs(issues): [#3095] record the maintainer decisions and fix the spec review findings", made before this record; replies follow the push.
@@ -298,6 +326,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - 2026-12-08 18:33 UTC - Correction: for F18 the two round 1 entries above that cited a branch commit id were edited in place to cite the commit subject, and for F14 the Solution of F6 was edited in place to point to F14 for the corrected three-run M3. Their earlier wording is in the git history of this file.
 - 2026-12-08 18:36 UTC - Pushed the round 2 commits to the fork and replied on the six threads of review 6246899821.
 - 2026-12-08 18:37 UTC - Resolved the six threads (GraphQL refresh: 0 unresolved) and recorded the reply URLs in this record; the audit validator exits 0. This audit commit is the only push of the round after the push of its fixes.
+- 2026-12-08 18:52 UTC - Round 3: review 6247253217 (coderabbitai[bot]) on the same head has two inline findings (F19, F20). The fix for F19 is the commit "docs(issues): [#3095] state how the red regression tests pass the test-design gate", made before this entry; the fix for F20 is in the audit commit that adds this entry. A review 6247114169 of the same head only confirmed F18 and held no new finding.
 
 ## Completion Rules
 
