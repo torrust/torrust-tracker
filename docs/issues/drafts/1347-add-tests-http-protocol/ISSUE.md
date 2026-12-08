@@ -217,7 +217,7 @@ Non-bug findings (dead code, misleading docs) need only a `lessons.md` row.
 
 ### Findings Register
 
-Probed 2026-12-03 with a throwaway integration test (not committed) at `939c3dd79`. None is fixed in this issue.
+Probed 2026-12-03 at `939c3dd79`: F1, F2, F4 and F5 with a throwaway integration test (not committed), F3 and F6 by code reading. None is fixed in this issue.
 
 | ID | Finding | Evidence | Owner | Status |
 | --- | --- | --- | --- | --- |
@@ -361,7 +361,7 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 
 ### Progress Log
 
-- 2026-12-03 13:30 UTC - Claude Code (Sonnet 5.5) - Draft written; baseline measured at `939c3dd79` (unit-only and aggregate 1,221 / 1,500 lines, 81.40%); six findings probed with a throwaway test (not committed); waiting for the maintainer's answers to the open design questions.
+- 2026-12-03 13:30 UTC - Claude Code (Sonnet 5.5) - Draft written; baseline measured at `939c3dd79` (unit-only and aggregate 1,221 / 1,500 lines, 81.40%); six findings recorded (F1, F2, F4 and F5 probed with a throwaway test, not committed; F3 and F6 read from the code); waiting for the maintainer's answers to the open design questions.
 
 ## Open Design Questions
 
