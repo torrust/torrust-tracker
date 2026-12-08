@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/1347-add-tests-http-protocol/ISSUE.md
 branch: "1347-add-tests-http-protocol-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 13:30"
+last-updated-utc: "2026-12-08 19:14"
 semantic-links:
   skill-links:
     - create-issue
@@ -124,7 +124,7 @@ tests are the only level (pure types). Decisions:
   `quickcheck` is already a dev-dependency of four workspace packages; it is added here following
   `add-rust-dependency` and `cargo machete --with-metadata`. A property is kept only if it protects a
   state that examples miss (the `primitives` issue kept one because it alone killed a mutant); that is
-  recorded per seam in the file's decision record.
+  recorded per seam in the file's decision record. The maintainer allows `proptest` for a seam where it makes the test clearly more expressive, readable, simpler or maintainable (Q1), with the reason in that record.
 - **Fuzz targets (`cargo-fuzz`, rejected for this issue).** A libFuzzer target finds inputs that a
   100-case property does not, but it needs the nightly toolchain, a separate `fuzz/` crate outside the
   workspace gate, a corpus policy and a decision on whether CI runs it, none of which this package
@@ -192,10 +192,11 @@ behavior a finding reports as wrong without a recorded maintainer decision.
   percent-decoding, integer ranges, the event and compact vocabularies, the scrape cap. Authorization,
   `numwant` limits and the domain meaning of `left` belong to `http-core` and `tracker-core`.
 - **Which existing leniencies are already owned elsewhere?** The ADR inventory lists announce `port=0`,
-  `numwant`, the scrape cap and the `ip` parameter, and each has a draft spec in flight (spec PRs
-  #3144, #3146, #3143 and #3142; the rejection counter is #3148). This issue does not pin their
-  current behavior; a slice that meets one of them records "owned by <spec>" and leaves it untested until
-  that work merges.
+  `numwant`, the scrape cap and the `ip` parameter, and each has its own spec (merged draft spec PRs
+  #3144 with #3170, #3146, #3143 and #3142 with #3176; the rejection counter is #3148; the empty `event=`
+  is PR #3167; the percent-escape bug is PR #3181). The maintainer confirmed on 2026-12-08 (Q7) that those
+  specs keep ownership. This issue does not pin their current behavior; a slice that meets one of them
+  records "owned by <spec>" and leaves it untested until that work merges.
 - **Test-only code in a production crate.** `AnnounceBuilder::with_default_values` ("default test
   values"), `scrape_builder::Query` and the client deserializers are public API used by
   `tracker-client` (`scrape_builder::QueryBuilder` is used only by the `axum-http-server` tests). They are tested as the client API they are (Q5), not as test support.
@@ -221,18 +222,20 @@ Probed 2026-12-03 at `939c3dd79`: F1, F2, F4 and F5 with a throwaway integration
 
 | ID | Finding | Evidence | Owner | Status |
 | --- | --- | --- | --- | --- |
-| F1 | `percent_decode_info_hash` and `percent_decode_peer_id` use `percent_encoding::percent_decode_str`, which passes a malformed escape through as literal bytes: `%zz` followed by 17 `a` decodes to a 20-byte info-hash that starts `25 7a 7a`, and a peer id ending in a bare `%` is accepted. The `ip` parameter is strict (`MalformedIpEncoding`) and a malformed `%` there is rejected. A client that sends an unescaped `%` is silently given a different info-hash instead of an error. | Throwaway test: `percent_decode_info_hash("%zz" + "a" * 17)` is `Ok` with those bytes; `percent_decode_peer_id("a" * 19 + "%")` is `Ok`. | Proposed follow-up bug issue (draft spec after the maintainer's answer to Q3): reject malformed escapes in both decoders (ADR rules 1 and 9), one place for the decoding rule. | OPEN |
-| F2 | `CompactPeer::new_from_bytes` (public `const fn`) panics on a slice shorter than 6 bytes and silently reads 7 to 17 or 19 or more bytes as IPv4. The only caller in the workspace chunks by 6 (`DeserializedCompactParsed::from`), so no network input reaches the panic today. | Throwaway test: length 0 and 5 panic (`index out of bounds`); 6, 7, 17, 18, 19 return. | Proposed follow-up: return a `Result` (or take `&[u8; 6]` and `&[u8; 18]`). Low severity: client-side API, not reachable from network input in the tracker. | OPEN |
-| F3 | `DeserializedCompactParsed::from(DeserializedCompact)` ignores `peers6` and any trailing bytes of `peers` (`as_chunks::<6>` discards the remainder): a client library decoding a compact response silently loses every IPv6 peer. | Code reading, 2026-12-03 (the `peers6` field is deserialized and never read). | Proposed follow-up with F2, same file. | OPEN |
-| F4 | `event=` (present and empty) is rejected (`InvalidParam`), while the literal `event=empty` is accepted as `Event::Empty`. The `Event` doc comment says the event may be "not present or empty", and BEP 3 treats an empty event as the same as no event. The ADR inventory lists the event set as consistent and does not mention the empty value. | Throwaway test: `event=` gives `invalid param value  for event`; `event=empty` parses. | Maintainer decision (Q3): is `event=` a tolerance to register (with evidence) or correct to reject? | OPEN |
-| F5 | Other syntax leniencies, not in the ADR inventory: a duplicated parameter (for example `port=1&port=2`) silently uses the first value; an integer may carry a leading `+` and leading zeros (`port=+1`, as `u16::from_str` allows); `+` in an info-hash is the byte `0x2b`, not a space. | Throwaway test: `port=1&port=2` gives port 1; `port=+1` gives port 1. | Maintainer decision (Q3): reject ambiguous duplicates and a leading `+` (ADR rule 1) or leave. | OPEN |
+| F1 | `percent_decode_info_hash` and `percent_decode_peer_id` use `percent_encoding::percent_decode_str`, which passes a malformed escape through as literal bytes: `%zz` followed by 17 `a` decodes to a 20-byte info-hash that starts `25 7a 7a`, and a peer id ending in a bare `%` is accepted. The `ip` parameter is strict (`MalformedIpEncoding`) and a malformed `%` there is rejected. A client that sends an unescaped `%` is silently given a different info-hash instead of an error. | Throwaway test: `percent_decode_info_hash("%zz" + "a" * 17)` is `Ok` with those bytes; `percent_decode_peer_id("a" * 19 + "%")` is `Ok`. | Maintainer decision (2026-12-08, Q3): its own bug issue, handled first in a separate session; draft bug spec PR #3181 (reproduced against the built tracker). Not fixed here. | HANDED OFF |
+| F2 | `CompactPeer::new_from_bytes` (public `const fn`) panics on a slice shorter than 6 bytes and silently reads 7 to 17 or 19 or more bytes as IPv4. The only caller in the workspace chunks by 6 (`DeserializedCompactParsed::from`), so no network input reaches the panic today. | Throwaway test: length 0 and 5 panic (`index out of bounds`); 6, 7, 17, 18, 19 return. | Maintainer decision (2026-12-08, Q4): one low-priority issue with F3, handled in a separate session (`f2-compact-decode`); its draft spec PR is not opened yet. Low severity: client-side API, not reachable from network input in the tracker. | HANDED OFF |
+| F3 | `DeserializedCompactParsed::from(DeserializedCompact)` ignores `peers6` and any trailing bytes of `peers` (`as_chunks::<6>` discards the remainder): a client library decoding a compact response silently loses every IPv6 peer. | Code reading, 2026-12-03 (the `peers6` field is deserialized and never read). | Same issue as F2 (maintainer decision, 2026-12-08, Q4). | HANDED OFF |
+| F4 | `event=` (present and empty) is rejected (`InvalidParam`), while the literal `event=empty` is accepted as `Event::Empty`. The `Event` doc comment says the event may be "not present or empty", and BEP 3 treats an empty event as the same as no event. The ADR inventory lists the event set as consistent and does not mention the empty value. | Throwaway test: `event=` gives `invalid param value  for event`; `event=empty` parses. | Owned by PR #3167 (draft spec, open): it reproduced the behavior, compared other trackers and clients and recommends accepting `event=` as absent. Maintainer decision (2026-12-08, Q3): moves out of this issue; the `Event` tests follow its outcome. | HANDED OFF |
+| F5 | Other syntax leniencies, not in the ADR inventory: a duplicated parameter (for example `port=1&port=2`) silently uses the first value; an integer may carry a leading `+` and leading zeros (`port=+1`, as `u16::from_str` allows); `+` in an info-hash is the byte `0x2b`, not a space. | Throwaway test: `port=1&port=2` gives port 1; `port=+1` gives port 1. | Maintainer decision (2026-12-08, Q3): duplicate parameters become one small issue in a separate session (`f5-duplicate-params`; this session is not responsible for it); a leading `+`, leading zeros and `+` in an info-hash are accepted as is, revisited only if the rejection counter (PR #3148) shows they matter. | HANDED OFF |
 | F6 | The announce `Display` drops `PeerIp::DnsName` and `PeerIp::Invalid` without a trace, so the query string of such an `Announce` no longer carries the `ip` it was parsed from. By design for a client builder (the builder cannot produce them), but it limits the round-trip property to the other states. | Code reading. | No owner needed; recorded as the property's domain restriction. | NOTED |
 
-Already owned elsewhere (not findings of this issue; their draft specs are spec PRs in flight):
-announce `port=0` is accepted by the HTTP parser (PR #3144), `numwant=-1` is rejected (PR #3146), extra
-scrape info-hashes are dropped without a response error (PR #3143), the announce `ip` ADR is out of date
-against the code (PR #3142), and the inbound rejection counter (PR #3148). Their issue numbers and
-outcomes are re-checked at the start of each slice.
+Already owned elsewhere (not findings of this issue). State read on 2026-12-08: announce `port=0` is
+accepted by the HTTP parser (draft spec merged through PR #3144; PR #3170 moves it to `open/` for
+issue #3169), `numwant=-1` is rejected (PR #3146, merged; issue #3173), extra scrape info-hashes are dropped
+without a response error (PR #3143, merged), the announce `ip` ADR is out of date against the code
+(PR #3142, merged; PR #3176 moves it to `open/` for issue #3175), the inbound rejection counter
+(PR #3148, merged), the empty `event=` value (PR #3167, open) and the malformed percent escapes (PR #3181,
+open). Their outcomes are re-checked at the start of each slice.
 
 ## Bug-Fix Process
 
@@ -362,20 +365,21 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 ### Progress Log
 
 - 2026-12-03 13:30 UTC - Claude Code (Sonnet 5.5) - Draft written; baseline measured at `939c3dd79` (unit-only and aggregate 1,221 / 1,500 lines, 81.40%); six findings recorded (F1, F2, F4 and F5 probed with a throwaway test, not committed; F3 and F6 read from the code); waiting for the maintainer's answers to the open design questions.
+- 2026-12-08 19:14 UTC - Claude Code (Sonnet 5.5) - The maintainer answered Q1 to Q7 (see the table). Follow-ups handed to their own sessions: F1 (bug spec PR #3181), F2 with F3 (`f2-compact-decode`), the duplicate parameters of F5 (`f5-duplicate-params`); F4 is owned by PR #3167. PR #3161 review round 1 (da2ce7, six findings, audit in `docs/pr-reviews/pr-3161-review/PR-REVIEW.md`) was fixed before these answers.
 
 ## Open Design Questions
 
 Each has a recommendation; the maintainer decides.
 
-| ID | Question | Recommendation |
+| ID | Question | Maintainer decision (2026-12-08) |
 | --- | --- | --- |
-| Q1 | Is `quickcheck` (already used by four packages) the property-test crate for this package? | Yes, for consistency and because no second property crate is needed. |
-| Q2 | Add continuous fuzzing (`cargo-fuzz` targets for `Query`, `Announce` and `Scrape` parsing)? | Not in this issue; the never-panics properties cover the same statement at unit speed. If wanted, a separate issue decides nightly, corpus and CI. |
-| Q3 | F1, F4 and F5 are policy questions under the ADR: should each become a bug or design issue (draft spec, spec PR, issue), and may a test pin the current behavior in the meantime? | File F1 first (it silently changes the info-hash, closest to a security issue); F4 and F5 as one design issue that either registers tolerances with evidence or rejects. Until each decision, no test pins the current behavior (leave it uncovered with the finding as owner). |
-| Q4 | F2 and F3 (client-side compact peer decoding) in one low-priority follow-up? | Yes, after F1. |
-| Q5 | The client-side builders and deserializers live in the protocol crate and are used by `tracker-client`. Test them as the public client API of this package? | Yes. Moving them is a design change for a separate issue. |
-| Q6 | Is the six-slice plan (S0 to S5, ordered by risk) right? | Yes; S1 and S2 are the parsing slices, so the highest-risk code is merged first. |
-| Q7 | Do the spec PRs #3142, #3143, #3144, #3146 and #3148 keep ownership of `ip`, the scrape cap, `port=0`, `numwant` and the rejection counter, so this issue never pins them? | Yes. |
+| Q1 | Is `quickcheck` (already used by four packages) the property-test crate for this package? | ANSWERED: yes, `quickcheck` by default for consistency. `proptest` may be used for a seam where it makes the test clearly more expressive, readable, simpler or maintainable, with the reason recorded in that file's decision record; a second dev-only test library is not a security or binary-size concern. |
+| Q2 | Add continuous fuzzing (`cargo-fuzz` targets for `Query`, `Announce` and `Scrape` parsing)? | ANSWERED: no fuzzing in this issue. The never-panics properties stand in; any later fuzzing is a separate issue (best target: the HTTP request path end to end). |
+| Q3 | F1, F4 and F5 are policy questions under the ADR: how are they handled, and may a test pin the current behavior meanwhile? | ANSWERED: F1 is its own bug issue, first, in a separate session (PR #3181). F4 is owned by PR #3167. F5: duplicate parameters become one small issue in a separate session that this session no longer owns; a leading `+` and leading zeros are accepted as is. No test pins the current behavior of F1 to F5. |
+| Q4 | F2 and F3 (client-side compact peer decoding) in one low-priority follow-up? | ANSWERED: yes, one low-priority issue in a separate session (`f2-compact-decode`). |
+| Q5 | The client-side builders and deserializers live in the protocol crate and are used by `tracker-client`. Test them as the public client API of this package? | ANSWERED: yes, test them as client API and keep them where they are. Whether the client half belongs in `http-protocol`, and whether the test-only items (`QueryBuilder`, `ResponseBuilder`, `Response::with_one_file`) get a `testing` feature, is a package-boundary question for the EPIC #1669 coordinator (note in the shared notes folder, `http-protocol-client-api-boundary-for-1669.md`). |
+| Q6 | Is the six-slice plan (S0 to S5, ordered by risk) right? | ANSWERED: keep six slices. |
+| Q7 | Do the specs that own `ip`, the scrape cap, `port=0`, `numwant`, the rejection counter, the empty `event=` and the percent escapes keep ownership, so this issue never pins them? | ANSWERED: yes, they keep ownership. |
 
 ## Acceptance Criteria
 
@@ -444,13 +448,13 @@ Reviewed against observed behavior after the last slice, before the issue is clo
 ## Risks and Trade-offs
 
 - A test of a suspected defect would pin wrong behavior; mitigate with the findings procedure and by
-  leaving F1, F4 and F5 untested until the maintainer decides.
+  leaving F1 to F5 untested until their owners decide (all handed off on 2026-12-08).
 - `derive`-only and declaration lines count as uncovered but carry no decision; test documented
   behavior, not line totals.
 - A property test can be slow or flaky; mitigate by a fixed case count, no I/O and the `quickcheck`
   default seed behavior (a failure prints its seed and shrinks to an example that is added as a unit test).
-- The spec PRs in flight for the ADR inventory (#3142, #3143, #3144, #3146, #3148) may change parser
-  behavior while this work proceeds; mitigate by re-measuring and re-checking those rows at the start of
+- The specs that own the ADR inventory fields (#3142 and #3176, #3143, #3144 and #3170, #3146, #3148,
+  #3167, #3181) may change parser behavior while this work proceeds; mitigate by re-measuring and re-checking those rows at the start of
   every slice.
 - `quickcheck` is a new dev-dependency; mitigate by requiring a recorded justification per seam.
 - `develop` moves under the work; mitigate by re-measuring at every slice start.
