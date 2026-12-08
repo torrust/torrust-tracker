@@ -27,6 +27,7 @@ Containerfile
 Cyberneering
 DGRAM
 DNSSEC
+DOUBLEHASH
 Deque
 Dihc
 Dijke
@@ -35,6 +36,7 @@ Dockerfiles
 EADDRINUSE
 EINVAL
 ESRCH
+ETIMEDOUT
 Eray
 Errno
 Falkenstein
@@ -49,6 +51,7 @@ Graphviz
 Grcov
 Greptile
 HDRINCL
+HTTPERROR
 Handback
 Hydranode
 ICASE
@@ -82,6 +85,7 @@ Norberg
 Oaep
 Osmani
 PATHSPECS
+PEERFLAG
 PGID
 PRRT
 PUID
@@ -103,6 +107,7 @@ Rasterbar
 Registar
 Rustls
 Ryzen
+SETPORT
 SHLVL
 SIEM
 SIGUSR
@@ -164,6 +169,7 @@ aquasec
 aquasecurity
 argjson
 artefacts
+arvidn
 asdh
 asyn
 autoclean
@@ -316,6 +322,7 @@ hotfixes
 hotspot
 hotspots
 hpack
+htons
 httpclientpeerid
 hyperium
 hyperthread
@@ -334,6 +341,7 @@ infoschema
 initialisation
 inlines
 inodes
+insens
 intervali
 io_uring
 isready
@@ -394,6 +402,7 @@ monomorphisation
 mprotect
 mpsc
 multimap
+multiscrape
 myacicontext
 mysqladmin
 mysqld
@@ -443,6 +452,7 @@ overlayfs
 parallelisable
 parallelise
 parallelised
+paramslist
 parentless
 parseable
 pathlib
@@ -451,6 +461,7 @@ pathspecs
 peekable
 peerlist
 peersld
+peerslee
 penalise
 pessimize
 pgrep
@@ -473,6 +484,7 @@ pushmirrors
 pycache
 pythondontwritebytecode
 qbittorrent
+qstr
 quickcheck
 randomised
 readelf
@@ -497,6 +509,8 @@ repoints
 repomix
 repr
 reqs
+requestparser
+requirecrypto
 reqwest
 rerequests
 rescope
@@ -573,6 +587,7 @@ substeps
 suffixless
 summarising
 supertrait
+supportcrypto
 swapon
 syscall
 sysmalloc

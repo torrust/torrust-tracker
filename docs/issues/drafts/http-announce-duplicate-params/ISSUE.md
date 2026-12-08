@@ -1,0 +1,424 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: bug
+status: draft
+priority: p3
+epic: null
+github-issue: null
+spec-path: docs/issues/drafts/http-announce-duplicate-params/ISSUE.md
+branch: "http-announce-duplicate-params-spec"
+related-pr: null
+last-updated-utc: "2026-12-08 19:04"
+semantic-links:
+  skill-links:
+    - create-issue
+    - fix-bug
+    - research-external-evidence
+  related-artifacts:
+    - .claude/skills/create-issue/SKILL.md
+    - .claude/skills/fix-bug/SKILL.md
+    - .claude/skills/research-external-evidence/SKILL.md
+    - docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md
+    - packages/http-protocol/src/v1/query.rs
+    - packages/http-protocol/src/v1/requests/announce.rs
+    - packages/http-protocol/src/v1/requests/scrape.rs
+    - packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs
+    - docs/issues/drafts/http-announce-duplicate-params/manual-verification-evidence.md
+    - docs/issues/drafts/http-announce-duplicate-params/external-evidence.md
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #[To be assigned] - Decide what the HTTP announce does with a repeated scalar parameter and pin it with tests
+
+## Goal
+
+Decide, with recorded evidence, whether an HTTP announce that repeats a scalar parameter
+(`port=1&port=2`) is refused with a client-readable `failure reason`, as the #2842 ADR asks of a
+value the tracker would otherwise ignore, or keeps using the first value on purpose. Then make the
+code, the tests and the documentation say the same thing.
+
+## Background
+
+The ADR
+[Reject malformed inbound protocol values unless real clients need the tolerance](../../../adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md)
+(issue #2842), rule 1: a value a client sends that its protocol does not allow "is not clamped,
+defaulted, or silently ignored". Rule 3: a tolerance needs recorded evidence. Rule 7: UDP and HTTP
+agree on a value both wire formats can express.
+
+This is part of finding F5 of the `http-protocol` package test spec (PR #3161, EPIC #1347), which
+probed `port=1&port=2` on 2026-12-03. The maintainer decided on 2026-12-08 that the
+duplicate-parameter part of F5 is handled here, in its own issue. A leading `+` and leading zeros
+in integers are accepted as they are and are out of scope.
+
+### What the tracker does (`develop` at `eb9439295`, reproduced 2026-12-08)
+
+`Query` (`packages/http-protocol/src/v1/query.rs`) keeps every value of a key in a `MultiMap`.
+`Query::get_param` returns the first one. The announce extractors in
+`packages/http-protocol/src/v1/requests/announce.rs` (`extract_info_hash`, `extract_peer_id`,
+`extract_port`, `extract_number_of_bytes_from_param` for `uploaded`, `downloaded` and `left`,
+`extract_ip`, `extract_event`, `extract_compact`, `extract_numwant`) all call it. The scrape parser
+calls `get_param_vec` for `info_hash` on purpose: a scrape asks for several swarms by repeating the
+key (BEP 48), capped by `MAX_SCRAPE_INFO_HASHES`.
+
+First-wins is written down, not accidental: the rustdoc of `Query::get_param` says "It returns only
+the first param value even if it has multiple values" (a doctest), and the unit test
+`should_ignore_duplicate_param_values_when_asked_to_return_only_one_value` pins it. Those are
+statements about a generic query type. Nothing says it was chosen for the announce.
+
+Run against a local tracker (commands and replies in
+[manual-verification-evidence.md](manual-verification-evidence.md), V1):
+
+| Request (repeated key) | Reply |
+| ---------------------- | ----- |
+| `port=1111&port=2222` | accepted; the peer is listed with port 1111 |
+| `left=0&left=100` | accepted; the peer counts as a seeder (`left` 0) |
+| `event=started&event=stopped` | accepted; the peer stays registered (`started`) |
+| `numwant=1&numwant=50` | accepted; one peer is returned (`numwant` 1) |
+| `info_hash=H1&info_hash=H2` | accepted; the peer is registered under H1 only |
+
+No reply carries a `failure reason`, and the tracker logs nothing. A client that sent the second
+value by mistake is never told.
+
+UDP: BEP 15 is a fixed binary layout; a field cannot appear twice, so there is nothing to align
+(rule 7 applies to a value both wire formats can express). No parity test is needed; the reason
+is recorded in the acceptance verification.
+
+### Evidence from other implementations and from clients
+
+Full tables, with commits, files and lines, are in [external-evidence.md](external-evidence.md).
+In short:
+
+- **Trackers (announce, scalar key repeated).** Last value wins: chihaya (documented in its
+  parser), aquatic, XBT, Ocelot, qBittorrent. First value wins: only a Python 3 port of
+  BitTornado. opentracker mixes: `port`, `numwant`, `peer_id` last wins, while `left=0` and the
+  `stopped` and `completed` events are sticky flags (`event=stopped&event=started` stays stopped).
+  bittorrent-tracker (webtorrent) gets an array from Node's `querystring` and then refuses
+  `info_hash`, `peer_id`, `port` and `event`, but silently treats `left` as infinite and falls back
+  to the default `numwant`. So the tracker's rule (first wins) is the least common one, and the
+  trackers that read the same request differ from each other.
+- **A repeated announce `info_hash`.** Refused by opentracker (HTTP 400), chihaya and
+  bittorrent-tracker; last wins in aquatic, XBT, Ocelot and qBittorrent. No tracker read treats it
+  as a list on an announce.
+- **Specification.** BEPs 3, 7, 23, 41 and 48 say nothing about a repeated query key, except BEP 48
+  for a scrape `info_hash`. RFC 3986 does not define key semantics for the query. So the
+  specification neither allows nor forbids it.
+- **Clients.** libtorrent, Transmission, rakshasa libtorrent, aria2, anacrolix/torrent and the
+  webtorrent client each build every parameter once. Each appends its parameters after any query
+  already present in the announce URL with no de-duplication, so a tracker URL that itself carries
+  `port=` or `event=` would produce a repeat. libtorrent refuses such a URL when the opt-in
+  `ssrf_mitigation` setting is on. No client was found that sends a scalar parameter twice in its
+  own query, and no report of a real client sending one was found.
+
+Not verified: no request was captured from a running client; closed-source clients were not read;
+the original BitTornado and mainline trackers were not read (a port was); the issue trackers of the
+other projects were searched with a web search, not with their own search; wiki.theory.org,
+RFC 3986 and WHATWG were not fetched. What operators see in production is unknown: a refused
+announce is not counted today (spec PR #3148 adds the counter).
+
+## Decision to make
+
+| Option | Behavior | Under the #2842 ADR |
+| ------ | -------- | ------------------- |
+| A. Reject a repeated scalar parameter | An announce in which any scalar parameter the tracker reads appears more than once gets a `failure reason` that names the parameter. The value is not looked at. Scrape keeps reading every `info_hash`. | Follows rule 1: the second value is not silently ignored. No register row needed: nothing is tolerated. |
+| B. Keep first-wins on purpose | No behavior change. Document it for the announce, add the missing tests, and add an inventory row to the ADR saying "a repeated scalar parameter: first value used, not an error". | A deliberate silent ignore, which rule 1 says not to do. Under rule 3 it needs client evidence, and there is none, so it would be a leniency without a register row. |
+| C. Reject only when the values differ | `port=1&port=1` is accepted, `port=1&port=2` is refused. | Tolerates a malformed request (an exact repeat), so rule 3 needs client evidence. None exists. More code for no known user. |
+
+Last-wins is not an option: it is the majority among other trackers, but it would change which
+value the tracker stores, to match tools nobody asked it to match, and it ignores a value just as
+silently.
+
+**Recommendation: A.** Reasons, in order of weight:
+
+1. Rule 1 is explicit about "silently ignored", and nothing in the specification, in the client
+   evidence or in the code history says the announce needs first-wins. The doc comment is about a
+   generic `Query`.
+2. A repeated key means two readers can disagree about the same request. Whatever sits in front of
+   the tracker (a reverse proxy, a filter, an access-log analyzer) may read the last value while
+   the tracker reads the first. For `info_hash`, `ip` and `event` that is a place for the two to
+   see different requests (HTTP parameter pollution). Refusing the request removes the question.
+   Eight other implementations show the disagreement is real: five last-wins, one first-wins, one
+   mixed, one error.
+3. Cost is low and no one is known to pay it. No client was found that repeats a scalar key in
+   its own query. The one way a client can produce a repeat is a tracker URL that already carries
+   the key, because clients append their parameters without de-duplication; libtorrent has an
+   opt-in check against exactly that. That is the real compatibility risk, stated below.
+4. Option A also gives the answer under the future rejection counter (PR #3148): a refusal is
+   countable, a silent first-wins is not, so the evidence that rule 3 asks for can be collected.
+
+The case for B, so that it is on record: it changes nothing for anyone; `Query` is documented as
+first-wins; one tracker (the BitTornado port) does the same; and a tracker URL that carries one of
+the keys, if one exists in the wild, keeps working today (the first value is the URL's own) and
+would stop working under A. That would be a real regression. A recorded client report, or the
+counter, could show it; the evidence gathered found none.
+
+This recommendation rests on the ADR's rule and on the pollution argument. It does not rest on any
+claim about what clients do beyond "none was found".
+
+### Interaction with the other ADR follow-ups in flight
+
+| Spec PR | Subject | Interaction |
+| ------- | ------- | ----------- |
+| #3142 | announce `ip` | `ip` is one of the scalar parameters, and `extract_ip` is rewritten there. This issue adds the repeat check in front of the value parse (`ip=1.2.3.4&ip=x` is a repeat error, not a value error). Whichever merges second rebases. |
+| #3143 | scrape info-hash cap | None. Scrape keeps `get_param_vec`; this issue changes no scrape behavior. A repeated `info_hash` in a scrape is the feature, and remains so. |
+| #3144 | `port=0` | Value rule after the repeat check. `port=0&port=1` is refused as a repeat, not as zero. |
+| #3146 | `numwant` | Same: the repeat check comes first. |
+| #3148 | rejection counter | A new error variant needs a bounded field and reason. The field is the parameter name (a closed set: the parameters this issue lists); the reason is a new value, `repeated`. Whoever lands second adds it to the other's closed enum. |
+| #3167 | empty `event` | `event=&event=started` is a repeat error whatever the event parse does with the empty value. No conflict. |
+
+## Scope
+
+### In Scope
+
+- The maintainer's decision among A, B and C, recorded in the Decision History.
+- Under A: the repeat check for `info_hash`, `peer_id`, `port`, `uploaded`, `downloaded`, `left`,
+  `ip`, `event`, `compact` and `numwant` on the announce; a new `ParseAnnounceQueryError` variant
+  whose message names the parameter and no value; the `Query` API change (below).
+- Tests at the parser, at `Query` and at the HTTP contract level, under either option.
+- The rustdoc of `Query` and of the announce request, and the ADR inventory (a new row, under A or B).
+
+### Out of Scope
+
+- A leading `+` and leading zeros in integers (the maintainer decided they stay).
+- A repeated parameter the tracker does not read (`foo=1&foo=2`, `key=`, `no_peer_id=`): there is
+  nothing to ignore, so there is nothing to refuse.
+- A repeated `info_hash` in a scrape, and duplicate or over-cap info-hashes there (PR #3143).
+- A repeat across different letter case (`Port` and `port`): keys are case-sensitive today.
+- Empty segments (`a=1&&b=2`) and a key with no `=` or several: already refused as a malformed
+  query.
+- The rejection counter itself (PR #3148). This issue adds no metric.
+- The `+` and percent-escape decoding findings (F1 and the rest of F5).
+
+## Architectural Decisions
+
+- Related ADRs:
+  `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
+  (the rule; its inventory gets one row here), and
+  `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md`
+  (the failure reason names the parameter and echoes no value).
+- ADRs to create: None known. The inventory row follows the rule for patching ADRs that spec PR
+  #3165 defines; if it is not merged at implementation time, the row follows the form of the ADR's
+  existing amendment notes.
+
+## Design and Ownership Review
+
+Not applicable (no I/O, no resources). The design questions are about where the check lives:
+
+- **Where.** `Query` stays generic and keeps every value, because scrape needs them. The announce
+  is the layer that knows which keys are scalar, so the check belongs to the announce parse, per
+  ADR rule 8 (syntax in the delivery layer). Recommended: a `Query` accessor that returns the
+  single value or an error when there is more than one (for example `get_unique_param`), and the
+  announce extractors use only it. `get_param` has no other user in the workspace; the
+  implementation either removes it or makes it fallible, so that no public method silently returns
+  one of several values. Either way the rustdoc and its first-wins doctest and unit test change.
+  This breaks a public method of a workspace package (`3.0.0-develop`); the maintainer confirms in
+  question Q3.
+- **Not a domain concern.** The repeat is a property of the wire syntax. It never reaches
+  `http-core`. The error maps to the same `failure reason` path as every other
+  `ParseAnnounceQueryError`.
+- **One place for the rule.** The ten parameters must not each re-implement it; the accessor is
+  the single place, and a test iterates over the full parameter list so a new scalar parameter
+  cannot be added without the check.
+
+## Bug-Fix Process
+
+Classified as a bug: the tracker silently ignores a value the client sent, which rule 1 of the ADR
+says it must not. Under option B there is no defect and the work reduces to tests and
+documentation. Sequence, following [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
+
+- Analysis: done. `Query::get_param` returns the first of several values and every announce
+  extractor uses it.
+- Reproduction against a real artifact: done on 2026-12-08,
+  [manual-verification-evidence.md](manual-verification-evidence.md), V1.
+- Regression-test boundary: see the next section.
+- Red: add the tests first and see the repeat tests fail (A).
+- Fix: the smallest change that refuses a repeat for each of the ten parameters.
+- Green and final like-for-like recheck: rerun the tests, then repeat V1 after the last production
+  change and record it as V2.
+
+## Regression Test Strategy
+
+Seams and tests:
+
+1. `Query` unit test (`query.rs`): the unique accessor returns `Ok(Some)` for one value,
+   `Ok(None)` for none and the repeat error for two, including two identical values. Replaces
+   `should_ignore_duplicate_param_values_when_asked_to_return_only_one_value`.
+2. Parser unit tests (`announce.rs`), one case per parameter: `Announce::try_from(Query)` with that
+   parameter repeated fails with the new variant naming it, and the message contains no value. One
+   table-driven test over the ten names, so a missing parameter shows up as a failing case, plus a
+   test that a repeat is refused before its value is parsed (`port=x&port=1` is a repeat error,
+   not an invalid port).
+3. Scrape guard (`scrape.rs`): a scrape with a repeated `info_hash` still returns every hash, so
+   the change cannot break the BEP 48 form.
+4. Contract test (`axum-http-server`, `receiving_an_announce_request.rs`): an announce with
+   `port=1&port=2` gets the bencoded `failure reason`; the same announce with one `port` is
+   accepted. The wire is what a client sees.
+5. Unknown repeated parameter: an announce with `foo=1&foo=2` is accepted (the out-of-scope line
+   made executable).
+
+Under B: the same tests assert first-wins, and the Decision History records that it is deliberate.
+
+No parity test with UDP: BEP 15 has no repeated field (see Background).
+
+## Implementation Plan
+
+Strategy: one small progressive change, tests first, after the maintainer decides and the spec PR
+merges. No spike and no parallel work.
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+| ID  | Status | Task | Notes / Expected Output | Depends on | Verified by |
+| --- | ------ | ---- | ----------------------- | ---------- | ----------- |
+| T1  | TODO | Maintainer decision A, B or C | A row in the Decision History with the option and the reasons; answers to Q1 to Q4. | None | The row exists |
+| T2  | TODO | Tests, red | The tests of the strategy above; under A the repeat tests fail. | T1 | A: they fail for the stated reason. B: they pass |
+| T3  | TODO | `Query` accessor and announce change (A) | Unique-param accessor, new `ParseAnnounceQueryError` variant, ten extractors use it, `get_param` removed or fallible. | T2 | `cargo test -p torrust-tracker-http-protocol` |
+| T4  | TODO | Contract test | Green against a running HTTP tracker. | T3 | `cargo test -p torrust-tracker-axum-http-server` |
+| T5  | TODO | Documentation | Rustdoc of `Query` (no first-wins doctest under A), of the announce request and of the new variant. | T1 | `cargo doc` for the package builds; review |
+| T6  | TODO | ADR inventory row | One row: "Announce: a repeated scalar parameter", the verdict per protocol, this issue linked. | T1 | `linter all`; maintainer review |
+| T7  | TODO | Final recheck | Repeat V1 on the final build and record it as V2. | T3, T4 | New section in `manual-verification-evidence.md` |
+
+## Commit Points
+
+| Task | Coherent change set | Commit policy |
+| ---- | ------------------- | ------------- |
+| T1 | Decision History row | Commit with the spec update. |
+| T2, T3 | Tests and the production change | Commit after focused validation and the test design review. |
+| T4 | Contract test | Commit after focused validation and the test design review. |
+| T5 | Rustdoc | Commit after `linter all`. |
+| T6 | ADR inventory row | Commit after `linter all`. |
+| T7 | Evidence | Commit with the progress-log entry. |
+
+For test-producing work, use the `write-unit-test` skill, complete the prose-first
+Arrange-Act-Assert review after each passing test increment, and sign every commit with GPG. Stop
+for maintainer review after the final increment, before final verification or a pull request.
+
+## Decision History
+
+| When (UTC) | Where | Decision | Why |
+| ---------- | ----- | -------- | --- |
+| Before 2026-12-08 | `Query::get_param`, its doctest and unit test | First value of a repeated key | Not recorded; the rustdoc describes the behavior of the generic type and gives no reason. |
+| 2026-11-11 | The #2842 ADR | Rule 1: not silently ignored. Inventory has no row for a repeated parameter. | The inventory did not look at the query syntax. |
+| 2026-12-03 | Spec of PR #3161, finding F5 | Recorded, not decided. | Found by probing `port=1&port=2`. |
+| 2026-12-08 | Maintainer, via the session that started this one | The duplicate part of F5 becomes this issue. Leading `+` and zeros stay accepted. | Scope split. |
+| 2026-12-08 | This spec | Proposed: A. Not decided. | See "Decision to make". |
+
+What would change the decision later: a report of a real client or a real tracker URL that repeats
+a scalar key (then option C or B, with a register row); the rejection counter showing repeated
+keys in real traffic.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted in `docs/issues/drafts/http-announce-duplicate-params/ISSUE.md`
+- [ ] Spec reviewed and approved by user/maintainer
+- [ ] GitHub issue created and issue number added to this spec
+- [ ] Spec-only PR merged into `develop` before implementation
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+- 2026-12-08 19:04 UTC - Claude Code (Sonnet 5.5) - Drafted the spec. Reproduced the finding on `develop` at `eb9439295` with a local tracker (`manual-verification-evidence.md`, V1). Read the parsers of eight other trackers and six clients (`external-evidence.md`, by a research subagent). Read the sibling specs #3148 and #3167 and, for the others, their subjects as the finding register and the task brief give them (not their text); the interaction table is to be rechecked against each before implementation. Waiting for the maintainer's decision.
+
+## Acceptance Criteria
+
+- [ ] AC1: The Decision History has a row with the maintainer's choice (A, B or C) and the reasons.
+- [ ] AC2: A unit test per parameter (`info_hash`, `peer_id`, `port`, `uploaded`, `downloaded`, `left`, `ip`, `event`, `compact`, `numwant`) repeated asserts the chosen outcome: the new `failure reason` naming the parameter and no value (A), or the first value used (B).
+- [ ] AC3: An HTTP contract test sends `port=1&port=2` and asserts the chosen reply; the same announce with one `port` is accepted.
+- [ ] AC4: A scrape with a repeated `info_hash` still reports every hash (unchanged).
+- [ ] AC5: An announce that repeats an unread parameter is accepted (unchanged).
+- [ ] AC6: Under A, no public `Query` method returns one of several values silently; the first-wins rustdoc, doctest and unit test are gone or rewritten. Under B, the rustdoc says it is deliberate and why.
+- [ ] AC7: The ADR inventory has a row for the repeated scalar parameter that links this issue.
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] Documentation is updated when behavior/workflow changes
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+- `cargo test -p torrust-tracker-http-protocol -p torrust-tracker-axum-http-server`
+- Pre-push checks
+
+### Manual Verification Scenarios
+
+Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+
+| ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | -------- | ---------------------------- | --------------- | ------ | -------- |
+| M0  | Baseline before any change | The probe script of V1 against a local tracker | A repeated scalar parameter accepted, first value used | DONE | `manual-verification-evidence.md` section V1 |
+| M1  | Final recheck on the final build | The same script | A: each repeated-parameter request gets a `failure reason` naming the parameter, the scrape with two hashes still works, the single-parameter announce is accepted. B: the replies of V1 | TODO | `manual-verification-evidence.md` section V2 |
+
+Record the toolchain for every validation command result.
+
+### Disposable Verification Scripts
+
+None planned. The V1 script is in the evidence file as a table of requests.
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence |
+| ----- | ---------------------- | -------- |
+| AC1   | TODO                   |          |
+| AC2   | TODO                   |          |
+| AC3   | TODO                   |          |
+| AC4   | TODO                   |          |
+| AC5   | TODO                   |          |
+| AC6   | TODO                   |          |
+| AC7   | TODO                   |          |
+
+UDP parity (rule 7) is not applicable: BEP 15 has a fixed layout and no field can repeat.
+
+## Risks and Trade-offs
+
+- **A tracker URL that already carries one of the ten keys** would work today (first value) and fail
+  under A. Clients append their own parameters after the URL's query with no de-duplication, so
+  such a URL repeats the key. No such URL or report was found. Mitigation: the failure reason names
+  the parameter so an operator can find it, and the rejection counter (#3148) will show it.
+- **The recommendation is a policy choice** under an ADR rule, backed by a pollution argument and a
+  disagreement among other trackers, not by evidence about clients. The case for B is recorded.
+- **A public method of `torrust-tracker-http-protocol` changes** (`Query::get_param`). It has no
+  other user in the workspace. Mitigation: Q3.
+- **The sibling specs touch the same extractors.** Mitigation: the table above, and a rebase by
+  whoever merges second.
+- **The probe covered one tracker build.** The unit tests, not the probe, are the lasting
+  protection.
+
+## Open Questions for the Maintainer
+
+1. A, B or C? The recommendation is A.
+2. Under A, are identical repeats (`port=1&port=1`) refused too? The recommendation is yes (option
+   C needs client evidence and there is none).
+3. May `Query::get_param` be removed or made fallible (a breaking change to a public method of a
+   workspace package in `3.0.0-develop`), or must a first-wins method stay for compatibility?
+4. Should the repeated-parameter check also cover `info_hash` on the announce, where the other
+   trackers split three ways? The recommendation is yes: it is the parameter where a disagreement
+   with a filter in front of the tracker matters most.
+
+## Implementation Completion Review
+
+- Retrospective: `Not yet assessed`
+
+## References
+
+- Related issues: #2842 (the rule), #1347 (EPIC where F5 was found)
+- Related PRs: #3161 (http-protocol test spec, finding F5), #3142 (announce `ip`), #3143 (scrape
+  cap), #3144 (`port=0`), #3146 (`numwant`), #3148 (rejection counter), #3165 (how ADRs are
+  amended), #3167 (empty `event`)
+- Related ADRs:
+  `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
+- [BEP 3](https://www.bittorrent.org/beps/bep_0003.html),
+  [BEP 15](https://www.bittorrent.org/beps/bep_0015.html),
+  [BEP 48](https://www.bittorrent.org/beps/bep_0048.html)
