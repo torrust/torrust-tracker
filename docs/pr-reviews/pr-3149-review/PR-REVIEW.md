@@ -464,7 +464,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read the Legacy Issues section of the skill and the Notes of the README at the head.
 - Resolution reference: docs(issues): address review round 4 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846636433
 
 ### F31 - Use EPIC.md for legacy EPICs
 
@@ -477,7 +477,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read the Legacy Issues section of the skill at the head.
 - Resolution reference: docs(issues): address review round 4 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846636906
 
 ### F32 - Add the completed-legacy exception to the PR workflow
 
@@ -490,7 +490,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read the three places at the head.
 - Resolution reference: docs(issues): address review round 4 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846637420
 
 ### F33 - Align the #633 and #2429 special cases with the copy checks
 
@@ -503,7 +503,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read the special cases, the delivery check and AC2 of the EPIC.
 - Resolution reference: docs(issues): address review round 4 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846637882
 
 ### F34 - Define the outcome if the maintainer defers #2941
 
@@ -516,7 +516,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read the batch 2 row, Phase 1, the delivery check and AC1 of the EPIC.
 - Resolution reference: docs(issues): address review round 4 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846638381
 
 ### F35 - Keep the required EPIC rows when a spec already exists
 
@@ -529,7 +529,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read the sentence after the triage table in the EPIC.
 - Resolution reference: docs(issues): address review round 4 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846638881
 
 ### F36 - Distinguish the README policy from the current backlog
 
@@ -542,7 +542,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read the Notes of `docs/issues/open/README.md` at the head.
 - Resolution reference: docs(issues): address review round 4 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846639356
 
 ### F37 - Update the current-tree verification after the rewrite
 
@@ -555,7 +555,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Grepped this record for `Superseded on 2026-12-08` and compared each noted finding with the EPIC at the head.
 - Resolution reference: docs(pr-reviews): record review round 4 of PR 3149
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846639775
 
 ## Processing Log
 
@@ -566,6 +566,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - 2026-12-08 17:33 UTC - Disclosure for F29: replies 4788778212, 4788779940 and 4788784806 (2026-12-03 17:33:50 to 17:34:20 UTC) pointed to the validator result in the Processing Log before it existed; the entry of 17:35 UTC and the commit `docs(pr-reviews): record the reply URLs and the validation of PR 3149` came after them. The sweep of the other replies of round 2 found no other reply that cited text or a commit that did not exist yet at its time.
 - 2026-12-08 19:19 UTC - Round 3: fixes pushed (`docs(issues): rewrite the sync EPIC for the maintainer decisions`, `docs(pr-reviews): record review round 3 of PR 3149`), replies posted on the 7 threads, `validate-audit-record.py --pr-number 3149 --base torrust/develop` (run with the bot token) printed status ok, 29 rows, 0 failures.
 - 2026-12-08 19:37 UTC - Round 4 started: review 6248037640 of `coderabbitai[bot]` on `d4b44fed1` (8 findings, F30 to F37); the poller returned it at 19:35 UTC. The maintainer's `ACK 09a0dc5ee` (19:21 UTC) is on the previous head.
+- 2026-12-08 19:41 UTC - Round 4: fixes pushed (`docs(issues): address review round 4 on the sync EPIC spec`, `docs(pr-reviews): record review round 4 of PR 3149`), replies posted on the 8 threads, `validate-audit-record.py --pr-number 3149 --base torrust/develop` (run with the bot token) printed status ok, 37 rows, 0 failures.
 
 ## Completion Rules
 
