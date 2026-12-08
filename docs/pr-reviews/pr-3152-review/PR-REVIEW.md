@@ -34,18 +34,18 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3152-f1 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3152-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3152-f3 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3152-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3152-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3152-f6 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3152-f7 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | OPEN |
-| F8 | review-finding:pr-3152-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F9 | review-finding:pr-3152-f9 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
-| F10 | review-finding:pr-3152-f10 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
-| F11 | review-finding:pr-3152-f11 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | OPEN |
-| F12 | review-finding:pr-3152-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3152-f1 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3152-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3152-f3 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3152-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3152-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3152-f6 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3152-f7 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3152-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3152-f9 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3152-f10 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3152-f11 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3152-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -60,7 +60,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: `grep -n "Q4\|verify_key_expiration\|AC6" ISSUE.md` shows the decision entry with the four test names and AC6.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845497906
 
 ### F2 - The driver suite leaves out MySQL, which can hold such a row at this head
 
@@ -73,7 +73,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: `grep -n "MySQL" ISSUE.md` shows the table row and the Out of Scope entry; AC2 says MySQL is included.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845491930
 
 ### F3 - `torrust-tracker-core` is recorded as unpublished, so AC5 has no document to point at
 
@@ -86,7 +86,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: `grep -n "2583\|published" ISSUE.md` shows the corrected sentences, T5 and AC5; row 14 of #2583 reads `BLOCKED` at 0.1.0.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845495947
 
 ### F4 - The task ids in the Bug-Fix Process paragraph do not match the Implementation Plan
 
@@ -99,7 +99,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: `grep -n "T2\|T6" ISSUE.md` shows the paragraph and the table agree.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845497340
 
 ### F5 - `expiry_time` does not have the only `# Panics` section of the key API
 
@@ -112,7 +112,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: `grep -n "Panics" ISSUE.md` shows every mention names `PeerKey::expiry_time`; none says "the only".
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845495435
 
 ### F6 - M2 has no "before" run, and "no panic" is already today's result
 
@@ -125,7 +125,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: `grep -n "M2\|M3" ISSUE.md` shows both rows; the evidence file has sections V4 and V5 for them.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845496375
 
 ### F7 - The frontmatter of the evidence file does not follow the template
 
@@ -138,7 +138,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: `sed -n 1,5p manual-verification-evidence.md` shows `doc-type: manual-verification-evidence`, `issue-spec` and `last-updated-utc`; the frontmatter validator passed at commit.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845493787
 
 ### F8 - The reproduction code is not the code that ran
 
@@ -151,7 +151,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: `grep -n "mod tmp_repro_3095\|rustc\|Why a unit test" manual-verification-evidence.md` shows the module, the versions and the explanation.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845492575
 
 ### F9 - The startup failure applies to a private tracker only
 
@@ -164,7 +164,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: Read `src/app.rs` `load_peer_keys` (returns before the load when not private); `grep -n "private" ISSUE.md` shows the conditions.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845493155
 
 ### F10 - A stored row alone does not panic
 
@@ -177,7 +177,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: `grep -n "alone does not panic" ISSUE.md` shows the sentence; the loading decision no longer says the row panics.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845496824
 
 ### F11 - Q5: the change is not one line
 
@@ -190,7 +190,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: `grep -n "Q5" ISSUE.md` shows the decision entry with the conversion.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845494428
 
 ### F12 - The description has no list of files and no validation
 
@@ -201,13 +201,15 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Concern: `open-pull-request` asks for the files touched and the validation performed; the PR description had a summary and the issue link only.
 - Solution: The PR description is edited to list the files and the validation, and to name the update of this round. It is outside the repository tree.
 - Current-tree verification: `gh-bot pr view 3152 --json body` shows the files and the validation after the edit.
-- Resolution reference: PENDING_PR_CONVERSATION_URL
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3152#issuecomment-7526540087
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845495014
 
 ## Processing Log
 
 - 2026-12-08 18:03 UTC - Started audit: review 6166664096 (da2ce7, 12 inline findings). The fixes are in the commit "docs(issues): [#3095] record the maintainer decisions and fix the spec review findings", made before this record; replies follow the push.
+- 2026-12-08 18:15 UTC - Pushed head f759ce7a8 (the fix commit and the audit start) to the fork; replied on all twelve threads of review 6166664096.
+- 2026-12-08 18:16 UTC - Posted the PR conversation response for F12, resolved the twelve threads (GraphQL refresh: 0 unresolved), and recorded the reply URLs in this record; the audit validator exits 0. This audit commit is the only push of the round after the head f759ce7a8.
 
 ## Completion Rules
 
