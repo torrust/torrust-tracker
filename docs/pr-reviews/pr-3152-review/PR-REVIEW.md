@@ -52,8 +52,8 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 | F16 | review-finding:pr-3152-f16 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3152-f17 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3152-f18 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
-| F19 | review-finding:pr-3152-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F20 | review-finding:pr-3152-f20 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F19 | review-finding:pr-3152-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3152-f20 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -302,7 +302,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: `grep -n "exception to" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` prints the paragraph.
 - Resolution reference: docs(issues): [#3095] state how the red regression tests pass the test-design gate
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4846024285
 
 ### F20 - Show the evidence claimed by both commands
 
@@ -315,7 +315,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Current-tree verification: Ran both new commands against the current spec; each prints the stated lines (the test names at lines 157 to 160, the conversion in the Q5 entry).
 - Resolution reference: docs(pr-reviews): [#3095] add round 3 of the review audit of PR 3152
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4846024833
 
 ## Processing Log
 
@@ -327,6 +327,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - 2026-12-08 18:36 UTC - Pushed the round 2 commits to the fork and replied on the six threads of review 6246899821.
 - 2026-12-08 18:37 UTC - Resolved the six threads (GraphQL refresh: 0 unresolved) and recorded the reply URLs in this record; the audit validator exits 0. This audit commit is the only push of the round after the push of its fixes.
 - 2026-12-08 18:52 UTC - Round 3: review 6247253217 (coderabbitai[bot]) on the same head has two inline findings (F19, F20). The fix for F19 is the commit "docs(issues): [#3095] state how the red regression tests pass the test-design gate", made before this entry; the fix for F20 is in the audit commit that adds this entry. A review 6247114169 of the same head only confirmed F18 and held no new finding.
+- 2026-12-08 18:56 UTC - Pushed the round 3 commits, replied on the two threads of review 6247253217, resolved them (GraphQL refresh: 0 unresolved) and recorded the reply URLs in this record; the audit validator exits 0.
 
 ## Completion Rules
 
