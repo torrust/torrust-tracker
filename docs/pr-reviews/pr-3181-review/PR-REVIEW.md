@@ -52,8 +52,8 @@ One row for each independent concern, from the inline comments of the reviews `c
 | F2 | review-finding:pr-3181-f2 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3181-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3181-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F5 | review-finding:pr-3181-f5 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3181-f6 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F5 | review-finding:pr-3181-f5 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3181-f6 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -117,10 +117,10 @@ One row for each independent concern, from the inline comments of the reviews `c
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3181#discussion_r4846618986
 - Concern: The test-development loop asks each T2 increment to pass focused validation before its design review, while T2 commits failing tests; read as a passing run it conflicts with the red-test requirement.
 - Solution: The Regression Test Strategy now says that for T2 the focused validation is the recorded red run, failing at the expected assertion and not for a compile or fixture error, that the fix is not needed for a T2 commit, and that the red-before-fix order and the maintainer stop before T3 stay.
-- Current-tree verification: PENDING
+- Current-tree verification: Read the Regression Test Strategy in `ISSUE.md` on the pushed head: the focused validation of T2 is the recorded red run, with the fix not required for the T2 commit.
 - Resolution reference: docs(issues): [review] fix: the percent-escape spec defines focused validation for the red T2 increments
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3181#discussion_r4846681996
 
 ### F6 - Correct the explanation of F1's resolution
 
@@ -130,16 +130,17 @@ One row for each independent concern, from the inline comments of the reviews `c
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3181#discussion_r4846618997
 - Concern: The F1 Solution said the outcome was one of the reviewer's three options, but none was applied, and the reviewer later withdrew the gating and amendment requests in reply 4846469683; the audit must record the withdrawal as the reason.
 - Solution: The F1 Solution now says none of the three options was applied, the spec records the decision, and the reviewer withdrew the requests in the reply, with its URL. The audit text is the only change (the spec was right).
-- Current-tree verification: PENDING
+- Current-tree verification: Read the F1 Solution in this audit on the pushed head: it names the withdrawal reply 4846469683 and none of the three options.
 - Resolution reference: docs(pr-reviews): record the withdrawal in the PR 3181 audit of finding F1
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3181#discussion_r4846682424
 
 ## Processing Log
 
 - 2026-12-08 19:25 UTC - Started audit before replying. Review 6247776868 of `coderabbitai[bot]` (COMMENTED, 4 inline findings, head `e94a309d9`) reported by the poller at 2026-12-08 19:19 UTC. The `claude[bot]` review (fork, automated review disabled) is not from a listed reviewer and was not processed; the CodeRabbit issue comment 7528106849 is its walkthrough with no finding.
 - 2026-12-08 19:33 UTC - Pushed the fixes (`a4371c8f5` head with the audit), replied on the four threads (reply URLs above) and resolved them: F1 by me, F2 to F4 had already been resolved by CodeRabbit. GraphQL review threads show no unresolved thread.
 - 2026-12-08 19:45 UTC - Review 6248115609 of `coderabbitai[bot]` (COMMENTED, 2 inline findings F5 and F6, head `747e12b27`) reported by the poller at 19:40 UTC. Audit rows added before replying. The F1 Solution text was corrected in place (not a log entry): see F6.
+- 2026-12-08 19:50 UTC - Pushed the fixes (head `ec899e204`), replied on the two threads (reply URLs above) and resolved them. GraphQL review threads show no unresolved thread.
 
 ## Completion Rules
 
