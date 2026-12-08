@@ -158,7 +158,8 @@ exception to the template's manual verification rule is claimed.
 
 - Outcome: batches 5 to 7 merged.
 - Exit criteria: a script check lists no open issue without a folder other than the issues of non-maintainers
-  (decision 2) and #3122 and #3125, whose specs come from EPIC #2758; those two are checked again when their specs exist.
+  (decision 2), a deferred #2941, and #3122 and #3125, whose specs come from EPIC #2758; those two are checked again when
+  their specs exist.
 
 ## Progress Tracking
 
@@ -185,8 +186,9 @@ exception to the template's manual verification rule is claimed.
 
 ## Acceptance Criteria
 
-- [ ] AC1: Every legacy issue of the triage table has a spec in `docs/issues/open/` or `docs/issues/closed/`. The open
-  issues without a folder at close-out are only the issues of non-maintainers, #2941 if the maintainer defers it, and #3122 and #3125 until
+- [ ] AC1: Every legacy issue of the triage table, except #2941 if the maintainer defers it, has a spec in
+  `docs/issues/open/` or `docs/issues/closed/`. The open issues without a folder at close-out are only the issues of
+  non-maintainers, a deferred #2941 (until its implementation pull request writes the spec), and #3122 and #3125 until
   EPIC #2758 writes their specs.
 - [ ] AC2: Every spec is marked as copied from the issue and not reviewed, and matches the issue body (except the
   special cases #633 and #2429); no scope was added.
