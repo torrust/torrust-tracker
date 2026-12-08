@@ -57,7 +57,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4782308617
 - Concern: Q4 named only `PartialEq` and `expiry_time` as readers that ignore fractions. `verify_key_expiration` compares the full `Duration`, so truncating makes a key expire up to one second earlier, and four tests pin the fraction.
 - Solution: Q4 is answered (truncate) and its decision entry names `verify_key_expiration`, the cost and the four tests; AC6 requires the new rule.
-- Current-tree verification: `grep -n "Q4\|verify_key_expiration\|AC6" ISSUE.md` shows the decision entry with the four test names and AC6.
+- Current-tree verification: `grep -n "Q4\|verify_key_expiration\|AC6" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` shows the decision entry with the four test names and AC6.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845497906
@@ -70,7 +70,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4782308625
 - Concern: #3093 widened the MySQL column to BIGINT, so a row above the maximum can be written on MySQL too; the driver-suite row and the Out of Scope entry for the column width were out of date.
 - Solution: The driver-suite row now lists SQLite, PostgreSQL and MySQL, and Out of Scope says #3093 widened the column and all three stores are covered.
-- Current-tree verification: `grep -n "MySQL" ISSUE.md` shows the table row and the Out of Scope entry; AC2 says MySQL is included.
+- Current-tree verification: `grep -n "MySQL" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` shows the table row and the Out of Scope entry; AC2 says MySQL is included.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845491930
@@ -83,7 +83,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4782308633
 - Concern: The spec called the crate published and asked for an entry in "the 4.0.0 notes", a document that does not cover this crate; #2583 lists the first publish of `torrust-tracker-core` as BLOCKED.
 - Solution: The "published crate" wording is gone; Effects and Risks say the crate is not published (no semver bump owed) and record the break in the row 14 note of #2583; T5 and AC5 name that place and the upgrade note.
-- Current-tree verification: `grep -n "2583\|published" ISSUE.md` shows the corrected sentences, T5 and AC5; row 14 of #2583 reads `BLOCKED` at 0.1.0.
+- Current-tree verification: `grep -n "2583\|published" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` shows the corrected sentences, T5 and AC5; row 14 of #2583 reads `BLOCKED` at 0.1.0.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845495947
@@ -96,7 +96,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4782308644
 - Concern: The paragraph put the red tests in T1, the fix in T2 and the recheck in T3, while the table uses T2, T3 to T5 and T6.
 - Solution: The paragraph now uses the ids of the table: red tests T2, fix T3 to T5, green run and recheck T6.
-- Current-tree verification: `grep -n "T2\|T6" ISSUE.md` shows the paragraph and the table agree.
+- Current-tree verification: `grep -n "T2\|T6" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` shows the paragraph and the table agree.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845497340
@@ -109,7 +109,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4782308653
 - Concern: `Key::random` also has a `# Panics` section, so "the only" and "no `# Panics` left" were wrong.
 - Solution: The Goal, the Impact line, T4, AC1 and the Scope now limit the claim to `PeerKey::expiry_time`, and Scope notes that `Key::random` is not part of this issue.
-- Current-tree verification: `grep -n "Panics" ISSUE.md` shows every mention names `PeerKey::expiry_time`; none says "the only".
+- Current-tree verification: `grep -n "Panics" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` shows every mention names `PeerKey::expiry_time`; none says "the only".
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845495435
@@ -122,7 +122,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4782308664
 - Concern: The only real-tracker scenario had no before state and an expected result ("no panic") that does not tell the builds apart; `GET /keys/reload` returns no key.
 - Solution: M2 is now the before run on an unchanged private tracker (the steps of #3055 evidence V1 step 10) and M3 the same steps after the fix with the Q3 outcome (startup refusal that names the maximum, reload error, startup after repair); the note says the check is the startup result and the reload error.
-- Current-tree verification: `grep -n "M2\|M3" ISSUE.md` shows both rows; the evidence file has sections V4 and V5 for them.
+- Current-tree verification: `grep -n "M2\|M3" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` shows both rows; the evidence file has sections V4 and V5 for them.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845496375
@@ -135,7 +135,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4782308673
 - Concern: The file used `doc-type: evidence`; the template prescribes `doc-type: manual-verification-evidence`, `issue-spec` and `last-updated-utc`.
 - Solution: The frontmatter uses the three keys of the template.
-- Current-tree verification: `sed -n 1,5p manual-verification-evidence.md` shows `doc-type: manual-verification-evidence`, `issue-spec` and `last-updated-utc`; the frontmatter validator passed at commit.
+- Current-tree verification: `sed -n 1,5p docs/issues/open/3095-peerkey-expiry-by-construction/manual-verification-evidence.md` shows `doc-type: manual-verification-evidence`, `issue-spec` and `last-updated-utc`; the frontmatter validator passed at commit.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845493787
@@ -148,7 +148,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4782308680
 - Concern: The evidence held four statements and no test function, did not show the module the command filtered on, and lacked the Environment section.
 - Solution: The evidence pastes the module as it ran (and notes the first attempt refused by `let-underscore-drop`), adds the Environment section with rustc, cargo and the operating system, and says why a unit test stands in for a run of the real tracker.
-- Current-tree verification: `grep -n "mod tmp_repro_3095\|rustc\|Why a unit test" manual-verification-evidence.md` shows the module, the versions and the explanation.
+- Current-tree verification: `grep -n "mod tmp_repro_3095\|rustc\|Why a unit test" docs/issues/open/3095-peerkey-expiry-by-construction/manual-verification-evidence.md` shows the module, the versions and the explanation.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845492575
@@ -161,7 +161,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4782308686
 - Concern: `load_peer_keys` in `src/app.rs` skips the key load when `core.private` is false, so one such row stops only a private tracker; `reload_keys` has no such condition.
 - Solution: Background, the Q3 decision, M3, the Risks and evidence V3 now say it applies to a private tracker and that `reload_keys` fails on any tracker.
-- Current-tree verification: Read `src/app.rs` `load_peer_keys` (returns before the load when not private); `grep -n "private" ISSUE.md` shows the conditions.
+- Current-tree verification: Read `src/app.rs` `load_peer_keys` (returns before the load when not private); `grep -n "private" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` shows the conditions.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845493155
@@ -174,7 +174,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4782308693
 - Concern: No production path formats a loaded key, so a hand-written row alone does not panic; the sentence overstated it.
 - Solution: The What-happens paragraph says a stored row alone does not panic and that the panic needs a caller that formats the key, and cites the #3055 evidence.
-- Current-tree verification: `grep -n "alone does not panic" ISSUE.md` shows the sentence; the loading decision no longer says the row panics.
+- Current-tree verification: `grep -n "alone does not panic" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` shows the sentence; the loading decision no longer says the row panics.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845496824
@@ -187,7 +187,7 @@ Round 1: review 6166664096 by `da2ce7` (12 inline findings, submitted 2026-12-03
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4782308705
 - Concern: The recommendation called the `Key` change one line, but `#[serde(try_from = "String")]` needs a `TryFrom<String> for Key`.
 - Solution: Q5 is answered as a separate issue and states the real change (`TryFrom<String>` plus the attribute and tests); the open question is gone.
-- Current-tree verification: `grep -n "Q5" ISSUE.md` shows the decision entry with the conversion.
+- Current-tree verification: `grep -n "Q5" docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md` shows the decision entry with the conversion.
 - Resolution reference: docs(issues): [#3095] record the maintainer decisions and fix the spec review findings
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3152#discussion_r4845494428

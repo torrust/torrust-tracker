@@ -217,8 +217,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T0  | DONE        | Analyze and reproduce                                        | [Evidence](manual-verification-evidence.md) V1 to V3.                    |
 | T1  | DONE        | Maintainer answers Q1 to Q6                                  | Recorded in "Decisions of the Maintainer". Implementation starts only after the spec is merged and he says go. |
 | T2  | TODO        | Loader and driver regression tests, run red                  | Red output recorded in the evidence.                                     |
-| T3  | TODO        | The type, the constructor and serde; move `expiry_from_now` onto it | Unit tests per the strategy; mutate-then-restore.                  |
-| T4  | TODO        | Migrate every construction and read site (production, then tests) | Workspace compiles; `PeerKey::expiry_time` has no `# Panics` section.                             |
+| T3  | TODO        | Add `KeyExpiry`, its constructor and serde beside the existing code | Compiles on its own: `PeerKey`, `expiry_from_now` and `generate_key` are unchanged. Unit tests per the strategy; mutate-then-restore. |
+| T4  | TODO        | One compiling increment: `PeerKey::valid_until` becomes `Option<KeyExpiry>`, `expiry_from_now` returns `KeyExpiry`, and every construction and read site (production, then tests) migrates | Workspace compiles and its tests run; `PeerKey::expiry_time` has no `# Panics` section. |
 | T5  | TODO        | Loader decision (Q3), whole-second rule (Q4), docs, upgrade note, break entry in the #2583 row 14 note | Behavior documented where operators read it. |
 | T6  | TODO        | Green run, `linter all`, like-for-like recheck               | Evidence V4: a stored row above the maximum on a real tracker.           |
 | T7  | TODO        | Review loop, completion review                               | Checks green, reviews addressed.                                         |
@@ -228,11 +228,16 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Task  | Coherent change set                                  | Commit policy                                        |
 | ----- | ---------------------------------------------------- | ---------------------------------------------------- |
 | T2    | Failing loader and driver tests plus red evidence    | Commit after focused validation and required review. |
-| T3    | The type, constructor, serde and their unit tests    | Commit after focused validation and required review. |
-| T4    | Migration of all construction and read sites         | Commit after focused validation and required review. |
+| T3    | The type, constructor, serde and their unit tests (additive; the workspace still compiles) | Commit after focused validation and required review. |
+| T4    | The field change, `expiry_from_now` and the migration of all sites in one compiling increment | Commit after focused validation and required review. |
 | T5-T6 | Loader behavior, docs, notes and green evidence      | Commit after focused validation and required review. |
 
-Tests follow the `write-unit-test` skill, with the test-design review recorded in `test-design-review.md` here.
+Tests follow the `write-unit-test` skill and a progressive test-development loop: each test-producing task makes the
+smallest behavior-focused increment; after it passes focused validation, it gets an explicit test-design review before
+the next one starts, with the prose-first Arrange-Act-Assert comparison (write temporary prose for each section,
+refactor until the code expresses it, remove the redundant prose). The review is recorded in `test-design-review.md`
+in this folder. After the final increment the work stops for maintainer review before final verification, commit or
+pull request.
 
 ## Progress Tracking
 
@@ -287,9 +292,9 @@ Tests follow the `write-unit-test` skill, with the test-design review recorded i
 | --- | ----------------------------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------- | ------ | -------------------------------------------- |
 | M1  | Before: the panic and the unvalidated `Deserialize`   | Temporary test, `cargo test -p torrust-tracker-core --lib`                          | Two panics, one accepted payload             | DONE   | `manual-verification-evidence.md` section V1 |
 | M2  | Before: a stored row above the maximum on an unchanged private tracker | Build `develop`; a private tracker config with SQLite; write the row with `sqlite3` (`INSERT INTO keys ... 8210266876800`); start the tracker; `GET /api/v1/keys/reload` (the same steps as #3055 evidence V1 step 10) | Today: starts, reload `200`, no panic | TODO | `manual-verification-evidence.md` section V4 |
-| M3  | After: the same steps on the fixed build | The same commands against the fixed build | The Q3 outcome: the private tracker refuses to start with the error that names the maximum and no key; `reload` fails with it; with the row repaired, it starts | TODO | `manual-verification-evidence.md` section V5 |
+| M3  | After: the same row on the fixed build, in three runs | Run 1 (startup): the row is present; start the private tracker. Run 2 (reload): start with a valid database, insert the row with `sqlite3` while the tracker runs, call `GET /api/v1/keys/reload`. Run 3 (repair): repair the row and start again | Run 1: the tracker refuses to start before any listener opens, and the log error names the maximum and no key. Run 2: `reload` returns a failure response and the log carries the detail. Run 3: the tracker starts | TODO | `manual-verification-evidence.md` section V5 |
 
-M3 runs after the last production change, including changes made for review findings. `GET /keys/reload` returns no key, so the check of the stored row is the startup result and the reload error, not a body.
+M3 runs after the last production change, including changes made for review findings. The startup load runs before any listener opens (`complete_startup` calls `load_data_from_database` before `start_jobs`), so a tracker that holds the row cannot answer `reload`: that is why the startup and the reload are separate runs. `GET /keys/reload` returns no key, so the checks are the startup result and the log lines, not a body.
 
 ### Acceptance Verification
 

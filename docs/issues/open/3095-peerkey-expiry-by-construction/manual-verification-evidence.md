@@ -98,9 +98,9 @@ workspace are the unrelated UDP protocol type (`PeerKey::new(0)` in `udp-*`).
 No code in the workspace deserializes a `PeerKey` (the `Deserialize` derive is unused; see finding F3 of
 `docs/issues/closed/2902-1347-add-tests-tracker-core/`).
 
-## V3 - A stored row above the maximum aborts the startup of a private tracker
+## V3 - A stored row above the maximum would abort the startup of a private tracker (proposed, not today)
 
-Read from the code, not run. `load_keys` collects `peer_key_from_row` over every row, so one row that returns an
+Read from the code, not run. Today the loader accepts a positive expiry above the maximum, so such a row does not abort the startup; this section describes what the validating loader of Q3 does. `load_keys` collects `peer_key_from_row` over every row, so one row that returns an
 error fails the whole load. `load_peer_keys` in `src/app.rs` skips the key load when `core.private` is false, so
 only a **private** tracker reaches line 378, which maps the error to `Error::InitialPersistenceLoad` (the tracker
 does not start). The REST `reload_keys` has no such condition and fails on any tracker. This is already the behavior
