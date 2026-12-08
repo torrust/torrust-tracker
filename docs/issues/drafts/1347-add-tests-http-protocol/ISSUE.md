@@ -322,11 +322,11 @@ States: `PENDING`, `IN_PROGRESS`, `BLOCKED`, `DONE`. Unit-only lines are the bas
 
 | Order | Source module | Rank | Slice | Unit-only lines | Initial hypothesis | State |
 | ---: | --- | ---: | --- | ---: | --- | --- |
-| 1 | `v1/requests/announce.rs` (parse side) | 1 | S1 | 459 / 533 | Test candidate (74 lines); property candidate; findings F4, F5 | PENDING |
+| 1 | `v1/requests/announce.rs` (the whole file: the parse side in S1, `AnnounceBuilder` and `Display` in S2) | 1 | S1, S2 | 459 / 533 | Test candidate (74 lines); property candidate; findings F4, F5 | PENDING |
 | 2 | `v1/query.rs` | 1 | S1 | 155 / 155 | Review breadth (empty segments, `=` in a value, duplicates); property candidate (never panics); finding F5 | PENDING |
 | 3 | `percent_encoding.rs` | 1 | S1 | 49 / 49 | Review breadth; property candidate (round trip); finding F1 | PENDING |
 | 4 | `v1/requests/scrape.rs` | 1 | S2 | 98 / 103 | Test candidate (error conversion); breadth of the cap; owner of the over-cap policy is PR #3143 | PENDING |
-| 5 | `v1/requests/scrape_builder.rs` and the builder half of `announce.rs` | 2 | S2 | 24 / 69 | Test candidate; property candidate (round trip) | PENDING |
+| 5 | `v1/requests/scrape_builder.rs` | 2 | S2 | 24 / 69 | Test candidate; property candidate (round trip) | PENDING |
 | 6 | `v1/responses/announce/encoding.rs` | 3 | S3 | 132 / 161 | Test candidate (IPv6, compact); property candidate; finding F2 | PENDING |
 | 7 | `v1/responses/announce/deserialization.rs` | 3 | S3 | 0 / 19 | Test candidate; finding F3 | PENDING |
 | 8 | `v1/responses/announce/data.rs` | 3 | S3 | 7 / 13 | Test candidate (`AnnouncePolicy::default`) | PENDING |
