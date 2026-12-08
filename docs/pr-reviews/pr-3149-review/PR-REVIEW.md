@@ -583,7 +583,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Grepped this record for `Current outcome (2026-12-08)`: F1, F2, F4 and F5; read the Delivery Strategy and AC5 and AC6 of the EPIC.
 - Resolution reference: docs(pr-reviews): record review round 6 of PR 3149
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4847859065
 
 ## Processing Log
 
@@ -598,6 +598,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - 2026-12-08 19:46 UTC - Round 5 started: CodeRabbit review 6248162808 (19:42 UTC) is a follow-up on the F34 thread (F38); the thread had been resolved by CodeRabbit and was not marked as addressed by it. Round 5 is the last round of fixes before asking the maintainer.
 - 2026-12-08 19:49 UTC - Round 5: fixes pushed (`docs(issues): apply the #2941 deferral to AC1 and Phase 2 of the sync EPIC`, `docs(pr-reviews): record review round 5 of PR 3149`), reply posted on the F34 thread, `validate-audit-record.py --pr-number 3149 --base torrust/develop` (run with the bot token) printed status ok, 38 rows, 0 failures.
 - 2026-12-08 21:14 UTC - Round 6 started with the maintainer's permission ("Yes, fix it", 2026-12-08), after five rounds of fixes: CodeRabbit review 6248167481 (19:43 UTC) is a follow-up on the F37 thread (F39).
+- 2026-12-08 21:18 UTC - Round 6: fix pushed (`docs(pr-reviews): record review round 6 of PR 3149`), reply posted on the F37 thread, `validate-audit-record.py --pr-number 3149 --base torrust/develop` (run with the bot token) printed status ok, 39 rows, 0 failures.
 
 ## Completion Rules
 
