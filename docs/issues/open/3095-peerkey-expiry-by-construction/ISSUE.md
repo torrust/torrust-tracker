@@ -239,6 +239,11 @@ refactor until the code expresses it, remove the redundant prose). The review is
 in this folder. After the final increment the work stops for maintainer review before final verification, commit or
 pull request.
 
+The regression tests of T2 are the exception to "passes before its review": they are written first to fail, and their
+red run is the evidence (`fix-bug` step 4), so they are committed with that evidence and no test-design review yet.
+Their test-design review happens when they pass, at the end of T5, together with the tests of T3 and T4; each
+increment of T3 and T4 follows the loop as written.
+
 ## Progress Tracking
 
 ### Workflow Checkpoints
