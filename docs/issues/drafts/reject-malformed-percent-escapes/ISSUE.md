@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/reject-malformed-percent-escapes/ISSUE.md
 branch: "{issue-number}-reject-malformed-percent-escapes-spec"
 related-pr: null
-last-updated-utc: "2026-12-08 19:20"
+last-updated-utc: "2026-12-08 19:30"
 semantic-links:
   skill-links:
     - create-issue
@@ -151,6 +151,13 @@ error variants carry the parameter name as a constant and a cause, which maps on
 that pair, so nothing here blocks or is blocked by it. This fix adds no event and no metric (the
 deferred error-events contract applies).
 
+It is not a gate. ADR rule 5 asks for a count of every rejected malformed value, and the counter issue owns
+it for all rejections at once: the existing ones (`ip`, wrong-length hashes, every other `failure reason`)
+are uncounted today in the same way. Holding this fix until a p3 feature lands would keep a silent
+mis-filing open for no gain, and the fix makes the rejection exist, so the counter has something to count.
+No ADR amendment is proposed for this. The counter issue should list `info_hash` and `peer_id` with
+`invalid_encoding` once this is merged.
+
 ### Parity (ADR rule 7)
 
 Percent encoding is HTTP-only: UDP carries the 20 bytes raw, so a malformed escape cannot be
@@ -196,6 +203,11 @@ Follows [`.claude/skills/fix-bug/SKILL.md`](../../../../.claude/skills/fix-bug/S
   that sends the malformed value over a real listener and expects a `failure reason`. Rationale:
   the wire path from the raw query to the reply crosses axum, and the reproduction was observed there.
 - Not chosen: end-to-end only. The unit test is smaller and fails for the defect.
+- Test-development loop (create-issue): each increment uses the `write-unit-test` skill and, once it passes
+  its focused validation, gets a recorded prose-first Arrange-Act-Assert design review (the test shows the one
+  causal difference, the fixture owns only incidental mechanics, the production Act and the independently
+  specified expected result stay visible) before its commit. The maintainer reviews the final increment
+  before the fix starts.
 - Red before the fix: T2 commits tests only and records the failing run (the decoders return `Ok`).
 - Evidence: red and green output and the V2 recheck in
   [`manual-verification-evidence.md`](manual-verification-evidence.md).
@@ -209,7 +221,7 @@ specification is merged and the maintainer answered D1 to D5.
 | -- | ------ | ---- | ----------------------- |
 | T0 | DONE   | Reproduce on the real tracker | V1 recorded in `manual-verification-evidence.md`, outcome Reproduced |
 | T1 | TODO   | Spec PR reviewed and merged; issue created; spec moved to `docs/issues/open/` | Maintainer answers D1 to D5 |
-| T2 | TODO   | Regression tests, seen red | Tests of the Regression Test Strategy added with the old decoders; failing output recorded |
+| T2 | TODO   | Regression tests, seen red, in small increments | One increment per test group (decoder cases, query-level reasons, contract test). For each: smallest behavior-focused test with the `write-unit-test` skill, a prose-first Arrange-Act-Assert design review recorded in the task evidence, a commit, then the next. Failing output recorded. Stop for maintainer review after the last increment, before final verification and the fix |
 | T3 | TODO   | Fix: shared strict decoder, typed errors, failure reasons, `ip` decoder moved (D2) | A separate `fix` commit; no test edited in it except to adapt the error type |
 | T4 | TODO   | Green run and V2 recheck | Tests pass; V1 repeated on the fixed build with the refusal text |
 | T5 | TODO   | Documentation and review | Rustdoc of the decoders (`# Errors`), the test-package table row if any, `linter all`, the Implementation Completion Review |
@@ -218,7 +230,7 @@ specification is merged and the maintainer answered D1 to D5.
 
 | Task | Coherent change set | Commit policy |
 | ---- | ------------------- | ------------- |
-| T2 | Failing regression tests | `test(http-protocol): [#N] pin rejection of malformed percent escapes`, signed, red run recorded |
+| T2 | Failing regression tests, one commit per reviewed increment | `test(http-protocol): [#N] pin rejection of malformed percent escapes`, signed, red run recorded; commit each increment after its design review, and only after the maintainer review stop proceed to T3 |
 | T3 | Decoder, errors, reasons | `fix(http-protocol): [#N] reject malformed percent escapes in info_hash and peer_id`, signed |
 | T4 | Evidence | `docs(issues): [#N] record the green run and the recheck` |
 
@@ -242,6 +254,7 @@ specification is merged and the maintainer answered D1 to D5.
 ### Progress Log
 
 - 2026-12-08 19:20 UTC - Claude Code (Sonnet 5.5) - Draft written; bug reproduced on the real tracker at `eb9439295` - [`manual-verification-evidence.md`](manual-verification-evidence.md)
+- 2026-12-08 19:30 UTC - Claude Code (Sonnet 5.5) - Review round 1 (CodeRabbit, 4 minor findings): test-development loop added to T2, completion-review outcomes defined, scrape recheck requires the zero-count entry, rejection counter stated as not a gate
 
 ## Acceptance Criteria
 
@@ -268,7 +281,7 @@ specification is merged and the maintainer answered D1 to D5.
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1 | Before the fix, a malformed escape is accepted | The five `curl` steps of V1 against the tracker built from `develop` | Accepted, wrong swarm | DONE | `manual-verification-evidence.md` section V1 |
-| M2 | After the fix, the same steps | The same steps on the fixed build | A `failure reason` for steps 1, 3 and 5; step 4 unchanged | TODO | `manual-verification-evidence.md` section V2 |
+| M2 | After the fix, the same steps | The same steps on the fixed build | A `failure reason` for steps 1, 3 and 5; step 2 answers an entry with `complete` `0` for that info-hash; step 4 unchanged | TODO | `manual-verification-evidence.md` section V2 |
 
 ### Acceptance Verification
 
@@ -284,6 +297,8 @@ specification is merged and the maintainer answered D1 to D5.
 - Breaking change of the public decoder error type (D3). Mitigation: only one in-workspace caller
   outside the package.
 - Wording: a `failure reason` text is a client contract; the unit test pins it.
+- The new rejection is not counted until the counter issue lands (see the interaction section); the
+  operator cannot yet see how many clients are affected. Accepted, as for every other rejection today.
 
 ## Open Questions for the Maintainer
 
@@ -298,6 +313,11 @@ specification is merged and the maintainer answered D1 to D5.
 ## Implementation Completion Review
 
 - Retrospective: `Not yet assessed`
+- At completion, compare the result with this specification. Create an issue-local
+  `implementation-retrospective.md` (from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md`) when there are
+  reusable lessons, material design changes or meaningful deviations from the plan (for example a different
+  error shape than D1, or a tolerance found necessary). Otherwise add a progress-log entry that says why none
+  was needed.
 
 ## References
 

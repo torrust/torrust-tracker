@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/drafts/reject-malformed-percent-escapes/ISSUE.md
-last-updated-utc: "2026-12-08 19:15"
+last-updated-utc: "2026-12-08 19:30"
 ---
 
 # Manual Verification Evidence
@@ -136,4 +136,6 @@ visible to clients, with no server log needed.
 
 - Status: `TODO`. The steps of V1 are repeated unchanged against the fixed build. Expected: steps 1, 3 and
   5 answer a `failure reason` that names the parameter and says the percent encoding is malformed, step 2
-  answers `complete` `0` (or no entry for that info-hash), and step 4 is unchanged.
+  answers an entry for that info-hash with `complete` `0` (the scrape handler adds a zeroed entry for an
+  unknown requested hash, so a response with no entry for it is a failure of the recheck), and step 4 is
+  unchanged.
