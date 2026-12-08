@@ -197,8 +197,8 @@ behavior a finding reports as wrong without a recorded maintainer decision.
   current behavior; a slice that meets one of them records "owned by <spec>" and leaves it untested until
   that work merges.
 - **Test-only code in a production crate.** `AnnounceBuilder::with_default_values` ("default test
-  values"), `scrape_builder::QueryBuilder` and the client deserializers are public API used by
-  `tracker-client`. They are tested as the client API they are (Q5), not as test support.
+  values"), `scrape_builder::Query` and the client deserializers are public API used by
+  `tracker-client` (`scrape_builder::QueryBuilder` is used only by the `axum-http-server` tests). They are tested as the client API they are (Q5), not as test support.
 
 ## Findings During Implementation
 
