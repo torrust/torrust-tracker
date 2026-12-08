@@ -32,7 +32,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Rows F1 to F3 come from the first CodeRabbit review (the replies to them were posted before this record existed), F4 to F7 from the later CodeRabbit comments, and F8 to F22 from the review of `da2ce7` (review 6166654854), F23 to F29 from his review 6175479598, and F30 to F37 from the CodeRabbit review 6248037640 of the head `d4b44fed1`. The review of `claude[bot]` (6156290192) only says that automated review is disabled for a fork pull request and contains no request, so, as `process-pr-review` says, it has no row.
+Rows F1 to F3 come from the first CodeRabbit review (the replies to them were posted before this record existed), F4 to F7 from the later CodeRabbit comments, and F8 to F22 from the review of `da2ce7` (review 6166654854), F23 to F29 from his review 6175479598, F30 to F37 from the CodeRabbit review 6248037640 of the head `d4b44fed1`, and F38 from its follow-up review 6248162808. The review of `claude[bot]` (6156290192) only says that automated review is disabled for a fork pull request and contains no request, so, as `process-pr-review` says, it has no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -73,6 +73,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 | F35 | review-finding:pr-3149-f35 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F36 | review-finding:pr-3149-f36 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F37 | review-finding:pr-3149-f37 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F38 | review-finding:pr-3149-f38 | coderabbitai[bot] | Minor | correctness | RE_RAISE_OF:F34 | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -557,6 +558,19 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846639775
 
+### F38 - The #2941 deferral is not applied to AC1 and the Phase 2 exit criterion
+
+- PR number: 3149
+- Source review ID: 6248162808
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846556388
+- Concern: Raised in CodeRabbit's reply 4846654574 on the F34 thread (the validator keys a thread by its first comment, so the first comment is cited as source): the Phase 2 exit criterion does not exclude #2941, and AC1 requires a spec for every triage issue before it lists #2941 as an exception.
+- Solution: AC1 now excepts #2941 when the maintainer defers it, and the Phase 2 exit criterion lists a deferred #2941 next to the issues of non-maintainers.
+- Current-tree verification: Read AC1 and Phase 2 of the EPIC at the head.
+- Resolution reference: docs(issues): apply the #2941 deferral to AC1 and Phase 2 of the sync EPIC
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-03 17:30 UTC - Started audit, late: the first review round (CodeRabbit, 2026-12-02 18:34 UTC) was answered and resolved on 2026-12-02 18:40 UTC before this record existed, and the review of `da2ce7` (2026-12-03 09:07 UTC) was read at 17:25 UTC because the review poller was not running.
@@ -567,6 +581,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - 2026-12-08 19:19 UTC - Round 3: fixes pushed (`docs(issues): rewrite the sync EPIC for the maintainer decisions`, `docs(pr-reviews): record review round 3 of PR 3149`), replies posted on the 7 threads, `validate-audit-record.py --pr-number 3149 --base torrust/develop` (run with the bot token) printed status ok, 29 rows, 0 failures.
 - 2026-12-08 19:37 UTC - Round 4 started: review 6248037640 of `coderabbitai[bot]` on `d4b44fed1` (8 findings, F30 to F37); the poller returned it at 19:35 UTC. The maintainer's `ACK 09a0dc5ee` (19:21 UTC) is on the previous head.
 - 2026-12-08 19:41 UTC - Round 4: fixes pushed (`docs(issues): address review round 4 on the sync EPIC spec`, `docs(pr-reviews): record review round 4 of PR 3149`), replies posted on the 8 threads, `validate-audit-record.py --pr-number 3149 --base torrust/develop` (run with the bot token) printed status ok, 37 rows, 0 failures.
+- 2026-12-08 19:46 UTC - Round 5 started: CodeRabbit review 6248162808 (19:42 UTC) is a follow-up on the F34 thread (F38); the thread had been resolved by CodeRabbit and was not marked as addressed by it. Round 5 is the last round of fixes before asking the maintainer.
 
 ## Completion Rules
 
