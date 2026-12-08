@@ -23,8 +23,12 @@ this repository.
 
 Notes:
 
-- Not every open GitHub issue has a spec file in this repository.
-- New specs are added progressively when work starts on those issues.
+- An open GitHub issue opened by a maintainer (josecelano or da2ce7) has a spec here. A **legacy issue**, filed before
+  the repository became the source of truth, gets its spec copied from the issue and marked as not reviewed; the issue
+  is analysed again and compared with the current code when work on it starts. A legacy issue that is already done gets
+  its spec in [`closed/`](../closed/) in a spec-only pull request that says `Closes #<number>`.
+- An issue opened by someone who is not a maintainer can stay GitHub-only. When a maintainer decides to work on it, he
+  creates the official spec here.
 
 ## References
 
