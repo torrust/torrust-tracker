@@ -32,7 +32,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Rows F1 to F3 come from the first CodeRabbit review (the replies to them were posted before this record existed), F4 to F7 from the later CodeRabbit comments, and F8 to F22 from the review of `da2ce7` (review 6166654854), and F23 to F29 from his review 6175479598. The review of `claude[bot]` (6156290192) only says that automated review is disabled for a fork pull request and contains no request, so, as `process-pr-review` says, it has no row.
+Rows F1 to F3 come from the first CodeRabbit review (the replies to them were posted before this record existed), F4 to F7 from the later CodeRabbit comments, and F8 to F22 from the review of `da2ce7` (review 6166654854), F23 to F29 from his review 6175479598, and F30 to F37 from the CodeRabbit review 6248037640 of the head `d4b44fed1`. The review of `claude[bot]` (6156290192) only says that automated review is disabled for a fork pull request and contains no request, so, as `process-pr-review` says, it has no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -65,6 +65,14 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 | F27 | review-finding:pr-3149-f27 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F28 | review-finding:pr-3149-f28 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F29 | review-finding:pr-3149-f29 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F30 | review-finding:pr-3149-f30 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F31 | review-finding:pr-3149-f31 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F32 | review-finding:pr-3149-f32 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F33 | review-finding:pr-3149-f33 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F34 | review-finding:pr-3149-f34 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F35 | review-finding:pr-3149-f35 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F36 | review-finding:pr-3149-f36 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F37 | review-finding:pr-3149-f37 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -76,7 +84,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774091681
 - Concern: The goal says each GitHub issue points to its spec, but the plan forbade editing the issues and no step added the link.
 - Solution: Added a step: after a batch's spec merges, the session posts one `Spec:` comment per issue, if the maintainer approves (Open Question 6); AC6 verifies it.
-- Current-tree verification: Read the Delivery Strategy and AC6 of the EPIC at the head: the step and the criterion are there.
+- Current-tree verification: Read the Delivery Strategy and AC6 of the EPIC at the head: the step and the criterion are there. Superseded on 2026-12-08: the maintainer decisions replaced the open questions, the exemption for #2986 and #3095, the spec-link comments and the old AC numbering; the EPIC at the head holds the current plan (batches, decisions 1 to 10, AC1 to AC6).
 - Resolution reference: docs(issues): address review round 1 on the sync EPIC spec
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774171515
@@ -89,7 +97,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774091705
 - Concern: The draft dropped the template's manual verification for these batches with the reason that no code changes.
 - Solution: Defined a manual verification scenario per batch and claimed no exception; added AC6 and its verification row.
-- Current-tree verification: Read the Delivery Strategy: the scenarios are defined, no exception is claimed.
+- Current-tree verification: Read the Delivery Strategy: the scenarios are defined, no exception is claimed. Superseded on 2026-12-08: the maintainer decisions replaced the open questions, the exemption for #2986 and #3095, the spec-link comments and the old AC numbering; the EPIC at the head holds the current plan (batches, decisions 1 to 10, AC1 to AC6).
 - Resolution reference: docs(issues): address review round 1 on the sync EPIC spec
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774172278
@@ -102,7 +110,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774091720
 - Concern: The exit check could not pass while #2986 or #3095 stay open without a spec.
 - Solution: The Phase 2 exit criterion and AC1 exempt both issues.
-- Current-tree verification: Read Phase 2 and AC1 of the EPIC: both exempt #2986 and #3095.
+- Current-tree verification: Read Phase 2 and AC1 of the EPIC: both exempt #2986 and #3095. Superseded on 2026-12-08: the maintainer decisions replaced the open questions, the exemption for #2986 and #3095, the spec-link comments and the old AC numbering; the EPIC at the head holds the current plan (batches, decisions 1 to 10, AC1 to AC6).
 - Resolution reference: docs(issues): address review round 1 on the sync EPIC spec
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774173058
@@ -115,7 +123,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774091705
 - Concern: The verification scenario opens each spec from an issue comment that Open Question 6 may reject. (raised in CodeRabbit's reply 4774372353 on this thread; the validator keys a thread by its first comment, so the first comment is cited as source)
 - Solution: Split the manual verification into two scenarios: the first runs on the PR branch by path, the second runs only if Open Question 6 is approved and follows the approved way.
-- Current-tree verification: Read the Delivery Strategy of the EPIC at the head: two numbered scenarios, the second conditional.
+- Current-tree verification: Read the Delivery Strategy of the EPIC at the head: two numbered scenarios, the second conditional. Superseded on 2026-12-08: the maintainer decisions replaced the open questions, the exemption for #2986 and #3095, the spec-link comments and the old AC numbering; the EPIC at the head holds the current plan (batches, decisions 1 to 10, AC1 to AC6).
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788778745
@@ -128,7 +136,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4774091705
 - Concern: `create-issue` requires the commands and output in `manual-verification-evidence.md`; the draft named only the progress log. (raised in CodeRabbit's reply 4774372353 on this thread; the validator keys a thread by its first comment, so the first comment is cited as source)
 - Solution: The plan now records commands and output in the issue-local `manual-verification-evidence.md` of each batch sub-issue.
-- Current-tree verification: Read the Delivery Strategy and AC6 of the EPIC: the evidence file is named.
+- Current-tree verification: Read the Delivery Strategy and AC6 of the EPIC: the evidence file is named. Superseded on 2026-12-08: the maintainer decisions replaced the open questions, the exemption for #2986 and #3095, the spec-link comments and the old AC numbering; the EPIC at the head holds the current plan (batches, decisions 1 to 10, AC1 to AC6).
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788778745
@@ -206,7 +214,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4782301503
 - Concern: Point 3: the scenario runs after the merge from an issue comment that Open Question 6 may reject, and no later change carries the result.
 - Solution: Scenario 1 runs on the branch before the merge; scenario 2 is conditional and its result is recorded in the batch's close-out pull request.
-- Current-tree verification: Read the Delivery Strategy of the EPIC: both points are stated.
+- Current-tree verification: Read the Delivery Strategy of the EPIC: both points are stated. Superseded on 2026-12-08: the maintainer decisions replaced the open questions, the exemption for #2986 and #3095, the spec-link comments and the old AC numbering; the EPIC at the head holds the current plan (batches, decisions 1 to 10, AC1 to AC6).
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788782670
@@ -219,7 +227,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4782301513
 - Concern: The validator accepts only `draft`, `planned`, `in-progress`, `blocked`, `in-review` and `done`.
 - Solution: Open Question 4 now recommends `status: planned`.
-- Current-tree verification: Read `STATUS_VALUES` in `contrib/dev-tools/checks/frontmatter-validator/src/profile.rs` and grepped the EPIC for `proposed`: none left.
+- Current-tree verification: Read `STATUS_VALUES` in `contrib/dev-tools/checks/frontmatter-validator/src/profile.rs` and grepped the EPIC for `proposed`: none left. Superseded on 2026-12-08: the maintainer decisions replaced the open questions, the exemption for #2986 and #3095, the spec-link comments and the old AC numbering; the EPIC at the head holds the current plan (batches, decisions 1 to 10, AC1 to AC6).
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788777091
@@ -232,7 +240,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4782301520
 - Concern: On develop, EPIC #2758 has rows 14 (#3122) and 15 (#3125) and keeps #3124 outside the EPIC; "rows 14 to 16" would duplicate rows.
 - Solution: Batch 1 is now #3124 only, with no EPIC row; the scope, Open Question 3, Phase 1 and AC4 no longer name #2758; #3122 and #3125 are written by their issue sessions.
-- Current-tree verification: Read the Subissues table of EPIC #2758 on `torrust/develop` (`git show`): rows 14 and 15 exist, line 120 keeps #3124 outside.
+- Current-tree verification: Read the Subissues table of EPIC #2758 on `torrust/develop` (`git show`): rows 14 and 15 exist, line 120 keeps #3124 outside. Superseded on 2026-12-08: the maintainer decisions replaced the open questions, the exemption for #2986 and #3095, the spec-link comments and the old AC numbering; the EPIC at the head holds the current plan (batches, decisions 1 to 10, AC1 to AC6).
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788779336
@@ -258,7 +266,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4782301542
 - Concern: The EPIC #1347 spec does not name them, so the exemption left them without an owner.
 - Solution: The EPIC now records where they are handled: the progress log entry of 2026-12-02 18:04 UTC of EPIC #1347 lists both as open follow-ups handled outside that EPIC, and the #1347 coordinator session owns their specs. The GitHub parent links cannot be read from the repository.
-- Current-tree verification: Grepped `torrust/develop`'s EPIC #1347 for 2986 and 3095: the progress log entry lists both.
+- Current-tree verification: Grepped `torrust/develop`'s EPIC #1347 for 2986 and 3095: the progress log entry lists both. Superseded on 2026-12-08: the maintainer decisions replaced the open questions, the exemption for #2986 and #3095, the spec-link comments and the old AC numbering; the EPIC at the head holds the current plan (batches, decisions 1 to 10, AC1 to AC6).
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788783817
@@ -297,7 +305,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4782301563
 - Concern: The merge tool copies the description into the merge commit.
 - Solution: Edited the PR description: seven questions, with the spec-link question named.
-- Current-tree verification: Read the description with `gh-bot pr view` after the edit.
+- Current-tree verification: Read the description with `gh-bot pr view` after the edit. Superseded on 2026-12-08: the maintainer decisions replaced the open questions, the exemption for #2986 and #3095, the spec-link comments and the old AC numbering; the EPIC at the head holds the current plan (batches, decisions 1 to 10, AC1 to AC6).
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3149#issuecomment-7386701659
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788783193
@@ -323,7 +331,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4782301581
 - Concern: The question skipped five of the seven issues and named two, leaving none; EPIC #2387 and EPIC #2993 treat #1166 as the owner of log levels.
 - Solution: Open Question 4 now skips #163, #977, #73 and #1651 and keeps #1166, #317 and #1448 as specs.
-- Current-tree verification: Read Open Question 4; grepped `docs/issues` for #1166: the #2387 and #2993 specs cite it.
+- Current-tree verification: Read Open Question 4; grepped `docs/issues` for #1166: the #2387 and #2993 specs cite it. Superseded on 2026-12-08: the maintainer decisions replaced the open questions, the exemption for #2986 and #3095, the spec-link comments and the old AC numbering; the EPIC at the head holds the current plan (batches, decisions 1 to 10, AC1 to AC6).
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788780635
@@ -336,7 +344,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4782301594
 - Concern: A link to `docs/issues/open/...` on develop breaks when the spec moves to closed.
 - Solution: Open Question 6 now says the link is a permalink to the merge commit.
-- Current-tree verification: Read Open Question 6.
+- Current-tree verification: Read Open Question 6. Superseded on 2026-12-08: the maintainer decisions replaced the open questions, the exemption for #2986 and #3095, the spec-link comments and the old AC numbering; the EPIC at the head holds the current plan (batches, decisions 1 to 10, AC1 to AC6).
 - Resolution reference: docs(issues): address review round 2 on the sync EPIC spec
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4788785305
@@ -445,6 +453,110 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846344622
 
+### F30 - Include issues filed by josecelano-bot in the legacy rule
+
+- PR number: 3149
+- Source review ID: 6248037640
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846556302
+- Concern: The Legacy Issues rule names only josecelano and da2ce7, so a josecelano-bot issue is not covered although the EPIC treats it as josecelano's.
+- Solution: The rule in the `create-issue` skill and the note in `docs/issues/open/README.md` now name josecelano-bot.
+- Current-tree verification: Read the Legacy Issues section of the skill and the Notes of the README at the head.
+- Resolution reference: docs(issues): address review round 4 on the sync EPIC spec
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F31 - Use EPIC.md for legacy EPICs
+
+- PR number: 3149
+- Source review ID: 6248037640
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846556331
+- Concern: The skill tells to create `ISSUE.md` for every legacy issue, but an EPIC uses `EPIC.md`.
+- Solution: The skill now says `EPIC.md` for an EPIC.
+- Current-tree verification: Read the Legacy Issues section of the skill at the head.
+- Resolution reference: docs(issues): address review round 4 on the sync EPIC spec
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F32 - Add the completed-legacy exception to the PR workflow
+
+- PR number: 3149
+- Source review ID: 6248037640
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846556346
+- Concern: The skill requires `Closes` for a completed legacy issue, but the PR workflow of the same skill and the `open-pull-request` skill require `Related to` for every spec-only PR.
+- Solution: The Important note of the `create-issue` workflow and the keyword rule and diff check of the `open-pull-request` skill now state the exception for the closed spec of a done legacy issue (both skill versions bumped).
+- Current-tree verification: Read the three places at the head.
+- Resolution reference: docs(issues): address review round 4 on the sync EPIC spec
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F33 - Align the #633 and #2429 special cases with the copy checks
+
+- PR number: 3149
+- Source review ID: 6248037640
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846556363
+- Concern: The #633 and #2429 specs are short statements, but the delivery check and AC2 require every spec to match its issue body.
+- Solution: The special cases keep a link to the issue instead of copying the body, and the delivery check and AC2 exempt them (they are still marked as not reviewed).
+- Current-tree verification: Read the special cases, the delivery check and AC2 of the EPIC.
+- Resolution reference: docs(issues): address review round 4 on the sync EPIC spec
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F34 - Define the outcome if the maintainer defers #2941
+
+- PR number: 3149
+- Source review ID: 6248037640
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846556388
+- Concern: No outcome is defined if the maintainer defers the spec of #2941, so Phase 1 and AC1 could not pass.
+- Solution: The batch row says that a deferred #2941 is skipped and that Phase 1, the delivery check and AC1 exclude it until its implementation pull request writes the spec.
+- Current-tree verification: Read the batch 2 row, Phase 1, the delivery check and AC1 of the EPIC.
+- Resolution reference: docs(issues): address review round 4 on the sync EPIC spec
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F35 - Keep the required EPIC rows when a spec already exists
+
+- PR number: 3149
+- Source review ID: 6248037640
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846556403
+- Concern: A batch removes an issue that gained a spec, so its EPIC table row, required by AC3, could be left missing.
+- Solution: The batch recheck now skips only the duplicate spec and still adds the EPIC table row if it is missing.
+- Current-tree verification: Read the sentence after the triage table in the EPIC.
+- Resolution reference: docs(issues): address review round 4 on the sync EPIC spec
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F36 - Distinguish the README policy from the current backlog
+
+- PR number: 3149
+- Source review ID: 6248037640
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846556429
+- Concern: The README sentence says maintainer issues have a spec, but the sync EPIC (a draft) records some that do not yet.
+- Solution: The README now says maintainer issues must have a spec, that some legacy issues are still being synced, and links the sync EPIC.
+- Current-tree verification: Read the Notes of `docs/issues/open/README.md` at the head.
+- Resolution reference: docs(issues): address review round 4 on the sync EPIC spec
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F37 - Update the current-tree verification after the rewrite
+
+- PR number: 3149
+- Source review ID: 6248037640
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846556446
+- Concern: Findings F1 to F5 and others describe checks or scenarios (spec-link comments, open questions, the owner of #2986 and #3095, AC6) that the EPIC no longer has, and their current-tree verification does not say so.
+- Solution: Added to the current-tree verification of every affected historical finding a note of the 2026-12-08 supersession; the earlier fixes stay as recorded.
+- Current-tree verification: Grepped this record for `Superseded on 2026-12-08` and compared each noted finding with the EPIC at the head.
+- Resolution reference: docs(pr-reviews): record review round 4 of PR 3149
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-03 17:30 UTC - Started audit, late: the first review round (CodeRabbit, 2026-12-02 18:34 UTC) was answered and resolved on 2026-12-02 18:40 UTC before this record existed, and the review of `da2ce7` (2026-12-03 09:07 UTC) was read at 17:25 UTC because the review poller was not running.
@@ -453,6 +565,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - 2026-12-08 17:33 UTC - Round 3 started: review 6175479598 of `da2ce7` (submitted 2026-12-03 17:58 UTC, with an approval) was read on 2026-12-08 after the maintainer asked, because no poller was running between the two dates; the findings are F23 to F29.
 - 2026-12-08 17:33 UTC - Disclosure for F29: replies 4788778212, 4788779940 and 4788784806 (2026-12-03 17:33:50 to 17:34:20 UTC) pointed to the validator result in the Processing Log before it existed; the entry of 17:35 UTC and the commit `docs(pr-reviews): record the reply URLs and the validation of PR 3149` came after them. The sweep of the other replies of round 2 found no other reply that cited text or a commit that did not exist yet at its time.
 - 2026-12-08 19:19 UTC - Round 3: fixes pushed (`docs(issues): rewrite the sync EPIC for the maintainer decisions`, `docs(pr-reviews): record review round 3 of PR 3149`), replies posted on the 7 threads, `validate-audit-record.py --pr-number 3149 --base torrust/develop` (run with the bot token) printed status ok, 29 rows, 0 failures.
+- 2026-12-08 19:37 UTC - Round 4 started: review 6248037640 of `coderabbitai[bot]` on `d4b44fed1` (8 findings, F30 to F37); the poller returned it at 19:35 UTC. The maintainer's `ACK 09a0dc5ee` (19:21 UTC) is on the previous head.
 
 ## Completion Rules
 
