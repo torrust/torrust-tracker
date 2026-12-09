@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: draft
+status: planned
 priority: p2
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/announce-port-zero-udp-http-parity/ISSUE.md
-branch: "port-zero-parity-spec"
+github-issue: 3169
+spec-path: docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md
+branch: "3169-announce-port-zero-udp-http-parity-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 17:18"
+last-updated-utc: "2026-12-03 18:02"
 semantic-links:
   skill-links:
     - create-issue
@@ -19,12 +19,12 @@ semantic-links:
     - .claude/skills/create-issue/SKILL.md
     - docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md
     - "issue #2842"
-    - docs/issues/drafts/announce-port-zero-udp-http-parity/manual-verification-evidence.md
+    - docs/issues/open/3169-announce-port-zero-udp-http-parity/manual-verification-evidence.md
 ---
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Announce `port = 0`: UDP rejects it and HTTP accepts it
+# Issue #3169 - Announce `port = 0`: UDP rejects it and HTTP accepts it
 
 ## Goal
 
@@ -241,10 +241,10 @@ before T4, final verification and the pull request.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/announce-port-zero-udp-http-parity/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created, issue number added to this spec, and the folder moved to `docs/issues/open/{number}-announce-port-zero-udp-http-parity/` with `spec-path`, `related-artifacts` and the evidence file's `issue-spec` updated
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Folder-style spec drafted in `docs/issues/drafts/announce-port-zero-udp-http-parity/ISSUE.md` (moved to `docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md`)
+- [x] Spec reviewed and approved by user/maintainer (PR #3144, ACK of the maintainer and of da2ce7 on `cb2ec03c0`)
+- [x] GitHub issue created, issue number added to this spec, and the folder moved to `docs/issues/open/3169-announce-port-zero-udp-http-parity/` with `spec-path`, `related-artifacts` and the evidence file's `issue-spec` updated (#3169)
+- [x] Spec-only PR merged into `develop` before implementation (PR #3144, merge commit `a7fdeb6db`)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -261,6 +261,7 @@ before T4, final verification and the pull request.
 - 2026-12-03 16:36 UTC - Claude Code (Claude Opus 5.5) - Addressed the second `da2ce7` review of PR #3144: the Decisions section now says where the decisions were given and what confirms them; the test-development paragraph adds the pattern catalog, the helper-boundary rule and the Task Reviewer
 - 2026-12-03 16:38 UTC - Claude Code (Claude Opus 5.5) - On the maintainer's instruction (relayed by the EPIC #1347 coordinator session), rewrote the Decisions section: the decisions were given in the session chat between 13:27 and 13:30 UTC, not in a PR review, and are now a dated decision log; this replaces the sentence of the previous entry about the `ACK` confirming them
 - 2026-12-03 17:18 UTC - Claude Code (Claude Opus 5.5) - Addressed the third `da2ce7` review of PR #3144: named the `num_want` parity specification (PR #3146) among the siblings, in Out of Scope and References
+- 2026-12-03 18:02 UTC - Claude Code (Claude Opus 5.5) - PR #3144 merged (`a7fdeb6db`); created GitHub issue #3169 and moved the spec from `docs/issues/drafts/` to `docs/issues/open/3169-announce-port-zero-udp-http-parity/`; updated `status` (planned), `github-issue`, `spec-path`, `branch`, `related-artifacts`, the evidence file's `issue-spec` and the checkpoints. The Type field of #3169 could not be set by the bot account and is left to the maintainer.
 
 ## Acceptance Criteria
 
