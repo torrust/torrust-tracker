@@ -52,8 +52,8 @@ One row for each independent concern, from CodeRabbit inline comments (round 1: 
 | F2 | review-finding:pr-3182-f2 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3182-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3182-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
-| F5 | review-finding:pr-3182-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3182-f6 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F5 | review-finding:pr-3182-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3182-f6 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -120,7 +120,7 @@ One row for each independent concern, from CodeRabbit inline comments (round 1: 
 - Current-tree verification: `grep '^version' packages/http-protocol/Cargo.toml` prints `version = "0.1.0"`; the spec no longer applies `3.0.0-develop` to the package (remaining mentions are of the Cargo workspace's own version or the Decision History, which does not name it a package version).
 - Resolution reference: docs(issues): address round 2 CodeRabbit findings on the repeated announce parameter spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4861803044
 
 ### F6 - ISSUE.md promised release notes with no channel or task
 
@@ -133,7 +133,7 @@ One row for each independent concern, from CodeRabbit inline comments (round 1: 
 - Current-tree verification: Read `docs/release-process/workspace-packages.md` (no GitHub release for a package; changelog only when the package keeps one) and `ls packages/http-protocol` (no changelog file); read the Where bullet, the T5 row and the Risks bullet of ISSUE.md: all three name the same channel.
 - Resolution reference: docs(issues): address round 2 CodeRabbit findings on the repeated announce parameter spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4861803531
 
 ## Processing Log
 
@@ -141,6 +141,7 @@ One row for each independent concern, from CodeRabbit inline comments (round 1: 
 - 2026-12-09 18:37 UTC - Review comment 6247657557 by `claude[bot]` (earlier, on head `cf382448c`) is not from a listed reviewer account and was not processed; the maintainer is told.
 - 2026-12-09 18:42 UTC - Round 1 fixed in one commit, pushed, replies posted and threads F1 to F4 resolved; reply URLs recorded.
 - 2026-12-09 18:42 UTC - Round 2: CodeRabbit review 6266863796 on head `17594df9b` (arrived while round 1 was processed), findings F5 and F6, fixed in a second commit.
+- 2026-12-09 18:45 UTC - Round 2 pushed, replies to F5 and F6 posted and both threads resolved; reply URLs recorded.
 
 ## Completion Rules
 
