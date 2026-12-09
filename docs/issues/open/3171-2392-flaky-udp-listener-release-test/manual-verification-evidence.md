@@ -109,8 +109,15 @@ succeeds within the first 100 ms retry. The address is random per run, so a sock
   [ -x "$BIN" ] || { echo "no test binary: '$BIN'"; exit 1; }
   ```
 
-  Then step 2 of V1 with `seq 1000`, once for the default features and once built with
-  `--all-features` like the pre-push step.
+  Then step 2 of V1 with `seq 1000` on that default-features binary. For the all-features run,
+  select the binary again with `--all-features`, so the second run cannot reuse the first binary,
+  and repeat step 2 of V1 with `seq 1000`:
+
+  ```bash
+  BIN=$(cargo test -p torrust-tracker --lib --all-features --no-run --message-format=json \
+    | jq -r 'select(.executable != null and .target.kind[0] == "lib") | .executable' | tail -1)
+  [ -x "$BIN" ] || { echo "no test binary: '$BIN'"; exit 1; }
+  ```
 
 ## Failures and Follow-up
 
