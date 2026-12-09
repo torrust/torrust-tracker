@@ -1,0 +1,226 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: task
+status: draft
+priority: p3
+epic: null
+github-issue: null
+spec-path: docs/issues/drafts/key-validate-on-deserialize/ISSUE.md
+branch: "key-validate-on-deserialize-spec"
+related-pr: null
+last-updated-utc: "2026-12-09 19:55"
+semantic-links:
+  skill-links:
+    - create-issue
+  related-artifacts:
+    - .claude/skills/create-issue/SKILL.md
+    - docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md
+    - docs/issues/closed/2902-1347-add-tests-tracker-core/ISSUE.md
+    - packages/tracker-core/src/authentication/key/peer_key.rs
+    - packages/tracker-core/src/authentication/key/key_expiry.rs
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #[To be assigned] - Make `Key` validate its value when it is deserialized
+
+## Goal
+
+Make it impossible to build a `Key` that is not a 32-character ASCII-alphanumeric string, also through
+`serde`. After the change, `Key::new`, `Key::from_str` and `Deserialize` accept exactly the same inputs, so the
+`Key` type holds its invariant by construction, as `KeyExpiry` does for the expiry (#3095).
+
+## Background
+
+`Key` is the 32-character peer key of a private tracker. The constructor `Key::new` (and `FromStr`) checks the
+length and the character set. The type derives `Deserialize` over its private inner `String`
+(`packages/tracker-core/src/authentication/key/peer_key.rs`), so `serde_json::from_str::<Key>("\"x\"")` succeeds
+and returns a key that `Key::new` would reject. `PeerKey` derives `Deserialize` too, and its `key` field is a `Key`,
+so the same bypass reaches a whole `PeerKey`.
+
+The gap is finding F3 of the closed spec
+[2902](../../closed/2902-1347-add-tests-tracker-core/ISSUE.md): it was checked on 2026-11-25 and recorded without
+a change because nothing deserializes a `Key` from untrusted input. The maintainer decision Q5 of
+[3095](../../open/3095-peerkey-expiry-by-construction/ISSUE.md) keeps it out of #3095 and asks for its own issue.
+
+**State of the code at the time of writing (to re-check when the work starts):**
+
+- Production code reads a key from outside through `Key::from_str`/`parse` only: the HTTP announce and scrape
+  extractor (`axum-http-server/.../extractors/authentication_key.rs`), the database drivers
+  (`databases/driver/mod.rs`, `MalformedDatabaseRecord`) and the REST delete use case
+  (`rest-api-runtime-adapter/.../auth_key.rs`).
+- The REST types keep the key as a plain `String` (`AddKeyForm::opt_key`, `AuthKey::key`), and the key is parsed
+  later in the core handler. They do not deserialize a `Key`.
+- The only code that deserializes a `PeerKey` or `Key` is the unit tests of `peer_key.rs`.
+- `tracker-client` has its own unrelated `Key(String)` (`http/client/mod.rs`), which is not this type.
+
+So the issue is a **latent hazard**, not a bug: any future `Json<Key>`, `Json<PeerKey>`, a config field or a store that
+adds a `Deserialize` use would skip the validation without any compile error. The fix is defense in depth, which is
+why the type is the right place for it.
+
+## Scope
+
+### In Scope
+
+- `Key` in `tracker-core` (`authentication/key/peer_key.rs`): validate on deserialization with the same rules and the
+  same error type as `Key::new`.
+- The tests of that behavior (unit tests in the same file), including `PeerKey`.
+- The `Key` rustdoc: state that every construction path validates.
+
+### Out of Scope
+
+- Changing `AddKeyForm::opt_key` or `AuthKey::key` from `String` to `Key`. That moves the validation point of the
+  REST API and changes its error replies; it is a separate decision (see Q3).
+- The `Key` type of `tracker-client`.
+- The expiry of a key (done in #3095), the key length or the allowed character set.
+- Any change of the serialized form: a `Key` still serializes as a plain JSON string.
+
+## Options
+
+| Option | Change                                                                                      | Notes                                                                                                   |
+| ------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| A      | `impl TryFrom<String> for Key` and `#[serde(try_from = "String")]` on the derive            | The precedent named in Q5 of #3095. Small. One allocation per deserialization (the `String` is moved in). |
+| B      | A hand-written `Deserialize` with a `Visitor` that accepts `&str` and `String`              | No extra allocation for borrowed input, more code, a second place that repeats the validation.          |
+| C      | No code change; document the hazard                                                          | Status quo. The bypass stays one `derive` away from any new use.                                        |
+
+**Recommendation: A.** The key is 32 bytes, deserialized rarely, so the allocation does not matter, and the derive
+keeps the code short and the validation in one place (`Key::new`). `TryFrom<String>` reuses `Key::new` and keeps the
+secret out of the error (the error holds the length or the character-set rule, never the value).
+
+## Open Questions
+
+Asked to the maintainer one at a time, in this order. Each has a recommendation.
+
+- **Q1. Which option?** Recommendation: A (see Options).
+- **Q2. Which message does a rejected key give?** With A, serde reports the `ParseKeyError` text
+  (`expected 32 characters, got 5`, or the allowed-characters rule) inside its own message, which can add the
+  position (`at line 1 column 7`). Recommendation: keep `ParseKeyError` as it is; it never holds the key, so a
+  deserialization error cannot leak the secret. A test pins that the error text does not contain the rejected value.
+- **Q3. Should the REST types hold a `Key` instead of a `String`?** Recommendation: no, not in this issue. It
+  changes which layer rejects a bad key and the reply body for the REST API, so it needs its own spec if wanted.
+- **Q4. Issue type.** Recommendation: `task` (a latent hazard, not reachable), no `fix-bug` process. If the
+  maintainer finds a reachable path, it becomes a bug and the `Bug-Fix Process` sections apply.
+
+## Architectural Decisions
+
+- Related ADRs: none known.
+- ADRs to create: none expected. The choice between A and B is local to one type.
+
+## Design and Ownership Review
+
+Not applicable: no process, asynchronous I/O, resource cleanup or reusable fixture is involved.
+
+## Bug-Fix Process
+
+Not applicable (see Q4). It is a latent hazard with no reachable path.
+
+## Regression Test Strategy
+
+Not applicable (see Q4). The new unit tests below pin the behavior.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+| ID  | Status | Task                                                                           | Notes / Expected Output                                                                                                                                                  |
+| --- | ------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T1  | TODO   | Re-check the state of the code (the list in Background) against `develop`      | Written in the progress log. If a reachable deserialization path appeared, stop and ask the maintainer (Q4).                                                             |
+| T2  | TODO   | Failing unit tests first                                                       | `serde_json::from_str::<Key>` rejects: too short, too long, a non-alphanumeric character, a 32-character string with a multi-byte character; accepts a valid key; round-trips; `PeerKey` rejects an invalid `key`; the error does not contain the rejected value. They fail on the current derive. |
+| T3  | TODO   | Implement the chosen option (A: `TryFrom<String>` and `#[serde(try_from)]`)    | The T2 tests pass. `Key::new`, `from_str` and `Deserialize` share one validation. The serialized form is unchanged (a test pins it).                                    |
+| T4  | TODO   | Update the rustdoc of `Key` and the module                                     | The doc says every construction path validates; the "Secrecy" section stays correct.                                                                                     |
+| T5  | TODO   | Close-out: mark F3 resolved in the spec of #2902 only if it records resolutions | A note linking this issue; otherwise no change.                                                                                                                          |
+
+## Commit Points
+
+| Task | Coherent change set                                         | Commit policy                                        |
+| ---- | ----------------------------------------------------------- | ---------------------------------------------------- |
+| T2   | The failing tests, shown red against the derive             | Commit after focused validation and required review. |
+| T3   | `TryFrom<String>` and the serde attribute, tests green      | Commit after focused validation and required review. |
+| T4   | The rustdoc update                                          | Commit after focused validation and required review. |
+
+Record a justified no-change decision (T5) in the progress log without creating an empty commit. Use the
+`write-unit-test` skill for T2, with the prose-first Arrange-Act-Assert design review after each passing test
+increment. Use a Conventional Commit message with the narrow scope, signed with GPG.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted in `docs/issues/drafts/key-validate-on-deserialize/ISSUE.md`
+- [ ] Spec reviewed and approved by user/maintainer
+- [ ] GitHub issue created and issue number added to this spec (only on the maintainer's go)
+- [ ] Spec-only PR merged into `develop` before implementation
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Implementation completion review recorded
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+- 2026-12-09 19:55 UTC - Claude Code (Sonnet 5.5) - Drafted the spec from F3 of #2902 and Q5 of #3095; the code was
+  read on `develop` at `dddfbd91e`: no production code deserializes a `Key` (latent hazard).
+
+## Acceptance Criteria
+
+- [ ] AC1: `serde_json::from_str::<Key>` rejects every input `Key::new` rejects, with the same error rules, and
+  accepts every input `Key::new` accepts.
+- [ ] AC2: `serde_json::from_str::<PeerKey>` rejects a value whose `key` is invalid.
+- [ ] AC3: The serialized form of `Key` and `PeerKey` is unchanged.
+- [ ] AC4: A deserialization error never contains the rejected key.
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] Documentation is updated when behavior/workflow changes
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+- `cargo test -p torrust-tracker-core` (the new unit tests, and the existing key tests)
+- The pre-push checks
+
+### Manual Verification Scenarios
+
+Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+
+| ID  | Scenario                                         | Human-oriented command/steps                                                                                          | Expected Result                                                                            | Status | Evidence                                     |
+| --- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------ | -------------------------------------------- |
+| M1  | A private tracker still accepts a valid key      | Start a private tracker, add a key through `POST /api/v1/keys`, announce with it                                      | The announce succeeds; nothing changed for the user.                                       | TODO   | `manual-verification-evidence.md` section V1 |
+| M2  | A scratch program shows the bypass closed        | Before and after the change, run a throwaway Rust test that deserializes `"x"` as a `Key` (not committed)             | Before: `Ok`. After: `Err` naming the length, without the value.                          | TODO   | `manual-verification-evidence.md` section V2 |
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence           |
+| ----- | ---------------------- | ------------------ |
+| AC1   | TODO                   | {test/log/PR link} |
+| AC2   | TODO                   | {test/log/PR link} |
+| AC3   | TODO                   | {test/log/PR link} |
+| AC4   | TODO                   | {test/log/PR link} |
+
+## Risks and Trade-offs
+
+- **A stored or sent `Key` that is invalid starts to fail to deserialize.** No code deserializes a `Key` today, and
+  the database drivers already reject a malformed record through `FromStr`, so no existing data is affected.
+  T1 re-checks this before the change.
+- **Option A allocates a `String` per deserialized key.** Negligible for a 32-byte, rarely deserialized value.
+- **The duplicated meaning of `Key` in `tracker-client`** is untouched and may confuse a reader; it is listed as out
+  of scope.
+
+## Implementation Completion Review
+
+- Retrospective: `Not yet assessed`
+- If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md`.
+- If none is needed, add a concise progress-log entry explaining why.
+
+## References
+
+- Finding F3 of [2902](../../closed/2902-1347-add-tests-tracker-core/ISSUE.md)
+- Q5 of [3095](../../open/3095-peerkey-expiry-by-construction/ISSUE.md)
+- `packages/tracker-core/src/authentication/key/peer_key.rs`
