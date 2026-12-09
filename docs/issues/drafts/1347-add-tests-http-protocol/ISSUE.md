@@ -311,8 +311,16 @@ Each file has one decision record `test-refactor-plans/<file>.md` of about 40 li
 (unit-only coverage, existing tests, hypothesis); review of existing tests (`clean` or `refactor`
 with smells); uncovered lines grouped by behavior, each classified **unit**, **collaborator-owned**,
 **finding**, or **unselected** (with the answer to "hard to test, owned elsewhere, or merely
-unselected?"); the property-test decision; the Prose-First AAA review of every added or changed test;
+unselected?"); the property-test decision; the design review of every added or changed test;
 and results (before/after, mutation proofs). No-change rows share one record.
+
+Each test-producing increment follows the `write-unit-test` skill: write the smallest behavior-focused
+test, pass focused validation, then perform the design review and record its result in the decision
+record before the next increment, the maintainer review and the commit. The review confirms that the
+test exposes the one causal initial-state difference, that its fixture owns only incidental
+mechanics, and that the production Act and an independently specified expected result stay visible;
+it is enforced with the prose-first Arrange-Act-Assert comparison, and it judges helpers by
+meaningful named actions, not caller count.
 
 Two maintainer gates per file: approve the decision record before changing tests, then review the
 completed result. Intra-file steps proceed without stopping unless the record flags a risk. Validation
