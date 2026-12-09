@@ -53,6 +53,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 | F3 | review-finding:pr-3211-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3211-f4 | coderabbitai[bot] | Minor (inferred) | documentation | RE_RAISE_OF:F2 | FIXED | RESOLVED |
 | F5 | review-finding:pr-3211-f5 | coderabbitai[bot] | Nit (inferred) | documentation | RE_RAISE_OF:F3 | NO_ACTION | SUPERSEDED |
+| F6 | review-finding:pr-3211-f6 | coderabbitai[bot] | Minor | security | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -121,6 +122,19 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4863131954
 
+### F6 - Account for errors before `TryFrom` runs
+
+- PR number: 3211
+- Source review ID: 6268850037
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4863318676
+- Concern: With option A, a key sent as an unquoted JSON number (for example `1234567890123456789`) fails while serde reads the `String`, before `TryFrom` runs, and serde's type error prints the number, so A does not meet AC4 (no secret in an error).
+- Solution: Verified the claim: serde's default `visit_*` errors print the value. The Options table now records this gap for A; option B (a `Visitor` that overrides every non-string scalar `visit_*` with a fixed message) is the new recommendation (Q1 and the recommendation text); T2 feeds a number, a float and a boolean; T3 names both paths; AC4 covers every scalar kind.
+- Current-tree verification: Read the Options table, the recommendation, Q1, Q2, T2, T3 and AC4 of the spec: they agree on B and on the numeric-input test.
+- Resolution reference: docs(issues): [review] fix: the Key deserialization spec covers errors raised before the validation runs
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_F6
+
 ## Processing Log
 
 - 2026-12-09 20:14 UTC - Started audit for review `coderabbitai[bot]` 6268210984 (three inline findings). Review `claude[bot]` 6268132107 ("automated review is disabled" for forks) is not from a listed reviewer account and was not processed. Comment 7564007481 of `josecelano` is an `ACK` of head 9907b208; the pushes of this round make it stale and the head needs a new `ACK`.
@@ -130,6 +144,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - 2026-12-09 20:22 UTC - Pushed the F4 fix and the audit and replied in the F2 thread, which stays resolved; no unresolved thread remains.
 - 2026-12-09 20:26 UTC - Started round 3 for review `coderabbitai[bot]` 6268408445 (reply in the F3 thread): it asks for the manual-verification evidence file now; recorded as F5, NO_ACTION (the file is created when the scenarios run, at implementation).
 - 2026-12-09 20:30 UTC - Pushed the round 3 audit and replied in the F3 thread (`Superseded by F3`), which stays resolved; no unresolved thread remains.
+- 2026-12-09 20:43 UTC - Started round 4 for review `coderabbitai[bot]` 6268850037 (one inline finding, F6, valid). Checks of head 3635863 (CodeRabbit, Docs Lint) were green.
 
 ## Completion Rules
 
