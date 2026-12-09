@@ -32,7 +32,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Rows F1 to F3 come from the first CodeRabbit review (the replies to them were posted before this record existed), F4 to F7 from the later CodeRabbit comments, and F8 to F22 from the review of `da2ce7` (review 6166654854), F23 to F29 from his review 6175479598, F30 to F37 from the CodeRabbit review 6248037640 of the head `d4b44fed1`, F38 from its follow-up review 6248162808, F39 from its follow-up review 6248167481, and F40 from its follow-up review 6248175960. The review of `claude[bot]` (6156290192) only says that automated review is disabled for a fork pull request and contains no request, so, as `process-pr-review` says, it has no row.
+Rows F1 to F3 come from the first CodeRabbit review (the replies to them were posted before this record existed), F4 to F7 from the later CodeRabbit comments, and F8 to F22 from the review of `da2ce7` (review 6166654854), F23 to F29 from his review 6175479598, F30 to F37 from the CodeRabbit review 6248037640 of the head `d4b44fed1`, F38 from its follow-up review 6248162808, F39 from its follow-up review 6248167481, F40 from its follow-up review 6248175960, and F41 to F43 from the CodeRabbit review 6248522186 of the head `3450d2de4`. The review of `claude[bot]` (6156290192) only says that automated review is disabled for a fork pull request and contains no request, so, as `process-pr-review` says, it has no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -76,6 +76,9 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 | F38 | review-finding:pr-3149-f38 | coderabbitai[bot] | Minor | correctness | RE_RAISE_OF:F34 | FIXED | RESOLVED |
 | F39 | review-finding:pr-3149-f39 | coderabbitai[bot] | Minor | documentation | RE_RAISE_OF:F37 | FIXED | RESOLVED |
 | F40 | review-finding:pr-3149-f40 | coderabbitai[bot] | Minor | documentation | RE_RAISE_OF:F32 | FIXED | RESOLVED |
+| F41 | review-finding:pr-3149-f41 | coderabbitai[bot] | Minor | correctness | NEW | FIXED | RESOLVED |
+| F42 | review-finding:pr-3149-f42 | coderabbitai[bot] | Minor | correctness | NEW | FIXED | RESOLVED |
+| F43 | review-finding:pr-3149-f43 | coderabbitai[bot] | Minor | documentation | NEW | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -599,6 +602,45 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4857197988
 
+### F41 - AC1 requires specs for #3122 and #3125 before excepting them
+
+- PR number: 3149
+- Source review ID: 6248522186
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846930022
+- Concern: AC1's first sentence requires a spec for every issue of the triage table, but the next sentence allows #3122 and #3125 to stay without a folder until EPIC #2758 writes their specs.
+- Solution: The first sentence of AC1 now excepts #3122 and #3125 as well as a deferred #2941.
+- Current-tree verification: Read AC1 of the EPIC at the head.
+- Resolution reference: docs(issues): address review round 8 on the sync EPIC spec
+- Follow-up PR URL: N/A
+- Reply URL: TODO
+
+### F42 - AC2 checks specs that this EPIC did not create
+
+- PR number: 3149
+- Source review ID: 6248522186
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846930039
+- Concern: AC2 requires every spec to be marked as copied and to match the issue body, but a batch skips an issue whose spec already exists (for example #2969 if it gets a reviewed spec first), so AC2 could fail on a spec the EPIC never wrote.
+- Solution: AC2 now applies only to specs created by this EPIC and says that skipped, pre-existing specs are not checked.
+- Current-tree verification: Read AC2 of the EPIC at the head.
+- Resolution reference: docs(issues): address review round 8 on the sync EPIC spec
+- Follow-up PR URL: N/A
+- Reply URL: TODO
+
+### F43 - The README links the sync EPIC by its drafts path
+
+- PR number: 3149
+- Source review ID: 6248522186
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846930048
+- Concern: `docs/issues/open/README.md` links the sync EPIC at `drafts/sync-missing-issue-specs/EPIC.md`, which breaks when the EPIC moves to `open/` after its GitHub issue is created.
+- Solution: The README now names the EPIC by its title and says to find it in `docs/issues/`, so no path changes when it moves.
+- Current-tree verification: Read the Notes of `docs/issues/open/README.md` at the head.
+- Resolution reference: docs(issues): address review round 8 on the sync EPIC spec
+- Follow-up PR URL: N/A
+- Reply URL: TODO
+
 ## Processing Log
 
 - 2026-12-03 17:30 UTC - Started audit, late: the first review round (CodeRabbit, 2026-12-02 18:34 UTC) was answered and resolved on 2026-12-02 18:40 UTC before this record existed, and the review of `da2ce7` (2026-12-03 09:07 UTC) was read at 17:25 UTC because the review poller was not running.
@@ -615,6 +657,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - 2026-12-08 21:18 UTC - Round 6: fix pushed (`docs(pr-reviews): record review round 6 of PR 3149`), reply posted on the F37 thread, `validate-audit-record.py --pr-number 3149 --base torrust/develop` (run with the bot token) printed status ok, 39 rows, 0 failures.
 - 2026-12-09 13:24 UTC - Round 7 started with the maintainer's permission ("Yes, fix it"), after six rounds of fixes: CodeRabbit review 6248175960 (2026-12-08 19:43 UTC) is a follow-up on the F32 thread (F40). Two other follow-ups of that evening (comments 4846662335 on F30 and 4846663964 on F33) asked for nothing that was not already done and got a reply with evidence, without a row.
 - 2026-12-09 13:29 UTC - Round 7: fix pushed (`docs(issues): add the closed-spec exception to the open-pull-request checklist`, `docs(pr-reviews): record review round 7 of PR 3149`), reply posted on the F32 thread, `validate-audit-record.py --pr-number 3149 --base torrust/develop` (run with the bot token) printed status ok, 40 rows, 0 failures.
+- 2026-12-09 16:03 UTC - Round 8 started with the maintainer's permission ("Yes, fix them"), after seven rounds of fixes: CodeRabbit review 6248522186 (2026-12-08 20:03 UTC) on `3450d2de4` raised F41 to F43. Its follow-ups 4848008180 (review 6249866595, withdrawing an outdated F30 request) and 4857290469 (review 6261201191, accepting F40 and asking whether `linter all` passed on the head) asked for no change and have no row.
 
 ## Completion Rules
 
