@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-One row for each independent concern, from the inline comments of CodeRabbit reviews 6266429300 (round 1, F1 to F5 and F8) 6266795162 (round 2, F6 and F7) and 6267147380 (round 4, F9).
+One row for each independent concern, from the inline comments of CodeRabbit reviews 6266429300 (round 1, F1 to F5 and F8) 6266795162 (round 2, F6 and F7) 6267147380 (round 4, F9) and 6267461596 (round 5, F10).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -55,6 +55,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 | F7 | review-finding:pr-3183-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3183-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3183-f9 | coderabbitai[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3183-f10 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -175,6 +176,19 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4862022261
 
+### F10 - The spec did not say how the T2 red test is handled before T4
+
+- PR number: 3183
+- Source review ID: 6267461596
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4862187044
+- Concern: T2 committed a test that expects the IPv6 peer, T3 does not decode `peers6`, so the test still fails at the T3 commit; the spec did not state the test state of each commit.
+- Solution: The failing test is no longer committed in T2: T2 commits only the red evidence (the test code and its failing output in V2), and the test enters the tree in T4, where it passes. The Commit Points table states the test state of T2, T3 and T4, and a sentence under it says that no commit contains a failing or ignored test.
+- Current-tree verification: Read rows T2 and T4 of the Implementation Plan, rows T2 to T4 of the Commit Points table, the sentence under that table and the first bullet of the red proof in the Regression Test Strategy on the current tree: they agree.
+- Resolution reference: docs(issues): state the test state of each commit point in the compact peer decoding spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
 ## Processing Log
 
 - 2026-12-09 18:16 UTC - Started audit, before the first reply. Round 1: CodeRabbit review 6266429300 with five inline findings (F1 to F5), all verified against the current tree and fixed in five commits.
@@ -187,6 +201,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - 2026-12-09 18:57 UTC - Round 4: CodeRabbit comment 4861935821 (review 6267147380), a reply in the F5 thread, confirms F5 and F8 and adds one finding (F9), verified and fixed in one commit. GitHub shows the thread resolved; the comment carries no severity, so it is inferred.
 - 2026-12-09 19:01 UTC - Round 4: the F9 fix commit and the audit were pushed and F9 was replied to (reply URL recorded); a GraphQL refresh shows 7 threads, all resolved.
 - 2026-12-09 19:04 UTC - Correction: the validation script failed on F9 after the previous entry was pushed ("reply r4862022261 is on thread 4861343551, not 4861935821"), because the F9 row named the reply comment as its source. Its Source URL and Source review ID now name the first comment of the thread and its review; the Concern names the reply that raised it. The script then reported 9 rows and 0 failures.
+- 2026-12-09 19:17 UTC - Round 5: CodeRabbit review 6267461596 with one inline finding (F10), verified and fixed in one commit. The comment body was read in full: one assertion.
 
 ## Completion Rules
 
