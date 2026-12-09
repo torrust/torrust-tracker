@@ -88,7 +88,7 @@ review finds ambiguous.
    that exists only on GitHub is recorded first in its owning spec, ADR or audit record, citing the
    comment URL as provenance; a comment may then point to that record. Live state exists only on
    GitHub and is authoritative there: assignment, labels, CI results, review-thread state,
-   approvals and `ACK` comments, merge state. See
+   `ACK` comments and recorded `ACK` waivers, merge state. See
    [`docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md`](docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md).
 ```
 
@@ -99,10 +99,12 @@ five things:
 
 1. **Own item, not an edit of policy 6.** Policy 6 is about duplicated procedures; the new rule is
    about where a record lives. A separate item keeps both titles true.
-2. **Live-state list is explicit and includes `ACK` and approvals.** `merge-pull-request` and
-   `wait-for-pr-review` rely on a GitHub-only `ACK <hash>` comment as the merge authorization, and
-   `process-pr-review` calls GraphQL thread data "authoritative for thread identity and resolution
-   state". A blanket "the repo wins" would contradict both, so the exception names them.
+2. **Live-state list is explicit and includes `ACK` comments and `ACK` waivers.**
+   `merge-pull-request` and `wait-for-pr-review` use a GitHub-only `ACK <hash>` comment as a
+   recommended readiness check that the maintainer may waive, and they say to record a waiver as a
+   durable comment on the pull request. `process-pr-review` calls GraphQL thread data
+   "authoritative for thread identity and resolution state". A blanket "the repo wins" would
+   contradict all three, so the exception names them.
 3. **"Repository" means the right branch.** A stale local checkout is also "the repository":
    this session's own worktree was cut from a release commit and lacked `AGENTS.md`. The rule says
    to read `develop`, or the PR branch for work in flight.
@@ -125,7 +127,7 @@ skills that already own each artifact; it is not copied into `AGENTS.md`.
 | Architectural or process decision with alternatives     | ADR in `docs/adrs/`                                            | `create-adr`                       |
 | How each review finding was handled (disposition, why)  | `docs/pr-reviews/pr-<N>-review/PR-REVIEW.md`                   | `process-pr-review`                |
 | Verification results                                    | issue-local `manual-verification-evidence.md`                  | `docs/templates/`                  |
-| Assignment, labels, CI, thread state, `ACK`, merge      | GitHub only (live state)                                       | `open-pull-request`, `wait-for-pr-review` |
+| Assignment, labels, CI, thread state, `ACK`, `ACK` waiver, merge | GitHub only (live state)                              | `merge-pull-request`, `wait-for-pr-review` |
 
 ## Duplication check
 
@@ -140,7 +142,10 @@ truth", "authoritative" and for instructions to record something in a GitHub com
 - `process-pr-review`, `fix-bug` ("issue-local notes, not memory, as the source of truth"),
   `create-issue`, `open-pull-request`, `wait-for-pr-review`: consistent with the rule, nothing
   repeats it, no edit needed.
-- No skill tells an agent to record a decision only in a GitHub comment.
+- `merge-pull-request` (Merge Readiness) and `wait-for-pr-review`: a waiver of the `ACK` is kept
+  only in a durable pull-request comment, by design. It is merge state, not scope or a design
+  decision, so the rule lists it as live state and no skill edit is needed.
+- No other skill tells an agent to record a decision only in a GitHub comment.
 
 ## Note for the maintainer (not part of the implementation)
 
@@ -226,7 +231,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   first and authoritative, missing decisions recorded in the repository first, live-state
   exception, query order.
 - [ ] AC2: The item names live state explicitly (assignment, labels, CI, review-thread state,
-  approvals and `ACK`, merge state), so it does not contradict `merge-pull-request`,
+  `ACK` comments and `ACK` waivers, merge state), so it does not contradict `merge-pull-request`,
   `wait-for-pr-review` or `process-pr-review`.
 - [ ] AC3: The item links the AI agent context ADR and does not repeat its tables.
 - [ ] AC4: `docs/agents/orchestration.md` no longer lists "GitHub interfaces" as authoritative
