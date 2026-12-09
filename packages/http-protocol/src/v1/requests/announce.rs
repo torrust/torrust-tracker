@@ -1031,6 +1031,30 @@ mod tests {
             }
 
             #[test]
+            fn it_should_name_a_malformed_percent_escape_in_the_info_hash_and_echo_the_value_and_no_source_path() {
+                let message = rejection_message(&format!("info_hash=%zzaaaaaaaaaaaaaaaaa&peer_id={VALID_PEER_ID}&port=17548"));
+
+                assert_names_no_source_path(&message);
+                assert_eq!(
+                    message,
+                    "invalid param value %zzaaaaaaaaaaaaaaaaa for info_hash: a '%' must be followed by two hexadecimal digits"
+                );
+            }
+
+            #[test]
+            fn it_should_name_a_malformed_percent_escape_in_the_peer_id_and_echo_the_value_and_no_source_path() {
+                let message = rejection_message(&format!(
+                    "info_hash={VALID_INFO_HASH}&peer_id=aaaaaaaaaaaaaaaaaaa%&port=17548"
+                ));
+
+                assert_names_no_source_path(&message);
+                assert_eq!(
+                    message,
+                    "invalid param value aaaaaaaaaaaaaaaaaaa% for peer_id: a '%' must be followed by two hexadecimal digits"
+                );
+            }
+
+            #[test]
             fn it_should_name_a_short_peer_id_and_the_expected_length_and_no_source_path() {
                 let message = rejection_message(&format!("info_hash={VALID_INFO_HASH}&peer_id=-qB0000000000000000&port=17548"));
 

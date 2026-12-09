@@ -173,6 +173,45 @@ Design review (prose-first Arrange-Act-Assert, compared with the code):
 
 ---
 
+#### Increment 2 - query-level tests (`announce.rs`, `scrape.rs`)
+
+Command: `cargo test -p torrust-tracker-http-protocol --lib v1::requests`, filtered to the new names.
+
+Result: four new tests fail and one new test passes by design.
+
+- Red (4): the announce `info_hash` and `peer_id` message tests (`describing_a_rejected_query`), the scrape
+  `info_hash` message test, and the scrape test of a malformed hash within the first 100. The announce and scrape
+  message tests panic in the existing `rejection_message` helper with ``called `Result::unwrap_err()` on an `Ok` value``
+  and print what was accepted, for example `Scrape { info_hashes: [InfoHash([37, 122, 122, 97, ...])] }`: the bytes
+  `25 7a 7a` of the literal `%zz`, the wrong swarm of V1. The within-100 test fails at its own assertion with
+  "a malformed percent escape in the first of 100 info_hashes must be rejected, got Ok(Scrape { ... })".
+- Green by design (1): `it_should_ignore_a_malformed_percent_escape_after_the_first_100_without_validating_it`
+  pins that the cap still decides what is validated (the existing test does the same with a plainly invalid
+  value). It is not a red test and guards the fix against validating past the cap.
+- Expected texts are the literals of the Design: `invalid param value %zzaaaaaaaaaaaaaaaaa for info_hash: a '%' must
+  be followed by two hexadecimal digits` (and the `peer_id` form), asserted on the error's `Display`; the
+  `Invalid announce request:` or `Invalid scrape request:` prefix is added by the existing `From` impls and is
+  covered end to end by the contract test of increment 3.
+
+Design review (prose-first Arrange-Act-Assert, compared with the code):
+
+- Arrange: "a query whose `info_hash` (or `peer_id`) holds one malformed escape and every other parameter is valid".
+  The query string is inline in the test body; `VALID_INFO_HASH`, `VALID_PEER_ID` are the module's existing
+  constants for the incidental valid parameters, so the one causal difference is the malformed value.
+- Act: `rejection_message(...)` (existing helper, one line: parse, `try_from`, `unwrap_err`, `to_string`) for the
+  message tests, `parse_scrape(...)` for the cap tests. The production call `Announce::try_from` / `Scrape::try_from`
+  stays inside the named helper the module already uses; the helper hides only incidental mechanics.
+- Assert: the exact text, independently written as a literal, plus `assert_names_no_source_path` as in the
+  neighboring tests; for the cap tests a `matches!` on the error variant with a message that shows the result.
+- Smells: no hidden fixture coupling (the expected text does not use `echo` or the error type); one result per test.
+  The red tests assert the existing variant name `InvalidInfoHashParam` in the within-100 test because the new
+  variant does not exist yet; the fix commit adapts that one assertion to the new variant (D1).
+- Reviewed and kept: three tests of the Regression Test Strategy (announce info hash and peer id, scrape message) and
+  the two cap tests. The `peer_id` message test passes the value `aaaaaaaaaaaaaaaaaaa%` (a bare `%` at the end),
+  which the query parser keeps raw.
+
+---
+
 ### V2 - Final like-for-like recheck (after the fix)
 
 - Status: `TODO`. The steps of V1 are repeated unchanged against the fixed build. Expected: steps 1, 3 and

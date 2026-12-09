@@ -178,6 +178,17 @@ mod tests {
                     "invalid param value 0123456789 for info_hash: it must percent-decode to exactly 20 bytes"
                 );
             }
+
+            #[test]
+            fn it_should_name_a_malformed_percent_escape_in_the_info_hash_and_echo_the_value_and_no_source_path() {
+                let message = rejection_message("info_hash=%zzaaaaaaaaaaaaaaaaa");
+
+                assert_names_no_source_path(&message);
+                assert_eq!(
+                    message,
+                    "invalid param value %zzaaaaaaaaaaaaaaaaa for info_hash: a '%' must be followed by two hexadecimal digits"
+                );
+            }
         }
 
         /// HTTP keeps the first 100 `info_hash` params, an abuse-mitigation
@@ -266,6 +277,34 @@ mod tests {
                     matches!(result, Err(ParseScrapeQueryError::InvalidInfoHashParam { .. })),
                     "expected an invalid info_hash error, got {result:?}"
                 );
+            }
+
+            #[test]
+            fn it_should_fail_for_a_malformed_percent_escape_within_the_first_100() {
+                // Arrange
+                let raw_query = format!("info_hash=%zzaaaaaaaaaaaaaaaaa&{}", raw_query_for(&distinct_info_hashes(99)));
+
+                // Act
+                let result = parse_scrape(&raw_query);
+
+                // Assert
+                assert!(
+                    matches!(result, Err(ParseScrapeQueryError::InvalidInfoHashParam { .. })),
+                    "a malformed percent escape in the first of 100 info_hashes must be rejected, got {result:?}"
+                );
+            }
+
+            #[test]
+            fn it_should_ignore_a_malformed_percent_escape_after_the_first_100_without_validating_it() {
+                // Arrange
+                let info_hashes = distinct_info_hashes(100);
+                let raw_query = format!("{}&info_hash=%zzaaaaaaaaaaaaaaaaa", raw_query_for(&info_hashes));
+
+                // Act
+                let scrape_request = parse_scrape(&raw_query).unwrap();
+
+                // Assert
+                assert_eq!(scrape_request.info_hashes, info_hashes);
             }
 
             #[test]
