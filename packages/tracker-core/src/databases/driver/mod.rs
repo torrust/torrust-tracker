@@ -4,6 +4,7 @@ use torrust_clock::DurationSinceUnixEpoch;
 use torrust_tracker_primitives::Driver;
 
 use super::error::Error;
+use crate::authentication::key::KeyExpiry;
 use crate::authentication::{Key, PeerKey};
 
 /// Metric name in DB for the total number of downloads across all torrents.
@@ -21,17 +22,22 @@ pub mod postgres;
 pub mod sqlite;
 
 /// Converts a signed seconds value loaded from the database into a
-/// [`DurationSinceUnixEpoch`].
+/// [`KeyExpiry`].
 ///
-/// Negative values indicate a corrupted record (timestamps before the Unix
-/// epoch are not representable) and are rejected as
-/// [`Error::MalformedDatabaseRecord`] for the given `driver`.
-pub(super) fn parse_valid_until(value: i64, driver: &Driver) -> Result<DurationSinceUnixEpoch, Error> {
+/// A negative value indicates a corrupted record (timestamps before the Unix
+/// epoch are not representable), and so does a value after
+/// [`MAX_KEY_EXPIRY`](crate::authentication::key::MAX_KEY_EXPIRY), which has no calendar date. Both are rejected as
+/// [`Error::MalformedDatabaseRecord`] for the given `driver`; the message names
+/// the stored value or the maximum, never the key, which is a secret.
+pub(super) fn parse_valid_until(value: i64, driver: &Driver) -> Result<KeyExpiry, Error> {
     let secs = u64::try_from(value).map_err(|_| Error::MalformedDatabaseRecord {
         message: format!("negative valid_until timestamp: {value}"),
         driver: driver.clone(),
     })?;
-    Ok(DurationSinceUnixEpoch::from_secs(secs))
+    KeyExpiry::new(DurationSinceUnixEpoch::from_secs(secs)).map_err(|e| Error::MalformedDatabaseRecord {
+        message: format!("stored valid_until: {e}"),
+        driver: driver.clone(),
+    })
 }
 
 /// Builds a [`PeerKey`] from the two columns of a stored authentication key.
@@ -57,6 +63,8 @@ pub(crate) mod tests {
     use std::sync::Arc;
     use std::time::Duration;
 
+    #[cfg(feature = "db-compatibility-tests")]
+    use crate::authentication::Key;
     use crate::databases::traits::Database;
 
     pub async fn run_tests(driver: &Arc<Box<dyn Database>>) {
@@ -88,6 +96,14 @@ pub(crate) mod tests {
     /// issue #3093).
     pub async fn run_maximum_key_expiry_test(driver: &Arc<Box<dyn Database>>) {
         handling_authentication_keys::it_should_save_and_load_a_key_that_expires_at_the_maximum_key_expiry(driver).await;
+    }
+
+    /// Issue 3095: a stored expiry after `MAX_KEY_EXPIRY` has no calendar date, so it is a corrupted record on every
+    /// store. A driver test writes the row with raw SQL (the store cannot: a `PeerKey` cannot hold such an expiry) and
+    /// then calls this, which checks both read paths and removes the row.
+    #[cfg(feature = "db-compatibility-tests")]
+    pub async fn run_stored_expiry_after_the_maximum_key_expiry_test(driver: &Arc<Box<dyn Database>>, key: &Key) {
+        handling_authentication_keys::it_should_reject_a_stored_expiry_after_the_maximum_key_expiry(driver, key).await;
     }
 
     async fn database_setup(driver: &Arc<Box<dyn Database>>) {
@@ -256,10 +272,12 @@ pub(crate) mod tests {
 
         use torrust_tracker_test_helpers::assertions::assert_names_no_source_path;
 
+        #[cfg(feature = "db-compatibility-tests")]
+        use crate::authentication::Key;
         use crate::authentication::key::{MAX_KEY_EXPIRY, generate_expiring_key, generate_permanent_key};
         use crate::databases::error::Error;
         use crate::databases::traits::Database;
-        use crate::test_helpers::tests::assert_holds_no_secret;
+        use crate::test_helpers::tests::{assert_holds_no_secret, key_expiry};
 
         pub async fn run(driver: &Arc<Box<dyn Database>>) {
             it_should_load_the_keys(driver).await;
@@ -310,7 +328,7 @@ pub(crate) mod tests {
             for seconds_after_epoch in [2_147_483_648_u64, 4_294_967_296] {
                 // Arrange
                 let mut peer_key = generate_permanent_key();
-                peer_key.valid_until = Some(Duration::from_secs(seconds_after_epoch));
+                peer_key.valid_until = Some(key_expiry(seconds_after_epoch));
 
                 // Act
                 driver
@@ -322,20 +340,48 @@ pub(crate) mod tests {
                 // Assert
                 assert_eq!(
                     stored_peer_key.valid_until,
-                    Some(Duration::from_secs(seconds_after_epoch)),
+                    Some(key_expiry(seconds_after_epoch)),
                     "the stored expiry should be the {seconds_after_epoch} s that was saved"
                 );
             }
         }
 
+        #[cfg(feature = "db-compatibility-tests")]
+        pub async fn it_should_reject_a_stored_expiry_after_the_maximum_key_expiry(driver: &Arc<Box<dyn Database>>, key: &Key) {
+            let stored_expiry = MAX_KEY_EXPIRY.as_secs() + 1;
+
+            let loaded = driver.load_keys().await.map(|_| ());
+            let fetched = driver.get_key_from_keys(key).await.map(|_| ());
+            driver.remove_key_from_keys(key).await.unwrap();
+
+            for (read, result) in [("load_keys", loaded), ("get_key_from_keys", fetched)] {
+                let error = result.expect_err(&format!("{read}: a stored expiry of {stored_expiry} s should be rejected"));
+                let message = error.to_string();
+
+                assert!(
+                    matches!(error, Error::MalformedDatabaseRecord { .. }),
+                    "{read}: got {error:?}"
+                );
+                assert!(
+                    message.contains(&MAX_KEY_EXPIRY.as_secs().to_string()),
+                    "{read}: the message should name the maximum expiry, got: {message}"
+                );
+                assert!(
+                    message.contains(&stored_expiry.to_string()),
+                    "{read}: the message should name the stored expiry, got: {message}"
+                );
+                assert_holds_no_secret(&error, key.value());
+            }
+        }
+
         pub async fn it_should_save_and_load_a_key_that_expires_at_the_maximum_key_expiry(driver: &Arc<Box<dyn Database>>) {
             let mut peer_key = generate_permanent_key();
-            peer_key.valid_until = Some(MAX_KEY_EXPIRY);
+            peer_key.valid_until = Some(key_expiry(MAX_KEY_EXPIRY.as_secs()));
             driver.add_key_to_keys(&peer_key).await.unwrap();
 
             let stored_peer_key = driver.get_key_from_keys(&peer_key.key()).await.unwrap().unwrap();
 
-            assert_eq!(stored_peer_key.valid_until, Some(MAX_KEY_EXPIRY));
+            assert_eq!(stored_peer_key.valid_until, Some(key_expiry(MAX_KEY_EXPIRY.as_secs())));
         }
 
         pub async fn it_should_remove_a_permanent_authentication_key(driver: &Arc<Box<dyn Database>>) {
@@ -485,12 +531,12 @@ mod stored_key_tests {
     use quickcheck::TestResult;
     use quickcheck_macros::quickcheck;
     use rstest::rstest;
-    use torrust_clock::DurationSinceUnixEpoch;
     use torrust_tracker_primitives::Driver;
 
     use super::{parse_valid_until, peer_key_from_row};
     use crate::authentication::{Key, PeerKey};
     use crate::databases::error::Error;
+    use crate::test_helpers::tests::key_expiry;
 
     const A_KEY: &str = "YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ";
 
@@ -505,11 +551,14 @@ mod stored_key_tests {
     #[rstest]
     #[case::zero(0, 0)]
     #[case::one_second(1, 1)]
-    #[case::the_largest_stored_value(i64::MAX, i64::MAX.unsigned_abs())]
-    fn it_should_parse_a_stored_expiry_that_is_not_negative(#[case] stored: i64, #[case] expected_seconds: u64) {
+    #[case::the_maximum_key_expiry(8_210_266_876_799, 8_210_266_876_799)]
+    fn it_should_parse_a_stored_expiry_that_is_not_negative_nor_after_the_maximum(
+        #[case] stored: i64,
+        #[case] expected_seconds: u64,
+    ) {
         let parsed = parse_valid_until(stored, &Driver::Sqlite3).unwrap();
 
-        assert_eq!(parsed, DurationSinceUnixEpoch::from_secs(expected_seconds));
+        assert_eq!(parsed, key_expiry(expected_seconds));
     }
 
     #[rstest]
@@ -529,10 +578,15 @@ mod stored_key_tests {
     }
 
     #[quickcheck]
-    fn it_should_accept_a_stored_expiry_exactly_when_it_is_not_negative(stored: i64) -> TestResult {
+    fn it_should_accept_a_stored_expiry_exactly_when_it_has_a_calendar_date(seed: i32) -> TestResult {
+        // The seed spans about -8.6e12 to 8.6e12 seconds, so the three cases (negative, in range and after the
+        // maximum of 8.21e12) all come up.
+        let stored = i64::from(seed) * 4_000;
+        let has_a_calendar_date = (0..=8_210_266_876_799).contains(&stored);
+
         TestResult::from_bool(match parse_valid_until(stored, &Driver::Sqlite3) {
-            Ok(parsed) => stored >= 0 && i64::try_from(parsed.as_secs()) == Ok(stored),
-            Err(Error::MalformedDatabaseRecord { .. }) => stored < 0,
+            Ok(parsed) => has_a_calendar_date && i64::try_from(parsed.as_secs()) == Ok(stored),
+            Err(Error::MalformedDatabaseRecord { .. }) => !has_a_calendar_date,
             Err(_) => false,
         })
     }
@@ -547,9 +601,38 @@ mod stored_key_tests {
             peer_key,
             PeerKey {
                 key: A_KEY.parse::<Key>().unwrap(),
-                valid_until: stored_expiry.map(|seconds| DurationSinceUnixEpoch::from_secs(seconds.unsigned_abs())),
+                valid_until: stored_expiry.map(|seconds| key_expiry(seconds.unsigned_abs())),
             }
         );
+    }
+
+    /// Issue 3095: a stored expiry above `MAX_KEY_EXPIRY` has no calendar date, so it is a corrupted record. The
+    /// maximum itself is valid.
+    #[rstest]
+    #[case::one_second_above_the_maximum(8_210_266_876_800)]
+    #[case::the_largest_stored_value(i64::MAX)]
+    fn it_should_reject_a_stored_expiry_above_the_maximum_key_expiry_as_a_malformed_record_that_names_the_maximum(
+        #[case] stored_expiry: i64,
+    ) {
+        let (message, reported_driver) =
+            malformed_record(peer_key_from_row(A_KEY, Some(stored_expiry), &Driver::MySQL).unwrap_err());
+
+        assert_eq!(reported_driver, Driver::MySQL);
+        assert!(
+            message.contains("8210266876799"),
+            "the message should name the maximum expiry, got: {message}"
+        );
+        assert!(
+            !message.contains(A_KEY),
+            "the message holds the key, which is a secret: {message}"
+        );
+    }
+
+    #[test]
+    fn it_should_build_a_peer_key_that_expires_at_the_maximum_key_expiry() {
+        let peer_key = peer_key_from_row(A_KEY, Some(8_210_266_876_799), &Driver::Sqlite3).unwrap();
+
+        assert!(peer_key.expiry_time().is_some());
     }
 
     #[rstest]

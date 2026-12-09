@@ -18,12 +18,33 @@ pub mod tests {
     use torrust_tracker_primitives::{AnnounceEvent, NumberOfBytes, PeerId};
 
     use crate::announce_handler::AnnounceHandler;
+    use crate::authentication::key::KeyExpiry;
     use crate::databases::setup::initialize_database;
     use crate::scrape_handler::ScrapeHandler;
     use crate::statistics::persisted::downloads::DatabaseDownloadsMetricRepository;
     use crate::torrent::repository::in_memory::InMemoryTorrentRepository;
     use crate::whitelist::repository::in_memory::InMemoryWhitelist;
     use crate::whitelist::{self};
+
+    /// A key expiry at the given time since the Unix epoch, which the tests build as a literal.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the time is after the maximum key expiry.
+    #[must_use]
+    pub fn key_expiry_at(since_unix_epoch: std::time::Duration) -> KeyExpiry {
+        KeyExpiry::new(since_unix_epoch).expect("a test key expiry must not be after the maximum key expiry")
+    }
+
+    /// A key expiry of the given whole seconds since the Unix epoch.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the seconds are after the maximum key expiry.
+    #[must_use]
+    pub fn key_expiry(seconds_since_unix_epoch: u64) -> KeyExpiry {
+        key_expiry_at(std::time::Duration::from_secs(seconds_since_unix_epoch))
+    }
 
     /// Generates a random `InfoHash`.
     #[must_use]

@@ -30,22 +30,24 @@
 //!
 //! ```rust
 //! use torrust_tracker_core::authentication::Key;
-//! use torrust_clock::DurationSinceUnixEpoch;
+//! use torrust_tracker_core::authentication::key::KeyExpiry;
 //!
 //! pub struct PeerKey {
 //!     /// A random 32-character authentication token (e.g., `YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ`)
 //!     pub key: Key,
 //!
-//!     /// The timestamp after which the key expires. If `None`, the key is permanent.
-//!     pub valid_until: Option<DurationSinceUnixEpoch>,
+//!     /// The time after which the key expires, never after `MAX_KEY_EXPIRY`. If `None`, the key is permanent.
+//!     pub valid_until: Option<KeyExpiry>,
 //! }
 //! ```
+pub mod key_expiry;
 pub mod peer_key;
 pub mod repository;
 
 use std::sync::Arc;
 use std::time::Duration;
 
+pub use key_expiry::{ExpiryTooLate, KeyExpiry};
 use thiserror::Error;
 use torrust_clock::DurationSinceUnixEpoch;
 use torrust_clock::clock::Time;
@@ -134,21 +136,20 @@ pub fn generate_key(lifetime: Option<Duration>) -> Result<PeerKey, DurationOverf
 
 /// Computes when a key that is valid for `lifetime` from now expires.
 ///
-/// It is the one place that decides whether an expiry is allowed. Only whole
-/// seconds count: the stores keep no fractions of a second.
+/// The [`KeyExpiry`] it returns holds whole seconds: the stores keep no
+/// fractions of a second.
 ///
 /// # Errors
 ///
 /// Returns [`DurationOverflow`] if the key would expire after
 /// [`MAX_KEY_EXPIRY`], or if adding the lifetime to the current time overflows
 /// the clock.
-pub(crate) fn expiry_from_now(lifetime: Duration) -> Result<DurationSinceUnixEpoch, DurationOverflow> {
-    match CurrentClock::now_add(&lifetime) {
-        Some(expiry) if expiry.as_secs() <= MAX_KEY_EXPIRY.as_secs() => Ok(expiry),
-        _ => Err(DurationOverflow {
+pub(crate) fn expiry_from_now(lifetime: Duration) -> Result<KeyExpiry, DurationOverflow> {
+    CurrentClock::now_add(&lifetime)
+        .and_then(|expiry| KeyExpiry::new(expiry).ok())
+        .ok_or(DurationOverflow {
             seconds_valid: lifetime.as_secs(),
-        }),
-    }
+        })
 }
 
 /// Returned by [`generate_key`] when the key would expire after
@@ -163,9 +164,11 @@ pub struct DurationOverflow {
 
 /// Verifies whether a given authentication key (`PeerKey`) is still valid.
 ///
-/// For expiring keys, this function compares the key's expiration timestamp
-/// against the current time. Permanent keys (with `None` as their expiration)
-/// are always valid.
+/// For expiring keys, this function compares the key's expiration time (a
+/// [`KeyExpiry`], in whole seconds) against the current time. A key expires as
+/// soon as the current time is later than its expiry, so it can expire up to
+/// one second earlier than the same key would with a fractional expiry.
+/// Permanent keys (with `None` as their expiration) are always valid.
 ///
 /// # Errors
 ///
@@ -188,7 +191,7 @@ pub fn verify_key_expiration(auth_key: &PeerKey) -> Result<(), Error> {
     auth_key.valid_until.map_or_else(
         || Ok(()),
         |valid_until| {
-            if valid_until < current_time {
+            if valid_until.as_duration() < current_time {
                 Err(Error::KeyExpired)
             } else {
                 Ok(())
@@ -286,6 +289,7 @@ mod tests {
         use torrust_clock::clock::stopped::Stopped;
 
         use crate::authentication::key::{DurationOverflow, MAX_KEY_EXPIRY, generate_key};
+        use crate::test_helpers::tests::key_expiry;
 
         const ONE_SECOND: Duration = Duration::from_secs(1);
 
@@ -302,7 +306,7 @@ mod tests {
 
             let key = generate_key(Some(MAX_KEY_EXPIRY)).unwrap();
 
-            assert_eq!(key.valid_until, Some(MAX_KEY_EXPIRY));
+            assert_eq!(key.valid_until, Some(key_expiry(MAX_KEY_EXPIRY.as_secs())));
         }
 
         #[test]
@@ -343,7 +347,10 @@ mod tests {
             let at_the_maximum = generate_key(Some(lifetime_that_ends_at_the_maximum));
             let after_the_maximum = generate_key(Some(lifetime_that_ends_at_the_maximum + ONE_SECOND));
 
-            assert_eq!(at_the_maximum.unwrap().valid_until, Some(MAX_KEY_EXPIRY));
+            assert_eq!(
+                at_the_maximum.unwrap().valid_until,
+                Some(key_expiry(MAX_KEY_EXPIRY.as_secs()))
+            );
             assert_eq!(
                 after_the_maximum.unwrap_err(),
                 DurationOverflow {
@@ -359,7 +366,7 @@ mod tests {
 
             let key = generate_key(Some(MAX_KEY_EXPIRY)).unwrap();
 
-            assert_eq!(key.valid_until, Some(MAX_KEY_EXPIRY + half_a_second));
+            assert_eq!(key.valid_until, Some(key_expiry(MAX_KEY_EXPIRY.as_secs())));
             assert!(key.expiry_time().is_some());
         }
     }
@@ -500,20 +507,21 @@ mod tests {
 
         use crate::authentication::key::{Error, generate_key, verify_key_expiration};
         use crate::authentication::{Key, PeerKey};
+        use crate::test_helpers::tests::key_expiry_at;
 
-        const EXPIRY: Duration = Duration::new(1_000, 500);
+        const EXPIRY: Duration = Duration::from_secs(1_000);
 
         fn key_expiring_at(valid_until: Duration) -> PeerKey {
             PeerKey {
                 key: Key::random(),
-                valid_until: Some(valid_until),
+                valid_until: Some(key_expiry_at(valid_until)),
             }
         }
 
         #[rstest]
-        #[case::one_nanosecond_before_the_expiry(Duration::new(1_000, 499), false)]
-        #[case::exactly_at_the_expiry(Duration::new(1_000, 500), false)]
-        #[case::one_nanosecond_after_the_expiry(Duration::new(1_000, 501), true)]
+        #[case::one_nanosecond_before_the_expiry(Duration::new(999, 999_999_999), false)]
+        #[case::exactly_at_the_expiry(Duration::new(1_000, 0), false)]
+        #[case::one_nanosecond_after_the_expiry(Duration::new(1_000, 1), true)]
         fn it_should_expire_a_key_only_strictly_after_its_expiry_time(#[case] now: Duration, #[case] expired: bool) {
             // Arrange
             clock::Stopped::local_set(&now);
@@ -559,12 +567,14 @@ mod tests {
 
             let result = verify_key_expiration(&key_expiring_at(expiry));
 
-            TestResult::from_bool(matches!(result, Err(Error::KeyExpired)) == (expiry < now))
+            // The expiry keeps whole seconds only.
+            let expiry_in_whole_seconds = Duration::from_secs(expiry.as_secs());
+            TestResult::from_bool(matches!(result, Err(Error::KeyExpired)) == (expiry_in_whole_seconds < now))
         }
 
         #[rstest]
         #[case::a_whole_number_of_seconds(Some(Duration::from_secs(500)), Some(Duration::from_secs(1_500)))]
-        #[case::with_nanoseconds(Some(Duration::new(500, 7)), Some(Duration::new(1_500, 7)))]
+        #[case::with_nanoseconds(Some(Duration::new(500, 7)), Some(Duration::from_secs(1_500)))]
         #[case::no_lifetime(None, None)]
         fn it_should_generate_a_key_that_expires_at_now_plus_its_lifetime(
             #[case] lifetime: Option<Duration>,
@@ -578,7 +588,8 @@ mod tests {
 
             // Assert
             assert_eq!(
-                peer_key.valid_until, expected_valid_until,
+                peer_key.valid_until.map(|expiry| expiry.as_duration()),
+                expected_valid_until,
                 "a key generated with lifetime {lifetime:?}"
             );
         }

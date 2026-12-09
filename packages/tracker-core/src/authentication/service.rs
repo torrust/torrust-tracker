@@ -151,7 +151,6 @@ mod tests {
 
             use std::str::FromStr;
             use std::sync::Arc;
-            use std::time::Duration;
 
             use torrust_tracker_configuration::v3_0_0::core::Core;
             use torrust_tracker_primitives::PrivateMode;
@@ -160,7 +159,7 @@ mod tests {
             use crate::authentication::key::repository::in_memory::InMemoryKeyRepository;
             use crate::authentication::service::AuthenticationService;
             use crate::authentication::{self, PeerKey};
-            use crate::test_helpers::tests::assert_holds_no_secret;
+            use crate::test_helpers::tests::{assert_holds_no_secret, key_expiry};
 
             fn instantiate_authentication_for_private_tracker() -> AuthenticationService {
                 let config = Core {
@@ -240,7 +239,7 @@ mod tests {
                 in_memory_key_repository
                     .insert(&PeerKey {
                         key: key.clone(),
-                        valid_until: Some(Duration::from_secs(0)),
+                        valid_until: Some(key_expiry(0)),
                     })
                     .await;
                 let authentication = AuthenticationService::new(
@@ -271,7 +270,7 @@ mod tests {
                 in_memory_key_repository
                     .insert(&PeerKey {
                         key: key.clone(),
-                        valid_until: Some(Duration::from_secs(0)),
+                        valid_until: Some(key_expiry(0)),
                     })
                     .await;
 
@@ -301,7 +300,7 @@ mod tests {
                 in_memory_key_repository
                     .insert(&PeerKey {
                         key: key.clone(),
-                        valid_until: Some(Duration::from_secs(0)),
+                        valid_until: Some(key_expiry(0)),
                     })
                     .await;
 
@@ -315,7 +314,6 @@ mod tests {
             mod but_the_key_expiration_check_is_disabled_by_configuration {
                 use std::str::FromStr;
                 use std::sync::Arc;
-                use std::time::Duration;
 
                 use torrust_tracker_configuration::v3_0_0::core::Core;
                 use torrust_tracker_primitives::PrivateMode;
@@ -323,6 +321,7 @@ mod tests {
                 use crate::authentication::key::repository::in_memory::InMemoryKeyRepository;
                 use crate::authentication::service::AuthenticationService;
                 use crate::authentication::{self, PeerKey};
+                use crate::test_helpers::tests::key_expiry;
 
                 #[tokio::test]
                 async fn it_should_authenticate_an_expired_registered_key() {
@@ -342,7 +341,7 @@ mod tests {
                     in_memory_key_repository
                         .insert(&PeerKey {
                             key: key.clone(),
-                            valid_until: Some(Duration::from_secs(0)),
+                            valid_until: Some(key_expiry(0)),
                         })
                         .await;
 

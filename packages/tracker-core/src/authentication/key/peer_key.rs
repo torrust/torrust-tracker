@@ -10,33 +10,31 @@
 //! `valid_until`), the key will become invalid after that time.
 use std::fmt;
 use std::str::FromStr;
-use std::time::Duration;
 
 use derive_more::Display;
 use rand::distr::Alphanumeric;
 use rand::{RngExt, rng};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
-use torrust_clock::DurationSinceUnixEpoch;
-use torrust_clock::conv::convert_from_timestamp_to_datetime_utc;
 
-use super::AUTH_KEY_LENGTH;
+use super::{AUTH_KEY_LENGTH, KeyExpiry};
 
 /// A peer authentication key with an optional expiration time.
 ///
 /// A `PeerKey` associates a generated `Key` (a 32-character alphanumeric string)
-/// with an optional expiration timestamp (`valid_until`). If `valid_until` is
-/// `None`, the key is considered permanent.
+/// with an optional expiration time (`valid_until`, a [`KeyExpiry`]). If
+/// `valid_until` is `None`, the key is considered permanent.
 ///
 /// # Example
 ///
 /// ```rust
 /// use std::time::Duration;
+/// use torrust_tracker_core::authentication::key::KeyExpiry;
 /// use torrust_tracker_core::authentication::key::peer_key::{Key, PeerKey};
 ///
 /// let expiring_key = PeerKey {
 ///     key: Key::random(),
-///     valid_until: Some(Duration::from_secs(3600)), // Expires in 1 hour
+///     valid_until: Some(KeyExpiry::new(Duration::from_secs(3600)).unwrap()), // Expires in 1 hour
 /// };
 ///
 /// let permanent_key = PeerKey {
@@ -44,30 +42,17 @@ use super::AUTH_KEY_LENGTH;
 ///     valid_until: None,
 /// };
 /// ```
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct PeerKey {
     /// A 32-character authentication key. For example: `YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ`
     pub key: Key,
 
-    /// An optional expiration timestamp. If set, the key becomes invalid after
-    /// this time. A value of `None` indicates a permanent key.
-    pub valid_until: Option<DurationSinceUnixEpoch>,
+    /// An optional expiration time. If set, the key becomes invalid after
+    /// this time. A value of `None` indicates a permanent key. A [`KeyExpiry`]
+    /// holds whole seconds, so two keys compare equal when they expire in the
+    /// same second, which is all a store keeps.
+    pub valid_until: Option<KeyExpiry>,
 }
-
-impl PartialEq for PeerKey {
-    fn eq(&self, other: &Self) -> bool {
-        // When comparing two PeerKeys, ignore fractions of seconds since only
-        // whole seconds are stored in the database.
-        self.key == other.key
-            && match (&self.valid_until, &other.valid_until) {
-                (Some(a), Some(b)) => a.as_secs() == b.as_secs(),
-                (None, None) => true,
-                _ => false,
-            }
-    }
-}
-
-impl Eq for PeerKey {}
 
 /// Describes the key without printing it: the key is a secret, and nothing needs the whole
 /// `PeerKey` as text. Code that hands the key to its owner reads `PeerKey::key` instead.
@@ -89,25 +74,11 @@ impl PeerKey {
     /// Computes and returns the expiration time as a UTC `DateTime`, if one
     /// exists.
     ///
-    /// The returned time is derived from the stored seconds since the Unix
-    /// epoch. Note that any fractional seconds are discarded since only whole
-    /// seconds are stored in the database.
-    ///
-    /// # Panics
-    ///
-    /// Panics if the key expires after
-    /// [`MAX_KEY_EXPIRY`](crate::authentication::key::MAX_KEY_EXPIRY), the
-    /// largest expiry that has a calendar date. A key made by
-    /// [`generate_key`](crate::authentication::key::generate_key) or by
-    /// [`KeysHandler`](crate::authentication::handler::KeysHandler) never
-    /// expires after it. A `PeerKey` built directly, or loaded from a database
-    /// row that holds a later expiry, can.
+    /// The returned time is derived from the whole seconds since the Unix
+    /// epoch that a [`KeyExpiry`] holds.
     #[must_use]
     pub fn expiry_time(&self) -> Option<chrono::DateTime<chrono::Utc>> {
-        // We remove the fractions of seconds because we only store the seconds
-        // in the database.
-        self.valid_until
-            .map(|valid_until| convert_from_timestamp_to_datetime_utc(Duration::from_secs(valid_until.as_secs())))
+        self.valid_until.map(|valid_until| valid_until.date_time())
     }
 }
 
@@ -337,15 +308,14 @@ mod tests {
 
     mod peer_key {
 
-        use std::time::Duration;
-
         use crate::authentication::key::peer_key::{Key, PeerKey};
+        use crate::test_helpers::tests::key_expiry;
 
         #[test]
         fn could_have_an_expiration_time() {
             let expiring_key = PeerKey {
                 key: Key::random(),
-                valid_until: Some(Duration::from_secs(100)),
+                valid_until: Some(key_expiry(100)),
             };
 
             assert_eq!(expiring_key.expiry_time().unwrap().to_string(), "1970-01-01 00:01:40 UTC");
@@ -366,7 +336,7 @@ mod tests {
             let secret = "TestPeerKeyForPeerKeyOutput00001";
             let peer_key = PeerKey {
                 key: Key::new(secret).unwrap(),
-                valid_until: Some(Duration::from_secs(100)),
+                valid_until: Some(key_expiry(100)),
             };
 
             let debug = format!("{peer_key:?}");
@@ -378,15 +348,15 @@ mod tests {
         }
 
         mod expiring {
-            use std::time::Duration;
 
             use crate::authentication::key::peer_key::{Key, PeerKey};
+            use crate::test_helpers::tests::key_expiry;
 
             #[test]
             fn should_be_displayed_when_it_is_expiring() {
                 let expiring_key = PeerKey {
                     key: Key::random(),
-                    valid_until: Some(Duration::from_secs(100)),
+                    valid_until: Some(key_expiry(100)),
                 };
 
                 assert_eq!(
@@ -409,6 +379,60 @@ mod tests {
 
                 assert_eq!(permanent_key.to_string(), "key: `[REDACTED]`, permanent"); // cspell:disable-line
             }
+        }
+    }
+
+    mod peer_key_with_a_bounded_expiry {
+        use crate::authentication::key::{MAX_KEY_EXPIRY, PeerKey};
+        use crate::test_helpers::tests::key_expiry;
+
+        const KEY: &str = "YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ";
+
+        #[test]
+        fn it_should_keep_the_serialized_form_of_an_expiring_key() {
+            let peer_key = PeerKey {
+                key: KEY.parse().unwrap(),
+                valid_until: Some(key_expiry(100)),
+            };
+
+            let json = serde_json::to_string(&peer_key).unwrap();
+
+            assert_eq!(json, format!(r#"{{"key":"{KEY}","valid_until":{{"secs":100,"nanos":0}}}}"#));
+            assert_eq!(serde_json::from_str::<PeerKey>(&json).unwrap(), peer_key);
+        }
+
+        #[test]
+        fn it_should_deserialize_a_permanent_key() {
+            let json = format!(r#"{{"key":"{KEY}","valid_until":null}}"#);
+
+            let peer_key = serde_json::from_str::<PeerKey>(&json).unwrap();
+
+            assert_eq!(peer_key.valid_until, None);
+        }
+
+        #[test]
+        fn it_should_fail_to_deserialize_a_key_that_expires_after_the_maximum() {
+            let json = format!(
+                r#"{{"key":"{KEY}","valid_until":{{"secs":{},"nanos":0}}}}"#,
+                MAX_KEY_EXPIRY.as_secs() + 1
+            );
+
+            let result = serde_json::from_str::<PeerKey>(&json);
+
+            assert!(result.is_err(), "got {result:?}");
+        }
+
+        #[test]
+        fn it_should_format_a_key_that_expires_at_the_maximum_without_panicking() {
+            let peer_key = PeerKey {
+                key: KEY.parse().unwrap(),
+                valid_until: Some(key_expiry(MAX_KEY_EXPIRY.as_secs())),
+            };
+
+            assert_eq!(
+                peer_key.to_string(),
+                "key: `[REDACTED]`, valid until `+262142-12-31 23:59:59 UTC`" // cspell:disable-line
+            );
         }
     }
 
@@ -497,6 +521,7 @@ mod tests {
         use rstest::rstest;
 
         use crate::authentication::{Key, PeerKey};
+        use crate::test_helpers::tests::key_expiry_at;
 
         const KEY: &str = "YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ";
         const OTHER_KEY: &str = "ZYSl4lMZupRuOpSRC3krIKR5BPB14nrJ";
@@ -504,7 +529,7 @@ mod tests {
         fn a_peer_key(key: &str, valid_until: Option<Duration>) -> PeerKey {
             PeerKey {
                 key: key.parse::<Key>().unwrap(),
-                valid_until,
+                valid_until: valid_until.map(key_expiry_at),
             }
         }
 

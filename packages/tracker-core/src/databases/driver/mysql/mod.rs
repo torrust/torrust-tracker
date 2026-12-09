@@ -103,9 +103,11 @@ mod tests {
     use torrust_tracker_configuration::v3_0_0::database::{ConnectionInfo, Database as ConfigurationDatabase};
 
     use super::Mysql;
-    use crate::databases::driver::tests::{run_maximum_key_expiry_test, run_tests};
+    use crate::databases::driver::tests::{
+        run_maximum_key_expiry_test, run_stored_expiry_after_the_maximum_key_expiry_test, run_tests,
+    };
     use crate::databases::traits::Database;
-    use crate::test_helpers::tests::random_info_hash;
+    use crate::test_helpers::tests::{key_expiry, random_info_hash};
 
     #[derive(Debug, Default)]
     struct StoppedMysqlContainer {}
@@ -222,6 +224,8 @@ mod tests {
 
         run_tests(&driver).await;
         run_maximum_key_expiry_test(&driver).await;
+        insert_a_key_that_expires_after_the_maximum_key_expiry(&config).await;
+        run_stored_expiry_after_the_maximum_key_expiry_test(&driver, &KEY_THAT_EXPIRES_AFTER_THE_MAXIMUM.parse().unwrap()).await;
 
         // Idempotency: a second `create_database_tables()` call must be a
         // no-op (embedded `sqlx` migrator skips migrations already recorded
@@ -350,6 +354,30 @@ mod tests {
         }
     }
 
+    const KEY_THAT_EXPIRES_AFTER_THE_MAXIMUM: &str = "ExpiresAfterTheMaximumKey0000000";
+
+    /// Issue 3095: stores, with raw SQL, a key whose `valid_until` is one second after `MAX_KEY_EXPIRY`: the store
+    /// cannot write it, because a `PeerKey` cannot hold such an expiry.
+    async fn insert_a_key_that_expires_after_the_maximum_key_expiry(config: &Core) {
+        let pool = ::sqlx::mysql::MySqlPoolOptions::new()
+            .connect(
+                &config
+                    .database
+                    .as_ref()
+                    .expect("MySQL driver test configuration must include a database")
+                    .connection_url(),
+            )
+            .await
+            .expect("connect to mysql for raw SQL");
+
+        ::sqlx::query("INSERT INTO `keys` (`key`, `valid_until`) VALUES (?, ?)")
+            .bind(KEY_THAT_EXPIRES_AFTER_THE_MAXIMUM)
+            .bind(8_210_266_876_800_i64)
+            .execute(&pool)
+            .await
+            .expect("insert a key that expires after the maximum key expiry");
+    }
+
     const KEY_THAT_NEVER_EXPIRES: &str = "NeverExpiresKey00000000000000000";
     const KEY_AT_THE_32_BIT_LIMIT: &str = "ThirtyTwoBitLimitKey000000000000";
     /// The largest expiry, in seconds, that the legacy signed 32-bit column holds (2038-01-19 03:14:07 UTC).
@@ -396,11 +424,11 @@ mod tests {
             .expect("the key stored before the upgrade should be kept");
         assert_eq!(
             kept_key_at_the_limit.valid_until,
-            Some(std::time::Duration::from_secs(LARGEST_EXPIRY_OF_THE_LEGACY_COLUMN))
+            Some(key_expiry(LARGEST_EXPIRY_OF_THE_LEGACY_COLUMN))
         );
 
         let mut key_after_2038 = crate::authentication::key::generate_permanent_key();
-        key_after_2038.valid_until = Some(std::time::Duration::from_secs(4_294_967_296));
+        key_after_2038.valid_until = Some(key_expiry(4_294_967_296));
         driver
             .add_key_to_keys(&key_after_2038)
             .await
