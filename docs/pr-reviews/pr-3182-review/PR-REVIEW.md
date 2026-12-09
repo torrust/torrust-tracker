@@ -44,7 +44,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-One row for each independent concern, from CodeRabbit inline comments (review 6266375500, head `99940eda5`).
+One row for each independent concern, from CodeRabbit inline comments (round 1: review 6266375500, head `99940eda5`; round 2: review 6266863796, head `17594df9b`).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -52,6 +52,8 @@ One row for each independent concern, from CodeRabbit inline comments (review 62
 | F2 | review-finding:pr-3182-f2 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3182-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3182-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3182-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F6 | review-finding:pr-3182-f6 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -66,7 +68,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 62
 - Current-tree verification: Searched ISSUE.md for `rule 1`: every remaining mention says intent or policy reading; the table cells for A, B and C no longer say the choice follows or violates rule 1 as such.
 - Resolution reference: docs(issues): address CodeRabbit findings on the repeated announce parameter spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4861735249
 
 ### F2 - ISSUE.md maintainer stop did not precede the final test commit
 
@@ -79,7 +81,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 62
 - Current-tree verification: Read the commit table: the T4 row carries the stop; the paragraph under the table still says the stop is after the final increment, before final verification or a pull request, and does not contradict it.
 - Resolution reference: docs(issues): address CodeRabbit findings on the repeated announce parameter spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4861735708
 
 ### F3 - ISSUE.md relied on the draft counter of #3148 as a mitigation
 
@@ -92,7 +94,7 @@ One row for each independent concern, from CodeRabbit inline comments (review 62
 - Current-tree verification: Read the Risks section and recommendation item 4; checked `.tmp/dup-repro/tracker.log` of V1: nine `request` lines carry the `uri` (one contains `port=1111&port=2222`) and the `response` lines carry only the status. Also corrected an earlier statement of the evidence file that the log held no line for the requests.
 - Resolution reference: docs(issues): address CodeRabbit findings on the repeated announce parameter spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4861736179
 
 ### F4 - manual-verification-evidence.md did not contain the script and every raw reply
 
@@ -105,12 +107,40 @@ One row for each independent concern, from CodeRabbit inline comments (review 62
 - Current-tree verification: Compared the two code blocks of the evidence file with `.tmp/dup-repro/probe.sh` and `probe.out`: same content.
 - Resolution reference: docs(issues): address CodeRabbit findings on the repeated announce parameter spec
 - Follow-up PR URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4861736679
+
+### F5 - ISSUE.md gave the tracker version for the HTTP protocol package
+
+- PR number: 3182
+- Source review ID: 6266863796
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4861707768
+- Concern: The plan called `torrust-tracker-http-protocol` a `3.0.0-develop` package, but that is the tracker binary's version; the package declares `0.1.0`.
+- Solution: The Where bullet now names the package as independently versioned, `0.1.0` in its `Cargo.toml`, and `3.0.0-develop` as the binary's version.
+- Current-tree verification: `grep '^version' packages/http-protocol/Cargo.toml` prints `version = "0.1.0"`; the spec no longer applies `3.0.0-develop` to the package (remaining mentions are of the Cargo workspace's own version or the Decision History, which does not name it a package version).
+- Resolution reference: docs(issues): address round 2 CodeRabbit findings on the repeated announce parameter spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F6 - ISSUE.md promised release notes with no channel or task
+
+- PR number: 3182
+- Source review ID: 6266863796
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4861707786
+- Concern: The plan says the breaking change is noted for the release notes, but the package has no changelog and its release process creates no GitHub release, and no task records the notice.
+- Solution: The notice channel is now the rustdoc of `get_param` (task T5, extended) and the pull request description; the spec says the version bump belongs to the package release, not to this issue.
+- Current-tree verification: Read `docs/release-process/workspace-packages.md` (no GitHub release for a package; changelog only when the package keeps one) and `ls packages/http-protocol` (no changelog file); read the Where bullet, the T5 row and the Risks bullet of ISSUE.md: all three name the same channel.
+- Resolution reference: docs(issues): address round 2 CodeRabbit findings on the repeated announce parameter spec
+- Follow-up PR URL: NA
 - Reply URL: NA
 
 ## Processing Log
 
 - 2026-12-09 18:37 UTC - Started audit, before the first reply. Round 1: CodeRabbit review 6266375500 on head `99940eda5`, four inline findings.
 - 2026-12-09 18:37 UTC - Review comment 6247657557 by `claude[bot]` (earlier, on head `cf382448c`) is not from a listed reviewer account and was not processed; the maintainer is told.
+- 2026-12-09 18:42 UTC - Round 1 fixed in one commit, pushed, replies posted and threads F1 to F4 resolved; reply URLs recorded.
+- 2026-12-09 18:42 UTC - Round 2: CodeRabbit review 6266863796 on head `17594df9b` (arrived while round 1 was processed), findings F5 and F6, fixed in a second commit.
 
 ## Completion Rules
 
