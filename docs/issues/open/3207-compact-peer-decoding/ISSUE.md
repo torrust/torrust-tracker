@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: draft
+status: planned
 priority: p3
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/compact-peer-decoding/ISSUE.md
-branch: "{issue-number}-compact-peer-decoding"
+github-issue: 3207
+spec-path: docs/issues/open/3207-compact-peer-decoding/ISSUE.md
+branch: "3207-compact-peer-decoding-spec"
 related-pr: null
-last-updated-utc: "2026-12-09 19:17"
+last-updated-utc: "2026-12-09 19:36"
 semantic-links:
   skill-links:
     - create-issue
@@ -18,6 +18,7 @@ semantic-links:
     - .claude/skills/fix-bug/SKILL.md
     - .claude/skills/create-issue/SKILL.md
     - docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md
+    - docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md
     - packages/http-protocol/src/v1/responses/announce/encoding.rs
     - packages/http-protocol/src/v1/responses/announce/deserialization.rs
     - console/tracker-client/src/console/clients/unified/http.rs
@@ -25,7 +26,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Decode compact announce responses without panicking or losing IPv6 peers
+# Issue #3207 - Decode compact announce responses without panicking or losing IPv6 peers
 
 ## Goal
 
@@ -35,8 +36,8 @@ IPv4 and IPv6 peer the tracker sent.
 
 ## Background
 
-This is a follow-up of the `http-protocol` package tests
-spec (EPIC #1347, [PR #3161](https://github.com/torrust/torrust-tracker/pull/3161), draft `docs/issues/drafts/1347-add-tests-http-protocol/ISSUE.md`), which recorded two findings, F2 and
+This is a follow-up of the [`http-protocol` package tests
+spec](../3192-1347-add-tests-http-protocol/ISSUE.md) (issue #3192, EPIC #1347, first drafted in [PR #3161](https://github.com/torrust/torrust-tracker/pull/3161)), which recorded two findings, F2 and
 F3, in its Findings Register. The maintainer decided on 2026-12-08 that they become one low-priority
 issue, filed after the F1 bug (a separate session). The tests issue tests the response encoders and
 deserializers in its slice S3 and leaves these two behaviors untested until this issue decides them.
@@ -151,7 +152,7 @@ Today `tracker_client http announce ... --compact 1` prints the raw `Deserialize
 
 ### Out of Scope
 
-- The F1 bug and the other findings (F4 to F6) of the tests spec; the tests issue itself (PR #3161).
+- The F1 bug and the other findings (F4 to F6) of the tests spec; the tests issue itself (#3192).
 - Decoding of 32-byte I2P entries in a compact response (see the I2P discussion linked above).
 - Changing the encoder side (`Compact` to bencode), which already writes `peers` and `peers6`.
 - The checker (`tracker_checker`): it requests and decodes non-compact responses only.
@@ -237,7 +238,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T4  | TODO   | Fix F3 in `deserialization.rs` and update the caller | `TryFrom` with a typed error, `peers6` decoded, the remaining unit tests of the Regression Test Strategy added and the T2 test added to the tree, moved to `try_from`; read accessor on `CompactPeerList`; `assert_compact_announce_response` updated. Depends on T3. |
 | T5  | TODO   | Print decoded peers in `tracker-client` (Q5) | DTO with `peers` as address strings, error path for a partial entry, unit tests, README example updated. Depends on T4. |
 | T6  | TODO   | Mutation check, green run, final like-for-like recheck and CLI scenario | The two mutate-then-restore red runs of the Regression Test Strategy recorded in V2; tests green; V1 repeated after the last production change, naming the commit subject (V3); M3 run against a local tracker (V4). Depends on T5. |
-| T7  | TODO   | Documentation and close-out | Rustdoc of the new items; spec moved per `create-issue`; tell the tests issue (PR #3161) that F2 and F3 are decided so its S3 tests can cover the new behavior. |
+| T7  | TODO   | Documentation and close-out | Rustdoc of the new items; spec moved per `create-issue`; tell the tests issue (#3192) that F2 and F3 are decided so its S3 tests can cover the new behavior. |
 
 ## Commit Points
 
@@ -260,9 +261,9 @@ Every commit is signed (GPG) with a Conventional Commit message scoped to the pa
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/compact-peer-decoding/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec (not before the maintainer approves the spec)
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Spec reviewed and approved by user/maintainer (PR #3183, ACK on `d3e5b5328`, merged 2026-12-09)
+- [x] GitHub issue created and issue number added to this spec (#3207)
+- [ ] Spec moved to `docs/issues/open/` and merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -281,6 +282,7 @@ Every commit is signed (GPG) with a Conventional Commit message scoped to the pa
 - 2026-12-09 18:53 UTC - Claude Code (Fable 5.2) - Review round 3 (a CodeRabbit assertion missed in round 1): the M3 commands redirect stdout - [audit](../../../pr-reviews/pr-3183-review/PR-REVIEW.md)
 - 2026-12-09 18:57 UTC - Claude Code (Fable 5.2) - Review round 4 (CodeRabbit, one finding): M3 creates `.tmp` first - [audit](../../../pr-reviews/pr-3183-review/PR-REVIEW.md)
 - 2026-12-09 19:17 UTC - Claude Code (Fable 5.2) - Review round 5 (CodeRabbit, one finding): the commit points state the test state of T2, T3 and T4; no commit holds a failing test - [audit](../../../pr-reviews/pr-3183-review/PR-REVIEW.md)
+- 2026-12-09 19:36 UTC - Claude Code (Fable 5.2) - PR #3183 merged; issue #3207 created on the maintainer's word; spec moved from `drafts/` to `open/3207-compact-peer-decoding/` - [issue](https://github.com/torrust/torrust-tracker/issues/3207)
 
 ## Acceptance Criteria
 
@@ -353,7 +355,7 @@ above. Every recorded command names its toolchain (stable Rust unless stated).
 - **CLI output contract change (Q5).** A script that reads the raw byte arrays of `peers` or `peers6`
   from the compact output breaks. The tool is a development aid and the new output is the readable
   one; the README example and the PR description state the change.
-- **Overlap with the tests issue (PR #3161).** Its S3 slice tests the same files. This issue lands
+- **Overlap with the tests issue (#3192).** Its S3 slice tests the same files. This issue lands
   first for these two behaviors; S3 must not pin the old behavior (its spec already says so).
 
 ## Implementation Completion Review
@@ -364,7 +366,7 @@ above. Every recorded command names its toolchain (stable Rust unless stated).
 
 ## References
 
-- Related issues: EPIC #1347; F1 bug (separate issue)
+- Related issues: #3192 (the tests issue that recorded F2 and F3); #3198 (the F1 bug)
 - Related PRs: [#3161](https://github.com/torrust/torrust-tracker/pull/3161) (tests spec with the Findings Register)
 - Related ADRs: `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
 - BEPs: [BEP 7](https://www.bittorrent.org/beps/bep_0007.html), [BEP 23](https://www.bittorrent.org/beps/bep_0023.html)
