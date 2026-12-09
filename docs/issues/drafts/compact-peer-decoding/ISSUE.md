@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/compact-peer-decoding/ISSUE.md
 branch: "{issue-number}-compact-peer-decoding"
 related-pr: null
-last-updated-utc: "2026-12-09 18:42"
+last-updated-utc: "2026-12-09 18:53"
 semantic-links:
   skill-links:
     - create-issue
@@ -274,6 +274,7 @@ Every commit is signed (GPG) with a Conventional Commit message scoped to the pa
 - 2026-12-09 18:00 UTC - Claude Code (Fable 5.2) - Maintainer answered Q1 to Q5 (fixed-size arrays; decode `peers6`; one merged list; reject a partial entry; `tracker-client` prints decoded peers in this issue); spec updated, CLI output detail proposed - Design Decisions
 - 2026-12-09 18:16 UTC - Claude Code (Fable 5.2) - Review round 1 (CodeRabbit, five minor findings): red proof split into a pre-fix run and two mutation runs, T3 aligned with Q1, two commands corrected, M2 split into two inputs - [audit](../../../pr-reviews/pr-3183-review/PR-REVIEW.md)
 - 2026-12-09 18:42 UTC - Claude Code (Fable 5.2) - Review round 2 (CodeRabbit, two minor findings): T3 also moves the `new_from_bytes` caller so its commit compiles; M3 requires a distinct peer in the result - [audit](../../../pr-reviews/pr-3183-review/PR-REVIEW.md)
+- 2026-12-09 18:53 UTC - Claude Code (Fable 5.2) - Review round 3 (a CodeRabbit assertion missed in round 1): the M3 commands redirect stdout - [audit](../../../pr-reviews/pr-3183-review/PR-REVIEW.md)
 
 ## Acceptance Criteria
 

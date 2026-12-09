@@ -53,7 +53,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 | F5 | review-finding:pr-3183-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3183-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3183-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
-| F8 | review-finding:pr-3183-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3183-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -159,7 +159,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: Read `console/tracker-client/src/console/clients/unified/app.rs`: `run` checks `output::stdout_is_terminal()` and refuses to run. Row M3 on the current tree redirects stdout in both commands.
 - Resolution reference: docs(issues): redirect stdout in the M3 commands of the compact peer decoding spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861917494
 
 ## Processing Log
 
@@ -169,6 +169,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - 2026-12-09 18:38 UTC - Round 2: CodeRabbit review 6266795162 with two inline findings (F6 and F7), both verified against the current tree and fixed in two commits.
 - 2026-12-09 18:42 UTC - Round 2: the two fix commits and the audit were pushed, F6 and F7 were replied to (reply URLs recorded), the validation script reported 7 rows and 0 failures, and the two threads were resolved; a GraphQL refresh shows 7 threads, all resolved.
 - 2026-12-09 18:49 UTC - Round 3, correction: the F5 comment (4861343551) had a second assertion, that the M3 command needs stdout redirected, which round 1 missed because only the start of the comment body was read. CodeRabbit repeated it in comment 4861675465 at 18:36 UTC, and the poller was restarted with a later `--since`, so that comment was not seen until a manual listing of all reviews. It is recorded as F8 and fixed in one commit. The thread had been resolved in round 1 before this assertion was addressed.
+- 2026-12-09 18:53 UTC - Round 3: the F8 fix commit and the audit were pushed and F8 was replied to (reply URL recorded). Its thread is the F5 thread, which a GraphQL refresh shows resolved; all 7 threads are resolved. All seven CodeRabbit comment bodies were read in full for other missed assertions: none found.
 
 ## Completion Rules
 
