@@ -51,11 +51,12 @@ Row F1 comes from the CodeRabbit review 6268501321 of the head `c9f56a16c`.
 - Current-tree verification: Read row 1 of the Subissues table and the progress log at the head; read `status` and the checkboxes of `docs/issues/open/3201-3194-specs-closed-legacy-issues/ISSUE.md` on `develop`.
 - Resolution reference: docs(issues): keep batch 1 in progress until its spec is closed out
 - Follow-up PR URL: N/A
-- Reply URL: TODO
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3212#discussion_r4863118735
 
 ## Processing Log
 
 - 2026-12-09 20:23 UTC - Round 1 started: CodeRabbit review 6268501321 (2026-12-09 20:21 UTC) on `c9f56a16c` raised F1.
+- 2026-12-09 20:27 UTC - Round 1: fix pushed (`docs(issues): keep batch 1 in progress until its spec is closed out`, `docs(pr-reviews): record review round 1 of PR 3212`), reply posted on the thread, `validate-audit-record.py --pr-number 3212 --base torrust/develop` (run with the bot token) printed status ok, 1 row, 0 failures.
 
 ## Completion Rules
 
