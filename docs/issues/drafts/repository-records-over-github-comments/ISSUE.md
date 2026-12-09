@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/repository-records-over-github-comments/ISSUE.md
 branch: "agents-md-source-of-truth-rule-spec"
 related-pr: null
-last-updated-utc: "2026-12-09 16:34"
+last-updated-utc: "2026-12-09 20:16"
 semantic-links:
   skill-links:
     - create-issue
@@ -251,11 +251,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status      | Task (intent)                                                                                     | Expected output                                                                                                     | Verified by                                       | Depends on |
 | --- | ----------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------- |
-| T0  | IN_PROGRESS | Draft this spec and open the spec-only PR, so the rule's wording is reviewed before it ships      | Spec PR merged into `develop`, before any `AGENTS.md` edit                                                          | Merge state of the PR; review audit record        | none       |
-| T1  | TODO        | Add the rule to "Engineering Policies" in `AGENTS.md`, so every agent session sees it             | Item 9 with the text under "Proposed rule"; policies 1 to 8 unchanged; the list stays numbered                      | AC1 to AC3; `linter all`; manual scenario M1      | T0         |
-| T2  | TODO        | Narrow the "GitHub interfaces" wording in `docs/agents/orchestration.md` so it does not contradict the rule | One sentence that points to policy 9 and says "GitHub interfaces" means live state                           | AC4; `linter all`                                 | T1         |
-| T3  | TODO        | Re-run the duplication search on the implementation branch, where T1, T2 and T4 are present, and record the result, so the rule has one statement | No other file repeats the rule; the result is in the Progress Log and in `manual-verification-evidence.md` V3       | AC5 and AC6; manual scenarios M2 and M3          | T1, T2, T4 |
-| T4  | TODO        | Amend "Authority and terminology" in the AI agent context ADR, so "standard interfaces" cannot be read as ranking GitHub content with tracked documents | The clarifying text in tier 1, an `Amendments` entry and a banner under the title; the decision, date and alternatives unchanged | AC7; `linter all`                                 | T1         |
+| T0  | DONE        | Draft this spec and open the spec-only PR, so the rule's wording is reviewed before it ships      | Spec PR merged into `develop`, before any `AGENTS.md` edit                                                          | Merge state of the PR; review audit record        | none       |
+| T1  | DONE        | Add the rule to "Engineering Policies" in `AGENTS.md`, so every agent session sees it             | Item 9 with the text under "Proposed rule"; policies 1 to 8 unchanged; the list stays numbered                      | AC1 to AC3; `linter all`; manual scenario M1      | T0         |
+| T2  | DONE        | Narrow the "GitHub interfaces" wording in `docs/agents/orchestration.md` so it does not contradict the rule | One sentence that points to policy 9 and says "GitHub interfaces" means live state                           | AC4; `linter all`                                 | T1         |
+| T3  | DONE        | Re-run the duplication search on the implementation branch, where T1, T2 and T4 are present, and record the result, so the rule has one statement | No other file repeats the rule; the result is in the Progress Log and in `manual-verification-evidence.md` V3       | AC5 and AC6; manual scenarios M2 and M3          | T1, T2, T4 |
+| T4  | DONE        | Amend "Authority and terminology" in the AI agent context ADR, so "standard interfaces" cannot be read as ranking GitHub content with tracked documents | The clarifying text in tier 1, an `Amendments` entry and a banner under the title; the decision, date and alternatives unchanged | AC7; `linter all`                                 | T1         |
 
 ## Commit Points
 
@@ -271,12 +271,12 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/repository-records-over-github-comments/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
+- [x] Spec reviewed and approved by user/maintainer
 - [ ] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Spec-only PR merged into `develop` before implementation
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -293,6 +293,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-09 14:02 UTC - Claude Code (Claude Sonnet 5.5) - Review round 5: the work plan has a classification reason, a justified strategy and, per task, an intent, an expected output, a verification and its dependencies (CodeRabbit finding) - `docs/pr-reviews/pr-3166-review/PR-REVIEW.md`
 - 2026-12-09 16:11 UTC - Claude Code (Claude Fable 5.2) - Maintainer decisions in the session, after the spec review: the rule stays item 9 (no change), and the ADR's "Authority and terminology" section is amended in place instead of stating a reading of "standard interfaces" here; added T4, AC7 and the amendment text - this file
 - 2026-12-09 16:34 UTC - Claude Code (Claude Fable 5.2) - Review round 6, approved by the maintainer beyond the five-round limit: T3 runs on the implementation branch, the proposed ADR text links to policy 9, and the M3 search finds a phrase wrapped across lines (three CodeRabbit findings) - `docs/pr-reviews/pr-3166-review/PR-REVIEW.md`
+- 2026-12-09 20:16 UTC - Claude Code (Claude Sonnet 5.5) - Implemented T1 (policy 9 in `AGENTS.md`), T2 (one sentence in `docs/agents/orchestration.md`) and T4 (amendment of the AI agent context ADR, with banner and `Amendments` entry) as three commits; ran T3 and manual scenarios M1 to M3 and recorded them in `manual-verification-evidence.md`. Deviations: M2 ran on the PR 3166 review comment that this work acted on, because no past EPIC comment with a decision was found; the spec stays in `docs/issues/drafts/` and the "spec move to `open/`" part of the T3 commit point is not done, because the move needs a GitHub issue number and none exists. No retrospective: the one design change (amend the ADR) was decided during the spec review and is already in the spec, and the two deviations are recorded here and in the evidence. Acceptance criteria are left unchecked for the task reviewer - `manual-verification-evidence.md`
 
 ## Acceptance Criteria
 
@@ -326,9 +327,9 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario                                       | Human-oriented command/steps                                                                                                              | Expected Result                                                                                  | Status | Evidence                                     |
 | --- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------ | -------------------------------------------- |
-| M1  | Read the rule against the three live skills    | Read policy 9 beside `merge-pull-request` (`ACK`), `process-pr-review` (thread state) and `wait-for-pr-review`                           | No instruction in those skills is contradicted by policy 9                                       | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | Walk through a decision found only in a comment | Take a past EPIC comment that holds a decision and apply policy 9 step by step                                                           | The steps name the owning record (spec or ADR), the provenance link and no other action          | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | Search for repeated text                        | From the repository root on the implementation branch: `grep -r -l -z -i -E -e 'source[[:space:]]+of[[:space:]]+truth' -e 'secondary[[:space:]]+source' --include="*.md" --exclude-dir='*repository-records-over-github-comments' --exclude-dir=.git --exclude-dir=target .` (covers root, package-local and `docs/` documents; `-z` reads each file as one record, so a phrase wrapped across lines is found, and `-l` lists the files to read) | Every listed file is read at each place the phrase occurs. The one accepted occurrence of the rule text is policy 9 in `AGENTS.md`; the amended ADR section defines the tier and links to the policy (AC7); every hit in another document is unrelated, states live state (for example the review-thread data that `process-pr-review` calls authoritative), sits in an archived record under `docs/issues/closed/`, or only links to that policy, and none repeats the rule text | TODO   | `manual-verification-evidence.md` section V3 |
+| M1  | Read the rule against the three live skills    | Read policy 9 beside `merge-pull-request` (`ACK`), `process-pr-review` (thread state) and `wait-for-pr-review`                           | No instruction in those skills is contradicted by policy 9                                       | DONE   | `manual-verification-evidence.md` section V1 |
+| M2  | Walk through a decision found only in a comment | Take a past EPIC comment that holds a decision and apply policy 9 step by step                                                           | The steps name the owning record (spec or ADR), the provenance link and no other action          | DONE   | `manual-verification-evidence.md` section V2 |
+| M3  | Search for repeated text                        | From the repository root on the implementation branch: `grep -r -l -z -i -E -e 'source[[:space:]]+of[[:space:]]+truth' -e 'secondary[[:space:]]+source' --include="*.md" --exclude-dir='*repository-records-over-github-comments' --exclude-dir=.git --exclude-dir=target .` (covers root, package-local and `docs/` documents; `-z` reads each file as one record, so a phrase wrapped across lines is found, and `-l` lists the files to read) | Every listed file is read at each place the phrase occurs. The one accepted occurrence of the rule text is policy 9 in `AGENTS.md`; the amended ADR section defines the tier and links to the policy (AC7); every hit in another document is unrelated, states live state (for example the review-thread data that `process-pr-review` calls authoritative), sits in an archived record under `docs/issues/closed/`, or only links to that policy, and none repeats the rule text | DONE   | `manual-verification-evidence.md` section V3 |
 
 ### Acceptance Verification
 
@@ -356,7 +357,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: `Not needed`; see the progress-log entry of 2026-12-09 20:16 UTC.
 - If no retrospective is needed, add a concise progress-log entry explaining why the work had no
   material discovery.
 
