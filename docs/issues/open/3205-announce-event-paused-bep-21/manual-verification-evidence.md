@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/drafts/announce-event-paused-bep-21/ISSUE.md
-last-updated-utc: "2026-12-09 14:02"
+issue-spec: docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md
+last-updated-utc: "2026-12-09 19:13"
 ---
 
 <!-- cspell:ignore peerslee sqqqi fromhex recvfrom sendto settimeout -->
