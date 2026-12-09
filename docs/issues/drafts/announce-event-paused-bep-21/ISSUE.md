@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/announce-event-paused-bep-21/ISSUE.md
 branch: "announce-event-paused-bep-21-spec"
 related-pr: null
-last-updated-utc: "2026-12-09 18:16"
+last-updated-utc: "2026-12-09 18:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -317,7 +317,7 @@ decides the verdict:
 | Parity (rule 7) | the same event values through both protocols up to accept or refuse | `paused` / 4 accepted on both, unknown / 5 refused on both | all refused on both |
 
 Where the parity test lives follows what the `num_want` issue decides for its own parity test
-([num-want-parity](../num-want-parity/ISSUE.md), decision D5); this issue does not choose a second
+([num-want-parity](../../open/3173-num-want-parity/ISSUE.md), decision D5); this issue does not choose a second
 place.
 
 ## Implementation Plan
