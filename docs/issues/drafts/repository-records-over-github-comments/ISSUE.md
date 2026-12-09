@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/repository-records-over-github-comments/ISSUE.md
 branch: "agents-md-source-of-truth-rule-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 16:45"
+last-updated-utc: "2026-12-09 13:46"
 semantic-links:
   skill-links:
     - create-issue
@@ -71,7 +71,8 @@ the starting point:
 
 ### In Scope
 
-- A new numbered item in the "Engineering Policies" section of `AGENTS.md`, next to policy 6.
+- A new numbered item in the "Engineering Policies" section of `AGENTS.md`, as item 9, appended after policy 8 so that policies 7 and 8, which draft specs cite by number,
+  keep their numbers; it is related to policies 6 and 7 in subject, not in position.
 - One clarifying sentence in `docs/agents/orchestration.md`, which today says "GitHub interfaces
   remain the authoritative sources" without separating live state from decisions.
 - A note for the maintainer about his personal instructions (below). No edit to them.
@@ -216,7 +217,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                                                    | Notes / Expected Output                                                           |
 | --- | ------ | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| T0  | DONE   | Draft this spec and open the spec-only PR                               | Spec PR merged into `develop` before any `AGENTS.md` edit.                        |
+| T0  | IN_PROGRESS | Draft this spec and open the spec-only PR                          | Done when the spec PR is merged into `develop`, before any `AGENTS.md` edit.      |
 | T1  | TODO   | Add item 9 to "Engineering Policies" in `AGENTS.md`                     | Text per "Proposed rule"; the policy list stays numbered and each item short.     |
 | T2  | TODO   | Add a one-sentence pointer in `docs/agents/orchestration.md`            | The "authoritative sources" sentence points to policy 9 for decisions vs. live state and says "GitHub interfaces" means live state. |
 | T3  | TODO   | Re-run the duplication search on `develop` and record the result        | No other file repeats the rule; findings recorded in the Progress Log.            |
@@ -249,6 +250,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 ### Progress Log
 
 - 2026-12-03 16:45 UTC - Claude Code (Claude Sonnet 5.5) - Drafted the spec after reading `AGENTS.md`, the `create-issue` skill, the review skills and the ADR on agent context governance; refined the coordinator's four-point proposal (see "Where this refines the recommended proposal") - this file
+- 2026-12-03 16:42 UTC - Claude Code (Claude Sonnet 5.5) - Review round 1: AC5 and M3 exempt this spec (CodeRabbit finding) - `docs/pr-reviews/pr-3166-review/PR-REVIEW.md`
+- 2026-12-03 16:54 UTC - Claude Code (Claude Sonnet 5.5) - Review round 2: M3 uses two `-e` patterns and searches every Markdown file from the repository root - same audit record
+- 2026-12-03 17:07 UTC - Claude Code (Claude Sonnet 5.5) - Review round 3: M3 accepts policy 9 in `AGENTS.md` as the owning record - same audit record
+- 2026-12-09 13:46 UTC - Claude Code (Claude Sonnet 5.5) - Review round 4: processed the eleven findings of review 6175160930 by da2ce7 (M3 hits and exclusion pattern, `ACK` waiver as live state, data-not-decision condition in the rule text, provenance of premises, ADR "standard interfaces", length fallback, policy placement, T0 status, this log) - same audit record
 
 ## Acceptance Criteria
 
