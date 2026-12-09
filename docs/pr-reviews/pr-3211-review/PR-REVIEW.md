@@ -147,7 +147,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Current-tree verification: Ran `cargo test -q -p torrust-tracker-core reproduction_f3 -- --nocapture` on the stable toolchain with the temporary test, then restored `peer_key.rs` (`git status` clean for it); read the evidence file and the Bug-Fix Process section.
 - Resolution reference: docs(issues): [review] fix: the Key deserialization spec records the initial reproduction in manual-verification-evidence.md
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F7
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4863488332
 
 ## Processing Log
 
@@ -161,6 +161,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - 2026-12-09 20:43 UTC - Started round 4 for review `coderabbitai[bot]` 6268850037 (one inline finding, F6, valid). Checks of head 3635863 (CodeRabbit, Docs Lint) were green.
 - 2026-12-09 20:46 UTC - Pushed the F6 fix and the audit, replied and resolved the thread; no unresolved thread remains.
 - 2026-12-09 20:51 UTC - Started round 5 for review `coderabbitai[bot]` 6268935081 (reply in the F3 thread): it answers the F5 decline with `fix-bug`'s reproduce-before-review rule, which is right; recorded as F7 (a re-raise of F5), FIXED, and the F5 decision is reversed.
+- 2026-12-09 20:54 UTC - Pushed the F7 fix and the audit and replied in the F3 thread, which stays resolved; no unresolved thread remains.
 
 ## Completion Rules
 
