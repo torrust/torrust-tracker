@@ -63,8 +63,9 @@ One row for each independent concern: F1 from the inline comment of the review `
 - Current-tree verification: Read the checklist rules (`MET`, `OPEN`, `NONE`), row 3 and the state list in `docs/issues/open/2583-1669-first-publish-of-workspace-crates/ISSUE.md`: they agree, and no other row changed.
 - Resolution reference: docs(issues): [review] fix: the #2583 checklist marks the http-protocol testing gate OPEN for #3192
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3193#discussion_r4859892344
 
 ## Processing Log
 
 - 2026-12-09 16:22 UTC - Started audit for review `coderabbitai[bot]` 6264481420 (one inline finding). CodeRabbit comment 7557783094 is its "review in progress" placeholder with no finding. Review `claude[bot]` 6264398549 ("automated review is disabled" for forks) is not from a listed reviewer account and was not processed.
+- 2026-12-09 16:27 UTC - Pushed the fix and the audit, replied on the F1 thread and resolved it; no unresolved thread remains.
