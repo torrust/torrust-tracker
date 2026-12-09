@@ -1,3 +1,11 @@
+---
+spec-path: docs/issues/closed/3095-peerkey-expiry-by-construction/test-design-review.md
+last-updated-utc: "2026-12-09 18:06"
+semantic-links:
+  related-artifacts:
+    - docs/issues/closed/3095-peerkey-expiry-by-construction/ISSUE.md
+---
+
 # Test Design Review
 
 ## T3 - `KeyExpiry` Constructor and Serde

@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md
-last-updated-utc: "2026-12-09 09:25"
+issue-spec: docs/issues/closed/3095-peerkey-expiry-by-construction/ISSUE.md
+last-updated-utc: "2026-12-09 18:06"
 ---
 
 # Manual Verification Evidence - Issue #3095
