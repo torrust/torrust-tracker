@@ -290,7 +290,7 @@ Every commit is signed (GPG) with a Conventional Commit message scoped to the pa
 
 - `linter all`
 - `cargo test -p torrust-tracker-http-protocol`
-- `cargo test -p torrust-axum-http-server` (compact announce contract tests)
+- `cargo test -p torrust-tracker-axum-http-server` (compact announce contract tests)
 - `cargo test -p torrust-tracker-client` (the console package)
 - `cargo machete`; pre-push checks when applicable
 
