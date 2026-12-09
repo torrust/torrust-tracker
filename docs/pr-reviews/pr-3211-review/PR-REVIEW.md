@@ -117,9 +117,9 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Concern: Raised in comment r4862968066 of that review, a reply inside the F3 thread (so the row is review-anchored): after the F3 fix, M2 is still `TODO` and `manual-verification-evidence.md` does not exist.
 - Solution: None. This is a spec-only PR: manual scenarios run during implementation, and the issue template says to create `manual-verification-evidence.md` from its template when the scenarios are executed. The spec already names the file in the Bug-Fix Process, Regression Test Strategy and the M1 and M2 evidence cells.
 - Current-tree verification: Read the Verification Plan notes of `docs/templates/ISSUE.md` ("Create `manual-verification-evidence.md` ... when executing these scenarios") and the M1 and M2 rows of the spec (status `TODO`, evidence sections V1 and V2).
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3211#discussion_PENDING_F5
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4863131954
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F5
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4863131954
 
 ## Processing Log
 
@@ -129,6 +129,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - 2026-12-09 20:19 UTC - Started round 2 for review `coderabbitai[bot]` 6268400501: its reply in the F2 thread says the F2 fix is incomplete and raises F4 (a re-raise of F2 for T4 and M2).
 - 2026-12-09 20:22 UTC - Pushed the F4 fix and the audit and replied in the F2 thread, which stays resolved; no unresolved thread remains.
 - 2026-12-09 20:26 UTC - Started round 3 for review `coderabbitai[bot]` 6268408445 (reply in the F3 thread): it asks for the manual-verification evidence file now; recorded as F5, NO_ACTION (the file is created when the scenarios run, at implementation).
+- 2026-12-09 20:30 UTC - Pushed the round 3 audit and replied in the F3 thread (`Superseded by F3`), which stays resolved; no unresolved thread remains.
 
 ## Completion Rules
 
