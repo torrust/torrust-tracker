@@ -24,7 +24,9 @@ semantic-links:
 This guide makes the relationships between the repository's custom agents explicit. It is a
 portable process model, not a runtime controller. The agent definitions in `.claude/agents/`,
 `AGENTS.md`, skills, scripts, tests, and GitHub interfaces remain the authoritative sources for a
-particular task.
+particular task. GitHub interfaces are authoritative for live state only (assignment, CI results,
+merge state); decisions and scope live in tracked documents, as
+[Engineering Policy 9](../../AGENTS.md) in `AGENTS.md` says.
 
 The [`orchestrator`](../../.claude/agents/orchestrator.md) leads the delivery of one issue. It is the
 session the contributor talks to, not an agent that another session starts, so it can ask the
