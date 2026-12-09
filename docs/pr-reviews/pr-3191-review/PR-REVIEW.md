@@ -36,10 +36,10 @@ Reviews processed: coderabbitai[bot] 6264371802 (COMMENTED; F1 to F4, inline). T
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3191-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3191-f2 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3191-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3191-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3191-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3191-f2 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3191-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3191-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -54,7 +54,7 @@ Reviews processed: coderabbitai[bot] 6264371802 (COMMENTED; F1 to F4, inline). T
 - Current-tree verification: Read `packages/http-core/src/statistics/event/listener.rs` (test `it_should_apply_the_metrics_policy_to_a_drained_event`: an event of a metrics-disabled instance is not counted); read the register row and the consequence bullet of `docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md`.
 - Resolution reference: docs(issues): [#3163] apply the review findings of PR 3191 to the scrape cap spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3191#discussion_r4859795456
 
 ### F2 - The parity test cannot fail before T4
 
@@ -67,7 +67,7 @@ Reviews processed: coderabbitai[bot] 6264371802 (COMMENTED; F1 to F4, inline). T
 - Current-tree verification: Read the T5 row of `docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md`.
 - Resolution reference: docs(issues): [#3163] apply the review findings of PR 3191 to the scrape cap spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3191#discussion_r4859796003
 
 ### F3 - "Values past the cap are not read" is too broad
 
@@ -80,7 +80,7 @@ Reviews processed: coderabbitai[bot] 6264371802 (COMMENTED; F1 to F4, inline). T
 - Current-tree verification: Read `extract_scrape_from` in `packages/axum-http-server/src/v1/extractors/scrape_request.rs` (`parse::<Query>()` before `Scrape::try_from`) and `packages/http-protocol/src/v1/query.rs` (`FromStr for Query` parses every parameter; `FromStr for NameValuePair` returns `ParseQueryError::InvalidParam` unless the split on `=` gives two parts).
 - Resolution reference: docs(issues): [#3163] apply the review findings of PR 3191 to the scrape cap spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3191#discussion_r4859796555
 
 ### F4 - M1 cannot show the event of a manual request while T7 is deferred
 
@@ -93,11 +93,12 @@ Reviews processed: coderabbitai[bot] 6264371802 (COMMENTED; F1 to F4, inline). T
 - Current-tree verification: Read the manual scenarios table, AC6 and "Risks and Trade-offs" of `docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md`.
 - Resolution reference: docs(issues): [#3163] apply the review findings of PR 3191 to the scrape cap spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3191#discussion_r4859797238
 
 ## Processing Log
 
 - 2026-12-09 16:17 UTC - Created this record before the first reply. The four findings were checked against the tree and fixed in one signed spec commit; replies and thread resolution follow the push.
+- 2026-12-09 16:21 UTC - Pushed the spec fix commit and this record; `git ls-remote` showed the pushed head, the commit `docs(pr-reviews): record the review round of PR 3191`. Replied on the four threads and resolved them; a GraphQL refresh shows 4 threads and 0 unresolved. This update stays local and goes up with the next push of the branch.
 
 ## Completion Rules
 
