@@ -299,7 +299,7 @@ Every commit is signed (GPG) with a Conventional Commit message scoped to the pa
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1 | Reproduce F2 and F3 before the fix | Throwaway test at the public API, run with `cargo test -p torrust-tracker-http-protocol --test probe_tmp -- --nocapture` | Panic at lengths 0 and 5; IPv6 peer and stray bytes lost | DONE | `manual-verification-evidence.md` section V1 |
-| M2 | Like-for-like recheck after the last production change | Same test adapted to the new API | No panic or a typed error; IPv6 peer returned; partial entry reported | TODO | `manual-verification-evidence.md` section V3 |
+| M2 | Like-for-like recheck after the last production change | Same test adapted to the new API, run with two inputs: (1) valid entries, one IPv4 in `peers` and one IPv6 in `peers6`; (2) the V1 input, with 3 stray bytes after the IPv4 entry | (1) no panic, both peers returned; (2) no panic, the typed error that names `peers`, its length and the entry size (Q4) | TODO | `manual-verification-evidence.md` section V3 |
 | M3 | `tracker-client` prints decoded compact peers | Run the tracker locally, announce one peer, then `cargo run --bin tracker_client -- http announce http://127.0.0.1:7070 <info-hash> --compact 1` | JSON with `peers` as address strings, no `peers6` | TODO | `manual-verification-evidence.md` section V4 |
 
 Notes: the probe is a temporary test, not a maintained one; the maintained tests are the unit tests
