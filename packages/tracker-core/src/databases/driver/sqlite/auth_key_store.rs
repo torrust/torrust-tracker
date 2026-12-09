@@ -96,14 +96,13 @@ impl AuthKeyStore for Sqlite {
 #[cfg(test)]
 mod tests {
     use rstest::rstest;
-    use torrust_clock::DurationSinceUnixEpoch;
 
     use super::Sqlite;
     use crate::authentication::{Key, PeerKey};
     use crate::databases::AuthKeyStore;
     use crate::databases::driver::sqlite::fixture::{execute, failure_variant, migrated_store};
     use crate::databases::error::Error;
-    use crate::test_helpers::tests::EphemeralConfiguration;
+    use crate::test_helpers::tests::{EphemeralConfiguration, key_expiry};
 
     const A_KEY: &str = "YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ";
     const A_KEY_SQL: &str = "'YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ'";
@@ -197,26 +196,6 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn it_should_refuse_to_add_a_key_that_expires_after_the_largest_stored_timestamp() {
-        // Arrange
-        let (store, _ephemeral) = migrated_store().await;
-        let key = PeerKey {
-            key: a_key(),
-            valid_until: Some(DurationSinceUnixEpoch::from_secs(u64::MAX)),
-        };
-
-        // Act
-        let result = store.add_key_to_keys(&key).await;
-
-        // Assert
-        assert!(matches!(result, Err(Error::MalformedDatabaseRecord { .. })), "got {result:?}");
-        assert!(
-            store.load_keys().await.unwrap().is_empty(),
-            "a refused key must not be stored"
-        );
-    }
-
-    #[tokio::test]
     async fn it_should_refuse_to_add_a_key_that_is_already_stored_and_keep_the_stored_one() {
         // Arrange
         let (store, _ephemeral) = migrated_store().await;
@@ -227,7 +206,7 @@ mod tests {
         store.add_key_to_keys(&stored).await.unwrap();
         let duplicate = PeerKey {
             key: a_key(),
-            valid_until: Some(DurationSinceUnixEpoch::from_secs(1_700_000_000)),
+            valid_until: Some(key_expiry(1_700_000_000)),
         };
 
         // Act

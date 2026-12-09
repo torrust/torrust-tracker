@@ -94,11 +94,11 @@ impl InMemoryKeyRepository {
 mod tests {
 
     mod the_in_memory_key_repository_should {
-        use std::time::Duration;
 
         use crate::authentication::PeerKey;
         use crate::authentication::key::Key;
         use crate::authentication::key::repository::in_memory::InMemoryKeyRepository;
+        use crate::test_helpers::tests::key_expiry;
 
         #[tokio::test]
         async fn not_print_the_keys_it_holds_in_its_debug_output() {
@@ -122,7 +122,7 @@ mod tests {
 
             let new_peer_key = PeerKey {
                 key: Key::new("YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ").unwrap(),
-                valid_until: Some(Duration::new(9999, 0)),
+                valid_until: Some(key_expiry(9999)),
             };
 
             repository.insert(&new_peer_key).await;
@@ -138,7 +138,7 @@ mod tests {
 
             let new_peer_key = PeerKey {
                 key: Key::new("YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ").unwrap(),
-                valid_until: Some(Duration::new(9999, 0)),
+                valid_until: Some(key_expiry(9999)),
             };
 
             repository.insert(&new_peer_key).await;
@@ -156,7 +156,7 @@ mod tests {
 
             let expected_peer_key = PeerKey {
                 key: Key::new("YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ").unwrap(),
-                valid_until: Some(Duration::new(9999, 0)),
+                valid_until: Some(key_expiry(9999)),
             };
 
             repository.insert(&expected_peer_key).await;
@@ -172,7 +172,7 @@ mod tests {
 
             let new_peer_key = PeerKey {
                 key: Key::new("YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ").unwrap(),
-                valid_until: Some(Duration::new(9999, 0)),
+                valid_until: Some(key_expiry(9999)),
             };
 
             repository.insert(&new_peer_key).await;
@@ -190,14 +190,14 @@ mod tests {
 
             let old_peer_key = PeerKey {
                 key: Key::new("YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ").unwrap(),
-                valid_until: Some(Duration::new(9999, 0)),
+                valid_until: Some(key_expiry(9999)),
             };
 
             repository.insert(&old_peer_key).await;
 
             let new_peer_key = PeerKey {
                 key: Key::new("kqdVKHlKKWXzAideqI5gvjBP4jdbe5dW").unwrap(),
-                valid_until: Some(Duration::new(9999, 0)),
+                valid_until: Some(key_expiry(9999)),
             };
 
             repository.reset_with(vec![new_peer_key.clone()]).await;

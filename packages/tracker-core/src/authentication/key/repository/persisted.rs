@@ -78,12 +78,10 @@ mod tests {
 
     mod the_persisted_key_repository_should {
 
-        use std::time::Duration;
-
         use crate::authentication::key::repository::persisted::DatabaseKeyRepository;
         use crate::authentication::{Key, PeerKey};
         use crate::databases::setup::initialize_database;
-        use crate::test_helpers::tests::ephemeral_configuration;
+        use crate::test_helpers::tests::{ephemeral_configuration, key_expiry};
 
         #[tokio::test]
         async fn persist_a_new_peer_key() {
@@ -95,7 +93,7 @@ mod tests {
 
             let peer_key = PeerKey {
                 key: Key::new("YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ").unwrap(),
-                valid_until: Some(Duration::new(9999, 0)),
+                valid_until: Some(key_expiry(9999)),
             };
 
             let result = repository.add(&peer_key).await;
@@ -115,7 +113,7 @@ mod tests {
 
             let peer_key = PeerKey {
                 key: Key::new("YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ").unwrap(),
-                valid_until: Some(Duration::new(9999, 0)),
+                valid_until: Some(key_expiry(9999)),
             };
 
             let _unused = repository.add(&peer_key).await;
@@ -137,7 +135,7 @@ mod tests {
 
             let peer_key = PeerKey {
                 key: Key::new("YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ").unwrap(),
-                valid_until: Some(Duration::new(9999, 0)),
+                valid_until: Some(key_expiry(9999)),
             };
 
             let _unused = repository.add(&peer_key).await;

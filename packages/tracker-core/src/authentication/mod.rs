@@ -118,6 +118,7 @@ mod tests {
                     instantiate_keys_manager_and_authentication, private_tracker_configuration,
                     private_tracker_configuration_with_keys_expiration_check_disabled,
                 };
+                use crate::test_helpers::tests::key_expiry_at;
 
                 #[tokio::test]
                 async fn it_should_authenticate_a_peer_with_the_key() {
@@ -144,7 +145,10 @@ mod tests {
                     let past_timestamp = Duration::ZERO;
 
                     let peer_key = keys_manager
-                        .add_expiring_peer_key(Key::new("YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ").unwrap(), Some(past_timestamp))
+                        .add_expiring_peer_key(
+                            Key::new("YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ").unwrap(),
+                            Some(key_expiry_at(past_timestamp)),
+                        )
                         .await
                         .unwrap();
 

@@ -10,8 +10,7 @@ use std::fmt;
 use std::sync::Arc;
 use std::time::Duration;
 
-use torrust_clock::DurationSinceUnixEpoch;
-
+use super::key::KeyExpiry;
 use super::key::repository::in_memory::InMemoryKeyRepository;
 use super::key::repository::persisted::DatabaseKeyRepository;
 use super::{Key, PeerKey, key};
@@ -206,8 +205,7 @@ impl KeysHandler {
     /// # Parameters
     ///
     /// - `key`: The pre-generated key.
-    /// - `valid_until`: An optional timestamp (as a duration since the Unix
-    ///   epoch) after which the key expires.
+    /// - `valid_until`: An optional expiry after which the key is no longer valid.
     ///
     /// # Errors
     ///
@@ -216,7 +214,7 @@ impl KeysHandler {
     pub(crate) async fn add_expiring_peer_key(
         &self,
         key: Key,
-        valid_until: Option<DurationSinceUnixEpoch>,
+        valid_until: Option<KeyExpiry>,
     ) -> Result<PeerKey, databases::error::Error> {
         let peer_key = PeerKey { key, valid_until };
 
@@ -352,6 +350,7 @@ mod tests {
             use crate::authentication::handler::tests::the_keys_handler_when_the_tracker_is_configured_as_private::{
                 instantiate_keys_handler, private_tracker_configuration,
             };
+            use crate::test_helpers::tests::key_expiry_at;
 
             #[tokio::test]
             async fn it_should_generate_the_key() {
@@ -365,7 +364,7 @@ mod tests {
 
                 assert_eq!(
                     peer_key.valid_until,
-                    Some(CurrentClock::now_add(&Duration::from_secs(100)).unwrap())
+                    Some(key_expiry_at(CurrentClock::now_add(&Duration::from_secs(100)).unwrap()))
                 );
             }
 
@@ -387,6 +386,7 @@ mod tests {
                 };
                 use crate::databases::{self, AuthKeyStore};
                 use crate::error::PeerKeyError;
+                use crate::test_helpers::tests::key_expiry_at;
 
                 #[tokio::test]
                 async fn it_should_add_a_randomly_generated_key() {
@@ -403,7 +403,7 @@ mod tests {
 
                     assert_eq!(
                         peer_key.valid_until,
-                        Some(CurrentClock::now_add(&Duration::from_secs(100)).unwrap())
+                        Some(key_expiry_at(CurrentClock::now_add(&Duration::from_secs(100)).unwrap()))
                     );
                 }
 
@@ -427,7 +427,7 @@ mod tests {
                     clock::Stopped::local_set(&Duration::from_secs(0));
 
                     // The key should be valid the next 60 seconds.
-                    let expected_valid_until = clock::Stopped::now_add(&Duration::from_secs(60)).unwrap();
+                    let expected_valid_until = key_expiry_at(clock::Stopped::now_add(&Duration::from_secs(60)).unwrap());
 
                     let mut database_mock = mock_auth_key_store();
                     database_mock
@@ -472,6 +472,7 @@ mod tests {
                 use crate::authentication::{Key, PeerKey};
                 use crate::databases::{self, AuthKeyStore};
                 use crate::error::PeerKeyError;
+                use crate::test_helpers::tests::key_expiry_at;
 
                 #[tokio::test]
                 async fn it_should_add_a_pre_generated_key() {
@@ -490,7 +491,7 @@ mod tests {
                         peer_key,
                         PeerKey {
                             key: Key::new("YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ").unwrap(),
-                            valid_until: Some(CurrentClock::now_add(&Duration::from_secs(100)).unwrap()),
+                            valid_until: Some(key_expiry_at(CurrentClock::now_add(&Duration::from_secs(100)).unwrap())),
                         }
                     );
                 }
@@ -530,7 +531,7 @@ mod tests {
                     clock::Stopped::local_set(&Duration::from_secs(0));
 
                     // The key should be valid the next 60 seconds.
-                    let expected_valid_until = clock::Stopped::now_add(&Duration::from_secs(60)).unwrap();
+                    let expected_valid_until = key_expiry_at(clock::Stopped::now_add(&Duration::from_secs(60)).unwrap());
                     let expected_peer_key = PeerKey {
                         key: Key::new("YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ").unwrap(),
                         valid_until: Some(expected_valid_until),

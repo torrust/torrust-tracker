@@ -105,7 +105,7 @@ mod tests {
     use super::Mysql;
     use crate::databases::driver::tests::{run_maximum_key_expiry_test, run_tests};
     use crate::databases::traits::Database;
-    use crate::test_helpers::tests::random_info_hash;
+    use crate::test_helpers::tests::{key_expiry, random_info_hash};
 
     #[derive(Debug, Default)]
     struct StoppedMysqlContainer {}
@@ -396,11 +396,11 @@ mod tests {
             .expect("the key stored before the upgrade should be kept");
         assert_eq!(
             kept_key_at_the_limit.valid_until,
-            Some(std::time::Duration::from_secs(LARGEST_EXPIRY_OF_THE_LEGACY_COLUMN))
+            Some(key_expiry(LARGEST_EXPIRY_OF_THE_LEGACY_COLUMN))
         );
 
         let mut key_after_2038 = crate::authentication::key::generate_permanent_key();
-        key_after_2038.valid_until = Some(std::time::Duration::from_secs(4_294_967_296));
+        key_after_2038.valid_until = Some(key_expiry(4_294_967_296));
         driver
             .add_key_to_keys(&key_after_2038)
             .await
