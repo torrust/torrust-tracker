@@ -25,6 +25,20 @@ cargo llvm-cov clean --workspace
 cargo llvm-cov -p torrust-tracker-http-protocol --all-features --json --output-path .tmp/http-protocol-coverage/aggregate.json
 ```
 
+Each table total is the sum of the per-file summaries whose path contains `packages/http-protocol/src/`
+(the in-file `#[cfg(test)]` helpers are inside those files, so they are counted). The same filter over
+`aggregate.json` gives the aggregate row; it prints `{"files":15,"lines":"1221/1500","regions":"1342/1647","functions":"178/228"}`
+for both reports at the measured commit:
+
+```console
+jq -c '[.data[0].files[] | select(.filename | contains("packages/http-protocol/src/")) | .summary]
+  | {files: length,
+     lines: "\(map(.lines.covered) | add)/\(map(.lines.count) | add)",
+     regions: "\(map(.regions.covered) | add)/\(map(.regions.count) | add)",
+     functions: "\(map(.functions.covered) | add)/\(map(.functions.count) | add)"}' \
+  .tmp/http-protocol-coverage/unit.json
+```
+
 | Scope | Tests | Lines | Regions | Functions |
 | --- | ---: | ---: | ---: | ---: |
 | Unit-only (`--all-features --lib`) | 97 unit | 1,221 / 1,500 (81.40%) | 1,342 / 1,647 (81.48%) | 178 / 228 (78.07%) |
