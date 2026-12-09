@@ -1,6 +1,6 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/drafts/compact-peer-decoding/ISSUE.md
+issue-spec: docs/issues/open/3207-compact-peer-decoding/ISSUE.md
 last-updated-utc: "2026-12-09 18:12"
 ---
 
