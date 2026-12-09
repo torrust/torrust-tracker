@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3201-3194-specs-closed-legacy-issues/ISSUE.md
-last-updated-utc: "2026-12-09 19:04"
+issue-spec: docs/issues/closed/3201-3194-specs-closed-legacy-issues/ISSUE.md
+last-updated-utc: "2026-12-09 20:24"
 ---
 
 # Manual Verification Evidence
