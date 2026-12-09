@@ -55,6 +55,8 @@ One row for each independent concern, from CodeRabbit inline comments (round 1: 
 | F5 | review-finding:pr-3182-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3182-f6 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3182-f7 | coderabbitai[bot] | Minor | correctness | RE_RAISE_OF:F1 | FIXED | RESOLVED |
+| F8 | review-finding:pr-3182-f8 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F9 | review-finding:pr-3182-f9 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -149,6 +151,32 @@ One row for each independent concern, from CodeRabbit inline comments (round 1: 
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4861969591
 
+### F8 - The completeness guard looped over a hand-kept list
+
+- PR number: 3182
+- Source review ID: 6267432713
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4862163602
+- Concern: A loop over a hand-maintained list does not detect a new extractor whose key is not added to the list, so the claim that the loop catches every new parameter does not hold.
+- Solution: The design now names one authoritative set in `announce.rs`, built from the existing name constants, that the parser checks before any extractor and that the completeness test iterates. It states what no test catches (an extractor that reads a key outside the set and discards the error, or uses `get_param_vec`). P-10 says it covers exactly that set, P-11 pins the set to the ten names, and P-4 and P-5 follow from the up-front check.
+- Current-tree verification: Read the "One place for the rule" bullet and rows P-4, P-5, P-10 and P-11 of ISSUE.md; `grep -n '^const' packages/http-protocol/src/v1/requests/announce.rs` lists the ten name constants the set is built from.
+- Resolution reference: docs(issues): name one announce parameter set and make the red phase compile
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F9 - The red tests could not compile before the API change
+
+- PR number: 3182
+- Source review ID: 6267432713
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4862163626
+- Concern: Q-1 and Q-2 expect `Ok(Some)` and `Ok(None)`, but `get_param` returns `Option` until T3, so the T2 tests would fail to compile, not fail on behavior.
+- Solution: T2 now starts with API scaffolding and no behavior change (a `Result` that is always `Ok`, the error type and variant, the authoritative set, callers compiling), then adds the tests, which compile and fail on behavior. T3 only changes behavior.
+- Current-tree verification: Read the T2 and T3 rows of the Implementation Plan in ISSUE.md.
+- Resolution reference: docs(issues): name one announce parameter set and make the red phase compile
+- Follow-up PR URL: NA
+- Reply URL: NA
+
 ## Processing Log
 
 - 2026-12-09 18:37 UTC - Started audit, before the first reply. Round 1: CodeRabbit review 6266375500 on head `99940eda5`, four inline findings.
@@ -159,6 +187,7 @@ One row for each independent concern, from CodeRabbit inline comments (round 1: 
 - 2026-12-09 18:53 UTC - Round 3: CodeRabbit review 6266921807 (a reply in the F1 thread, on head `17594df9b`, posted after F1 was resolved): finding F7, a re-raise of F1 on the Goal. Fixed in a commit.
 - 2026-12-09 18:57 UTC - Round 3 pushed and the reply to F7 posted in the F1 thread, which was already resolved; reply URL recorded.
 - 2026-12-09 19:00 UTC - The validator failed on F7 (its reply sits on the F1 thread root, not on the reviewer's reply comment); F7's Source URL was changed to the review URL so the row is review-anchored. The previous push carried the failing form.
+- 2026-12-09 19:30 UTC - Round 4: CodeRabbit review 6267432713 on head `67edc0a09`, findings F8 and F9; the maintainer said in the session to fix both. Fixed in one commit.
 
 ## Completion Rules
 
