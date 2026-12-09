@@ -44,11 +44,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-One row for each independent concern: F1 from the inline comment of the review `coderabbitai[bot]` submitted at 2026-12-09 16:20 UTC (review 6264481420).
+One row for each independent concern: F1 from the inline comment of the review `coderabbitai[bot]` submitted at 2026-12-09 16:20 UTC (review 6264481420). F2 from the reply `coderabbitai[bot]` posted in the F1 thread with review 6264659094 at 2026-12-09 16:29 UTC.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3193-f1 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3193-f2 | coderabbitai[bot] | Minor (inferred) | metadata | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -65,7 +66,21 @@ One row for each independent concern: F1 from the inline comment of the review `
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3193#discussion_r4859892344
 
+### F2 - The client-extraction prerequisite says none of its three crates has a sub-issue
+
+- PR number: 3193
+- Source review ID: 6264659094
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3193#discussion_r4859914192
+- Concern: The #2583 prerequisite about the client extraction (#2594) still said that none of `http-protocol`, `udp-protocol` and `client-lib` has a #1347 sub-issue, which contradicts #3192 and the F1 fix.
+- Solution: The sentence now says `http-protocol` has an open #1347 sub-issue (#3192) and `udp-protocol` and `client-lib` have none; the progress-log entry added for F1 names this change too. The historical log entry that counted 13 `NONE` crates on 2026-11-18 is left as written.
+- Current-tree verification: Searched `docs/issues/open/2583-1669-first-publish-of-workspace-crates/ISSUE.md` for "no #1347 sub", "none of" and the `NONE` cells: the only remaining statements about `http-protocol` say `OPEN` or name #3192, apart from the dated log entry.
+- Resolution reference: docs(issues): [review] fix: the #2583 client-extraction prerequisite names the open http-protocol sub-issue
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-09 16:22 UTC - Started audit for review `coderabbitai[bot]` 6264481420 (one inline finding). CodeRabbit comment 7557783094 is its "review in progress" placeholder with no finding. Review `claude[bot]` 6264398549 ("automated review is disabled" for forks) is not from a listed reviewer account and was not processed.
 - 2026-12-09 16:27 UTC - Pushed the fix and the audit, replied on the F1 thread and resolved it; no unresolved thread remains.
+- 2026-12-09 16:32 UTC - Started round 2 for review `coderabbitai[bot]` 6264659094: its reply in the F1 thread confirms F1 and raises F2. The thread was already resolved; F2 is answered in the same thread.
