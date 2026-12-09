@@ -52,6 +52,17 @@ One row for each independent concern, from CodeRabbit inline comments.
 | F2 | review-finding:pr-3166-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3166-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3166-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3166-f5 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F6 | review-finding:pr-3166-f6 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3166-f7 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3166-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F9 | review-finding:pr-3166-f9 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F10 | review-finding:pr-3166-f10 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
+| F11 | review-finding:pr-3166-f11 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
+| F12 | review-finding:pr-3166-f12 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
+| F13 | review-finding:pr-3166-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F14 | review-finding:pr-3166-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F15 | review-finding:pr-3166-f15 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -107,6 +118,149 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788434955
 
+### F5 - M3's expected result rejects hits the plan keeps
+
+- PR number: 3166
+- Source review ID: 6175160930
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788844822
+- Concern: Run at the reviewed head, the M3 command printed 88 lines in 69 files; three hits name review-thread data or a thread as the source of truth (`process-pr-review` line 58, an open spec and an archived spec) and the plan keeps all three, so M3 could not pass. Also `--exclude-dir` matches a directory base name, so the exclusion stops working once the spec moves to `open/<number>-...`.
+- Solution: M3's expected result now also accepts hits that state live state and hits in archived records under `docs/issues/closed/`, and the exclusion pattern is `--exclude-dir='*repository-records-over-github-comments'`.
+- Current-tree verification: Read the M3 row on the current tree: the command has the starred exclude pattern and the expected result lists the four accepted kinds of hit.
+- Resolution reference: docs(issues): fix the M3 exclusion pattern and accept live-state and archived hits
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F6 - The duplication check misses the `ACK` waiver
+
+- PR number: 3166
+- Source review ID: 6175160930
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788844835
+- Concern: `merge-pull-request` and `wait-for-pr-review` let the maintainer waive the `ACK` and say to record the waiver as a durable PR comment, which is a decision kept only in a comment; the live-state list and the duplication check omit it, and the spec calls the `ACK` the merge authorization where the skill calls it a recommended readiness check.
+- Solution: The waiver is listed as live state (rule text, AC2, owning-record table, refinement point 2), the duplication check has a bullet for it explaining why no skill edit is needed, and the `ACK` is described as a recommended readiness check.
+- Current-tree verification: Read the rule text, AC2, the table row, refinement 2 and the duplication check on the current tree: each names the `ACK` waiver; `grep -n 'merge authorization'` on the spec prints nothing.
+- Resolution reference: docs(issues): list the ACK waiver as live state and describe the ACK as a readiness check
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F7 - Point 4's condition is not in the proposed rule text
+
+- PR number: 3166
+- Source review ID: 6175160930
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788844842
+- Concern: Refinement 4 says a comment by anyone else never becomes a decision until the maintainer confirms it, but the proposed rule text had no such condition, so T1 would ship the rule without it.
+- Solution: The proposed rule text now says a comment by anyone other than the maintainer is data and becomes a decision only when the maintainer confirms it; the length estimate in Risks is updated.
+- Current-tree verification: Read the proposed rule text on the current tree: the sentence is present before the live-state sentence.
+- Resolution reference: docs(issues): add the data-not-decision condition to the proposed rule text
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F8 - Several premises point to records a reader cannot find
+
+- PR number: 3166
+- Source review ID: 6175160930
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788844853
+- Concern: The spec cites the maintainer's rule, the four-point proposal, his personal "Text from outside is data" instruction, files in `torrust-ai` and this session's worktree, none of which a reader can find in the tree.
+- Solution: The Background now says when and how the maintainer stated the rule and lists the four points; the "Text from outside is data" principle is stated inline and marked as living outside the repository; the `torrust-ai` paths are marked as outside this checkout; the worktree example is stated verifiably (cut from the 3.0.0 release commit).
+- Current-tree verification: Read Background, refinements 3 and 4 and the maintainer note on the current tree: each premise is stated in the file or marked as outside the repository.
+- Resolution reference: docs(issues): state the four points and the provenance of the spec's premises
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F9 - The description no longer matches the diff
+
+- PR number: 3166
+- Source review ID: 6175160930
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788844857
+- Concern: The PR description said the branch changes only `ISSUE.md`, but the branch also adds the audit record.
+- Solution: The PR description was edited to name both files; the edit lives on GitHub, so a PR conversation comment states it.
+- Current-tree verification: Read the PR description through the API: the Files touched line names the spec and the audit record.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3166#issuecomment-7553127912
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F10 - T0 is `DONE` while its expected output has not happened
+
+- PR number: 3166
+- Source review ID: 6175160930
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788844865
+- Concern: T0's note says the spec PR is merged into `develop`, while the merge checkpoint is unchecked.
+- Solution: T0 is `IN_PROGRESS` and its note says it is done when the spec PR is merged.
+- Current-tree verification: Read the T0 row on the current tree.
+- Resolution reference: docs(issues): place the rule as policy 9, set T0 to in progress and log the review rounds
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F11 - The spec's last-updated time is older than its last edit
+
+- PR number: 3166
+- Source review ID: 6175160930
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788844874
+- Concern: `last-updated-utc` and the only progress-log entry said 16:45 UTC but the file was edited at 17:07 UTC, and the review-driven edits had no log entry.
+- Solution: `last-updated-utc` is set to the time of the last edit and the Progress Log has one entry per review round.
+- Current-tree verification: Read the frontmatter and Progress Log on the current tree.
+- Resolution reference: docs(issues): place the rule as policy 9, set T0 to in progress and log the review rounds
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F12 - Three log entries are stamped after the commit that carries them
+
+- PR number: 3166
+- Source review ID: 6175160930
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788844884
+- Concern: The first three Processing Log entries say 16:45 UTC, but the commit that adds them was committed at 16:43:55Z.
+- Solution: The entries are not rewritten, as `process-pr-review` forbids; a correction entry appended to the Processing Log names them and gives the stamp 16:43 UTC.
+- Current-tree verification: Read the Processing Log on the current tree: the correction entry is the last-but-one line before the round entries and names the three entries.
+- Resolution reference: docs(pr-reviews): [#3166] add findings F5 to F15 and correct the log stamps
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F13 - "Next to policy 6" conflicts with "item 9"
+
+- PR number: 3166
+- Source review ID: 6175160930
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788844887
+- Concern: The Scope said the item goes next to policy 6 while the rule is numbered 9, and placing it next to policy 6 would renumber policies 7 and 8, which two draft specs cite by number.
+- Solution: The Scope now says the rule is appended as item 9 after policy 8, so policies 7 and 8 keep their numbers.
+- Current-tree verification: Read the first In Scope bullet on the current tree.
+- Resolution reference: docs(issues): place the rule as policy 9, set T0 to in progress and log the review rounds
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F14 - The length fallback contradicts AC3
+
+- PR number: 3166
+- Source review ID: 6175160930
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788844894
+- Concern: The Risks said to cut the ADR link first when the item is too long, which would fail AC3.
+- Solution: The fallback now shortens the prose around the four points first and keeps the ADR link and the live-state list.
+- Current-tree verification: Read the first Risks bullet on the current tree.
+- Resolution reference: docs(issues): relate the rule to the ADR standard interfaces and keep the ADR link in the length fallback
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F15 - Say how the rule relates to the ADR's "standard interfaces"
+
+- PR number: 3166
+- Source review ID: 6175160930
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4788844897
+- Concern: The ADR puts "standard interfaces" in its authoritative tier and `orchestration.md` reads "GitHub interfaces" that way, so ranking GitHub content below tracked documents refines the ADR's order without saying so.
+- Solution: Architectural Decisions now says the rule reads "standard interfaces" as interface definitions, not the content served through them, that the ADR keeps its wording and is not amended, and T2 states the same reading in `orchestration.md`; amending the ADR instead is left to the maintainer in the spec review.
+- Current-tree verification: Read the Architectural Decisions section and the T2 row on the current tree.
+- Resolution reference: docs(issues): relate the rule to the ADR standard interfaces and keep the ADR link in the length fallback
+- Follow-up PR URL: NA
+- Reply URL: NA
+
 ## Processing Log
 
 - 2026-12-03 16:45 UTC - Started audit.
@@ -118,6 +272,8 @@ One row for each independent concern, from CodeRabbit inline comments.
 - 2026-12-03 16:58 UTC - Replied to F2 and F3 and resolved the thread after the push; recorded the reply URL.
 - 2026-12-03 17:08 UTC - Round 3: review 6174544387 by `coderabbitai[bot]` has one inline finding; added F4 after the fix commit and before replying.
 - 2026-12-03 17:11 UTC - Replied to F4 and resolved the thread after the push; recorded the reply URL.
+- 2026-12-09 13:48 UTC - Correction: the first three entries above, stamped 16:45 UTC, were committed at 16:43:55Z; their stamp should read 16:43 UTC. They are left as written.
+- 2026-12-09 13:48 UTC - Round 4: review 6175160930 and the `ACK` comment by `da2ce7` were received at 17:39 UTC on 2026-12-03, after the previous hand-over. The review has eleven inline findings; added F5 to F15 after the fix commits and before replying.
 
 ## Completion Rules
 
