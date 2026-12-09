@@ -80,23 +80,25 @@ why the type is the right place for it.
 
 | Option | Change                                                                                      | Notes                                                                                                   |
 | ------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| A      | `impl TryFrom<String> for Key` and `#[serde(try_from = "String")]` on the derive            | The precedent named in Q5 of #3095. Small. One allocation per deserialization (the `String` is moved in). |
-| B      | A hand-written `Deserialize` with a `Visitor` that accepts `&str` and `String`              | No extra allocation for borrowed input, more code, a second place that repeats the validation.          |
+| A      | `impl TryFrom<String> for Key` and `#[serde(try_from = "String")]` on the derive            | The precedent named in Q5 of #3095. Small. Does not redact the value for a non-string input: a JSON number such as `1234567890123456789` fails while serde reads the `String`, and serde's type error prints the number. |
+| B      | A hand-written `Deserialize` with a `Visitor` that accepts `&str` and `String`, and overrides every other scalar `visit_*` (integers, floats, bool) with a fixed error that holds no value | No extra allocation for borrowed input. More code and a second place that repeats the validation (it calls `Key::new`). The only option that guarantees no secret in any error. |
 | C      | No code change; document the hazard                                                          | Status quo. The bypass stays one `derive` away from any new use.                                        |
 
-**Recommendation: A.** The key is 32 bytes, deserialized rarely, so the allocation does not matter, and the derive
-keeps the code short and the validation in one place (`Key::new`). `TryFrom<String>` reuses `Key::new` and keeps the
-secret out of the error (the error holds the length or the character-set rule, never the value).
+**Recommendation: B.** A is shorter, but the secrecy rule (AC4) fails for a non-string input: a client that sends the
+secret as an unquoted JSON number gets a serde error that prints it, before `TryFrom` runs. In B the visitor accepts
+a string, validates it with `Key::new`, and answers every other scalar with a fixed message (`a key must be a
+string`) that holds no value. The cost is a few dozen lines and an explicit test per scalar kind. If the maintainer
+prefers A, the spec accepts that gap only with an explicit decision recorded here.
 
 ## Open Questions
 
 Asked to the maintainer one at a time, in this order. Each has a recommendation.
 
-- **Q1. Which option?** Recommendation: A (see Options).
-- **Q2. Which message does a rejected key give?** With A, serde reports the `ParseKeyError` text
+- **Q1. Which option?** Recommendation: B (see Options); A leaks a numeric secret in its error.
+- **Q2. Which message does a rejected key give?** For a string input, serde reports the `ParseKeyError` text
   (`expected 32 characters, got 5`, or the allowed-characters rule) inside its own message, which can add the
   position (`at line 1 column 7`). Recommendation: keep `ParseKeyError` as it is; it never holds the key, so a
-  deserialization error cannot leak the secret. A test pins that the error text does not contain the rejected value: it rejects a distinctive 32-character value with one invalid character (not a short string such as `x`, which would match letters of the fixed error text) and asserts the whole value is absent from the error.
+  deserialization error cannot leak the secret. A test pins that the error text does not contain the rejected value: it rejects a distinctive 32-character value with one invalid character (not a short string such as `x`, which would match letters of the fixed error text) and asserts the whole value is absent from the error. The same test feeds the secret as a JSON number (`1234567890123456789`), a float and a boolean, and asserts the error holds none of them.
 - **Q3. Should the REST types hold a `Key` instead of a `String`?** Recommendation: no, not in this issue. It
   changes which layer rejects a bad key and the reply body for the REST API, so it needs its own spec if wanted.
 - **Q4. Issue type.** Recommendation: `task` (a latent hazard, not reachable), but the type accepts an invalid
@@ -137,7 +139,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | T1  | TODO   | Re-check the state of the code (the list in Background) against `develop`      | Written in the progress log. If a reachable deserialization path appeared, stop and ask the maintainer (Q4).                                                             |
 | T2  | TODO   | Failing unit tests first (not for option C)                                                     | `serde_json::from_str::<Key>` rejects: too short, too long, a non-alphanumeric character, a 32-character string with a multi-byte character; accepts a valid key; round-trips; `PeerKey` rejects an invalid `key`; the error does not contain the rejected value (a distinctive value, as in Q2, so a coincidental match of the fixed error text is not mistaken for a leak). They fail on the current derive. |
-| T3  | TODO   | Implement the chosen option (A: `TryFrom<String>` and `#[serde(try_from)]`)    | The T2 tests pass. `Key::new`, `from_str` and `Deserialize` share one validation. The serialized form is unchanged (a test pins it).                                    |
+| T3  | TODO   | Implement the chosen option (B: a `Visitor`; A: `TryFrom<String>` and `#[serde(try_from)]`)    | The T2 tests pass. `Key::new`, `from_str` and `Deserialize` share one validation. The serialized form is unchanged (a test pins it).                                    |
 | T4  | TODO   | Update the rustdoc of `Key` and the module                                     | Options A and B: the doc says every construction path validates. Option C: the doc says `Deserialize` does not validate and why. The \"Secrecy\" section stays correct.                                                                                     |
 | T5  | TODO   | Close-out: mark F3 resolved in the spec of #2902 only if it records resolutions | A note linking this issue; otherwise no change.                                                                                                                          |
 
@@ -146,7 +148,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Task | Coherent change set                                         | Commit policy                                        |
 | ---- | ----------------------------------------------------------- | ---------------------------------------------------- |
 | T2   | The failing tests, shown red against the derive             | Commit after focused validation and required review. |
-| T3   | `TryFrom<String>` and the serde attribute, tests green      | Commit after focused validation and required review. |
+| T3   | The chosen deserialization path, tests green                | Commit after focused validation and required review. |
 | T4   | The rustdoc update                                          | Commit after focused validation and required review. |
 
 Record a justified no-change decision (T5) in the progress log without creating an empty commit. Use the
@@ -183,7 +185,7 @@ increment. Use a Conventional Commit message with the narrow scope, signed with 
   F3 record, and the maintainer confirms no code change.
 - [ ] AC2: `serde_json::from_str::<PeerKey>` rejects a value whose `key` is invalid.
 - [ ] AC3: The serialized form of `Key` and `PeerKey` is unchanged.
-- [ ] AC4: A deserialization error never contains the rejected key.
+- [ ] AC4: A deserialization error never contains the rejected key, whether the input is a string, a number or another scalar (option B; option A fails the number case, see Options).
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
