@@ -183,15 +183,18 @@ exception to the template's manual verification rule is claimed.
 - 2026-12-02 17:58 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Drafted the EPIC from the triage of the 43 issues without a spec; no per-issue spec is written until the maintainer approves it.
 - 2026-12-03 17:27 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Addressed the review of da2ce7 and the two follow-ups of CodeRabbit on PR #3149 (`docs/pr-reviews/pr-3149-review/PR-REVIEW.md`).
 - 2026-12-08 17:31 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Rewrote the EPIC for the maintainer decisions of 2026-12-08 (legacy-issue rules, external issues GitHub-only, copied unreviewed specs, special cases, seven batches) and addressed the third review of da2ce7 (findings F23 to F29 of the review record).
+- 2026-12-09 16:05 UTC - AI assistant (Claude Code, Claude Opus 5.5) - Excepted #3122 and #3125 in the first sentence of AC1 and scoped AC2 to specs created by this EPIC (findings F41 and F42 of the review record).
 
 ## Acceptance Criteria
 
-- [ ] AC1: Every legacy issue of the triage table, except #2941 if the maintainer defers it, has a spec in
+- [ ] AC1: Every legacy issue of the triage table, except #2941 if the maintainer defers it and #3122 and #3125 (see
+  below), has a spec in
   `docs/issues/open/` or `docs/issues/closed/`. The open issues without a folder at close-out are only the issues of
   non-maintainers, a deferred #2941 (until its implementation pull request writes the spec), and #3122 and #3125 until
   EPIC #2758 writes their specs.
-- [ ] AC2: Every spec is marked as copied from the issue and not reviewed, and matches the issue body (except the
-  special cases #633 and #2429); no scope was added.
+- [ ] AC2: Every spec created by this EPIC is marked as copied from the issue and not reviewed, and matches the issue
+  body (except the special cases #633 and #2429); no scope was added. A spec that already existed when its batch ran
+  (and was skipped) is not checked here.
 - [ ] AC3: The tables of EPIC #2003 and EPIC #2278 list their children, appended with status `TODO`.
 - [ ] AC4: `linter all` and the frontmatter validator pass in every batch pull request.
 - [ ] AC5: The manual verification of each batch is recorded in its `manual-verification-evidence.md`.

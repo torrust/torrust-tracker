@@ -25,8 +25,8 @@ Notes:
 
 - An open GitHub issue opened by a maintainer (josecelano, its bot account josecelano-bot, or da2ce7) must have a spec
   here. A **legacy issue**, filed before the repository became the source of truth, gets its spec copied from the
-  issue and marked as not reviewed (some legacy issues are still being synced; see the sync EPIC in
-  [`drafts/`](../drafts/sync-missing-issue-specs/EPIC.md)); the issue is analysed again and compared with the current code when work on it starts. A legacy issue that is already done gets
+  issue and marked as not reviewed (some legacy issues are still being synced by the "Give Every Maintainer Issue Its Spec in the Repository" EPIC; find
+  it by that title in `docs/issues/`); the issue is analysed again and compared with the current code when work on it starts. A legacy issue that is already done gets
   its spec in [`closed/`](../closed/) in a spec-only pull request that says `Closes #<number>`.
 - An issue opened by someone who is not a maintainer can stay GitHub-only. When a maintainer decides to work on it, he
   creates the official spec here.
