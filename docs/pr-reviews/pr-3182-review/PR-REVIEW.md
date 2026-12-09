@@ -54,6 +54,7 @@ One row for each independent concern, from CodeRabbit inline comments (round 1: 
 | F4 | review-finding:pr-3182-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3182-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3182-f6 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3182-f7 | coderabbitai[bot] | Minor | correctness | RE_RAISE_OF:F1 | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -135,6 +136,19 @@ One row for each independent concern, from CodeRabbit inline comments (round 1: 
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4861803531
 
+### F7 - The Goal still stated the ADR as a literal requirement
+
+- PR number: 3182
+- Source review ID: 6266921807
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4861754379
+- Concern: A reply of the reviewer in the F1 thread: the Goal still said the ADR asks for rejection of a value the tracker would otherwise ignore, which omits the condition that the protocol disallows the value, and the F1 fix did not cover it.
+- Solution: The Goal now says BEP 3 is silent and that the decision is a policy choice following the intent of the ADR; the sentence under the recommendation says it rests on the intent of rule 1.
+- Current-tree verification: Searched ISSUE.md for `ADR` and `rule 1`: no remaining sentence presents rule 1 or 3 as literally applying to a repeated key. Sweep done for the same mistake: the F1 audit text was also checked.
+- Resolution reference: docs(issues): state the repeated announce parameter goal as a policy choice
+- Follow-up PR URL: NA
+- Reply URL: NA
+
 ## Processing Log
 
 - 2026-12-09 18:37 UTC - Started audit, before the first reply. Round 1: CodeRabbit review 6266375500 on head `99940eda5`, four inline findings.
@@ -142,6 +156,7 @@ One row for each independent concern, from CodeRabbit inline comments (round 1: 
 - 2026-12-09 18:42 UTC - Round 1 fixed in one commit, pushed, replies posted and threads F1 to F4 resolved; reply URLs recorded.
 - 2026-12-09 18:42 UTC - Round 2: CodeRabbit review 6266863796 on head `17594df9b` (arrived while round 1 was processed), findings F5 and F6, fixed in a second commit.
 - 2026-12-09 18:45 UTC - Round 2 pushed, replies to F5 and F6 posted and both threads resolved; reply URLs recorded.
+- 2026-12-09 18:53 UTC - Round 3: CodeRabbit review 6266921807 (a reply in the F1 thread, on head `17594df9b`, posted after F1 was resolved): finding F7, a re-raise of F1 on the Goal. Fixed in a commit.
 
 ## Completion Rules
 
