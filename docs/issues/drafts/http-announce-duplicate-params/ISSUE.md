@@ -115,7 +115,7 @@ Not verified: no request was captured from a running client; closed-source clien
 the original BitTornado and mainline trackers were not read (a port was); the issue trackers of the
 other projects were searched with a web search, not with their own search; wiki.theory.org,
 RFC 3986 and WHATWG were not fetched. What operators see in production is unknown: a refused
-announce is not counted today (spec PR #3148 adds the counter).
+announce is not counted today (PR #3148, now merged, adds the counter).
 
 ## Decision to make
 
@@ -270,7 +270,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Notes / Expected Output | Depends on | Verified by |
 | --- | ------ | ---- | ----------------------- | ---------- | ----------- |
-| T1  | TODO | Maintainer decision A, B or C | A row in the Decision History with the option and the reasons; answers to Q1 to Q4. | None | The row exists |
+| T1  | IN_PROGRESS | Maintainer decision A, B or C (Q1 answered: A; Q2 to Q4 open) | A row in the Decision History with the option and the reasons; answers to Q1 to Q4. | None | The row exists |
 | T2  | TODO | Tests, red | The tests of the strategy above; under A the repeat tests fail. | T1 | A: they fail for the stated reason. B: they pass |
 | T3  | TODO | `Query` accessor and announce change (A) | Unique-param accessor, new `ParseAnnounceQueryError` variant, ten extractors use it, `get_param` removed or fallible. | T2 | `cargo test -p torrust-tracker-http-protocol` |
 | T4  | TODO | Contract test | Green against a running HTTP tracker. | T3 | `cargo test -p torrust-tracker-axum-http-server` |
@@ -301,7 +301,8 @@ for maintainer review after the final increment, before final verification or a 
 | 2026-11-11 | The #2842 ADR | Rule 1: not silently ignored. Inventory has no row for a repeated parameter. | The inventory did not look at the query syntax. |
 | 2026-12-03 | Spec of PR #3161, finding F5 | Recorded, not decided. | Found by probing `port=1&port=2`. |
 | 2026-12-08 | Maintainer, via the session that started this one | The duplicate part of F5 becomes this issue. Leading `+` and zeros stay accepted. | Scope split. |
-| 2026-12-08 | This spec | Proposed: A. Not decided. | See "Decision to make". |
+| 2026-12-08 | This spec | Proposed: A. | See "Decision to make". |
+| 2026-12-09 | Maintainer, in the session that holds this spec ("Choose A") | Option A: reject any repeated scalar announce parameter with a `failure reason` naming the parameter. Q2 to Q4 not answered yet; the recommendations stand as working assumptions until the maintainer says otherwise. | Q1 answered. Reasons as in "Decision to make". |
 
 What would change the decision later: a report of a real client or a real tracker URL that repeats
 a scalar key (then option C or B, with a register row); the rejection counter showing repeated
@@ -328,6 +329,7 @@ keys in real traffic.
 ### Progress Log
 
 - 2026-12-08 19:04 UTC - Claude Code (Sonnet 5.5) - Drafted the spec. Reproduced the finding on `develop` at `eb9439295` with a local tracker (`manual-verification-evidence.md`, V1). Read the parsers of eight other trackers and six clients (`external-evidence.md`, by a research subagent). Read the sibling specs #3148 and #3167 and, for the others, their subjects as the finding register and the task brief give them (not their text); the interaction table is to be rechecked against each before implementation. Waiting for the maintainer's decision.
+- 2026-12-09 17:56 UTC - Claude Code (Sonnet 5.5) - Maintainer chose option A (Q1). Recorded in the Decision History; Q2 to Q4 stay open with their recommendations as working assumptions. Reworded the #3148 mentions that still said it was in flight (it has merged).
 
 ## Acceptance Criteria
 
@@ -398,7 +400,7 @@ UDP parity (rule 7) is not applicable: BEP 15 has a fixed layout and no field ca
 
 ## Open Questions for the Maintainer
 
-1. A, B or C? The recommendation is A.
+1. A, B or C? Answered: A (see the Decision History).
 2. Under A, are identical repeats (`port=1&port=1`) refused too? The recommendation is yes (option
    C needs client evidence and there is none).
 3. May `Query::get_param` be removed or made fallible (a breaking change to a public method of a
