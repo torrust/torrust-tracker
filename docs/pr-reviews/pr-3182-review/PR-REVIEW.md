@@ -141,8 +141,8 @@ One row for each independent concern, from CodeRabbit inline comments (round 1: 
 - PR number: 3182
 - Source review ID: 6266921807
 - Reviewer finding ID: NA
-- Source URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4861754379
-- Concern: A reply of the reviewer in the F1 thread: the Goal still said the ADR asks for rejection of a value the tracker would otherwise ignore, which omits the condition that the protocol disallows the value, and the F1 fix did not cover it.
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3182#pullrequestreview-6266921807
+- Concern: A reply of the reviewer (comment 4861754379, inside review 6266921807) in the F1 thread; the row is anchored to the review because GitHub threads the answer under the F1 root comment: the Goal still said the ADR asks for rejection of a value the tracker would otherwise ignore, which omits the condition that the protocol disallows the value, and the F1 fix did not cover it.
 - Solution: The Goal now says BEP 3 is silent and that the decision is a policy choice following the intent of the ADR; the sentence under the recommendation says it rests on the intent of rule 1.
 - Current-tree verification: Searched ISSUE.md for `ADR` and `rule 1`: no remaining sentence presents rule 1 or 3 as literally applying to a repeated key. Sweep done for the same mistake: the F1 audit text was also checked.
 - Resolution reference: docs(issues): state the repeated announce parameter goal as a policy choice
@@ -158,6 +158,7 @@ One row for each independent concern, from CodeRabbit inline comments (round 1: 
 - 2026-12-09 18:45 UTC - Round 2 pushed, replies to F5 and F6 posted and both threads resolved; reply URLs recorded.
 - 2026-12-09 18:53 UTC - Round 3: CodeRabbit review 6266921807 (a reply in the F1 thread, on head `17594df9b`, posted after F1 was resolved): finding F7, a re-raise of F1 on the Goal. Fixed in a commit.
 - 2026-12-09 18:57 UTC - Round 3 pushed and the reply to F7 posted in the F1 thread, which was already resolved; reply URL recorded.
+- 2026-12-09 19:00 UTC - The validator failed on F7 (its reply sits on the F1 thread root, not on the reviewer's reply comment); F7's Source URL was changed to the review URL so the row is review-anchored. The previous push carried the failing form.
 
 ## Completion Rules
 
