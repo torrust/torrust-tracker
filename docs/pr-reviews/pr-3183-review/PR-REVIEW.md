@@ -46,11 +46,11 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3183-f1 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3183-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3183-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3183-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3183-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3183-f1 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3183-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3183-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3183-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3183-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -65,7 +65,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: Read the Regression Test Strategy, the Implementation Plan rows T2, T4 and T6, AC4 and Bug-Fix Process step 4 in `docs/issues/drafts/compact-peer-decoding/ISSUE.md` on the current tree: the pre-fix run names only the `From` test and the mutations are in T6.
 - Resolution reference: docs(issues): split the red proof of the compact peer decoding spec into pre-fix and mutation runs
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861547718
 
 ### F2 - T3 still allowed a fallible `new_from_bytes`
 
@@ -78,7 +78,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: `grep -n "made fallible" docs/issues/drafts/compact-peer-decoding/ISSUE.md` prints nothing on the current tree; row T3 names `from_ipv4_bytes`, `from_ipv6_bytes` and the removal.
 - Resolution reference: docs(issues): make task T3 of the compact peer decoding spec remove new_from_bytes
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861548127
 
 ### F3 - The server test command named a package that does not exist
 
@@ -91,7 +91,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: `grep -n "^name" packages/axum-http-server/Cargo.toml` prints `name = "torrust-tracker-axum-http-server"`; the Automatic Checks list on the current tree uses that name.
 - Resolution reference: docs(issues): name the axum-http-server package correctly in the compact peer decoding spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861548581
 
 ### F4 - M2 expected one input to return the IPv6 peer and report the partial entry
 
@@ -104,7 +104,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: Read row M2 of the Manual Verification Scenarios on the current tree: it lists the two inputs and one expected result for each.
 - Resolution reference: docs(issues): split the M2 recheck of the compact peer decoding spec into two inputs
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861549017
 
 ### F5 - The M3 command did not select the console package
 
@@ -117,12 +117,13 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: Ran `cargo run -q --bin tracker_client -- --help` at the repository root: it failed with "no bin target named tracker_client in default-run packages". Ran `cargo run -q -p torrust-tracker-client --bin tracker_client -- http announce --help`: it printed the usage, including the `--compact` option with possible values 0 and 1. Row M3 on the current tree has the `-p` form.
 - Resolution reference: docs(issues): select the console package in the M3 command of the compact peer decoding spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861549478
 
 ## Processing Log
 
 - 2026-12-09 18:16 UTC - Started audit, before the first reply. Round 1: CodeRabbit review 6266429300 with five inline findings (F1 to F5), all verified against the current tree and fixed in five commits.
 - 2026-12-09 18:16 UTC - Review 6247663409 by `claude[bot]` only says that automated review is disabled for fork pull requests; it is not from a listed reviewer account and carries no finding. CodeRabbit comment 7528176313 is a rate-limit notice and carries no finding.
+- 2026-12-09 18:26 UTC - Round 1: the five fix commits and the audit were pushed, F1 to F5 were replied to (reply URLs recorded), the validation script reported 5 rows and 0 failures, and the five threads were resolved; a GraphQL refresh shows 5 threads, all resolved.
 
 ## Completion Rules
 
