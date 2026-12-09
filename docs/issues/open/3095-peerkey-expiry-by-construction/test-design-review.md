@@ -46,8 +46,8 @@ One production call per test: the loader function, or `load_keys` and `get_key_f
 ### Assert
 
 `Error::MalformedDatabaseRecord` for the given driver; the message names the maximum (`8210266876799`) and, in the
-driver tests, the stored value; neither the unit tests nor the driver tests find the key in the message or in the
-`Debug` of the error (`assert_holds_no_secret`). The maximum itself still loads, so the boundary is pinned on both
+driver tests, the stored value. The unit test checks that the message does not contain the key; the shared driver
+test goes further and checks the message and the `Debug` output of the error with `assert_holds_no_secret`. The maximum itself still loads, so the boundary is pinned on both
 sides. The property test draws the stored value from about -8.6e12 to 8.6e12 seconds, so the negative, the in-range
 and the after-the-maximum case all come up.
 

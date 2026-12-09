@@ -204,10 +204,23 @@ maximum and the stored value, and the key appears nowhere in the log ([`evidence
 
 Run 2, reload (database emptied of keys, tracker started, row inserted while it runs):
 
+Commands, with `$BIN` and `$CFG` as above and the tracker running in the background:
+
+```text
+sqlite3 .tmp/repro-3095.db "DELETE FROM keys;"
+curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:18213/api/v1/stats?token=ReproToken'
+curl -s -w ' %{http_code}' 'http://127.0.0.1:18213/api/v1/keys/reload?token=ReproToken'
+sqlite3 .tmp/repro-3095.db "INSERT INTO keys (key, valid_until) VALUES ('YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ', 8210266876800);"
+curl -s -w ' %{http_code}' 'http://127.0.0.1:18213/api/v1/keys/reload?token=ReproToken'
+curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:18213/api/v1/stats?token=ReproToken'
+```
+
+Output:
+
 ```text
 stats: 200
 reload before the row: {"status":"ok"} 200
-(sqlite3 INSERT of the row)
+(the sqlite3 INSERT above)
 reload after inserting the row: Unhandled rejection: Err { reason: "failed to reload keys: internal tracker error (request id: 61e15e22-9ae6-46ad-9a63-e689ba00f4c7)" } 500
 stats after: 200
 tracker still running
