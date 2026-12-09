@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: draft
+status: planned
 priority: p3
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/http-announce-empty-event/ISSUE.md
-branch: "http-announce-empty-event-spec"
+github-issue: 3187
+spec-path: docs/issues/open/3187-http-announce-empty-event/ISSUE.md
+branch: "3187-http-announce-empty-event-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 17:01"
+last-updated-utc: "2026-12-09 13:56"
 semantic-links:
   skill-links:
     - create-issue
@@ -25,13 +25,13 @@ semantic-links:
     - packages/udp-protocol/src/request.rs
     - packages/udp-protocol/src/announce.rs
     - packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs
-    - docs/issues/drafts/http-announce-empty-event/manual-verification-evidence.md
-    - docs/issues/drafts/http-announce-empty-event/external-evidence.md
+    - docs/issues/open/3187-http-announce-empty-event/manual-verification-evidence.md
+    - docs/issues/open/3187-http-announce-empty-event/external-evidence.md
 ---
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Decide what the HTTP announce does with `event=` (empty value) and pin it with tests
+# Issue #3187 - HTTP announce: accept `event=` (empty value) as no event, as BEP 3 allows, and pin it with tests
 
 ## Goal
 
@@ -136,6 +136,12 @@ because the tracker has no rejection counter yet and logs nothing for a refused 
 
 ## Decision to make
 
+**Decided on 2026-12-09 by the maintainer: option B.** He reads the BEP 3 sentence as readings 1
+and 2 at the same time: the word `empty` and the empty string are both allowed. He pointed out
+that the published BEP gives `empty` the same format as the other allowed values. The tracker
+accepts both forms as "no event"; there is no row in the register of tolerances. The rest of this
+section is kept as it was written before the decision.
+
 | Option | Behavior | Under the #2842 rule |
 | ------ | -------- | -------------------- |
 | A. Keep rejecting `event=` | No behavior change against `develop`. Add the missing tests and say in the docs and in the ADR inventory that the HTTP set is `started`, `completed`, `stopped` and the word `empty`. | The tracker chooses reading 1 and treats the empty string as not allowed. |
@@ -192,6 +198,7 @@ implementation copies the rows that matter into the ADR amendment.
 | 2026-11-11 | The #2842 ADR | General rule: reject what the specification does not allow; tolerate only with evidence. Inventory row: event outside the defined set is rejected on both protocols, "Consistent". | UDP and HTTP disagreed about `left` by accident. | The row did not look at what "the defined set" is on HTTP. |
 | 2026-12-03 | Spec of the `ip` issue (PR #3142), open question 6 | No decision. The finding is recorded: `event=` is refused while BEP 3 may allow it. | Found while reading the parser for the `ip` parameter. | Opened the question this issue answers. |
 | 2026-12-03 | This spec | Proposed: B (accept `event=` as absent, specification-allowed). Not decided. | See "Decision to make". | Waits for the maintainer. |
+| 2026-12-09 | The maintainer, in the session that wrote this spec, after PR #3167 had both ACKs | B: accept `event=` as no event, keep the word `empty`. Specification-allowed, no register row. | His reading of BEP 3: the sentence means reading 1 and reading 2 at the same time. The published BEP formats `empty` like the other allowed values. He asked what other trackers do before confirming: five of nine accept both forms, and two of those (webtorrent `bittorrent-tracker`, the qBittorrent embedded tracker) accept exactly the two forms. | The 2025 change took reading 1 only and refused the empty string. |
 
 What would change the decision later, and where to record it:
 
@@ -273,7 +280,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Notes / Expected Output | Depends on | Verified by |
 | --- | ------ | ---- | ----------------------- | ---------- | ----------- |
-| T1  | TODO | Maintainer decision A, B or C | A row in the Decision History with the option and the reasons. | None | The row exists and names the maintainer's reasons |
+| T1  | DONE | Maintainer decision A, B or C | A row in the Decision History with the option and the reasons. Decided: B (2026-12-09). | None | The row exists and names the maintainer's reasons |
 | T2  | TODO | Parser tests for the event set | Unit tests in `announce.rs`: `event=empty` parses to the "no event" outcome; `event=` parses to the same outcome (B, C) or fails with `InvalidParam` (A). | T1 | B, C: the `event=` test fails before T3 and passes after it. A: both pass at once |
 | T3  | TODO | Parser change (B or C only) | An empty `event` value gives the same result as an absent key. C also adds the code comment that links to the ADR (rule 4). | T2 | `cargo test -p torrust-tracker-http-protocol` |
 | T4  | TODO | Contract test | One test in `receiving_an_announce_request.rs` sends `event=` and `event=empty` to a running HTTP tracker and asserts the chosen replies. | T3 (B, C) or T2 (A) | `cargo test -p torrust-tracker-axum-http-server` |
@@ -300,10 +307,10 @@ for maintainer review after the final increment, before final verification or a 
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/http-announce-empty-event/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Folder-style spec drafted in `docs/issues/drafts/http-announce-empty-event/ISSUE.md` (moved to `docs/issues/open/3187-http-announce-empty-event/ISSUE.md`)
+- [x] Spec reviewed and approved by user/maintainer (PR #3167, ACK of the maintainer and of da2ce7 on `e099e8f10`)
+- [x] GitHub issue created and issue number added to this spec (#3187)
+- [x] Spec-only PR merged into `develop` before implementation (PR #3167, merge commit `86a5bff4e`)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -318,10 +325,11 @@ for maintainer review after the final increment, before final verification or a 
 
 - 2026-12-03 16:31 UTC - Claude Code (Claude Fable 5.2) - Drafted the spec. Verified the finding on `develop` at `3ba958773` by reading the parser and by running a local tracker (`manual-verification-evidence.md`, V1). Read the specifications, nine other trackers and nine clients (`external-evidence.md`). Searched the issues and the specs of this repository for a duplicate and found none; #1309 (closed) is where the word `empty` came from.
 - 2026-12-03 17:01 UTC - Claude Code (Claude Fable 5.2) - Applied the four findings of da2ce7 review 6174467474 on PR #3167, each checked against the tree: six other trackers accept `event=empty`, not five (also in `external-evidence.md`); the rustdoc of `Announce::event` does not mention `empty`; the word `empty` is in no release tag (`v3.0.0` refuses both forms), recorded in the Decision History, option A and open question 4.
+- 2026-12-09 13:56 UTC - Claude Code (Claude Fable 5.2) - PR #3167 merged (merge commit `86a5bff4e`). Created GitHub issue #3187 and moved the spec to `docs/issues/open/3187-http-announce-empty-event/`. Recorded the maintainer's decision of 2026-12-09 (option B) in the Decision History, "Decision to make", T1, AC1 and the open questions. The bot account could not set the issue Type field; the maintainer has to set it to Bug.
 
 ## Acceptance Criteria
 
-- [ ] AC1: The Decision History has a row with the maintainer's choice (A, B or C) and the reasons.
+- [x] AC1: The Decision History has a row with the maintainer's choice (A, B or C) and the reasons.
 - [ ] AC2: A parser unit test and an HTTP contract test each send `event=`, and each asserts the chosen outcome: a regular announce (B, C) or the `invalid param value` failure (A).
 - [ ] AC3: A parser unit test and an HTTP contract test each send `event=empty` and assert a regular announce.
 - [ ] AC4: Under B or C, an announce with `event=` gets the same reply as the same announce without the key, and the peer is stored with no event. Under A, behavior is unchanged.
@@ -360,7 +368,7 @@ None planned.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO                   |          |
+| AC1   | DONE                   | Decision History, row of 2026-12-09 |
 | AC2   | TODO                   |          |
 | AC3   | TODO                   |          |
 | AC4   | TODO                   |          |
@@ -383,6 +391,11 @@ None planned.
   does not depend on any of them to be implemented.
 
 ## Open Questions for the Maintainer
+
+State on 2026-12-09: question 1 is answered (B). Question 2 was not answered as a general rule; for
+this field the maintainer read BEP 3 as allowing both forms. Question 3: the maintainer started a
+separate session for the `event=paused` finding. Question 4: his reading includes reading 1, so
+the word `empty` stays accepted. The questions are kept as they were asked.
 
 1. A, B or C? The recommendation is B. Option C cannot be registered without client evidence.
 2. Is "the specification is ambiguous and one fair reading allows the value" enough to call a

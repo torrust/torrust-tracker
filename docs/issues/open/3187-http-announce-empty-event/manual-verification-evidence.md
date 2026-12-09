@@ -1,6 +1,6 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/drafts/http-announce-empty-event/ISSUE.md
+issue-spec: docs/issues/open/3187-http-announce-empty-event/ISSUE.md
 last-updated-utc: "2026-12-03 16:31"
 ---
 
