@@ -9,7 +9,7 @@ github-issue: 3095
 spec-path: docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md
 branch: "3095-peerkey-expiry-by-construction"
 related-pr: null
-last-updated-utc: "2026-12-09 08:54"
+last-updated-utc: "2026-12-09 09:05"
 semantic-links:
   skill-links:
     - create-issue
@@ -219,9 +219,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2  | DONE        | Loader and driver regression tests, run red                  | Red output recorded in the evidence.                                     |
 | T3  | DONE        | Add `KeyExpiry`, its constructor and serde beside the existing code | Compiles on its own: `PeerKey`, `expiry_from_now` and `generate_key` are unchanged. Unit tests per the strategy; mutate-then-restore. |
 | T4  | DONE        | One compiling increment: `PeerKey::valid_until` becomes `Option<KeyExpiry>`, `expiry_from_now` returns `KeyExpiry`, and every construction and read site (production, then tests) migrates | Workspace compiles and its tests run; `PeerKey::expiry_time` has no `# Panics` section. |
-| T5  | IN_PROGRESS | Loader decision (Q3), whole-second rule (Q4), docs, upgrade note, break entry in the #2583 row 14 note | Behavior documented where operators read it. |
-| T6  | TODO        | Green run, `linter all`, like-for-like recheck               | Evidence V4: a stored row above the maximum on a real tracker.           |
-| T7  | TODO        | Review loop, completion review                               | Checks green, reviews addressed.                                         |
+| T5  | DONE        | Loader decision (Q3), whole-second rule (Q4), docs, upgrade note, break entry in the #2583 row 14 note | Behavior documented where operators read it. |
+| T6  | DONE        | Green run, `linter all`, like-for-like recheck               | Evidence V4: a stored row above the maximum on a real tracker.           |
+| T7  | IN_PROGRESS | Review loop, completion review                               | Checks green, reviews addressed.                                         |
 
 ## Commit Points
 
@@ -255,7 +255,7 @@ increment of T3 and T4 follows the loop as written.
 - [x] Design questions Q1 to Q6 answered by the maintainer
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -267,6 +267,7 @@ increment of T3 and T4 follows the loop as written.
 - 2026-12-02 18:07 UTC - Claude Code (Claude Sonnet 5.5) - Verified the claims against `develop` `7db78c6a5`, reproduced the panic and the unvalidated `Deserialize`, found that a stored row above the maximum would abort startup if rejected, drafted the spec with options and open questions - [evidence](manual-verification-evidence.md)
 - 2026-12-08 18:01 UTC - Claude Code (Claude Sonnet 5.5) - Maintainer answered Q1 to Q6 in the session (A, `KeyExpiry`, reject plus repair note, truncate, `Key` in its own issue, no EPIC); spec updated with the decisions and with the findings of the first review round
 - 2026-12-09 08:54 UTC - Claude Code (Claude Sonnet 5.5) - Maintainer said go after the spec PR (#3152) merged. T2: red tests committed with the red run in the evidence. T3: `KeyExpiry` with unit tests, mutate-then-restore. T4: `PeerKey::valid_until` is an `Option<KeyExpiry>` and every site migrated; the PostgreSQL and MySQL driver tests write the row with raw SQL and pass against containers. T5: the #2583 row 14 note carries the break and the repair step (the repository has no upgrade-notes file; the SI-25 break is recorded the same way). Test-design review in [`test-design-review.md`](test-design-review.md)
+- 2026-12-09 09:05 UTC - Claude Code (Claude Sonnet 5.5) - T6: M2 (old build accepts the row, reload 200) and M3 (new build: startup refused with the maximum named and no key, reload 500 with the detail in the log, repaired row starts) run on a private SQLite tracker - [evidence](manual-verification-evidence.md) V4 and V5
 
 ## Acceptance Criteria
 
@@ -297,8 +298,8 @@ increment of T3 and T4 follows the loop as written.
 | ID  | Scenario                                              | Human-oriented command/steps                                                        | Expected Result                              | Status | Evidence                                     |
 | --- | ----------------------------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------- | ------ | -------------------------------------------- |
 | M1  | Before: the panic and the unvalidated `Deserialize`   | Temporary test, `cargo test -p torrust-tracker-core --lib`                          | Two panics, one accepted payload             | DONE   | `manual-verification-evidence.md` section V1 |
-| M2  | Before: a stored row above the maximum on an unchanged private tracker | Build `develop`; a private tracker config with SQLite; write the row with `sqlite3` (`INSERT INTO keys ... 8210266876800`); start the tracker; `GET /api/v1/keys/reload` (the same steps as #3055 evidence V1 step 10) | Today: starts, reload `200`, no panic | TODO | `manual-verification-evidence.md` section V4 |
-| M3  | After: the same row on the fixed build, in three runs | Run 1 (startup): the row is present; start the private tracker. Run 2 (reload): start with a valid database, insert the row with `sqlite3` while the tracker runs, call `GET /api/v1/keys/reload`. Run 3 (repair): repair the row and start again | Run 1: the tracker refuses to start before any listener opens, and the log error names the maximum and no key. Run 2: `reload` returns a failure response and the log carries the detail. Run 3: the tracker starts | TODO | `manual-verification-evidence.md` section V5 |
+| M2  | Before: a stored row above the maximum on an unchanged private tracker | Build `develop`; a private tracker config with SQLite; write the row with `sqlite3` (`INSERT INTO keys ... 8210266876800`); start the tracker; `GET /api/v1/keys/reload` (the same steps as #3055 evidence V1 step 10) | Today: starts, reload `200`, no panic | DONE | `manual-verification-evidence.md` section V4 |
+| M3  | After: the same row on the fixed build, in three runs | Run 1 (startup): the row is present; start the private tracker. Run 2 (reload): start with a valid database, insert the row with `sqlite3` while the tracker runs, call `GET /api/v1/keys/reload`. Run 3 (repair): repair the row and start again | Run 1: the tracker refuses to start before any listener opens, and the log error names the maximum and no key. Run 2: `reload` returns a failure response and the log carries the detail. Run 3: the tracker starts | DONE | `manual-verification-evidence.md` section V5 |
 
 M3 runs after the last production change, including changes made for review findings. The startup load runs before any listener opens (`complete_startup` calls `load_data_from_database` before `start_jobs`), so a tracker that holds the row cannot answer `reload`: that is why the startup and the reload are separate runs. `GET /keys/reload` returns no key, so the checks are the startup result and the log lines, not a body.
 
