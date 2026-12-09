@@ -71,16 +71,18 @@ One row for each independent concern: F1 from the inline comment of the review `
 - PR number: 3193
 - Source review ID: 6264659094
 - Reviewer finding ID: N/A
-- Source URL: https://github.com/torrust/torrust-tracker/pull/3193#discussion_r4859914192
-- Concern: The #2583 prerequisite about the client extraction (#2594) still said that none of `http-protocol`, `udp-protocol` and `client-lib` has a #1347 sub-issue, which contradicts #3192 and the F1 fix.
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3193#pullrequestreview-6264659094
+- Concern: Raised in comment r4859914192 of that review, a reply inside the F1 thread (so the row is review-anchored: GitHub records the thread root, not that comment, as the parent of the F2 reply). The #2583 prerequisite about the client extraction (#2594) still said that none of `http-protocol`, `udp-protocol` and `client-lib` has a #1347 sub-issue, which contradicts #3192 and the F1 fix.
 - Solution: The sentence now says `http-protocol` has an open #1347 sub-issue (#3192) and `udp-protocol` and `client-lib` have none; the progress-log entry added for F1 names this change too. The historical log entry that counted 13 `NONE` crates on 2026-11-18 is left as written.
 - Current-tree verification: Searched `docs/issues/open/2583-1669-first-publish-of-workspace-crates/ISSUE.md` for "no #1347 sub", "none of" and the `NONE` cells: the only remaining statements about `http-protocol` say `OPEN` or name #3192, apart from the dated log entry.
 - Resolution reference: docs(issues): [review] fix: the #2583 client-extraction prerequisite names the open http-protocol sub-issue
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3193#discussion_r4860035076
 
 ## Processing Log
 
 - 2026-12-09 16:22 UTC - Started audit for review `coderabbitai[bot]` 6264481420 (one inline finding). CodeRabbit comment 7557783094 is its "review in progress" placeholder with no finding. Review `claude[bot]` 6264398549 ("automated review is disabled" for forks) is not from a listed reviewer account and was not processed.
 - 2026-12-09 16:27 UTC - Pushed the fix and the audit, replied on the F1 thread and resolved it; no unresolved thread remains.
 - 2026-12-09 16:32 UTC - Started round 2 for review `coderabbitai[bot]` 6264659094: its reply in the F1 thread confirms F1 and raises F2. The thread was already resolved; F2 is answered in the same thread.
+- 2026-12-09 16:36 UTC - Pushed the F2 fix and the audit and replied in the thread, which stays resolved; no unresolved thread remains.
+- 2026-12-09 16:37 UTC - F2's Source URL names review 6264659094 instead of its comment r4859914192: the audit validator requires a discussion-anchored row's reply to sit directly under its source comment, and GitHub parents every reply in a thread to the thread root (r4859774159).
