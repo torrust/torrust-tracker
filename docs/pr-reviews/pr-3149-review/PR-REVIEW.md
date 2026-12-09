@@ -32,7 +32,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Rows F1 to F3 come from the first CodeRabbit review (the replies to them were posted before this record existed), F4 to F7 from the later CodeRabbit comments, and F8 to F22 from the review of `da2ce7` (review 6166654854), F23 to F29 from his review 6175479598, F30 to F37 from the CodeRabbit review 6248037640 of the head `d4b44fed1`, F38 from its follow-up review 6248162808, and F39 from its follow-up review 6248167481. The review of `claude[bot]` (6156290192) only says that automated review is disabled for a fork pull request and contains no request, so, as `process-pr-review` says, it has no row.
+Rows F1 to F3 come from the first CodeRabbit review (the replies to them were posted before this record existed), F4 to F7 from the later CodeRabbit comments, and F8 to F22 from the review of `da2ce7` (review 6166654854), F23 to F29 from his review 6175479598, F30 to F37 from the CodeRabbit review 6248037640 of the head `d4b44fed1`, F38 from its follow-up review 6248162808, F39 from its follow-up review 6248167481, and F40 from its follow-up review 6248175960. The review of `claude[bot]` (6156290192) only says that automated review is disabled for a fork pull request and contains no request, so, as `process-pr-review` says, it has no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -75,6 +75,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 | F37 | review-finding:pr-3149-f37 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F38 | review-finding:pr-3149-f38 | coderabbitai[bot] | Minor | correctness | RE_RAISE_OF:F34 | FIXED | RESOLVED |
 | F39 | review-finding:pr-3149-f39 | coderabbitai[bot] | Minor | documentation | RE_RAISE_OF:F37 | FIXED | RESOLVED |
+| F40 | review-finding:pr-3149-f40 | coderabbitai[bot] | Minor | documentation | RE_RAISE_OF:F32 | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -585,6 +586,19 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4847859065
 
+### F40 - The post-creation checklist lacks the Closes exception
+
+- PR number: 3149
+- Source review ID: 6248037640
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4846556346
+- Concern: Raised in CodeRabbit's reply 4846665676 (review 6248175960) on the F32 thread (the validator keys a thread by its first comment, so the first comment is cited as source): the post-creation checklist of the `open-pull-request` skill still says `Related to` for spec-only PRs without the exception.
+- Solution: The checklist item now also allows `Closes` for the closed spec of a legacy issue that is already done.
+- Current-tree verification: Read the checklist of `.claude/skills/open-pull-request/SKILL.md` at the head.
+- Resolution reference: docs(issues): add the closed-spec exception to the open-pull-request checklist
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-03 17:30 UTC - Started audit, late: the first review round (CodeRabbit, 2026-12-02 18:34 UTC) was answered and resolved on 2026-12-02 18:40 UTC before this record existed, and the review of `da2ce7` (2026-12-03 09:07 UTC) was read at 17:25 UTC because the review poller was not running.
@@ -599,6 +613,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - 2026-12-08 19:49 UTC - Round 5: fixes pushed (`docs(issues): apply the #2941 deferral to AC1 and Phase 2 of the sync EPIC`, `docs(pr-reviews): record review round 5 of PR 3149`), reply posted on the F34 thread, `validate-audit-record.py --pr-number 3149 --base torrust/develop` (run with the bot token) printed status ok, 38 rows, 0 failures.
 - 2026-12-08 21:14 UTC - Round 6 started with the maintainer's permission ("Yes, fix it", 2026-12-08), after five rounds of fixes: CodeRabbit review 6248167481 (19:43 UTC) is a follow-up on the F37 thread (F39).
 - 2026-12-08 21:18 UTC - Round 6: fix pushed (`docs(pr-reviews): record review round 6 of PR 3149`), reply posted on the F37 thread, `validate-audit-record.py --pr-number 3149 --base torrust/develop` (run with the bot token) printed status ok, 39 rows, 0 failures.
+- 2026-12-09 13:24 UTC - Round 7 started with the maintainer's permission ("Yes, fix it"), after six rounds of fixes: CodeRabbit review 6248175960 (2026-12-08 19:43 UTC) is a follow-up on the F32 thread (F40). Two other follow-ups of that evening (comments 4846662335 on F30 and 4846663964 on F33) asked for nothing that was not already done and got a reply with evidence, without a row.
 
 ## Completion Rules
 
