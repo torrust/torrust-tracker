@@ -188,6 +188,15 @@ in this repository, and the personal line only matters for sessions in other Tor
 - ADRs to create: None known. The rule extends an existing authority order to one more place a
   record can wrongly live; it selects no new architecture. If the maintainer prefers an ADR for
   governance rules, raise it in the spec review and add a task.
+- Relation to the ADR's "standard interfaces": the ADR puts "standard interfaces" in its
+  authoritative first tier. This rule reads that phrase as the interface definitions (a command
+  line, an API, a file format) through which a workflow is reproduced, not the content served
+  through them: a comment or an issue body on GitHub is content, so it ranks below tracked
+  documents, while live state read through the GitHub API stays authoritative for live state only,
+  which the rule lists. The ADR keeps its wording and is not amended; the rule in `AGENTS.md` and
+  the T2 sentence in `docs/agents/orchestration.md` state this reading once, so the order has one
+  statement per document. If the maintainer prefers to amend the ADR's "Authority and
+  terminology" section instead, raise it in the spec review and add a task.
 
 ## Design and Ownership Review
 
@@ -209,7 +218,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | T0  | DONE   | Draft this spec and open the spec-only PR                               | Spec PR merged into `develop` before any `AGENTS.md` edit.                        |
 | T1  | TODO   | Add item 9 to "Engineering Policies" in `AGENTS.md`                     | Text per "Proposed rule"; the policy list stays numbered and each item short.     |
-| T2  | TODO   | Add a one-sentence pointer in `docs/agents/orchestration.md`            | The "authoritative sources" sentence points to policy 9 for decisions vs. live state. |
+| T2  | TODO   | Add a one-sentence pointer in `docs/agents/orchestration.md`            | The "authoritative sources" sentence points to policy 9 for decisions vs. live state and says "GitHub interfaces" means live state. |
 | T3  | TODO   | Re-run the duplication search on `develop` and record the result        | No other file repeats the rule; findings recorded in the Progress Log.            |
 
 ## Commit Points
@@ -287,8 +296,8 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 ## Risks and Trade-offs
 
 - **A long policy item.** The proposed text is about thirteen lines, longer than the other items. The
-  owning-record table stays out of `AGENTS.md` for that reason. If review finds it too long, cut the
-  ADR link first, not the live-state list.
+  owning-record table stays out of `AGENTS.md` for that reason. If review finds it too long, shorten the
+  prose around the four points first; the ADR link (AC3) and the live-state list stay.
 - **"Follow the repository" on a stale record.** An agent that follows an outdated spec could do the
   wrong work. The rule requires reporting the discrepancy, and a maintainer decision in a comment is
   recorded first, so the stale window is short.
