@@ -1,12 +1,12 @@
 ---
 schema-version: 1
 doc-type: epic
-status: draft
+status: in-progress
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/sync-missing-issue-specs/EPIC.md
+github-issue: 3194
+spec-path: docs/issues/open/3194-sync-missing-issue-specs/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-08 17:31"
+last-updated-utc: "2026-12-09 16:41"
 semantic-links:
   skill-links:
     - create-issue
@@ -19,7 +19,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# EPIC #[To be assigned] - Give Every Maintainer Issue Its Spec in the Repository
+# EPIC #3194 - Give Every Maintainer Issue Its Spec in the Repository
 
 **Parent EPIC:** none.
 
@@ -121,13 +121,13 @@ session. The sub-issues are created only after the maintainer approves this EPIC
 
 | Order | Issue | Local Spec | Status | Notes |
 | ----- | ----- | ---------- | ------ | ----- |
-| 1 | #[To be assigned] - Closed specs for #1775 and #601 | `docs/issues/open/{number}-{epic}-specs-closed-legacy-issues/ISSUE.md` | TODO | The pull request closes both issues |
-| 2 | #[To be assigned] - Specs for recent bugs and chores (#3124, #2986, #3095, #3069, #3085, #2941, #3058, #2332) | `docs/issues/open/{number}-{epic}-specs-recent-bugs-and-chores/ISSUE.md` | TODO | Bugs carry the `fix-bug` sections |
-| 3 | #[To be assigned] - Specs for the #2003 children, part 1 (#2969 to #2977) | `docs/issues/open/{number}-{epic}-specs-2003-children-1/ISSUE.md` | TODO | Adds rows to EPIC #2003 |
-| 4 | #[To be assigned] - Specs for the #2003 and #2278 children, part 2 (#2978 to #2982) | `docs/issues/open/{number}-{epic}-specs-2003-children-2/ISSUE.md` | TODO | Adds rows to EPIC #2003 and EPIC #2278 |
-| 5 | #[To be assigned] - Specs for the Docker Security Overhaul (#1457, #1458, #1461) | `docs/issues/open/{number}-{epic}-specs-docker-security-overhaul/ISSUE.md` | TODO | One `EPIC.md` and two `ISSUE.md` |
-| 6 | #[To be assigned] - Specs for benchmarking and profiling (#1372, #909, #1676, #831) | `docs/issues/open/{number}-{epic}-specs-benchmarking-and-profiling/ISSUE.md` | TODO | #1372 is itself an EPIC on GitHub |
-| 7 | #[To be assigned] - Specs for the old backlog and the special cases (#163, #977, #1166, #1448, #1651, #633, #2429) | `docs/issues/open/{number}-{epic}-specs-old-backlog/ISSUE.md` | TODO | Decision 5 gives the content of #633 and #2429 |
+| 1 | #[To be assigned] - Closed specs for #1775 and #601 | `docs/issues/open/{number}-3194-specs-closed-legacy-issues/ISSUE.md` | TODO | The pull request closes both issues |
+| 2 | #[To be assigned] - Specs for recent bugs and chores (#3124, #2986, #3095, #3069, #3085, #2941, #3058, #2332) | `docs/issues/open/{number}-3194-specs-recent-bugs-and-chores/ISSUE.md` | TODO | Bugs carry the `fix-bug` sections |
+| 3 | #[To be assigned] - Specs for the #2003 children, part 1 (#2969 to #2977) | `docs/issues/open/{number}-3194-specs-2003-children-1/ISSUE.md` | TODO | Adds rows to EPIC #2003 |
+| 4 | #[To be assigned] - Specs for the #2003 and #2278 children, part 2 (#2978 to #2982) | `docs/issues/open/{number}-3194-specs-2003-children-2/ISSUE.md` | TODO | Adds rows to EPIC #2003 and EPIC #2278 |
+| 5 | #[To be assigned] - Specs for the Docker Security Overhaul (#1457, #1458, #1461) | `docs/issues/open/{number}-3194-specs-docker-security-overhaul/ISSUE.md` | TODO | One `EPIC.md` and two `ISSUE.md` |
+| 6 | #[To be assigned] - Specs for benchmarking and profiling (#1372, #909, #1676, #831) | `docs/issues/open/{number}-3194-specs-benchmarking-and-profiling/ISSUE.md` | TODO | #1372 is itself an EPIC on GitHub |
+| 7 | #[To be assigned] - Specs for the old backlog and the special cases (#163, #977, #1166, #1448, #1651, #633, #2429) | `docs/issues/open/{number}-3194-specs-old-backlog/ISSUE.md` | TODO | Decision 5 gives the content of #633 and #2429 |
 
 ## Delivery Strategy
 
@@ -166,9 +166,9 @@ exception to the template's manual verification rule is claimed.
 ### Workflow Checkpoints
 
 - [x] Epic spec drafted in `docs/issues/drafts/`
-- [ ] Epic spec reviewed and approved by user/maintainer
+- [x] Epic spec reviewed and approved by user/maintainer (PR #3149, merged 2026-12-09)
 - [x] Open questions answered by the maintainer (2026-12-08)
-- [ ] GitHub epic issue created and issue number added to this spec
+- [x] GitHub epic issue created and issue number added to this spec (#3194)
 - [ ] Subissues created and linked in this spec
 - [ ] Subissue statuses kept up to date in the `Subissues` table
 - [ ] For each implemented subissue: automatic checks completed and recorded
@@ -184,6 +184,7 @@ exception to the template's manual verification rule is claimed.
 - 2026-12-03 17:27 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Addressed the review of da2ce7 and the two follow-ups of CodeRabbit on PR #3149 (`docs/pr-reviews/pr-3149-review/PR-REVIEW.md`).
 - 2026-12-08 17:31 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Rewrote the EPIC for the maintainer decisions of 2026-12-08 (legacy-issue rules, external issues GitHub-only, copied unreviewed specs, special cases, seven batches) and addressed the third review of da2ce7 (findings F23 to F29 of the review record).
 - 2026-12-09 16:05 UTC - AI assistant (Claude Code, Claude Opus 5.5) - Excepted #3122 and #3125 in the first sentence of AC1 and scoped AC2 to specs created by this EPIC (findings F41 and F42 of the review record).
+- 2026-12-09 16:41 UTC - AI assistant (Claude Code, Claude Opus 5.5) - The maintainer approved the EPIC (PR #3149 merged) and asked to start batch 1; created issue #3194 and moved the spec from `docs/issues/drafts/` to `docs/issues/open/`.
 
 ## Acceptance Criteria
 
