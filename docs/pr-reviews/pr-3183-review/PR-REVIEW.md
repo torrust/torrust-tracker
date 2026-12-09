@@ -173,7 +173,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: `git ls-files -- .tmp` prints nothing, so the folder is not tracked. Row M3 on the current tree has `mkdir -p .tmp` before the two commands.
 - Resolution reference: docs(issues): create the output folder in the M3 scenario of the compact peer decoding spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4862022261
 
 ## Processing Log
 
@@ -185,6 +185,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - 2026-12-09 18:49 UTC - Round 3, correction: the F5 comment (4861343551) had a second assertion, that the M3 command needs stdout redirected, which round 1 missed because only the start of the comment body was read. CodeRabbit repeated it in comment 4861675465 at 18:36 UTC, and the poller was restarted with a later `--since`, so that comment was not seen until a manual listing of all reviews. It is recorded as F8 and fixed in one commit. The thread had been resolved in round 1 before this assertion was addressed.
 - 2026-12-09 18:53 UTC - Round 3: the F8 fix commit and the audit were pushed and F8 was replied to (reply URL recorded). Its thread is the F5 thread, which a GraphQL refresh shows resolved; all 7 threads are resolved. All seven CodeRabbit comment bodies were read in full for other missed assertions: none found.
 - 2026-12-09 18:57 UTC - Round 4: CodeRabbit comment 4861935821 (review 6267147380), a reply in the F5 thread, confirms F5 and F8 and adds one finding (F9), verified and fixed in one commit. GitHub shows the thread resolved; the comment carries no severity, so it is inferred.
+- 2026-12-09 19:01 UTC - Round 4: the F9 fix commit and the audit were pushed and F9 was replied to (reply URL recorded); a GraphQL refresh shows 7 threads, all resolved.
 
 ## Completion Rules
 
