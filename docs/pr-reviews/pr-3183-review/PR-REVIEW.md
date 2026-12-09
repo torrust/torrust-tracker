@@ -165,10 +165,10 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 ### F9 - M3 redirects into a folder it does not create
 
 - PR number: 3183
-- Source review ID: 6267147380
+- Source review ID: 6266429300
 - Reviewer finding ID: NA
-- Source URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861935821
-- Concern: `.tmp/` is not tracked and M3 does not create it; if the folder is absent, the shell redirection fails before `cargo run` starts.
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861343551
+- Concern: Raised in CodeRabbit's reply 4861935821 (review 6267147380) in this thread: `.tmp/` is not tracked and M3 does not create it; if the folder is absent, the shell redirection fails before `cargo run` starts.
 - Solution: M3 now starts with `mkdir -p .tmp` and says the folder is git-ignored and may not exist.
 - Current-tree verification: `git ls-files -- .tmp` prints nothing, so the folder is not tracked. Row M3 on the current tree has `mkdir -p .tmp` before the two commands.
 - Resolution reference: docs(issues): create the output folder in the M3 scenario of the compact peer decoding spec
@@ -186,6 +186,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - 2026-12-09 18:53 UTC - Round 3: the F8 fix commit and the audit were pushed and F8 was replied to (reply URL recorded). Its thread is the F5 thread, which a GraphQL refresh shows resolved; all 7 threads are resolved. All seven CodeRabbit comment bodies were read in full for other missed assertions: none found.
 - 2026-12-09 18:57 UTC - Round 4: CodeRabbit comment 4861935821 (review 6267147380), a reply in the F5 thread, confirms F5 and F8 and adds one finding (F9), verified and fixed in one commit. GitHub shows the thread resolved; the comment carries no severity, so it is inferred.
 - 2026-12-09 19:01 UTC - Round 4: the F9 fix commit and the audit were pushed and F9 was replied to (reply URL recorded); a GraphQL refresh shows 7 threads, all resolved.
+- 2026-12-09 19:04 UTC - Correction: the validation script failed on F9 after the previous entry was pushed ("reply r4862022261 is on thread 4861343551, not 4861935821"), because the F9 row named the reply comment as its source. Its Source URL and Source review ID now name the first comment of the thread and its review; the Concern names the reply that raised it. The script then reported 9 rows and 0 failures.
 
 ## Completion Rules
 
