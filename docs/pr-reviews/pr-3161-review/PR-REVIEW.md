@@ -231,7 +231,7 @@ One row for each independent concern: F1 to F6 from the inline comments of the r
 - Current-tree verification: Read the coverage objective, the F5 row, Q3, S1, AC (a test may pin reported behavior only with a recorded maintainer decision) and Risks in `ISSUE.md`: they now agree.
 - Resolution reference: docs(issues): [review] fix: S1 tests the F5 values decided as accepted in the http-protocol tests spec
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_URL_PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3161#discussion_r4857441569
 
 ## Processing Log
 
