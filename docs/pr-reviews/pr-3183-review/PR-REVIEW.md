@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-One row for each independent concern, from the inline comments of CodeRabbit review 6266429300 (round 1).
+One row for each independent concern, from the inline comments of CodeRabbit reviews 6266429300 (round 1, F1 to F5) and 6266795162 (round 2, F6 and F7).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -51,6 +51,8 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 | F3 | review-finding:pr-3183-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3183-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3183-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3183-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3183-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -119,11 +121,38 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861549478
 
+### F6 - Removing `new_from_bytes` in T3 left its caller unresolved until T4
+
+- PR number: 3183
+- Source review ID: 6266795162
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861652980
+- Concern: `deserialization.rs` calls `CompactPeer::new_from_bytes`; removing the constructor in T3 leaves that call unresolved until T4, so the T3 commit cannot compile.
+- Solution: T3 now also moves the one caller in `deserialization.rs` to `from_ipv4_bytes`, so the workspace compiles at the T3 commit; the T3 commit point names the caller.
+- Current-tree verification: `grep -rn "new_from_bytes" --include=*.rs packages console src` finds the definition in `encoding.rs` and one call, at `packages/http-protocol/src/v1/responses/announce/deserialization.rs:84`. Row T3 and its commit point on the current tree name that caller.
+- Resolution reference: docs(issues): move the new_from_bytes caller in task T3 of the compact peer decoding spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F7 - M3 could pass with an empty `peers` list
+
+- PR number: 3183
+- Source review ID: 6266795162
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861652991
+- Concern: If both announces use the CLI default port 17548, the tracker excludes the requester address and M3 can return an empty `peers` list without checking any decoded address.
+- Solution: M3 now announces the first peer with `--port 8081`, makes the compact announce with the default port, requires the first peer (an address ending in `:8081`) in `peers`, and says an empty list is a failed scenario.
+- Current-tree verification: Read `with_default_values` in `packages/http-protocol/src/v1/requests/announce.rs`: the default port is 17548. Read `get_peers_peers_excluding` in `packages/swarm-coordination-registry/src/swarm/registry.rs`: it excludes by the peer address. Row M3 on the current tree has the two ports and the required address.
+- Resolution reference: docs(issues): require a distinct peer in the M3 scenario of the compact peer decoding spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
 ## Processing Log
 
 - 2026-12-09 18:16 UTC - Started audit, before the first reply. Round 1: CodeRabbit review 6266429300 with five inline findings (F1 to F5), all verified against the current tree and fixed in five commits.
 - 2026-12-09 18:16 UTC - Review 6247663409 by `claude[bot]` only says that automated review is disabled for fork pull requests; it is not from a listed reviewer account and carries no finding. CodeRabbit comment 7528176313 is a rate-limit notice and carries no finding.
 - 2026-12-09 18:26 UTC - Round 1: the five fix commits and the audit were pushed, F1 to F5 were replied to (reply URLs recorded), the validation script reported 5 rows and 0 failures, and the five threads were resolved; a GraphQL refresh shows 5 threads, all resolved.
+- 2026-12-09 18:38 UTC - Round 2: CodeRabbit review 6266795162 with two inline findings (F6 and F7), both verified against the current tree and fixed in two commits.
 
 ## Completion Rules
 
