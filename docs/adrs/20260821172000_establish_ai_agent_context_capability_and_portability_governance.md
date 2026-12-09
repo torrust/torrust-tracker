@@ -16,6 +16,8 @@ semantic-links:
 
 # Establish AI Agent Context, Capability, and Portability Governance
 
+> **Amended on 2026-12-09.** The decision stands. See [Amendments](#amendments).
+
 ## Description
 
 ADR `20260420200013_adopt_custom_github_copilot_aligned_agent_framework.md` established the
@@ -38,7 +40,12 @@ This ADR extends ADR `20260420200013` with the following governance rules.
 For repository conventions and project decisions, authority is ordered as follows:
 
 1. **Tracked repository knowledge** — Git-tracked documentation, configuration, scripts, tests,
-   and standard interfaces are authoritative.
+   and standard interfaces are authoritative. "Standard interfaces" means the interface definitions
+   through which a workflow is reproduced (a command line, an API, a file format), not the content
+   served through them. Content that exists only on a hosting platform (issue bodies,
+   pull-request descriptions, comments) is not tracked repository knowledge and ranks below it. The
+   platform is authoritative only for live state, which
+   [Engineering Policy 9 in `AGENTS.md`](../../AGENTS.md) lists.
 2. **Retained agent state** — session task state, user-local preferences, and runtime-managed
    retained project state are optional, non-authoritative, and disposable.
 3. **Vendor/runtime implementation details** — provider-specific behavior is not a repository
@@ -159,6 +166,16 @@ Reconsider a skill only when such a workflow is evidenced.
 ## Date
 
 2026-08-21
+
+## Amendments
+
+- 2026-12-09, PR [torrust/torrust-tracker#3166](https://github.com/torrust/torrust-tracker/pull/3166)
+  (spec): clarified tier 1 of "Authority and terminology". "Standard interfaces" means interface
+  definitions, not the content served through them, and content that exists only on a hosting
+  platform ranks below tracked repository knowledge. Why: the GitHub API is a standard interface,
+  so the sentence could be read as ranking issue bodies and comments with tracked documents, which
+  contradicts the rule that tracked records win over GitHub. The decision (tracked repository
+  knowledge over retained agent state), its date and its alternatives are unchanged.
 
 ## References
 
