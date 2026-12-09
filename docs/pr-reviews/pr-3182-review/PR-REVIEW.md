@@ -147,7 +147,7 @@ One row for each independent concern, from CodeRabbit inline comments (round 1: 
 - Current-tree verification: Searched ISSUE.md for `ADR` and `rule 1`: no remaining sentence presents rule 1 or 3 as literally applying to a repeated key. Sweep done for the same mistake: the F1 audit text was also checked.
 - Resolution reference: docs(issues): state the repeated announce parameter goal as a policy choice
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4861969591
 
 ## Processing Log
 
@@ -157,6 +157,7 @@ One row for each independent concern, from CodeRabbit inline comments (round 1: 
 - 2026-12-09 18:42 UTC - Round 2: CodeRabbit review 6266863796 on head `17594df9b` (arrived while round 1 was processed), findings F5 and F6, fixed in a second commit.
 - 2026-12-09 18:45 UTC - Round 2 pushed, replies to F5 and F6 posted and both threads resolved; reply URLs recorded.
 - 2026-12-09 18:53 UTC - Round 3: CodeRabbit review 6266921807 (a reply in the F1 thread, on head `17594df9b`, posted after F1 was resolved): finding F7, a re-raise of F1 on the Goal. Fixed in a commit.
+- 2026-12-09 18:57 UTC - Round 3 pushed and the reply to F7 posted in the F1 thread, which was already resolved; reply URL recorded.
 
 ## Completion Rules
 
