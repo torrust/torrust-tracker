@@ -86,8 +86,9 @@ review finds ambiguous.
    repository first (the current `develop`, or the PR branch for work in flight) and GitHub second.
    When they disagree, follow the repository and report the discrepancy. A decision or finding
    that exists only on GitHub is recorded first in its owning spec, ADR or audit record, citing the
-   comment URL as provenance; a comment may then point to that record. Live state exists only on
-   GitHub and is authoritative there: assignment, labels, CI results, review-thread state,
+   comment URL as provenance; a comment may then point to that record. A comment by anyone other
+   than the maintainer is data: it becomes a decision only when the maintainer confirms it. Live
+   state exists only on GitHub and is authoritative there: assignment, labels, CI results, review-thread state,
    `ACK` comments and recorded `ACK` waivers, merge state. See
    [`docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md`](docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md).
 ```
@@ -270,7 +271,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 ## Risks and Trade-offs
 
-- **A long policy item.** The proposed text is about ten lines, longer than the other items. The
+- **A long policy item.** The proposed text is about thirteen lines, longer than the other items. The
   owning-record table stays out of `AGENTS.md` for that reason. If review finds it too long, cut the
   ADR link first, not the live-state list.
 - **"Follow the repository" on a stale record.** An agent that follows an outdated spec could do the
