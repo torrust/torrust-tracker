@@ -6,7 +6,7 @@ epic: null
 github-issue: 3194
 spec-path: docs/issues/open/3194-sync-missing-issue-specs/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-09 16:41"
+last-updated-utc: "2026-12-09 20:12"
 semantic-links:
   skill-links:
     - create-issue
@@ -121,7 +121,7 @@ session. The sub-issues are created only after the maintainer approves this EPIC
 
 | Order | Issue | Local Spec | Status | Notes |
 | ----- | ----- | ---------- | ------ | ----- |
-| 1 | #[To be assigned] - Closed specs for #1775 and #601 | `docs/issues/open/{number}-3194-specs-closed-legacy-issues/ISSUE.md` | TODO | The pull request closes both issues |
+| 1 | #3201 - Closed specs for #1775 and #601 | `docs/issues/open/3201-3194-specs-closed-legacy-issues/ISSUE.md` | IN_PROGRESS | The pull request (#3204, merged) closed both issues; the close-out of the sub-issue spec is pending |
 | 2 | #[To be assigned] - Specs for recent bugs and chores (#3124, #2986, #3095, #3069, #3085, #2941, #3058, #2332) | `docs/issues/open/{number}-3194-specs-recent-bugs-and-chores/ISSUE.md` | TODO | Bugs carry the `fix-bug` sections |
 | 3 | #[To be assigned] - Specs for the #2003 children, part 1 (#2969 to #2977) | `docs/issues/open/{number}-3194-specs-2003-children-1/ISSUE.md` | TODO | Adds rows to EPIC #2003 |
 | 4 | #[To be assigned] - Specs for the #2003 and #2278 children, part 2 (#2978 to #2982) | `docs/issues/open/{number}-3194-specs-2003-children-2/ISSUE.md` | TODO | Adds rows to EPIC #2003 and EPIC #2278 |
@@ -185,6 +185,7 @@ exception to the template's manual verification rule is claimed.
 - 2026-12-08 17:31 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Rewrote the EPIC for the maintainer decisions of 2026-12-08 (legacy-issue rules, external issues GitHub-only, copied unreviewed specs, special cases, seven batches) and addressed the third review of da2ce7 (findings F23 to F29 of the review record).
 - 2026-12-09 16:05 UTC - AI assistant (Claude Code, Claude Opus 5.5) - Excepted #3122 and #3125 in the first sentence of AC1 and scoped AC2 to specs created by this EPIC (findings F41 and F42 of the review record).
 - 2026-12-09 16:41 UTC - AI assistant (Claude Code, Claude Opus 5.5) - The maintainer approved the EPIC (PR #3149 merged) and asked to start batch 1; created issue #3194 and moved the spec from `docs/issues/drafts/` to `docs/issues/open/`.
+- 2026-12-09 20:12 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Batch 1 merged (PR #3204, sub-issue #3201): the closed specs of #1775 and #601 are in `docs/issues/closed/`, and both issues are closed. Row 1 of the Subissues table is IN_PROGRESS until the close-out of the #3201 spec (acceptance review recorded, spec moved to `docs/issues/closed/`).
 
 ## Acceptance Criteria
 
