@@ -291,6 +291,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - 2026-12-09 13:52 UTC - Replied to F5 to F15 and resolved the eleven threads after the push; recorded the reply URLs.
 - 2026-12-09 14:03 UTC - Round 5: CodeRabbit review 6261651962 (on the head after round 4) has one inline finding; added F16 after the fix commit and before replying. This is the fifth round of fixes.
 - 2026-12-09 14:06 UTC - Replied to F16 and resolved the thread after the push; recorded the reply URL.
+- 2026-12-09 16:13 UTC - Maintainer decision in the session, outside a review round: the F15 solution (keep the ADR wording and state a reading of "standard interfaces" in the spec) is replaced. The ADR's "Authority and terminology" section is amended in place in the implementation (spec task T4, AC7). The F15 entry is left as written; the F14 placement as item 9 is confirmed unchanged.
 
 ## Completion Rules
 
