@@ -99,6 +99,7 @@ Reviews processed: coderabbitai[bot] 6264371802 (COMMENTED; F1 to F4, inline). T
 
 - 2026-12-09 16:17 UTC - Created this record before the first reply. The four findings were checked against the tree and fixed in one signed spec commit; replies and thread resolution follow the push.
 - 2026-12-09 16:21 UTC - Pushed the spec fix commit and this record; `git ls-remote` showed the pushed head, the commit `docs(pr-reviews): record the review round of PR 3191`. Replied on the four threads and resolved them; a GraphQL refresh shows 4 threads and 0 unresolved. This update stays local and goes up with the next push of the branch.
+- 2026-12-09 18:33 UTC - Required rebase: the branch conflicted with `develop` after other pull requests changed the sibling text of the same spec (the commits `docs(issues): update the sibling status text in the scrape-cap spec`, `docs(issues): point the scrape-cap sibling row at the open num_want spec` and `docs(issues): say which scrape-cap siblings are merged`). Rebased the four commits onto `develop`; four hunks in the spec: kept the branch's `last-updated-utc`, kept `develop`'s two sibling paragraphs, and kept both progress-log entries. The rebase replaces the head the maintainer ACKed, so a new ACK is needed.
 
 ## Completion Rules
 
