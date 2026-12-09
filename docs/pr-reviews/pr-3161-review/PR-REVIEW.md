@@ -152,7 +152,7 @@ One row for each independent concern: F1 to F6 from the inline comments of the r
 - Current-tree verification: Ran the documented `jq` command on both kept reports: both print 15 files, 1221/1500 lines, 1342/1647 regions, 178/228 functions, the table values.
 - Resolution reference: docs(issues): [review] fix: the coverage evidence shows how the package totals are computed in the http-protocol tests spec
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_URL_PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3161#discussion_r4857260278
 
 ### F8 - The per-file workflow lacked the per-increment design review
 
@@ -165,7 +165,7 @@ One row for each independent concern: F1 to F6 from the inline comments of the r
 - Current-tree verification: Read the Per-File Workflow in `ISSUE.md` against `.claude/skills/create-issue/SKILL.md` (the test-development loop paragraph): every required element is named.
 - Resolution reference: docs(issues): [review] fix: each test increment gets a recorded design review in the http-protocol tests spec
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_URL_PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3161#discussion_r4857261059
 
 ### F9 - M1 expected messages that name a rule for every case
 
@@ -178,7 +178,7 @@ One row for each independent concern: F1 to F6 from the inline comments of the r
 - Current-tree verification: Read `ParseAnnounceQueryError`, `From<ParseAnnounceQueryError> for responses::error::Error` and the `axum-http-server` announce extractor; `git diff` against `torrust/develop` `e15b11cd0` shows no change to them.
 - Resolution reference: docs(issues): [review] fix: M1 expects the current rejection texts in the http-protocol tests spec
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_URL_PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3161#discussion_r4857261765
 
 ### F10 - QuickCheck 1.1.0 does not print a seed
 
@@ -191,7 +191,7 @@ One row for each independent concern: F1 to F6 from the inline comments of the r
 - Current-tree verification: `Cargo.lock` locks `quickcheck` 1.1.0; its `src/tester.rs` failure message is `[quickcheck] TEST FAILED. <arguments>` and it reads no seed variable.
 - Resolution reference: docs(issues): [review] fix: a property-test failure is reproduced from its shrunk input in the http-protocol tests spec
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_URL_PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3161#discussion_r4857262575
 
 ### F11 - The Processing Log start time was later than the record's commit
 
@@ -204,7 +204,7 @@ One row for each independent concern: F1 to F6 from the inline comments of the r
 - Current-tree verification: `git log -1 --format=%ci 70a471bde` prints 2026-12-08 18:26:12 +0000; the reply comments are dated 18:24 UTC.
 - Resolution reference: docs(pr-reviews): audit round 2 of the review of PR 3161
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_URL_PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3161#discussion_r4857263806
 
 ### F12 - The log cited a PR-branch commit as the ACK target
 
@@ -217,7 +217,7 @@ One row for each independent concern: F1 to F6 from the inline comments of the r
 - Current-tree verification: `process-pr-review` step 6 says to cite the commit subject, not a branch SHA; the ACK target's subject is `docs(issues): draft spec to add tests to the http-protocol package`.
 - Resolution reference: docs(pr-reviews): audit round 2 of the review of PR 3161
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_URL_PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3161#discussion_r4857264643
 
 ## Processing Log
 
