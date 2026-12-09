@@ -63,6 +63,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 | F13 | review-finding:pr-3166-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3166-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3166-f15 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3166-f16 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -261,6 +262,19 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4857528999
 
+### F16 - Complete the required work plan
+
+- PR number: 3166
+- Source review ID: 6261651962
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4857656975
+- Concern: The spec classified the issue as a task without a reason, chose no implementation strategy and did not give each task its verification and dependencies, which the `create-issue` skill ("Plan The Work") asks for.
+- Solution: The Implementation Plan now has the classification reason, a justified progressive spec-first strategy, and a table with intent, expected output, verification and dependencies for each of T0 to T3.
+- Current-tree verification: Read the Implementation Plan on the current tree: the classification and strategy paragraphs are present and every task row has a "Verified by" and a "Depends on" value.
+- Resolution reference: docs(issues): complete the work plan with classification, strategy and per-task verification
+- Follow-up PR URL: NA
+- Reply URL: NA
+
 ## Processing Log
 
 - 2026-12-03 16:45 UTC - Started audit.
@@ -275,6 +289,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - 2026-12-09 13:48 UTC - Correction: the first three entries above, stamped 16:45 UTC, were committed at 16:43:55Z; their stamp should read 16:43 UTC. They are left as written.
 - 2026-12-09 13:48 UTC - Round 4: review 6175160930 and the `ACK` comment by `da2ce7` were received at 17:39 UTC on 2026-12-03, after the previous hand-over. The review has eleven inline findings; added F5 to F15 after the fix commits and before replying.
 - 2026-12-09 13:52 UTC - Replied to F5 to F15 and resolved the eleven threads after the push; recorded the reply URLs.
+- 2026-12-09 14:03 UTC - Round 5: CodeRabbit review 6261651962 (on the head after round 4) has one inline finding; added F16 after the fix commit and before replying. This is the fifth round of fixes.
 
 ## Completion Rules
 
