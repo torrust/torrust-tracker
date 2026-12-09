@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/repository-records-over-github-comments/ISSUE.md
 branch: "agents-md-source-of-truth-rule-spec"
 related-pr: null
-last-updated-utc: "2026-12-09 14:02"
+last-updated-utc: "2026-12-09 16:11"
 semantic-links:
   skill-links:
     - create-issue
@@ -75,12 +75,17 @@ the starting point:
   keep their numbers; it is related to policies 6 and 7 in subject, not in position.
 - One clarifying sentence in `docs/agents/orchestration.md`, which today says "GitHub interfaces
   remain the authoritative sources" without separating live state from decisions.
+- An in-place amendment of the "Authority and terminology" section of the
+  [AI agent context ADR](../../../adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md),
+  so its phrase "standard interfaces" cannot be read as ranking GitHub comments with tracked
+  documents; see [Architectural Decisions](#architectural-decisions).
 - A note for the maintainer about his personal instructions (below). No edit to them.
 
 ### Out of Scope
 
 - A new ADR. The rule applies the authority order that the existing ADR already sets and adds
-  GitHub to it; see [Architectural Decisions](#architectural-decisions).
+  GitHub to it; the existing ADR is amended in place instead, see
+  [Architectural Decisions](#architectural-decisions).
 - Edits to skills. None repeats the guidance in a way that conflicts (see
   [Duplication check](#duplication-check)); a skill that needs the rule links to the policy.
 - Changing how reviews are received or answered: threads still get a per-thread reply on GitHub
@@ -186,18 +191,37 @@ in this repository, and the personal line only matters for sessions in other Tor
 - Related ADRs:
   [`20260821172000`](../../../adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md)
   (authority order: tracked knowledge over retained state).
-- ADRs to create: None known. The rule extends an existing authority order to one more place a
-  record can wrongly live; it selects no new architecture. If the maintainer prefers an ADR for
-  governance rules, raise it in the spec review and add a task.
-- Relation to the ADR's "standard interfaces": the ADR puts "standard interfaces" in its
-  authoritative first tier. This rule reads that phrase as the interface definitions (a command
-  line, an API, a file format) through which a workflow is reproduced, not the content served
-  through them: a comment or an issue body on GitHub is content, so it ranks below tracked
-  documents, while live state read through the GitHub API stays authoritative for live state only,
-  which the rule lists. The ADR keeps its wording and is not amended; the rule in `AGENTS.md` and
-  the T2 sentence in `docs/agents/orchestration.md` state this reading once, so the order has one
-  statement per document. If the maintainer prefers to amend the ADR's "Authority and
-  terminology" section instead, raise it in the spec review and add a task.
+- ADRs to create: None. The rule extends an existing authority order to one more place a
+  record can wrongly live; it selects no new architecture.
+- ADRs to amend: the AI agent context ADR, section "Authority and terminology" (T4). The maintainer
+  decided this in the session on 2026-12-09, after the spec review raised it: the ADR puts
+  "standard interfaces" in its authoritative first tier, and the GitHub API is a standard
+  interface, so the sentence can be read as ranking a comment or an issue body with tracked
+  documents. An earlier revision of this spec kept the ADR's wording and stated a reading of the
+  phrase here; that left the ambiguity in the highest record on the subject, the one policy 9
+  links to.
+- The amendment is in place, not a superseding ADR: the ADR's decision (tracked knowledge over
+  retained agent state) stands and only a scope detail of one tier is clarified. Text to add to
+  tier 1 of the list, tunable only where a review finds it ambiguous:
+
+  ```markdown
+  "Standard interfaces" means the interface definitions through which a workflow is reproduced
+  (a command line, an API, a file format), not the content served through them. Content that
+  exists only on a hosting platform (issue bodies, pull-request descriptions, comments) is not
+  tracked repository knowledge and ranks below it. The platform is authoritative only for live
+  state, which Engineering Policy 9 in `AGENTS.md` lists.
+  ```
+
+- The amendment is logged in the ADR itself: an `## Amendments` section just before
+  `## References` (or as the last section if the ADR has none) with one entry (UTC date, issue or
+  PR, what changed, why), and a one-line banner under the title that links to it. This is the form
+  the maintainer settled in the draft spec
+  `docs/issues/drafts/maintain-adrs-by-amending-or-superseding/ISSUE.md` on `develop` (decisions 1
+  to 3; a path, not a link, because this branch was cut before that spec merged). That policy is
+  not implemented yet; if it lands first, T4 follows the `create-adr` skill instead of this
+  paragraph.
+- The ADR defines the tier and `AGENTS.md` policy 9 states the rule and the live-state list; the
+  ADR links to the policy and does not repeat the list, so each has one statement.
 
 ## Design and Ownership Review
 
@@ -216,8 +240,8 @@ Not applicable.
 **Classification:** `task`. It adds a documented rule and one clarifying sentence; no behavior is
 broken, so it is not a bug, and it adds no capability, so it is not a feature.
 
-**Strategy:** progressive and spec-first. The tasks are small, touch two Markdown files and depend on
-each other in order, so parallel work streams add nothing. The spec PR (T0) merges before any
+**Strategy:** progressive and spec-first. The tasks are small, touch three Markdown files and depend on
+each other (T4 runs after T1 and before T3), so parallel work streams add nothing. The spec PR (T0) merges before any
 `AGENTS.md` edit because the wording of a repository-wide rule is the risk, and a spec review is
 cheaper than a rewrite of the rule.
 
@@ -228,7 +252,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T0  | IN_PROGRESS | Draft this spec and open the spec-only PR, so the rule's wording is reviewed before it ships      | Spec PR merged into `develop`, before any `AGENTS.md` edit                                                          | Merge state of the PR; review audit record        | none       |
 | T1  | TODO        | Add the rule to "Engineering Policies" in `AGENTS.md`, so every agent session sees it             | Item 9 with the text under "Proposed rule"; policies 1 to 8 unchanged; the list stays numbered                      | AC1 to AC3; `linter all`; manual scenario M1      | T0         |
 | T2  | TODO        | Narrow the "GitHub interfaces" wording in `docs/agents/orchestration.md` so it does not contradict the rule | One sentence that points to policy 9 and says "GitHub interfaces" means live state                           | AC4; `linter all`                                 | T1         |
-| T3  | TODO        | Re-run the duplication search on `develop` and record the result, so the rule has one statement   | No other file repeats the rule; the result is in the Progress Log and in `manual-verification-evidence.md` V3       | AC5 and AC6; manual scenarios M2 and M3          | T1, T2     |
+| T3  | TODO        | Re-run the duplication search on `develop` and record the result, so the rule has one statement   | No other file repeats the rule; the result is in the Progress Log and in `manual-verification-evidence.md` V3       | AC5 and AC6; manual scenarios M2 and M3          | T1, T2, T4 |
+| T4  | TODO        | Amend "Authority and terminology" in the AI agent context ADR, so "standard interfaces" cannot be read as ranking GitHub content with tracked documents | The clarifying text in tier 1, an `Amendments` entry and a banner under the title; the decision, date and alternatives unchanged | AC7; `linter all`                                 | T1         |
 
 ## Commit Points
 
@@ -237,6 +262,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1   | `AGENTS.md` policy 9                          | Commit after focused validation and required review. |
 | T2   | `docs/agents/orchestration.md` pointer        | Commit after focused validation and required review. |
 | T3   | Spec move to `open/`, progress and evidence   | Commit after focused validation and required review. |
+| T4   | ADR amendment with its `Amendments` entry     | Commit after focused validation and required review. |
 
 ## Progress Tracking
 
@@ -263,6 +289,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-03 17:07 UTC - Claude Code (Claude Sonnet 5.5) - Review round 3: M3 accepts policy 9 in `AGENTS.md` as the owning record - same audit record
 - 2026-12-09 13:46 UTC - Claude Code (Claude Sonnet 5.5) - Review round 4: processed the eleven findings of review 6175160930 by da2ce7 (M3 hits and exclusion pattern, `ACK` waiver as live state, data-not-decision condition in the rule text, provenance of premises, ADR "standard interfaces", length fallback, policy placement, T0 status, this log) - same audit record
 - 2026-12-09 14:02 UTC - Claude Code (Claude Sonnet 5.5) - Review round 5: the work plan has a classification reason, a justified strategy and, per task, an intent, an expected output, a verification and its dependencies (CodeRabbit finding) - `docs/pr-reviews/pr-3166-review/PR-REVIEW.md`
+- 2026-12-09 16:11 UTC - Claude Code (Claude Fable 5.2) - Maintainer decisions in the session, after the spec review: the rule stays item 9 (no change), and the ADR's "Authority and terminology" section is amended in place instead of stating a reading of "standard interfaces" here; added T4, AC7 and the amendment text - this file
 
 ## Acceptance Criteria
 
@@ -277,6 +304,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   without the decisions versus live-state distinction.
 - [ ] AC5: Outside this spec, no skill, agent or doc repeats the rule text; a skill that needs it links to the policy. This spec keeps the proposed text under "Proposed rule" as the historical proposal and is exempt; it is not removed when the rule lands in `AGENTS.md`.
 - [ ] AC6: No file in `torrust-ai` or the maintainer's personal instructions is edited by this work.
+- [ ] AC7: The AI agent context ADR says, in "Authority and terminology", that "standard interfaces"
+  means interface definitions and that content existing only on a hosting platform ranks below
+  tracked repository knowledge; it links to policy 9 for live state without repeating the list, and
+  it carries an `Amendments` entry and a banner. Its decision, date and alternatives are unchanged.
 - [ ] `linter all` exits with code `0`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
@@ -294,7 +325,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | --- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------ | -------------------------------------------- |
 | M1  | Read the rule against the three live skills    | Read policy 9 beside `merge-pull-request` (`ACK`), `process-pr-review` (thread state) and `wait-for-pr-review`                           | No instruction in those skills is contradicted by policy 9                                       | TODO   | `manual-verification-evidence.md` section V1 |
 | M2  | Walk through a decision found only in a comment | Take a past EPIC comment that holds a decision and apply policy 9 step by step                                                           | The steps name the owning record (spec or ADR), the provenance link and no other action          | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | Search for repeated text                        | From the repository root on the implementation branch: `grep -rniE -e "source of truth" -e "secondary source" --include="*.md" --exclude-dir='*repository-records-over-github-comments' --exclude-dir=.git --exclude-dir=target .` (covers root, package-local and `docs/` documents) | Every hit outside this spec is read. The one accepted occurrence of the rule text is policy 9 in `AGENTS.md`; every hit in another document is unrelated, states live state (for example the review-thread data that `process-pr-review` calls authoritative), sits in an archived record under `docs/issues/closed/`, or only links to that policy, and none repeats the rule text | TODO   | `manual-verification-evidence.md` section V3 |
+| M3  | Search for repeated text                        | From the repository root on the implementation branch: `grep -rniE -e "source of truth" -e "secondary source" --include="*.md" --exclude-dir='*repository-records-over-github-comments' --exclude-dir=.git --exclude-dir=target .` (covers root, package-local and `docs/` documents) | Every hit outside this spec is read. The one accepted occurrence of the rule text is policy 9 in `AGENTS.md`; the amended ADR section defines the tier and links to the policy (AC7); every hit in another document is unrelated, states live state (for example the review-thread data that `process-pr-review` calls authoritative), sits in an archived record under `docs/issues/closed/`, or only links to that policy, and none repeats the rule text | TODO   | `manual-verification-evidence.md` section V3 |
 
 ### Acceptance Verification
 
@@ -306,6 +337,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | AC4   | TODO                   | {PR}     |
 | AC5   | TODO                   | M3       |
 | AC6   | TODO                   | {PR}     |
+| AC7   | TODO                   | {PR}     |
 
 ## Risks and Trade-offs
 
