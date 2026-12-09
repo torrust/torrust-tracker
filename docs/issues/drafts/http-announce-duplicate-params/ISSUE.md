@@ -35,8 +35,10 @@ semantic-links:
 ## Goal
 
 Decide, with recorded evidence, whether an HTTP announce that repeats a scalar parameter
-(`port=1&port=2`) is refused with a client-readable `failure reason`, as the #2842 ADR asks of a
-value the tracker would otherwise ignore, or keeps using the first value on purpose. Then make the
+(`port=1&port=2`) is refused with a client-readable `failure reason`, or keeps using the first
+value on purpose. BEP 3 is silent on repeated keys, so this is a policy choice that follows the
+intent of the #2842 ADR (do not silently drop what the client sent), not a literal application of
+its rules. Then make the
 code, the tests and the documentation say the same thing.
 
 ## Background
@@ -159,7 +161,7 @@ the keys, if one exists in the wild, keeps working today (the first value is the
 would stop working under A. That would be a real regression. A recorded client report, or the
 counter, could show it; the evidence gathered found none.
 
-This recommendation rests on the ADR's rule and on the pollution argument. It does not rest on any
+This recommendation rests on the intent of the ADR's rule 1 and on the pollution argument. It does not rest on any
 claim about what clients do beyond "none was found".
 
 ### Interaction with the other ADR follow-ups in flight
