@@ -9,7 +9,7 @@ github-issue: 3171
 spec-path: docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md
 branch: "2392-flaky-udp-release-test-spec"
 related-pr: 3172
-last-updated-utc: "2026-12-03 22:03"
+last-updated-utc: "2026-12-09 16:18"
 semantic-links:
   skill-links:
     - create-issue
@@ -189,6 +189,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   `manual-verification-evidence.md`.
 - 2026-12-03 22:03 UTC - Claude Code (Claude Sonnet 5.5) - Maintainer approved the spec ("Yes, create both"); created GitHub issue #3171, moved the spec to `open/` with `status: planned` and added order 12 to EPIC #2392; spec PR #3172 opened.
 - 2026-12-03 22:03 UTC - Claude Code (Claude Sonnet 5.5) - Addressed the first CodeRabbit review of PR #3172 (F1-F5, audit `docs/pr-reviews/pr-3172-review/PR-REVIEW.md`).
+- 2026-12-03 23:28 UTC - Claude Code (Claude Sonnet 5.5) - Addressed the later review rounds of PR #3172 (F6-F20): the EPIC row and AC1 wording, the absolute-deadline and test-design requirements, AC2 with a default-features and an all-features run and a layout-independent binary selection, the socket holder kept unresolved throughout, and the #2393 row and first scope bullet.
+- 2026-12-09 16:18 UTC - Claude Code (Claude Opus 5.5) - Addressed da2ce7's review of 2026-12-08 (F21-F24): a separate binary selection for the all-features recheck run, and this log.
 
 ## Acceptance Criteria
 

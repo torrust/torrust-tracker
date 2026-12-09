@@ -6,7 +6,7 @@ epic: null
 github-issue: 2392
 spec-path: docs/issues/open/2392-test-isolation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-03 21:36"
+last-updated-utc: "2026-12-09 16:18"
 semantic-links:
   skill-links:
     - create-issue
@@ -359,6 +359,7 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
   #2925 (his words: "Record as accepted", in the coordinator session), so the pattern review that PR #3082 left open
   is closed and order 10 stays DONE. Recorded after review finding `review-finding:pr-3138-f2`.
 - 2026-12-03 21:36 UTC - Claude Code (Claude Sonnet 5.5) - Added order 12, #3171 (flaky UDP listener release test), found by the #1347 coordinator on 2026-12-02 and in the merge of PR 3143 on 2026-12-03.
+- 2026-12-09 16:18 UTC - Claude Code (Claude Opus 5.5) - Order 12 (#3171): added the Delivery Strategy paragraph on why it is in scope, and set AC1 to TODO until #3171 is linked as a sub-issue (spec PR #3172 review).
 
 ## Acceptance Criteria
 
