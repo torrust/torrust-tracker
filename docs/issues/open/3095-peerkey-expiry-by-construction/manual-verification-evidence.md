@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md
-last-updated-utc: "2026-12-09 09:05"
+last-updated-utc: "2026-12-09 09:25"
 ---
 
 # Manual Verification Evidence - Issue #3095
@@ -182,11 +182,11 @@ Conclusion: the old build loads the row (an expiry one second after the largest 
 
 Status: `DONE` (M3, three runs; outcome: as the specification says).
 
-Build: the head of the branch at commit `test(tracker-core): [#3095] reject a stored expiry above the maximum on
-PostgreSQL and MySQL, record the upgrade note`, which is the last commit that changes production code or tests
-(later commits change documents only; if review changes production code, this section is repeated). Built with
-`cargo build --bin torrust-tracker`, rustc 1.100.0, same configuration and database path as V4. Run at 2026-12-09
-09:04 UTC. `$BIN` is `target/debug/torrust-tracker`.
+Build: the head of the branch at commit `refactor(tracker-core): [#3095] derive only what KeyExpiry needs and reflow a doc comment`,
+the last commit that changes production code or tests (later commits change documents only; if review changes
+production code, this section is repeated). Built with `cargo build --bin torrust-tracker`, rustc 1.100.0, same
+configuration and database path as V4. Run at 2026-12-09 09:25 UTC (a first run of the same three steps at 09:04 UTC on
+the previous commit gave the same results). `$BIN` is `target/debug/torrust-tracker`.
 
 Run 1, startup with the row present (the row of V4 is still in the database):
 
@@ -208,12 +208,12 @@ Run 2, reload (database emptied of keys, tracker started, row inserted while it 
 stats: 200
 reload before the row: {"status":"ok"} 200
 (sqlite3 INSERT of the row)
-reload after inserting the row: Unhandled rejection: Err { reason: "failed to reload keys: internal tracker error (request id: 245e2053-86b7-4af1-a8d1-36d3d16d66cd)" } 500
+reload after inserting the row: Unhandled rejection: Err { reason: "failed to reload keys: internal tracker error (request id: 61e15e22-9ae6-46ad-9a63-e689ba00f4c7)" } 500
 stats after: 200
 tracker still running
 panics: 0
 key in log: 0
-ERROR request{method=GET uri=/api/v1/keys/reload?token=*** ...}: API: the request failed inside the tracker request_id=245e2053-86b7-4af1-a8d1-36d3d16d66cd operation="reload keys" error=Malformed Sqlite3 database record: stored valid_until: the expiry of 8210266876800 seconds since the Unix epoch is after the maximum key expiry of 8210266876799 seconds
+ERROR request{method=GET uri=/api/v1/keys/reload?token=*** ...}: API: the request failed inside the tracker request_id=61e15e22-9ae6-46ad-9a63-e689ba00f4c7 operation="reload keys" error=Malformed Sqlite3 database record: stored valid_until: the expiry of 8210266876800 seconds since the Unix epoch is after the maximum key expiry of 8210266876799 seconds
 ```
 
 `reload` returns a failure response whose body names no detail (the REST API keeps failure detail on the server,
