@@ -101,6 +101,7 @@ Radeon
 Rakshasa
 Rasterbar
 Registar
+Rerequester
 Rustls
 Ryzen
 SHLVL
@@ -164,6 +165,7 @@ aquasec
 aquasecurity
 argjson
 artefacts
+arvidn
 asdh
 asyn
 autoclean
@@ -181,6 +183,7 @@ bencoded
 bencoding
 beps
 bidirectionality
+biglybt
 binascii
 bindv6only
 binstall
@@ -260,6 +263,7 @@ eprint
 eprintln
 erdgeist
 esac
+evente
 eventfd
 exploitability
 fastrand
@@ -344,6 +348,7 @@ josecelano
 journalctl
 kallsyms
 kcachegrind
+kenorb
 kentbeck
 kexec
 keyout
