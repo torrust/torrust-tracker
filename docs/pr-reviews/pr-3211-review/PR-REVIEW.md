@@ -145,6 +145,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - 2026-12-09 20:26 UTC - Started round 3 for review `coderabbitai[bot]` 6268408445 (reply in the F3 thread): it asks for the manual-verification evidence file now; recorded as F5, NO_ACTION (the file is created when the scenarios run, at implementation).
 - 2026-12-09 20:30 UTC - Pushed the round 3 audit and replied in the F3 thread (`Superseded by F3`), which stays resolved; no unresolved thread remains.
 - 2026-12-09 20:43 UTC - Started round 4 for review `coderabbitai[bot]` 6268850037 (one inline finding, F6, valid). Checks of head 3635863 (CodeRabbit, Docs Lint) were green.
+- 2026-12-09 20:46 UTC - Pushed the F6 fix and the audit, replied and resolved the thread; no unresolved thread remains.
 
 ## Completion Rules
 
