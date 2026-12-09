@@ -44,7 +44,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-One row for each independent concern, from the inline comments of the review `da2ce7` submitted at 2026-12-03 13:35 UTC.
+One row for each independent concern: F1 to F6 from the inline comments of the review `da2ce7` submitted at 2026-12-03 13:35 UTC, F7 to F12 from the inline comments of the review `coderabbitai[bot]` submitted at 2026-12-08 18:37 UTC (review 6247029321).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -54,6 +54,12 @@ One row for each independent concern, from the inline comments of the review `da
 | F4 | review-finding:pr-3161-f4 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3161-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3161-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3161-f7 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3161-f8 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3161-f9 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3161-f10 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3161-f11 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3161-f12 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -135,12 +141,94 @@ One row for each independent concern, from the inline comments of the review `da
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3161#discussion_r4845605643
 
+### F7 - The coverage evidence did not show how the package totals are computed
+
+- PR number: 3161
+- Source review ID: 6247029321
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3161#discussion_r4845778216
+- Concern: The evidence said the figures are filtered to `packages/http-protocol/src/` but did not show the filter or the sum, so the tables could not be reproduced from `unit.json` and `aggregate.json`.
+- Solution: `coverage-evidence.md` now states that each total is the sum of the per-file summaries under `packages/http-protocol/src/` (in-file test helpers included) and gives the `jq` command with its output.
+- Current-tree verification: Ran the documented `jq` command on both kept reports: both print 15 files, 1221/1500 lines, 1342/1647 regions, 178/228 functions, the table values.
+- Resolution reference: docs(issues): [review] fix: the coverage evidence shows how the package totals are computed in the http-protocol tests spec
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_URL_PENDING
+
+### F8 - The per-file workflow lacked the per-increment design review
+
+- PR number: 3161
+- Source review ID: 6247029321
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3161#discussion_r4845778226
+- Concern: `create-issue` requires an explicit design review after focused validation and before maintainer review and commit for each test-producing increment, recorded; the spec only recorded an AAA review.
+- Solution: The Per-File Workflow now requires, for each increment, the design review after focused validation and before the next increment, the maintainer review and the commit, with its result in the decision record, and names what it confirms.
+- Current-tree verification: Read the Per-File Workflow in `ISSUE.md` against `.claude/skills/create-issue/SKILL.md` (the test-development loop paragraph): every required element is named.
+- Resolution reference: docs(issues): [review] fix: each test increment gets a recorded design review in the http-protocol tests spec
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_URL_PENDING
+
+### F9 - M1 expected messages that name a rule for every case
+
+- PR number: 3161
+- Source review ID: 6247029321
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3161#discussion_r4845778232
+- Concern: M1 expected every `failure reason` to name the parameter and the rule, but only the `info_hash` text names a rule, and the no-query reply was not stated.
+- Solution: The M1 Expected column lists the current text of each case, including the no-query reply, and says to re-read the code when M1 runs (#3181 may change the `info_hash` text).
+- Current-tree verification: Read `ParseAnnounceQueryError`, `From<ParseAnnounceQueryError> for responses::error::Error` and the `axum-http-server` announce extractor; `git diff` against `torrust/develop` `e15b11cd0` shows no change to them.
+- Resolution reference: docs(issues): [review] fix: M1 expects the current rejection texts in the http-protocol tests spec
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_URL_PENDING
+
+### F10 - QuickCheck 1.1.0 does not print a seed
+
+- PR number: 3161
+- Source review ID: 6247029321
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3161#discussion_r4845778246
+- Concern: The Risks entry said a `quickcheck` failure prints its seed; the locked 1.1.0 prints only the shrunk arguments, so the original run cannot be replayed from its output.
+- Solution: The Risks entry says the shrunk failing input is recorded in the decision record and added as a unit test, and no longer mentions a seed.
+- Current-tree verification: `Cargo.lock` locks `quickcheck` 1.1.0; its `src/tester.rs` failure message is `[quickcheck] TEST FAILED. <arguments>` and it reads no seed variable.
+- Resolution reference: docs(issues): [review] fix: a property-test failure is reproduced from its shrunk input in the http-protocol tests spec
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_URL_PENDING
+
+### F11 - The Processing Log start time was later than the record's commit
+
+- PR number: 3161
+- Source review ID: 6247029321
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3161#discussion_r4845778254
+- Concern: The first four Processing Log entries say 18:30 UTC, but the commit that adds the record is dated 2026-12-08 18:26:12 UTC.
+- Solution: A correction entry is appended to the Processing Log: the 18:30 UTC stamps were estimated, not read from the clock; the audit was written between the replies (18:24 UTC) and the commit (18:26 UTC). The original entries are kept, as the skill requires for a log.
+- Current-tree verification: `git log -1 --format=%ci 70a471bde` prints 2026-12-08 18:26:12 +0000; the reply comments are dated 18:24 UTC.
+- Resolution reference: docs(pr-reviews): audit round 2 of the review of PR 3161
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_URL_PENDING
+
+### F12 - The log cited a PR-branch commit as the ACK target
+
+- PR number: 3161
+- Source review ID: 6247029321
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3161#discussion_r4845778260
+- Concern: The second Processing Log entry names the ACK target by the branch SHA `7496ba1ae`, which a rebase could make stale; the skill asks for a durable reference.
+- Solution: A correction entry is appended to the Processing Log naming the reviewed version by its commit subject and the review URL; the original entry is kept.
+- Current-tree verification: `process-pr-review` step 6 says to cite the commit subject, not a branch SHA; the ACK target's subject is `docs(issues): draft spec to add tests to the http-protocol package`.
+- Resolution reference: docs(pr-reviews): audit round 2 of the review of PR 3161
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_URL_PENDING
+
 ## Processing Log
 
 - 2026-12-08 18:30 UTC - Started audit. Late start: the replies to F1 to F6 were posted (18:24 UTC) and the threads resolved before this record existed; it is created now from the template and the reply URLs are filled in from GitHub.
 - 2026-12-08 18:30 UTC - The review of `da2ce7` (APPROVED, with an `ACK` comment for head `7496ba1ae`) was submitted on 2026-12-03 at 13:35 UTC. The poller reported it that day, but the session did not read the result until 2026-12-08, so the findings waited five days. The fixes are pushed on this branch; the head changed, so the `ACK` names a commit that is no longer the head and needs a new one.
 - 2026-12-08 18:30 UTC - Review `claude[bot]` (2026-12-03 13:11 UTC, "automated review is disabled for forks") is not from a listed reviewer account and was not processed; the maintainer was told. CodeRabbit comment 7379444075 is a rate-limit notice with no finding.
 - 2026-12-08 18:30 UTC - The PR description carried the same all-probed claim as F4; it was corrected through the GitHub API (`gh pr edit` fails with this token's scopes).
+- 2026-12-09 13:30 UTC - Started round 2. The review `coderabbitai[bot]` 6247029321 (2026-12-08 18:37 UTC, at the previous audit head) was missed: after the push of the next head (subject `docs(issues): record the maintainer's answers and the follow-up owners in the http-protocol tests spec`) the poller was restarted with `--since` set to the restart time instead of the last processed event, so the earlier review fell outside its window. It was found on 2026-12-09 when the maintainer asked whether the PR was ready; the maintainer's `ACK` on the later head was given before these findings were handled.
+- 2026-12-09 13:30 UTC - Correction to the first four entries above: their 18:30 UTC stamps were estimated, not read from the clock. The record was written after the replies (18:24 UTC) and committed at 18:26 UTC (F11).
+- 2026-12-09 13:30 UTC - Correction to the second entry above: the `ACK` of `da2ce7` was for the head whose subject is `docs(issues): draft spec to add tests to the http-protocol package`, review https://github.com/torrust/torrust-tracker/pull/3161#pullrequestreview-6170817751 (F12).
+- 2026-12-09 13:30 UTC - Review `da2ce7` 6247124717 (2026-12-08 18:43 UTC, at the previous audit head) has no inline comments and no findings; GitHub shows it dismissed by a later push. Its `ACK` comment names a head that is no longer current.
 
 ## Completion Rules
 
