@@ -212,6 +212,41 @@ Design review (prose-first Arrange-Act-Assert, compared with the code):
 
 ---
 
+#### Increment 3 - contract tests (`packages/axum-http-server`)
+
+Command: `cargo test -p torrust-tracker-axum-http-server --test integration malformed_percent_escape`
+
+Result: `test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 77 filtered out`. Both fail at the contract
+assertion, not at compile or setup: the real listener answered a normal success where a refusal is expected. For the
+announce with `info_hash=%zzaaaaaaaaaaaaaaaaa`:
+
+```text
+response body should be a valid bencoded string for the 'Invalid announce request: invalid param value %zzaaaaaaaaaaaaaaaaa for info_hash: a '%' must be followed by two hexadecimal digits' error, got "d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e"
+```
+
+The body is the `announce` response of V1 step 1 (`complete` 1: the peer was stored). The two tests are
+`it_should_refuse_a_malformed_percent_escape_in_the_info_hash_or_the_peer_id` (announce, two values over a real
+listener) and `it_should_refuse_a_malformed_percent_escape_in_the_info_hash` (scrape). They use the existing
+`assert_failure_reason_contains` helper, which also checks the status `200`.
+
+Design review (prose-first Arrange-Act-Assert, compared with the code):
+
+- Arrange: "a started public tracker, and a request whose `info_hash` or `peer_id` holds one malformed escape while the
+  other parameters are valid". The started environment is the module's usual setup; the valid parameters are encoded
+  from `AnnounceBuilder::default()` as the neighboring `ip` test does, and the malformed value is inline.
+- Act: one `GET` through the real client, visible in the test body.
+- Assert: the exact `failure reason` text, written as a literal and including the `Invalid announce request:` or
+  `Invalid scrape request:` prefix that the unit tests do not cover.
+- Smells: the announce test loops over two cases in one test, like the neighboring `ip` test, so the one reason to
+  fail is "a malformed escape is accepted". The scrape test has one case.
+- Reviewed and kept: the contract level adds only the wire path (axum, the query, the `failure reason` prefix); the
+  decoding cases stay at the unit level.
+
+Stop for review: the three increments are the whole of T2. The fix (T3) has not been written and waits for the
+maintainer's review of these tests.
+
+---
+
 ### V2 - Final like-for-like recheck (after the fix)
 
 - Status: `TODO`. The steps of V1 are repeated unchanged against the fixed build. Expected: steps 1, 3 and

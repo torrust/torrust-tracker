@@ -9,7 +9,7 @@ github-issue: 3198
 spec-path: docs/issues/open/3198-reject-malformed-percent-escapes/ISSUE.md
 branch: "3198-reject-malformed-percent-escapes-spec"
 related-pr: null
-last-updated-utc: "2026-12-09 17:21"
+last-updated-utc: "2026-12-09 19:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -228,7 +228,7 @@ specification is merged. The maintainer answered D1 to D5 on 2026-12-09.
 | -- | ------ | ---- | ----------------------- |
 | T0 | DONE   | Reproduce on the real tracker | V1 recorded in `manual-verification-evidence.md`, outcome Reproduced |
 | T1 | DONE   | Spec PR reviewed and merged; issue created; spec moved to `docs/issues/open/` | D1 to D5 answered 2026-12-09; #3181 merged; issue #3198 created; spec moved |
-| T2 | TODO   | Regression tests, seen red, in small increments | One increment per test group (decoder cases, query-level reasons, contract test). For each: smallest behavior-focused test with the `write-unit-test` skill, a prose-first Arrange-Act-Assert design review recorded in the task evidence, a commit, then the next. Failing output recorded. Stop for maintainer review after the last increment, before final verification and the fix |
+| T2 | DONE   | Regression tests, seen red, in small increments | One increment per test group (decoder cases, query-level reasons, contract test). For each: smallest behavior-focused test with the `write-unit-test` skill, a prose-first Arrange-Act-Assert design review recorded in the task evidence, a commit, then the next. Failing output recorded. Stop for maintainer review after the last increment, before final verification and the fix |
 | T3 | TODO   | Fix: shared strict decoder, typed errors, failure reasons, `ip` decoder moved (D2) | A separate `fix` commit; no test edited in it except to adapt the error type |
 | T4 | TODO   | Green run and V2 recheck | Tests pass; V1 repeated on the fixed build with the refusal text |
 | T5 | TODO   | Documentation and review | Rustdoc of the decoders (`# Errors`), the test-package table row if any, `linter all`, the Implementation Completion Review |
@@ -265,6 +265,7 @@ specification is merged. The maintainer answered D1 to D5 on 2026-12-09.
 - 2026-12-08 19:45 UTC - Claude Code (Sonnet 5.5) - Review round 2 (CodeRabbit, 2 minor findings): focused validation for the red T2 increments defined as the recorded red run
 - 2026-12-09 16:51 UTC - Claude Code (Opus 5.5) - Maintainer answered the open questions: D1 to D5 as recommended, standalone issue (not a child of EPIC #1347)
 - 2026-12-09 17:21 UTC - Claude Code (Sonnet 5.5) - PR #3181 merged; issue #3198 created (the bot cannot set the Type field, so the maintainer sets Type Bug); spec moved to `docs/issues/open/3198-reject-malformed-percent-escapes/`
+- 2026-12-09 19:50 UTC - Claude Code (Sonnet 5.5) - T2 done in three increments (decoder, announce and scrape query level, axum contract), each seen red with its design review recorded in `manual-verification-evidence.md`; waiting for the maintainer review before the fix (T3)
 
 ## Acceptance Criteria
 
