@@ -51,8 +51,8 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 | F3 | review-finding:pr-3183-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3183-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3183-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F6 | review-finding:pr-3183-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3183-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F6 | review-finding:pr-3183-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3183-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -132,7 +132,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: `grep -rn "new_from_bytes" --include=*.rs packages console src` finds the definition in `encoding.rs` and one call, at `packages/http-protocol/src/v1/responses/announce/deserialization.rs:84`. Row T3 and its commit point on the current tree name that caller.
 - Resolution reference: docs(issues): move the new_from_bytes caller in task T3 of the compact peer decoding spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861750960
 
 ### F7 - M3 could pass with an empty `peers` list
 
@@ -145,7 +145,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: Read `with_default_values` in `packages/http-protocol/src/v1/requests/announce.rs`: the default port is 17548. Read `get_peers_peers_excluding` in `packages/swarm-coordination-registry/src/swarm/registry.rs`: it excludes by the peer address. Row M3 on the current tree has the two ports and the required address.
 - Resolution reference: docs(issues): require a distinct peer in the M3 scenario of the compact peer decoding spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861751446
 
 ## Processing Log
 
@@ -153,6 +153,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - 2026-12-09 18:16 UTC - Review 6247663409 by `claude[bot]` only says that automated review is disabled for fork pull requests; it is not from a listed reviewer account and carries no finding. CodeRabbit comment 7528176313 is a rate-limit notice and carries no finding.
 - 2026-12-09 18:26 UTC - Round 1: the five fix commits and the audit were pushed, F1 to F5 were replied to (reply URLs recorded), the validation script reported 5 rows and 0 failures, and the five threads were resolved; a GraphQL refresh shows 5 threads, all resolved.
 - 2026-12-09 18:38 UTC - Round 2: CodeRabbit review 6266795162 with two inline findings (F6 and F7), both verified against the current tree and fixed in two commits.
+- 2026-12-09 18:42 UTC - Round 2: the two fix commits and the audit were pushed, F6 and F7 were replied to (reply URLs recorded), the validation script reported 7 rows and 0 failures, and the two threads were resolved; a GraphQL refresh shows 7 threads, all resolved.
 
 ## Completion Rules
 
