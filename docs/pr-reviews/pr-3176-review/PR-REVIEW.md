@@ -48,9 +48,24 @@ Not recorded as findings, because they hold no actionable assertion: the CodeRab
 comment 7404635437. Not processed, because `claude[bot]` is not one of the reviewer accounts this
 pull request processes: review 6185040140 (automated review disabled for forks).
 
+F2 is the only inline finding of review 6185189989 by `coderabbitai[bot]` (round 2, submitted
+2026-12-04 07:38:27 UTC); the review body lists the same finding and holds no other actionable
+assertion. Review 6185231982 by `coderabbitai[bot]` (07:42:26 UTC) has an empty body and one
+reply, comment 4796893734 in the resolved F1 thread, which acknowledges the F1 fix and holds no
+actionable assertion, so it gets no row. F3 is the inline finding of review 6247131556 by da2ce7
+(APPROVED, 2026-12-08 18:43:40 UTC). F4 is the second finding of that review's body: the F2 thread
+is open with no reply or audit row, and its concern sits in text copied from the audit template. The
+body's first finding is the F3 inline comment and gets no row of its own; the rest of the body
+(process, change, consistency, hygiene and check statements) holds no request and gets no row. Not
+recorded as findings, because they hold no actionable assertion: the `ACK` comment 7527307398 by
+da2ce7, which names the head before this round's rebase and push.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3176-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3176-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | SUPERSEDED |
+| F3 | review-finding:pr-3176-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3176-f4 | da2ce7 | Minor | documentation | RE_RAISE_OF:F2 | NO_ACTION | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -67,10 +82,50 @@ pull request processes: review 6185040140 (automated review disabled for forks).
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3176#discussion_r4796816313
 
+### F2 - The completion check conflicts with the `OPEN` state of approved follow-up threads
+
+- PR number: 3176
+- Source review ID: 6185189989
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3176#discussion_r4796862362
+- Concern: The Status Values section says that `OPEN` applies to approved follow-up work, while the last Completion Rule requires that no unresolved actionable thread remains; the record does not say whether an approved follow-up thread left open satisfies that check.
+- Solution: No change to this record's rule text. Both sentences are in the sections that `docs/templates/PR-REVIEW-TEMPLATE.md` marks "Copied verbatim into each audit record", so this record must not diverge from the template on its own, and changing the template is out of scope for this docs-only pull request; the question was reported to the maintainer as a possible template follow-up. For this record the two rules do not meet: no finding of this pull request is approved follow-up work and no thread is recorded `OPEN`, so the completion check applies as written.
+- Current-tree verification: `docs/templates/PR-REVIEW-TEMPLATE.md` carries both sentences word for word (its Status Values and Completion Rules sections); no row of this record has `Disposition=FOLLOW_UP` or `Thread state=OPEN`.
+- Resolution reference: Pending (posted after the push)
+- Follow-up PR URL: N/A
+- Reply URL: Pending (posted after the push)
+
+### F3 - The scrape cap spec still says no sibling spec PR is merged
+
+- PR number: 3176
+- Source review ID: 6247131556
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3176#discussion_r4845856058
+- Concern: Below the dated note of F1, the scrape cap spec still says that the sibling PRs are open, none is merged and the draft paths exist only on their PR branches, and its Background says each sibling is in an open spec-only PR; the port and `num_want` sibling PRs had merged on 2026-12-03.
+- Solution: Resolved together with the merge conflict: `develop` had moved the scrape cap spec to `docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md` without changing its sibling table, so the branch was rebased onto `develop` (the F1 commit's table change applied to the new path; only `last-updated-utc` conflicted and kept the later stamp of that commit). A new commit then made the section true at `develop`: all four sibling spec PRs are merged, the table gives each merge date (#3144 and #3146 on 2026-12-03, #3142 on 2026-12-04, #3148 on 2026-12-08), the prose says that the `ip` spec is the open issue #3175 and that the other three specs are still under `docs/issues/drafts/` (checked 2026-12-09), and the dated note of F1 is folded into it. The spec's progress log has an entry for the change.
+- Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/<n>` (for 3142, 3144, 3146 and 3148) gave the four `merged_at` times; `git ls-tree -r --name-only torrust/develop docs/issues` lists the three other specs under `docs/issues/drafts/`; read the Background section of `docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md`; `linter all` and the pre-commit gate exited 0.
+- Resolution reference: docs(issues): state that all four sibling spec PRs of the scrape cap spec are merged
+- Follow-up PR URL: N/A
+- Reply URL: Pending (posted after the push)
+
+### F4 - The F2 thread was open with no reply or audit row, and its concern belongs to the template
+
+- PR number: 3176
+- Source review ID: 6247131556
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3176#pullrequestreview-6247131556
+- Concern: The thread of review 6185189989 on line 92 of this record was open with no reply or audit row, opened after the last thread refresh of round 1; its concern sits in text copied verbatim from the audit template, so it belongs to the template, not to this pull request.
+- Solution: The same current-tree outcome as F2: this round records F2, replies on its thread and resolves it, without changing the copied template text; the template question went to the maintainer.
+- Current-tree verification: The F2 row and detail entry exist in this record; the reply and resolution of the F2 thread are in the Processing Log.
+- Resolution reference: Pending (posted after the push)
+- Follow-up PR URL: N/A
+- Reply URL: Pending (posted after the push)
+
 ## Processing Log
 
 - 2026-12-04 07:28 UTC - Started audit for round 1: `coderabbitai[bot]` review 6185062349 (COMMENTED, 07:26:13 UTC, on the head "docs(issues): move the announce ip spec to open/ as issue 3175") with one inline Minor finding (F1), verified against the current tree and fixed in one commit, as the session lead decided. Review 6185040140 by `claude[bot]` was not processed. No reply was posted yet.
 - 2026-12-04 07:32 UTC - The fix commit and the round 1 audit commit were pushed by one `git-bot-push` run, whose pre-push hook passed on the first run (`git ls-remote` then showed the head commit "docs(pr-reviews): audit review round 1 of PR 3176"). Then the F1 thread was replied to (07:32:36 UTC) and resolved; the mutation returned `isResolved: true`, and a refresh showed 0 unresolved threads.
+- 2026-12-09 13:50 UTC - Started round 2, late. The review poller started after round 1 ended without reporting, and the session that owns this pull request did not notice it for about five days, so reviews 6185189989 and 6185231982 by `coderabbitai[bot]` (2026-12-04 07:38 and 07:42 UTC) and review 6247131556 by da2ce7 (APPROVED, 2026-12-08 18:43 UTC) were not processed when they arrived; the gap was noticed on 2026-12-09. By then the branch conflicted with `develop`, which had moved the scrape cap spec to `docs/issues/open/3163-scrape-info-hash-cap-policy/`. The branch was rebased onto `develop` as the `open-pull-request` skill requires on a conflict; the rebase rewrote every commit id of the branch, including the head that the three reviews and the `ACK` comment 7527307398 name, which was the commit "docs(pr-reviews): record the round 1 reply URL of PR 3176". The moved spec, its evidence file and this record came out of the rebase byte-identical. F2 to F4 were recorded; F3 was fixed in one commit. No reply was posted yet.
 
 ## Completion Rules
 
