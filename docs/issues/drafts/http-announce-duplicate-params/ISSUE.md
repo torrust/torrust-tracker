@@ -229,9 +229,16 @@ Not applicable (no I/O, no resources). The design questions are about where the 
 - **Not a domain concern.** The repeat is a property of the wire syntax. It never reaches
   `http-core`. The error maps to the same `failure reason` path as every other
   `ParseAnnounceQueryError`.
-- **One place for the rule.** The ten parameters must not each re-implement it; the accessor is
-  the single place, and a test iterates over the full parameter list so a new scalar parameter
-  cannot be added without the check.
+- **One place for the rule.** The ten parameters must not each re-implement it. Two things hold
+  it, and neither is a hand-kept list that only a test knows:
+  - One authoritative set in `announce.rs` (for example `SCALAR_PARAMS`), built from the existing
+    name constants (`INFO_HASH`, `PEER_ID`, ...). The parser checks every name in it for a repeat
+    in one step, before any extractor runs and in the set's order; the completeness test iterates
+    the same constant. Adding a name to the set gives it the check and the test at once.
+  - `get_param` itself fails on a repeated key, so an extractor that reads a key missing from
+    the set still gets the error when it propagates it.
+  What no test catches: a new extractor that reads a key outside the set and discards the error,
+  or that uses `get_param_vec`. That is left to review; the rustdoc of the set says so.
 
 ## Bug-Fix Process
 
@@ -290,13 +297,14 @@ identical values (so 20 tests), each asserting the new variant names that parame
 | P-1 | Repeat is refused before the value is parsed: `port=x&port=1` | repeat error, not an invalid-port error |
 | P-2 | First value valid, second invalid: `port=1&port=x` | repeat error |
 | P-3 | Both repeated and invalid: `port=x&port=y` | repeat error |
-| P-4 | Two different parameters each repeated (`port=1&port=2&left=1&left=2`) | one deterministic error; the test pins which parameter it names (the first in extractor order) so a reordering is a visible change |
-| P-5 | A repeated parameter and another unrelated validation failure (a missing `peer_id`) | pinned order: the repeat error wins or loses, and the test says which |
+| P-4 | Two different parameters each repeated (`port=1&port=2&left=1&left=2`) | one deterministic error naming the first of the two in the order of the authoritative set, so a reordering is a visible change |
+| P-5 | A repeated parameter and another unrelated validation failure (a missing `peer_id`) | the repeat error: the repeat check runs before any extractor |
 | P-6 | A repeat of `info_hash` where one value is valid and one is not 20 bytes (Q4) | repeat error |
 | P-7 | An unknown parameter repeated (`foo=1&foo=2`) | accepted: the out-of-scope line made executable |
 | P-8 | A known parameter once, an unknown one repeated | accepted |
 | P-9 | Every known parameter once (the baseline) | accepted |
-| P-10 | Completeness guard | a loop over the full list of parameters the parser reads repeats each one and expects the error, so a new parameter added without the check fails here |
+| P-10 | Completeness guard | a loop over the authoritative set, the same constant the parser checks, repeats each name and expects the error naming it. It covers exactly that set; it does not detect a key an extractor reads outside the set (see Design, "One place for the rule") |
+| P-11 | The authoritative set has the ten names | a test asserts the set equals the ten names this issue lists, so adding or removing one is a deliberate edit of the test |
 
 ### Scrape (`scrape.rs`)
 
@@ -332,8 +340,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID  | Status | Task | Notes / Expected Output | Depends on | Verified by |
 | --- | ------ | ---- | ----------------------- | ---------- | ----------- |
 | T1  | IN_PROGRESS | Maintainer decision A, B or C (Q1 to Q4 answered) | A row in the Decision History with the option and the reasons; answers to Q1 to Q4. | None | The row exists |
-| T2  | TODO | Tests, red | Every test of the matrix above, each as its own test; the repeat tests fail for the stated reason and the baseline and unchanged-behavior tests pass. | T1 | A: they fail for the stated reason. B: they pass |
-| T3  | TODO | `Query` accessor and announce change (A) | Fallible `get_param` (error on a repeated key), new `ParseAnnounceQueryError` variant, all ten extractors (announce `info_hash` included) use it. | T2 | `cargo test -p torrust-tracker-http-protocol` |
+| T2  | TODO | Scaffolding, then tests, red | First the API scaffolding with no behavior change: `get_param` returns a `Result` that is always `Ok` (still the first value), the new error type and `ParseAnnounceQueryError` variant exist, the authoritative set exists, callers compile; the existing tests stay green. Then every test of the matrix above, each as its own test. The repeat tests compile and fail on behavior (they get `Ok` with the first value); the baseline and unchanged-behavior tests pass. | T1 | `cargo test -p torrust-tracker-http-protocol` compiles; the repeat tests fail for the stated reason |
+| T3  | TODO | `Query` accessor and announce change (A) | `get_param` returns the error on a repeated key, the parser checks the authoritative set before any extractor, all ten extractors (announce `info_hash` included) propagate the error. | T2 | `cargo test -p torrust-tracker-http-protocol` |
 | T4  | TODO | Contract test | Green against a running HTTP tracker. | T3 | `cargo test -p torrust-tracker-axum-http-server` |
 | T5  | TODO | Documentation | Rustdoc of `Query` (no first-wins doctest under A; `get_param` documents that it now fails on a repeated key, as the notice of the breaking change), of the announce request and of the new variant; the pull request description names the breaking change. | T1 | `cargo doc` for the package builds; review |
 | T6  | TODO | ADR inventory row | One row: "Announce: a repeated scalar parameter", the verdict per protocol, this issue linked. | T1 | `linter all`; maintainer review |
@@ -393,11 +401,12 @@ keys in real traffic.
 - 2026-12-09 17:56 UTC - Claude Code (Sonnet 5.5) - Maintainer chose option A (Q1). Recorded in the Decision History; Q2 to Q4 stay open with their recommendations as working assumptions. Reworded the #3148 mentions that still said it was in flight (it has merged).
 - 2026-12-09 18:29 UTC - Claude Code (Sonnet 5.5) - Maintainer answered Q2 (refuse identical repeats), Q3 (`get_param` fallible, stays public) and Q4 (cover announce `info_hash`). Recorded in the Decision History and the design; all four questions closed.
 - 2026-12-09 18:50 UTC - Claude Code (Sonnet 5.5) - Maintainer asked that every edge case, the ones behind Q2 to Q4 included, has its own unit test. Rewrote the Regression Test Strategy as a case matrix (Q-1 to Q-13, 20 per-parameter tests, P-1 to P-10, S-1 to S-4, C-1 to C-6); AC2, AC3 and T2 follow it. Cases Q-9, Q-10 and S-2 pin behavior of `develop` that was not re-checked while writing the spec; the tests record what it is.
+- 2026-12-09 19:30 UTC - Claude Code (Fable 5.2) - Review round 4 (CodeRabbit): the design names one authoritative parameter set that the parser and the completeness test share, and says what the test does not catch; P-4 and P-5 are no longer left open; P-11 added; T2 starts with API scaffolding so the red tests compile and fail on behavior.
 
 ## Acceptance Criteria
 
 - [ ] AC1: The Decision History has a row with the maintainer's choice (A, B or C) and the reasons.
-- [ ] AC2: Every case of the Regression Test Strategy matrix (Q-1 to Q-13, the 20 per-parameter tests, P-1 to P-10, S-1 to S-4, C-1 to C-6) has its own named test; each of the ten parameters is covered with different and with identical values; the refusal names the parameter and no value.
+- [ ] AC2: Every case of the Regression Test Strategy matrix (Q-1 to Q-13, the 20 per-parameter tests, P-1 to P-11, S-1 to S-4, C-1 to C-6) has its own named test; each of the ten parameters is covered with different and with identical values; the refusal names the parameter and no value.
 - [ ] AC3: The contract tests C-1 to C-6 pass, including the refusal of identical repeats (Q2) and of a repeated `info_hash` (Q4).
 - [ ] AC4: A scrape with a repeated `info_hash` still reports every hash (unchanged).
 - [ ] AC5: An announce that repeats an unread parameter is accepted (unchanged).
