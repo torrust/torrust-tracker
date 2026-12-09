@@ -292,7 +292,7 @@ problem with the agent or the harness, not with the code.
 - [ ] PR targets `torrust/torrust-tracker:develop`
 - [ ] Head branch is correct
 - [ ] CI workflows started
-- [ ] Issue linked with the correct keyword (`Related to` for spec-only, `Closes` for implementation)
+- [ ] Issue linked with the correct keyword (`Related to` for spec-only, `Closes` for implementation; `Closes` also for the closed spec of a legacy issue that is already done)
 - [ ] Title, body and branch commit messages scanned with the closing-keyword commands from [Issue Linking Rules](#issue-linking-rules); every match is an issue this PR closes
 - [ ] PR body still matches branch diff and commit history after final rebases/edits
 - [ ] The review loop is running (or the contributor said not to run it)
