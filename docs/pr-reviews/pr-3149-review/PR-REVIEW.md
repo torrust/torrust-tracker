@@ -613,7 +613,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read AC1 of the EPIC at the head.
 - Resolution reference: docs(issues): address review round 8 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: TODO
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4859592481
 
 ### F42 - AC2 checks specs that this EPIC did not create
 
@@ -626,7 +626,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read AC2 of the EPIC at the head.
 - Resolution reference: docs(issues): address review round 8 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: TODO
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4859593270
 
 ### F43 - The README links the sync EPIC by its drafts path
 
@@ -639,7 +639,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read the Notes of `docs/issues/open/README.md` at the head.
 - Resolution reference: docs(issues): address review round 8 on the sync EPIC spec
 - Follow-up PR URL: N/A
-- Reply URL: TODO
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4859593898
 
 ## Processing Log
 
@@ -658,6 +658,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - 2026-12-09 13:24 UTC - Round 7 started with the maintainer's permission ("Yes, fix it"), after six rounds of fixes: CodeRabbit review 6248175960 (2026-12-08 19:43 UTC) is a follow-up on the F32 thread (F40). Two other follow-ups of that evening (comments 4846662335 on F30 and 4846663964 on F33) asked for nothing that was not already done and got a reply with evidence, without a row.
 - 2026-12-09 13:29 UTC - Round 7: fix pushed (`docs(issues): add the closed-spec exception to the open-pull-request checklist`, `docs(pr-reviews): record review round 7 of PR 3149`), reply posted on the F32 thread, `validate-audit-record.py --pr-number 3149 --base torrust/develop` (run with the bot token) printed status ok, 40 rows, 0 failures.
 - 2026-12-09 16:03 UTC - Round 8 started with the maintainer's permission ("Yes, fix them"), after seven rounds of fixes: CodeRabbit review 6248522186 (2026-12-08 20:03 UTC) on `3450d2de4` raised F41 to F43. Its follow-ups 4848008180 (review 6249866595, withdrawing an outdated F30 request) and 4857290469 (review 6261201191, accepting F40 and asking whether `linter all` passed on the head) asked for no change and have no row.
+- 2026-12-09 16:22 UTC - Round 8: fixes pushed (`docs(issues): address review round 8 on the sync EPIC spec`, `docs(pr-reviews): record review round 8 of PR 3149`), replies posted on the 3 threads, `validate-audit-record.py --pr-number 3149 --base torrust/develop` (run with the bot token) printed status ok, 43 rows, 0 failures.
 
 ## Completion Rules
 
