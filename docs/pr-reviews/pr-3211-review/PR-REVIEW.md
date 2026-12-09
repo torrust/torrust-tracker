@@ -65,7 +65,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Current-tree verification: Read Q2 and the T2 row of `docs/issues/drafts/key-validate-on-deserialize/ISSUE.md`: both name the distinctive value.
 - Resolution reference: docs(issues): [review] fix: the Key deserialization spec fixes its 3095 link and the findings of review 6268210984
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F1
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4862949141
 
 ### F2 - Define completion criteria for option C
 
@@ -78,7 +78,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Current-tree verification: Read the Implementation Plan and Acceptance Criteria of the spec: T2 and AC1 are conditional and AC1-C exists.
 - Resolution reference: docs(issues): [review] fix: the Key deserialization spec fixes its 3095 link and the findings of review 6268210984
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F2
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4862949751
 
 ### F3 - Apply the bug-fix process to the validation bypass
 
@@ -91,12 +91,13 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Current-tree verification: Read the two sections and Q4 of the spec; `linter markdown` and `linter cspell` pass.
 - Resolution reference: docs(issues): [review] fix: the Key deserialization spec fixes its 3095 link and the findings of review 6268210984
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F3
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4862950259
 
 ## Processing Log
 
 - 2026-12-09 20:14 UTC - Started audit for review `coderabbitai[bot]` 6268210984 (three inline findings). Review `claude[bot]` 6268132107 ("automated review is disabled" for forks) is not from a listed reviewer account and was not processed. Comment 7564007481 of `josecelano` is an `ACK` of head 9907b208; the pushes of this round make it stale and the head needs a new `ACK`.
 - 2026-12-09 20:14 UTC - The Docs Lint failure of the first head (the spec linked `docs/issues/open/3095-…`, which #3200 moved to `closed/`) is fixed in the fix commit; it is not a reviewer finding. The branch merged current `develop` (which has #3200) so the link and the frontmatter check resolve locally. The fix commit was pushed before the audit record existed; no reply had been posted yet.
+- 2026-12-09 20:14 UTC - Pushed the fix and the audit, replied on the three threads (F1 and F2 were already resolved by GitHub or the reviewer, F3 resolved here); no unresolved thread remains.
 
 ## Completion Rules
 
