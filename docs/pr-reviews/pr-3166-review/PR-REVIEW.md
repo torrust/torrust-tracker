@@ -64,9 +64,9 @@ One row for each independent concern, from CodeRabbit inline comments.
 | F14 | review-finding:pr-3166-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3166-f15 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3166-f16 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
-| F17 | review-finding:pr-3166-f17 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F18 | review-finding:pr-3166-f18 | coderabbitai[bot] | Minor | link-integrity | ORIGINAL | FIXED | OPEN |
-| F19 | review-finding:pr-3166-f19 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F17 | review-finding:pr-3166-f17 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3166-f18 | coderabbitai[bot] | Minor | link-integrity | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3166-f19 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -289,7 +289,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Read the T3 row and the M3 row on the current tree: both name the implementation branch and neither names `develop` for the search.
 - Resolution reference: docs(issues): run T3 on the implementation branch, link the ADR text to policy 9 and find wrapped phrases in M3
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4860087841
 
 ### F18 - Link the proposed ADR text to policy 9
 
@@ -302,7 +302,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Read the block under "ADRs to amend" on the current tree: the last sentence is a link with target `../../AGENTS.md`, which resolves to the root `AGENTS.md` from `docs/adrs/`.
 - Resolution reference: docs(issues): run T3 on the implementation branch, link the ADR text to policy 9 and find wrapped phrases in M3
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4860088944
 
 ### F19 - Detect rule text wrapped across lines
 
@@ -315,7 +315,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Ran the new command in a scratch folder on a file with the phrase split across two lines and on one without it: only the first is listed. Ran it at the repository root: it lists files and exits 0.
 - Resolution reference: docs(issues): run T3 on the implementation branch, link the ADR text to policy 9 and find wrapped phrases in M3
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4860089990
 
 ## Processing Log
 
@@ -336,6 +336,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - 2026-12-09 16:13 UTC - Maintainer decision in the session, outside a review round: the F15 solution (keep the ADR wording and state a reading of "standard interfaces" in the spec) is replaced. The ADR's "Authority and terminology" section is amended in place in the implementation (spec task T4, AC7). The F15 entry is left as written; the F14 placement as item 9 is confirmed unchanged.
 - 2026-12-09 16:35 UTC - CodeRabbit review 6264515004 on head `5f080e08f` has three inline findings. The five-round limit was reached, so they were reported to the maintainer and not processed. Issue comment 7557969702 says CodeRabbit paused automatic reviews on this pull request; no resume was requested.
 - 2026-12-09 16:35 UTC - Round 6, approved by the maintainer in the session ("Yes, fix all 3"): added F17 to F19 after the fix commit and before replying.
+- 2026-12-09 16:40 UTC - Replied to F17 to F19 and resolved the three threads after the push; recorded the reply URLs.
 
 ## Completion Rules
 
