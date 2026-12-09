@@ -44,7 +44,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-One row for each independent concern: F1 to F6 from the inline comments of the review `da2ce7` submitted at 2026-12-03 13:35 UTC, F7 to F12 from the inline comments of the review `coderabbitai[bot]` submitted at 2026-12-08 18:37 UTC (review 6247029321).
+One row for each independent concern: F1 to F6 from the inline comments of the review `da2ce7` submitted at 2026-12-03 13:35 UTC, F7 to F12 from the inline comments of the review `coderabbitai[bot]` submitted at 2026-12-08 18:37 UTC (review 6247029321). F13 from the review `coderabbitai[bot]` submitted at 2026-12-09 13:42 UTC (review 6261303459).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -60,6 +60,7 @@ One row for each independent concern: F1 to F6 from the inline comments of the r
 | F10 | review-finding:pr-3161-f10 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3161-f11 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3161-f12 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3161-f13 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -219,6 +220,19 @@ One row for each independent concern: F1 to F6 from the inline comments of the r
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3161#discussion_r4857264643
 
+### F13 - Q3 left the accepted F5 values with no test and no owner
+
+- PR number: 3161
+- Source review ID: 6261303459
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3161#discussion_r4857370910
+- Concern: The coverage objective needs a unit test or an owner-based reason for every highest-risk decision, but Q3 said no test pins F5, while the leading `+` and leading zeros are accepted with no owner (the rejection counter is a trigger, not an owner).
+- Solution: The maintainer decided those values are accepted as is, which is a recorded decision, so Q3, the F5 row, the S1 row and the Risks entry now say S1 tests them as accepted; F1 to F4 and duplicate parameters stay untested until their owners decide.
+- Current-tree verification: Read the coverage objective, the F5 row, Q3, S1, AC (a test may pin reported behavior only with a recorded maintainer decision) and Risks in `ISSUE.md`: they now agree.
+- Resolution reference: docs(issues): [review] fix: S1 tests the F5 values decided as accepted in the http-protocol tests spec
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_URL_PENDING
+
 ## Processing Log
 
 - 2026-12-08 18:30 UTC - Started audit. Late start: the replies to F1 to F6 were posted (18:24 UTC) and the threads resolved before this record existed; it is created now from the template and the reply URLs are filled in from GitHub.
@@ -229,6 +243,7 @@ One row for each independent concern: F1 to F6 from the inline comments of the r
 - 2026-12-09 13:30 UTC - Correction to the first four entries above: their 18:30 UTC stamps were estimated, not read from the clock. The record was written after the replies (18:24 UTC) and committed at 18:26 UTC (F11).
 - 2026-12-09 13:30 UTC - Correction to the second entry above: the `ACK` of `da2ce7` was for the head whose subject is `docs(issues): draft spec to add tests to the http-protocol package`, review https://github.com/torrust/torrust-tracker/pull/3161#pullrequestreview-6170817751 (F12).
 - 2026-12-09 13:30 UTC - Review `da2ce7` 6247124717 (2026-12-08 18:43 UTC, at the previous audit head) has no inline comments and no findings; GitHub shows it dismissed by a later push. Its `ACK` comment names a head that is no longer current.
+- 2026-12-09 13:44 UTC - Round 3: the poller (restarted from the last processed event) reported review 6261303459 of `coderabbitai[bot]` at head `docs(pr-reviews): add the round 2 reply URLs to the audit of PR 3161`, one finding (F13). The three `josecelano-bot` reviews of 2026-12-09 13:33 UTC are the round 2 thread replies.
 
 ## Completion Rules
 
