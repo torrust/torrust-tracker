@@ -90,8 +90,8 @@ them.
 - Reviewer finding ID: NA
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3170#discussion_r4859776600
 - Concern: The row now names issue #3169, but the paragraph above the table said no sibling had an issue number and the sentence below it said all four spec PRs were open; the column heading said `Draft spec`.
-- Solution: Rewrote both dated sentences: all four spec PRs are merged, announce `port = 0` has issue #3169 and an open spec, the other three are drafts with no issue, and all four paths exist on `develop` (checked 2026-12-09). Renamed the column to `Spec`.
-- Current-tree verification: the GitHub API reports PRs #3142, #3143, #3144, #3146 and #3148 merged; `ls -d` finds the three sibling drafts under `docs/issues/drafts/`, each with `github-issue: null`.
+- Solution: Rewrote both dated sentences: all four spec PRs are merged, announce `port = 0` has issue #3169 and an open spec, the other three are drafts with no issue, and all four paths exist on `develop` (checked 2026-12-09). Renamed the column to `Spec`. After the second rebase on 2026-12-09, `develop` (PRs #3149 and #3176) had already rewritten this text and moved the `ip` spec to issue #3175; the fix commit now changes only the sentence under the table, which says that the `ip` and `port = 0` specs are open and the other two are drafts.
+- Current-tree verification: the GitHub API reports PRs #3142, #3143, #3144, #3146 and #3148 merged; `ls -d` finds `docs/issues/open/3175-align-ip-adr-with-rejecting-code` and the two drafts `docs/issues/drafts/num-want-parity` and `docs/issues/drafts/inbound-rejection-counter`.
 - Resolution reference: docs(issues): update the sibling status text in the scrape-cap spec
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3170#discussion_r4859864365
@@ -128,6 +128,7 @@ them.
 - 2026-12-03 18:54 UTC - Review 6176335655 (`da2ce7`, APPROVED at `321cd3c90`) raised F2; edited the PR description and replied in the PR conversation, then recorded F2.
 - 2026-12-09 16:16 UTC - Rebased the branch on `develop` after PR #3164 moved the scrape-cap spec to `docs/issues/open/3163-scrape-info-hash-cap-policy/`; the rebase had no conflicts, and the PR description's Files section now names the open path.
 - 2026-12-09 16:25 UTC - Review 6264484417 (`coderabbitai[bot]`, COMMENTED at `10037a0d2`) raised F3 to F5; pushed the two fix commits, replied on the three threads, then recorded F3 to F5.
+- 2026-12-09 16:43 UTC - Rebased the branch on `develop` again after PRs #3149 and #3176 changed the same sibling section of the scrape-cap spec. Resolved the two conflicts by keeping `develop`'s text, pointing the `port = 0` row at the open spec and correcting the sentence under the table, and reworded the status-text commit to match its smaller diff.
 
 ## Completion Rules
 
