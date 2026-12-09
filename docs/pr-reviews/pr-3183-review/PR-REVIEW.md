@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-One row for each independent concern, from the inline comments of CodeRabbit reviews 6266429300 (round 1, F1 to F5) and 6266795162 (round 2, F6 and F7).
+One row for each independent concern, from the inline comments of CodeRabbit reviews 6266429300 (round 1, F1 to F5 and F8) and 6266795162 (round 2, F6 and F7).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -53,6 +53,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 | F5 | review-finding:pr-3183-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3183-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3183-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3183-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -147,6 +148,19 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861751446
 
+### F8 - The M3 command refuses to run in a terminal
+
+- PR number: 3183
+- Source review ID: 6266429300
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861343551
+- Concern: The same comment as F5 has a second assertion: when stdout is a terminal, `tracker_client` refuses to run, so the M3 command as written produces no JSON; stdout must be redirected to a file. CodeRabbit repeated it in its follow-up comment 4861675465 (review 6266822191) after the F5 reply.
+- Solution: Both M3 commands now redirect stdout to a file under `.tmp/`, the row says why, and it asks for the JSON results to be copied into the evidence file.
+- Current-tree verification: Read `console/tracker-client/src/console/clients/unified/app.rs`: `run` checks `output::stdout_is_terminal()` and refuses to run. Row M3 on the current tree redirects stdout in both commands.
+- Resolution reference: docs(issues): redirect stdout in the M3 commands of the compact peer decoding spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
 ## Processing Log
 
 - 2026-12-09 18:16 UTC - Started audit, before the first reply. Round 1: CodeRabbit review 6266429300 with five inline findings (F1 to F5), all verified against the current tree and fixed in five commits.
@@ -154,6 +168,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - 2026-12-09 18:26 UTC - Round 1: the five fix commits and the audit were pushed, F1 to F5 were replied to (reply URLs recorded), the validation script reported 5 rows and 0 failures, and the five threads were resolved; a GraphQL refresh shows 5 threads, all resolved.
 - 2026-12-09 18:38 UTC - Round 2: CodeRabbit review 6266795162 with two inline findings (F6 and F7), both verified against the current tree and fixed in two commits.
 - 2026-12-09 18:42 UTC - Round 2: the two fix commits and the audit were pushed, F6 and F7 were replied to (reply URLs recorded), the validation script reported 7 rows and 0 failures, and the two threads were resolved; a GraphQL refresh shows 7 threads, all resolved.
+- 2026-12-09 18:49 UTC - Round 3, correction: the F5 comment (4861343551) had a second assertion, that the M3 command needs stdout redirected, which round 1 missed because only the start of the comment body was read. CodeRabbit repeated it in comment 4861675465 at 18:36 UTC, and the poller was restarted with a later `--since`, so that comment was not seen until a manual listing of all reviews. It is recorded as F8 and fixed in one commit. The thread had been resolved in round 1 before this assertion was addressed.
 
 ## Completion Rules
 
