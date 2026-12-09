@@ -1,0 +1,70 @@
+---
+semantic-links:
+  skill-links:
+    - process-pr-review
+  related-artifacts:
+    - .claude/skills/process-pr-review/SKILL.md
+---
+
+<!-- skill-link: process-pr-review -->
+
+<!-- Store completed audits at docs/pr-reviews/pr-3193-review/PR-REVIEW.md. -->
+
+# PR #3193 Review Audit
+
+Source: pull-request reviews and inline review threads for https://github.com/torrust/torrust-tracker/pull/3193.
+
+## Ownership
+
+The PR author owns this tracked audit record. Reviewers, including repository review agents,
+deliver findings through GitHub and have no repository-artifact obligation.
+
+- Post-merge workflow approval: NA
+
+## Status Values
+
+- Relationship: `ORIGINAL`, `RE_RAISE_OF:<FindingId>`
+- Disposition: `FIXED`, `NO_ACTION`, `SUPERSEDED`, `FOLLOW_UP`
+- Thread state: `OPEN`, `RESOLVED`, `NON_RESOLVABLE`, `SUPERSEDED`. `OPEN` applies prospectively
+  to audits created or updated for approved follow-up work; historical audits remain valid without
+  bulk migration.
+- Severity: `Blocker`, `Major`, `Minor`, `Nit`, `Suggestion`; append `(inferred)` when derived
+  from free prose.
+- Reviewer: the author's GitHub login, for example `da2ce7` or `coderabbitai[bot]`; `unknown`
+  when GitHub shows no author
+- Category: `link-integrity`, `formatting`, `metadata`, `testing`, `correctness`,
+  `documentation`, `maintainability`, `security`, `other`
+- An outdated thread whose concern was fixed is `FIXED`/`RESOLVED`, even when GitHub marks the
+  original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
+  for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work.
+- When the current identity cannot resolve a thread (`viewerCanResolve` is `false`), keep the
+  disposition established from the current tree and record `Thread state=OPEN`. The reviewer or PR
+  author resolves it; permission says nothing about whether the concern was fixed.
+
+## Findings
+
+One row for each independent concern: F1 from the inline comment of the review `coderabbitai[bot]` submitted at 2026-12-09 16:20 UTC (review 6264481420).
+
+| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
+| ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
+| F1 | review-finding:pr-3193-f1 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+
+## Finding Details
+
+### F1 - The #2583 checklist still says http-protocol has no testing sub-issue
+
+- PR number: 3193
+- Source review ID: 6264481420
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3193#discussion_r4859774159
+- Concern: The "Testing (#1347)" cell of `torrust-tracker-http-protocol` in the #2583 Per-Crate Checklist still read `NONE`: no sub-issue, although #3192 now exists; the checklist rules define `OPEN` for a crate whose #1347 sub-issue is not closed.
+- Solution: Row 3 of the checklist now reads `OPEN` with a link to the #3192 spec; the state list has a "Testing sub-issue open" bullet for `http-protocol` and counts 12 crates with no sub-issue; a progress-log entry records the change. The row's status stays `BLOCKED`.
+- Current-tree verification: Read the checklist rules (`MET`, `OPEN`, `NONE`), row 3 and the state list in `docs/issues/open/2583-1669-first-publish-of-workspace-crates/ISSUE.md`: they agree, and no other row changed.
+- Resolution reference: docs(issues): [review] fix: the #2583 checklist marks the http-protocol testing gate OPEN for #3192
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+## Processing Log
+
+- 2026-12-09 16:22 UTC - Started audit for review `coderabbitai[bot]` 6264481420 (one inline finding). CodeRabbit comment 7557783094 is its "review in progress" placeholder with no finding. Review `claude[bot]` 6264398549 ("automated review is disabled" for forks) is not from a listed reviewer account and was not processed.
