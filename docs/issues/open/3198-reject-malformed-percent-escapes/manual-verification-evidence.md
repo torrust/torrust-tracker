@@ -132,6 +132,47 @@ visible to clients, with no server log needed.
 
 ---
 
+### T2 - Red run of the regression tests (before the fix)
+
+Toolchain: stable Rust, the workspace default (`cargo test`, no `+nightly`). Base: `develop` at `dddfbd91e`.
+
+#### Increment 1 - decoder tests (`packages/http-protocol/src/percent_encoding.rs`)
+
+Command: `cargo test -p torrust-tracker-http-protocol --lib malformed_percent_escape`
+
+Result: `test result: FAILED. 0 passed; 12 failed; 0 ignored; 0 measured; 97 filtered out`. The twelve are the
+six malformed values times `percent_decode_info_hash` and `percent_decode_peer_id`. Every failure is the
+assertion that the decoder returned `Err` (lines of the two `assert!` calls), not a compile or fixture error.
+The failure message read as a stranger, for the bare `%` at the end of the info-hash:
+
+```text
+a malformed percent escape in the info_hash "aaaaaaaaaaaaaaaaaaa%" must be rejected, but it decoded to Ok(InfoHash([97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 37]))
+```
+
+The tests assert only `is_err()`, because the typed error does not exist yet; the fix commit adapts them to
+assert the distinct error (D1), which the spec allows ("no test edited in it except to adapt the error type").
+The existing tests of the decoders (valid escapes, plain wrong-length input) are unchanged and stay green.
+
+Design review (prose-first Arrange-Act-Assert, compared with the code):
+
+- Arrange: "a 20-character value that holds a `%` not followed by two hexadecimal digits, so that passing the
+  escape through literally gives exactly 20 bytes and the length check cannot be what rejects it". In the code
+  this is the named constant of each case (`BARE_PERCENT_AT_THE_END`, `HEX_DIGIT_THEN_NON_HEX_DIGIT`, ...), with
+  one comment explaining why every value is 20 characters. The one causal difference is the malformed escape; no
+  fixture is needed.
+- Act: "decode the value as an info-hash or as a peer id". The production call `percent_decode_info_hash(raw)` or
+  `percent_decode_peer_id(raw)` is visible in the test body.
+- Assert: "the decoder refuses it". `assert!(result.is_err(), ...)` with a message that names the parameter, the
+  value and what it decoded to. The expected result (a refusal) is specified independently of production code.
+- Smells: no hidden Act, no production-derived expectation, one assertion for one complete result, helpers not
+  needed. The two tests duplicate the case list on purpose (a table per decoder keeps each failure named after its
+  decoder); the values are shared constants.
+- Reviewed and kept: the six cases are the ones of the Regression Test Strategy. Valid-escape guards (AC3) already
+  exist in the current tests; a lower- and upper-case hexadecimal guard is added with the fix, because it is green
+  today and so is not a red test.
+
+---
+
 ### V2 - Final like-for-like recheck (after the fix)
 
 - Status: `TODO`. The steps of V1 are repeated unchanged against the fixed build. Expected: steps 1, 3 and

@@ -166,4 +166,52 @@ mod tests {
 
         assert!(peer_id.is_err());
     }
+
+    mod malformed_percent_escape {
+        use rstest::rstest;
+
+        use crate::percent_encoding::{percent_decode_info_hash, percent_decode_peer_id};
+
+        // Every case is exactly 20 characters long and holds a `%` that is not followed by two hexadecimal digits.
+        // If the decoder passed the malformed escape through as literal bytes, the value would decode to exactly
+        // 20 bytes and the length check could not reject it: only the escape check can.
+        const TWO_NON_HEX_DIGITS: &str = "%zzaaaaaaaaaaaaaaaaa";
+        const NON_HEX_DIGIT_THEN_HEX_DIGIT: &str = "%z1aaaaaaaaaaaaaaaaa";
+        const HEX_DIGIT_THEN_NON_HEX_DIGIT: &str = "%1zaaaaaaaaaaaaaaaaa";
+        const NON_HEX_DIGIT_IN_THE_MIDDLE: &str = "aaaaaaaaaa%zaaaaaaaa";
+        const ONE_HEX_DIGIT_AT_THE_END: &str = "aaaaaaaaaaaaaaaaaa%4";
+        const BARE_PERCENT_AT_THE_END: &str = "aaaaaaaaaaaaaaaaaaa%";
+
+        #[rstest]
+        #[case::two_non_hex_digits(TWO_NON_HEX_DIGITS)]
+        #[case::non_hex_digit_then_hex_digit(NON_HEX_DIGIT_THEN_HEX_DIGIT)]
+        #[case::hex_digit_then_non_hex_digit(HEX_DIGIT_THEN_NON_HEX_DIGIT)]
+        #[case::non_hex_digit_in_the_middle(NON_HEX_DIGIT_IN_THE_MIDDLE)]
+        #[case::one_hex_digit_at_the_end(ONE_HEX_DIGIT_AT_THE_END)]
+        #[case::bare_percent_at_the_end(BARE_PERCENT_AT_THE_END)]
+        fn it_should_reject_a_malformed_percent_escape_in_an_info_hash(#[case] raw_info_hash: &str) {
+            let result = percent_decode_info_hash(raw_info_hash);
+
+            assert!(
+                result.is_err(),
+                "a malformed percent escape in the info_hash {raw_info_hash:?} must be rejected, but it decoded to {result:?}"
+            );
+        }
+
+        #[rstest]
+        #[case::two_non_hex_digits(TWO_NON_HEX_DIGITS)]
+        #[case::non_hex_digit_then_hex_digit(NON_HEX_DIGIT_THEN_HEX_DIGIT)]
+        #[case::hex_digit_then_non_hex_digit(HEX_DIGIT_THEN_NON_HEX_DIGIT)]
+        #[case::non_hex_digit_in_the_middle(NON_HEX_DIGIT_IN_THE_MIDDLE)]
+        #[case::one_hex_digit_at_the_end(ONE_HEX_DIGIT_AT_THE_END)]
+        #[case::bare_percent_at_the_end(BARE_PERCENT_AT_THE_END)]
+        fn it_should_reject_a_malformed_percent_escape_in_a_peer_id(#[case] raw_peer_id: &str) {
+            let result = percent_decode_peer_id(raw_peer_id);
+
+            assert!(
+                result.is_err(),
+                "a malformed percent escape in the peer_id {raw_peer_id:?} must be rejected, but it decoded to {result:?}"
+            );
+        }
+    }
 }
