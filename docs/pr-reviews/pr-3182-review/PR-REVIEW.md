@@ -1,0 +1,132 @@
+---
+semantic-links:
+  skill-links:
+    - process-pr-review
+  related-artifacts:
+    - .claude/skills/process-pr-review/SKILL.md
+---
+
+<!-- skill-link: process-pr-review -->
+
+<!-- Store completed audits at docs/pr-reviews/pr-3182-review/PR-REVIEW.md. -->
+
+# PR #3182 Review Audit
+
+Source: pull-request reviews and inline review threads for https://github.com/torrust/torrust-tracker/pull/3182.
+
+## Ownership
+
+The PR author owns this tracked audit record. Reviewers, including repository review agents,
+deliver findings through GitHub and have no repository-artifact obligation.
+
+- Post-merge workflow approval: NA
+
+## Status Values
+
+- Relationship: `ORIGINAL`, `RE_RAISE_OF:<FindingId>`
+- Disposition: `FIXED`, `NO_ACTION`, `SUPERSEDED`, `FOLLOW_UP`
+- Thread state: `OPEN`, `RESOLVED`, `NON_RESOLVABLE`, `SUPERSEDED`. `OPEN` applies prospectively
+  to audits created or updated for approved follow-up work; historical audits remain valid without
+  bulk migration.
+- Severity: `Blocker`, `Major`, `Minor`, `Nit`, `Suggestion`; append `(inferred)` when derived
+  from free prose.
+- Reviewer: the author's GitHub login, for example `da2ce7` or `coderabbitai[bot]`; `unknown`
+  when GitHub shows no author
+- Category: `link-integrity`, `formatting`, `metadata`, `testing`, `correctness`,
+  `documentation`, `maintainability`, `security`, `other`
+- An outdated thread whose concern was fixed is `FIXED`/`RESOLVED`, even when GitHub marks the
+  original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
+  for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work.
+- When the current identity cannot resolve a thread (`viewerCanResolve` is `false`), keep the
+  disposition established from the current tree and record `Thread state=OPEN`. The reviewer or PR
+  author resolves it; permission says nothing about whether the concern was fixed.
+
+## Findings
+
+One row for each independent concern, from CodeRabbit inline comments (review 6266375500, head `99940eda5`).
+
+| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
+| ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
+| F1 | review-finding:pr-3182-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3182-f2 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3182-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3182-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+
+## Finding Details
+
+### F1 - ISSUE.md rule 1 attributed to a repeat the specification does not forbid
+
+- PR number: 3182
+- Source review ID: 6266375500
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4861299099
+- Concern: The draft cited ADR rule 1 (a value the protocol does not allow) and rule 3 (a malformed value) for option A and B, but BEP 3 does not say whether a query key may repeat.
+- Solution: The intro, the option table and recommendation 1 now say that the specification is silent, that rules 1 and 3 do not apply literally, and that option A is a policy choice that follows the intent of rule 1, justified by the pollution argument and the counter reasoning. The Bug-Fix Process classification says the same.
+- Current-tree verification: Searched ISSUE.md for `rule 1`: every remaining mention says intent or policy reading; the table cells for A, B and C no longer say the choice follows or violates rule 1 as such.
+- Resolution reference: docs(issues): address CodeRabbit findings on the repeated announce parameter spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F2 - ISSUE.md maintainer stop did not precede the final test commit
+
+- PR number: 3182
+- Source review ID: 6266375500
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4861299120
+- Concern: The commit table let T4 (the contract test) be committed after the test design review, while the maintainer stop came only before final verification or the PR.
+- Solution: The T4 row now says it is the final test increment and that the stop for maintainer review comes after the test design review and before its commit, final verification or the pull request.
+- Current-tree verification: Read the commit table: the T4 row carries the stop; the paragraph under the table still says the stop is after the final increment, before final verification or a pull request, and does not contradict it.
+- Resolution reference: docs(issues): address CodeRabbit findings on the repeated announce parameter spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F3 - ISSUE.md relied on the draft counter of #3148 as a mitigation
+
+- PR number: 3182
+- Source review ID: 6266375500
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4861299130
+- Concern: PR #3148 merged a spec for the rejection counter, not an implementation, so the counter is not an available mitigation if this change lands first.
+- Solution: The risk entry and item 4 of the recommendation now say the counter is a spec only with no implementation. The interim detection is stated from what V1 observed: the INFO `request` lines carry the full `uri`. M1 now records what the `request` and `response` lines show for a refused announce.
+- Current-tree verification: Read the Risks section and recommendation item 4; checked `.tmp/dup-repro/tracker.log` of V1: nine `request` lines carry the `uri` (one contains `port=1111&port=2222`) and the `response` lines carry only the status. Also corrected an earlier statement of the evidence file that the log held no line for the requests.
+- Resolution reference: docs(issues): address CodeRabbit findings on the repeated announce parameter spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F4 - manual-verification-evidence.md did not contain the script and every raw reply
+
+- PR number: 3182
+- Source review ID: 6266375500
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4861299144
+- Concern: The evidence file said the script and replies were copied into it, but the request table was abridged, the raw replies covered only requests 1 and 2 (the second truncated), and the script lived only in the git-ignored `.tmp/dup-repro/`.
+- Solution: The file now contains the complete `probe.sh` and the complete `probe.out` (all replies, untruncated), and the Preserving Verification Artifacts sentence says what is and is not copied (the tracker configuration is described under Setup, its file is not copied).
+- Current-tree verification: Compared the two code blocks of the evidence file with `.tmp/dup-repro/probe.sh` and `probe.out`: same content.
+- Resolution reference: docs(issues): address CodeRabbit findings on the repeated announce parameter spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+## Processing Log
+
+- 2026-12-09 18:37 UTC - Started audit, before the first reply. Round 1: CodeRabbit review 6266375500 on head `99940eda5`, four inline findings.
+- 2026-12-09 18:37 UTC - Review comment 6247657557 by `claude[bot]` (earlier, on head `cf382448c`) is not from a listed reviewer account and was not processed; the maintainer is told.
+
+## Completion Rules
+
+- Re-derive the reply claim against the current tree before replying or resolving a thread.
+- Reply on every resolvable thread before resolving it.
+- For an outdated thread whose concern was fixed, record `Disposition=FIXED` and
+  `Thread state=RESOLVED`, even if GitHub marks the thread outdated after the push. For a
+  duplicate, superseded, or no-change in-PR thread, reply exactly
+  `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
+  `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work. When the current identity cannot resolve a thread
+  (`viewerCanResolve` is `false`), still reply, keep the disposition established from the current
+  tree, and record `Thread state=OPEN`; the reviewer or PR author resolves it.
+- A consolidated PR conversation response may cover multiple review rounds only when it names
+  every review ID and every finding ID with its disposition and resolution reference. Record its
+  durable URL in each related row.
+- Cite a fix by its unique Conventional Commit subject or durable reply URL, never by a branch SHA
+  that can change after a rebase.
+- Refresh review threads using GraphQL and confirm that no unresolved actionable thread remains.
