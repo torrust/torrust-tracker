@@ -6,7 +6,7 @@ epic: null
 github-issue: 2392
 spec-path: docs/issues/open/2392-test-isolation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-09 16:18"
+last-updated-utc: "2026-12-09 16:26"
 semantic-links:
   skill-links:
     - create-issue
@@ -360,10 +360,11 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
   is closed and order 10 stays DONE. Recorded after review finding `review-finding:pr-3138-f2`.
 - 2026-12-03 21:36 UTC - Claude Code (Claude Sonnet 5.5) - Added order 12, #3171 (flaky UDP listener release test), found by the #1347 coordinator on 2026-12-02 and in the merge of PR 3143 on 2026-12-03.
 - 2026-12-09 16:18 UTC - Claude Code (Claude Opus 5.5) - Order 12 (#3171): added the Delivery Strategy paragraph on why it is in scope, and set AC1 to TODO until #3171 is linked as a sub-issue (spec PR #3172 review).
+- 2026-12-09 16:26 UTC - Claude Code (Claude Opus 5.5) - AC1 is DONE again: the maintainer linked #3171 as a sub-issue of #2392, and its parent was checked on GitHub.
 
 ## Acceptance Criteria
 
-- [ ] AC1: All required subissues are created and linked, and #1419 is linked as an existing
+- [x] AC1: All required subissues are created and linked, and #1419 is linked as an existing
   subissue.
 - [ ] AC2: The full nextest suite runs repeatedly without failures caused by shared resources.
 - [ ] AC3: Two E2E runs on one Docker host run concurrently, and each tests its own image.
@@ -377,7 +378,7 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1 | TODO | GitHub sub-issues of #2392 (checked on 2026-11-26): #2393, #2394, #2395, #2396, #1419; the audit added #2906, #2907 and #2908; the split of #2907 added #2924 and #2925; #2907 then found #2943 (order 11). The maintainer linked #2924, #2925 and #2943 and closed #2394. Order 12 (#3171) is not linked as a sub-issue yet (the bot account cannot link it); AC1 stays TODO until that link exists; then it is DONE again with this evidence. |
+| AC1 | DONE | GitHub sub-issues of #2392 (checked on 2026-11-26): #2393, #2394, #2395, #2396, #1419; the audit added #2906, #2907 and #2908; the split of #2907 added #2924 and #2925; #2907 then found #2943 (order 11). The maintainer linked #2924, #2925 and #2943 and closed #2394. The maintainer linked order 12 (#3171) on 2026-12-09; its parent was checked on GitHub the same day. |
 | AC2 | TODO | Order 1 `manual-verification-evidence.md` (V6: 150 of 150 full-suite runs passed with no #2393 test ignored, after PR #2874). The order 2 audit found two more shared resources that make the suite fail: fixed ports that collide across concurrent runs (order 6) and leaked temporary files that fill the disk (order 7, split into orders 7, 9 and 10). Orders 7, 9 and 10 are done (PRs #2938, #3029 and #3131). Order 10 is done (PR #3131). Stays TODO until order 6 is done. |
 | AC3 | TODO | Orders 3 and 4 `manual-verification-evidence.md` |
 | AC4 | DONE | Order 2 `inventory.md`: 38 findings: isolated (28), a deliberate exception (1), or tracked by a subissue (5 covered by orders 1, 3 and 4; 3 new problems, orders 6 to 8; and G2, order 11). The inventory itself still counts G2 as isolated (29) until order 11 corrects its row. |
