@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6179341221 F12-F17 from da2ce7's review 6179820464 F18-F19 from CodeRabbit's review 6180186701 and F20 from CodeRabbit's review 6180470991 (an earlier version of this record credited review 6179341221 to CodeRabbit; see the correction in the Processing Log). The `claude[bot]` review 6179091893 is from an account outside the processed reviewers and was not processed; the maintainer was told.
+F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6179341221, F12-F17 from da2ce7's review 6179820464, F18-F19 from CodeRabbit's review 6180186701, and F20 from CodeRabbit's review 6180470991 (an earlier version of this record credited review 6179341221 to CodeRabbit; see the correction in the Processing Log). The `claude[bot]` review 6179091893 is from an account outside the processed reviewers and was not processed; the maintainer was told.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
