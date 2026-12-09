@@ -114,8 +114,9 @@ created:
   published. PR #2955 implemented SI-2 and was merged on 2026-11-19, so this constraint is met; its breaking change is
   listed under "Semver bumps owed". That constraint comes from EPIC #2912; it is not a prerequisite decided in this issue.
 - The client extraction (#2594) needs `http-protocol`, `udp-protocol` and `client-lib` published
-  (rows 3, 4 and 8). None of the three has a #1347 sub-issue, and they depend only on each other,
-  so meeting their testing gate is the shortest path to unblock #2594.
+  (rows 3, 4 and 8). `http-protocol` has an open #1347 sub-issue (#3192); `udp-protocol` and
+  `client-lib` have none. The three depend only on each other, so meeting their testing gate is
+  the shortest path to unblock #2594.
 
 ### EPIC #1488 closed
 
@@ -514,7 +515,7 @@ release branch and a signed tag.
   bullet and the "Stale order" risk). No crate's status changed.
 - 2026-11-23 13:32 UTC - Claude Code (Claude Sonnet 5.5) - Issue #2917 (SI-5 of EPIC #2912, PR torrust/torrust-tracker#3001) recorded its breaking change of `configuration` under "Semver bumps owed", for the 4.0.0 release notes (T3 of its spec), and the list now also names the SI-20 field `Configuration::application`. No crate's status changed.
 - 2026-11-23 21:27 UTC - Claude Code (Claude Sonnet 5.5) - Issue #2918 (SI-6 of EPIC #2912) recorded under "Semver bumps owed" that the `torrust-located-error` crate leaves the workspace; `torrust-tracker-client-lib` is unpublished, so no bump is owed.
-- 2026-12-09 16:22 UTC - Claude Code (Opus 5.5) - EPIC #1347 created the `http-protocol` testing sub-issue #3192 (PR torrust/torrust-tracker#3193): its "Testing (#1347)" cell is now `OPEN` and the state list counts 12 crates with no sub-issue. Its status stays `BLOCKED`.
+- 2026-12-09 16:22 UTC - Claude Code (Opus 5.5) - EPIC #1347 created the `http-protocol` testing sub-issue #3192 (PR torrust/torrust-tracker#3193): its "Testing (#1347)" cell is now `OPEN` and the state list counts 12 crates with no sub-issue. The client-extraction prerequisite says `http-protocol` has an open sub-issue. Its status stays `BLOCKED`.
 
 ## Acceptance Criteria
 
