@@ -60,7 +60,7 @@ row for the single finding in the body of review 6176335655.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3170#discussion_r4789429443
 - Concern: The sibling table of `docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md` still gave `docs/issues/drafts/announce-port-zero-udp-http-parity/ISSUE.md`, which this move removes; it is a code span, so the link check does not report it.
 - Solution: Pointed the row at `docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md` and added the issue number; the dated sentence under the table is unchanged. PR #3164 moves that file; `git merge-tree` of this change and the head of PR #3164 against `develop` is clean in either order.
-- Current-tree verification: `git grep -n drafts/announce-port-zero -- docs` on the current tree matches only the historical checkpoint line inside the moved spec.
+- Current-tree verification: `git grep -n drafts/announce-port-zero -- docs ':!docs/pr-reviews/pr-3170-review'` on the current tree matches only the historical checkpoint line inside the moved spec; without the exclusion it also matches this audit record's own account of the concern.
 - Resolution reference: docs(issues): repoint the scrape-cap sibling row to the open port=0 spec
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3170#discussion_r4789509585
@@ -73,7 +73,7 @@ row for the single finding in the body of review 6176335655.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3170#pullrequestreview-6176335655
 - Concern: The Files section of the PR description listed only the two moved files, while the PR also changes `docs/issues/drafts/scrape-info-hash-cap-policy/ISSUE.md` and adds this audit record; the merge commit copies the description.
 - Solution: Edited the PR description (no push) to list both files.
-- Current-tree verification: `git diff --name-status torrust/develop...HEAD` lists four paths (the two renames, the scrape-cap draft and this audit record), and the live description's Files section lists the same four.
+- Current-tree verification: `git diff --name-status torrust/develop...HEAD` lists four paths (the two renames, `docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md` and this audit record), and the live description's Files section lists the same four. The scrape-cap spec was still a draft when this finding was raised; PR #3164 moved it to that open path, and the rebase of this branch on 2026-12-09 carried the change along.
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3170#issuecomment-7388857206
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3170#issuecomment-7388857206
