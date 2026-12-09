@@ -255,6 +255,6 @@ None planned. The measurement uses the GitHub API queries listed in the baseline
 ## References
 
 - Related issues: #2402 (concurrency group in `testing.yaml`), EPIC #1840 (PR workflow
-  performance; placement to be decided by the maintainer)
+  performance; not a sub-issue: the maintainer chose a standalone issue on 2026-12-09)
 - Related PRs: #3172 (delayed by this failure)
 - Workflow: `.github/workflows/os-compatibility.yaml`
