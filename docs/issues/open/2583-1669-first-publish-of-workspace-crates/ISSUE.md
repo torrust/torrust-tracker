@@ -9,7 +9,7 @@ github-issue: 2583
 spec-path: docs/issues/open/2583-1669-first-publish-of-workspace-crates/ISSUE.md
 branch: "2583-1669-first-publish-of-workspace-crates-spec"
 related-pr: null
-last-updated-utc: "2026-12-01 10:30"
+last-updated-utc: "2026-12-09 16:22"
 semantic-links:
   skill-links:
     - create-issue
@@ -95,12 +95,14 @@ What follows from this decision, without any new decision:
 
 State on 2026-11-18 (EPIC #1347 `Subissues` table and the GitHub state of each sub-issue); only the
 `primitives` bullet was updated since: on 2026-11-19 for EPIC #2912, and on 2026-11-21 because
-prerequisite 3 is met:
+prerequisite 3 is met. On 2026-12-09 `http-protocol` moved to the open bullet when #3192 was
+created:
 
 - **Testing gate met** (the crate's #1347 sub-issues are closed): `primitives` (#2824, #2876), `udp-core`
   (#1348), `http-core` (#1349), `axum-http-server` (#2136, #2140), `udp-server` (#2149, #2283),
   `axum-rest-api-server` (#2637) and `core` (#2902).
-- **No #1347 sub-issue yet** (13 crates): `events`, `http-protocol`, `udp-protocol`,
+- **Testing sub-issue open** (not closed): `http-protocol` (#3192).
+- **No #1347 sub-issue yet** (12 crates): `events`, `udp-protocol`,
   `rest-api-protocol`, `configuration`, `swarm-coordination-registry`, `client-lib`,
   `rest-api-application`, `rest-api-client`, `axum-server`, `test-helpers`,
   `rest-api-runtime-adapter` and `axum-health-check-api-server`.
@@ -339,7 +341,7 @@ when a #1347 sub-issue is created or closed; EPIC #1347 owns the sub-issues them
 | ----- | ----- | ----- | ---------- | -------------- | --------------- | ------------------ | ----------------- | ------ |
 | 1 | 0 | `torrust-tracker-primitives` | - | - | `MET`: [#2824](../../closed/2824-1347-add-tests-primitives/ISSUE.md) and [#2876](../../closed/2876-1347-peer-id-test-helper/ISSUE.md) closed | 4.0.0 | Published 3.0.0. Major owed (#2454). EPIC #2912 requires #2914 (SI-2) to land before 4.0.0 is published: met, PR #2955 merged on 2026-11-19. | BLOCKED |
 | 2 | 0 | `torrust-tracker-events` | - | - | `NONE`: no sub-issue (OQ1) | 0.1.0 | `RecvError` stays exhaustive on purpose (#2454 E1). | BLOCKED |
-| 3 | 0 | `torrust-tracker-http-protocol` | - | - | `NONE`: no sub-issue (OQ1) | 0.1.0 | Blocks the client extraction. | BLOCKED |
+| 3 | 0 | `torrust-tracker-http-protocol` | - | - | `OPEN`: [#3192](../3192-1347-add-tests-http-protocol/ISSUE.md) | 0.1.0 | Blocks the client extraction. | BLOCKED |
 | 4 | 0 | `torrust-tracker-udp-protocol` | - | - | `NONE`: no sub-issue (OQ1) | 0.1.0 | `RequestParseError` stays exhaustive on purpose (#2454 E2). Blocks the client extraction. | BLOCKED |
 | 5 | 0 | `torrust-tracker-rest-api-protocol` | - | - | `NONE`: no sub-issue (OQ1) | 0.1.0 | - | BLOCKED |
 | 6 | 1 | `torrust-tracker-configuration` | primitives | - | `NONE`: no sub-issue (OQ1) | 4.0.0 | Published 3.0.0. Major owed (#2454; `Error::Infallible` removed). EPIC #2912 requires #2917 (SI-5) to land before 4.0.0 is published. | BLOCKED |
@@ -512,6 +514,7 @@ release branch and a signed tag.
   bullet and the "Stale order" risk). No crate's status changed.
 - 2026-11-23 13:32 UTC - Claude Code (Claude Sonnet 5.5) - Issue #2917 (SI-5 of EPIC #2912, PR torrust/torrust-tracker#3001) recorded its breaking change of `configuration` under "Semver bumps owed", for the 4.0.0 release notes (T3 of its spec), and the list now also names the SI-20 field `Configuration::application`. No crate's status changed.
 - 2026-11-23 21:27 UTC - Claude Code (Claude Sonnet 5.5) - Issue #2918 (SI-6 of EPIC #2912) recorded under "Semver bumps owed" that the `torrust-located-error` crate leaves the workspace; `torrust-tracker-client-lib` is unpublished, so no bump is owed.
+- 2026-12-09 16:22 UTC - Claude Code (Opus 5.5) - EPIC #1347 created the `http-protocol` testing sub-issue #3192 (PR torrust/torrust-tracker#3193): its "Testing (#1347)" cell is now `OPEN` and the state list counts 12 crates with no sub-issue. Its status stays `BLOCKED`.
 
 ## Acceptance Criteria
 
