@@ -209,11 +209,12 @@ Not applicable (no I/O, no resources). The design questions are about where the 
   is the layer that knows which keys are scalar, so the check belongs to the announce parse, per
   ADR rule 8 (syntax in the delivery layer). Recommended: a `Query` accessor that returns the
   single value or an error when there is more than one (for example `get_unique_param`), and the
-  announce extractors use only it. `get_param` has no other user in the workspace; the
-  implementation either removes it or makes it fallible, so that no public method silently returns
-  one of several values. Either way the rustdoc and its first-wins doctest and unit test change.
-  This breaks a public method of a workspace package (`3.0.0-develop`); the maintainer confirms in
-  question Q3.
+  announce extractors use only it. `get_param` has no other user in the workspace, but the
+  package is to be published and external projects may use it, so it stays public and becomes
+  fallible (maintainer decision, Q3): it returns an error when the key repeats, so that no public
+  method silently returns one of several values. The rustdoc and its first-wins doctest and unit
+  test change. This breaks the signature of a public method of a workspace package
+  (`3.0.0-develop`); the change is noted for the release notes.
 - **Not a domain concern.** The repeat is a property of the wire syntax. It never reaches
   `http-core`. The error maps to the same `failure reason` path as every other
   `ParseAnnounceQueryError`.
@@ -270,9 +271,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Notes / Expected Output | Depends on | Verified by |
 | --- | ------ | ---- | ----------------------- | ---------- | ----------- |
-| T1  | IN_PROGRESS | Maintainer decision A, B or C (Q1 answered: A; Q2 to Q4 open) | A row in the Decision History with the option and the reasons; answers to Q1 to Q4. | None | The row exists |
+| T1  | IN_PROGRESS | Maintainer decision A, B or C (Q1 to Q4 answered) | A row in the Decision History with the option and the reasons; answers to Q1 to Q4. | None | The row exists |
 | T2  | TODO | Tests, red | The tests of the strategy above; under A the repeat tests fail. | T1 | A: they fail for the stated reason. B: they pass |
-| T3  | TODO | `Query` accessor and announce change (A) | Unique-param accessor, new `ParseAnnounceQueryError` variant, ten extractors use it, `get_param` removed or fallible. | T2 | `cargo test -p torrust-tracker-http-protocol` |
+| T3  | TODO | `Query` accessor and announce change (A) | Fallible `get_param` (error on a repeated key), new `ParseAnnounceQueryError` variant, all ten extractors (announce `info_hash` included) use it. | T2 | `cargo test -p torrust-tracker-http-protocol` |
 | T4  | TODO | Contract test | Green against a running HTTP tracker. | T3 | `cargo test -p torrust-tracker-axum-http-server` |
 | T5  | TODO | Documentation | Rustdoc of `Query` (no first-wins doctest under A), of the announce request and of the new variant. | T1 | `cargo doc` for the package builds; review |
 | T6  | TODO | ADR inventory row | One row: "Announce: a repeated scalar parameter", the verdict per protocol, this issue linked. | T1 | `linter all`; maintainer review |
@@ -302,7 +303,7 @@ for maintainer review after the final increment, before final verification or a 
 | 2026-12-03 | Spec of PR #3161, finding F5 | Recorded, not decided. | Found by probing `port=1&port=2`. |
 | 2026-12-08 | Maintainer, via the session that started this one | The duplicate part of F5 becomes this issue. Leading `+` and zeros stay accepted. | Scope split. |
 | 2026-12-08 | This spec | Proposed: A. | See "Decision to make". |
-| 2026-12-09 | Maintainer, in the session that holds this spec ("Choose A") | Option A: reject any repeated scalar announce parameter with a `failure reason` naming the parameter. Q2 to Q4 not answered yet; the recommendations stand as working assumptions until the maintainer says otherwise. | Q1 answered. Reasons as in "Decision to make". |
+| 2026-12-09 | Maintainer, in the session that holds this spec ("Choose A") | Option A: reject any repeated scalar announce parameter with a `failure reason` naming the parameter. Identical repeats are refused too (Q2). `Query::get_param` becomes fallible and stays public (Q3). The check covers announce `info_hash` (Q4). | Reasons as in "Decision to make". Q3: the package will be published and external projects may use it, so the method is not removed. |
 
 What would change the decision later: a report of a real client or a real tracker URL that repeats
 a scalar key (then option C or B, with a register row); the rejection counter showing repeated
@@ -330,6 +331,7 @@ keys in real traffic.
 
 - 2026-12-08 19:04 UTC - Claude Code (Sonnet 5.5) - Drafted the spec. Reproduced the finding on `develop` at `eb9439295` with a local tracker (`manual-verification-evidence.md`, V1). Read the parsers of eight other trackers and six clients (`external-evidence.md`, by a research subagent). Read the sibling specs #3148 and #3167 and, for the others, their subjects as the finding register and the task brief give them (not their text); the interaction table is to be rechecked against each before implementation. Waiting for the maintainer's decision.
 - 2026-12-09 17:56 UTC - Claude Code (Sonnet 5.5) - Maintainer chose option A (Q1). Recorded in the Decision History; Q2 to Q4 stay open with their recommendations as working assumptions. Reworded the #3148 mentions that still said it was in flight (it has merged).
+- 2026-12-09 18:29 UTC - Claude Code (Sonnet 5.5) - Maintainer answered Q2 (refuse identical repeats), Q3 (`get_param` fallible, stays public) and Q4 (cover announce `info_hash`). Recorded in the Decision History and the design; all four questions closed.
 
 ## Acceptance Criteria
 
@@ -392,7 +394,7 @@ UDP parity (rule 7) is not applicable: BEP 15 has a fixed layout and no field ca
 - **The recommendation is a policy choice** under an ADR rule, backed by a pollution argument and a
   disagreement among other trackers, not by evidence about clients. The case for B is recorded.
 - **A public method of `torrust-tracker-http-protocol` changes** (`Query::get_param`). It has no
-  other user in the workspace. Mitigation: Q3.
+  other user in the workspace. Mitigation: the method stays, with a fallible signature, noted for the release notes (Q3).
 - **The sibling specs touch the same extractors.** Mitigation: the table above, and a rebase by
   whoever merges second.
 - **The probe covered one tracker build.** The unit tests, not the probe, are the lasting
@@ -400,14 +402,12 @@ UDP parity (rule 7) is not applicable: BEP 15 has a fixed layout and no field ca
 
 ## Open Questions for the Maintainer
 
-1. A, B or C? Answered: A (see the Decision History).
-2. Under A, are identical repeats (`port=1&port=1`) refused too? The recommendation is yes (option
-   C needs client evidence and there is none).
-3. May `Query::get_param` be removed or made fallible (a breaking change to a public method of a
-   workspace package in `3.0.0-develop`), or must a first-wins method stay for compatibility?
-4. Should the repeated-parameter check also cover `info_hash` on the announce, where the other
-   trackers split three ways? The recommendation is yes: it is the parameter where a disagreement
-   with a filter in front of the tracker matters most.
+All four questions are answered (see the Decision History):
+
+1. A, B or C? A.
+2. Identical repeats (`port=1&port=1`) are refused too.
+3. `Query::get_param` becomes fallible and stays public; it is not removed.
+4. The check covers announce `info_hash`.
 
 ## Implementation Completion Review
 
