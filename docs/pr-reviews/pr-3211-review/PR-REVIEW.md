@@ -134,7 +134,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Current-tree verification: Read the Options table, the recommendation, Q1, Q2, T2, T3 and AC4 of the spec: they agree on B and on the numeric-input test.
 - Resolution reference: docs(issues): [review] fix: the Key deserialization spec covers errors raised before the validation runs
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F6
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4863382525
 
 ### F7 - The initial reproduction must be recorded while drafting
 
