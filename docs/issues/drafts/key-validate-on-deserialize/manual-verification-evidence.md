@@ -70,6 +70,19 @@ mod reproduction_f3 {
 }
 ```
 
+### Dispatch method of option B
+
+A second temporary test (not kept) compared a visitor that overrides the numeric `visit_*` with a fixed message, driven
+two ways on `serde_json::from_str("1234567890123456789")`:
+
+```text
+deserialize_str: invalid type: integer `1234567890123456789`, expected a key at line 1 column 19
+deserialize_any: a key must be a string at line 1 column 19
+```
+
+`deserialize_str` leaks the number before the visitor runs; `deserialize_any` reaches the override. Option B therefore
+uses `deserialize_any` (finding F8 of PR 3211).
+
 ## V1 - A private tracker still accepts a valid key
 
 Not run yet: it runs after the implementation (spec-only PR).
