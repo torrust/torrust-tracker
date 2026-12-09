@@ -34,9 +34,9 @@ Round 1: review 6257769636 by `coderabbitai[bot]` (3 inline findings, submitted 
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3185-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3185-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3185-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3185-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3185-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3185-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -51,7 +51,7 @@ Round 1: review 6257769636 by `coderabbitai[bot]` (3 inline findings, submitted 
 - Current-tree verification: `grep -n 'On MySQL' docs/issues/open/2583-1669-first-publish-of-workspace-crates/ISSUE.md` prints the added sentence.
 - Resolution reference: docs(issues): [#3095] answer the review of PR 3185 round 1
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3185#discussion_r4854717073
 
 ### F2 - Record the commands used for the reload run
 
@@ -64,7 +64,7 @@ Round 1: review 6257769636 by `coderabbitai[bot]` (3 inline findings, submitted 
 - Current-tree verification: `grep -n 'Commands, with' docs/issues/open/3095-peerkey-expiry-by-construction/manual-verification-evidence.md` prints the added lead-in.
 - Resolution reference: docs(issues): [#3095] answer the review of PR 3185 round 1
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3185#discussion_r4854717553
 
 ### F3 - Correct the unit-test coverage claim
 
@@ -77,11 +77,12 @@ Round 1: review 6257769636 by `coderabbitai[bot]` (3 inline findings, submitted 
 - Current-tree verification: `grep -n 'goes further' docs/issues/open/3095-peerkey-expiry-by-construction/test-design-review.md` prints the corrected sentence.
 - Resolution reference: docs(issues): [#3095] answer the review of PR 3185 round 1
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3185#discussion_r4854717985
 
 ## Processing Log
 
 - 2026-12-09 09:59 UTC - Started audit: review 6257769636 (coderabbitai[bot], 3 inline findings, all documentation). The fixes are in the commit "docs(issues): [#3095] answer the review of PR 3185 round 1", made before this record; replies follow the push.
+- 2026-12-09 10:02 UTC - Pushed the fix and audit commits to the fork, replied on the three threads of review 6257769636, resolved them (GraphQL refresh: 0 unresolved) and recorded the reply URLs in this record.
 
 ## Completion Rules
 
