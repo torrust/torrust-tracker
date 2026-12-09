@@ -55,6 +55,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 | F5 | review-finding:pr-3211-f5 | coderabbitai[bot] | Nit (inferred) | documentation | RE_RAISE_OF:F3 | NO_ACTION | SUPERSEDED |
 | F6 | review-finding:pr-3211-f6 | coderabbitai[bot] | Minor | security | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3211-f7 | coderabbitai[bot] | Minor (inferred) | documentation | RE_RAISE_OF:F5 | FIXED | RESOLVED |
+| F8 | review-finding:pr-3211-f8 | coderabbitai[bot] | Minor | security | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -149,6 +150,19 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4863488332
 
+### F8 - Specify how the visitor receives non-string values
+
+- PR number: 3211
+- Source review ID: 6269048260
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4863474404
+- Concern: A visitor driven by `deserialize_str` still gets serde_json's own numeric type error, with the number, before any `visit_*` runs, so the scalar overrides of option B cannot redact it.
+- Solution: Verified with a temporary test (recorded in `manual-verification-evidence.md`): `deserialize_str` prints the number, `deserialize_any` reaches the override. The spec now requires `deserialize_any` for option B and states the format limit (self-describing formats only).
+- Current-tree verification: Ran the temporary test on the stable toolchain and restored `peer_key.rs`; read the option B row, the recommendation and the evidence file.
+- Resolution reference: docs(issues): [review] fix: the Key deserialization spec requires deserialize_any so the visitor redacts every scalar
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4863578654
+
 ## Processing Log
 
 - 2026-12-09 20:14 UTC - Started audit for review `coderabbitai[bot]` 6268210984 (three inline findings). Review `claude[bot]` 6268132107 ("automated review is disabled" for forks) is not from a listed reviewer account and was not processed. Comment 7564007481 of `josecelano` is an `ACK` of head 9907b208; the pushes of this round make it stale and the head needs a new `ACK`.
@@ -162,6 +176,8 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - 2026-12-09 20:46 UTC - Pushed the F6 fix and the audit, replied and resolved the thread; no unresolved thread remains.
 - 2026-12-09 20:51 UTC - Started round 5 for review `coderabbitai[bot]` 6268935081 (reply in the F3 thread): it answers the F5 decline with `fix-bug`'s reproduce-before-review rule, which is right; recorded as F7 (a re-raise of F5), FIXED, and the F5 decision is reversed.
 - 2026-12-09 20:54 UTC - Pushed the F7 fix and the audit and replied in the F3 thread, which stays resolved; no unresolved thread remains.
+- 2026-12-09 21:01 UTC - Started round 6 for review `coderabbitai[bot]` 6269048260 (one inline finding, F8, valid). The F6 reply URL, left as a placeholder by a failed edit in round 4, was filled in the previous audit commit. The fix was pushed and the thread answered before this audit entry existed; the entry was late because the audit script failed.
+- 2026-12-09 21:01 UTC - Replied on the F8 thread and resolved it; no unresolved thread remains.
 
 ## Completion Rules
 
