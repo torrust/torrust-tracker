@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: draft
+status: planned
 priority: p2
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/macos-ci-runner-not-acquired/ISSUE.md
-branch: "{issue-number}-macos-ci-runner-not-acquired"
+github-issue: 3202
+spec-path: docs/issues/open/3202-macos-ci-runner-not-acquired/ISSUE.md
+branch: "3202-macos-ci-runner-not-acquired-spec"
 related-pr: null
-last-updated-utc: "2026-12-09 17:54"
+last-updated-utc: "2026-12-09 19:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -20,12 +20,12 @@ semantic-links:
     - .claude/skills/create-issue/SKILL.md
     - .github/workflows/os-compatibility.yaml
     - .github/workflows/testing.yaml
-    - docs/issues/drafts/macos-ci-runner-not-acquired/baseline-evidence.md
+    - docs/issues/open/3202-macos-ci-runner-not-acquired/baseline-evidence.md
 ---
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - macOS jobs of the OS Compatibility workflow fail when no hosted runner is found
+# Issue #3202 - macOS jobs of the OS Compatibility workflow fail when no hosted runner is found
 
 ## Goal
 
@@ -85,7 +85,7 @@ The investigation of 2026-12-09 ([baseline-evidence.md](baseline-evidence.md)) f
 
 ## Proposed Fix
 
-Options, in the order recommended. The maintainer picks the set in the spec review.
+The maintainer adopted options 1 to 3 in the spec review (2026-12-09). Option 4 is a possible follow-up only if AC1 fails.
 
 1. **Cancel superseded pull-request runs.** Add the `concurrency` block that
    `.github/workflows/testing.yaml` already uses (issue #2402): one group per pull request,
@@ -109,8 +109,7 @@ No option changes what the build checks.
 
 - Related ADRs: `docs/adrs/20260612000000_adopt_sccache_for_ci_bare_builds.md` (the workflow's
   sccache setup stays as it is).
-- ADRs to create: none known. Option 2 changes when nightly macOS is checked; record it in this
-  spec. Option 4 may need an ADR if adopted, because it adds a privileged workflow.
+- ADRs to create: none known. Option 2 changes when nightly macOS is checked; this spec records it. Option 4 may need an ADR if adopted, because it adds a privileged workflow.
 
 ## Design and Ownership Review
 
@@ -142,7 +141,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- | --- |
 | T0 | TODO | Maintainer checks the organization's concurrent macOS job limit and whether other Torrust repositories use macOS runners. | Confirms or rules out the organization-limit part of H2. Needs the maintainer's account; the bot cannot read it. |
 | T1 | TODO | Add the pull-request `concurrency` block (option 1). | Same expression as `testing.yaml`. |
-| T2 | TODO | Restrict macOS nightly to `push` (option 2), if approved. | Matrix `exclude` for `pull_request`, or an `include` list; the job names of the other four jobs stay the same. |
+| T2 | TODO | Restrict macOS nightly to `push` (option 2). | Matrix `exclude` for `pull_request`, or an `include` list; the job names of the other four jobs stay the same. |
 | T3 | TODO | Add `timeout-minutes` (option 3). | Value agreed in review. |
 | T4 | TODO | Check whether any required status check names a removed job. | If a required check is "Build on macos-latest (nightly)", the maintainer updates the branch rules before merge. |
 | T5 | TODO | Measure for the acceptance window and record the result. | `manual-verification-evidence.md`, same method as the baseline. |
@@ -162,8 +161,8 @@ Every commit is GPG-signed and uses a Conventional Commit message (`ci(os-compat
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/macos-ci-runner-not-acquired/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
+- [x] Spec reviewed and approved by user/maintainer
+- [x] GitHub issue created and issue number added to this spec
 - [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
@@ -180,6 +179,10 @@ Every commit is GPG-signed and uses a Conventional Commit message (`ci(os-compat
 - 2026-12-09 17:54 UTC - Claude Code (Claude Opus 5.5) - Investigated the OS Compatibility
   failures of 2026-12-01 to 2026-12-09 and drafted this spec. Cause: GitHub-hosted macOS arm64
   runners not acquired. - [baseline-evidence.md](baseline-evidence.md)
+- 2026-12-09 19:03 UTC - Claude Code (Claude Opus 5.5) - Maintainer chose a standalone issue
+  (not under EPIC #1840), adopted options 1 to 3 and approved the spec. - this session
+- 2026-12-09 19:03 UTC - Claude Code (Claude Opus 5.5) - Created issue #3202 (type Bug) and moved
+  the spec to `docs/issues/open/` for the spec-only PR. - https://github.com/torrust/torrust-tracker/issues/3202
 
 ## Acceptance Criteria
 
@@ -190,7 +193,7 @@ Every commit is GPG-signed and uses a Conventional Commit message (`ci(os-compat
       with the same build command.
 - [ ] AC3: Pushing a new head to a pull request cancels the older head's OS Compatibility run
       (option 1).
-- [ ] AC4: If option 2 is adopted, macOS nightly still runs on every `push` to `develop` and
+- [ ] AC4: macOS nightly still runs on every `push` to `develop` and
       `main`, and no required status check refers to a job that no longer runs on pull requests.
 - [ ] `linter all` exits with code `0`
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
