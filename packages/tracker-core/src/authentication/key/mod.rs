@@ -40,12 +40,14 @@
 //!     pub valid_until: Option<DurationSinceUnixEpoch>,
 //! }
 //! ```
+pub mod key_expiry;
 pub mod peer_key;
 pub mod repository;
 
 use std::sync::Arc;
 use std::time::Duration;
 
+pub use key_expiry::{ExpiryTooLate, KeyExpiry};
 use thiserror::Error;
 use torrust_clock::DurationSinceUnixEpoch;
 use torrust_clock::clock::Time;
