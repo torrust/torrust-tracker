@@ -19,7 +19,9 @@ involved, so each section embeds what was read.
 - Artifact under test: the implementation branch with the commits "docs(agents): add policy 9,
   repository records over GitHub", "docs(agents): limit GitHub authority to live state in the
   orchestration guide" and "docs(adrs): clarify standard interfaces in the AI agent context ADR".
-  The branch was cut from `torrust/develop` at the merge of PR #3203.
+  The branch was cut from `torrust/develop` at the merge of PR #3203 and rebased before the PR
+  onto the merge of PR #3204, which only adds closed specs for two legacy issues; the scenarios ran
+  before the rebase, and the commit subjects did not change.
 - Operating system / environment: Linux workstation, GNU `grep`, `python3`, `gh-bot`.
 - Prerequisites and setup performed: `git fetch torrust develop`; new branch from `torrust/develop`.
 
@@ -151,4 +153,4 @@ text). No file outside this spec repeats the rule text.
 ## Failures and Follow-up
 
 None. The count in V3 is a snapshot of `torrust/develop` at the merge of PR #3203 plus this
-branch; a later document that uses the phrase for another meaning does not fail M3.
+branch (the merge of PR #3204 adds only closed specs, which M3 treats as archived records); a later document that uses the phrase for another meaning does not fail M3.
