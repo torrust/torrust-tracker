@@ -52,6 +52,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 | F2 | review-finding:pr-3211-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3211-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3211-f4 | coderabbitai[bot] | Minor (inferred) | documentation | RE_RAISE_OF:F2 | FIXED | RESOLVED |
+| F5 | review-finding:pr-3211-f5 | coderabbitai[bot] | Nit (inferred) | documentation | RE_RAISE_OF:F3 | NO_ACTION | SUPERSEDED |
 
 ## Finding Details
 
@@ -107,6 +108,19 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4863061877
 
+### F5 - M2 is still TODO and the manual-verification evidence file is absent
+
+- PR number: 3211
+- Source review ID: 6268408445
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3211#pullrequestreview-6268408445
+- Concern: Raised in comment r4862968066 of that review, a reply inside the F3 thread (so the row is review-anchored): after the F3 fix, M2 is still `TODO` and `manual-verification-evidence.md` does not exist.
+- Solution: None. This is a spec-only PR: manual scenarios run during implementation, and the issue template says to create `manual-verification-evidence.md` from its template when the scenarios are executed. The spec already names the file in the Bug-Fix Process, Regression Test Strategy and the M1 and M2 evidence cells.
+- Current-tree verification: Read the Verification Plan notes of `docs/templates/ISSUE.md` ("Create `manual-verification-evidence.md` ... when executing these scenarios") and the M1 and M2 rows of the spec (status `TODO`, evidence sections V1 and V2).
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3211#discussion_PENDING_F5
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_F5
+
 ## Processing Log
 
 - 2026-12-09 20:14 UTC - Started audit for review `coderabbitai[bot]` 6268210984 (three inline findings). Review `claude[bot]` 6268132107 ("automated review is disabled" for forks) is not from a listed reviewer account and was not processed. Comment 7564007481 of `josecelano` is an `ACK` of head 9907b208; the pushes of this round make it stale and the head needs a new `ACK`.
@@ -114,6 +128,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - 2026-12-09 20:14 UTC - Pushed the fix and the audit, replied on the three threads (F1 and F2 were already resolved by GitHub or the reviewer, F3 resolved here); no unresolved thread remains.
 - 2026-12-09 20:19 UTC - Started round 2 for review `coderabbitai[bot]` 6268400501: its reply in the F2 thread says the F2 fix is incomplete and raises F4 (a re-raise of F2 for T4 and M2).
 - 2026-12-09 20:22 UTC - Pushed the F4 fix and the audit and replied in the F2 thread, which stays resolved; no unresolved thread remains.
+- 2026-12-09 20:26 UTC - Started round 3 for review `coderabbitai[bot]` 6268408445 (reply in the F3 thread): it asks for the manual-verification evidence file now; recorded as F5, NO_ACTION (the file is created when the scenarios run, at implementation).
 
 ## Completion Rules
 
