@@ -1,6 +1,6 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/drafts/reject-malformed-percent-escapes/ISSUE.md
+issue-spec: docs/issues/open/3198-reject-malformed-percent-escapes/ISSUE.md
 last-updated-utc: "2026-12-08 19:30"
 ---
 

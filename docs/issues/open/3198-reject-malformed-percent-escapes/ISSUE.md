@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: draft
+status: planned
 priority: p2
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/reject-malformed-percent-escapes/ISSUE.md
-branch: "{issue-number}-reject-malformed-percent-escapes-spec"
+github-issue: 3198
+spec-path: docs/issues/open/3198-reject-malformed-percent-escapes/ISSUE.md
+branch: "3198-reject-malformed-percent-escapes-spec"
 related-pr: null
-last-updated-utc: "2026-12-09 16:51"
+last-updated-utc: "2026-12-09 17:21"
 semantic-links:
   skill-links:
     - create-issue
@@ -27,7 +27,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Reject malformed percent escapes in the HTTP `info_hash` and `peer_id` parameters
+# Issue #3198 - Reject malformed percent escapes in the HTTP `info_hash` and `peer_id` parameters
 
 ## Goal
 
@@ -105,7 +105,7 @@ the scrape path accepts the malformed hash too. Outcome: **Reproduced**.
 
 - A tolerance for malformed escapes. The ADR requires evidence of a client that needs it (rule 3);
   none is recorded. If one is shown, it is a separate issue and an ADR register row.
-- The rejection counter ([inbound-rejection-counter](../inbound-rejection-counter/ISSUE.md)).
+- The rejection counter ([inbound-rejection-counter](../../drafts/inbound-rejection-counter/ISSUE.md)).
 - `+` as space, and any decoding of the other parameters.
 - The client-side `percent_encode_byte_array`, which is correct.
 - The info-hash length and peer-id length rules, which are unchanged.
@@ -227,7 +227,7 @@ specification is merged. The maintainer answered D1 to D5 on 2026-12-09.
 | ID | Status | Task | Notes / Expected Output |
 | -- | ------ | ---- | ----------------------- |
 | T0 | DONE   | Reproduce on the real tracker | V1 recorded in `manual-verification-evidence.md`, outcome Reproduced |
-| T1 | TODO   | Spec PR reviewed and merged; issue created; spec moved to `docs/issues/open/` | D1 to D5 answered 2026-12-09; waiting for the merge |
+| T1 | DONE   | Spec PR reviewed and merged; issue created; spec moved to `docs/issues/open/` | D1 to D5 answered 2026-12-09; #3181 merged; issue #3198 created; spec moved |
 | T2 | TODO   | Regression tests, seen red, in small increments | One increment per test group (decoder cases, query-level reasons, contract test). For each: smallest behavior-focused test with the `write-unit-test` skill, a prose-first Arrange-Act-Assert design review recorded in the task evidence, a commit, then the next. Failing output recorded. Stop for maintainer review after the last increment, before final verification and the fix |
 | T3 | TODO   | Fix: shared strict decoder, typed errors, failure reasons, `ip` decoder moved (D2) | A separate `fix` commit; no test edited in it except to adapt the error type |
 | T4 | TODO   | Green run and V2 recheck | Tests pass; V1 repeated on the fixed build with the refusal text |
@@ -237,18 +237,18 @@ specification is merged. The maintainer answered D1 to D5 on 2026-12-09.
 
 | Task | Coherent change set | Commit policy |
 | ---- | ------------------- | ------------- |
-| T2 | Failing regression tests, one commit per reviewed increment | `test(http-protocol): [#N] pin rejection of malformed percent escapes`, signed, red run recorded; commit each increment after its design review, and only after the maintainer review stop proceed to T3 |
-| T3 | Decoder, errors, reasons | `fix(http-protocol): [#N] reject malformed percent escapes in info_hash and peer_id`, signed |
-| T4 | Evidence | `docs(issues): [#N] record the green run and the recheck` |
+| T2 | Failing regression tests, one commit per reviewed increment | `test(http-protocol): [#3198] pin rejection of malformed percent escapes`, signed, red run recorded; commit each increment after its design review, and only after the maintainer review stop proceed to T3 |
+| T3 | Decoder, errors, reasons | `fix(http-protocol): [#3198] reject malformed percent escapes in info_hash and peer_id`, signed |
+| T4 | Evidence | `docs(issues): [#3198] record the green run and the recheck` |
 
 ## Progress Tracking
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/reject-malformed-percent-escapes/ISSUE.md`
+- [x] Folder-style spec drafted in `docs/issues/drafts/reject-malformed-percent-escapes/ISSUE.md`, merged in PR #3181
 - [x] Spec reviewed and approved by user/maintainer (ACK on PR #3181 at `2d9d60aee`; open questions answered 2026-12-09)
-- [ ] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] GitHub issue created and issue number added to this spec (#3198)
+- [x] Spec-only PR merged into `develop` before implementation (#3181)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -264,6 +264,7 @@ specification is merged. The maintainer answered D1 to D5 on 2026-12-09.
 - 2026-12-08 19:30 UTC - Claude Code (Sonnet 5.5) - Review round 1 (CodeRabbit, 4 minor findings): test-development loop added to T2, completion-review outcomes defined, scrape recheck requires the zero-count entry, rejection counter stated as not a gate
 - 2026-12-08 19:45 UTC - Claude Code (Sonnet 5.5) - Review round 2 (CodeRabbit, 2 minor findings): focused validation for the red T2 increments defined as the recorded red run
 - 2026-12-09 16:51 UTC - Claude Code (Opus 5.5) - Maintainer answered the open questions: D1 to D5 as recommended, standalone issue (not a child of EPIC #1347)
+- 2026-12-09 17:21 UTC - Claude Code (Sonnet 5.5) - PR #3181 merged; issue #3198 created (the bot cannot set the Type field, so the maintainer sets Type Bug); spec moved to `docs/issues/open/3198-reject-malformed-percent-escapes/`
 
 ## Acceptance Criteria
 
