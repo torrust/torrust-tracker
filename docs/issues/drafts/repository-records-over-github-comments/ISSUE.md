@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/repository-records-over-github-comments/ISSUE.md
 branch: "agents-md-source-of-truth-rule-spec"
 related-pr: null
-last-updated-utc: "2026-12-09 13:46"
+last-updated-utc: "2026-12-09 14:02"
 semantic-links:
   skill-links:
     - create-issue
@@ -213,14 +213,22 @@ Not applicable.
 
 ## Implementation Plan
 
+**Classification:** `task`. It adds a documented rule and one clarifying sentence; no behavior is
+broken, so it is not a bug, and it adds no capability, so it is not a feature.
+
+**Strategy:** progressive and spec-first. The tasks are small, touch two Markdown files and depend on
+each other in order, so parallel work streams add nothing. The spec PR (T0) merges before any
+`AGENTS.md` edit because the wording of a repository-wide rule is the risk, and a spec review is
+cheaper than a rewrite of the rule.
+
 Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
-| ID  | Status | Task                                                                    | Notes / Expected Output                                                           |
-| --- | ------ | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| T0  | IN_PROGRESS | Draft this spec and open the spec-only PR                          | Done when the spec PR is merged into `develop`, before any `AGENTS.md` edit.      |
-| T1  | TODO   | Add item 9 to "Engineering Policies" in `AGENTS.md`                     | Text per "Proposed rule"; the policy list stays numbered and each item short.     |
-| T2  | TODO   | Add a one-sentence pointer in `docs/agents/orchestration.md`            | The "authoritative sources" sentence points to policy 9 for decisions vs. live state and says "GitHub interfaces" means live state. |
-| T3  | TODO   | Re-run the duplication search on `develop` and record the result        | No other file repeats the rule; findings recorded in the Progress Log.            |
+| ID  | Status      | Task (intent)                                                                                     | Expected output                                                                                                     | Verified by                                       | Depends on |
+| --- | ----------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------- |
+| T0  | IN_PROGRESS | Draft this spec and open the spec-only PR, so the rule's wording is reviewed before it ships      | Spec PR merged into `develop`, before any `AGENTS.md` edit                                                          | Merge state of the PR; review audit record        | none       |
+| T1  | TODO        | Add the rule to "Engineering Policies" in `AGENTS.md`, so every agent session sees it             | Item 9 with the text under "Proposed rule"; policies 1 to 8 unchanged; the list stays numbered                      | AC1 to AC3; `linter all`; manual scenario M1      | T0         |
+| T2  | TODO        | Narrow the "GitHub interfaces" wording in `docs/agents/orchestration.md` so it does not contradict the rule | One sentence that points to policy 9 and says "GitHub interfaces" means live state                           | AC4; `linter all`                                 | T1         |
+| T3  | TODO        | Re-run the duplication search on `develop` and record the result, so the rule has one statement   | No other file repeats the rule; the result is in the Progress Log and in `manual-verification-evidence.md` V3       | AC5 and AC6; manual scenarios M2 and M3          | T1, T2     |
 
 ## Commit Points
 
@@ -254,6 +262,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-03 16:54 UTC - Claude Code (Claude Sonnet 5.5) - Review round 2: M3 uses two `-e` patterns and searches every Markdown file from the repository root - same audit record
 - 2026-12-03 17:07 UTC - Claude Code (Claude Sonnet 5.5) - Review round 3: M3 accepts policy 9 in `AGENTS.md` as the owning record - same audit record
 - 2026-12-09 13:46 UTC - Claude Code (Claude Sonnet 5.5) - Review round 4: processed the eleven findings of review 6175160930 by da2ce7 (M3 hits and exclusion pattern, `ACK` waiver as live state, data-not-decision condition in the rule text, provenance of premises, ADR "standard interfaces", length fallback, policy placement, T0 status, this log) - same audit record
+- 2026-12-09 14:02 UTC - Claude Code (Claude Sonnet 5.5) - Review round 5: the work plan has a classification reason, a justified strategy and, per task, an intent, an expected output, a verification and its dependencies (CodeRabbit finding) - `docs/pr-reviews/pr-3166-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 
