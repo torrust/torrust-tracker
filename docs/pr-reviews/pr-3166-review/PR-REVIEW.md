@@ -52,17 +52,17 @@ One row for each independent concern, from CodeRabbit inline comments.
 | F2 | review-finding:pr-3166-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3166-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3166-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
-| F5 | review-finding:pr-3166-f5 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3166-f6 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3166-f7 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F8 | review-finding:pr-3166-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F9 | review-finding:pr-3166-f9 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F10 | review-finding:pr-3166-f10 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
-| F11 | review-finding:pr-3166-f11 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
-| F12 | review-finding:pr-3166-f12 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
-| F13 | review-finding:pr-3166-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F14 | review-finding:pr-3166-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F15 | review-finding:pr-3166-f15 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
+| F5 | review-finding:pr-3166-f5 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3166-f6 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3166-f7 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3166-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3166-f9 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3166-f10 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3166-f11 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3166-f12 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3166-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3166-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3166-f15 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -129,7 +129,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Read the M3 row on the current tree: the command has the starred exclude pattern and the expected result lists the four accepted kinds of hit.
 - Resolution reference: docs(issues): fix the M3 exclusion pattern and accept live-state and archived hits
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4857519864
 
 ### F6 - The duplication check misses the `ACK` waiver
 
@@ -142,7 +142,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Read the rule text, AC2, the table row, refinement 2 and the duplication check on the current tree: each names the `ACK` waiver; `grep -n 'merge authorization'` on the spec prints nothing.
 - Resolution reference: docs(issues): list the ACK waiver as live state and describe the ACK as a readiness check
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4857520812
 
 ### F7 - Point 4's condition is not in the proposed rule text
 
@@ -155,7 +155,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Read the proposed rule text on the current tree: the sentence is present before the live-state sentence.
 - Resolution reference: docs(issues): add the data-not-decision condition to the proposed rule text
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4857521699
 
 ### F8 - Several premises point to records a reader cannot find
 
@@ -168,7 +168,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Read Background, refinements 3 and 4 and the maintainer note on the current tree: each premise is stated in the file or marked as outside the repository.
 - Resolution reference: docs(issues): state the four points and the provenance of the spec's premises
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4857522520
 
 ### F9 - The description no longer matches the diff
 
@@ -181,7 +181,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Read the PR description through the API: the Files touched line names the spec and the audit record.
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3166#issuecomment-7553127912
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4857523371
 
 ### F10 - T0 is `DONE` while its expected output has not happened
 
@@ -194,7 +194,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Read the T0 row on the current tree.
 - Resolution reference: docs(issues): place the rule as policy 9, set T0 to in progress and log the review rounds
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4857524458
 
 ### F11 - The spec's last-updated time is older than its last edit
 
@@ -207,7 +207,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Read the frontmatter and Progress Log on the current tree.
 - Resolution reference: docs(issues): place the rule as policy 9, set T0 to in progress and log the review rounds
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4857525377
 
 ### F12 - Three log entries are stamped after the commit that carries them
 
@@ -220,7 +220,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Read the Processing Log on the current tree: the correction entry is the last-but-one line before the round entries and names the three entries.
 - Resolution reference: docs(pr-reviews): [#3166] add findings F5 to F15 and correct the log stamps
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4857526211
 
 ### F13 - "Next to policy 6" conflicts with "item 9"
 
@@ -233,7 +233,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Read the first In Scope bullet on the current tree.
 - Resolution reference: docs(issues): place the rule as policy 9, set T0 to in progress and log the review rounds
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4857527070
 
 ### F14 - The length fallback contradicts AC3
 
@@ -246,7 +246,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Read the first Risks bullet on the current tree.
 - Resolution reference: docs(issues): relate the rule to the ADR standard interfaces and keep the ADR link in the length fallback
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4857527920
 
 ### F15 - Say how the rule relates to the ADR's "standard interfaces"
 
@@ -259,7 +259,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Read the Architectural Decisions section and the T2 row on the current tree.
 - Resolution reference: docs(issues): relate the rule to the ADR standard interfaces and keep the ADR link in the length fallback
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4857528999
 
 ## Processing Log
 
@@ -274,6 +274,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - 2026-12-03 17:11 UTC - Replied to F4 and resolved the thread after the push; recorded the reply URL.
 - 2026-12-09 13:48 UTC - Correction: the first three entries above, stamped 16:45 UTC, were committed at 16:43:55Z; their stamp should read 16:43 UTC. They are left as written.
 - 2026-12-09 13:48 UTC - Round 4: review 6175160930 and the `ACK` comment by `da2ce7` were received at 17:39 UTC on 2026-12-03, after the previous hand-over. The review has eleven inline findings; added F5 to F15 after the fix commits and before replying.
+- 2026-12-09 13:52 UTC - Replied to F5 to F15 and resolved the eleven threads after the push; recorded the reply URLs.
 
 ## Completion Rules
 
