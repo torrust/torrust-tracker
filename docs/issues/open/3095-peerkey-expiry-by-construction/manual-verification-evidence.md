@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md
-last-updated-utc: "2026-12-08 18:01"
+last-updated-utc: "2026-12-09 08:54"
 ---
 
 # Manual Verification Evidence - Issue #3095
@@ -127,11 +127,31 @@ databases::driver::sqlite::auth_key_store::tests::it_should_report_a_corrupted_r
 Result: `71 passed; 4 failed`. The guard `it_should_build_a_peer_key_that_expires_at_the_maximum_key_expiry` passes, as it
 must. The failures are the defect, not a test mistake.
 
-Deviation from the strategy table: the PostgreSQL and MySQL suites write rows through `add_key_to_keys`, with no raw
-SQL entry point, and after T4 a `PeerKey` above the maximum cannot be built, so a store-level test there cannot be
-written against the final API. All three stores load rows through the one `peer_key_from_row`, which the unit tests
-cover, and the SQLite tests cover the store wiring. If the maintainer wants raw-SQL tests for the two containers,
-that is a follow-up to agree on.
+The PostgreSQL and MySQL driver suites have no raw-SQL entry point on the `Database` trait, and after T4 a
+`PeerKey` above the maximum cannot be built, so their tests write the row with raw SQL through their own pools (see
+"T4 green run"). They could not be run red against the old code: the new test needs the shared check added in the same
+commit, which is not written against the old API.
+
+## T4 green run (automatic tests)
+
+Run on 2026-12-09, on the head of the branch after the commit `refactor(tracker-core)!: [#3095] hold the key expiry as a KeyExpiry in PeerKey`:
+
+```text
+cargo test -p torrust-tracker-core                       -> lib 419 passed, 0 failed; integration and doc tests pass
+cargo test -p torrust-tracker-rest-api-runtime-adapter -p torrust-tracker-axum-rest-api-server -p torrust-tracker-rest-api-protocol
+                                                         -> all pass, no change to the REST tests
+TORRUST_TRACKER_CORE_RUN_POSTGRES_DRIVER_TEST=true cargo test -p torrust-tracker-core --features db-compatibility-tests run_postgres_driver_tests
+                                                         -> run_postgres_driver_tests ... ok (PostgreSQL in a container)
+TORRUST_TRACKER_CORE_RUN_MYSQL_DRIVER_TEST=true cargo test -p torrust-tracker-core --features db-compatibility-tests run_mysql_driver_tests
+                                                         -> run_mysql_driver_tests ... ok (MySQL in a container)
+```
+
+The two container tests insert a row with `valid_until` 8210266876800 by raw SQL, then check that `load_keys` and
+`get_key_from_keys` both return `MalformedDatabaseRecord` that names 8210266876799 and 8210266876800 and holds no key.
+
+Mutate-then-restore: replacing the range check of `KeyExpiry::new` with `if false && ...` fails 19 tests, among them all
+the T2 tests (`stored_key_tests`, the two SQLite store tests), the `PeerKey` deserialization test and the handler tests
+for a lifetime after the maximum. The check was restored; no production file differs from the commit.
 
 ## V4 - Before the change, a stored row above the maximum on a private tracker
 

@@ -7,9 +7,9 @@ priority: p2
 epic: null
 github-issue: 3095
 spec-path: docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md
-branch: "3095-peerkey-expiry-by-construction-spec"
+branch: "3095-peerkey-expiry-by-construction"
 related-pr: null
-last-updated-utc: "2026-12-08 18:00"
+last-updated-utc: "2026-12-09 08:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -216,10 +216,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ----------- | ------------------------------------------------------------ | ------------------------------------------------------------------------ |
 | T0  | DONE        | Analyze and reproduce                                        | [Evidence](manual-verification-evidence.md) V1 to V3.                    |
 | T1  | DONE        | Maintainer answers Q1 to Q6                                  | Recorded in "Decisions of the Maintainer". Implementation starts only after the spec is merged and he says go. |
-| T2  | TODO        | Loader and driver regression tests, run red                  | Red output recorded in the evidence.                                     |
-| T3  | TODO        | Add `KeyExpiry`, its constructor and serde beside the existing code | Compiles on its own: `PeerKey`, `expiry_from_now` and `generate_key` are unchanged. Unit tests per the strategy; mutate-then-restore. |
-| T4  | TODO        | One compiling increment: `PeerKey::valid_until` becomes `Option<KeyExpiry>`, `expiry_from_now` returns `KeyExpiry`, and every construction and read site (production, then tests) migrates | Workspace compiles and its tests run; `PeerKey::expiry_time` has no `# Panics` section. |
-| T5  | TODO        | Loader decision (Q3), whole-second rule (Q4), docs, upgrade note, break entry in the #2583 row 14 note | Behavior documented where operators read it. |
+| T2  | DONE        | Loader and driver regression tests, run red                  | Red output recorded in the evidence.                                     |
+| T3  | DONE        | Add `KeyExpiry`, its constructor and serde beside the existing code | Compiles on its own: `PeerKey`, `expiry_from_now` and `generate_key` are unchanged. Unit tests per the strategy; mutate-then-restore. |
+| T4  | DONE        | One compiling increment: `PeerKey::valid_until` becomes `Option<KeyExpiry>`, `expiry_from_now` returns `KeyExpiry`, and every construction and read site (production, then tests) migrates | Workspace compiles and its tests run; `PeerKey::expiry_time` has no `# Panics` section. |
+| T5  | IN_PROGRESS | Loader decision (Q3), whole-second rule (Q4), docs, upgrade note, break entry in the #2583 row 14 note | Behavior documented where operators read it. |
 | T6  | TODO        | Green run, `linter all`, like-for-like recheck               | Evidence V4: a stored row above the maximum on a real tracker.           |
 | T7  | TODO        | Review loop, completion review                               | Checks green, reviews addressed.                                         |
 
@@ -249,9 +249,9 @@ increment of T3 and T4 follows the loop as written.
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
+- [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Spec-only PR merged into `develop` before implementation
 - [x] Design questions Q1 to Q6 answered by the maintainer
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
@@ -266,6 +266,7 @@ increment of T3 and T4 follows the loop as written.
 
 - 2026-12-02 18:07 UTC - Claude Code (Claude Sonnet 5.5) - Verified the claims against `develop` `7db78c6a5`, reproduced the panic and the unvalidated `Deserialize`, found that a stored row above the maximum would abort startup if rejected, drafted the spec with options and open questions - [evidence](manual-verification-evidence.md)
 - 2026-12-08 18:01 UTC - Claude Code (Claude Sonnet 5.5) - Maintainer answered Q1 to Q6 in the session (A, `KeyExpiry`, reject plus repair note, truncate, `Key` in its own issue, no EPIC); spec updated with the decisions and with the findings of the first review round
+- 2026-12-09 08:54 UTC - Claude Code (Claude Sonnet 5.5) - Maintainer said go after the spec PR (#3152) merged. T2: red tests committed with the red run in the evidence. T3: `KeyExpiry` with unit tests, mutate-then-restore. T4: `PeerKey::valid_until` is an `Option<KeyExpiry>` and every site migrated; the PostgreSQL and MySQL driver tests write the row with raw SQL and pass against containers. T5: the #2583 row 14 note carries the break and the repair step (the repository has no upgrade-notes file; the SI-25 break is recorded the same way). Test-design review in [`test-design-review.md`](test-design-review.md)
 
 ## Acceptance Criteria
 

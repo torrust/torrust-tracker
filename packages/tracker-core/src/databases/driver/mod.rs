@@ -63,6 +63,8 @@ pub(crate) mod tests {
     use std::sync::Arc;
     use std::time::Duration;
 
+    #[cfg(feature = "db-compatibility-tests")]
+    use crate::authentication::Key;
     use crate::databases::traits::Database;
 
     pub async fn run_tests(driver: &Arc<Box<dyn Database>>) {
@@ -94,6 +96,14 @@ pub(crate) mod tests {
     /// issue #3093).
     pub async fn run_maximum_key_expiry_test(driver: &Arc<Box<dyn Database>>) {
         handling_authentication_keys::it_should_save_and_load_a_key_that_expires_at_the_maximum_key_expiry(driver).await;
+    }
+
+    /// Issue 3095: a stored expiry after `MAX_KEY_EXPIRY` has no calendar date, so it is a corrupted record on every
+    /// store. A driver test writes the row with raw SQL (the store cannot: a `PeerKey` cannot hold such an expiry) and
+    /// then calls this, which checks both read paths and removes the row.
+    #[cfg(feature = "db-compatibility-tests")]
+    pub async fn run_stored_expiry_after_the_maximum_key_expiry_test(driver: &Arc<Box<dyn Database>>, key: &Key) {
+        handling_authentication_keys::it_should_reject_a_stored_expiry_after_the_maximum_key_expiry(driver, key).await;
     }
 
     async fn database_setup(driver: &Arc<Box<dyn Database>>) {
@@ -262,6 +272,8 @@ pub(crate) mod tests {
 
         use torrust_tracker_test_helpers::assertions::assert_names_no_source_path;
 
+        #[cfg(feature = "db-compatibility-tests")]
+        use crate::authentication::Key;
         use crate::authentication::key::{MAX_KEY_EXPIRY, generate_expiring_key, generate_permanent_key};
         use crate::databases::error::Error;
         use crate::databases::traits::Database;
@@ -331,6 +343,34 @@ pub(crate) mod tests {
                     Some(key_expiry(seconds_after_epoch)),
                     "the stored expiry should be the {seconds_after_epoch} s that was saved"
                 );
+            }
+        }
+
+        #[cfg(feature = "db-compatibility-tests")]
+        pub async fn it_should_reject_a_stored_expiry_after_the_maximum_key_expiry(driver: &Arc<Box<dyn Database>>, key: &Key) {
+            let stored_expiry = MAX_KEY_EXPIRY.as_secs() + 1;
+
+            let loaded = driver.load_keys().await.map(|_| ());
+            let fetched = driver.get_key_from_keys(key).await.map(|_| ());
+            driver.remove_key_from_keys(key).await.unwrap();
+
+            for (read, result) in [("load_keys", loaded), ("get_key_from_keys", fetched)] {
+                let error = result.expect_err(&format!("{read}: a stored expiry of {stored_expiry} s should be rejected"));
+                let message = error.to_string();
+
+                assert!(
+                    matches!(error, Error::MalformedDatabaseRecord { .. }),
+                    "{read}: got {error:?}"
+                );
+                assert!(
+                    message.contains(&MAX_KEY_EXPIRY.as_secs().to_string()),
+                    "{read}: the message should name the maximum expiry, got: {message}"
+                );
+                assert!(
+                    message.contains(&stored_expiry.to_string()),
+                    "{read}: the message should name the stored expiry, got: {message}"
+                );
+                assert_holds_no_secret(&error, key.value());
             }
         }
 
