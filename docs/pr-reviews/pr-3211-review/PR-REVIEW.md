@@ -99,13 +99,13 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - PR number: 3211
 - Source review ID: 6268400501
 - Reviewer finding ID: N/A
-- Source URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4862961810
-- Concern: Raised in comment r4862961810, a reply inside the F2 thread (review-anchored in spirit, filed under that thread): F2 made T2 and AC1 conditional, but T4 still requires the rustdoc to say every path validates and M2 still expects a rejection, which option C cannot meet.
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3211#pullrequestreview-6268400501
+- Concern: Raised in comment r4862961810 of that review, a reply inside the F2 thread (so the row is review-anchored: GitHub parents every reply to the thread root): F2 made T2 and AC1 conditional, but T4 still requires the rustdoc to say every path validates and M2 still expects a rejection, which option C cannot meet.
 - Solution: T4 now states the rustdoc outcome for options A and B and for option C; M2 is marked options A and B only; the automatic-check line names the new tests for A and B only.
 - Current-tree verification: Read the T4 row, the M2 row and the Automatic Checks of the spec: all three name the option they apply to.
 - Resolution reference: docs(issues): [review] fix: the Key deserialization spec makes T4 and M2 conditional on option C
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F4
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4863061877
 
 ## Processing Log
 
@@ -113,6 +113,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - 2026-12-09 20:14 UTC - The Docs Lint failure of the first head (the spec linked `docs/issues/open/3095-…`, which #3200 moved to `closed/`) is fixed in the fix commit; it is not a reviewer finding. The branch merged current `develop` (which has #3200) so the link and the frontmatter check resolve locally. The fix commit was pushed before the audit record existed; no reply had been posted yet.
 - 2026-12-09 20:14 UTC - Pushed the fix and the audit, replied on the three threads (F1 and F2 were already resolved by GitHub or the reviewer, F3 resolved here); no unresolved thread remains.
 - 2026-12-09 20:19 UTC - Started round 2 for review `coderabbitai[bot]` 6268400501: its reply in the F2 thread says the F2 fix is incomplete and raises F4 (a re-raise of F2 for T4 and M2).
+- 2026-12-09 20:22 UTC - Pushed the F4 fix and the audit and replied in the F2 thread, which stays resolved; no unresolved thread remains.
 
 ## Completion Rules
 
