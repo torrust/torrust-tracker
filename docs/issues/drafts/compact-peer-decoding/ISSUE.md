@@ -272,6 +272,7 @@ Every commit is signed (GPG) with a Conventional Commit message scoped to the pa
 
 - 2026-12-08 19:15 UTC - Claude Code (Sonnet 5.5) - Draft written; F2 and F3 reproduced at `eb9439295`; five design questions open for the maintainer - [evidence](manual-verification-evidence.md)
 - 2026-12-09 18:00 UTC - Claude Code (Fable 5.2) - Maintainer answered Q1 to Q5 (fixed-size arrays; decode `peers6`; one merged list; reject a partial entry; `tracker-client` prints decoded peers in this issue); spec updated, CLI output detail proposed - Design Decisions
+- 2026-12-09 18:16 UTC - Claude Code (Fable 5.2) - Review round 1 (CodeRabbit, five minor findings): red proof split into a pre-fix run and two mutation runs, T3 aligned with Q1, two commands corrected, M2 split into two inputs - [audit](../../../pr-reviews/pr-3183-review/PR-REVIEW.md)
 
 ## Acceptance Criteria
 

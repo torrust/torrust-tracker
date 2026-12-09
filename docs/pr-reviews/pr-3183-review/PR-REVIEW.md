@@ -1,0 +1,144 @@
+---
+semantic-links:
+  skill-links:
+    - process-pr-review
+  related-artifacts:
+    - .claude/skills/process-pr-review/SKILL.md
+---
+
+<!-- skill-link: process-pr-review -->
+
+# PR #3183 Review Audit
+
+Source: pull-request reviews and inline review threads for https://github.com/torrust/torrust-tracker/pull/3183.
+
+## Ownership
+
+The PR author owns this tracked audit record. Reviewers, including repository review agents,
+deliver findings through GitHub and have no repository-artifact obligation.
+
+- Post-merge workflow approval: NA
+
+## Status Values
+
+- Relationship: `ORIGINAL`, `RE_RAISE_OF:<FindingId>`
+- Disposition: `FIXED`, `NO_ACTION`, `SUPERSEDED`, `FOLLOW_UP`
+- Thread state: `OPEN`, `RESOLVED`, `NON_RESOLVABLE`, `SUPERSEDED`. `OPEN` applies prospectively
+  to audits created or updated for approved follow-up work; historical audits remain valid without
+  bulk migration.
+- Severity: `Blocker`, `Major`, `Minor`, `Nit`, `Suggestion`; append `(inferred)` when derived
+  from free prose.
+- Reviewer: the author's GitHub login, for example `da2ce7` or `coderabbitai[bot]`; `unknown`
+  when GitHub shows no author
+- Category: `link-integrity`, `formatting`, `metadata`, `testing`, `correctness`,
+  `documentation`, `maintainability`, `security`, `other`
+- An outdated thread whose concern was fixed is `FIXED`/`RESOLVED`, even when GitHub marks the
+  original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
+  for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work.
+- When the current identity cannot resolve a thread (`viewerCanResolve` is `false`), keep the
+  disposition established from the current tree and record `Thread state=OPEN`. The reviewer or PR
+  author resolves it; permission says nothing about whether the concern was fixed.
+
+## Findings
+
+One row for each independent concern, from the inline comments of CodeRabbit review 6266429300 (round 1).
+
+| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
+| ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
+| F1 | review-finding:pr-3183-f1 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F2 | review-finding:pr-3183-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F3 | review-finding:pr-3183-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F4 | review-finding:pr-3183-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F5 | review-finding:pr-3183-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+
+## Finding Details
+
+### F1 - The F3 mutation check cannot run before T4
+
+- PR number: 3183
+- Source review ID: 6266429300
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861343462
+- Concern: T2 records the red run before T4 adds the `peers6` decoding, so the red-proof step "remove the `peers6` decoding" has nothing to remove at T2; the new Q1 constructors cannot compile against the old API either.
+- Solution: The red proof is now in two parts. Before the fix (T2): only the one test the old API can express (IPv4 and IPv6 entries through the existing `DeserializedCompactParsed::from`, both peers expected). After the fix (T6): two mutate-then-restore runs (remove the `peers6` decoding; remove the remainder check). T2, T4, T6, the commit points, AC4, step 4 of the Bug-Fix Process and the evidence file say the same.
+- Current-tree verification: Read the Regression Test Strategy, the Implementation Plan rows T2, T4 and T6, AC4 and Bug-Fix Process step 4 in `docs/issues/drafts/compact-peer-decoding/ISSUE.md` on the current tree: the pre-fix run names only the `From` test and the mutations are in T6.
+- Resolution reference: docs(issues): split the red proof of the compact peer decoding spec into pre-fix and mutation runs
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F2 - T3 still allowed a fallible `new_from_bytes`
+
+- PR number: 3183
+- Source review ID: 6266429300
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861343475
+- Concern: T3 permitted making `new_from_bytes` fallible, but Q1 and AC1 require removing it.
+- Solution: T3 now says the two fixed-size-array constructors are added and `new_from_bytes` is removed (Q1).
+- Current-tree verification: `grep -n "made fallible" docs/issues/drafts/compact-peer-decoding/ISSUE.md` prints nothing on the current tree; row T3 names `from_ipv4_bytes`, `from_ipv6_bytes` and the removal.
+- Resolution reference: docs(issues): make task T3 of the compact peer decoding spec remove new_from_bytes
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F3 - The server test command named a package that does not exist
+
+- PR number: 3183
+- Source review ID: 6266429300
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861343492
+- Concern: The verification plan ran `cargo test -p torrust-axum-http-server`; the package is `torrust-tracker-axum-http-server`.
+- Solution: The command now uses `torrust-tracker-axum-http-server`.
+- Current-tree verification: `grep -n "^name" packages/axum-http-server/Cargo.toml` prints `name = "torrust-tracker-axum-http-server"`; the Automatic Checks list on the current tree uses that name.
+- Resolution reference: docs(issues): name the axum-http-server package correctly in the compact peer decoding spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F4 - M2 expected one input to return the IPv6 peer and report the partial entry
+
+- PR number: 3183
+- Source review ID: 6266429300
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861343528
+- Concern: The V1 input has 3 stray bytes in `peers`, which Q4 rejects, so one input cannot both return the IPv6 peer and report the partial entry.
+- Solution: M2 now runs the adapted test with two inputs: valid IPv4 and IPv6 entries (both peers returned), and the V1 input (the typed error that names `peers`, its length and the entry size).
+- Current-tree verification: Read row M2 of the Manual Verification Scenarios on the current tree: it lists the two inputs and one expected result for each.
+- Resolution reference: docs(issues): split the M2 recheck of the compact peer decoding spec into two inputs
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F5 - The M3 command did not select the console package
+
+- PR number: 3183
+- Source review ID: 6266429300
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4861343551
+- Concern: `cargo run --bin tracker_client` at the repository root does not find the binary, because `console/tracker-client` is not a default member.
+- Solution: The M3 command now passes `-p torrust-tracker-client`.
+- Current-tree verification: Ran `cargo run -q --bin tracker_client -- --help` at the repository root: it failed with "no bin target named tracker_client in default-run packages". Ran `cargo run -q -p torrust-tracker-client --bin tracker_client -- http announce --help`: it printed the usage, including the `--compact` option with possible values 0 and 1. Row M3 on the current tree has the `-p` form.
+- Resolution reference: docs(issues): select the console package in the M3 command of the compact peer decoding spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+## Processing Log
+
+- 2026-12-09 18:16 UTC - Started audit, before the first reply. Round 1: CodeRabbit review 6266429300 with five inline findings (F1 to F5), all verified against the current tree and fixed in five commits.
+- 2026-12-09 18:16 UTC - Review 6247663409 by `claude[bot]` only says that automated review is disabled for fork pull requests; it is not from a listed reviewer account and carries no finding. CodeRabbit comment 7528176313 is a rate-limit notice and carries no finding.
+
+## Completion Rules
+
+- Re-derive the reply claim against the current tree before replying or resolving a thread.
+- Reply on every resolvable thread before resolving it.
+- For an outdated thread whose concern was fixed, record `Disposition=FIXED` and
+  `Thread state=RESOLVED`, even if GitHub marks the thread outdated after the push. For a
+  duplicate, superseded, or no-change in-PR thread, reply exactly
+  `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
+  `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work. When the current identity cannot resolve a thread
+  (`viewerCanResolve` is `false`), still reply, keep the disposition established from the current
+  tree, and record `Thread state=OPEN`; the reviewer or PR author resolves it.
+- A consolidated PR conversation response may cover multiple review rounds only when it names
+  every review ID and every finding ID with its disposition and resolution reference. Record its
+  durable URL in each related row.
+- Cite a fix by its unique Conventional Commit subject or durable reply URL, never by a branch SHA
+  that can change after a rebase.
+- Refresh review threads using GraphQL and confirm that no unresolved actionable thread remains.
