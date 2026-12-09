@@ -9,7 +9,7 @@ github-issue: 3163
 spec-path: docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md
 branch: "3163-scrape-info-hash-cap-policy-spec"
 related-pr: null
-last-updated-utc: "2026-12-04 07:27"
+last-updated-utc: "2026-12-09 13:48"
 semantic-links:
   skill-links:
     - create-issue
@@ -42,22 +42,18 @@ The ADR
 (issue #2842) lists "Scrape above the info-hash cap" in its inventory of existing leniencies:
 extra hashes are dropped on both protocols, with no metric. Its task T4 asked for one follow-up
 issue per leniency. This is the one for the scrape cap. The sibling leniencies and the
-cross-cutting rejection counter have their own draft specs, each in an open spec-only PR and with
-no GitHub issue number yet (checked 2026-12-03), and are out of scope here:
+cross-cutting rejection counter have their own specs and are out of scope here. All four spec PRs
+are merged, so the four specs are on `develop` (checked 2026-12-09):
 
 | Sibling | Spec | Spec PR |
 | ------- | ---- | ------- |
-| HTTP announce `ip` parameter | `docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md` | #3142 (merged); issue #3175 |
-| Announce `port = 0` | `docs/issues/drafts/announce-port-zero-udp-http-parity/ISSUE.md` | #3144 |
-| Announce `num_want` | `docs/issues/drafts/num-want-parity/ISSUE.md` | #3146 |
-| Cross-cutting rejection counter and parity tests | `docs/issues/drafts/inbound-rejection-counter/ISSUE.md` | #3148 |
+| HTTP announce `ip` parameter | `docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md` | #3142 (merged 2026-12-04); issue #3175 |
+| Announce `port = 0` | `docs/issues/drafts/announce-port-zero-udp-http-parity/ISSUE.md` | #3144 (merged 2026-12-03) |
+| Announce `num_want` | `docs/issues/drafts/num-want-parity/ISSUE.md` | #3146 (merged 2026-12-03) |
+| Cross-cutting rejection counter and parity tests | `docs/issues/drafts/inbound-rejection-counter/ISSUE.md` | #3148 (merged 2026-12-08) |
 
-Update 2026-12-04 07:27 UTC: the spec of the `ip` sibling was merged with #3142 and promoted to the
-open issue #3175, so its path is under `docs/issues/open/`; the other rows are as checked on
-2026-12-03.
-
-Those PRs are open and none is merged, so the four draft paths exist only on their PR branches,
-not on `develop` (checked 2026-12-03). Related: the draft EPIC, which is on `develop`,
+The `ip` spec was promoted to the open issue #3175, so its path is under `docs/issues/open/`; the
+other three specs are still under `docs/issues/drafts/`. Related: the draft EPIC, which is on `develop`,
 [`generalize-error-events`](../../drafts/generalize-error-events/EPIC.md). `HttpScrapeError` in
 `packages/http-core/src/services/scrape.rs` already says that a future rejected-request event
 must use the reason types that EPIC defines, so a counter for this issue (T3) follows it too.
@@ -286,6 +282,7 @@ final increment, before final verification, commit, or pull request.
 - 2026-12-03 12:25 UTC - Claude Code (Claude Opus 5.5) - Applied the findings of PR #3143 reviews 6156637540 (coderabbitai[bot]) and 6166115542 (da2ce7), checked against the tree: corrected the kernel-cut and one-byte-larger buffer statements; kept option C open with the text of tolerance ADR rule 7; linked the sibling spec PRs #3142, #3144, #3146 and #3148 (no GitHub issues yet) and the `generalize-error-events` draft; added dependencies, verification, the HTTP drop-report question, the ADR rules 4, 5 and 7, the existing boundary tests, the async I/O items and the test-loop checkpoints to the plan; aligned the checkpoints with the template; fixed the package names in the test command. The policy (A, B or C) and the GitHub issue stay with the maintainer.
 - 2026-12-03 13:04 UTC - Claude Code (Claude Opus 5.5) - Applied round 2 of PR #3143 (coderabbitai[bot] review 6169874182, da2ce7 review 6170267010), checked against the tree: listed the three HTTP parser tests that send 101 parameters and tied the order of the count and value checks to open question 6 (with a proposal to confirm); T5 requires a socket-level UDP boundary test; Background states that the sibling draft paths are only on their open PR branches. The policy (A, B or C) and the GitHub issue stay with the maintainer.
 - 2026-12-03 14:02 UTC - Claude Code (Claude Sonnet 5.5) - PR #3143 merged (`3ba958773`); created GitHub issue #3163 and moved the spec from `docs/issues/drafts/` to `docs/issues/open/3163-scrape-info-hash-cap-policy/`; updated `status` (planned), `github-issue`, `spec-path`, `branch` and the checkpoints. The Type field of #3163 could not be set by the bot account and is left to the maintainer. The policy (A, B or C) stays with the maintainer.
+- 2026-12-09 13:48 UTC - Claude Code (Claude Opus 5.5) - From PR #3176 (issue #3175), on da2ce7 review 6247131556: the sibling table and the Background prose now state that all four sibling spec PRs are merged (#3142 on 2026-12-04, #3144 and #3146 on 2026-12-03, #3148 on 2026-12-08), that the `ip` spec is the open issue #3175 and that the other three specs are still under `docs/issues/drafts/` (checked 2026-12-09); the stale 2026-12-03 statements (open PRs, no issue, draft paths only on PR branches) are removed.
 
 ## Acceptance Criteria
 
