@@ -220,7 +220,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T0  | DONE   | Analyse and reproduce F2 and F3 | `manual-verification-evidence.md` V1, outcome Reproduced. |
 | T1  | DONE   | Maintainer answers Q1 to Q5 | Answered 2026-12-09; recorded in Design Decisions. |
 | T2  | TODO   | Add the regression tests and record the red run | Tests for F2 and F3 as in the Regression Test Strategy; failing output in V2. Depends on T1. |
-| T3  | TODO   | Fix F2 in `encoding.rs` | New constructors, `new_from_bytes` removed or made fallible per Q1; doc comments updated. Depends on T2. |
+| T3  | TODO   | Fix F2 in `encoding.rs` | `from_ipv4_bytes(&[u8; 6])` and `from_ipv6_bytes(&[u8; 18])` added with their unit tests, `new_from_bytes` removed (Q1); doc comments updated. Depends on T2. |
 | T4  | TODO   | Fix F3 in `deserialization.rs` and update the caller | `TryFrom` with a typed error, `peers6` decoded; `assert_compact_announce_response` updated. Depends on T3. |
 | T5  | TODO   | Print decoded peers in `tracker-client` (Q5) | DTO with `peers` as address strings, error path for a partial entry, unit tests, README example updated. Depends on T4. |
 | T6  | TODO   | Green run, final like-for-like recheck and CLI scenario | Tests green; V1 repeated after the last production change, naming the commit subject (V3); M3 run against a local tracker (V4). Depends on T5. |
