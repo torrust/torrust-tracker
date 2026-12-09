@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: draft
+status: planned
 priority: p2
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/announce-event-paused-bep-21/ISSUE.md
-branch: "announce-event-paused-bep-21-spec"
+github-issue: 3205
+spec-path: docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md
+branch: "3205-announce-event-paused-bep-21-spec"
 related-pr: null
-last-updated-utc: "2026-12-09 18:50"
+last-updated-utc: "2026-12-09 19:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -27,15 +27,15 @@ semantic-links:
     - packages/udp-core/src/peer_builder.rs
     - docs/issues/open/3187-http-announce-empty-event/ISSUE.md
     - docs/issues/drafts/inbound-rejection-counter/ISSUE.md
-    - docs/issues/drafts/announce-event-paused-bep-21/manual-verification-evidence.md
-    - docs/issues/drafts/announce-event-paused-bep-21/external-evidence.md
+    - docs/issues/open/3205-announce-event-paused-bep-21/manual-verification-evidence.md
+    - docs/issues/open/3205-announce-event-paused-bep-21/external-evidence.md
 ---
 
 <!-- skill-link: create-issue -->
 
 <!-- cspell:ignore arvidn opentracker chihaya webtorrent downloaders -->
 
-# Issue #[To be assigned] - Decide what the tracker does with the BEP 21 `paused` announce event (HTTP `event=paused`, UDP event 4)
+# Issue #3205 - Decide what the tracker does with the BEP 21 `paused` announce event (HTTP `event=paused`, UDP event 4)
 
 ## Goal
 
@@ -173,7 +173,7 @@ not implement it; nothing measured says how many announces are affected (issue #
 chihaya and aquatic refuse it and are widely deployed; and accepting `paused` while not returning
 `downloaders` is a partial reading of BEP 21, whose scrape sentence starts "If the tracker supports
 this extension". Under A the next step is the rejection counter (spec
-[inbound-rejection-counter](../inbound-rejection-counter/ISSUE.md)): measure first, decide after.
+[inbound-rejection-counter](../../drafts/inbound-rejection-counter/ISSUE.md)): measure first, decide after.
 
 Why not D here: it needs a per-peer flag in the swarm, a new field in `SwarmMetadata` and in both
 scrape replies (BEP 15 has no place for it over UDP), and no client read depends on it to work
@@ -205,7 +205,7 @@ The row for the empty `event=` value
 row. Whichever issue is implemented second rebases its amendment on the first.
 
 The amendment follows the rule for patching ADRs of the
-[maintain-adrs-by-amending-or-superseding](../maintain-adrs-by-amending-or-superseding/ISSUE.md)
+[maintain-adrs-by-amending-or-superseding](../../drafts/maintain-adrs-by-amending-or-superseding/ISSUE.md)
 specification. If that rule is not implemented yet, it uses the form of the ADR's existing
 Amendments section.
 
@@ -249,7 +249,7 @@ What would change the decision later, and where to record it:
 - The scrape `downloaders` field and any partial-seed state (option D): its own feature issue.
 - The empty `event=` value and the word `empty`
   ([http-announce-empty-event](../../open/3187-http-announce-empty-event/ISSUE.md)).
-- The rejection counter itself ([inbound-rejection-counter](../inbound-rejection-counter/ISSUE.md)).
+- The rejection counter itself ([inbound-rejection-counter](../../drafts/inbound-rejection-counter/ISSUE.md)).
 - Announce `ip`, `port=0`, `num_want` and the scrape cap, which have their own specifications.
 - The log level of UDP parse errors and the missing event number in that log line (issue #1448).
 - A `paused` option in `torrust-tracker-client`.
@@ -362,10 +362,10 @@ for maintainer review after the final increment, before final verification or a 
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/announce-event-paused-bep-21/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
-- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [x] Folder-style spec drafted in `docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md`
+- [x] Spec reviewed and approved by user/maintainer (PR #3189 ACKed and merged 2026-12-09; the open questions stay open)
+- [x] GitHub issue created and issue number added to this spec (#3205)
+- [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -379,6 +379,7 @@ for maintainer review after the final increment, before final verification or a 
 ### Progress Log
 
 - 2026-12-09 14:00 UTC - Claude Code (Claude Fable 5.2) - Drafted the spec. Verified the two parsers and their tests on `develop` at `09eaff452`, reproduced the HTTP `event=paused` refusal and the UDP event 4 and 5 refusals on a locally run tracker, and re-read the BEPs, five clients and seven trackers from source. No request was captured from a real client. - [manual-verification-evidence.md](manual-verification-evidence.md), [external-evidence.md](external-evidence.md)
+- 2026-12-09 19:13 UTC - Claude Code (Claude Sonnet 5.5) - PR #3189 merged (merge commit `9d6287a55`) after two rebases that only repointed links to sibling specs that moved to `open/`. Created GitHub issue #3205 and moved the spec to `docs/issues/open/3205-announce-event-paused-bep-21/`. The issue Type field (Bug) could not be set by the bot account and is left to the maintainer. The decision among options A to D is still open.
 
 ## Acceptance Criteria
 

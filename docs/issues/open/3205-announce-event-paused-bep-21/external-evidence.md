@@ -1,7 +1,7 @@
 ---
 doc-type: external-evidence
-issue-spec: docs/issues/drafts/announce-event-paused-bep-21/ISSUE.md
-last-updated-utc: "2026-12-09 14:02"
+issue-spec: docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md
+last-updated-utc: "2026-12-09 19:13"
 ---
 
 <!-- cspell:ignore downloaders Olafvd PRUDP arvidn rakshasa erdgeist biglybt Bigly opentracker chihaya ocelot webtorrent rtorrent libtransmission urlencoded HTTPERROR hton evbuffer masroore -->
