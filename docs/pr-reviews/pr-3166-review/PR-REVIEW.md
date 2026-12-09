@@ -64,6 +64,9 @@ One row for each independent concern, from CodeRabbit inline comments.
 | F14 | review-finding:pr-3166-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3166-f15 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3166-f16 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3166-f17 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F18 | review-finding:pr-3166-f18 | coderabbitai[bot] | Minor | link-integrity | ORIGINAL | FIXED | OPEN |
+| F19 | review-finding:pr-3166-f19 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -275,6 +278,45 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4857736999
 
+### F17 - Run T3 against the implementation branch
+
+- PR number: 3166
+- Source review ID: 6264515004
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4859800017
+- Concern: T3 said to re-run the duplication search on `develop`, but the policy (T1) and the ADR amendment (T4) that M3 expects are only on the implementation branch before the merge.
+- Solution: T3 now runs on the implementation branch, where T1, T2 and T4 are present, as M3 already said.
+- Current-tree verification: Read the T3 row and the M3 row on the current tree: both name the implementation branch and neither names `develop` for the search.
+- Resolution reference: docs(issues): run T3 on the implementation branch, link the ADR text to policy 9 and find wrapped phrases in M3
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F18 - Link the proposed ADR text to policy 9
+
+- PR number: 3166
+- Source review ID: 6264515004
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4859799997
+- Concern: The proposed ADR text wrote `AGENTS.md` as code, while AC7 requires the amended ADR to link to policy 9, and T4 copies that text.
+- Solution: The proposed text now carries a Markdown link to `AGENTS.md`, relative to `docs/adrs/`, and a sentence after the block says where the target is relative to.
+- Current-tree verification: Read the block under "ADRs to amend" on the current tree: the last sentence is a link with target `../../AGENTS.md`, which resolves to the root `AGENTS.md` from `docs/adrs/`.
+- Resolution reference: docs(issues): run T3 on the implementation branch, link the ADR text to policy 9 and find wrapped phrases in M3
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F19 - Detect rule text wrapped across lines
+
+- PR number: 3166
+- Source review ID: 6264515004
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4859800029
+- Concern: The M3 `grep` matched line by line, so a copy of the rule with "source of truth" broken across two lines would pass unnoticed and AC5 could be violated.
+- Solution: M3 now uses `grep -r -l -z -i -E` with `[[:space:]]+` between the words: each file is one record, so a wrapped phrase matches, and the listed files are read.
+- Current-tree verification: Ran the new command in a scratch folder on a file with the phrase split across two lines and on one without it: only the first is listed. Ran it at the repository root: it lists files and exits 0.
+- Resolution reference: docs(issues): run T3 on the implementation branch, link the ADR text to policy 9 and find wrapped phrases in M3
+- Follow-up PR URL: NA
+- Reply URL: NA
+
 ## Processing Log
 
 - 2026-12-03 16:45 UTC - Started audit.
@@ -292,6 +334,8 @@ One row for each independent concern, from CodeRabbit inline comments.
 - 2026-12-09 14:03 UTC - Round 5: CodeRabbit review 6261651962 (on the head after round 4) has one inline finding; added F16 after the fix commit and before replying. This is the fifth round of fixes.
 - 2026-12-09 14:06 UTC - Replied to F16 and resolved the thread after the push; recorded the reply URL.
 - 2026-12-09 16:13 UTC - Maintainer decision in the session, outside a review round: the F15 solution (keep the ADR wording and state a reading of "standard interfaces" in the spec) is replaced. The ADR's "Authority and terminology" section is amended in place in the implementation (spec task T4, AC7). The F15 entry is left as written; the F14 placement as item 9 is confirmed unchanged.
+- 2026-12-09 16:35 UTC - CodeRabbit review 6264515004 on head `5f080e08f` has three inline findings. The five-round limit was reached, so they were reported to the maintainer and not processed. Issue comment 7557969702 says CodeRabbit paused automatic reviews on this pull request; no resume was requested.
+- 2026-12-09 16:35 UTC - Round 6, approved by the maintainer in the session ("Yes, fix all 3"): added F17 to F19 after the fix commit and before replying.
 
 ## Completion Rules
 
