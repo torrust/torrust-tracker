@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: planned
 priority: p2
 epic: 1347
-github-issue: null
-spec-path: docs/issues/drafts/1347-add-tests-http-protocol/ISSUE.md
-branch: "1347-add-tests-http-protocol-spec"
+github-issue: 3192
+spec-path: docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md
+branch: "3192-1347-add-tests-http-protocol-spec"
 related-pr: null
-last-updated-utc: "2026-12-08 19:14"
+last-updated-utc: "2026-12-09 16:11"
 semantic-links:
   skill-links:
     - create-issue
@@ -25,13 +25,13 @@ semantic-links:
     - docs/issues/closed/2824-1347-add-tests-primitives/ISSUE.md
     - docs/issues/closed/1349-1347-add-tests-http-core/ISSUE.md
     - docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md
-    - docs/issues/drafts/1347-add-tests-http-protocol/coverage-evidence.md
+    - docs/issues/open/3192-1347-add-tests-http-protocol/coverage-evidence.md
     - packages/http-protocol
 ---
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Add Tests to the HTTP-Protocol Package
+# Issue #3192 - Add Tests to the HTTP-Protocol Package
 
 Parent EPIC: #1347 - Overhaul: Packages Testing
 
@@ -276,16 +276,16 @@ for the maintainer's approval (Q6), ordered by risk: untrusted-input parsing fir
 
 | Slice | Content | Ledger rows | Branch | PR | Status |
 | --- | --- | --- | --- | --- | --- |
-| S0 | This specification and the T1 evidence. After the issue exists, its row is added to the EPIC's subissue table and to its Package Coverage Tracking tables (the move to `docs/issues/open/` is `create-issue` step 4) | - | `1347-add-tests-http-protocol-spec` | [To be assigned] | TODO |
-| S1 | T2, then the announce parsing path: `requests/announce.rs` (the parse side, `PeerIp`, `Event`, `Compact`, `NumberOfBytes`, the `failure reason` conversions), `query.rs`, `percent_encoding.rs`, and the decided F5 values as accepted (a leading `+`, leading zeros, `+` in an info-hash). Property tests: parsers never panic; percent round trip. | 1-3 | `<n>-1347-add-tests-http-protocol-announce-parsing` | [To be assigned] | TODO |
-| S2 | The scrape parser and the client-side request builders: `requests/scrape.rs` (cap, errors), `requests/scrape_builder.rs` (0 tests), `AnnounceBuilder` and `Display for Announce`. Property: announce round trip. | 4-5 | `<n>-1347-add-tests-http-protocol-scrape-and-builders` | [To be assigned] | TODO |
-| S3 | Responses: `responses/announce/encoding.rs`, `deserialization.rs` and `data.rs`, `responses/scrape/*`, `responses/error.rs`. Property: compact encode and decode round trip, length law. | 6-12 | `<n>-1347-add-tests-http-protocol-responses` | [To be assigned] | TODO |
-| S4 | `services/peer_ip_resolver.rs`, no-change decisions for the covered and wiring files, then T4 (mutation); updates the EPIC tables with the interim figures | 13-15 | `<n>-1347-add-tests-http-protocol-resolver` | [To be assigned] | TODO |
-| S5 | Final review: reconciliation (T5), final verification and manual scenarios (T6), acceptance review, retrospective, the independent task review (`review-task` skill, `task-reviewer` agent) of the completed issue before this PR; updates the EPIC tables; `Closes #<n>`. The spec moves to `docs/issues/closed/` in a separate `cleanup-completed-issues` PR after the issue closes. | - | `<n>-1347-add-tests-http-protocol-final` | [To be assigned] | TODO |
+| S0 | This specification and the T1 evidence. After the issue exists, its row is added to the EPIC's subissue table and to its Package Coverage Tracking tables (the move to `docs/issues/open/` is `create-issue` step 4) | - | `1347-add-tests-http-protocol-spec`, then `3192-1347-add-tests-http-protocol-spec` (the move to `open/`) | #3161 (merged), then the move PR | DONE (#3161); the move is in progress |
+| S1 | T2, then the announce parsing path: `requests/announce.rs` (the parse side, `PeerIp`, `Event`, `Compact`, `NumberOfBytes`, the `failure reason` conversions), `query.rs`, `percent_encoding.rs`, and the decided F5 values as accepted (a leading `+`, leading zeros, `+` in an info-hash). Property tests: parsers never panic; percent round trip. | 1-3 | `3192-1347-add-tests-http-protocol-announce-parsing` | [To be assigned] | TODO |
+| S2 | The scrape parser and the client-side request builders: `requests/scrape.rs` (cap, errors), `requests/scrape_builder.rs` (0 tests), `AnnounceBuilder` and `Display for Announce`. Property: announce round trip. | 4-5 | `3192-1347-add-tests-http-protocol-scrape-and-builders` | [To be assigned] | TODO |
+| S3 | Responses: `responses/announce/encoding.rs`, `deserialization.rs` and `data.rs`, `responses/scrape/*`, `responses/error.rs`. Property: compact encode and decode round trip, length law. | 6-12 | `3192-1347-add-tests-http-protocol-responses` | [To be assigned] | TODO |
+| S4 | `services/peer_ip_resolver.rs`, no-change decisions for the covered and wiring files, then T4 (mutation); updates the EPIC tables with the interim figures | 13-15 | `3192-1347-add-tests-http-protocol-resolver` | [To be assigned] | TODO |
+| S5 | Final review: reconciliation (T5), final verification and manual scenarios (T6), acceptance review, retrospective, the independent task review (`review-task` skill, `task-reviewer` agent) of the completed issue before this PR; updates the EPIC tables; `Closes #3192`. The spec moves to `docs/issues/closed/` in a separate `cleanup-completed-issues` PR after the issue closes. | - | `3192-1347-add-tests-http-protocol-final` | [To be assigned] | TODO |
 
-Rules: S0 to S4 use `Related to #<n>`; only S5 uses `Closes #<n>`. Do not stack branches; keep at most
+Rules: S0 to S4 use `Related to #3192`; only S5 uses `Closes #3192`. Do not stack branches; keep at most
 one implementation PR open. Titles follow the repository convention, for example
-`test(http-protocol): [#<n>] cover the announce query parser`. Each PR updates the ledger, the slice
+`test(http-protocol): [#3192] cover the announce query parser`. Each PR updates the ledger, the slice
 table, the slice measurement in `coverage-evidence.md` and the EPIC "Latest" values. The manual scenarios
 (M1, M2) and the mutation run happen once, in S4 and S5. Re-measure the baseline at the start of every slice.
 
@@ -358,9 +358,9 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 - [x] Read EPIC #1347, the subissue guidelines, the `create-issue` workflow, the closed specs of #2824,
       #2902 and #1349, and the ADR on malformed inbound values.
 - [x] Clean baseline coverage measured and the complete module inventory recorded (T1).
-- [ ] Specification and slicing reviewed and approved by the maintainer.
-- [ ] GitHub issue created. Linking it as a subissue of #1347 needs the maintainer (the bot account gets 404 from the sub-issues API).
-- [ ] Spec-only PR (S0) merged before implementation.
+- [x] Specification and slicing reviewed and approved by the maintainer (PR #3161, ACK on `108497b6e`).
+- [x] GitHub issue created (#3192). Linking it as a subissue of #1347 needs the maintainer (the bot account gets 404 from the sub-issues API).
+- [x] Spec-only PR (S0) merged before implementation (PR #3161, merge commit `5a4e51ff0`).
 - [ ] Every ledger row `DONE` with a decision record, merged through its slice.
 - [ ] Maintainer review after the final test-producing increment.
 - [ ] Automatic verification with toolchain-qualified evidence.
@@ -374,6 +374,8 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 
 - 2026-12-03 13:30 UTC - Claude Code (Sonnet 5.5) - Draft written; baseline measured at `939c3dd79` (unit-only and aggregate 1,221 / 1,500 lines, 81.40%); six findings recorded (F1, F2, F4 and F5 probed with a throwaway test, not committed; F3 and F6 read from the code); waiting for the maintainer's answers to the open design questions.
 - 2026-12-08 19:14 UTC - Claude Code (Sonnet 5.5) - The maintainer answered Q1 to Q7 (see the table). Follow-ups handed to their own sessions: F1 (bug spec PR #3181), F2 with F3 (`f2-compact-decode`), the duplicate parameters of F5 (`f5-duplicate-params`); F4 is owned by PR #3167. PR #3161 review round 1 (da2ce7, six findings, audit in `docs/pr-reviews/pr-3161-review/PR-REVIEW.md`) was fixed before these answers.
+
+- 2026-12-09 16:11 UTC - Claude Code (Opus 5.5) - PR #3161 merged (`5a4e51ff0`) after review rounds 2 and 3 (CodeRabbit, F7 to F13, audit in `docs/pr-reviews/pr-3161-review/PR-REVIEW.md`) and the maintainer's ACK on `108497b6e`. Created GitHub issue #3192 and moved the spec from `docs/issues/drafts/1347-add-tests-http-protocol/` to `docs/issues/open/3192-1347-add-tests-http-protocol/`; updated `status` (planned), `github-issue`, `spec-path`, `branch`, the checkpoints, the slice table and the `<n>` placeholders. Added the EPIC row and the Remaining Package Needs note. The issue's Type (Task) and its sub-issue link under #1347 need the maintainer.
 
 ## Open Design Questions
 

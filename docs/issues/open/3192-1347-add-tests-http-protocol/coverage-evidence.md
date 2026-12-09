@@ -1,6 +1,6 @@
 ---
 doc-type: coverage-evidence
-issue: null
+issue: 3192
 package: torrust-tracker-http-protocol
 measured-commit: 939c3dd7944b9242a39092cf6c86b4f5031b183d
 measured-utc: 2026-12-03
