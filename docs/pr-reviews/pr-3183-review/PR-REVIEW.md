@@ -55,7 +55,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 | F7 | review-finding:pr-3183-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3183-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3183-f9 | coderabbitai[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
-| F10 | review-finding:pr-3183-f10 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | OPEN |
+| F10 | review-finding:pr-3183-f10 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -187,7 +187,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: Read rows T2 and T4 of the Implementation Plan, rows T2 to T4 of the Commit Points table, the sentence under that table and the first bullet of the red proof in the Regression Test Strategy on the current tree: they agree.
 - Resolution reference: docs(issues): state the test state of each commit point in the compact peer decoding spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3183#discussion_r4862271644
 
 ## Processing Log
 
@@ -202,6 +202,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - 2026-12-09 19:01 UTC - Round 4: the F9 fix commit and the audit were pushed and F9 was replied to (reply URL recorded); a GraphQL refresh shows 7 threads, all resolved.
 - 2026-12-09 19:04 UTC - Correction: the validation script failed on F9 after the previous entry was pushed ("reply r4862022261 is on thread 4861343551, not 4861935821"), because the F9 row named the reply comment as its source. Its Source URL and Source review ID now name the first comment of the thread and its review; the Concern names the reply that raised it. The script then reported 9 rows and 0 failures.
 - 2026-12-09 19:17 UTC - Round 5: CodeRabbit review 6267461596 with one inline finding (F10), verified and fixed in one commit. The comment body was read in full: one assertion.
+- 2026-12-09 19:21 UTC - Round 5: the F10 fix commit and the audit were pushed, F10 was replied to (reply URL recorded), the validation script reported 10 rows and 0 failures, and the thread was resolved; a GraphQL refresh shows 8 threads, all resolved. This is the fifth round of fixes; a further round waits for the maintainer.
 
 ## Completion Rules
 
