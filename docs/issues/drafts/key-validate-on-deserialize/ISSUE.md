@@ -15,7 +15,7 @@ semantic-links:
     - create-issue
   related-artifacts:
     - .claude/skills/create-issue/SKILL.md
-    - docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md
+    - docs/issues/closed/3095-peerkey-expiry-by-construction/ISSUE.md
     - docs/issues/closed/2902-1347-add-tests-tracker-core/ISSUE.md
     - packages/tracker-core/src/authentication/key/peer_key.rs
     - packages/tracker-core/src/authentication/key/key_expiry.rs
@@ -42,7 +42,7 @@ so the same bypass reaches a whole `PeerKey`.
 The gap is finding F3 of the closed spec
 [2902](../../closed/2902-1347-add-tests-tracker-core/ISSUE.md): it was checked on 2026-11-25 and recorded without
 a change because nothing deserializes a `Key` from untrusted input. The maintainer decision Q5 of
-[3095](../../open/3095-peerkey-expiry-by-construction/ISSUE.md) keeps it out of #3095 and asks for its own issue.
+[3095](../../closed/3095-peerkey-expiry-by-construction/ISSUE.md) keeps it out of #3095 and asks for its own issue.
 
 **State of the code at the time of writing (to re-check when the work starts):**
 
@@ -96,10 +96,12 @@ Asked to the maintainer one at a time, in this order. Each has a recommendation.
 - **Q2. Which message does a rejected key give?** With A, serde reports the `ParseKeyError` text
   (`expected 32 characters, got 5`, or the allowed-characters rule) inside its own message, which can add the
   position (`at line 1 column 7`). Recommendation: keep `ParseKeyError` as it is; it never holds the key, so a
-  deserialization error cannot leak the secret. A test pins that the error text does not contain the rejected value.
+  deserialization error cannot leak the secret. A test pins that the error text does not contain the rejected value: it rejects a distinctive 32-character value with one invalid character (not a short string such as `x`, which would match letters of the fixed error text) and asserts the whole value is absent from the error.
 - **Q3. Should the REST types hold a `Key` instead of a `String`?** Recommendation: no, not in this issue. It
   changes which layer rejects a bad key and the reply body for the REST API, so it needs its own spec if wanted.
-- **Q4. Issue type.** Recommendation: `task` (a latent hazard, not reachable), no `fix-bug` process. If the
+- **Q4. Issue type.** Recommendation: `task` (a latent hazard, not reachable), but the type accepts an invalid
+  value, which the `create-issue` skill treats as incorrect behavior, so the `fix-bug` sections below apply in a
+  light form. If the
   maintainer finds a reachable path, it becomes a bug and the `Bug-Fix Process` sections apply.
 
 ## Architectural Decisions
@@ -113,11 +115,19 @@ Not applicable: no process, asynchronous I/O, resource cleanup or reusable fixtu
 
 ## Bug-Fix Process
 
-Not applicable (see Q4). It is a latent hazard with no reachable path.
+Light form (see Q4), following [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
+
+- Analysis: `Key` derives `Deserialize` over its private `String`, so deserialization skips `Key::new`.
+- Reproduction: a unit test that deserializes an invalid key and succeeds today (M2 is the like-for-like manual
+  reproduction).
+- Regression-test boundary: the unit tests of `peer_key.rs` (T2), red first.
+- Fix, green evidence and final recheck: T3, then M2 again. Evidence goes in `manual-verification-evidence.md`.
 
 ## Regression Test Strategy
 
-Not applicable (see Q4). The new unit tests below pin the behavior.
+The smallest deterministic boundary is the unit test in `peer_key.rs` that calls `serde_json::from_str::<Key>`: it fails
+on the derive and passes on the fix. The red and green output and the final recheck go in the issue-local
+`manual-verification-evidence.md`.
 
 ## Implementation Plan
 
@@ -126,7 +136,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID  | Status | Task                                                                           | Notes / Expected Output                                                                                                                                                  |
 | --- | ------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | T1  | TODO   | Re-check the state of the code (the list in Background) against `develop`      | Written in the progress log. If a reachable deserialization path appeared, stop and ask the maintainer (Q4).                                                             |
-| T2  | TODO   | Failing unit tests first                                                       | `serde_json::from_str::<Key>` rejects: too short, too long, a non-alphanumeric character, a 32-character string with a multi-byte character; accepts a valid key; round-trips; `PeerKey` rejects an invalid `key`; the error does not contain the rejected value. They fail on the current derive. |
+| T2  | TODO   | Failing unit tests first (not for option C)                                                     | `serde_json::from_str::<Key>` rejects: too short, too long, a non-alphanumeric character, a 32-character string with a multi-byte character; accepts a valid key; round-trips; `PeerKey` rejects an invalid `key`; the error does not contain the rejected value (a distinctive value, as in Q2, so a coincidental match of the fixed error text is not mistaken for a leak). They fail on the current derive. |
 | T3  | TODO   | Implement the chosen option (A: `TryFrom<String>` and `#[serde(try_from)]`)    | The T2 tests pass. `Key::new`, `from_str` and `Deserialize` share one validation. The serialized form is unchanged (a test pins it).                                    |
 | T4  | TODO   | Update the rustdoc of `Key` and the module                                     | The doc says every construction path validates; the "Secrecy" section stays correct.                                                                                     |
 | T5  | TODO   | Close-out: mark F3 resolved in the spec of #2902 only if it records resolutions | A note linking this issue; otherwise no change.                                                                                                                          |
@@ -167,8 +177,10 @@ increment. Use a Conventional Commit message with the narrow scope, signed with 
 
 ## Acceptance Criteria
 
-- [ ] AC1: `serde_json::from_str::<Key>` rejects every input `Key::new` rejects, with the same error rules, and
+- [ ] AC1 (options A and B; for option C see below): `serde_json::from_str::<Key>` rejects every input `Key::new` rejects, with the same error rules, and
   accepts every input `Key::new` accepts.
+- [ ] AC1-C (option C only, replaces AC1 to AC4 and T2 to T3): the hazard is documented in the `Key` rustdoc and in the
+  F3 record, and the maintainer confirms no code change.
 - [ ] AC2: `serde_json::from_str::<PeerKey>` rejects a value whose `key` is invalid.
 - [ ] AC3: The serialized form of `Key` and `PeerKey` is unchanged.
 - [ ] AC4: A deserialization error never contains the rejected key.
@@ -222,5 +234,5 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 ## References
 
 - Finding F3 of [2902](../../closed/2902-1347-add-tests-tracker-core/ISSUE.md)
-- Q5 of [3095](../../open/3095-peerkey-expiry-by-construction/ISSUE.md)
+- Q5 of [3095](../../closed/3095-peerkey-expiry-by-construction/ISSUE.md)
 - `packages/tracker-core/src/authentication/key/peer_key.rs`
