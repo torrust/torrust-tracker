@@ -54,6 +54,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 | F4 | review-finding:pr-3211-f4 | coderabbitai[bot] | Minor (inferred) | documentation | RE_RAISE_OF:F2 | FIXED | RESOLVED |
 | F5 | review-finding:pr-3211-f5 | coderabbitai[bot] | Nit (inferred) | documentation | RE_RAISE_OF:F3 | NO_ACTION | SUPERSEDED |
 | F6 | review-finding:pr-3211-f6 | coderabbitai[bot] | Minor | security | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3211-f7 | coderabbitai[bot] | Minor (inferred) | documentation | RE_RAISE_OF:F5 | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -135,6 +136,19 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Follow-up PR URL: N/A
 - Reply URL: PENDING_F6
 
+### F7 - The initial reproduction must be recorded while drafting
+
+- PR number: 3211
+- Source review ID: 6268935081
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3211#pullrequestreview-6268935081
+- Concern: Raised in comment r4863385792 of that review, a reply inside the F3 thread (so the row is review-anchored), answering the `Superseded by F3` reply of F5: `fix-bug` ("Reproduce Before Review") requires the initial reproduction to be attempted and recorded in `manual-verification-evidence.md` while drafting, not at implementation.
+- Solution: The reviewer is right and F5's decline is reversed. I ran a temporary test, observed the wrong outcome (`Key` and `PeerKey` deserialize an invalid key), reverted it, and recorded the outcome `Reproduced`, the command, the output and the test code in the new `manual-verification-evidence.md` (V2). The same run shows the number-secret gap of option A (F6). The Bug-Fix Process section links the evidence and M2 is `IN_PROGRESS`. V1 and the final recheck stay for implementation.
+- Current-tree verification: Ran `cargo test -q -p torrust-tracker-core reproduction_f3 -- --nocapture` on the stable toolchain with the temporary test, then restored `peer_key.rs` (`git status` clean for it); read the evidence file and the Bug-Fix Process section.
+- Resolution reference: docs(issues): [review] fix: the Key deserialization spec records the initial reproduction in manual-verification-evidence.md
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_F7
+
 ## Processing Log
 
 - 2026-12-09 20:14 UTC - Started audit for review `coderabbitai[bot]` 6268210984 (three inline findings). Review `claude[bot]` 6268132107 ("automated review is disabled" for forks) is not from a listed reviewer account and was not processed. Comment 7564007481 of `josecelano` is an `ACK` of head 9907b208; the pushes of this round make it stale and the head needs a new `ACK`.
@@ -146,6 +160,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - 2026-12-09 20:30 UTC - Pushed the round 3 audit and replied in the F3 thread (`Superseded by F3`), which stays resolved; no unresolved thread remains.
 - 2026-12-09 20:43 UTC - Started round 4 for review `coderabbitai[bot]` 6268850037 (one inline finding, F6, valid). Checks of head 3635863 (CodeRabbit, Docs Lint) were green.
 - 2026-12-09 20:46 UTC - Pushed the F6 fix and the audit, replied and resolved the thread; no unresolved thread remains.
+- 2026-12-09 20:51 UTC - Started round 5 for review `coderabbitai[bot]` 6268935081 (reply in the F3 thread): it answers the F5 decline with `fix-bug`'s reproduce-before-review rule, which is right; recorded as F7 (a re-raise of F5), FIXED, and the F5 decision is reversed.
 
 ## Completion Rules
 
