@@ -239,7 +239,7 @@ reliable check, and the build passes without the wrapper.
 
 ### V6 - Hosted runs of jobs the PR checks do not run
 
-- Status: `PARTIAL`: `coverage.yaml` done; `docker-e2e` not observed when the spec was archived.
+- Status: `DONE`. Both hosted jobs passed with cache hits on 2026-11-25.
 - `coverage.yaml`, run <https://github.com/torrust/torrust-tracker/actions/runs/45575925023>
   for the merge push of PR #3040 to `develop` (2026-11-25):
   - `Generate Coverage Report`, job 139073721007: **success** (08:24:20 to 08:35:05 UTC). No
@@ -260,6 +260,42 @@ reliable check, and the build passes without the wrapper.
   435 successful `cache_writes`. GitHub Actions caches written by a pull request branch are not
   readable from `develop`, and `develop` had no Windows `sccache` entries before this push, so
   a cold cache is expected there.
+
+#### Follow-up verification on 2026-11-25 (UTC)
+
+All three jobs below succeeded. Each full log reported `cache_location: ghac`, and none of
+the jobs had an `sccache disabled` warning. The stats notice counts hits, misses and errors.
+The log separately counts failed reads and writes, so a notice can show zero errors even
+when every write failed.
+
+| Push (UTC) | Workflow and job | Hits | Misses | Errors | Failed reads | Failed writes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 09:01, `develop` | [Coverage / Generate Coverage Report](https://github.com/torrust/torrust-tracker/actions/runs/45581476072/job/139092314128) | 0 | 624 | 174 | 174 | 278 |
+| 11:38, `develop` | [Coverage / Generate Coverage Report](https://github.com/torrust/torrust-tracker/actions/runs/45606264905/job/139177793558) | 198 | 426 | 341 | 341 | 426 |
+| 19:43, `dependabot/cargo/develop/rstest-0.29.0` | [Testing / Docker E2E](https://github.com/torrust/torrust-tracker/actions/runs/45688081572/job/139465910707) | 18 | 975 | 0 | 0 | 975 |
+
+The first Coverage push after the merge had no hits. The next Coverage push met the hit
+criterion. The first eligible Dependabot push also met it: the GitHub-hosted Docker E2E
+runner completed step 5, `Enable sccache`, successfully.
+
+The stable unit jobs from the same pushes also saw cache service errors. In chronological
+order, their failed read and write counts were
+[479 and 514](https://github.com/torrust/torrust-tracker/actions/runs/45581475410/job/139092312219),
+[859 and 1058](https://github.com/torrust/torrust-tracker/actions/runs/45606264834/job/139177794464)
+and [1118 and 1137](https://github.com/torrust/torrust-tracker/actions/runs/45688081572/job/139465910635).
+
+To repeat the notice check, run this from a shell with read access to the upstream repository:
+
+```sh
+repo=torrust/torrust-tracker
+check_notice() {
+  gh api "repos/$repo/check-runs/$1/annotations" --jq '.[].message' |
+    grep -Fx "$2"
+}
+check_notice 139092314128 '0% - 0 hits, 624 misses, 174 errors' &&
+  check_notice 139177793558 '21% - 198 hits, 426 misses, 341 errors' &&
+  check_notice 139465910707 '2% - 18 hits, 975 misses, 0 errors'
+```
 
 ## Failures and Follow-up
 
