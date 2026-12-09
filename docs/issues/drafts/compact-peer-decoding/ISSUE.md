@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/compact-peer-decoding/ISSUE.md
 branch: "{issue-number}-compact-peer-decoding"
 related-pr: null
-last-updated-utc: "2026-12-09 18:00"
+last-updated-utc: "2026-12-09 18:12"
 semantic-links:
   skill-links:
     - create-issue
@@ -183,7 +183,8 @@ Follows [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
    [`manual-verification-evidence.md`](manual-verification-evidence.md) V1. The tracker binary cannot
    show it (no network input reaches this code), so a test at the public API is the real artifact.
 3. **Regression-test boundary.** Unit tests, see below.
-4. **Red evidence.** Write the maintained tests first and record their failing run (V2).
+4. **Red evidence.** Before the fix, the one test the old API can express, seen failing; after the
+   fix, two mutate-then-restore runs (see the Regression Test Strategy). All recorded in V2.
 5. **Fix.** Smallest change that applies Q1 to Q4.
 6. **Green and recheck.** Rerun the tests, then repeat V1 like-for-like after the last production
    change, including changes made to answer review findings (V3).
@@ -205,11 +206,22 @@ their input bytes and need no server:
 A higher-level test is not needed for the defect: the unit tests fail for it and pass for the fix,
 and the `axum-http-server` contract test is only a consumer. The CLI change of Q5 is new behavior,
 not the regression: it gets its own unit tests in `console/tracker-client` (the DTO conversion to
-address strings for IPv4 and IPv6, and the error for a partial entry). Red proof: write the tests before the fix and
-record the failing output; they cannot compile against the old API (Q1 b), so the red run uses the
-mutate-then-restore method from `write-unit-test` on the behavior that still compiles (F3: remove the
-`peers6` decoding and observe the IPv6 test fail). Evidence goes to V2 and V3 in
-`manual-verification-evidence.md`.
+address strings for IPv4 and IPv6, and the error for a partial entry).
+
+Red proof, in two parts, because most of the new tests cannot compile against the old API (the Q1
+constructors and the Q4 `TryFrom` and its error type do not exist yet):
+
+- **Before the fix (T2).** Only what the old API can express: one test that converts a
+  `DeserializedCompact` holding an IPv4 entry in `peers` and an IPv6 entry in `peers6` with the
+  existing `DeserializedCompactParsed::from` and expects both peers. It fails on the old code (the
+  IPv6 peer is missing). Its failing output is recorded in V2. The F2 panic has no maintained test
+  before the fix, because the fix removes the function; its pre-fix evidence is the V1 probe.
+- **After the fix (T6).** The mutate-then-restore method from `write-unit-test`, on the fixed code:
+  remove the `peers6` decoding and observe the IPv6 test fail; remove the remainder check and observe
+  the two partial-entry tests fail; restore the production file each time without staging the
+  mutation. The failing outputs are recorded in V2 next to the pre-fix run.
+
+The green run and the final recheck go to V3 in `manual-verification-evidence.md`.
 
 ## Implementation Plan
 
@@ -219,22 +231,22 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | ---- | ----------------------- |
 | T0  | DONE   | Analyse and reproduce F2 and F3 | `manual-verification-evidence.md` V1, outcome Reproduced. |
 | T1  | DONE   | Maintainer answers Q1 to Q5 | Answered 2026-12-09; recorded in Design Decisions. |
-| T2  | TODO   | Add the regression tests and record the red run | Tests for F2 and F3 as in the Regression Test Strategy; failing output in V2. Depends on T1. |
+| T2  | TODO   | Add the pre-fix regression test and record the red run | The one test the old API can express (IPv4 and IPv6 entries through `DeserializedCompactParsed::from`, both peers expected); failing output in V2. Depends on T1. |
 | T3  | TODO   | Fix F2 in `encoding.rs` | `from_ipv4_bytes(&[u8; 6])` and `from_ipv6_bytes(&[u8; 18])` added with their unit tests, `new_from_bytes` removed (Q1); doc comments updated. Depends on T2. |
-| T4  | TODO   | Fix F3 in `deserialization.rs` and update the caller | `TryFrom` with a typed error, `peers6` decoded; `assert_compact_announce_response` updated. Depends on T3. |
+| T4  | TODO   | Fix F3 in `deserialization.rs` and update the caller | `TryFrom` with a typed error, `peers6` decoded, the remaining unit tests of the Regression Test Strategy added and the T2 test moved to `try_from`; read accessor on `CompactPeerList`; `assert_compact_announce_response` updated. Depends on T3. |
 | T5  | TODO   | Print decoded peers in `tracker-client` (Q5) | DTO with `peers` as address strings, error path for a partial entry, unit tests, README example updated. Depends on T4. |
-| T6  | TODO   | Green run, final like-for-like recheck and CLI scenario | Tests green; V1 repeated after the last production change, naming the commit subject (V3); M3 run against a local tracker (V4). Depends on T5. |
+| T6  | TODO   | Mutation check, green run, final like-for-like recheck and CLI scenario | The two mutate-then-restore red runs of the Regression Test Strategy recorded in V2; tests green; V1 repeated after the last production change, naming the commit subject (V3); M3 run against a local tracker (V4). Depends on T5. |
 | T7  | TODO   | Documentation and close-out | Rustdoc of the new items; spec moved per `create-issue`; tell the tests issue (PR #3161) that F2 and F3 are decided so its S3 tests can cover the new behavior. |
 
 ## Commit Points
 
 | Task | Coherent change set | Commit policy |
 | ---- | ------------------- | ------------- |
-| T2   | The new unit tests (and the red evidence) | Commit after focused validation and required review. |
-| T3   | `CompactPeer` constructors (F2) | Commit after focused validation and required review. |
-| T4   | `TryFrom` and `peers6` decoding (F3) plus the updated test helper | Commit after focused validation and required review. |
+| T2   | The pre-fix regression test (and its red evidence) | Commit after focused validation and required review. |
+| T3   | `CompactPeer` constructors (F2) and their tests | Commit after focused validation and required review. |
+| T4   | `TryFrom` and `peers6` decoding (F3), their tests, plus the updated test helper | Commit after focused validation and required review. |
 | T5   | `tracker-client` compact output (Q5), its tests and README | Commit after focused validation and required review. |
-| T6   | Final evidence (V3, V4) | Commit after the recheck. |
+| T6   | Mutation-check and final evidence (V2, V3, V4) | Commit after the recheck. |
 
 Every commit is signed (GPG) with a Conventional Commit message scoped to the package it changes
 (`http-protocol`, `tracker-client`).
@@ -270,8 +282,9 @@ Every commit is signed (GPG) with a Conventional Commit message scoped to the pa
       IPv6 peer, in the order decided in Q3.
 - [ ] AC3 (F3): a `peers` length that is not a multiple of 6, or a `peers6` length that is not a
       multiple of 18, is reported with a typed error naming the field (per Q4), not dropped.
-- [ ] AC4: the regression tests of the Regression Test Strategy exist, were seen red before the fix,
-      and pass after it.
+- [ ] AC4: the regression tests of the Regression Test Strategy exist and pass; the pre-fix test was
+      seen red before the fix, and the IPv6 and partial-entry tests were seen red under the two
+      mutations.
 - [ ] AC5: `assert_compact_announce_response` compiles against the new API and the `axum-http-server`
       compact contract tests still pass.
 - [ ] AC6 (Q5): `tracker_client http announce` with a compact response prints `peers` as a list of

@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/drafts/compact-peer-decoding/ISSUE.md
-last-updated-utc: "2026-12-08 19:05"
+last-updated-utc: "2026-12-09 18:12"
 ---
 
 # Manual Verification Evidence
@@ -83,5 +83,5 @@ with no error.
 ## Regression-test boundary
 
 To be recorded when the issue is implemented (unit tests in `encoding.rs` and `deserialization.rs`,
-see the spec's Regression Test Strategy), with the red run before the fix (V2) and the green run
-and the final recheck after it (V3).
+see the spec's Regression Test Strategy), with the red runs (V2: one before the fix, two by
+mutate-then-restore after it) and the green run and the final recheck (V3).
