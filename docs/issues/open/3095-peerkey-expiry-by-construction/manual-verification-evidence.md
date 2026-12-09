@@ -107,6 +107,32 @@ does not start). The REST `reload_keys` has no such condition and fails on any t
 for a negative `valid_until`. A validating loader would do the same to a row above the maximum; the decision is Q3 of
 the specification. M2 and M3 run it on a real tracker.
 
+## T2 - Red run of the loader and store regression tests
+
+Run on 2026-12-09 08:07 UTC, on `develop` `e15b11cd0` plus the new tests (no production change), with
+`cargo test -p torrust-tracker-core --lib databases::driver`. Four tests fail, each because the loader returns `Ok`
+for an expiry above `MAX_KEY_EXPIRY` where the Q3 decision expects `Error::MalformedDatabaseRecord`:
+
+```text
+databases::driver::stored_key_tests::it_should_reject_a_stored_expiry_above_the_maximum_key_expiry_as_a_malformed_record_that_names_the_maximum::case_1_one_second_above_the_maximum
+    called `Result::unwrap_err()` on an `Ok` value: PeerKey { key: Key([REDACTED]), valid_until: Some(8210266876800s) }
+databases::driver::stored_key_tests::it_should_reject_a_stored_expiry_above_the_maximum_key_expiry_as_a_malformed_record_that_names_the_maximum::case_2_the_largest_stored_value
+    called `Result::unwrap_err()` on an `Ok` value: PeerKey { key: Key([REDACTED]), valid_until: Some(9223372036854775807s) }
+databases::driver::sqlite::auth_key_store::tests::it_should_report_a_corrupted_row_as_a_malformed_record_when_loading_the_keys::case_1_a_valid_until_above_the_maximum_key_expiry
+    got Ok([PeerKey { key: Key([REDACTED]), valid_until: Some(8210266876800s) }])
+databases::driver::sqlite::auth_key_store::tests::it_should_report_a_corrupted_row_as_a_malformed_record_when_getting_a_key::case_1_a_valid_until_above_the_maximum_key_expiry
+    got Ok(Some(PeerKey { key: Key([REDACTED]), valid_until: Some(8210266876800s) }))
+```
+
+Result: `71 passed; 4 failed`. The guard `it_should_build_a_peer_key_that_expires_at_the_maximum_key_expiry` passes, as it
+must. The failures are the defect, not a test mistake.
+
+Deviation from the strategy table: the PostgreSQL and MySQL suites write rows through `add_key_to_keys`, with no raw
+SQL entry point, and after T4 a `PeerKey` above the maximum cannot be built, so a store-level test there cannot be
+written against the final API. All three stores load rows through the one `peer_key_from_row`, which the unit tests
+cover, and the SQLite tests cover the store wiring. If the maintainer wants raw-SQL tests for the two containers,
+that is a follow-up to agree on.
+
 ## V4 - Before the change, a stored row above the maximum on a private tracker
 
 Status: `TODO` (M2).

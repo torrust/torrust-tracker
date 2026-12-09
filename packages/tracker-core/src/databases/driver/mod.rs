@@ -552,6 +552,35 @@ mod stored_key_tests {
         );
     }
 
+    /// Issue 3095: a stored expiry above `MAX_KEY_EXPIRY` has no calendar date, so it is a corrupted record. The
+    /// maximum itself is valid.
+    #[rstest]
+    #[case::one_second_above_the_maximum(8_210_266_876_800)]
+    #[case::the_largest_stored_value(i64::MAX)]
+    fn it_should_reject_a_stored_expiry_above_the_maximum_key_expiry_as_a_malformed_record_that_names_the_maximum(
+        #[case] stored_expiry: i64,
+    ) {
+        let (message, reported_driver) =
+            malformed_record(peer_key_from_row(A_KEY, Some(stored_expiry), &Driver::MySQL).unwrap_err());
+
+        assert_eq!(reported_driver, Driver::MySQL);
+        assert!(
+            message.contains("8210266876799"),
+            "the message should name the maximum expiry, got: {message}"
+        );
+        assert!(
+            !message.contains(A_KEY),
+            "the message holds the key, which is a secret: {message}"
+        );
+    }
+
+    #[test]
+    fn it_should_build_a_peer_key_that_expires_at_the_maximum_key_expiry() {
+        let peer_key = peer_key_from_row(A_KEY, Some(8_210_266_876_799), &Driver::Sqlite3).unwrap();
+
+        assert!(peer_key.expiry_time().is_some());
+    }
+
     #[rstest]
     #[case::a_key_that_is_too_short("short", None)]
     #[case::a_key_with_a_symbol("YZSl4lMZupRuOpSRC3krIKR5BPB14nr!", None)]

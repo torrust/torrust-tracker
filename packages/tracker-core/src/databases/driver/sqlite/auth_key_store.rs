@@ -142,6 +142,7 @@ mod tests {
 
     #[rstest]
     #[case::a_key_that_does_not_parse(Broken::Row { key_sql: "'short'", valid_until_sql: "NULL" })]
+    #[case::a_valid_until_above_the_maximum_key_expiry(Broken::Row { key_sql: A_KEY_SQL, valid_until_sql: "8210266876800" })]
     #[case::a_negative_valid_until(Broken::Row { key_sql: A_KEY_SQL, valid_until_sql: "-1" })]
     #[tokio::test]
     async fn it_should_report_a_corrupted_row_as_a_malformed_record_when_loading_the_keys(#[case] broken: Broken) {
@@ -169,6 +170,7 @@ mod tests {
     }
 
     #[rstest]
+    #[case::a_valid_until_above_the_maximum_key_expiry(Broken::Row { key_sql: A_KEY_SQL, valid_until_sql: "8210266876800" })]
     #[case::a_negative_valid_until(Broken::Row { key_sql: A_KEY_SQL, valid_until_sql: "-1" })]
     #[tokio::test]
     async fn it_should_report_a_corrupted_row_as_a_malformed_record_when_getting_a_key(#[case] broken: Broken) {
