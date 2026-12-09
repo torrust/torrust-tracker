@@ -63,7 +63,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 | F13 | review-finding:pr-3166-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3166-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3166-f15 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
-| F16 | review-finding:pr-3166-f16 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F16 | review-finding:pr-3166-f16 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -273,7 +273,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - Current-tree verification: Read the Implementation Plan on the current tree: the classification and strategy paragraphs are present and every task row has a "Verified by" and a "Depends on" value.
 - Resolution reference: docs(issues): complete the work plan with classification, strategy and per-task verification
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3166#discussion_r4857736999
 
 ## Processing Log
 
@@ -290,6 +290,7 @@ One row for each independent concern, from CodeRabbit inline comments.
 - 2026-12-09 13:48 UTC - Round 4: review 6175160930 and the `ACK` comment by `da2ce7` were received at 17:39 UTC on 2026-12-03, after the previous hand-over. The review has eleven inline findings; added F5 to F15 after the fix commits and before replying.
 - 2026-12-09 13:52 UTC - Replied to F5 to F15 and resolved the eleven threads after the push; recorded the reply URLs.
 - 2026-12-09 14:03 UTC - Round 5: CodeRabbit review 6261651962 (on the head after round 4) has one inline finding; added F16 after the fix commit and before replying. This is the fifth round of fixes.
+- 2026-12-09 14:06 UTC - Replied to F16 and resolved the thread after the push; recorded the reply URL.
 
 ## Completion Rules
 
