@@ -66,10 +66,10 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 | F18 | review-finding:pr-3172-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3172-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F20 | review-finding:pr-3172-f20 | coderabbitai[bot] | Minor (inferred) | correctness | RE_RAISE_OF:F19 | FIXED | RESOLVED |
-| F21 | review-finding:pr-3172-f21 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | OPEN |
-| F22 | review-finding:pr-3172-f22 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
-| F23 | review-finding:pr-3172-f23 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
-| F24 | review-finding:pr-3172-f24 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F21 | review-finding:pr-3172-f21 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | RESOLVED |
+| F22 | review-finding:pr-3172-f22 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F23 | review-finding:pr-3172-f23 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F24 | review-finding:pr-3172-f24 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -344,7 +344,7 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - Current-tree verification: `grep -n "^F1-F5 come from" docs/pr-reviews/pr-3172-review/PR-REVIEW.md` shows the comma-separated list.
 - Resolution reference: docs(pr-reviews): [#3171] restore the separators in the findings introduction of the PR 3172 audit
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4859937785
 
 ### F22 - This row records a resolved thread as non-resolvable
 
@@ -357,7 +357,7 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - Current-tree verification: `grep -n "^| F20 " docs/pr-reviews/pr-3172-review/PR-REVIEW.md` ends with `FIXED | RESOLVED |`.
 - Resolution reference: docs(pr-reviews): [#3171] record the F20 thread as resolved in the PR 3172 audit
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4859938323
 
 ### F23 - The run with all features has no binary selection of its own
 
@@ -370,7 +370,7 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - Current-tree verification: `grep -n "all-features --no-run" docs/issues/open/3171-2392-flaky-udp-listener-release-test/manual-verification-evidence.md` finds the second selection; the commands were not run, because V3 follows the fix.
 - Resolution reference: docs(issues): [#3171] select the all-features binary separately for the recheck
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4859938946
 
 ### F24 - last-updated-utc and the progress log stop at 2026-12-03 22:03 again
 
@@ -383,7 +383,7 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - Current-tree verification: `grep -n "last-updated-utc" docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md docs/issues/open/2392-test-isolation/EPIC.md` shows 2026-12-09 stamps.
 - Resolution reference: docs(issues): [#3171] log the later review rounds and refresh last-updated-utc in the spec and the EPIC
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4859939659
 
 ## Processing Log
 
@@ -405,6 +405,7 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - 2026-12-03 23:31 UTC - Anchored F20 to review 6180470991 with Thread state NON_RESOLVABLE: the validator rejected the reply, because the source comment is itself a reply and the F19 thread was already resolved.
 - 2026-12-08 18:33 UTC - da2ce7 submitted review 6246958822 (approved, four nits F21-F24) and an ACK of the head; the maintainer ACKed the same head on 2026-12-09 16:14 UTC.
 - 2026-12-09 16:27 UTC - Added F21-F24 and committed their fixes on the maintainer's instruction in this session; the new head makes both ACKs stale.
+- 2026-12-09 16:30 UTC - Pushed the F21-F24 fixes and audit rows, replied on the four threads and resolved them.
 
 ## Completion Rules
 
