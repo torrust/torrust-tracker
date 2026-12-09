@@ -37,7 +37,7 @@ use super::MAX_KEY_EXPIRY;
 /// assert_eq!(expiry.date_time().to_string(), "1970-01-01 00:01:40 UTC");
 /// assert!(KeyExpiry::new(MAX_KEY_EXPIRY + Duration::from_secs(1)).is_err());
 /// ```
-#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 #[serde(try_from = "Duration", into = "Duration")]
 pub struct KeyExpiry(DurationSinceUnixEpoch);
 

@@ -167,8 +167,8 @@ pub struct DurationOverflow {
 /// For expiring keys, this function compares the key's expiration time (a
 /// [`KeyExpiry`], in whole seconds) against the current time. A key expires as
 /// soon as the current time is later than its expiry, so it can expire up to
-/// one second earlier than the same key would with a fractional expiry. Permanent keys (with `None` as their expiration)
-/// are always valid.
+/// one second earlier than the same key would with a fractional expiry.
+/// Permanent keys (with `None` as their expiration) are always valid.
 ///
 /// # Errors
 ///
