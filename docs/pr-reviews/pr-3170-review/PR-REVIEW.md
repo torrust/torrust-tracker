@@ -43,12 +43,17 @@ deliver findings through GitHub and have no repository-artifact obligation.
 ## Findings
 
 One row for the inline comment of review 6175909738, whose body repeats the same finding, and one
-row for the single finding in the body of review 6176335655.
+row for the single finding in the body of review 6176335655. Review 6264484417
+(`coderabbitai[bot]`) at the rebased head has three inline comments, F3 to F5; its body only lists
+them.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3170-f1 | da2ce7 | Minor | link-integrity | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3170-f2 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F3 | review-finding:pr-3170-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3170-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3170-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -78,10 +83,51 @@ row for the single finding in the body of review 6176335655.
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3170#issuecomment-7388857206
 
+### F3 - The text around the scrape-cap sibling table is out of date
+
+- PR number: 3170
+- Source review ID: 6264484417
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3170#discussion_r4859776600
+- Concern: The row now names issue #3169, but the paragraph above the table said no sibling had an issue number and the sentence below it said all four spec PRs were open; the column heading said `Draft spec`.
+- Solution: Rewrote both dated sentences: all four spec PRs are merged, announce `port = 0` has issue #3169 and an open spec, the other three are drafts with no issue, and all four paths exist on `develop` (checked 2026-12-09). Renamed the column to `Spec`.
+- Current-tree verification: the GitHub API reports PRs #3142, #3143, #3144, #3146 and #3148 merged; `ls -d` finds the three sibling drafts under `docs/issues/drafts/`, each with `github-issue: null`.
+- Resolution reference: docs(issues): update the sibling status text in the scrape-cap spec
+- Follow-up PR URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3170#discussion_r4859864365
+
+### F4 - The recorded F1 grep result omits the audit's own matches
+
+- PR number: 3170
+- Source review ID: 6264484417
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3170#discussion_r4859776621
+- Concern: The F1 verification said its `git grep` matched only the moved spec's checkpoint line, but the command also matched this audit record.
+- Solution: The command now excludes `docs/pr-reviews/pr-3170-review`, and the entry says what it matches without the exclusion.
+- Current-tree verification: `git grep -n drafts/announce-port-zero -- docs ':!docs/pr-reviews/pr-3170-review'` prints one line, `docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md:244`.
+- Resolution reference: docs(pr-reviews): correct two verification statements in the PR #3170 audit
+- Follow-up PR URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3170#discussion_r4859864904
+
+### F5 - The F2 verification names the old scrape-cap path
+
+- PR number: 3170
+- Source review ID: 6264484417
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3170#discussion_r4859776637
+- Concern: After the rebase, the diff lists `docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md`, but the F2 verification still named the scrape-cap draft.
+- Solution: The F2 verification now names the open path and says the file was a draft when F2 was raised.
+- Current-tree verification: `git diff --name-status torrust/develop...HEAD` lists `docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md`, the two renames and this audit record.
+- Resolution reference: docs(pr-reviews): correct two verification statements in the PR #3170 audit
+- Follow-up PR URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3170#discussion_r4859865648
+
 ## Processing Log
 
 - 2026-12-03 18:31 UTC - Started audit after pushing the fix commit and replying on the thread of review 6175909738 (`da2ce7`, APPROVED at the previous head); recorded F1.
 - 2026-12-03 18:54 UTC - Review 6176335655 (`da2ce7`, APPROVED at `321cd3c90`) raised F2; edited the PR description and replied in the PR conversation, then recorded F2.
+- 2026-12-09 16:16 UTC - Rebased the branch on `develop` after PR #3164 moved the scrape-cap spec to `docs/issues/open/3163-scrape-info-hash-cap-policy/`; the rebase had no conflicts, and the PR description's Files section now names the open path.
+- 2026-12-09 16:25 UTC - Review 6264484417 (`coderabbitai[bot]`, COMMENTED at `10037a0d2`) raised F3 to F5; pushed the two fix commits, replied on the three threads, then recorded F3 to F5.
 
 ## Completion Rules
 
