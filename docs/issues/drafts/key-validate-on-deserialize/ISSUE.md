@@ -138,7 +138,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1  | TODO   | Re-check the state of the code (the list in Background) against `develop`      | Written in the progress log. If a reachable deserialization path appeared, stop and ask the maintainer (Q4).                                                             |
 | T2  | TODO   | Failing unit tests first (not for option C)                                                     | `serde_json::from_str::<Key>` rejects: too short, too long, a non-alphanumeric character, a 32-character string with a multi-byte character; accepts a valid key; round-trips; `PeerKey` rejects an invalid `key`; the error does not contain the rejected value (a distinctive value, as in Q2, so a coincidental match of the fixed error text is not mistaken for a leak). They fail on the current derive. |
 | T3  | TODO   | Implement the chosen option (A: `TryFrom<String>` and `#[serde(try_from)]`)    | The T2 tests pass. `Key::new`, `from_str` and `Deserialize` share one validation. The serialized form is unchanged (a test pins it).                                    |
-| T4  | TODO   | Update the rustdoc of `Key` and the module                                     | The doc says every construction path validates; the "Secrecy" section stays correct.                                                                                     |
+| T4  | TODO   | Update the rustdoc of `Key` and the module                                     | Options A and B: the doc says every construction path validates. Option C: the doc says `Deserialize` does not validate and why. The \"Secrecy\" section stays correct.                                                                                     |
 | T5  | TODO   | Close-out: mark F3 resolved in the spec of #2902 only if it records resolutions | A note linking this issue; otherwise no change.                                                                                                                          |
 
 ## Commit Points
@@ -195,7 +195,7 @@ increment. Use a Conventional Commit message with the narrow scope, signed with 
 ### Automatic Checks
 
 - `linter all`
-- `cargo test -p torrust-tracker-core` (the new unit tests, and the existing key tests)
+- `cargo test -p torrust-tracker-core` (the existing key tests; for options A and B also the new unit tests)
 - The pre-push checks
 
 ### Manual Verification Scenarios
@@ -205,7 +205,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID  | Scenario                                         | Human-oriented command/steps                                                                                          | Expected Result                                                                            | Status | Evidence                                     |
 | --- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------ | -------------------------------------------- |
 | M1  | A private tracker still accepts a valid key      | Start a private tracker, add a key through `POST /api/v1/keys`, announce with it                                      | The announce succeeds; nothing changed for the user.                                       | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | A scratch program shows the bypass closed        | Before and after the change, run a throwaway Rust test that deserializes `"x"` as a `Key` (not committed)             | Before: `Ok`. After: `Err` naming the length, without the value.                          | TODO   | `manual-verification-evidence.md` section V2 |
+| M2  | A scratch program shows the bypass closed (options A and B only; not run for option C) | Before and after the change, run a throwaway Rust test that deserializes `"x"` as a `Key` (not committed)             | Before: `Ok`. After: `Err` naming the length, without the value.                          | TODO   | `manual-verification-evidence.md` section V2 |
 
 ### Acceptance Verification
 
