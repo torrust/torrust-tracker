@@ -7,7 +7,7 @@ priority: p2
 epic: 1347
 github-issue: 3192
 spec-path: docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md
-branch: "3192-1347-add-tests-http-protocol-spec"
+branch: "3192-1347-add-tests-http-protocol-announce-parsing"
 related-pr: null
 last-updated-utc: "2026-12-11 21:10"
 semantic-links:
@@ -261,8 +261,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`, `DEFERRED`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
 | T1 | DONE | Coverage evidence and complete module inventory | [coverage-evidence.md](coverage-evidence.md): baseline, per-file uncovered groups, property candidacy, initial hypothesis for the 23 files. Delivered with this spec (S0). |
-| T2 | TODO | Shared plan guidance | `test-refactor-plans/README.md`: two-phase sequence, guardrails, toolchain-pinned commands. First test slice (S1). |
-| T3 | TODO | Process every ledger row through the per-file workflow | Each row ends in exactly one of: test added, no-change with reason, deferred with owner. |
+| T2 | DONE | Shared plan guidance | `test-refactor-plans/README.md`: two-phase sequence, guardrails, toolchain-pinned commands. First test slice (S1). |
+| T3 | IN_PROGRESS | Process every ledger row through the per-file workflow | Each row ends in exactly one of: test added, no-change with reason, deferred with owner. |
 | T4 | TODO | Bounded mutation assessment | `mutation-evidence.md`: configuration, survivors, reason for each unviable mutant. Slice S4. |
 | T5 | TODO | Reconcile evidence and progress state | Ledger, records, slice table, acceptance rows and both EPIC coverage tables agree; grep for `status: proposed` and stray `TODO` labels in finished records. Slice S5. |
 | T6 | TODO | Final verification, acceptance review, retrospective | Automatic checks, manual verification, acceptance review, the independent task review of the completed issue (`review-task` skill, reply files in `agent-replies/`), `implementation-retrospective.md` (or a log entry saying none was needed). Slice S5. |
@@ -276,8 +276,8 @@ for the maintainer's approval (Q6), ordered by risk: untrusted-input parsing fir
 
 | Slice | Content | Ledger rows | Branch | PR | Status |
 | --- | --- | --- | --- | --- | --- |
-| S0 | This specification and the T1 evidence. After the issue exists, its row is added to the EPIC's subissue table and to its Package Coverage Tracking tables (the move to `docs/issues/open/` is `create-issue` step 4) | - | `1347-add-tests-http-protocol-spec`, then `3192-1347-add-tests-http-protocol-spec` (the move to `open/`) | #3161 (merged), then the move PR | DONE (#3161); the move is in progress |
-| S1 | T2, then the announce parsing path: `requests/announce.rs` (the parse side, `PeerIp`, `Event`, `Compact`, `NumberOfBytes`, the `failure reason` conversions), `query.rs`, `percent_encoding.rs`, and the decided F5 values as accepted (a leading `+`, leading zeros, `+` in an info-hash). Property tests: parsers never panic; percent round trip. | 1-3 | `3192-1347-add-tests-http-protocol-announce-parsing` | [To be assigned] | TODO |
+| S0 | This specification and the T1 evidence. After the issue exists, its row is added to the EPIC's subissue table and to its Package Coverage Tracking tables (the move to `docs/issues/open/` is `create-issue` step 4) | - | `1347-add-tests-http-protocol-spec`, then `3192-1347-add-tests-http-protocol-spec` (the move to `open/`) | #3161 (merged), then #3193 (merged) | DONE |
+| S1 | T2, then the announce parsing path: `requests/announce.rs` (the parse side, `PeerIp`, `Event`, `Compact`, `NumberOfBytes`, the `failure reason` conversions), `query.rs`, `percent_encoding.rs`, and the decided F5 values as accepted (a leading `+`, leading zeros, `+` in an info-hash). Property tests: parsers never panic; percent round trip. | 1-3 | `3192-1347-add-tests-http-protocol-announce-parsing` | [To be assigned] | IN_PROGRESS |
 | S2 | The scrape parser and the client-side request builders: `requests/scrape.rs` (cap, errors), `requests/scrape_builder.rs` (0 tests), `AnnounceBuilder` and `Display for Announce`. Property: announce round trip. | 4-5 | `3192-1347-add-tests-http-protocol-scrape-and-builders` | [To be assigned] | TODO |
 | S3 | Responses: `responses/announce/encoding.rs`, `deserialization.rs` and `data.rs`, `responses/scrape/*`, `responses/error.rs`. Property: compact encode and decode round trip, length law. | 6-12 | `3192-1347-add-tests-http-protocol-responses` | [To be assigned] | TODO |
 | S4 | `services/peer_ip_resolver.rs`, no-change decisions for the covered and wiring files, then T4 (mutation); updates the EPIC tables with the interim figures | 13-15 | `3192-1347-add-tests-http-protocol-resolver` | [To be assigned] | TODO |
@@ -333,7 +333,7 @@ States: `PENDING`, `IN_PROGRESS`, `BLOCKED`, `DONE`. Unit-only lines are the bas
 
 | Order | Source module | Rank | Slice | Unit-only lines | Initial hypothesis | State |
 | ---: | --- | ---: | --- | ---: | --- | --- |
-| 1 | `v1/requests/announce.rs` (the whole file: the parse side in S1, `AnnounceBuilder` and `Display` in S2) | 1 | S1, S2 | 459 / 533 | Test candidate (74 lines); property candidate; findings F4, F5 | PENDING |
+| 1 | `v1/requests/announce.rs` (the whole file: the parse side in S1, `AnnounceBuilder` and `Display` in S2) | 1 | S1, S2 | 459 / 533 | Test candidate (74 lines); property candidate; findings F4, F5 | IN_PROGRESS (S1 record waiting for gate 1) |
 | 2 | `v1/query.rs` | 1 | S1 | 155 / 155 | Review breadth (empty segments, `=` in a value, duplicates); property candidate (never panics); finding F5 | PENDING |
 | 3 | `percent_encoding.rs` | 1 | S1 | 49 / 49 | Review breadth; property candidate (round trip); finding F1 | PENDING |
 | 4 | `v1/requests/scrape.rs` | 1 | S2 | 98 / 103 | Test candidate (error conversion); breadth of the cap; owner of the over-cap policy is PR #3143 | PENDING |
@@ -376,6 +376,7 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 - 2026-12-08 19:14 UTC - Claude Code (Sonnet 5.5) - The maintainer answered Q1 to Q7 (see the table). Follow-ups handed to their own sessions: F1 (bug spec PR #3181), F2 with F3 (`f2-compact-decode`), the duplicate parameters of F5 (`f5-duplicate-params`); F4 is owned by PR #3167. PR #3161 review round 1 (da2ce7, six findings, audit in `docs/pr-reviews/pr-3161-review/PR-REVIEW.md`) was fixed before these answers.
 
 - 2026-12-09 16:11 UTC - Claude Code (Opus 5.5) - PR #3161 merged (`5a4e51ff0`) after review rounds 2 and 3 (CodeRabbit, F7 to F13, audit in `docs/pr-reviews/pr-3161-review/PR-REVIEW.md`) and the maintainer's ACK on `108497b6e`. Created GitHub issue #3192 and moved the spec from `docs/issues/drafts/1347-add-tests-http-protocol/` to `docs/issues/open/3192-1347-add-tests-http-protocol/`; updated `status` (planned), `github-issue`, `spec-path`, `branch`, the checkpoints, the slice table and the `<n>` placeholders. Added the EPIC row and the Remaining Package Needs note. The issue's Type (Task) and its sub-issue link under #1347 need the maintainer.
+- 2026-12-09 18:47 UTC - Claude Code (Opus 5.5) - PR #3193 merged (`789a8c815`); S0 is done. Slice S1 started on `3192-1347-add-tests-http-protocol-announce-parsing`. Re-measured unit-only coverage at `789a8c815`: unchanged (1,221 / 1,500 lines). Re-checked the owner specs: #3181 merged (issue #3198), #3167 merged (issue #3187, decision B), #3182 and #3183 still open as draft spec PRs. Wrote T2 (`test-refactor-plans/README.md`) and the decision record for ledger row 1 (`v1-requests-announce.md`); it now waits for the maintainer (gate 1).
 
 ## Open Design Questions
 
