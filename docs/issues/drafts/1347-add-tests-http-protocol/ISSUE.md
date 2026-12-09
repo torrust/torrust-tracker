@@ -459,8 +459,9 @@ Reviewed against observed behavior after the last slice, before the issue is clo
   leaving F1 to F5 untested until their owners decide (all handed off on 2026-12-08).
 - `derive`-only and declaration lines count as uncovered but carry no decision; test documented
   behavior, not line totals.
-- A property test can be slow or flaky; mitigate by a fixed case count, no I/O and the `quickcheck`
-  default seed behavior (a failure prints its seed and shrinks to an example that is added as a unit test).
+- A property test can be slow or flaky; mitigate by a fixed case count and no I/O. `quickcheck` 1.1.0
+  (the locked version) prints the shrunk failing arguments, not a seed, so a failure cannot be replayed
+  from its output: the shrunk input is recorded in the decision record and added as a unit test.
 - The specs that own the ADR inventory fields (#3142 and #3176, #3143, #3144 and #3170, #3146, #3148,
   #3167, #3181) may change parser behavior while this work proceeds; mitigate by re-measuring and re-checking those rows at the start of
   every slice.
