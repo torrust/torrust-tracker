@@ -6,7 +6,7 @@ epic: null
 github-issue: 1347
 spec-path: docs/issues/open/1347-overhaul-packages-testing/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-03 12:12"
+last-updated-utc: "2026-12-09 16:11"
 semantic-links:
   skill-links:
     - create-issue
@@ -100,7 +100,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | 12    | #2838 - UDP tracker accepts announces with a negative left, uploaded or downloaded | `docs/issues/closed/2838-1347-udp-reject-negative-announce-bytes/ISSUE.md` | DONE | Bug found by the #2824 primitives tests work. Fixed by the standalone issue #2850 (`docs/issues/closed/2850-non-negative-number-of-bytes/ISSUE.md`): its implementation PR #2872 merged on 2026-11-16 and closed this issue. The patch of PR #2839 was not merged; its tests were taken over by PR #2872. |
 | 13    | #2876 - Move `peer::Id::new` to a realistic test helper and decide whether `peer::fixture` goes behind a `testing` feature | `docs/issues/closed/2876-1347-peer-id-test-helper/ISSUE.md` | DONE | Finding F5 of #2824. Spec through #2878, implementation through #2888: `Id::new` removed, `qbittorrent_peer_id` helper, `peer::fixture` behind the new `testing` feature of `primitives`, test-support ADR amended. Breaking for the published `primitives` 3.0.0; adds to the 4.0.0 it owes (#2583). |
 | 14    | #2902 - Add tests to the tracker-core package | `docs/issues/closed/2902-1347-add-tests-tracker-core/ISSUE.md` | DONE | Lowest unit-only lines of the packages in the EPIC coverage table: 79.32% (MySQL/PostgreSQL drivers 0-4%, SQLite failure branches, `statistics/` reached only by the integration binary). Slices S0-S5 merged; S5 (#3098) closed the issue on 2026-12-01. Final unit-only lines 88.87% (aggregate 88.87%). |
-| 15    | Additional package-testing subissues              | Create a folder-style spec when a concrete package need is identified             | TODO   | Permitted but not required upfront; retain scope in this EPIC. The packages still to assess are listed in [Remaining Package Needs](#remaining-package-needs). |
+| 15    | #3192 - Add tests to the http-protocol package | `docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md` | IN PROGRESS | S0 (the spec and the T1 baseline) merged through #3161; S1 to S5 follow, one PR each. Unit-only lines 81.40% at the start (measured 2026-12-03 at `939c3dd79`). Findings F1, F2 with F3, F4 and the duplicate parameters of F5 are handed to their own specs (#3181, #3183, #3167, #3182). |
+| 16    | Additional package-testing subissues              | Create a folder-style spec when a concrete package need is identified             | TODO   | Permitted but not required upfront; retain scope in this EPIC. The packages still to assess are listed in [Remaining Package Needs](#remaining-package-needs). |
 
 **Publishing gate (maintainer decision of 2026-11-18).** A workspace crate may be published
 under #2583 (a first publish, or the next publish of an already published crate) once its own
@@ -123,7 +124,7 @@ above) or not applicable.
 
 | Order | Package | Unit-only lines (2026-11-09) | Risk | Recommendation | Blockers and notes |
 | ----- | ------- | ---------------------------- | ---- | -------------- | ------------------ |
-| 1 | `http-protocol` | 79.0% (1068 / 1352) | High: parses untrusted network input (bencode, request parsing) | New subissue; property and fuzz candidates | None. Largest gaps: `requests/announce.rs`, `responses/announce/encoding.rs`, `requests/scrape_builder.rs` |
+| 1 | `http-protocol` | 79.0% (1068 / 1352) | High: parses untrusted network input (bencode, request parsing) | Subissue #3192 (row 15) started; property tests, no fuzzing (maintainer decision of 2026-12-08) | None. Largest gaps: `requests/announce.rs`, `responses/announce/encoding.rs`, `requests/scrape_builder.rs` |
 | 1 | `udp-protocol` | 83.1% (443 / 533) | High: parses untrusted UDP bytes | New subissue, one per protocol or combined (maintainer's choice); round-trip and malformed-packet tests | None. Largest gaps: `request.rs`, `response.rs`, `announce.rs`, `common.rs` |
 | 2 | `configuration` | 91.0% (2934 / 3224) | Medium-high: parses and validates operator configuration, published | New small subissue (validation and error paths, logging, database configuration) | None |
 | 3 | REST API support packages: `rest-api-application` (0%), `rest-api-runtime-adapter` (31.3%), `rest-api-protocol` (78.6%) | see the left | Medium | One grouped subissue | Their code is exercised by the `axum-rest-api-server` integration tests, which per-package coverage does not attribute |
@@ -165,6 +166,7 @@ level or determine whether unit coverage is adequate.
 | `torrust-tracker-axum-rest-api-server` | [#2637](../../closed/2637-1347-add-tests-axum-rest-api-server/ISSUE.md) | Lines: 87.98%; regions: 84.10%; functions: 83.42% | Lines: 97.67%; regions: 97.13%; functions: 95.48% | Lines: +9.69 pp; regions: +13.03 pp; functions: +12.06 pp | [Coverage evidence](../../closed/2637-1347-add-tests-axum-rest-api-server/coverage-evidence.md) |
 | `torrust-tracker-primitives` | [#2824](../../closed/2824-1347-add-tests-primitives/ISSUE.md) | Lines: 60.56%; regions: 67.94%; functions: 57.23% | Lines: 94.07%; regions: 95.30%; functions: 94.17% | Lines: +33.51 pp; regions: +27.36 pp; functions: +36.94 pp | [Coverage evidence](../../closed/2824-1347-add-tests-primitives/coverage-evidence.md) |
 | `torrust-tracker-core` | [#2902](../../closed/2902-1347-add-tests-tracker-core/ISSUE.md) | Lines: 81.15%; regions: 79.59%; functions: 73.35% | Lines: 88.87%; regions: 88.16%; functions: 84.22% (after S5) | Lines: +7.72 pp; regions: +8.57 pp; functions: +10.87 pp | [Coverage evidence](../../closed/2902-1347-add-tests-tracker-core/coverage-evidence.md) |
+| `torrust-tracker-http-protocol` | [#3192](../3192-1347-add-tests-http-protocol/ISSUE.md) | Lines: 81.40%; regions: 81.48%; functions: 78.07% | Not measured yet | - | [Coverage evidence](../3192-1347-add-tests-http-protocol/coverage-evidence.md) |
 
 ### Unit-Only Coverage
 
@@ -181,6 +183,7 @@ weak unit-only result with aggregate, integration, example, or end-to-end covera
 | `torrust-tracker-axum-rest-api-server` | [#2637](../../closed/2637-1347-add-tests-axum-rest-api-server/ISSUE.md) | Lines: 63.87%; regions: 63.98%; functions: 51.34% | Lines: 96.67%; regions: 96.38%; functions: 93.97% | Lines: +32.80 pp; regions: +32.40 pp; functions: +42.63 pp | [Coverage evidence](../../closed/2637-1347-add-tests-axum-rest-api-server/coverage-evidence.md) |
 | `torrust-tracker-primitives` | [#2824](../../closed/2824-1347-add-tests-primitives/ISSUE.md) | Lines: 60.56%; regions: 67.94%; functions: 57.23% | Lines: 94.07%; regions: 95.30%; functions: 94.17% | Lines: +33.51 pp; regions: +27.36 pp; functions: +36.94 pp | [Coverage evidence](../../closed/2824-1347-add-tests-primitives/coverage-evidence.md) |
 | `torrust-tracker-core` | [#2902](../../closed/2902-1347-add-tests-tracker-core/ISSUE.md) | Lines: 79.32%; regions: 78.62%; functions: 71.98% | Lines: 88.87%; regions: 88.16%; functions: 84.22% (after S5) | Lines: +9.55 pp; regions: +9.54 pp; functions: +12.24 pp | [Coverage evidence](../../closed/2902-1347-add-tests-tracker-core/coverage-evidence.md) |
+| `torrust-tracker-http-protocol` | [#3192](../3192-1347-add-tests-http-protocol/ISSUE.md) | Lines: 81.40%; regions: 81.48%; functions: 78.07% | Not measured yet | - | [Coverage evidence](../3192-1347-add-tests-http-protocol/coverage-evidence.md) |
 
 ## Delivery Strategy
 
@@ -411,6 +414,7 @@ For each subissue implementation, the completion policy is:
 - 2026-12-01 10:30 UTC - Claude Code (Sonnet 5.5) - #2902 closed by the merge of #3098 (S5) on 2026-12-01; the spec moved to `docs/issues/closed/` and row 14 is `DONE`. Final `tracker-core` unit-only lines 88.87% (79.32% at the start), aggregate 88.87% (81.15% at the start).
 - 2026-12-02 18:04 UTC - Claude Code (Sonnet 5.5) - Synchronized this spec with the repository and GitHub state. Added the Phase 3 result as the new "Remaining Package Needs" section (the packages still to assess, their risk and order, and the deferrals with rationale; the 2026-11-09 assessment figures were not re-measured) and ticked the checkbox about remaining package needs. Corrected row 11: F5 is fixed (#2876 through #2878 and #2888), not drafted. The bugs found by the `primitives` and `tracker-core` work were filed and handled outside this EPIC: #2838 and #2850 (row 12), #3051, #3052 and #3055 (closed), and the open follow-ups #2986 (the fixed listener-start sleep in the `tracker-core` test environment) and #3095 (`PeerKey` enforcing the maximum expiry by construction). The ADR of #2842 (`docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`) was amended: its statements that described #2850 as planned are in the past tense.
 - 2026-12-03 12:12 UTC - Claude Code (Sonnet 5.5) - Subissue #2361 (row 9) is done: PR #3156 merged and the issue closed. The summary check now fails with a message naming the empty discovery output. The spec moved to `docs/issues/closed/` and row 9 is `DONE`.
+- 2026-12-09 16:11 UTC - Claude Code (Opus 5.5) - Created #3192 (`http-protocol`, row 15; its link under #1347 and its Type are set by the maintainer) after the spec-only PR #3161 merged. Baseline at `939c3dd79` with stable Rust 1.100.0 and `cargo-llvm-cov 0.9.1`, filtered to the package source: unit-only (= aggregate, the package has no integration target) lines 81.40% (1,221 / 1,500), regions 81.48%, functions 78.07%. Both coverage tables have the new row; the "Additional" row is now 16.
 
 ## Acceptance Criteria
 
