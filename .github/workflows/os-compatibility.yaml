@@ -16,6 +16,15 @@ on:
       - "**/*.md"
       - "project-words.txt"
 
+# issue: #3202
+# A new push to a pull request cancels the older head's run, so its queued macOS
+# jobs do not keep waiting for a GitHub-hosted runner. Same expression as testing.yaml (#2402).
+concurrency:
+  group: >-
+    ${{ github.workflow }}-${{ github.event_name == 'pull_request' &&
+    format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   CARGO_TERM_COLOR: always
 
@@ -23,11 +32,18 @@ jobs:
   build:
     name: Build on ${{ matrix.os }} (${{ matrix.toolchain }})
     runs-on: ${{ matrix.os }}
+    # issue: #3202 - successful jobs take at most 10 minutes; queue time does not count.
+    timeout-minutes: 30
 
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         toolchain: [nightly, stable]
+        # issue: #3202 - hosted macOS runners are scarce. Pull requests run macOS
+        # stable only; macOS nightly runs on push. The empty `os` matches no job.
+        exclude:
+          - os: ${{ github.event_name == 'pull_request' && 'macos-latest' || '' }}
+            toolchain: nightly
 
     steps:
       - name: Checkout code

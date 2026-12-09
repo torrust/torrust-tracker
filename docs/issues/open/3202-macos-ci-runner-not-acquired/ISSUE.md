@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: in-progress
 priority: p2
 epic: null
 github-issue: 3202
 spec-path: docs/issues/open/3202-macos-ci-runner-not-acquired/ISSUE.md
-branch: "3202-macos-ci-runner-not-acquired-spec"
+branch: "3202-macos-ci-runner-not-acquired"
 related-pr: null
-last-updated-utc: "2026-12-09 19:03"
+last-updated-utc: "2026-12-09 21:12"
 semantic-links:
   skill-links:
     - create-issue
@@ -140,10 +140,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T0 | TODO | Maintainer checks the organization's concurrent macOS job limit and whether other Torrust repositories use macOS runners. | Confirms or rules out the organization-limit part of H2. Needs the maintainer's account; the bot cannot read it. |
-| T1 | TODO | Add the pull-request `concurrency` block (option 1). | Same expression as `testing.yaml`. |
-| T2 | TODO | Restrict macOS nightly to `push` (option 2). | Matrix `exclude` for `pull_request`, or an `include` list; the job names of the other four jobs stay the same. |
-| T3 | TODO | Add `timeout-minutes` (option 3). | Value agreed in review. |
-| T4 | TODO | Check whether any required status check names a removed job. | If a required check is "Build on macos-latest (nightly)", the maintainer updates the branch rules before merge. |
+| T1 | DONE | Add the pull-request `concurrency` block (option 1). | Same expression as `testing.yaml`. |
+| T2 | DONE | Restrict macOS nightly to `push` (option 2). | Matrix `exclude` for `pull_request`, or an `include` list; the job names of the other four jobs stay the same. |
+| T3 | DONE | Add `timeout-minutes` (option 3). | 30 minutes: the longest successful job from 2026-12-01 to 2026-12-09 took 10 minutes (Windows); queue time does not count. |
+| T4 | BLOCKED | Check whether any required status check names a removed job. | If a required check is "Build on macos-latest (nightly)", the maintainer updates the branch rules before merge. |
 | T5 | TODO | Measure for the acceptance window and record the result. | `manual-verification-evidence.md`, same method as the baseline. |
 | T6 | TODO | If AC1 fails, write the follow-up for option 4. | New spec, not part of this issue's PR. |
 
@@ -163,7 +163,7 @@ Every commit is GPG-signed and uses a Conventional Commit message (`ci(os-compat
 - [x] Folder-style spec drafted in `docs/issues/drafts/macos-ci-runner-not-acquired/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -183,6 +183,11 @@ Every commit is GPG-signed and uses a Conventional Commit message (`ci(os-compat
   (not under EPIC #1840), adopted options 1 to 3 and approved the spec. - this session
 - 2026-12-09 19:03 UTC - Claude Code (Claude Opus 5.5) - Created issue #3202 (type Bug) and moved
   the spec to `docs/issues/open/` for the spec-only PR. - https://github.com/torrust/torrust-tracker/issues/3202
+- 2026-12-09 20:02 UTC - Maintainer - Merged spec-only PR #3203. - https://github.com/torrust/torrust-tracker/pull/3203
+- 2026-12-09 21:12 UTC - Claude Code (Claude Opus 5.5) - T1 to T3 done in `.github/workflows/os-compatibility.yaml`
+  (pull-request `concurrency` group, macOS nightly excluded on `pull_request`, `timeout-minutes: 30`).
+  T4 blocked: the bot account cannot read the branch rules; the maintainer checks whether
+  "Build on macos-latest (nightly)" is a required status check. - implementation PR
 
 ## Acceptance Criteria
 
