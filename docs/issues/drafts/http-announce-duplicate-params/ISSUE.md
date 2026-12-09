@@ -44,8 +44,12 @@ code, the tests and the documentation say the same thing.
 The ADR
 [Reject malformed inbound protocol values unless real clients need the tolerance](../../../adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md)
 (issue #2842), rule 1: a value a client sends that its protocol does not allow "is not clamped,
-defaulted, or silently ignored". Rule 3: a tolerance needs recorded evidence. Rule 7: UDP and HTTP
-agree on a value both wire formats can express.
+defaulted, or silently ignored". Rule 3: a tolerance of a malformed value needs recorded evidence.
+Rule 7: UDP and HTTP agree on a value both wire formats can express. BEP 3 does not say whether a
+query key may repeat, so a repeated key is not a value the specification forbids: rules 1 and 3 do
+not apply to it literally. The decision below is a policy choice that follows the intent of rule 1
+(do not silently drop what the client sent), justified by the pollution argument and the
+counter reasoning, not by a specification text.
 
 This is part of finding F5 of the `http-protocol` package test spec (PR #3161, EPIC #1347), which
 probed `port=1&port=2` on 2026-12-03. The maintainer decided on 2026-12-08 that the
@@ -121,9 +125,9 @@ announce is not counted today (PR #3148, now merged, adds the counter).
 
 | Option | Behavior | Under the #2842 ADR |
 | ------ | -------- | ------------------- |
-| A. Reject a repeated scalar parameter | An announce in which any scalar parameter the tracker reads appears more than once gets a `failure reason` that names the parameter. The value is not looked at. Scrape keeps reading every `info_hash`. | Follows rule 1: the second value is not silently ignored. No register row needed: nothing is tolerated. |
-| B. Keep first-wins on purpose | No behavior change. Document it for the announce, add the missing tests, and add an inventory row to the ADR saying "a repeated scalar parameter: first value used, not an error". | A deliberate silent ignore, which rule 1 says not to do. Under rule 3 it needs client evidence, and there is none, so it would be a leniency without a register row. |
-| C. Reject only when the values differ | `port=1&port=1` is accepted, `port=1&port=2` is refused. | Tolerates a malformed request (an exact repeat), so rule 3 needs client evidence. None exists. More code for no known user. |
+| A. Reject a repeated scalar parameter | An announce in which any scalar parameter the tracker reads appears more than once gets a `failure reason` that names the parameter. The value is not looked at. Scrape keeps reading every `info_hash`. | Follows the intent of rule 1 (the second value is not silently ignored), though no specification text forbids a repeat. No register row needed: nothing is tolerated. |
+| B. Keep first-wins on purpose | No behavior change. Document it for the announce, add the missing tests, and add an inventory row to the ADR saying "a repeated scalar parameter: first value used, not an error". | A deliberate silent ignore, against the intent of rule 1. If a repeat is read as a malformed value, rule 3 would require client evidence for the tolerance, and there is none; the specification does not settle that reading. |
+| C. Reject only when the values differ | `port=1&port=1` is accepted, `port=1&port=2` is refused. | Tolerates an exact repeat. If a repeat is read as malformed, rule 3 would need client evidence for that tolerance. None exists. More code for no known user. |
 
 Last-wins is not an option: it is the majority among other trackers, but it would change which
 value the tracker stores, to match tools nobody asked it to match, and it ignores a value just as
@@ -131,8 +135,9 @@ silently.
 
 **Recommendation: A.** Reasons, in order of weight:
 
-1. Rule 1 is explicit about "silently ignored", and nothing in the specification, in the client
-   evidence or in the code history says the announce needs first-wins. The doc comment is about a
+1. Rule 1's intent is that a client's value is not silently ignored. BEP 3 neither allows nor
+   forbids a repeated key, so this is a policy choice, not a rule violation. Nothing in the
+   specification, in the client evidence or in the code history says the announce needs first-wins. The doc comment is about a
    generic `Query`.
 2. A repeated key means two readers can disagree about the same request. Whatever sits in front of
    the tracker (a reverse proxy, a filter, an access-log analyzer) may read the last value while
@@ -144,8 +149,9 @@ silently.
    its own query. The one way a client can produce a repeat is a tracker URL that already carries
    the key, because clients append their parameters without de-duplication; libtorrent has an
    opt-in check against exactly that. That is the real compatibility risk, stated below.
-4. Option A also gives the answer under the future rejection counter (PR #3148): a refusal is
-   countable, a silent first-wins is not, so the evidence that rule 3 asks for can be collected.
+4. Option A also fits the rejection counter specified in PR #3148 (a spec only, not implemented
+   yet): a refusal would be countable once the counter exists, a silent first-wins is not, so the
+   evidence that rule 3 asks for could be collected then.
 
 The case for B, so that it is on record: it changes nothing for anyone; `Query` is documented as
 first-wins; one tracker (the BitTornado port) does the same; and a tracker URL that carries one of
@@ -224,8 +230,8 @@ Not applicable (no I/O, no resources). The design questions are about where the 
 
 ## Bug-Fix Process
 
-Classified as a bug: the tracker silently ignores a value the client sent, which rule 1 of the ADR
-says it must not. Under option B there is no defect and the work reduces to tests and
+Classified as a bug: the tracker silently ignores a value the client sent, against the intent of
+rule 1 of the ADR (a policy reading: the specification is silent on repeated keys). Under option B there is no defect and the work reduces to tests and
 documentation. Sequence, following [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
 
 - Analysis: done. `Query::get_param` returns the first of several values and every announce
@@ -285,7 +291,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ---- | ------------------- | ------------- |
 | T1 | Decision History row | Commit with the spec update. |
 | T2, T3 | Tests and the production change | Commit after focused validation and the test design review. |
-| T4 | Contract test | Commit after focused validation and the test design review. |
+| T4 | Contract test (the final test increment) | Stop for maintainer review after the test design review and before this commit, final verification or the pull request. |
 | T5 | Rustdoc | Commit after `linter all`. |
 | T6 | ADR inventory row | Commit after `linter all`. |
 | T7 | Evidence | Commit with the progress-log entry. |
@@ -363,7 +369,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M0  | Baseline before any change | The probe script of V1 against a local tracker | A repeated scalar parameter accepted, first value used | DONE | `manual-verification-evidence.md` section V1 |
-| M1  | Final recheck on the final build | The same script | A: each repeated-parameter request gets a `failure reason` naming the parameter, the scrape with two hashes still works, the single-parameter announce is accepted. B: the replies of V1 | TODO | `manual-verification-evidence.md` section V2 |
+| M1  | Final recheck on the final build | The same script | A: each repeated-parameter request gets a `failure reason` naming the parameter, the scrape with two hashes still works, the single-parameter announce is accepted; record what the `request` and `response` log lines show for a refused announce. B: the replies of V1 | TODO | `manual-verification-evidence.md` section V2 |
 
 Record the toolchain for every validation command result.
 
@@ -390,7 +396,11 @@ UDP parity (rule 7) is not applicable: BEP 15 has a fixed layout and no field ca
 - **A tracker URL that already carries one of the ten keys** would work today (first value) and fail
   under A. Clients append their own parameters after the URL's query with no de-duplication, so
   such a URL repeats the key. No such URL or report was found. Mitigation: the failure reason names
-  the parameter so an operator can find it, and the rejection counter (#3148) will show it.
+  the parameter so an operator can find it. The rejection counter of #3148 is a merged spec only: it
+  has no implementation and no issue yet, and this issue adds no metric. Until it exists, an
+  operator can find a repeated key in the tracker's INFO `request` lines, which carry the full
+  `uri` (observed in V1); the `response` line shows only the status, so whether a refusal is
+  visible there is checked in M1. If this change lands first, the counter is not a mitigation.
 - **The recommendation is a policy choice** under an ADR rule, backed by a pollution argument and a
   disagreement among other trackers, not by evidence about clients. The case for B is recorded.
 - **A public method of `torrust-tracker-http-protocol` changes** (`Query::get_param`). It has no
