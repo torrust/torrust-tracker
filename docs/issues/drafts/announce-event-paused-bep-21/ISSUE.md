@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/announce-event-paused-bep-21/ISSUE.md
 branch: "announce-event-paused-bep-21-spec"
 related-pr: null
-last-updated-utc: "2026-12-09 14:02"
+last-updated-utc: "2026-12-09 18:16"
 semantic-links:
   skill-links:
     - create-issue
@@ -25,7 +25,7 @@ semantic-links:
     - packages/udp-protocol/src/request.rs
     - packages/udp-protocol/src/announce.rs
     - packages/udp-core/src/peer_builder.rs
-    - docs/issues/drafts/http-announce-empty-event/ISSUE.md
+    - docs/issues/open/3187-http-announce-empty-event/ISSUE.md
     - docs/issues/drafts/inbound-rejection-counter/ISSUE.md
     - docs/issues/drafts/announce-event-paused-bep-21/manual-verification-evidence.md
     - docs/issues/drafts/announce-event-paused-bep-21/external-evidence.md
@@ -201,7 +201,7 @@ amended whatever is chosen. It names the set per protocol and records this findi
 - D: as B, and the ADR is not the place for the feature; the new issue records it.
 
 The row for the empty `event=` value
-([http-announce-empty-event](../http-announce-empty-event/ISSUE.md)) changes the same inventory
+([http-announce-empty-event](../../open/3187-http-announce-empty-event/ISSUE.md)) changes the same inventory
 row. Whichever issue is implemented second rebases its amendment on the first.
 
 The amendment follows the rule for patching ADRs of the
@@ -248,7 +248,7 @@ What would change the decision later, and where to record it:
 
 - The scrape `downloaders` field and any partial-seed state (option D): its own feature issue.
 - The empty `event=` value and the word `empty`
-  ([http-announce-empty-event](../http-announce-empty-event/ISSUE.md)).
+  ([http-announce-empty-event](../../open/3187-http-announce-empty-event/ISSUE.md)).
 - The rejection counter itself ([inbound-rejection-counter](../inbound-rejection-counter/ISSUE.md)).
 - Announce `ip`, `port=0`, `num_want` and the scrape cap, which have their own specifications.
 - The log level of UDP parse errors and the missing event number in that log line (issue #1448).
@@ -272,7 +272,7 @@ Design constraints under B or C:
 - UDP, place of the check (open question 5): the proposal is to move it out of the wire parser
   into the fallible conversion in `udp-core` (`peer_builder::from_request`), as the maintainer
   decided for `port = 0` on 2026-12-03
-  ([announce-port-zero-udp-http-parity](../announce-port-zero-udp-http-parity/ISSUE.md), decision
+  ([announce-port-zero-udp-http-parity](../../open/3169-announce-port-zero-udp-http-parity/ISSUE.md), decision
   2). `udp-protocol` then holds no tolerance for a number no BEP defines, and the tolerance and
   the refusal of other numbers sit in one project-owned place.
 - The number 5 and any other value outside the accepted set stay refused with today's reply.
