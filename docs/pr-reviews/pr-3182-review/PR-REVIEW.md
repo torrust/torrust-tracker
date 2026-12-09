@@ -55,8 +55,8 @@ One row for each independent concern, from CodeRabbit inline comments (round 1: 
 | F5 | review-finding:pr-3182-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3182-f6 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3182-f7 | coderabbitai[bot] | Minor | correctness | RE_RAISE_OF:F1 | FIXED | RESOLVED |
-| F8 | review-finding:pr-3182-f8 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F9 | review-finding:pr-3182-f9 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3182-f8 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3182-f9 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -162,7 +162,7 @@ One row for each independent concern, from CodeRabbit inline comments (round 1: 
 - Current-tree verification: Read the "One place for the rule" bullet and rows P-4, P-5, P-10 and P-11 of ISSUE.md; `grep -n '^const' packages/http-protocol/src/v1/requests/announce.rs` lists the ten name constants the set is built from.
 - Resolution reference: docs(issues): name one announce parameter set and make the red phase compile
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4862434457
 
 ### F9 - The red tests could not compile before the API change
 
@@ -175,7 +175,7 @@ One row for each independent concern, from CodeRabbit inline comments (round 1: 
 - Current-tree verification: Read the T2 and T3 rows of the Implementation Plan in ISSUE.md.
 - Resolution reference: docs(issues): name one announce parameter set and make the red phase compile
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3182#discussion_r4862434902
 
 ## Processing Log
 
@@ -188,6 +188,7 @@ One row for each independent concern, from CodeRabbit inline comments (round 1: 
 - 2026-12-09 18:57 UTC - Round 3 pushed and the reply to F7 posted in the F1 thread, which was already resolved; reply URL recorded.
 - 2026-12-09 19:00 UTC - The validator failed on F7 (its reply sits on the F1 thread root, not on the reviewer's reply comment); F7's Source URL was changed to the review URL so the row is review-anchored. The previous push carried the failing form.
 - 2026-12-09 19:30 UTC - Round 4: CodeRabbit review 6267432713 on head `67edc0a09`, findings F8 and F9; the maintainer said in the session to fix both. Fixed in one commit.
+- 2026-12-09 19:34 UTC - Round 4 pushed, replies to F8 and F9 posted; GraphQL shows all eight threads resolved (the resolve command printed nothing for these two, so who resolved them was not established); reply URLs recorded.
 
 ## Completion Rules
 
