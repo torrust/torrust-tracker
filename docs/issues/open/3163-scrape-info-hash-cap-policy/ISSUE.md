@@ -9,7 +9,7 @@ github-issue: 3163
 spec-path: docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md
 branch: "3163-scrape-info-hash-cap-policy"
 related-pr: null
-last-updated-utc: "2026-12-09 16:16"
+last-updated-utc: "2026-12-09 18:58"
 semantic-links:
   skill-links:
     - create-issue
@@ -284,7 +284,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output | Depends on | Verified by |
 | -- | ------ | ---- | ----------------------- | ---------- | ----------- |
-| T1 | TODO | Research real client behavior above the cap, and the BEP texts | Evidence file in the issue folder: per client, how many hashes per scrape, source links, and what it does on a failure or a short response; the exact text of BEP 15 and BEP 48 on the number of info hashes. Confirms or contradicts the premises of the decision. | None | Maintainer review of the evidence file |
+| T1 | IN_PROGRESS | Research real client behavior above the cap, and the BEP texts | Evidence gathered in [`client-evidence.md`](client-evidence.md) on 2026-12-09; it waits for the maintainer's review. Evidence file in the issue folder: per client, how many hashes per scrape, source links, and what it does on a failure or a short response; the exact text of BEP 15 and BEP 48 on the number of info hashes. Confirms or contradicts the premises of the decision. | None | Maintainer review of the evidence file |
 | T2 | DONE | Maintainer decision A, B or C | A, with the shape in "Maintainer decisions" (2026-12-09). | None | Progress-log entry of 2026-12-09 |
 | T3 | TODO | Settle the event contract and where the truncation is reported | The name of the event and of the counter, in the naming style of the rejection-counter spec. Where the HTTP truncation is reported: `Scrape` holds only `info_hashes` and `extract_info_hashes` has already dropped the rest, so `http-core`, which sends the `TcpScrape` event, cannot tell 101 hashes from 100; the parser passes a "truncated" flag on, which changes the public `Scrape` type or the service call. Which layer sends the event. No client-family label and no protocol label (the counter is HTTP only). | T1 | Maintainer agreement recorded in the progress log; spec text updated |
 | T4 | TODO | Implement the "truncated" fact and the "scrape truncated" event on HTTP | The parser detects a 101st `info_hash` parameter without decoding it (decision 6); the event is emitted once per truncated scrape as an objective event; a code comment at each limit (HTTP constant, UDP `MAX_PACKET_SIZE`) links to the register of policy limits. | T3 | Focused tests of the changed packages and `linter all` |
@@ -368,6 +368,7 @@ final increment, before final verification, commit, or pull request.
 - 2026-12-09 16:04 UTC - Claude Code (Claude Fable 5.2) - The maintainer answered the six open questions, one at a time, and asked for the spec to be updated before implementation. Recorded in "Maintainer decisions": option A; malformed, policy limit and transport limit are distinguished; the HTTP cap of 100 is a policy limit with its own "scrape truncated" event and counter (HTTP only, detect only, exposure follows Open Question 10 of the rejection-counter spec); the UDP cap of 74 is a transport limit with no counter and no receiver change; both go in a new "Register of policy limits" in the tolerance ADR; rule 7 covers the difference with no exception. Aligned the scope, the ADR section, the plan (T2 done, T7 added and blocked), the acceptance criteria, the manual scenarios and the risks. The maintainer also decided that #3163 stays a standalone issue (`epic: null`).
 
 - 2026-12-09 16:16 UTC - Claude Code (Claude Fable 5.2) - Applied the four findings of PR #3191 review 6264371802 (coderabbitai[bot]), each checked against the tree: a counter at zero is not by itself a reason to reject (register row); the validation boundary on HTTP is stated (the `Query` syntax check covers the whole query, the cap applies to info-hash decoding and validation) with a test for `info_hash=a=b` past the cap; T5 separates the tests that must fail before T4 from the ones that pin existing behavior; the event of a manual request gets its own scenario M3, blocked on T7.
+- 2026-12-09 18:58 UTC - Claude Code (Claude Fable 5.2) - PR #3191 merged. T1: gathered the BEP texts and the client evidence in `client-evidence.md`. Nothing contradicts the decision: BEP 48 states no maximum; libtorrent (qBittorrent, Deluge) and rTorrent send one hash per scrape; Transmission sends at most 60 on both protocols. Two points for the maintainer: BEP 15 says "Up to about 74 torrents can be scraped at once", a capacity and not a rule; and Transmission treats a truncated successful response as a success with unknown counts.
 
 ## Acceptance Criteria
 
