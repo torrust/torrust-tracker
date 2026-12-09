@@ -81,6 +81,7 @@ MLKEM
 MSRV
 Mbps
 Mebibytes
+Multiscrape
 NOASSERTION
 NOCTTY
 NOGLOB
