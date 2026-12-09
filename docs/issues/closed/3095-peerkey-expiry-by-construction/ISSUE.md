@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: done
 priority: p2
 epic: null
 github-issue: 3095
-spec-path: docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md
+spec-path: docs/issues/closed/3095-peerkey-expiry-by-construction/ISSUE.md
 branch: "3095-peerkey-expiry-by-construction"
-related-pr: null
-last-updated-utc: "2026-12-09 09:05"
+related-pr: 3185
+last-updated-utc: "2026-12-09 18:06"
 semantic-links:
   skill-links:
     - create-issue
@@ -221,7 +221,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T4  | DONE        | One compiling increment: `PeerKey::valid_until` becomes `Option<KeyExpiry>`, `expiry_from_now` returns `KeyExpiry`, and every construction and read site (production, then tests) migrates | Workspace compiles and its tests run; `PeerKey::expiry_time` has no `# Panics` section. |
 | T5  | DONE        | Loader decision (Q3), whole-second rule (Q4), docs, upgrade note, break entry in the #2583 row 14 note | Behavior documented where operators read it. |
 | T6  | DONE        | Green run, `linter all`, like-for-like recheck               | Evidence V4: a stored row above the maximum on a real tracker.           |
-| T7  | IN_PROGRESS | Review loop, completion review                               | Checks green, reviews addressed.                                         |
+| T7  | DONE        | Review loop, completion review                               | Checks green, reviews addressed; PR 3185 merged.                         |
 
 ## Commit Points
 
@@ -248,19 +248,19 @@ increment of T3 and T4 follows the loop as written.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/open/3095-peerkey-expiry-by-construction/ISSUE.md`
+- [x] Folder-style spec drafted in `docs/issues/closed/3095-peerkey-expiry-by-construction/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation
 - [x] Design questions Q1 to Q6 answered by the maintainer
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded
+- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -268,22 +268,23 @@ increment of T3 and T4 follows the loop as written.
 - 2026-12-08 18:01 UTC - Claude Code (Claude Sonnet 5.5) - Maintainer answered Q1 to Q6 in the session (A, `KeyExpiry`, reject plus repair note, truncate, `Key` in its own issue, no EPIC); spec updated with the decisions and with the findings of the first review round
 - 2026-12-09 08:54 UTC - Claude Code (Claude Sonnet 5.5) - Maintainer said go after the spec PR (#3152) merged. T2: red tests committed with the red run in the evidence. T3: `KeyExpiry` with unit tests, mutate-then-restore. T4: `PeerKey::valid_until` is an `Option<KeyExpiry>` and every site migrated; the PostgreSQL and MySQL driver tests write the row with raw SQL and pass against containers. T5: the #2583 row 14 note carries the break and the repair step (the repository has no upgrade-notes file; the SI-25 break is recorded the same way). Test-design review in [`test-design-review.md`](test-design-review.md)
 - 2026-12-09 09:05 UTC - Claude Code (Claude Sonnet 5.5) - T6: M2 (old build accepts the row, reload 200) and M3 (new build: startup refused with the maximum named and no key, reload 500 with the detail in the log, repaired row starts) run on a private SQLite tracker - [evidence](manual-verification-evidence.md) V4 and V5
+- 2026-12-09 18:06 UTC - Claude Code (Claude Sonnet 5.5) - PR 3185 merged (review round 1 of CodeRabbit answered; the maintainer ACKed the head) and issue #3095 closed. Spec archived to `docs/issues/closed/`, checkpoints and acceptance verification ticked from the merged evidence.
 
 ## Acceptance Criteria
 
-- [ ] AC1: A `PeerKey` with an expiry above `MAX_KEY_EXPIRY` cannot be built by any public API (constructor, serde
+- [x] AC1: A `PeerKey` with an expiry above `MAX_KEY_EXPIRY` cannot be built by any public API (constructor, serde
       or store loading); `expiry_time()` and `Display` cannot panic and `PeerKey::expiry_time` has no `# Panics` section.
-- [ ] AC2: A stored row above the maximum follows the documented Q3 outcome on all three stores, with no panic and
+- [x] AC2: A stored row above the maximum follows the documented Q3 outcome on all three stores, with no panic and
       no key in the message (MySQL included: #3093 widened its column).
-- [ ] AC3: Deserializing a `PeerKey` above the maximum fails; the serialized form of a valid `PeerKey` is unchanged.
-- [ ] AC4: The REST API behavior is unchanged (same responses for the requests of #3055).
-- [ ] AC5: The break is recorded in the note of row 14 (`torrust-tracker-core`) of #2583, and the repair step for a stored row above the maximum is in the upgrade notes.
-- [ ] AC6: `verify_key_expiration` compares whole seconds (Q4), and the four tests named in Q4 state the new rule.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] AC3: Deserializing a `PeerKey` above the maximum fails; the serialized form of a valid `PeerKey` is unchanged.
+- [x] AC4: The REST API behavior is unchanged (same responses for the requests of #3055).
+- [x] AC5: The break is recorded in the note of row 14 (`torrust-tracker-core`) of #2583, and the repair step for a stored row above the maximum is in the upgrade notes.
+- [x] AC6: `verify_key_expiration` compares whole seconds (Q4), and the four tests named in Q4 state the new rule.
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -307,12 +308,12 @@ M3 runs after the last production change, including changes made for review find
 
 | AC ID | Status | Evidence |
 | ----- | ------ | -------- |
-| AC1   | TODO   |          |
-| AC2   | TODO   |          |
-| AC3   | TODO   |          |
-| AC4   | TODO   |          |
-| AC5   | TODO   |          |
-| AC6   | TODO   |          |
+| AC1   | DONE   | Unit tests of `KeyExpiry` and of `PeerKey` (`peer_key_with_a_bounded_expiry`) in `tracker-core`; evidence V4/V5. |
+| AC2   | DONE   | Shared driver test `it_should_reject_a_stored_expiry_after_the_maximum_key_expiry` on SQLite, MySQL and PostgreSQL; evidence V5 (real private tracker, three runs). |
+| AC3   | DONE   | `peer_key_with_a_bounded_expiry` tests: serialized form literal and rejected payload after the maximum. |
+| AC4   | DONE   | The REST crates compile unchanged and their tests pass in the CI of PR 3185. |
+| AC5   | DONE   | Row 14 note of [#2583](../../open/2583-1669-first-publish-of-workspace-crates/ISSUE.md), with the repair commands (MySQL form added in review round 1). |
+| AC6   | DONE   | `verify_key_expiration` tests in `authentication/key/mod.rs`, rewritten to the whole-second rule. |
 
 ## Risks and Trade-offs
 
@@ -324,7 +325,7 @@ M3 runs after the last production change, including changes made for review find
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: not needed. The implementation followed the spec; the only discoveries (the cfg-gating of the shared driver test helpers and the MySQL key-column width of the test key) are recorded in the commits and the evidence, and change nothing in the design.
 - After implementation, compare the result with this specification and create `implementation-retrospective.md`
   when there are material discoveries; otherwise add a progress-log entry that says why none was needed.
 
