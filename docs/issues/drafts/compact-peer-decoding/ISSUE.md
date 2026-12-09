@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/compact-peer-decoding/ISSUE.md
 branch: "{issue-number}-compact-peer-decoding"
 related-pr: null
-last-updated-utc: "2026-12-09 18:57"
+last-updated-utc: "2026-12-09 19:17"
 semantic-links:
   skill-links:
     - create-issue
@@ -214,7 +214,8 @@ constructors and the Q4 `TryFrom` and its error type do not exist yet):
 - **Before the fix (T2).** Only what the old API can express: one test that converts a
   `DeserializedCompact` holding an IPv4 entry in `peers` and an IPv6 entry in `peers6` with the
   existing `DeserializedCompactParsed::from` and expects both peers. It fails on the old code (the
-  IPv6 peer is missing). Its failing output is recorded in V2. The F2 panic has no maintained test
+  IPv6 peer is missing). Its code and its failing output are recorded in V2; the test is committed
+  in T4, not while it fails. The F2 panic has no maintained test
   before the fix, because the fix removes the function; its pre-fix evidence is the V1 probe.
 - **After the fix (T6).** The mutate-then-restore method from `write-unit-test`, on the fixed code:
   remove the `peers6` decoding and observe the IPv6 test fail; remove the remainder check and observe
@@ -231,9 +232,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | ---- | ----------------------- |
 | T0  | DONE   | Analyse and reproduce F2 and F3 | `manual-verification-evidence.md` V1, outcome Reproduced. |
 | T1  | DONE   | Maintainer answers Q1 to Q5 | Answered 2026-12-09; recorded in Design Decisions. |
-| T2  | TODO   | Add the pre-fix regression test and record the red run | The one test the old API can express (IPv4 and IPv6 entries through `DeserializedCompactParsed::from`, both peers expected); failing output in V2. Depends on T1. |
+| T2  | TODO   | Write the pre-fix regression test and record the red run | The one test the old API can express (IPv4 and IPv6 entries through `DeserializedCompactParsed::from`, both peers expected), run against the old code; its code, verbatim, and its failing output in V2. The failing test itself is not committed here: it enters the tree in T4, where it passes. Depends on T1. |
 | T3  | TODO   | Fix F2 in `encoding.rs` | `from_ipv4_bytes(&[u8; 6])` and `from_ipv6_bytes(&[u8; 18])` added with their unit tests, `new_from_bytes` removed (Q1), and its one caller in `deserialization.rs` moved to `from_ipv4_bytes` so the workspace compiles at this commit (the conversion is still `From` and still ignores `peers6` until T4); doc comments updated. Depends on T2. |
-| T4  | TODO   | Fix F3 in `deserialization.rs` and update the caller | `TryFrom` with a typed error, `peers6` decoded, the remaining unit tests of the Regression Test Strategy added and the T2 test moved to `try_from`; read accessor on `CompactPeerList`; `assert_compact_announce_response` updated. Depends on T3. |
+| T4  | TODO   | Fix F3 in `deserialization.rs` and update the caller | `TryFrom` with a typed error, `peers6` decoded, the remaining unit tests of the Regression Test Strategy added and the T2 test added to the tree, moved to `try_from`; read accessor on `CompactPeerList`; `assert_compact_announce_response` updated. Depends on T3. |
 | T5  | TODO   | Print decoded peers in `tracker-client` (Q5) | DTO with `peers` as address strings, error path for a partial entry, unit tests, README example updated. Depends on T4. |
 | T6  | TODO   | Mutation check, green run, final like-for-like recheck and CLI scenario | The two mutate-then-restore red runs of the Regression Test Strategy recorded in V2; tests green; V1 repeated after the last production change, naming the commit subject (V3); M3 run against a local tracker (V4). Depends on T5. |
 | T7  | TODO   | Documentation and close-out | Rustdoc of the new items; spec moved per `create-issue`; tell the tests issue (PR #3161) that F2 and F3 are decided so its S3 tests can cover the new behavior. |
@@ -242,11 +243,14 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | Task | Coherent change set | Commit policy |
 | ---- | ------------------- | ------------- |
-| T2   | The pre-fix regression test (and its red evidence) | Commit after focused validation and required review. |
-| T3   | `CompactPeer` constructors (F2), their tests and the updated caller in `deserialization.rs` | Commit after focused validation and required review. |
-| T4   | `TryFrom` and `peers6` decoding (F3), their tests, plus the updated test helper | Commit after focused validation and required review. |
+| T2   | The red evidence only (V2: the test code and its failing output). The test is not in this commit | Package tests pass (no test added). Commit after required review. |
+| T3   | `CompactPeer` constructors (F2), their tests and the updated caller in `deserialization.rs` | Package tests pass; the T2 test is still not in the tree. Commit after focused validation and required review. |
+| T4   | `TryFrom` and `peers6` decoding (F3), their tests including the T2 test moved to `try_from`, plus the updated test helper | Package tests pass, the T2 test among them. Commit after focused validation and required review. |
 | T5   | `tracker-client` compact output (Q5), its tests and README | Commit after focused validation and required review. |
 | T6   | Mutation-check and final evidence (V2, V3, V4) | Commit after the recheck. |
+
+No commit contains a failing or ignored test: `cargo test -p torrust-tracker-http-protocol` passes at
+every commit, and the red runs exist only as recorded output in the evidence file.
 
 Every commit is signed (GPG) with a Conventional Commit message scoped to the package it changes
 (`http-protocol`, `tracker-client`).
@@ -276,6 +280,7 @@ Every commit is signed (GPG) with a Conventional Commit message scoped to the pa
 - 2026-12-09 18:42 UTC - Claude Code (Fable 5.2) - Review round 2 (CodeRabbit, two minor findings): T3 also moves the `new_from_bytes` caller so its commit compiles; M3 requires a distinct peer in the result - [audit](../../../pr-reviews/pr-3183-review/PR-REVIEW.md)
 - 2026-12-09 18:53 UTC - Claude Code (Fable 5.2) - Review round 3 (a CodeRabbit assertion missed in round 1): the M3 commands redirect stdout - [audit](../../../pr-reviews/pr-3183-review/PR-REVIEW.md)
 - 2026-12-09 18:57 UTC - Claude Code (Fable 5.2) - Review round 4 (CodeRabbit, one finding): M3 creates `.tmp` first - [audit](../../../pr-reviews/pr-3183-review/PR-REVIEW.md)
+- 2026-12-09 19:17 UTC - Claude Code (Fable 5.2) - Review round 5 (CodeRabbit, one finding): the commit points state the test state of T2, T3 and T4; no commit holds a failing test - [audit](../../../pr-reviews/pr-3183-review/PR-REVIEW.md)
 
 ## Acceptance Criteria
 
