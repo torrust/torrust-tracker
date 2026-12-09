@@ -232,7 +232,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T0  | DONE   | Analyse and reproduce F2 and F3 | `manual-verification-evidence.md` V1, outcome Reproduced. |
 | T1  | DONE   | Maintainer answers Q1 to Q5 | Answered 2026-12-09; recorded in Design Decisions. |
 | T2  | TODO   | Add the pre-fix regression test and record the red run | The one test the old API can express (IPv4 and IPv6 entries through `DeserializedCompactParsed::from`, both peers expected); failing output in V2. Depends on T1. |
-| T3  | TODO   | Fix F2 in `encoding.rs` | `from_ipv4_bytes(&[u8; 6])` and `from_ipv6_bytes(&[u8; 18])` added with their unit tests, `new_from_bytes` removed (Q1); doc comments updated. Depends on T2. |
+| T3  | TODO   | Fix F2 in `encoding.rs` | `from_ipv4_bytes(&[u8; 6])` and `from_ipv6_bytes(&[u8; 18])` added with their unit tests, `new_from_bytes` removed (Q1), and its one caller in `deserialization.rs` moved to `from_ipv4_bytes` so the workspace compiles at this commit (the conversion is still `From` and still ignores `peers6` until T4); doc comments updated. Depends on T2. |
 | T4  | TODO   | Fix F3 in `deserialization.rs` and update the caller | `TryFrom` with a typed error, `peers6` decoded, the remaining unit tests of the Regression Test Strategy added and the T2 test moved to `try_from`; read accessor on `CompactPeerList`; `assert_compact_announce_response` updated. Depends on T3. |
 | T5  | TODO   | Print decoded peers in `tracker-client` (Q5) | DTO with `peers` as address strings, error path for a partial entry, unit tests, README example updated. Depends on T4. |
 | T6  | TODO   | Mutation check, green run, final like-for-like recheck and CLI scenario | The two mutate-then-restore red runs of the Regression Test Strategy recorded in V2; tests green; V1 repeated after the last production change, naming the commit subject (V3); M3 run against a local tracker (V4). Depends on T5. |
@@ -243,7 +243,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Task | Coherent change set | Commit policy |
 | ---- | ------------------- | ------------- |
 | T2   | The pre-fix regression test (and its red evidence) | Commit after focused validation and required review. |
-| T3   | `CompactPeer` constructors (F2) and their tests | Commit after focused validation and required review. |
+| T3   | `CompactPeer` constructors (F2), their tests and the updated caller in `deserialization.rs` | Commit after focused validation and required review. |
 | T4   | `TryFrom` and `peers6` decoding (F3), their tests, plus the updated test helper | Commit after focused validation and required review. |
 | T5   | `tracker-client` compact output (Q5), its tests and README | Commit after focused validation and required review. |
 | T6   | Mutation-check and final evidence (V2, V3, V4) | Commit after the recheck. |
