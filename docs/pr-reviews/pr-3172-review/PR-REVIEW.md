@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6179341221, F12-F17 from da2ce7's review 6179820464, F18-F19 from CodeRabbit's review 6180186701, and F20 from CodeRabbit's review 6180470991 (an earlier version of this record credited review 6179341221 to CodeRabbit; see the correction in the Processing Log). The `claude[bot]` review 6179091893 is from an account outside the processed reviewers and was not processed; the maintainer was told.
+F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6179341221, F12-F17 from da2ce7's review 6179820464, F18-F19 from CodeRabbit's review 6180186701, F20 from CodeRabbit's review 6180470991, and F21-F24 from da2ce7's review 6246958822 (an earlier version of this record credited review 6179341221 to CodeRabbit; see the correction in the Processing Log). The `claude[bot]` review 6179091893 is from an account outside the processed reviewers and was not processed; the maintainer was told.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -66,6 +66,10 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 | F18 | review-finding:pr-3172-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3172-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F20 | review-finding:pr-3172-f20 | coderabbitai[bot] | Minor (inferred) | correctness | RE_RAISE_OF:F19 | FIXED | RESOLVED |
+| F21 | review-finding:pr-3172-f21 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | OPEN |
+| F22 | review-finding:pr-3172-f22 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
+| F23 | review-finding:pr-3172-f23 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
+| F24 | review-finding:pr-3172-f24 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -329,6 +333,58 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4793069176
 
+### F21 - The introduction lost its separators
+
+- PR number: 3172
+- Source review ID: 6246958822
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4845725295
+- Concern: After the second source review the groups of rows in the Findings introduction run together with no comma or "and".
+- Solution: Restored the commas between the groups.
+- Current-tree verification: `grep -n "^F1-F5 come from" docs/pr-reviews/pr-3172-review/PR-REVIEW.md` shows the comma-separated list.
+- Resolution reference: docs(pr-reviews): [#3171] restore the separators in the findings introduction of the PR 3172 audit
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F22 - This row records a resolved thread as non-resolvable
+
+- PR number: 3172
+- Source review ID: 6246958822
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4845725307
+- Concern: F20 keeps the review URL as anchor but records `NON_RESOLVABLE`, although its source and the reply sit in a resolved inline thread.
+- Solution: Set the F20 Thread state to `RESOLVED` and kept the review-URL anchor that the validator accepts.
+- Current-tree verification: `grep -n "^| F20 " docs/pr-reviews/pr-3172-review/PR-REVIEW.md` ends with `FIXED | RESOLVED |`.
+- Resolution reference: docs(pr-reviews): [#3171] record the F20 thread as resolved in the PR 3172 audit
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F23 - The run with all features has no binary selection of its own
+
+- PR number: 3172
+- Source review ID: 6246958822
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4845725323
+- Concern: V3 selects the default-features binary once, and reusing it would count the default-features binary as the all-features run.
+- Solution: V3 now selects the binary a second time with `--all-features`, with the same executable check, before the all-features loop.
+- Current-tree verification: `grep -n "all-features --no-run" docs/issues/open/3171-2392-flaky-udp-listener-release-test/manual-verification-evidence.md` finds the second selection; the commands were not run, because V3 follows the fix.
+- Resolution reference: docs(issues): [#3171] select the all-features binary separately for the recheck
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F24 - last-updated-utc and the progress log stop at 2026-12-03 22:03 again
+
+- PR number: 3172
+- Source review ID: 6246958822
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3172#discussion_r4845725330
+- Concern: The spec and the EPIC changed several times after their last log line and `last-updated-utc`.
+- Solution: Added a spec log line for the later review rounds and one for this round, refreshed `last-updated-utc` in the spec and the EPIC, and added EPIC log lines for the order 12 changes and for AC1, which is DONE again after the maintainer linked #3171.
+- Current-tree verification: `grep -n "last-updated-utc" docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md docs/issues/open/2392-test-isolation/EPIC.md` shows 2026-12-09 stamps.
+- Resolution reference: docs(issues): [#3171] log the later review rounds and refresh last-updated-utc in the spec and the EPIC
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-03 21:58 UTC - Started audit.
@@ -347,6 +403,8 @@ F1-F5 come from CodeRabbit review 6179138267. F6-F11 come from da2ce7's review 6
 - 2026-12-03 23:28 UTC - Added F20 and committed its fix.
 - 2026-12-03 23:31 UTC - Pushed the F20 fix and audit row and replied on the thread (already resolved).
 - 2026-12-03 23:31 UTC - Anchored F20 to review 6180470991 with Thread state NON_RESOLVABLE: the validator rejected the reply, because the source comment is itself a reply and the F19 thread was already resolved.
+- 2026-12-08 18:33 UTC - da2ce7 submitted review 6246958822 (approved, four nits F21-F24) and an ACK of the head; the maintainer ACKed the same head on 2026-12-09 16:14 UTC.
+- 2026-12-09 16:27 UTC - Added F21-F24 and committed their fixes on the maintainer's instruction in this session; the new head makes both ACKs stale.
 
 ## Completion Rules
 
