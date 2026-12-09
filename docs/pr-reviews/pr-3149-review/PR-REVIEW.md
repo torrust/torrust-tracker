@@ -597,7 +597,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - Current-tree verification: Read the checklist of `.claude/skills/open-pull-request/SKILL.md` at the head.
 - Resolution reference: docs(issues): add the closed-spec exception to the open-pull-request checklist
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3149#discussion_r4857197988
 
 ## Processing Log
 
@@ -614,6 +614,7 @@ Rows F1 to F3 come from the first CodeRabbit review (the replies to them were po
 - 2026-12-08 21:14 UTC - Round 6 started with the maintainer's permission ("Yes, fix it", 2026-12-08), after five rounds of fixes: CodeRabbit review 6248167481 (19:43 UTC) is a follow-up on the F37 thread (F39).
 - 2026-12-08 21:18 UTC - Round 6: fix pushed (`docs(pr-reviews): record review round 6 of PR 3149`), reply posted on the F37 thread, `validate-audit-record.py --pr-number 3149 --base torrust/develop` (run with the bot token) printed status ok, 39 rows, 0 failures.
 - 2026-12-09 13:24 UTC - Round 7 started with the maintainer's permission ("Yes, fix it"), after six rounds of fixes: CodeRabbit review 6248175960 (2026-12-08 19:43 UTC) is a follow-up on the F32 thread (F40). Two other follow-ups of that evening (comments 4846662335 on F30 and 4846663964 on F33) asked for nothing that was not already done and got a reply with evidence, without a row.
+- 2026-12-09 13:29 UTC - Round 7: fix pushed (`docs(issues): add the closed-spec exception to the open-pull-request checklist`, `docs(pr-reviews): record review round 7 of PR 3149`), reply posted on the F32 thread, `validate-audit-record.py --pr-number 3149 --base torrust/develop` (run with the bot token) printed status ok, 40 rows, 0 failures.
 
 ## Completion Rules
 
