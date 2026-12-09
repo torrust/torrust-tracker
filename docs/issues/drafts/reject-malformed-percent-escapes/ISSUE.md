@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/reject-malformed-percent-escapes/ISSUE.md
 branch: "{issue-number}-reject-malformed-percent-escapes-spec"
 related-pr: null
-last-updated-utc: "2026-12-08 19:45"
+last-updated-utc: "2026-12-09 16:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -113,6 +113,10 @@ the scrape path accepts the malformed hash too. Outcome: **Reproduced**.
 ## Design
 
 ### Decision points
+
+The maintainer accepted every recommendation below on 2026-12-09 (see
+[Open Questions for the Maintainer](#open-questions-for-the-maintainer)). The column keeps its name;
+each row is now the decision.
 
 | ID | Question | Recommendation |
 | -- | -------- | -------------- |
@@ -218,12 +222,12 @@ Follows [`.claude/skills/fix-bug/SKILL.md`](../../../../.claude/skills/fix-bug/S
 ## Implementation Plan
 
 Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`. Implementation starts only after this
-specification is merged and the maintainer answered D1 to D5.
+specification is merged. The maintainer answered D1 to D5 on 2026-12-09.
 
 | ID | Status | Task | Notes / Expected Output |
 | -- | ------ | ---- | ----------------------- |
 | T0 | DONE   | Reproduce on the real tracker | V1 recorded in `manual-verification-evidence.md`, outcome Reproduced |
-| T1 | TODO   | Spec PR reviewed and merged; issue created; spec moved to `docs/issues/open/` | Maintainer answers D1 to D5 |
+| T1 | TODO   | Spec PR reviewed and merged; issue created; spec moved to `docs/issues/open/` | D1 to D5 answered 2026-12-09; waiting for the merge |
 | T2 | TODO   | Regression tests, seen red, in small increments | One increment per test group (decoder cases, query-level reasons, contract test). For each: smallest behavior-focused test with the `write-unit-test` skill, a prose-first Arrange-Act-Assert design review recorded in the task evidence, a commit, then the next. Failing output recorded. Stop for maintainer review after the last increment, before final verification and the fix |
 | T3 | TODO   | Fix: shared strict decoder, typed errors, failure reasons, `ip` decoder moved (D2) | A separate `fix` commit; no test edited in it except to adapt the error type |
 | T4 | TODO   | Green run and V2 recheck | Tests pass; V1 repeated on the fixed build with the refusal text |
@@ -242,7 +246,7 @@ specification is merged and the maintainer answered D1 to D5.
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/reject-malformed-percent-escapes/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
+- [x] Spec reviewed and approved by user/maintainer (ACK on PR #3181 at `2d9d60aee`; open questions answered 2026-12-09)
 - [ ] GitHub issue created and issue number added to this spec
 - [ ] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
@@ -259,13 +263,14 @@ specification is merged and the maintainer answered D1 to D5.
 - 2026-12-08 19:20 UTC - Claude Code (Sonnet 5.5) - Draft written; bug reproduced on the real tracker at `eb9439295` - [`manual-verification-evidence.md`](manual-verification-evidence.md)
 - 2026-12-08 19:30 UTC - Claude Code (Sonnet 5.5) - Review round 1 (CodeRabbit, 4 minor findings): test-development loop added to T2, completion-review outcomes defined, scrape recheck requires the zero-count entry, rejection counter stated as not a gate
 - 2026-12-08 19:45 UTC - Claude Code (Sonnet 5.5) - Review round 2 (CodeRabbit, 2 minor findings): focused validation for the red T2 increments defined as the recorded red run
+- 2026-12-09 16:51 UTC - Claude Code (Opus 5.5) - Maintainer answered the open questions: D1 to D5 as recommended, standalone issue (not a child of EPIC #1347)
 
 ## Acceptance Criteria
 
 - [ ] AC1: An announce with a malformed escape in `info_hash` or in `peer_id` is answered with a `failure reason` that names the parameter; no peer is stored.
 - [ ] AC2: A scrape with a malformed escape in an `info_hash` within the cap is answered with a `failure reason`.
 - [ ] AC3: Well-formed values, including every lower-case and upper-case hexadecimal escape and raw unreserved bytes, decode as before (existing tests unchanged).
-- [ ] AC4: The escape rule exists in one place; the `ip` parameter keeps its message and behavior (if D2 is accepted).
+- [ ] AC4: The escape rule exists in one place; the `ip` parameter keeps its message and behavior (D2).
 - [ ] AC5: The failure reason follows the client error text ADR (bad request class, echo within 64 characters, escaped).
 - [ ] AC6: The regression tests were seen red before the fix and green after it, and V1 was rechecked like for like (V2).
 - [ ] `linter all` exits with code `0`
@@ -306,13 +311,22 @@ specification is merged and the maintainer answered D1 to D5.
 
 ## Open Questions for the Maintainer
 
+All questions were answered by the maintainer on 2026-12-09; each answer is the recommendation.
+
 1. D1: the error shape (distinct variants, a new `InfoHashDecodeError`) as recommended?
+   **Answer:** yes, new distinct errors.
 2. D2: also move the `ip` decoder onto the shared rule?
+   **Answer:** yes, one shared escape check used by `ip`, `info_hash` and `peer_id`, done in this
+   issue; the `ip` behavior and message stay unchanged.
 3. D3: accept the breaking change of the public decoder error type?
+   **Answer:** yes, accept the break.
 4. D4: echo the client's value in the reason, with the 64-character limit?
+   **Answer:** yes, echo it with `echo()`.
 5. D5: no ADR amendment and no inventory row?
-6. Is this a standalone issue or a child of EPIC #1347? None is established here, so the draft folder
-   has no EPIC prefix.
+   **Answer:** no amendment and no inventory row; the issue and this spec are the record.
+6. Is this a standalone issue or a child of EPIC #1347?
+   **Answer:** standalone. EPIC #1347 is only about code coverage, so the spec keeps `epic: null` and
+   the folder in `docs/issues/open/` gets no EPIC prefix.
 
 ## Implementation Completion Review
 
