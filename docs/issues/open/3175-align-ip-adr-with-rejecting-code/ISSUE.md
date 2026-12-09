@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: draft
+status: planned
 priority: p2
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md
-branch: "{issue-number}-align-ip-adr-with-rejecting-code-spec"
+github-issue: 3175
+spec-path: docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md
+branch: "3175-align-ip-adr-with-rejecting-code-spec"
 related-pr: null
-last-updated-utc: "2026-12-03 18:07"
+last-updated-utc: "2026-12-04 07:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -27,14 +27,14 @@ semantic-links:
     - packages/http-core/src/services/announce.rs
     - packages/http-protocol/src/v1/services/peer_ip_resolver.rs
     - packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs
-    - docs/issues/drafts/align-ip-adr-with-rejecting-code/manual-verification-evidence.md
+    - docs/issues/open/3175-align-ip-adr-with-rejecting-code/manual-verification-evidence.md
     - packages/configuration/docs/migrate-v2-to-v3.md
     - docs/issues/closed/1987-add-config-option-to-use-ip-from-announce-query-string/ISSUE.md
 ---
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Align the HTTP announce `ip` ADR with the code and reject an empty `ip=`
+# Issue #3175 - Align the HTTP announce `ip` ADR with the code and reject an empty `ip=`
 
 ## Goal
 
@@ -419,10 +419,10 @@ final verification and commit.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/align-ip-adr-with-rejecting-code/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Folder-style spec drafted in `docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md` (drafted in `docs/issues/drafts/` and moved here)
+- [x] Spec reviewed and approved by user/maintainer (PR #3142, ACKs of the maintainer and da2ce7 at its last head)
+- [x] GitHub issue created and issue number added to this spec (#3175)
+- [x] Spec-only PR merged into `develop` before implementation (PR #3142, merged 2026-12-04)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -456,6 +456,7 @@ final verification and commit.
 - 2026-12-03 18:07 UTC - Claude Code (Claude Opus 5.5) - The answers to open questions 7 and 8 and the libtorrent evidence were recorded in PR comment 7387631554 (posted by the bot at 2026-12-03 18:06 UTC, after the push of review round 5); the Decision subsection, the Decision History row and open questions 7 and 8 point at it.
 - 2026-12-03 21:27 UTC - Claude Code (Claude Opus 5.5) - Review round 6 of PR #3142 (da2ce7, review 6174874899): Background, the Decision section and the Decision History row of the reversal narrow the #1987 conclusion to `event=`. Read literally, the reason describes a client that sends `event=` on a regular announce, which the parser rejects; the reading does not show that it sends `numwant=`, for which a client usually has a value. The entry of 17:56 UTC above states the round 5 wording that this replaces.
 - 2026-12-03 21:29 UTC - Claude Code (Claude Opus 5.5) - Review round 6 of PR #3142 (CodeRabbit, reviews 6175709078 and 6175793931; da2ce7, reviews 6174874899 and 6176039561): M1a and M1b give each case its own `info_hash` (as V1 did), or clear the store before each case; the round 5 alternative of a distinct `peer_id` and port (entry of 17:58 UTC above) is dropped, because on a shared `info_hash` the peer of an earlier accepted case stays in the torrent and "its torrent holds no peer" would fail for a correct rejection. No new run was made.
+- 2026-12-04 07:20 UTC - Claude Code (Claude Sonnet 5.5) - PR #3142 was merged by the maintainer on 2026-12-04 at 07:17 UTC. The GitHub issue was created as #3175 (the bot token cannot set the issue Type field, so it is unset, as for the sibling issues of the same inventory). The spec moved from `docs/issues/drafts/` to `docs/issues/open/`, its frontmatter (`status`, `github-issue`, `spec-path`, `branch`), its title and its checkpoints now carry the issue number, and the evidence file points at the new path. Nothing else in the spec changed.
 
 ## Acceptance Criteria
 
