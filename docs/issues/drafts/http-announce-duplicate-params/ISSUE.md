@@ -219,8 +219,11 @@ Not applicable (no I/O, no resources). The design questions are about where the 
   package is to be published and external projects may use it, so it stays public and becomes
   fallible (maintainer decision, Q3): it returns an error when the key repeats, so that no public
   method silently returns one of several values. The rustdoc and its first-wins doctest and unit
-  test change. This breaks the signature of a public method of a workspace package
-  (`3.0.0-develop`); the change is noted for the release notes.
+  test change. This breaks the signature of a public method of `torrust-tracker-http-protocol`,
+  an independently versioned package (`0.1.0` in its `Cargo.toml`; `3.0.0-develop` is the tracker
+  binary's version). The notice to consumers is the rustdoc of `get_param` (T5) and the pull
+  request description; the package keeps no changelog and the release process creates no GitHub
+  release for a package. The version bump belongs to the package release, not to this issue.
 - **Not a domain concern.** The repeat is a property of the wire syntax. It never reaches
   `http-core`. The error maps to the same `failure reason` path as every other
   `ParseAnnounceQueryError`.
@@ -281,7 +284,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2  | TODO | Tests, red | The tests of the strategy above; under A the repeat tests fail. | T1 | A: they fail for the stated reason. B: they pass |
 | T3  | TODO | `Query` accessor and announce change (A) | Fallible `get_param` (error on a repeated key), new `ParseAnnounceQueryError` variant, all ten extractors (announce `info_hash` included) use it. | T2 | `cargo test -p torrust-tracker-http-protocol` |
 | T4  | TODO | Contract test | Green against a running HTTP tracker. | T3 | `cargo test -p torrust-tracker-axum-http-server` |
-| T5  | TODO | Documentation | Rustdoc of `Query` (no first-wins doctest under A), of the announce request and of the new variant. | T1 | `cargo doc` for the package builds; review |
+| T5  | TODO | Documentation | Rustdoc of `Query` (no first-wins doctest under A; `get_param` documents that it now fails on a repeated key, as the notice of the breaking change), of the announce request and of the new variant; the pull request description names the breaking change. | T1 | `cargo doc` for the package builds; review |
 | T6  | TODO | ADR inventory row | One row: "Announce: a repeated scalar parameter", the verdict per protocol, this issue linked. | T1 | `linter all`; maintainer review |
 | T7  | TODO | Final recheck | Repeat V1 on the final build and record it as V2. | T3, T4 | New section in `manual-verification-evidence.md` |
 
@@ -404,7 +407,7 @@ UDP parity (rule 7) is not applicable: BEP 15 has a fixed layout and no field ca
 - **The recommendation is a policy choice** under an ADR rule, backed by a pollution argument and a
   disagreement among other trackers, not by evidence about clients. The case for B is recorded.
 - **A public method of `torrust-tracker-http-protocol` changes** (`Query::get_param`). It has no
-  other user in the workspace. Mitigation: the method stays, with a fallible signature, noted for the release notes (Q3).
+  other user in the workspace. Mitigation: the method stays, with a fallible signature, the notice is its rustdoc and the pull request description (T5; Q3).
 - **The sibling specs touch the same extractors.** Mitigation: the table above, and a rebase by
   whoever merges second.
 - **The probe covered one tracker build.** The unit tests, not the probe, are the lasting
