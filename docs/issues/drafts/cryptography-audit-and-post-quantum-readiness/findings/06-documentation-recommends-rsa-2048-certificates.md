@@ -45,8 +45,13 @@ recorded traffic, which can be decrypted later. This is why key exchange
 
 ## Evidence
 
-- S1, tables 2 and 4: RSA and ECDSA are deprecated after 2030 and disallowed after 2035. ML-DSA
-  is the standard post-quantum signature.
+- S1 (the October 2026 edition), table 2: ECDSA and RSA with at least 112 bits of classical
+  security strength, and EdDSA with at least 128 bits, all carry the same transition:
+  "Deprecated after 2030", "Disallowed after 2035". Table 4 gives the same two dates for
+  finite-field and elliptic-curve Diffie-Hellman and for RSA key establishment. The text under
+  table 2 says NIST will deprecate all quantum-vulnerable digital signature algorithms after
+  2030. The dates do not differ by security strength in this edition.
+- S1, table 3 lists ML-DSA and SLH-DSA as the post-quantum signature algorithms.
 
 ## Not verified
 
