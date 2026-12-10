@@ -217,7 +217,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Current-tree verification: Searched the spec for remaining mentions of option A: only the Options table, the rejection note, the reproduction note and AC4 remain, all of which say A is ruled out.
 - Resolution reference: docs(issues): [review] fix: the Key deserialization spec drops option A from its tasks
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F12
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4869145219
 
 ## Processing Log
 
@@ -239,6 +239,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - 2026-12-10 08:15 UTC - Found review `coderabbitai[bot]` 6269284343 (two inline findings, posted 2026-12-09 21:09 UTC, after the round 6 poll and missed by the restart cursor): F10 and F11, both valid. Listed all reviews of the PR before recording this round.
 - 2026-12-10 08:30 UTC - Pushed the F9, F10 and F11 fixes (head da522bf) and replied on the threads; no unresolved thread remains.
 - 2026-12-10 08:45 UTC - Listed all reviews: `coderabbitai[bot]` 6275733812 (reply in the F6 thread, one finding, F12, valid) and 6275793849 (reply in the F11 thread: it confirms the fix and only asks for the audit validation, which passes; no finding).
+- 2026-12-10 08:55 UTC - Pushed the F12 fix (head 048dfbc) and replied in the F6 thread, which stays resolved; no unresolved thread remains.
 
 ## Completion Rules
 
