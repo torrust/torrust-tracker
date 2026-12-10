@@ -21,13 +21,19 @@ to localhost by default.
 
 ## Risk
 
-Low. The health check returns status information and carries no secrets. It matters only if an
-operator exposes it on another interface.
+Low while it stays on localhost. The health check returns status information, and for each
+service it includes the configured `public_url`
+(`packages/axum-health-check-api-server/src/handlers.rs:46`, `resources.rs:18`). If an operator
+puts a tracker key in that URL, for example an `/announce/{key}` address, the response
+discloses the key. So the response is not free of secrets in every configuration, and an
+operator who exposes the endpoint on another interface exposes that too.
 
 ## Ideas for the fix
 
 - Option A: leave it, and document that it is meant for localhost or the container network.
 - Option B: add the same `tls_config` for consistency.
+- In both cases, consider masking a key in `public_url` in the response, as the request logs
+  already do for keys.
 
 The author leans to option A. This is a question for the maintainer more than a defect.
 
@@ -38,4 +44,4 @@ The author leans to option A. This is a question for the maintainer more than a 
 
 ## Not verified
 
-- What the health check response contains in every configuration.
+- Whether `public_url` is validated or masked anywhere before it reaches the response.
