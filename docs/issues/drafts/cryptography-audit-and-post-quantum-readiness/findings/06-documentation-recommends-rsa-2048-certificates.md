@@ -1,4 +1,4 @@
-# Finding 06 - The documentation shows RSA-2048 certificates, and post-quantum certificates do not exist yet
+# Finding 06 - The documentation shows RSA-2048 certificates, and post-quantum certificates are not usable everywhere yet
 
 | Field           | Value                                              |
 | --------------- | -------------------------------------------------- |
@@ -34,8 +34,13 @@ recorded traffic, which can be decrypted later. This is why key exchange
 - Documentation: keep the example, add a note that the key type is the operator's choice and
   that RSA and elliptic-curve certificates are deprecated after 2030.
 - Do not recommend a specific replacement key type until there is a source for it.
-- Watch list: certificate authorities that issue ML-DSA certificates, and `rustls` support for
-  verifying them.
+- Private certificate hierarchies can already use post-quantum signatures:
+  [AWS Private CA issues ML-DSA certificates](https://aws.amazon.com/about-aws/whats-new/2025/11/aws-private-ca-post-quantum-digital-certificates/)
+  (announced 2025-11-10), and `rustls` 0.23.46 has ML-DSA signing keys in its `aws-lc-rs`
+  provider (`src/crypto/aws_lc_rs/sign.rs`). Before recommending it, test that the tracker's
+  build loads an ML-DSA certificate and key, and that clients can verify it.
+- Public certificates are the part to watch: certificate authorities trusted by browsers and
+  BitTorrent clients that issue ML-DSA certificates.
 - The test fixtures need no change.
 
 ## Evidence
@@ -46,5 +51,6 @@ recorded traffic, which can be decrypted later. This is why key exchange
 ## Not verified
 
 - Which key type to recommend instead of RSA-2048. **No source yet.**
-- Whether any public certificate authority issues post-quantum certificates, and whether
-  `rustls` verifies them.
+- Whether any public certificate authority issues post-quantum certificates.
+- Whether the tracker's build of `rustls` loads and serves an ML-DSA certificate, and which
+  clients verify one. Only the presence of the code in the `rustls` source was checked.
