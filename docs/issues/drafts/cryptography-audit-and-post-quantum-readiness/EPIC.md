@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-10 13:01"
+last-updated-utc: "2026-12-10 13:17"
 semantic-links:
   skill-links:
     - create-issue
@@ -37,11 +37,13 @@ part that is ours to do.
 ## Why This Is Needed
 
 On 2026-12-02 the NSA told owners of national security systems to accelerate the move to
-post-quantum cryptography, after AI laboratories privately disclosed findings that affect some
-cryptography in use today (S3, not read in primary form). On 2026-12-03 NIST said it remains
-confident in its post-quantum standards and will soon publish a more aggressive deprecation
-timeline for the older algorithms (S2). The current official dates deprecate RSA, ECDSA, EdDSA
-and elliptic-curve Diffie-Hellman after 2030 and disallow them after 2035 (S1).
+post-quantum cryptography (S3, not read in primary form). On 2026-12-03 NIST published a
+statement that refers to recent reports from Anthropic and the NSA. It says that organizations
+should "aggressively accelerate" their planned transition to post-quantum cryptography, that
+NIST is assessing how long the quantum-vulnerable standards stay adequate, and that it will
+soon release a revised and more aggressive deprecation timeline (S2). The statement names no
+affected algorithm. The current official dates deprecate RSA, ECDSA, EdDSA and elliptic-curve
+Diffie-Hellman after 2030 and disallow them after 2035 (S1).
 
 The tracker is not a national security system, but it is a network server that operators run for
 years. The first step every agency recommends is the same: an inventory of where cryptography is
@@ -109,7 +111,8 @@ Decided by the maintainer on 2026-12-10. The next tracker release is not delayed
 
 - The findings above.
 - When the work is planned: a maintained cryptography inventory in `docs/security/`, and an ADR
-  that says how the tracker chooses and replaces cryptographic algorithms.
+  that says how the tracker chooses and replaces cryptographic algorithms. The usual name for
+  that ability is cryptographic agility: replacing an algorithm without redesigning the system.
 
 ### Out of Scope
 
@@ -148,7 +151,7 @@ reviewer knows how much to trust each line.
 | ID  | Source                                                                                                                                                                                                                             | Read                                                         |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | S1  | [NIST IR 8547, Transition to Post-Quantum Cryptography Standards](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf), October 2026                                                                                        | PDF text, relevant sections, by a subagent                   |
-| S2  | [NIST statement on implications of recent research on cryptographic security](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security), 2026-12-03                                             | Page, as a summary                                           |
+| S2  | [NIST statement on implications of recent research on cryptographic security](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security), 2026-12-03                                             | Page, as a summary; re-read on 2026-12-10 by a subagent |
 | S3  | [NSA press release, 2026-12-02](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) and advisory PP-26-4956 | **Not read.** The site refused automated access; known only from press coverage |
 | S4  | [RFC 10024, Post-Quantum Traditional Hybrid Key Agreement Mechanisms for TLS 1.3](https://www.rfc-editor.org/info/rfc10024), August 2026                                                                                           | Page, abstract by the author, body by a subagent             |
 | S5  | [NIST FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard](https://csrc.nist.gov/pubs/fips/203/final), 2024-08-13                                                                                                  | Publication page and abstract                                |
@@ -259,6 +262,10 @@ the model that produced them.
 - 2026-12-10 13:01 UTC - Claude Code (Claude Fable 5.2) - Applied the findings of the reviews of pull
   request #3217 (CodeRabbit and Claude). The audit record is
   `docs/pr-reviews/pr-3217-review/PR-REVIEW.md`. - [Findings](#findings)
+- 2026-12-10 13:17 UTC - Claude Code (Claude Fable 5.2) - Re-read the NIST statement (S2) and corrected
+  "Why This Is Needed" to say what it says: the recent reports come from Anthropic and the NSA,
+  and no algorithm is named. Named cryptographic agility as the subject of the planned policy
+  ADR. - [Why This Is Needed](#why-this-is-needed)
 
 ## Acceptance Criteria
 
