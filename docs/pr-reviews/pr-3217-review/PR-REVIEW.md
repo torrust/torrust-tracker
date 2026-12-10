@@ -63,6 +63,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F15 | review-finding:pr-3217-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3217-f16 | coderabbitai[bot] | Minor | security | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3217-f17 | coderabbitai[bot] | Minor (inferred) | correctness | RE_RAISE_OF:F10 | FIXED | RESOLVED |
+| F18 | review-finding:pr-3217-f18 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3217-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -287,6 +289,32 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872978904
 
+### F18 - The verification of F3 matches the audit record itself
+
+- PR number: 3217
+- Source review ID: 6280815415
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4873113844
+- Concern: The recorded command searches `docs` for the removed word, and this audit record now contains it, so the command no longer finds nothing.
+- Solution: The verification of F3 checks the dictionary directly and excludes this audit record from the search of `docs`.
+- Current-tree verification: Ran both commands of the corrected entry: the count in `project-words.txt` is 0 and the search with the exclusion prints nothing.
+- Resolution reference: docs(pr-reviews): correct two verification entries in the PR #3217 audit
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4873200766
+
+### F19 - The audit cites rustls 0.23.46 but the lock file has 0.23.47
+
+- PR number: 3217
+- Source review ID: 6280815415
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4873113862
+- Concern: `Cargo.lock` locks `rustls` 0.23.47, so the source inspection recorded for F10 did not verify the version the tracker uses.
+- Solution: The inventory was made on a commit that locked 0.23.46; `develop` updated afterwards. The inventory now records the newer version and that the cited files are unchanged, finding 06 names 0.23.47, and the verification of F10 cites 0.23.47. The source list keeps the 0.23.46 documentation links, which are the pages that were read.
+- Current-tree verification: `grep -A1 'name = "rustls"' Cargo.lock` shows 0.23.47. `diff -rq` of the two `src` trees in the local cargo registry lists nine files, none of them the three the draft cites; `cmp` on `src/server/hs.rs` and `diff` on the two `aws_lc_rs` files print nothing.
+- Resolution reference: docs(issues): record that the lock file now has rustls 0.23.47 and the cited sources are unchanged
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4873201206
+
 ## Processing Log
 
 - 2026-12-10 13:09 UTC - Started audit. Two reviews hold findings: 6280183523 by `claude[bot]`, which the
@@ -303,6 +331,11 @@ deliver findings through GitHub and have no repository-artifact obligation.
   The other five accept the fixes and ask for the audit validation or a documentation check;
   both had already run, so they hold no finding. The F10 thread was already resolved when the
   follow-up arrived; the reply for F17 is posted on it.
+- 2026-12-10 13:41 UTC - Second round: review 6280815415 by `coderabbitai[bot]` holds two findings on this
+  record, F18 and F19. Correction: the `Current-tree verification` fields of F3 and F10 were
+  rewritten in place. F3 had cited a search of `docs` that this record itself matches, and F10
+  had cited `rustls` 0.23.46 as the locked version. Review 6280643811 and comment 4872971846 by
+  the same reviewer accept the F12 fix and hold no finding.
 
 ## Completion Rules
 
