@@ -36,7 +36,7 @@ recorded traffic, which can be decrypted later. This is why key exchange
 - Do not recommend a specific replacement key type until there is a source for it.
 - Private certificate hierarchies can already use post-quantum signatures:
   [AWS Private CA issues ML-DSA certificates](https://aws.amazon.com/about-aws/whats-new/2025/11/aws-private-ca-post-quantum-digital-certificates/)
-  (announced 2025-11-10), and `rustls` 0.23.46 has ML-DSA signing keys in its `aws-lc-rs`
+  (announced 2025-11-10), and `rustls` 0.23.47 has ML-DSA signing keys in its `aws-lc-rs`
   provider (`src/crypto/aws_lc_rs/sign.rs`). Before recommending it, test that the tracker's
   build loads an ML-DSA certificate and key, and that clients can verify it.
 - Public certificates are the part to watch: certificate authorities trusted by browsers and

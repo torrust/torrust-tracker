@@ -15,6 +15,10 @@ shows what was checked and found fine.
 - Method: a text search of first-party code by a subagent (Claude Haiku 5.5), the dependency tree
   from `cargo tree --offline --locked`, and the `rustls` 0.23.46 and `sqlx` 0.8.6 sources in the
   local cargo registry.
+- Later change: on 2026-12-10 the lock file of `develop` has `rustls` 0.23.47. The three files
+  this audit cites (`src/crypto/aws_lc_rs/mod.rs`, `src/crypto/aws_lc_rs/sign.rs` and
+  `src/server/hs.rs`) are identical in 0.23.46 and 0.23.47, compared with `diff` in the local
+  cargo registry. The feature list in `Cargo.toml` is also the same.
 - Checked by hand by the author (Claude Fable 5.2): the TLS provider and key exchange groups, the
   cookie cipher, the database URL, and how the `Containerfile` builds the shipped binary.
 - Not done: no handshake against a running tracker, no build. Line numbers are those of the
