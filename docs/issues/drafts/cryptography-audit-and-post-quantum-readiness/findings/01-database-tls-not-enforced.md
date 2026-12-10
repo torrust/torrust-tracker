@@ -33,9 +33,12 @@ connection, so only operators who chose MySQL or PostgreSQL are affected.
 ## Decided
 
 - **Handled in public, as hardening** (maintainer, 2026-12-10). The tracker code is public and
-  the gap is evident from reading it. The confidential
-  [vulnerability-remediation process](../../../../security/vulnerability-remediation.md) is for
-  vulnerabilities that are not easy to find by asking an AI model to analyse the code.
+  the gap is evident from reading it. The maintainer's criterion: only vulnerabilities that are
+  not easy to detect by asking an AI model to analyse the code are kept confidential. The
+  [vulnerability-remediation process](../../../../security/vulnerability-remediation.md)
+  states its own scope differently: a vulnerability received through the coordinated-disclosure
+  channel when the finding is not already public. This finding did not arrive through that
+  channel. See the [release plan](../EPIC.md#release-plan) for where the decisions were given.
 - **`mode` is mandatory, with no default** (maintainer, 2026-12-10). Nobody is insecure by
   accident, and nobody is forced into certificates: the operator must choose. `verify_full` as
   the default was considered and not chosen, because it forces a certificate setup on every
