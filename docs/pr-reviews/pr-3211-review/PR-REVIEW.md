@@ -211,7 +211,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - PR number: 3211
 - Source review ID: 6275733812
 - Reviewer finding ID: N/A
-- Source URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4869046670
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3211#pullrequestreview-6275733812
 - Concern: A reply in the F6 thread: T3 still listed option A as an implementation choice, which conflicts with AC4 and the secrecy rule.
 - Solution: Valid: T3 now says "Implement option B" (not for option C); T4 and the ADR note no longer name option A as a candidate.
 - Current-tree verification: Searched the spec for remaining mentions of option A: only the Options table, the rejection note, the reproduction note and AC4 remain, all of which say A is ruled out.
