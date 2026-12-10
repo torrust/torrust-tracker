@@ -76,7 +76,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Extracted the text of the PDF at the S1 URL with `pdftotext -layout`. Table 2: ECDSA `≥ 112 bits`, EdDSA `≥ 128 bits`, RSA `≥ 112 bits`, each with `Deprecated after 2030` and `Disallowed after 2035`. Table 4 gives the same two dates for the three key-establishment rows. Section 4.1.3 says the symmetric standards at the 112-bit security level will be disallowed in 2030.
 - Resolution reference: docs(issues): quote the transition dates of NIST IR 8547 by parameter set in finding 06
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_4872608024
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872846383
 
 ### F2 - Finding 07 cites a comment line, not the query parameter fallback
 
@@ -89,7 +89,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `sed -n 80,100p packages/axum-rest-api-server/src/v1/middlewares/auth.rs` shows both lines; lines 113-114 are the comment.
 - Resolution reference: docs(issues): cite the real query parameter fallback in finding 07
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_4872608038
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872846898
 
 ### F3 - The dictionary gains an unused word
 
@@ -102,7 +102,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -rni unhashed docs` finds nothing, and `linter cspell` passes without the entry.
 - Resolution reference: chore(spelling): drop the unused word unhashed from the project dictionary
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_4872608055
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872847427
 
 ### F4 - The inventory calls finding 07 documentation only
 
@@ -115,7 +115,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read row 9 of the inventory table and the `REST API token comparison` section in `docs/issues/drafts/cryptography-audit-and-post-quantum-readiness/cryptography-inventory.md`.
 - Resolution reference: docs(issues): say in the inventory that finding 07 also removes the token from the URL
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_4872627836
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872847815
 
 ### F5 - The summary says TLS is the only quantum-vulnerable part
 
@@ -128,7 +128,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `sqlx-mysql-0.8.6/src/connection/auth.rs` in the cargo registry: `encrypt_rsa` is called at lines 29 and 54, and returns the clear password when `stream.is_tls` (lines 140-143).
 - Resolution reference: docs(issues): record the MySQL RSA path, the verification policy and the release criterion in the audit EPIC
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_4872627855
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872848314
 
 ### F6 - The draft has no verification policy
 
@@ -141,7 +141,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the `Subissues` section of `docs/issues/drafts/cryptography-audit-and-post-quantum-readiness/EPIC.md`.
 - Resolution reference: docs(issues): record the MySQL RSA path, the verification policy and the release criterion in the audit EPIC
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_4872627868
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872848785
 
 ### F7 - AC1 lets the pre-release changes be skipped
 
@@ -154,7 +154,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the `Acceptance Criteria` section of `docs/issues/drafts/cryptography-audit-and-post-quantum-readiness/EPIC.md`.
 - Resolution reference: docs(issues): record the MySQL RSA path, the verification policy and the release criterion in the audit EPIC
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_4872627879
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872849256
 
 ### F8 - The reverse proxy statement ignores the proxy-to-tracker connection
 
@@ -167,7 +167,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the paragraph after `Why keep the option` in finding 03.
 - Resolution reference: docs(issues): distinguish the two connections of a reverse proxy in finding 03
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_4872627894
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872849796
 
 ### F9 - Moving sqlx to rustls changes the trust store
 
@@ -180,7 +180,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `sqlx-core-0.8.6/Cargo.toml` in the cargo registry: `_tls-rustls-aws-lc-rs` lists `webpki-roots`; only `_tls-rustls-ring-native-roots` lists `rustls-native-certs`.
 - Resolution reference: docs(issues): record that sqlx on rustls with aws-lc-rs uses bundled roots
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_4872627902
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872850288
 
 ### F10 - Post-quantum certificates already exist for private hierarchies
 
@@ -193,7 +193,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: A subagent read the AWS announcement (title `AWS Private CA now supports post-quantum digital certificates`, 2025-11-10). `grep -n ML_DSA rustls-0.23.46/src/crypto/aws_lc_rs/sign.rs` finds the three ML-DSA signing schemes. The reviewer's version number 0.23.44 was not checked; the lock file has 0.23.46.
 - Resolution reference: docs(issues): separate private and public post-quantum certificates in finding 06
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_4872627913
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872850709
 
 ### F11 - Finding 08 cites the wrong lines for key generation
 
@@ -206,7 +206,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -n 'fn random' packages/tracker-core/src/authentication/key/peer_key.rs` gives line 153.
 - Resolution reference: docs(issues): cite the key generator and account for supplied keys in finding 08
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_4872627925
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872851186
 
 ### F12 - A fast hash is not enough for operator-supplied keys
 
@@ -219,7 +219,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `Key::new` at `peer_key.rs:131-142`: it checks the length and the characters only.
 - Resolution reference: docs(issues): cite the key generator and account for supplied keys in finding 08
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_4872627942
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872851598
 
 ### F13 - Not every action is referenced by a version tag
 
@@ -232,7 +232,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -n 'uses:' .github/workflows/testing.yaml` shows `dtolnay/rust-toolchain@stable` at line 57 and version tags elsewhere.
 - Resolution reference: docs(issues): correct moving refs, provenance and the advisory check in finding 10
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_4872627948
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872851964
 
 ### F14 - Release images get a default provenance attestation
 
@@ -245,7 +245,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `sed -n 286,304p .github/workflows/container.yaml` shows the step with `push: true` and no `provenance`, `sbom` or `attests` input. No published image was inspected.
 - Resolution reference: docs(issues): correct moving refs, provenance and the advisory check in finding 10
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_4872627955
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872852406
 
 ### F15 - An advisory policy alone would not run
 
@@ -258,7 +258,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -rn 'cargo deny' .github/workflows contrib/dev-tools/git/hooks` finds only `cargo deny check bans`, in `testing.yaml:162` and `pre-commit.sh:60`.
 - Resolution reference: docs(issues): correct moving refs, provenance and the advisory check in finding 10
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_4872627968
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872852855
 
 ### F16 - The health check response can carry a secret
 
@@ -271,7 +271,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -rn public_url packages/axum-health-check-api-server/src` shows the field in `resources.rs:18` and its source in `handlers.rs:46`.
 - Resolution reference: docs(issues): record that the health check response can disclose a tracker key
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_4872627975
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872853358
 
 ## Processing Log
 
@@ -282,6 +282,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-10 13:09 UTC - Verified the 16 findings against the current tree and the dependency sources, and
   committed the fixes. Thread state is recorded as `RESOLVED` ahead of the replies; the reply
   URLs are filled in after the push.
+- 2026-12-10 13:15 UTC - Pushed the fixes, replied on the 16 threads, recorded the reply URLs and resolved
+  the threads. The validation script reports 16 rows and no failure.
 
 ## Completion Rules
 
