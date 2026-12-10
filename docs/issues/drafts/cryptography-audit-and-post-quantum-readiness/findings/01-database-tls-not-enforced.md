@@ -49,8 +49,8 @@ connection, so only operators who chose MySQL or PostgreSQL are affected.
   break once, when they move from schema 2.0.0. Only those already running a pre-release with
   MySQL or PostgreSQL see a second break. Note: at commit `5664eb176` `Cargo.toml` says
   `3.0.0-develop` and the last tag is `v3.0.0-rc.1`.
-- **It is done before the release** (maintainer, 2026-12-10), together with
-  [finding 03](03-minimum-tls-version-not-decided.md). The other findings wait for the
+- **It is done before the release** (maintainer, 2026-12-10); the EPIC's release plan lists
+  what else is. The other findings wait for the
   following releases, so the release is not delayed. This one goes first because a mandatory
   field is a breaking configuration change and could not be added in a minor schema version
   later.

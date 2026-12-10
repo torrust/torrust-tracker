@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-10 12:28"
+last-updated-utc: "2026-12-10 12:35"
 semantic-links:
   skill-links:
     - create-issue
@@ -83,9 +83,12 @@ author's proposal, not a decision.
 
 Decided by the maintainer on 2026-12-10. The next tracker release is not delayed by this audit.
 
-- **Before the release:** findings 01 and 03. Finding 01 adds a mandatory configuration field,
-  which is a breaking change and cannot wait for a minor schema version. Finding 03 makes TLS
-  1.3 the default minimum, which changes behaviour for clients and belongs in a major version.
+- **Before the release:** findings 01, 03 and the API change of finding 07. Each one breaks
+  something, and a major version is where a breaking change belongs:
+  - Finding 01 adds a mandatory configuration field, which cannot wait for a minor schema
+    version.
+  - Finding 03 makes TLS 1.3 the default minimum, which changes behaviour for clients.
+  - Finding 07 removes the admin token from the URL of the REST API.
 - **After the release** (the maintainer names tracker 4.1.0 and configuration schema 3.1.0):
   the other findings, in the order decided then. None of them was judged critical: each needs a
   precondition (a position on the network path, read access to the database, a compromised
@@ -224,6 +227,9 @@ the model that produced them.
 - 2026-12-10 12:28 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's decision for
   finding 03: TLS 1.3 is the default minimum, with an option to allow TLS 1.2, before the
   release. - [finding 03](findings/03-minimum-tls-version-not-decided.md)
+- 2026-12-10 12:35 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's decision for
+  finding 07: the REST API stops accepting the token in the URL, before the release. -
+  [finding 07](findings/07-rest-api-token-recommendations.md)
 
 ## Acceptance Criteria
 

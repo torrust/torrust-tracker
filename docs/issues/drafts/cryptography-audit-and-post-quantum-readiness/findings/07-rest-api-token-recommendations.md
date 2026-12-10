@@ -1,11 +1,11 @@
 # Finding 07 - The REST API token recipe gives 80 bits, and tokens are accepted in the URL
 
-| Field           | Value                          |
-| --------------- | ------------------------------ |
-| Priority        | Low (author's proposal)        |
-| Type of fix     | Documentation; an API change   |
-| Quantum-related | No                             |
-| Status          | Not started. No issue          |
+| Field           | Value                           |
+| --------------- | ------------------------------- |
+| Priority        | Low (author's proposal)         |
+| Type of fix     | Documentation; an API change    |
+| Quantum-related | No                              |
+| Status          | Not started. Before the release |
 
 Sources are cited by their ID in the [EPIC sources list](../EPIC.md#sources).
 
@@ -45,14 +45,21 @@ of errors, logs and client replies) already dealt with part of this:
 The module documentation of the middleware already says the header is the form that keeps the
 token out of the URL (`packages/axum-rest-api-server/src/v1/middlewares/auth.rs:17-22`).
 
+## Decided
+
+- **The server stops accepting the token in the `token` query parameter, before the next
+  tracker release** (maintainer, 2026-12-10). Only the `Authorization` header is accepted. It
+  is a breaking change of the REST API, and a major version is where it belongs.
+
 ## Ideas for the fix
 
-- Change the recipe to 16 bytes or more (128 bits).
-- Remove the `token` query parameter from the server and accept only the header
-  (`auth.rs:114` is the fallback). This is a breaking change of the REST API: scripts that call
-  `?token=` stop working. It needs its own issue, and a decision on whether it goes before the
-  next release (a major version is where a breaking change belongs) or is announced as
-  deprecated first and removed later.
+- Remove the fallback to the query parameter (`auth.rs:114`). A request with `?token=` and no
+  header is then answered like any request without credentials.
+- Update what still uses the query form: documents, skills, tests and scripts. On 2026-12-10
+  about 40 lines outside `docs/issues/` and `docs/pr-reviews/` still contained `token=`.
+- Upgrade notes: say that `?token=` stops working and show the header form.
+- In the same change or apart: change the token recipe in the README to 16 bytes or more (128
+  bits).
 - Possible later change: refuse to start with the example token outside development. Not
   proposed here.
 
