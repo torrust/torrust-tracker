@@ -56,6 +56,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 | F6 | review-finding:pr-3211-f6 | coderabbitai[bot] | Minor | security | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3211-f7 | coderabbitai[bot] | Minor (inferred) | documentation | RE_RAISE_OF:F5 | FIXED | RESOLVED |
 | F8 | review-finding:pr-3211-f8 | coderabbitai[bot] | Minor | security | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3211-f9 | coderabbitai[bot] | Minor (inferred) | security | RE_RAISE_OF:F6 | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -163,6 +164,19 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4863578654
 
+### F9 - Require redaction for any selected option
+
+- PR number: 3211
+- Source review ID: 6268955458
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3211#pullrequestreview-6268955458
+- Concern: A reply inside the F6 thread (comment r4863402192): the spec still let the maintainer pick option A with an explicit decision although A prints a numeric secret, and AC4 was limited to option B; the `handle-secrets` skill requires every error to exclude the secret.
+- Solution: Valid. Option A is now stated as not acceptable (it stays in the table to record why); Q1 reads "B or C"; AC4 holds for every implemented option; AC1, the verification command and M2 name option B only; the stale option A cost line is removed.
+- Current-tree verification: Read the Options note, Q1, AC1, AC4, the verification plan and the risks list of the spec; `linter markdown` and `linter cspell` pass.
+- Resolution reference: docs(issues): [review] fix: the Key deserialization spec rules out option A
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_F9
+
 ## Processing Log
 
 - 2026-12-09 20:14 UTC - Started audit for review `coderabbitai[bot]` 6268210984 (three inline findings). Review `claude[bot]` 6268132107 ("automated review is disabled" for forks) is not from a listed reviewer account and was not processed. Comment 7564007481 of `josecelano` is an `ACK` of head 9907b208; the pushes of this round make it stale and the head needs a new `ACK`.
@@ -178,6 +192,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - 2026-12-09 20:54 UTC - Pushed the F7 fix and the audit and replied in the F3 thread, which stays resolved; no unresolved thread remains.
 - 2026-12-09 21:01 UTC - Started round 6 for review `coderabbitai[bot]` 6269048260 (one inline finding, F8, valid). The F6 reply URL, left as a placeholder by a failed edit in round 4, was filled in the previous audit commit. The fix was pushed and the thread answered before this audit entry existed; the entry was late because the audit script failed.
 - 2026-12-09 21:01 UTC - Replied on the F8 thread and resolved it; no unresolved thread remains.
+- 2026-12-10 07:42 UTC - Started round 7 for review `coderabbitai[bot]` 6268955458 (a reply in the F6 thread, posted 2026-12-09 20:47 UTC and unread until now; recorded as F9, a re-raise of F6, valid). Checks of head 0c05c65 (CodeRabbit, Docs Lint) pass. The maintainer approved more rounds past the five-round limit.
 
 ## Completion Rules
 

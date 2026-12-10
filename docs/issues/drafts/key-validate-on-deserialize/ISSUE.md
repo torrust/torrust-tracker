@@ -87,14 +87,16 @@ why the type is the right place for it.
 **Recommendation: B.** A is shorter, but the secrecy rule (AC4) fails for a non-string input: a client that sends the
 secret as an unquoted JSON number gets a serde error that prints it, before `TryFrom` runs. In B `deserialize_any` hands every input to the visitor, which accepts
 a string, validates it with `Key::new`, and answers every other scalar with a fixed message (`a key must be a
-string`) that holds no value. The cost is a few dozen lines and an explicit test per scalar kind. If the maintainer
-prefers A, the spec accepts that gap only with an explicit decision recorded here.
+string`) that holds no value. The cost is a few dozen lines and an explicit test per scalar kind. Option A is not
+acceptable as the implementation: the `handle-secrets` skill requires that an error never keep or print a secret, even a
+malformed one, and A cannot meet it for a non-string input. It stays in the table only to record why it was rejected;
+any implemented option must meet AC4.
 
 ## Open Questions
 
 Asked to the maintainer one at a time, in this order. Each has a recommendation.
 
-- **Q1. Which option?** Recommendation: B (see Options); A leaks a numeric secret in its error.
+- **Q1. Which option?** Recommendation: B (see Options). A is ruled out by the secrecy rule (it leaks a numeric secret in its error); the choice is B or C.
 - **Q2. Which message does a rejected key give?** For a string input, serde reports the `ParseKeyError` text
   (`expected 32 characters, got 5`, or the allowed-characters rule) inside its own message, which can add the
   position (`at line 1 column 7`). Recommendation: keep `ParseKeyError` as it is; it never holds the key, so a
@@ -180,13 +182,13 @@ increment. Use a Conventional Commit message with the narrow scope, signed with 
 
 ## Acceptance Criteria
 
-- [ ] AC1 (options A and B; for option C see below): `serde_json::from_str::<Key>` rejects every input `Key::new` rejects, with the same error rules, and
+- [ ] AC1 (option B; for option C see below): `serde_json::from_str::<Key>` rejects every input `Key::new` rejects, with the same error rules, and
   accepts every input `Key::new` accepts.
 - [ ] AC1-C (option C only, replaces AC1 to AC4 and T2 to T3): the hazard is documented in the `Key` rustdoc and in the
   F3 record, and the maintainer confirms no code change.
 - [ ] AC2: `serde_json::from_str::<PeerKey>` rejects a value whose `key` is invalid.
 - [ ] AC3: The serialized form of `Key` and `PeerKey` is unchanged.
-- [ ] AC4: A deserialization error never contains the rejected key, whether the input is a string, a number or another scalar (option B; option A fails the number case, see Options).
+- [ ] AC4: A deserialization error never contains the rejected key, whether the input is a string, a number or another scalar. It holds for every implemented option; option A cannot meet it (see Options).
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -198,7 +200,7 @@ increment. Use a Conventional Commit message with the narrow scope, signed with 
 ### Automatic Checks
 
 - `linter all`
-- `cargo test -p torrust-tracker-core` (the existing key tests; for options A and B also the new unit tests)
+- `cargo test -p torrust-tracker-core` (the existing key tests; for option B also the new unit tests)
 - The pre-push checks
 
 ### Manual Verification Scenarios
@@ -208,7 +210,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID  | Scenario                                         | Human-oriented command/steps                                                                                          | Expected Result                                                                            | Status | Evidence                                     |
 | --- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------ | -------------------------------------------- |
 | M1  | A private tracker still accepts a valid key      | Start a private tracker, add a key through `POST /api/v1/keys`, announce with it                                      | The announce succeeds; nothing changed for the user.                                       | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | A scratch program shows the bypass closed (options A and B only; not run for option C) | Before and after the change, run a throwaway Rust test that deserializes `"x"` as a `Key` (not committed)             | Before: `Ok`. After: `Err` naming the length, without the value.                          | IN_PROGRESS (initial reproduction done) | `manual-verification-evidence.md` section V2 |
+| M2  | A scratch program shows the bypass closed (option B only; not run for option C) | Before and after the change, run a throwaway Rust test that deserializes `"x"` as a `Key` (not committed)             | Before: `Ok`. After: `Err` naming the length, without the value.                          | IN_PROGRESS (initial reproduction done) | `manual-verification-evidence.md` section V2 |
 
 ### Acceptance Verification
 
@@ -224,7 +226,6 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 - **A stored or sent `Key` that is invalid starts to fail to deserialize.** No code deserializes a `Key` today, and
   the database drivers already reject a malformed record through `FromStr`, so no existing data is affected.
   T1 re-checks this before the change.
-- **Option A allocates a `String` per deserialized key.** Negligible for a 32-byte, rarely deserialized value.
 - **The duplicated meaning of `Key` in `tracker-client`** is untouched and may confuse a reader; it is listed as out
   of scope.
 
