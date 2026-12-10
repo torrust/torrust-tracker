@@ -65,6 +65,11 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F17 | review-finding:pr-3217-f17 | coderabbitai[bot] | Minor (inferred) | correctness | RE_RAISE_OF:F10 | FIXED | RESOLVED |
 | F18 | review-finding:pr-3217-f18 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3217-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3217-f20 | da2ce7 | Minor | security | ORIGINAL | FIXED | RESOLVED |
+| F21 | review-finding:pr-3217-f21 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F22 | review-finding:pr-3217-f22 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F23 | review-finding:pr-3217-f23 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F24 | review-finding:pr-3217-f24 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -315,6 +320,71 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4873201206
 
+### F20 - The decision to publish the findings is recorded only for finding 01
+
+- PR number: 3217
+- Source review ID: 6281266178
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4873480027
+- Concern: The draft records the maintainer's decision to handle finding 01 in public; for the other ten it gives only the author's judgement, while `SECURITY.md` asks that vulnerabilities not be reported in public.
+- Solution: The EPIC has a Publication paragraph that records what the maintainer said, for which finding, and that the author applied the criterion to the rest. It says that an explicit confirmation for the whole set is still to be recorded; the maintainer was asked for it.
+- Current-tree verification: Read the `Release Plan` section of the EPIC.
+- Resolution reference: docs(issues): record where the maintainer's decisions were given and the publication criterion
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4873563212
+
+### F21 - Finding 01 describes the remediation document's scope in terms the document does not use
+
+- PR number: 3217
+- Source review ID: 6281266178
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4873480047
+- Concern: `docs/security/vulnerability-remediation.md` scopes the confidential process to a vulnerability received through the coordinated-disclosure channel when the finding is not already public; the finding gave it another scope.
+- Solution: Finding 01 attributes the criterion to the maintainer and quotes the document's own scope.
+- Current-tree verification: `sed -n 12,15p docs/security/vulnerability-remediation.md` shows the scope sentence that the finding now repeats.
+- Resolution reference: docs(issues): attribute the confidentiality criterion to the maintainer in finding 01
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4873563690
+
+### F22 - Two versions in the inventory's column are older than the lock file
+
+- PR number: 3217
+- Source review ID: 6281266178
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4873480057
+- Concern: `Cargo.lock` has `rand` 0.10.5 and `rustls` 0.23.47, and the column reads as current.
+- Solution: The column header names the inventory's commit, and the header notes record both newer versions.
+- Current-tree verification: `grep -A1 'name = "rand"' Cargo.lock` shows 0.10.5 for the 0.10 line. Read the header notes and the table header of the inventory.
+- Resolution reference: docs(issues): mark the inventory's versions as those of its commit
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4873564156
+
+### F23 - The recorded decisions have a date but no source
+
+- PR number: 3217
+- Source review ID: 6281266178
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4873480064
+- Concern: The decisions attributed to the maintainer carry a date but no link or channel.
+- Solution: The Release Plan section names the source once for all of them: the working session of 2026-12-10, which has no public URL, so the draft is their first durable record.
+- Current-tree verification: Read the `Release Plan` section of the EPIC.
+- Resolution reference: docs(issues): record where the maintainer's decisions were given and the publication criterion
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4873564629
+
+### F24 - The pull request description no longer matches the branch
+
+- PR number: 3217
+- Source review ID: 6281266178
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3217#pullrequestreview-6281266178
+- Concern: The description counts 14 new words, states the release plan as it was before three decisions, and does not list the audit record.
+- Solution: Edited the description: 13 words, the audit record listed, and the release plan as the EPIC has it.
+- Current-tree verification: Read the description returned by the GitHub API after the edit.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3217#issuecomment-7588658936
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#issuecomment-7588658936
+
 ## Processing Log
 
 - 2026-12-10 13:09 UTC - Started audit. Two reviews hold findings: 6280183523 by `claude[bot]`, which the
@@ -336,6 +406,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
   rewritten in place. F3 had cited a search of `docs` that this record itself matches, and F10
   had cited `rustls` 0.23.46 as the locked version. Review 6280643811 and comment 4872971846 by
   the same reviewer accept the F12 fix and hold no finding.
+- 2026-12-10 14:07 UTC - Third round: review 6281266178 by `da2ce7` approves the head and holds five
+  findings, F20 to F24. Comment 4873233241 by `coderabbitai[bot]` accepts the F19 fix and holds
+  no finding.
 
 ## Completion Rules
 
