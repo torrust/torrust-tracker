@@ -16,9 +16,14 @@ Several separate points. They may become separate issues:
 - The container build downloads an installer script from the `main` branch of another
   repository and pipes it to `bash`, with no checksum.
 - Base images are referenced by tag, not by digest.
-- GitHub Actions are referenced by version tag, not by commit SHA.
-- Crates and container images are published with tokens. Nothing is signed, and no provenance
-  attestation or SBOM is produced.
+- GitHub Actions are referenced by version tag or by a moving ref, not by commit SHA. For
+  example `actions/checkout@v7.0.1` is a version tag, and `dtolnay/rust-toolchain@stable`
+  (`.github/workflows/testing.yaml:57`) moves whenever that action changes.
+- Crates and container images are published with tokens. Nothing is signed, and no SBOM is
+  produced. The release image build (`.github/workflows/container.yaml:295-302`) uses
+  `docker/build-push-action` with `push: true` and no `provenance`, `sbom` or `attests`
+  input. According to the review of this draft, the action then adds a provenance attestation
+  by default; this was not checked on a published image.
 - `deny.toml` configures no advisory policy.
 
 ## Where
@@ -47,7 +52,9 @@ end in the published image. Users of the image have no way to check where it cam
 - Sign the container images and produce build provenance (for example with the GitHub artifact
   attestation feature). When signing is added, choose the algorithm with the post-quantum
   timeline in mind.
-- Add an advisory policy to `deny.toml`.
+- Add an advisory policy to `deny.toml`, and run it: today the workflow
+  (`.github/workflows/testing.yaml:162`) and the pre-commit hook run only
+  `cargo deny check bans`, so a policy alone would check nothing.
 
 ## Evidence
 
@@ -59,3 +66,4 @@ end in the published image. Users of the image have no way to check where it cam
 
 - The `cargo-binstall` installer's own integrity checks.
 - Which signing tools support post-quantum signatures.
+- Whether the published release images carry a provenance attestation.
