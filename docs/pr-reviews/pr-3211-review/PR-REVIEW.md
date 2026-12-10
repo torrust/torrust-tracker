@@ -60,6 +60,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 | F10 | review-finding:pr-3211-f10 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3211-f11 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3211-f12 | coderabbitai[bot] | Minor (inferred) | security | RE_RAISE_OF:F9 | FIXED | RESOLVED |
+| F13 | review-finding:pr-3211-f13 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -219,6 +220,19 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4869145219
 
+### F13 - The final recheck must be a rejection check
+
+- PR number: 3211
+- Source review ID: 6275993191
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4869257373
+- Concern: The final recheck still said it repeats V2 after the fix, but V2 asserts the bug and fails after the fix; M2 checked only a `Key`, not a `PeerKey`.
+- Solution: Valid: the final recheck section of the evidence file, the M2 row and the bug-fix process line now describe a rejection check: an invalid `Key` and an invalid `PeerKey` must each return `Err` with no rejected value in the error.
+- Current-tree verification: Read the final recheck section, the M2 row and the bug-fix process line; `linter markdown` and `linter cspell` pass.
+- Resolution reference: docs(issues): [review] fix: the final recheck of the Key deserialization spec is a rejection check
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_F13
+
 ## Processing Log
 
 - 2026-12-09 20:14 UTC - Started audit for review `coderabbitai[bot]` 6268210984 (three inline findings). Review `claude[bot]` 6268132107 ("automated review is disabled" for forks) is not from a listed reviewer account and was not processed. Comment 7564007481 of `josecelano` is an `ACK` of head 9907b208; the pushes of this round make it stale and the head needs a new `ACK`.
@@ -240,6 +254,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - 2026-12-10 08:30 UTC - Pushed the F9, F10 and F11 fixes (head da522bf) and replied on the threads; no unresolved thread remains.
 - 2026-12-10 08:45 UTC - Listed all reviews: `coderabbitai[bot]` 6275733812 (reply in the F6 thread, one finding, F12, valid) and 6275793849 (reply in the F11 thread: it confirms the fix and only asks for the audit validation, which passes; no finding).
 - 2026-12-10 08:55 UTC - Pushed the F12 fix (head 048dfbc) and replied in the F6 thread, which stays resolved; no unresolved thread remains.
+- 2026-12-10 09:10 UTC - Started round 9 for review `coderabbitai[bot]` 6275993191 (one inline finding, F13, valid). Checks of head d2a0374 (CodeRabbit, Docs Lint) pass. Listed all reviews before recording.
 
 ## Completion Rules
 

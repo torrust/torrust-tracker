@@ -126,7 +126,7 @@ Light form (see Q4), following [fix-bug](../../../../.claude/skills/fix-bug/SKIL
   [`manual-verification-evidence.md`](manual-verification-evidence.md) (V2): an invalid key and a `PeerKey` holding one
   both deserialize today, and a JSON number secret shows the gap of option A.
 - Regression-test boundary: the unit tests of `peer_key.rs` (T2), red first.
-- Fix, green evidence and final recheck: T3, then M2 again. Evidence goes in `manual-verification-evidence.md`.
+- Fix, green evidence and final recheck: T3, then M2 again as a rejection check (both inputs must return `Err`, with no rejected value in the error). Evidence goes in `manual-verification-evidence.md`.
 
 ## Regression Test Strategy
 
@@ -210,7 +210,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID  | Scenario                                         | Human-oriented command/steps                                                                                          | Expected Result                                                                            | Status | Evidence                                     |
 | --- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------ | -------------------------------------------- |
 | M1  | A private tracker still accepts a valid key      | Start a private tracker, add a key through `POST /api/v1/keys`, announce with it                                      | The announce succeeds; nothing changed for the user.                                       | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | A scratch program shows the bypass closed (option B only; not run for option C) | Before and after the change, run a throwaway Rust test that deserializes `"x"` as a `Key` (not committed)             | Before: `Ok`. After: `Err` naming the length, without the value.                          | IN_PROGRESS (initial reproduction done) | `manual-verification-evidence.md` section V2 |
+| M2  | A scratch program shows the bypass closed (option B only; not run for option C) | Before and after the change, run a throwaway Rust test that deserializes an invalid value as a `Key` and as a `PeerKey` (not committed) | Before: `Ok` for both. After: `Err` for both, naming the length or the rule, and the error holds no rejected value. | IN_PROGRESS (initial reproduction done) | `manual-verification-evidence.md` section V2 |
 
 ### Acceptance Verification
 

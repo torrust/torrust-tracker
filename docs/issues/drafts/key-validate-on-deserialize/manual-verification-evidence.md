@@ -93,4 +93,6 @@ Not run yet: it runs after the implementation (spec-only PR).
 
 ## Final recheck
 
-Not run yet: it repeats V2 after the fix and records the green output.
+Not run yet: after the fix it runs the V2 inputs as a rejection check. An invalid `Key` and an invalid `PeerKey` must each
+return `Err`, and the recorded error must not contain the rejected value. The V2 test itself is not rerun, because it
+asserts the bug and fails after the fix.
