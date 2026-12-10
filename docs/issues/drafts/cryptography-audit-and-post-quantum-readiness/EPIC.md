@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-10 13:17"
+last-updated-utc: "2026-12-10 14:02"
 semantic-links:
   skill-links:
     - create-issue
@@ -86,6 +86,20 @@ author's proposal, not a decision.
 ## Release Plan
 
 Decided by the maintainer on 2026-12-10. The next tracker release is not delayed by this audit.
+
+Source of the decisions: every decision that this draft attributes to the maintainer was given
+on 2026-12-10 in the working session between the maintainer and the agent that wrote the draft
+(Claude Code). That conversation has no public URL, so this draft is the first durable record
+of them. The maintainer's review of pull request #3217 is where they can be confirmed or
+corrected.
+
+Publication: the findings are public on purpose. On 2026-12-10, asked about finding 01, the
+maintainer gave this criterion: the tracker code is public, and only vulnerabilities that are
+not easy to detect by asking an AI model to analyse the code are kept confidential. He gave it
+for finding 01. The author applied the same criterion to the other ten findings, because all of
+them come from reading the public code and the public sources of its dependencies. The
+maintainer then asked for this draft to be opened as a public pull request. An explicit
+confirmation for the whole set is still to be recorded here.
 
 - **Before the release:** findings 01, 03 and the API change of finding 07. Each one breaks
   something, and a major version is where a breaking change belongs:
@@ -266,6 +280,10 @@ the model that produced them.
   "Why This Is Needed" to say what it says: the recent reports come from Anthropic and the NSA,
   and no algorithm is named. Named cryptographic agility as the subject of the planned policy
   ADR. - [Why This Is Needed](#why-this-is-needed)
+- 2026-12-10 14:02 UTC - Claude Code (Claude Fable 5.2) - Applied the review by `da2ce7` of pull request
+  #3217: recorded where the maintainer's decisions were given and the publication criterion,
+  attributed that criterion to the maintainer in finding 01, and marked the inventory's versions
+  as those of its commit. - [Release Plan](#release-plan)
 
 ## Acceptance Criteria
 
