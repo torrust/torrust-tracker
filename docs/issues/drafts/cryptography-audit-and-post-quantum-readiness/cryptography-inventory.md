@@ -19,6 +19,9 @@ shows what was checked and found fine.
   this audit cites (`src/crypto/aws_lc_rs/mod.rs`, `src/crypto/aws_lc_rs/sign.rs` and
   `src/server/hs.rs`) are identical in 0.23.46 and 0.23.47, compared with `diff` in the local
   cargo registry. The feature list in `Cargo.toml` is also the same.
+- The versions in this document are those of the commit above. On 2026-12-10 the lock file of
+  `develop` also has `rand` 0.10.5 where this document says 0.10.4; the `rand` source was not
+  compared.
 - Checked by hand by the author (Claude Fable 5.2): the TLS provider and key exchange groups, the
   cookie cipher, the database URL, and how the `Containerfile` builds the shipped binary.
 - Not done: no handshake against a running tracker, no build. Line numbers are those of the
@@ -30,7 +33,7 @@ of 128 bits or more.
 
 ## Inventory
 
-| #   | Where                            | Algorithm and library today                                              | Quantum-vulnerable         | Finding                                                                                                          |
+| #   | Where                            | Algorithm and library, at the commit above                               | Quantum-vulnerable         | Finding                                                                                                          |
 | --- | -------------------------------- | ------------------------------------------------------------------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | 1   | HTTPS: HTTP tracker and REST API | `rustls` 0.23.46, `aws-lc-rs` 1.19.0, TLS 1.2 and 1.3, default settings   | Yes, key exchange          | [02](findings/02-tls-provider-implicit-and-hybrid-not-preferred.md), [03](findings/03-minimum-tls-version-not-decided.md) |
 | 2   | Health check API                 | No TLS option                                                            | Nothing to migrate         | [11](findings/11-health-check-api-has-no-tls.md)                                                                 |
