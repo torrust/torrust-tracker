@@ -62,6 +62,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F14 | review-finding:pr-3217-f14 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3217-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3217-f16 | coderabbitai[bot] | Minor | security | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3217-f17 | coderabbitai[bot] | Minor (inferred) | correctness | RE_RAISE_OF:F10 | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -273,6 +274,19 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872853358
 
+### F17 - Finding 06 still says the tracker can do nothing with post-quantum certificates
+
+- PR number: 3217
+- Source review ID: 6280498514
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3217#pullrequestreview-6280498514
+- Concern: After the F10 fix, the Problem section still said that the tracker can do nothing about post-quantum signatures in certificates, while the Ideas section says that support has not been tested.
+- Solution: The Problem section now states the limitation: whether the tracker can load and serve such a certificate has not been tested.
+- Current-tree verification: Read the Problem section of finding 06; the categorical sentence is gone.
+- Resolution reference: docs(issues): say that post-quantum certificate support in the tracker is untested in finding 06
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872978904
+
 ## Processing Log
 
 - 2026-12-10 13:09 UTC - Started audit. Two reviews hold findings: 6280183523 by `claude[bot]`, which the
@@ -284,6 +298,11 @@ deliver findings through GitHub and have no repository-artifact obligation.
   URLs are filled in after the push.
 - 2026-12-10 13:15 UTC - Pushed the fixes, replied on the 16 threads, recorded the reply URLs and resolved
   the threads. The validation script reports 16 rows and no failure.
+- 2026-12-10 13:24 UTC - `coderabbitai[bot]` answered six threads (reviews 6280498514, 6280500381,
+  6280500513, 6280502724, 6280505067 and 6280511818). One holds a new concern, recorded as F17.
+  The other five accept the fixes and ask for the audit validation or a documentation check;
+  both had already run, so they hold no finding. The F10 thread was already resolved when the
+  follow-up arrived; the reply for F17 is posted on it.
 
 ## Completion Rules
 
