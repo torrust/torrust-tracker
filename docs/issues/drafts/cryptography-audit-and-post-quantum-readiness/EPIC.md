@@ -1,0 +1,247 @@
+---
+schema-version: 1
+doc-type: epic
+status: draft
+epic: null
+github-issue: null
+spec-path: docs/issues/drafts/cryptography-audit-and-post-quantum-readiness/EPIC.md
+epic-owner: null
+last-updated-utc: "2026-12-10 12:18"
+semantic-links:
+  skill-links:
+    - create-issue
+    - add-rust-dependency
+    - handle-secrets
+  related-artifacts:
+    - .claude/skills/create-issue/SKILL.md
+    - .claude/skills/add-rust-dependency/SKILL.md
+    - .claude/skills/handle-secrets/SKILL.md
+    - docs/issues/drafts/cryptography-audit-and-post-quantum-readiness/cryptography-inventory.md
+    - docs/security/README.md
+---
+
+<!-- skill-link: create-issue -->
+
+# EPIC #[To be assigned] - Audit the tracker's cryptography and prepare it for post-quantum migration
+
+> **Stage: preliminary inventory.** This draft lists the problems found and some ideas to solve
+> them. It does not plan the work yet. It deviates from the EPIC template on purpose: there are
+> no subissues, phases or detailed acceptance criteria. Each finding becomes an issue with its
+> own spec when work on it starts.
+
+## Goal
+
+Know every place where the tracker uses cryptography, decide for each one what to do, and do the
+part that is ours to do.
+
+## Why This Is Needed
+
+On 2026-12-02 the NSA told owners of national security systems to accelerate the move to
+post-quantum cryptography, after AI laboratories privately disclosed findings that affect some
+cryptography in use today (S3, not read in primary form). On 2026-12-03 NIST said it remains
+confident in its post-quantum standards and will soon publish a more aggressive deprecation
+timeline for the older algorithms (S2). The current official dates deprecate RSA, ECDSA, EdDSA
+and elliptic-curve Diffie-Hellman after 2030 and disallow them after 2035 (S1).
+
+The tracker is not a national security system, but it is a network server that operators run for
+years. The first step every agency recommends is the same: an inventory of where cryptography is
+used (S1, S6). The tracker had none.
+
+## What Was Found
+
+The full list of places is in [cryptography-inventory.md](cryptography-inventory.md), made on
+2026-12-09 at commit `5664eb176`. In short:
+
+- The tracker has very little cryptography of its own. The only quantum-vulnerable part is TLS,
+  and it lives in dependencies (`rustls`, `aws-lc-rs`, `sqlx`, OpenSSL).
+- The most urgent problem is not about quantum computers: database connections do not require or
+  verify TLS.
+- Several other findings are not quantum-related either. They are here because the audit found
+  them.
+
+## Findings
+
+One file per finding, in [findings/](findings/). Each file has the problem, where it is in the
+code, the risk, ideas for the fix, the evidence, and what was not verified. The priority is the
+author's proposal, not a decision.
+
+| #   | Finding                                                                                                                     | Priority | Type of fix                          | Quantum |
+| --- | --------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------ | ------- |
+| 01  | [Database connections do not require or verify TLS](findings/01-database-tls-not-enforced.md)                               | High     | Our change                           | No      |
+| 02  | [TLS provider chosen by accident; hybrid key exchange not preferred](findings/02-tls-provider-implicit-and-hybrid-not-preferred.md) | Medium   | Our change                           | Yes     |
+| 03  | [The minimum TLS version is not a decision](findings/03-minimum-tls-version-not-decided.md)                                 | Medium   | Our change, after an ADR             | Yes     |
+| 04  | [The database driver uses a second TLS library (OpenSSL)](findings/04-database-driver-uses-openssl.md)                      | Low      | Switch a crate feature               | Partly  |
+| 05  | [Database authentication pulls the `rsa` and `md-5` crates](findings/05-database-authentication-pulls-rsa-and-md5.md)       | Low      | Research, then wait upstream         | Partly  |
+| 06  | [Documentation shows RSA-2048 certificates](findings/06-documentation-recommends-rsa-2048-certificates.md)                  | Low      | Documentation; wait for third parties | Yes     |
+| 07  | [REST API token recipe gives 80 bits](findings/07-rest-api-token-recommendations.md)                                        | Low      | Documentation                        | No      |
+| 08  | [HTTP tracker authentication keys are stored in plain text](findings/08-http-tracker-keys-stored-in-plain-text.md)          | Medium   | Our change, with a migration         | No      |
+| 09  | [UDP connection cookie construction](findings/09-udp-connection-cookie-construction.md)                                     | Low      | Research; maybe no change            | No      |
+| 10  | [The build downloads unverified code; releases are not signed](findings/10-build-and-release-supply-chain.md)               | Medium   | Our change                           | No      |
+| 11  | [The health check API has no TLS option](findings/11-health-check-api-has-no-tls.md)                                        | Low      | A decision; maybe no change          | No      |
+
+## Release Plan
+
+Decided by the maintainer on 2026-12-10. The next tracker release is not delayed by this audit.
+
+- **Before the release:** finding 01 only. Its fix adds a mandatory configuration field, which
+  is a breaking change and cannot wait for a minor schema version.
+- **After the release** (the maintainer names tracker 4.1.0 and configuration schema 3.1.0):
+  the other findings, in the order decided then. None of them was judged critical: each needs a
+  precondition (a position on the network path, read access to the database, a compromised
+  third-party repository, or a future quantum computer), and none can be exploited remotely
+  against a default installation. This judgement is the author's, from reading the code.
+- **Proposed, not confirmed:** a short security section in the documentation before the
+  release, which says what is secure, what is not, and how to set the tracker up; and pinning
+  the installer of finding 10, which is a few lines and protects the release image.
+
+## Scope
+
+### In Scope
+
+- The findings above.
+- When the work is planned: a maintained cryptography inventory in `docs/security/`, and an ADR
+  that says how the tracker chooses and replaces cryptographic algorithms.
+
+### Out of Scope
+
+- The info-hash algorithm. SHA-1 is fixed by BitTorrent v1 (S15). Support for BitTorrent v2
+  (S16) is a feature of its own.
+- The 64-bit size of the UDP connection ID. BEP 15 fixes it (S14).
+- Compliance with CNSA 2.0 or FIPS 140. The tracker follows the NIST and IETF recommendations
+  for general use, not the national security profile. **Not confirmed by the maintainer**, and
+  the NSA advisory (S3) was not read in primary form.
+- Other Torrust repositories (index, deployer, demo). Each one needs its own inventory, done from
+  its own checkout.
+- Writing or vendoring cryptographic code. The tracker only configures audited libraries.
+
+## Subissues
+
+None yet. A subissue, with its GitHub issue and its spec, is created when work on a finding
+starts. The finding file is the input for that spec.
+
+## Sources
+
+The findings cite these sources by ID. "Read" says how the source reached this draft, so a
+reviewer knows how much to trust each line.
+
+| ID  | Source                                                                                                                                                                                                                             | Read                                                         |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| S1  | [NIST IR 8547, Transition to Post-Quantum Cryptography Standards](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf), October 2026                                                                                        | PDF text, relevant sections, by a subagent                   |
+| S2  | [NIST statement on implications of recent research on cryptographic security](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security), 2026-12-03                                             | Page, as a summary                                           |
+| S3  | [NSA press release, 2026-12-02](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) and advisory PP-26-4956 | **Not read.** The site refused automated access; known only from press coverage |
+| S4  | [RFC 10024, Post-Quantum Traditional Hybrid Key Agreement Mechanisms for TLS 1.3](https://www.rfc-editor.org/info/rfc10024), August 2026                                                                                           | Page, abstract by the author, body by a subagent             |
+| S5  | [NIST FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard](https://csrc.nist.gov/pubs/fips/203/final), 2024-08-13                                                                                                  | Publication page and abstract                                |
+| S6  | [CISA, NSA and NIST factsheet, Quantum-Readiness: Migration to Post-Quantum Cryptography](https://www.cisa.gov/resources-tools/resources/quantum-readiness-migration-post-quantum-cryptography), 2023-08-21                        | Page; the linked PDF was not read                            |
+| S7  | [`rustls` 0.23.46 documentation, crate features](https://docs.rs/rustls/0.23.46/rustls/)                                                                                                                                           | Page, and the crate source                                   |
+| S8  | [`rustls` 0.23.46, `CryptoProvider`](https://docs.rs/rustls/0.23.46/rustls/crypto/struct.CryptoProvider.html)                                                                                                                      | Page, and the crate source                                   |
+| S9  | [`sqlx` 0.8.6, `MySqlSslMode`](https://docs.rs/sqlx/0.8.6/sqlx/mysql/enum.MySqlSslMode.html)                                                                                                                                       | Page                                                         |
+| S10 | [`sqlx` 0.8.6, `PgSslMode`](https://docs.rs/sqlx/0.8.6/sqlx/postgres/enum.PgSslMode.html)                                                                                                                                          | Page                                                         |
+| S11 | [`sqlx` 0.8.6 feature flags](https://docs.rs/crate/sqlx/0.8.6/features)                                                                                                                                                            | Page                                                         |
+| S12 | [PostgreSQL documentation, SSL Support](https://www.postgresql.org/docs/current/libpq-ssl.html)                                                                                                                                    | Page                                                         |
+| S13 | [RUSTSEC-2023-0071, `rsa`: Marvin Attack](https://rustsec.org/advisories/RUSTSEC-2023-0071.html)                                                                                                                                   | Page                                                         |
+| S14 | [BEP 15, UDP Tracker Protocol for BitTorrent](https://www.bittorrent.org/beps/bep_0015.html)                                                                                                                                       | Page                                                         |
+| S15 | [BEP 3, The BitTorrent Protocol Specification](https://www.bittorrent.org/beps/bep_0003.html)                                                                                                                                      | Page                                                         |
+| S16 | [BEP 52, The BitTorrent Protocol Specification v2](https://www.bittorrent.org/beps/bep_0052.html)                                                                                                                                  | Page                                                         |
+| S17 | [Rust standard library, `DefaultHasher`](https://doc.rust-lang.org/std/hash/struct.DefaultHasher.html)                                                                                                                             | Page                                                         |
+| S18 | [OWASP Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)                                                                                                         | First half of the page                                       |
+| S19 | [GitHub Docs, secure use reference for GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)                                                       | Page                                                         |
+| S20 | [Docker Docs, building best practices](https://docs.docker.com/build/building/best-practices/)                                                                                                                                     | Page                                                         |
+| S21 | [SLSA 1.0, security levels](https://slsa.dev/spec/v1.0/levels)                                                                                                                                                                     | Page. It is retired; version 1.2 is current and was not read |
+| S26 | [NIST SP 800-207, Zero Trust Architecture](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207.pdf), August 2020 | PDF text, section 2.1 |
+
+Background reading. These started the work and are not used as authority, except where a
+finding says so:
+
+| ID  | Source                                                                                                                                                 | Read                |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| S22 | [a16z Frontier, What to make of the panic over AI and cryptography](https://a16zfrontier.substack.com/p/patch-the-planet), 2026-12-05                  | Page, by a subagent |
+| S23 | [Sylvain Kerkour, Cryptographic Right Answers: Post-Quantum Edition](https://kerkour.com/post-quantum-cryptography-recommendations-rust), 2026-04-22   | Page                |
+| S24 | [DigitalOcean, How DigitalOcean is Preparing for Post-Quantum Cryptography](https://www.digitalocean.com/blog/post-quantum-cryptography-at-digitalocean), updated 2026-12-03 | Page, by a subagent |
+| S25 | [VALR, Quantum Computing, AI, and Digital Security](https://blog.valr.com/blog/quantum-ai-crypto-security), December 2026                              | Page, by a subagent |
+
+## Watch List
+
+Items the tracker cannot solve by itself.
+
+| Item                                    | What we wait for                                                                 | What we do meanwhile                                   |
+| --------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Post-quantum TLS certificates           | Certificate authorities that issue ML-DSA certificates, and `rustls` support     | Keep the documentation neutral about the key type      |
+| NIST revised deprecation timeline       | The publication NIST announced on 2026-12-03                                     | Use the IR 8547 dates: deprecated 2030, disallowed 2035 |
+| Guidance for post-quantum TLS           | The next revision of NIST SP 800-52                                              | Follow RFC 10024 (`X25519MLKEM768`)                    |
+| `rustls` and `aws-lc-rs` releases       | Changes to default groups, new hybrid groups, security fixes                     | The dependency updater keeps them current              |
+| `sqlx` TLS and authentication           | Post-quantum key exchange through its TLS backends; fixes in `rsa`               | Findings 04 and 05                                     |
+| BitTorrent v2 info-hash (SHA-256)       | A decision to support BEP 52                                                     | Nothing; SHA-1 here is an identifier fixed by BEP 3    |
+| Findings behind the NSA advisory        | Publication of which algorithms are affected                                     | Re-read the inventory when they are published          |
+
+## Open Questions
+
+Questions about one finding are in its file. These are about the EPIC as a whole:
+
+1. Do the findings that are not quantum-related (07 to 11) stay in this EPIC, or does each
+   become a separate issue outside it?
+2. Does the maintainer confirm that CNSA 2.0 and FIPS 140 are out of scope?
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Preliminary inventory and findings drafted in `docs/issues/drafts/`
+- [ ] Findings reviewed by the maintainer, one at a time
+- [ ] Draft merged
+- [ ] GitHub epic issue created and issue number added to this spec
+- [ ] Subissues created as work starts on each finding
+
+### Progress Log
+
+Append one line per meaningful update. When an AI agent did the work, name its model after the
+agent, for example `GitHub Copilot (Claude Opus 5.5)`, so later reviews can relate outcomes to
+the model that produced them.
+
+- 2026-12-09 17:49 UTC - Claude Code (Claude Fable 5.2) - Drafted the EPIC from a preliminary
+  inventory at commit `5664eb176`. The code search was done by a subagent (Claude Haiku 5.5); the
+  TLS provider, the cookie cipher, the database URL and the container build were checked by hand.
+  Nothing was tested at runtime. - [cryptography-inventory.md](cryptography-inventory.md)
+- 2026-12-09 17:55 UTC - Claude Code (Claude Fable 5.2) - Added the decisions table with the
+  evidence for each decision and the list of sources with how each was read. Nineteen links were
+  fetched and checked against the claim they support; claims the pages did not support were
+  reworded or marked as missing evidence. - [Sources](#sources)
+- 2026-12-10 09:23 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's answer to open
+  question 2: the database TLS gap is handled in public, as hardening. -
+  [finding 01](findings/01-database-tls-not-enforced.md)
+- 2026-12-10 11:55 UTC - Claude Code (Claude Fable 5.2) - Restructured the draft at the
+  maintainer's request: the EPIC is now a short list of findings, each finding has its own file
+  with its ideas and evidence, and the subissues, phases and detailed acceptance criteria were
+  removed until the work is planned. Added source S26. - [Findings](#findings)
+- 2026-12-10 12:09 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's decision for
+  finding 01: the database TLS mode is mandatory, with no default. -
+  [finding 01](findings/01-database-tls-not-enforced.md)
+- 2026-12-10 12:11 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's decision for
+  finding 01: the change goes into configuration schema 3.0.0, before the next major tracker
+  release. - [finding 01](findings/01-database-tls-not-enforced.md)
+- 2026-12-10 12:18 UTC - Claude Code (Claude Fable 5.2) - Recorded the release plan: finding 01
+  goes before the release, the other findings after it. - [Release Plan](#release-plan)
+
+## Acceptance Criteria
+
+Detailed criteria are written when the work is planned. The one that already holds:
+
+- [ ] AC1: Every finding is fixed, on the watch list, or has a recorded decision not to act.
+
+## Risks and Trade-offs
+
+Risks of one finding are in its file. These are general:
+
+- **The inventory is preliminary.** Most of it comes from a text search by a small model, and the
+  TLS conclusions come from reading `rustls` source. Nothing was tested at runtime. Each finding
+  says what was not verified, and whoever starts work on it re-reads the code first.
+- **The post-quantum algorithms are young.** This is why the idea in finding 02 is the hybrid
+  group, where the classical algorithm still protects the traffic if ML-KEM fails.
+- **The advisory names no algorithm.** If the undisclosed findings affect classical algorithms
+  with classical computers, the hybrid group still protects key exchange, but certificates
+  remain exposed and the tracker cannot fix that alone. This is on the watch list.
+
+## References
+
+- Inventory: [cryptography-inventory.md](cryptography-inventory.md)
+- Findings: [findings/](findings/)
+- Related security analysis: `docs/security/analysis/reports/2026-09-04_rest-api-token-timing.md`
