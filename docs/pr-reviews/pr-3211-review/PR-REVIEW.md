@@ -175,7 +175,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Current-tree verification: Read the Options note, Q1, AC1, AC4, the verification plan and the risks list of the spec; `linter markdown` and `linter cspell` pass.
 - Resolution reference: docs(issues): [review] fix: the Key deserialization spec rules out option A
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F9
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4869036777
 
 ## Processing Log
 
@@ -193,6 +193,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - 2026-12-09 21:01 UTC - Started round 6 for review `coderabbitai[bot]` 6269048260 (one inline finding, F8, valid). The F6 reply URL, left as a placeholder by a failed edit in round 4, was filled in the previous audit commit. The fix was pushed and the thread answered before this audit entry existed; the entry was late because the audit script failed.
 - 2026-12-09 21:01 UTC - Replied on the F8 thread and resolved it; no unresolved thread remains.
 - 2026-12-10 07:42 UTC - Started round 7 for review `coderabbitai[bot]` 6268955458 (a reply in the F6 thread, posted 2026-12-09 20:47 UTC and unread until now; recorded as F9, a re-raise of F6, valid). Checks of head 0c05c65 (CodeRabbit, Docs Lint) pass. The maintainer approved more rounds past the five-round limit.
+- 2026-12-10 08:05 UTC - Pushed the F9 fix and replied in the F6 thread, which stays resolved; no unresolved thread remains.
 
 ## Completion Rules
 
