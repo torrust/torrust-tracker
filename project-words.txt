@@ -651,7 +651,6 @@ unconfigured
 underflows
 ungated
 ungetwc
-unhashed
 uninit
 unistd
 unittests
