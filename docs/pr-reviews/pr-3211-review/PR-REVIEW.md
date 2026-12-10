@@ -231,7 +231,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Current-tree verification: Read the final recheck section, the M2 row and the bug-fix process line; `linter markdown` and `linter cspell` pass.
 - Resolution reference: docs(issues): [review] fix: the final recheck of the Key deserialization spec is a rejection check
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F13
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4869308973
 
 ## Processing Log
 
@@ -255,6 +255,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - 2026-12-10 08:45 UTC - Listed all reviews: `coderabbitai[bot]` 6275733812 (reply in the F6 thread, one finding, F12, valid) and 6275793849 (reply in the F11 thread: it confirms the fix and only asks for the audit validation, which passes; no finding).
 - 2026-12-10 08:55 UTC - Pushed the F12 fix (head 048dfbc) and replied in the F6 thread, which stays resolved; no unresolved thread remains.
 - 2026-12-10 09:10 UTC - Started round 9 for review `coderabbitai[bot]` 6275993191 (one inline finding, F13, valid). Checks of head d2a0374 (CodeRabbit, Docs Lint) pass. Listed all reviews before recording.
+- 2026-12-10 09:20 UTC - Pushed the F13 fix (head b068008), replied and resolved the thread; no unresolved thread remains.
 
 ## Completion Rules
 
