@@ -56,8 +56,10 @@ token out of the URL (`packages/axum-rest-api-server/src/v1/middlewares/auth.rs:
 
 ## Ideas for the fix
 
-- Remove the fallback to the query parameter (`auth.rs:114`). A request with `?token=` and no
-  header is then answered like any request without credentials.
+- Remove the fallback to the query parameter in the `auth` middleware function: the read of
+  `params.token` at `auth.rs:88` and the `(None, Some(token_from_get_param))` arm at
+  `auth.rs:95`. A request with `?token=` and no header is then answered like any request
+  without credentials.
 - Update what still uses the query form: documents, skills, tests and scripts. On 2026-12-10
   about 40 lines outside `docs/issues/` and `docs/pr-reviews/` still contained `token=`.
 - Upgrade notes: say that `?token=` stops working and show the header form.
@@ -70,7 +72,9 @@ token out of the URL (`packages/axum-rest-api-server/src/v1/middlewares/auth.rs:
 
 - S18: at least 64 bits of entropy for session identifiers, and 128 bits or more for
   server-side tokens.
-- S1 section 4.1.3: 112-bit strength is disallowed in 2030.
+- S1 section 4.1.3: the symmetric standards at the 112-bit security level are disallowed in
+  2030. This is about symmetric strength; the dates for RSA and elliptic curves are in tables
+  2 and 4 of S1.
 
 ## Not verified
 
