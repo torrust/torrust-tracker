@@ -73,7 +73,7 @@ author's proposal, not a decision.
 | 04  | [The database driver uses a second TLS library (OpenSSL)](findings/04-database-driver-uses-openssl.md)                      | Low      | Switch a crate feature               | Partly  |
 | 05  | [Database authentication pulls the `rsa` and `md-5` crates](findings/05-database-authentication-pulls-rsa-and-md5.md)       | Low      | Research, then wait upstream         | Partly  |
 | 06  | [Documentation shows RSA-2048 certificates](findings/06-documentation-recommends-rsa-2048-certificates.md)                  | Low      | Documentation; wait for third parties | Yes     |
-| 07  | [REST API token recipe gives 80 bits](findings/07-rest-api-token-recommendations.md)                                        | Low      | Documentation                        | No      |
+| 07  | [REST API token recipe gives 80 bits](findings/07-rest-api-token-recommendations.md)                                        | Low      | Documentation; an API change         | No      |
 | 08  | [HTTP tracker authentication keys are stored in plain text](findings/08-http-tracker-keys-stored-in-plain-text.md)          | Medium   | Our change, with a migration         | No      |
 | 09  | [UDP connection cookie construction](findings/09-udp-connection-cookie-construction.md)                                     | Low      | Research; maybe no change            | No      |
 | 10  | [The build downloads unverified code; releases are not signed](findings/10-build-and-release-supply-chain.md)               | Medium   | Our change                           | No      |

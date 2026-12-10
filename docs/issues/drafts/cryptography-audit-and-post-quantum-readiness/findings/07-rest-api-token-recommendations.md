@@ -3,7 +3,7 @@
 | Field           | Value                          |
 | --------------- | ------------------------------ |
 | Priority        | Low (author's proposal)        |
-| Type of fix     | Documentation only             |
+| Type of fix     | Documentation; an API change   |
 | Quantum-related | No                             |
 | Status          | Not started. No issue          |
 
@@ -15,10 +15,11 @@ The README tells operators to create the admin token with a command that gives 1
 (80 bits). That is above the OWASP minimum for session identifiers, so it is not broken, but it
 is below the 128 bits recommended for long-lived server-side tokens.
 
-Two related observations, with no proposal yet:
+Two related observations:
 
 - The token is also accepted in the `token` query parameter, where it can end up in access
-  logs and proxies.
+  logs and proxies. The maintainer wants to remove this form and accept only the
+  `Authorization` header (2026-12-10). See [Related work](#related-work).
 - The development and end-to-end configurations ship `admin = "MyAccessToken"`.
 
 ## Where
@@ -31,12 +32,29 @@ Two related observations, with no proposal yet:
 
 Low. An 80-bit random token cannot be guessed over the network in practice.
 
+## Related work
+
+The EPIC [#2993](../../../open/2993-secrets-and-client-error-text/EPIC.md) (keep secrets out
+of errors, logs and client replies) already dealt with part of this:
+
+- The REST client sends the token only in the `Authorization` header.
+- Request logs show `***` in place of the `token` query parameter.
+- It states that the server still accepts both forms. The author found no issue or spec that
+  removes the query parameter from the server.
+
+The module documentation of the middleware already says the header is the form that keeps the
+token out of the URL (`packages/axum-rest-api-server/src/v1/middlewares/auth.rs:17-22`).
+
 ## Ideas for the fix
 
 - Change the recipe to 16 bytes or more (128 bits).
-- Say in the documentation that the header is preferred over the query parameter.
-- Possible later change, outside documentation: refuse to start with the example token outside
-  development. Not proposed here.
+- Remove the `token` query parameter from the server and accept only the header
+  (`auth.rs:114` is the fallback). This is a breaking change of the REST API: scripts that call
+  `?token=` stop working. It needs its own issue, and a decision on whether it goes before the
+  next release (a major version is where a breaking change belongs) or is announced as
+  deprecated first and removed later.
+- Possible later change: refuse to start with the example token outside development. Not
+  proposed here.
 
 ## Evidence
 
@@ -46,4 +64,6 @@ Low. An 80-bit random token cannot be guessed over the network in practice.
 
 ## Not verified
 
-- Nothing. The recipe and the comparison were read in the code.
+- Whether an issue to remove the query parameter exists under a title the search missed. The
+  author searched the repository documents and the GitHub issues on 2026-12-10.
+- How many documents, skills and tests still use `?token=` after EPIC #2993.
