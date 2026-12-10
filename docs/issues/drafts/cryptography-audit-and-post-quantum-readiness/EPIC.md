@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-10 12:39"
+last-updated-utc: "2026-12-10 12:42"
 semantic-links:
   skill-links:
     - create-issue
@@ -114,8 +114,9 @@ Decided by the maintainer on 2026-12-10. The next tracker release is not delayed
 - The info-hash algorithm. SHA-1 is fixed by BitTorrent v1 (S15). Support for BitTorrent v2
   (S16) is a feature of its own.
 - The 64-bit size of the UDP connection ID. BEP 15 fixes it (S14).
-- Compliance with CNSA 2.0 or FIPS 140. **Not confirmed by the maintainer.** What they are, from
-  the author's knowledge and not checked against the primary documents for this draft:
+- Compliance with CNSA 2.0 or FIPS 140 (confirmed by the maintainer, 2026-12-10). What they
+  are, from the author's knowledge and not checked against the primary documents for this
+  draft:
   - CNSA 2.0 is the list of algorithms the NSA requires for United States national security
     systems (military and classified networks). It accepts only the strongest parameter sets,
     so the hybrid group of finding 02 (`X25519MLKEM768`) does not meet it.
@@ -189,12 +190,13 @@ Items the tracker cannot solve by itself.
 
 ## Open Questions
 
-Questions about one finding are in its file. These are about the EPIC as a whole:
+Questions about one finding are in its file. These are about the EPIC as a whole, and both are
+answered:
 
 1. **Answered (maintainer, 2026-12-10).** Do the findings that are not quantum-related stay in
    this EPIC? Yes. The exception is the API change of finding 07, which becomes a subissue of
    EPIC #2993.
-2. Does the maintainer confirm that CNSA 2.0 and FIPS 140 are out of scope? See
+2. **Answered (maintainer, 2026-12-10).** Are CNSA 2.0 and FIPS 140 out of scope? Yes. See
    [Out of Scope](#out-of-scope) for what they are.
 
 ## Progress Tracking
@@ -246,6 +248,8 @@ the model that produced them.
   findings that are not quantum-related stay in the EPIC, and the security documentation
   section and the installer pin of finding 10 go before the release. Explained CNSA 2.0 and
   FIPS 140. - [Release Plan](#release-plan)
+- 2026-12-10 12:42 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's confirmation that
+  CNSA 2.0 and FIPS 140 are out of scope. - [Out of Scope](#out-of-scope)
 
 ## Acceptance Criteria
 
