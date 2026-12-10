@@ -111,7 +111,7 @@ Asked to the maintainer one at a time, in this order. Each has a recommendation.
 ## Architectural Decisions
 
 - Related ADRs: none known.
-- ADRs to create: none expected. The choice between A and B is local to one type.
+- ADRs to create: none expected. The choice between B and C is local to one type.
 
 ## Design and Ownership Review
 
@@ -142,8 +142,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | T1  | TODO   | Re-check the state of the code (the list in Background) against `develop`      | Written in the progress log. If a reachable deserialization path appeared, stop and ask the maintainer (Q4).                                                             |
 | T2  | TODO   | Failing unit tests first (not for option C)                                                     | `serde_json::from_str::<Key>` rejects: too short, too long, a non-alphanumeric character, a 32-character string with a multi-byte character; accepts a valid key; round-trips; `PeerKey` rejects an invalid `key`; the error does not contain the rejected value (a distinctive value, as in Q2, so a coincidental match of the fixed error text is not mistaken for a leak). They fail on the current derive. |
-| T3  | TODO   | Implement the chosen option (B: a `Visitor`; A: `TryFrom<String>` and `#[serde(try_from)]`)    | The T2 tests pass. `Key::new`, `from_str` and `Deserialize` share one validation. The serialized form is unchanged (a test pins it).                                    |
-| T4  | TODO   | Update the rustdoc of `Key` and the module                                     | Options A and B: the doc says every construction path validates. Option C: the doc says `Deserialize` does not validate and why. The \"Secrecy\" section stays correct.                                                                                     |
+| T3  | TODO   | Implement option B: a hand-written `Deserialize` with a `Visitor` (not for option C)           | The T2 tests pass. `Key::new`, `from_str` and `Deserialize` share one validation. The serialized form is unchanged (a test pins it).                                    |
+| T4  | TODO   | Update the rustdoc of `Key` and the module                                     | Option B: the doc says every construction path validates. Option C: the doc says `Deserialize` does not validate and why. The \"Secrecy\" section stays correct.                                                                                     |
 | T5  | TODO   | Close-out: mark F3 resolved in the spec of #2902 only if it records resolutions | A note linking this issue; otherwise no change.                                                                                                                          |
 
 ## Commit Points

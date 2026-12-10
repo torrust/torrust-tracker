@@ -59,6 +59,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 | F9 | review-finding:pr-3211-f9 | coderabbitai[bot] | Minor (inferred) | security | RE_RAISE_OF:F6 | FIXED | RESOLVED |
 | F10 | review-finding:pr-3211-f10 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3211-f11 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3211-f12 | coderabbitai[bot] | Minor (inferred) | security | RE_RAISE_OF:F9 | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -205,6 +206,19 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4869083258
 
+### F12 - Remove option A from T3
+
+- PR number: 3211
+- Source review ID: 6275733812
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4869046670
+- Concern: A reply in the F6 thread: T3 still listed option A as an implementation choice, which conflicts with AC4 and the secrecy rule.
+- Solution: Valid: T3 now says "Implement option B" (not for option C); T4 and the ADR note no longer name option A as a candidate.
+- Current-tree verification: Searched the spec for remaining mentions of option A: only the Options table, the rejection note, the reproduction note and AC4 remain, all of which say A is ruled out.
+- Resolution reference: docs(issues): [review] fix: the Key deserialization spec drops option A from its tasks
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_F12
+
 ## Processing Log
 
 - 2026-12-09 20:14 UTC - Started audit for review `coderabbitai[bot]` 6268210984 (three inline findings). Review `claude[bot]` 6268132107 ("automated review is disabled" for forks) is not from a listed reviewer account and was not processed. Comment 7564007481 of `josecelano` is an `ACK` of head 9907b208; the pushes of this round make it stale and the head needs a new `ACK`.
@@ -224,6 +238,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - 2026-12-10 08:05 UTC - Pushed the F9 fix and replied in the F6 thread, which stays resolved; no unresolved thread remains.
 - 2026-12-10 08:15 UTC - Found review `coderabbitai[bot]` 6269284343 (two inline findings, posted 2026-12-09 21:09 UTC, after the round 6 poll and missed by the restart cursor): F10 and F11, both valid. Listed all reviews of the PR before recording this round.
 - 2026-12-10 08:30 UTC - Pushed the F9, F10 and F11 fixes (head da522bf) and replied on the threads; no unresolved thread remains.
+- 2026-12-10 08:45 UTC - Listed all reviews: `coderabbitai[bot]` 6275733812 (reply in the F6 thread, one finding, F12, valid) and 6275793849 (reply in the F11 thread: it confirms the fix and only asks for the audit validation, which passes; no finding).
 
 ## Completion Rules
 
