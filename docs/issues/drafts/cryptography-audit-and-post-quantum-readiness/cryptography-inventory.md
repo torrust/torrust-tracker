@@ -36,7 +36,7 @@ of 128 bits or more.
 | 6   | Database authentication          | `rsa` 0.9.10 and `md-5` 0.10.6, pulled by `sqlx`                          | Partly (`rsa`)             | [05](findings/05-database-authentication-pulls-rsa-and-md5.md)                                                   |
 | 7   | UDP connection cookie            | Blowfish, one 64-bit block, random 256-bit key per process, no MAC        | No                         | [09](findings/09-udp-connection-cookie-construction.md)                                                          |
 | 8   | HTTP tracker authentication keys | 32 random alphanumeric characters, stored in plain text                   | No                         | [08](findings/08-http-tracker-keys-stored-in-plain-text.md)                                                      |
-| 9   | REST API access tokens           | Chosen by the operator, compared in constant time with `subtle` 2.6.1     | No                         | [07](findings/07-rest-api-token-recommendations.md) (documentation only)                                         |
+| 9   | REST API access tokens           | Chosen by the operator, compared in constant time with `subtle` 2.6.1     | No                         | [07](findings/07-rest-api-token-recommendations.md) (documentation, and the token leaves the URL)                |
 | 10  | Releases and CI                  | No signatures or attestations; images and actions referenced by tag       | Nothing to migrate         | [10](findings/10-build-and-release-supply-chain.md)                                                              |
 | 11  | Info-hash                        | SHA-1, 20 bytes, received from clients                                    | No                         | None. No action                                                                                                  |
 | 12  | Random numbers                   | `rand` 0.10.4 thread generator                                            | No                         | None. No action                                                                                                  |
@@ -55,8 +55,8 @@ Sources are cited by their ID in the [EPIC sources list](EPIC.md#sources).
 - They are compared in constant time over all configured tokens:
   `packages/axum-rest-api-server/src/v1/middlewares/auth.rs:160-168`. The token length is
   observable.
-- The comparison is fine. What the documentation recommends is
-  [finding 07](findings/07-rest-api-token-recommendations.md).
+- The comparison is fine. What the documentation recommends, and the removal of the token from
+  the URL, are [finding 07](findings/07-rest-api-token-recommendations.md).
 
 ### Info-hash
 
