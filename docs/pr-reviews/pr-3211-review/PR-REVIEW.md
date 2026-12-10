@@ -57,6 +57,8 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 | F7 | review-finding:pr-3211-f7 | coderabbitai[bot] | Minor (inferred) | documentation | RE_RAISE_OF:F5 | FIXED | RESOLVED |
 | F8 | review-finding:pr-3211-f8 | coderabbitai[bot] | Minor | security | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3211-f9 | coderabbitai[bot] | Minor (inferred) | security | RE_RAISE_OF:F6 | FIXED | RESOLVED |
+| F10 | review-finding:pr-3211-f10 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3211-f11 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -177,6 +179,32 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4869036777
 
+### F10 - Add the template's issue-spec field
+
+- PR number: 3211
+- Source review ID: 6269284343
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4863672034
+- Concern: The evidence file links the spec through `related-artifacts` but omits the `issue-spec` field of the template.
+- Solution: Valid: added `issue-spec` with the draft spec path to the frontmatter of `manual-verification-evidence.md`, keeping `related-artifacts`.
+- Current-tree verification: Read the frontmatter of the file; `linter markdown`, `linter cspell` and the staged frontmatter check pass.
+- Resolution reference: docs(issues): [review] fix: the evidence file of the Key deserialization spec follows the template and separates the reproduction from T2
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_F10
+
+### F11 - Distinguish the reproduction from the regression test
+
+- PR number: 3211
+- Source review ID: 6269284343
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4863672051
+- Concern: The temporary test asserts that both invalid values deserialize with `Ok`, so it passes before the fix and fails after; saying it becomes T2 unchanged contradicts T2's red-then-green requirement.
+- Solution: Valid: V2 now says T2 is a new test with the opposite assertions (both fail, no error holds the value), red before and green after, and that the final recheck (M2) confirms both invalid values are rejected.
+- Current-tree verification: Read the V2 section of the evidence file and T2 of the spec; they agree.
+- Resolution reference: docs(issues): [review] fix: the evidence file of the Key deserialization spec follows the template and separates the reproduction from T2
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_F11
+
 ## Processing Log
 
 - 2026-12-09 20:14 UTC - Started audit for review `coderabbitai[bot]` 6268210984 (three inline findings). Review `claude[bot]` 6268132107 ("automated review is disabled" for forks) is not from a listed reviewer account and was not processed. Comment 7564007481 of `josecelano` is an `ACK` of head 9907b208; the pushes of this round make it stale and the head needs a new `ACK`.
@@ -194,6 +222,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - 2026-12-09 21:01 UTC - Replied on the F8 thread and resolved it; no unresolved thread remains.
 - 2026-12-10 07:42 UTC - Started round 7 for review `coderabbitai[bot]` 6268955458 (a reply in the F6 thread, posted 2026-12-09 20:47 UTC and unread until now; recorded as F9, a re-raise of F6, valid). Checks of head 0c05c65 (CodeRabbit, Docs Lint) pass. The maintainer approved more rounds past the five-round limit.
 - 2026-12-10 08:05 UTC - Pushed the F9 fix and replied in the F6 thread, which stays resolved; no unresolved thread remains.
+- 2026-12-10 08:15 UTC - Found review `coderabbitai[bot]` 6269284343 (two inline findings, posted 2026-12-09 21:09 UTC, after the round 6 poll and missed by the restart cursor): F10 and F11, both valid. Listed all reviews of the PR before recording this round.
 
 ## Completion Rules
 

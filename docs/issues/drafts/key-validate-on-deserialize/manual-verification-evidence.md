@@ -1,4 +1,5 @@
 ---
+issue-spec: docs/issues/drafts/key-validate-on-deserialize/ISSUE.md
 semantic-links:
   skill-links:
     - fix-bug
@@ -14,7 +15,10 @@ semantic-links:
 - Date: 2026-12-09, `develop` at `331f39615` plus the spec commits of this branch; stable Rust toolchain.
 - Command: `cargo test -q -p torrust-tracker-core reproduction_f3 -- --nocapture`
 - The test was temporary: appended to `packages/tracker-core/src/authentication/key/peer_key.rs`, run, and reverted.
-  The code is the one in "Temporary test" below; it becomes the maintained regression test (T2).
+  The code is the one in "Temporary test" below. It asserts the wrong behavior (both invalid values deserialize with
+  `Ok`), so it passes before the fix and fails after it. T2 is therefore a new test with the opposite assertions (both
+  must fail, and no error may hold the rejected value); it is red before the fix and green after. The final recheck
+  (M2) confirms that both invalid values are rejected after the fix.
 
 Observed output:
 
