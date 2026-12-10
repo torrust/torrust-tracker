@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-10 12:42"
+last-updated-utc: "2026-12-10 13:01"
 semantic-links:
   skill-links:
     - create-issue
@@ -52,8 +52,10 @@ used (S1, S6). The tracker had none.
 The full list of places is in [cryptography-inventory.md](cryptography-inventory.md), made on
 2026-12-09 at commit `5664eb176`. In short:
 
-- The tracker has very little cryptography of its own. The only quantum-vulnerable part is TLS,
-  and it lives in dependencies (`rustls`, `aws-lc-rs`, `sqlx`, OpenSSL).
+- The tracker has very little cryptography of its own. The quantum-vulnerable parts are TLS,
+  which lives in dependencies (`rustls`, `aws-lc-rs`, `sqlx`, OpenSSL), and one path outside
+  TLS: the MySQL driver encrypts the password with RSA when the connection has no TLS
+  ([finding 05](findings/05-database-authentication-pulls-rsa-and-md5.md)).
 - The most urgent problem is not about quantum computers: database connections do not require or
   verify TLS.
 - Several other findings are not quantum-related either. They are here because the audit found
@@ -133,6 +135,10 @@ Decided by the maintainer on 2026-12-10. The next tracker release is not delayed
 
 None yet. A subissue, with its GitHub issue and its spec, is created when work on a finding
 starts. The finding file is the input for that spec.
+
+Each subissue spec follows the issue template in full when it is written: automatic
+verification, manual verification, evidence tracking and an implementation completion review.
+This draft has none of them because it plans no implementation.
 
 ## Sources
 
@@ -250,12 +256,18 @@ the model that produced them.
   FIPS 140. - [Release Plan](#release-plan)
 - 2026-12-10 12:42 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's confirmation that
   CNSA 2.0 and FIPS 140 are out of scope. - [Out of Scope](#out-of-scope)
+- 2026-12-10 13:01 UTC - Claude Code (Claude Fable 5.2) - Applied the findings of the reviews of pull
+  request #3217 (CodeRabbit and Claude). The audit record is
+  `docs/pr-reviews/pr-3217-review/PR-REVIEW.md`. - [Findings](#findings)
 
 ## Acceptance Criteria
 
-Detailed criteria are written when the work is planned. The one that already holds:
+Detailed criteria are written when the work is planned. The ones that already hold:
 
 - [ ] AC1: Every finding is fixed, on the watch list, or has a recorded decision not to act.
+- [ ] AC2: The changes that the [Release Plan](#release-plan) puts before the release are done
+      before it. The watch list or a decision not to act does not satisfy this criterion for
+      them.
 
 ## Risks and Trade-offs
 
