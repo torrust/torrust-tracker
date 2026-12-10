@@ -5,7 +5,7 @@
 | Priority        | Medium (author's proposal)                  |
 | Type of fix     | Our change: `Containerfile` and workflows   |
 | Quantum-related | No. Nothing to migrate, because nothing is signed |
-| Status          | Not started. No issue                       |
+| Status          | Not started. The installer pin goes before the release |
 
 Sources are cited by their ID in the [EPIC sources list](../EPIC.md#sources).
 
@@ -31,6 +31,11 @@ Several separate points. They may become separate issues:
 
 If the installer's repository or a tag is compromised, the code runs inside our build and can
 end in the published image. Users of the image have no way to check where it came from.
+
+## Decided
+
+- **Pinning the `cargo-binstall` installer goes before the next tracker release** (maintainer,
+  2026-12-10). The other points of this finding wait.
 
 ## Ideas for the fix
 

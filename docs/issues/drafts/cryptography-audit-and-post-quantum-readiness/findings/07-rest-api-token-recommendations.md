@@ -50,6 +50,9 @@ token out of the URL (`packages/axum-rest-api-server/src/v1/middlewares/auth.rs:
 - **The server stops accepting the token in the `token` query parameter, before the next
   tracker release** (maintainer, 2026-12-10). Only the `Authorization` header is accepted. It
   is a breaking change of the REST API, and a major version is where it belongs.
+- **It becomes a subissue of EPIC #2993** (maintainer, 2026-12-10), not a new issue of this
+  audit. The coordinator of that EPIC searched the GitHub issues and the specs on 2026-12-10
+  and found no existing issue for it.
 
 ## Ideas for the fix
 
@@ -71,6 +74,4 @@ token out of the URL (`packages/axum-rest-api-server/src/v1/middlewares/auth.rs:
 
 ## Not verified
 
-- Whether an issue to remove the query parameter exists under a title the search missed. The
-  author searched the repository documents and the GitHub issues on 2026-12-10.
 - How many documents, skills and tests still use `?token=` after EPIC #2993.

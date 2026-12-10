@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-10 12:35"
+last-updated-utc: "2026-12-10 12:39"
 semantic-links:
   skill-links:
     - create-issue
@@ -94,9 +94,12 @@ Decided by the maintainer on 2026-12-10. The next tracker release is not delayed
   precondition (a position on the network path, read access to the database, a compromised
   third-party repository, or a future quantum computer), and none can be exploited remotely
   against a default installation. This judgement is the author's, from reading the code.
-- **Proposed, not confirmed:** a short security section in the documentation before the
-  release, which says what is secure, what is not, and how to set the tracker up; and pinning
-  the installer of finding 10, which is a few lines and protects the release image.
+- **Also before the release** (maintainer, 2026-12-10), because both are small:
+  - A short security section in the documentation, which says what is secure, what is not, and
+    how to set the tracker up.
+  - Pinning the installer that the container build downloads (part of
+    [finding 10](findings/10-build-and-release-supply-chain.md)), which protects the release
+    image itself.
 
 ## Scope
 
@@ -111,9 +114,16 @@ Decided by the maintainer on 2026-12-10. The next tracker release is not delayed
 - The info-hash algorithm. SHA-1 is fixed by BitTorrent v1 (S15). Support for BitTorrent v2
   (S16) is a feature of its own.
 - The 64-bit size of the UDP connection ID. BEP 15 fixes it (S14).
-- Compliance with CNSA 2.0 or FIPS 140. The tracker follows the NIST and IETF recommendations
-  for general use, not the national security profile. **Not confirmed by the maintainer**, and
-  the NSA advisory (S3) was not read in primary form.
+- Compliance with CNSA 2.0 or FIPS 140. **Not confirmed by the maintainer.** What they are, from
+  the author's knowledge and not checked against the primary documents for this draft:
+  - CNSA 2.0 is the list of algorithms the NSA requires for United States national security
+    systems (military and classified networks). It accepts only the strongest parameter sets,
+    so the hybrid group of finding 02 (`X25519MLKEM768`) does not meet it.
+  - FIPS 140 is the NIST standard for certifying a cryptographic library, not an algorithm.
+    United States federal agencies must use certified libraries. Meeting it would mean building
+    the tracker against the certified build of `aws-lc`.
+  - The tracker follows the NIST and IETF recommendations for general use instead. Neither
+    profile is closed off: an operator who needs one can ask for it later.
 - Other Torrust repositories (index, deployer, demo). Each one needs its own inventory, done from
   its own checkout.
 - Writing or vendoring cryptographic code. The tracker only configures audited libraries.
@@ -181,9 +191,11 @@ Items the tracker cannot solve by itself.
 
 Questions about one finding are in its file. These are about the EPIC as a whole:
 
-1. Do the findings that are not quantum-related (07 to 11) stay in this EPIC, or does each
-   become a separate issue outside it?
-2. Does the maintainer confirm that CNSA 2.0 and FIPS 140 are out of scope?
+1. **Answered (maintainer, 2026-12-10).** Do the findings that are not quantum-related stay in
+   this EPIC? Yes. The exception is the API change of finding 07, which becomes a subissue of
+   EPIC #2993.
+2. Does the maintainer confirm that CNSA 2.0 and FIPS 140 are out of scope? See
+   [Out of Scope](#out-of-scope) for what they are.
 
 ## Progress Tracking
 
@@ -230,6 +242,10 @@ the model that produced them.
 - 2026-12-10 12:35 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's decision for
   finding 07: the REST API stops accepting the token in the URL, before the release. -
   [finding 07](findings/07-rest-api-token-recommendations.md)
+- 2026-12-10 12:39 UTC - Claude Code (Claude Fable 5.2) - Recorded more answers of the maintainer: the
+  findings that are not quantum-related stay in the EPIC, and the security documentation
+  section and the installer pin of finding 10 go before the release. Explained CNSA 2.0 and
+  FIPS 140. - [Release Plan](#release-plan)
 
 ## Acceptance Criteria
 
