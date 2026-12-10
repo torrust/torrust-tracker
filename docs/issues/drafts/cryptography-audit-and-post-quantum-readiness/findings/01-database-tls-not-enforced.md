@@ -67,7 +67,9 @@ connection, so only operators who chose MySQL or PostgreSQL are affected.
 
    - Modes: `disabled`, `preferred`, `required`, `verify_ca`, `verify_full`. One set of names
      for both drivers, mapped to each driver's own modes.
-   - `mode` is mandatory. `ca_cert_path` is optional. Without it the system trust store is used.
+   - `mode` is mandatory. `ca_cert_path` is optional. Without it the system trust store is used with
+     the current `native-tls` backend; [finding 04](04-database-driver-uses-openssl.md) explains
+     how that changes with `rustls`.
    - A `tls` table with the SQLite driver is a configuration error.
 
 2. Pass it through the connection URL, so the configuration package stays free of `sqlx`. The

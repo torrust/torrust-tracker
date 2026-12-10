@@ -36,6 +36,13 @@ database connections depends on the OpenSSL version of the container image, not 
   `Containerfile`.
 - Do [finding 01](01-database-tls-not-enforced.md) first, so the trust settings are explicit
   before the library changes.
+- The trust store changes with this switch. In `sqlx-core` 0.8.6 the feature
+  `_tls-rustls-aws-lc-rs` enables `webpki-roots` (its `Cargo.toml`), so without a CA file the
+  driver trusts the bundled public roots, not the system trust store. Only the `ring` variant
+  has a native-roots feature. A database whose certificate comes from a CA installed in the
+  system store would then fail verification. The issue for this finding must choose: require
+  `ca_cert_path` for such databases and say so in the upgrade notes, or wait for a `sqlx`
+  release that offers system roots with `aws-lc-rs`.
 
 ## Evidence
 
@@ -45,4 +52,4 @@ database connections depends on the OpenSSL version of the container image, not 
 
 - Whether the current OpenSSL path already negotiates a hybrid group. With OpenSSL 3.5 or later
   it might, which would make this finding only about consistency.
-- Whether `sqlx` on `rustls` trusts certificates the same way as on OpenSSL.
+- Whether a newer `sqlx` release offers system roots together with `aws-lc-rs`.
