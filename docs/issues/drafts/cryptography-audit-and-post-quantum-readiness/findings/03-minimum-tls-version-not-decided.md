@@ -50,8 +50,12 @@ only speak 1.2 stop working.
 
 Why keep the option: TLS 1.2 is not broken today (`rustls` implements only its secure cipher
 suites), and nobody has checked which BitTorrent clients lack TLS 1.3. Allowing 1.2 is then a
-compatibility choice the operator makes knowingly. Deployments behind a reverse proxy are not
-affected; their TLS version is the proxy's.
+compatibility choice the operator makes knowingly.
+
+Behind a reverse proxy there are two connections. The one from the client to the proxy uses
+the proxy's TLS version and is not affected. The one from the proxy to the tracker is affected
+only if the tracker listener has a `tls_config`: a proxy that connects to it with TLS 1.2 is
+then refused by default. A proxy that forwards plain HTTP to the tracker is not affected.
 
 ## Evidence
 
