@@ -13,8 +13,8 @@ Sources are cited by their ID in the [EPIC sources list](../EPIC.md#sources).
 
 The tracker loads whatever certificate the operator supplies, so the certificate algorithm is
 not ours to choose. But our documentation example creates an RSA-2048 certificate with no note
-about its lifetime, and RSA is on the deprecation schedule. There is also nothing the tracker
-can do today about post-quantum signatures in certificates.
+about its lifetime, and RSA is on the deprecation schedule. Whether the tracker can load and
+serve a certificate with a post-quantum signature has not been tested.
 
 ## Where
 
