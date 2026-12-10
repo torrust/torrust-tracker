@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-10 12:18"
+last-updated-utc: "2026-12-10 12:28"
 semantic-links:
   skill-links:
     - create-issue
@@ -69,7 +69,7 @@ author's proposal, not a decision.
 | --- | --------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------ | ------- |
 | 01  | [Database connections do not require or verify TLS](findings/01-database-tls-not-enforced.md)                               | High     | Our change                           | No      |
 | 02  | [TLS provider chosen by accident; hybrid key exchange not preferred](findings/02-tls-provider-implicit-and-hybrid-not-preferred.md) | Medium   | Our change                           | Yes     |
-| 03  | [The minimum TLS version is not a decision](findings/03-minimum-tls-version-not-decided.md)                                 | Medium   | Our change, after an ADR             | Yes     |
+| 03  | [The minimum TLS version is not a decision](findings/03-minimum-tls-version-not-decided.md)                                 | Medium   | Our change                           | Yes     |
 | 04  | [The database driver uses a second TLS library (OpenSSL)](findings/04-database-driver-uses-openssl.md)                      | Low      | Switch a crate feature               | Partly  |
 | 05  | [Database authentication pulls the `rsa` and `md-5` crates](findings/05-database-authentication-pulls-rsa-and-md5.md)       | Low      | Research, then wait upstream         | Partly  |
 | 06  | [Documentation shows RSA-2048 certificates](findings/06-documentation-recommends-rsa-2048-certificates.md)                  | Low      | Documentation; wait for third parties | Yes     |
@@ -83,8 +83,9 @@ author's proposal, not a decision.
 
 Decided by the maintainer on 2026-12-10. The next tracker release is not delayed by this audit.
 
-- **Before the release:** finding 01 only. Its fix adds a mandatory configuration field, which
-  is a breaking change and cannot wait for a minor schema version.
+- **Before the release:** findings 01 and 03. Finding 01 adds a mandatory configuration field,
+  which is a breaking change and cannot wait for a minor schema version. Finding 03 makes TLS
+  1.3 the default minimum, which changes behaviour for clients and belongs in a major version.
 - **After the release** (the maintainer names tracker 4.1.0 and configuration schema 3.1.0):
   the other findings, in the order decided then. None of them was judged critical: each needs a
   precondition (a position on the network path, read access to the database, a compromised
@@ -220,6 +221,9 @@ the model that produced them.
   release. - [finding 01](findings/01-database-tls-not-enforced.md)
 - 2026-12-10 12:18 UTC - Claude Code (Claude Fable 5.2) - Recorded the release plan: finding 01
   goes before the release, the other findings after it. - [Release Plan](#release-plan)
+- 2026-12-10 12:28 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's decision for
+  finding 03: TLS 1.3 is the default minimum, with an option to allow TLS 1.2, before the
+  release. - [finding 03](findings/03-minimum-tls-version-not-decided.md)
 
 ## Acceptance Criteria
 
