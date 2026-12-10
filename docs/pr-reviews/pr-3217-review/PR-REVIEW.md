@@ -100,7 +100,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872608055
 - Concern: `unhashed` was added to `project-words.txt` but no file uses it.
 - Solution: Removed the word.
-- Current-tree verification: `grep -rni unhashed docs` finds nothing, and `linter cspell` passes without the entry.
+- Current-tree verification: `grep -c unhashed project-words.txt` prints 0, and `grep -rni unhashed docs --exclude-dir=pr-3217-review` finds nothing. The word appears only in this audit record, which carries a file-local spelling exception for it. `linter cspell` passes.
 - Resolution reference: chore(spelling): drop the unused word unhashed from the project dictionary
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872847427
@@ -191,7 +191,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872627913
 - Concern: AWS Private CA issues ML-DSA certificates and `rustls` supports them with `aws-lc-rs`, so the title and the wait-for-third-parties proposal are too broad.
 - Solution: The title no longer says they do not exist. The finding separates private hierarchies, where it cites the AWS announcement and the `rustls` source, from public certificates, which stay on the watch list. It says what was not tested.
-- Current-tree verification: A subagent read the AWS announcement (title `AWS Private CA now supports post-quantum digital certificates`, 2025-11-10). `grep -n ML_DSA rustls-0.23.46/src/crypto/aws_lc_rs/sign.rs` finds the three ML-DSA signing schemes. The reviewer's version number 0.23.44 was not checked; the lock file has 0.23.46.
+- Current-tree verification: A subagent read the AWS announcement (title `AWS Private CA now supports post-quantum digital certificates`, 2025-11-10). `grep -n ML_DSA rustls-0.23.47/src/crypto/aws_lc_rs/sign.rs` finds the three ML-DSA signing schemes (lines 427-429); 0.23.47 is the version in `Cargo.lock`, and this file is identical in 0.23.46. The reviewer's version number 0.23.44 was not checked.
 - Resolution reference: docs(issues): separate private and public post-quantum certificates in finding 06
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3217#discussion_r4872850709
