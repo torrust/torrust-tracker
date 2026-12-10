@@ -190,7 +190,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Current-tree verification: Read the frontmatter of the file; `linter markdown`, `linter cspell` and the staged frontmatter check pass.
 - Resolution reference: docs(issues): [review] fix: the evidence file of the Key deserialization spec follows the template and separates the reproduction from T2
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F10
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4869082891
 
 ### F11 - Distinguish the reproduction from the regression test
 
@@ -203,7 +203,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - Current-tree verification: Read the V2 section of the evidence file and T2 of the spec; they agree.
 - Resolution reference: docs(issues): [review] fix: the evidence file of the Key deserialization spec follows the template and separates the reproduction from T2
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F11
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3211#discussion_r4869083258
 
 ## Processing Log
 
@@ -223,6 +223,7 @@ One row for each independent concern: F1 to F3 from the three inline comments of
 - 2026-12-10 07:42 UTC - Started round 7 for review `coderabbitai[bot]` 6268955458 (a reply in the F6 thread, posted 2026-12-09 20:47 UTC and unread until now; recorded as F9, a re-raise of F6, valid). Checks of head 0c05c65 (CodeRabbit, Docs Lint) pass. The maintainer approved more rounds past the five-round limit.
 - 2026-12-10 08:05 UTC - Pushed the F9 fix and replied in the F6 thread, which stays resolved; no unresolved thread remains.
 - 2026-12-10 08:15 UTC - Found review `coderabbitai[bot]` 6269284343 (two inline findings, posted 2026-12-09 21:09 UTC, after the round 6 poll and missed by the restart cursor): F10 and F11, both valid. Listed all reviews of the PR before recording this round.
+- 2026-12-10 08:30 UTC - Pushed the F9, F10 and F11 fixes (head da522bf) and replied on the threads; no unresolved thread remains.
 
 ## Completion Rules
 
