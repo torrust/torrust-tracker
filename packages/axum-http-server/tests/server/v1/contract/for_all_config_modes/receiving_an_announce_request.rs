@@ -26,8 +26,8 @@ use torrust_tracker_http_protocol::v1::requests::announce::{AnnounceBuilder, Com
 use torrust_tracker_http_protocol::v1::responses::announce::deserialization::{
     CompactPeer, CompactPeerList, DeserializedNormal, DictionaryPeer,
 };
-use torrust_tracker_primitives::PeerId as DomainPeerId;
 use torrust_tracker_primitives::peer::fixture::PeerBuilder;
+use torrust_tracker_primitives::{AnnounceEvent, PeerId as DomainPeerId};
 use torrust_tracker_test_helpers::{configuration, logging};
 
 use crate::common::fixtures::invalid_info_hashes;
@@ -505,6 +505,59 @@ async fn should_fail_when_the_event_param_is_invalid() {
     }
 
     env.stop().await;
+}
+
+#[tokio::test]
+async fn should_treat_an_empty_event_value_and_the_word_empty_as_an_announce_without_the_event_key() {
+    // BEP 3: `empty` "is the same as not being present". Issue #3187.
+    let info_hash = InfoHash::from_str("9c38422213e30bff212b30c360d26f9a02136422").unwrap(); // DevSkim: ignore DS173237
+    let mut replies = vec![];
+
+    for event_param in ["", "&event=", "&event=empty"] {
+        logging::setup();
+
+        let cfg = configuration::ephemeral_public();
+        let core_config = Arc::new(cfg.core.clone());
+        let http_tracker_config = Arc::new(cfg.http_trackers.unwrap()[0].clone());
+        let env = Started::new(&core_config, &http_tracker_config).await;
+
+        let url = format!(
+            "announce?info_hash={}&peer_id={}&port={}&left=1&compact=0{event_param}",
+            percent_encode_byte_array(&info_hash.bytes()),
+            percent_encode_byte_array(&AnnounceBuilder::default().query().peer_id.0),
+            AnnounceBuilder::default().query().port,
+        );
+
+        let response = Client::new(env.base_url(), Duration::from_secs(5))
+            .unwrap()
+            .get(&url)
+            .await
+            .unwrap();
+
+        assert_eq!(response.status(), StatusCode::OK, "event param {event_param:?}");
+        let body = response.bytes().await.unwrap();
+        replies.push(body);
+
+        let peers = env
+            .container
+            .tracker_core_container
+            .in_memory_torrent_repository
+            .get_torrent_peers(&info_hash, usize::MAX)
+            .await;
+        assert_eq!(peers.len(), 1, "event param {event_param:?}");
+        assert_eq!(peers[0].event, AnnounceEvent::None, "event param {event_param:?}");
+
+        env.stop().await;
+    }
+
+    assert_eq!(
+        replies[0], replies[1],
+        "`event=` must get the reply of an announce without the key"
+    );
+    assert_eq!(
+        replies[0], replies[2],
+        "`event=empty` must get the reply of an announce without the key"
+    );
 }
 
 #[tokio::test]
