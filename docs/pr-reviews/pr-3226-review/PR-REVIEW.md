@@ -57,6 +57,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F11 | review-finding:pr-3226-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3226-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F13 | review-finding:pr-3226-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F14 | review-finding:pr-3226-f14 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3226-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3226-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3226-f17 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -229,10 +233,63 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7625126407
 
+### F14 - The Quick Reference stops before the held-list command
+
+- PR number: 3226
+- Source review ID: 6301479836
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889891213
+- Concern: When neither the lockfile nor the floor changed, the Quick Reference stopped before the held-list command, so the pass could omit the versions the floor blocks.
+- Solution: The held-list command runs before the stop. The Quick Reference and Step 2 say to report the list in the result of the pass when no pull request is opened.
+- Current-tree verification: `grep -c 'report the held list in the result of the pass' .claude/skills/update-dependencies/SKILL.md` prints `2`.
+- Resolution reference: docs: [#2183] report the held list of update-dependencies in every outcome
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889951588
+
+### F15 - The held list is stale after a deferral
+
+- PR number: 3226
+- Source review ID: 6301479836
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889891228
+- Concern: A deferral in Step 3 changes the lockfile after the held list of Step 2 was captured, so the pull request would report the earlier state.
+- Solution: Step 3 says to run the held-list command again after a deferral or rework, to report that output, and to say which entries are deferrals.
+- Current-tree verification: `grep -c 'run the held-list command of Step 2 again' .claude/skills/update-dependencies/SKILL.md` prints `1`.
+- Resolution reference: docs: [#2183] report the held list of update-dependencies in every outcome
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889951998
+
+### F16 - The package listing can read a stale `torrust/develop`
+
+- PR number: 3226
+- Source review ID: 6301479836
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889891240
+- Concern: Without a fetch, the listing misses a raise already merged upstream.
+- Solution: `git fetch torrust` precedes the listing command.
+- Current-tree verification: `grep -c '^git fetch torrust$' docs/release-process/workspace-packages.md` prints `1`.
+- Resolution reference: docs: [#2183] fetch before listing pin changes and recheck each commit to be published
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889952445
+
+### F17 - The commit of a correction pull request is not rechecked
+
+- PR number: 3226
+- Source review ID: 6301479836
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889891247
+- Concern: Another raise can merge while the changelog correction is open; its merged commit would then carry a raise the changelog omits.
+- Solution: The merged commit of a correction is checked with the same command, and only a commit whose listing matches its changelog entry is published.
+- Current-tree verification: `grep -c 'run the command against it too' docs/release-process/workspace-packages.md` prints `1`.
+- Resolution reference: docs: [#2183] fetch before listing pin changes and recheck each commit to be published
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889952918
+
 ## Processing Log
 
 - 2026-12-11 14:45 UTC - Started audit. Review 6300299109 (`claude[bot]`, `COMMENTED`) has no inline comment, and its body only says that automated review is disabled for a pull request from a fork; it holds no request and no row. Review 6300433696 (`coderabbitai[bot]`, `COMMENTED`) has six inline findings and two more in its body; recorded as F1 to F8. Its body also lists a failed "Linked Issues check", explained in the reviewer's summary comment; recorded as F9. Pushed five fix commits in one push, then replied on the six threads and posted one conversation comment for F7 to F9 (14:45 UTC, GitHub `created_at`). A GraphQL refresh after the replies showed all six threads resolved; this account did not resolve them.
 - 2026-12-11 15:20 UTC - Round 2. Review 6301186936 (`da2ce7`, `COMMENTED`) has three inline findings and one more in its body; recorded as F10 to F13. Its other body items are checks with no request. F10 is about this record: it was written to disk before the first reply of round 1 and committed locally after those replies, but not pushed until this round, so the head the reviewer read cited a file it did not have. Pushed two fix commits and the round 1 record commit in one push, edited the description, then replied on the three threads and posted one conversation comment for F13.
+- 2026-12-11 15:36 UTC - Round 3. Review 6301479836 (`coderabbitai[bot]`, `COMMENTED`, on the head of round 2) has four inline findings and no finding in its body; recorded as F14 to F17. Pushed two fix commits in one push, replied on the four threads, and pushed this record in a push of its own right after the replies.
 
 ## Completion Rules
 
