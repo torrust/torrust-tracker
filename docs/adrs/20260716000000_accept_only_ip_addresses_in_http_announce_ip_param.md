@@ -99,8 +99,10 @@ append-only.
 What would change the decision again, and where to record it:
 
 - Evidence that a real client sends an empty `ip=` (a named client and version, a capture, or the
-  rejection counter of the #2842 ADR): the tolerance is restored as a row of the register of
-  tolerances, with that evidence, and a new row is added to this history.
+  rejection counter of the #2842 ADR): it triggers a decision under rule 3 of the #2842 ADR, which
+  counts only open-source clients and weighs them by how widely they are used. Only if that
+  decision restores the tolerance is it added as a row of the register of tolerances, with that
+  evidence, and a new row is added to this history.
 - Evidence that real clients send a valid literal to a tracker with the option off: a separate
   issue decides whether to ignore it instead of rejecting it.
 - Evidence from another client family (for example Transmission) that it sends an empty `ip=`:

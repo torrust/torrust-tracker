@@ -9,7 +9,7 @@ github-issue: 3175
 spec-path: docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "3175-align-ip-adr-with-rejecting-code-spec"
 related-pr: 3232
-last-updated-utc: "2026-12-11 22:12"
+last-updated-utc: "2026-12-11 22:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -480,6 +480,7 @@ final verification and commit.
 - 2026-12-11 21:54 UTC - Claude Code (Claude Opus 5.5) - Review round 3 of PR #3248 (da2ce7, review 6307144534, F11): R2 in `manual-verification-evidence.md` names its code under test, the merge of PR #3232 into `develop`, and says the binary was built before the amendment commit and the rebase; `git diff` from that merge to the rebased branch shows only doc comments, tests, UDP code and the removal of a function only UDP called on the HTTP announce path. R2's raw output is unchanged.
 - 2026-12-11 21:55 UTC - Claude Code (Claude Opus 5.5) - Review round 3 of PR #3248 (da2ce7, review 6307144534, F12): the Where cells of the three 2026-12-03 rows of the Decision History, here and in the `ip` ADR, say that the maintainer gave the decision outside GitHub in the agent session that owns PR #3142, that PR comments 7385042131 and 7387631554 are that session's records posted by the bot account, and that the maintainer's `ACK` comment 7404365671 on head `7288cc260` (whose spec cites both) and his merge of PR #3142 on 2026-12-04 confirm them. The `ACK` comments 7383261175 and 7383669330 came before both records, so they are not cited as confirmation. The two tables stay equal.
 - 2026-12-11 22:12 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3248 (CodeRabbit, review 6307402018, F13 and F16): the `ip` ADR, the crate notice of `axum-http-server` and step 10 of the migration guide no longer say that the query as a whole must be well formed for a repeated `ip`. The query parser only requires every parameter to be a name and a value separated by exactly one `=` and decodes no value, so `ip=192.0.2.1&ip=%ZZ` passes it; they now say that later values are not decoded or validated. The entry of 21:52 UTC above states the round 3 wording that this replaces.
+- 2026-12-11 22:13 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3248 (CodeRabbit, review 6307402018, F14): the first bullet of "What would change the decision again", in the Decision History here and in the `ip` ADR, no longer says that evidence of a client that sends an empty `ip=` restores the tolerance; it triggers a decision under rule 3 of the #2842 ADR (open-source clients only, weighed by use), and only a decision to restore it adds the register row and the history row. The third bullet points to the first and needs no change.
 
 ## Acceptance Criteria
 
