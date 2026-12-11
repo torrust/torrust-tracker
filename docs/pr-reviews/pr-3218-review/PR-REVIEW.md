@@ -44,9 +44,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3218-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3218-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3218-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3218-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3218-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3218-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -61,7 +61,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -n "No GitHub release is created for a package" docs/release-process/workspace-packages.md` matches line 40, which confirms the concern. `grep -c "the message of the commit that changes" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `2` (the rule and T5).
 - Resolution reference: docs(issues): [#2183] name where an MSRV raise is recorded for a package
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887742306
 
 ### F2 - Recomputation after an early security raise is not defined
 
@@ -74,7 +74,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -c "reaches or passes it" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `2` (the "only ever rises" bullet and the security bullet); `grep -c "not higher than the pin" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `2` (T5 and AC7); `grep -c "until the calendar value catches up" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `1` (Risks).
 - Resolution reference: docs(issues): [#2183] keep an early security raise until the calendar catches up
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887742692
 
 ### F3 - The package release process has no recomputation step
 
@@ -87,11 +87,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -c "workspace-packages.md" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `2` (the `related-artifacts` list and T5); `ls docs/release-process/workspace-packages.md .claude/skills/release-workspace-package/SKILL.md` lists both files.
 - Resolution reference: docs(issues): [#2183] recompute the MSRV floor in the package release process too
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887743028
 
 ## Processing Log
 
 - 2026-12-11 12:30 UTC - Started audit. Review 6298580094 (`coderabbitai[bot]`, `COMMENTED`) has three inline findings and no finding in its body; recorded as F1 to F3.
+- 2026-12-11 12:35 UTC - Pushed the three fix commits and this record in one push, replied on the three threads (12:34 UTC, GitHub `created_at`), and recorded the reply URLs. `validate-audit-record.py --pr-number 3218` reported `rows: 3`, `failures: 0`. The threads of F1 and F2 were already resolved when read after the replies; resolved the thread of F3. A GraphQL refresh shows the three threads resolved. Review 6298512959 by `claude[bot]` is not processed here: that account is not on the maintainer's reviewer list, and the maintainer was told.
 
 ## Completion Rules
 
