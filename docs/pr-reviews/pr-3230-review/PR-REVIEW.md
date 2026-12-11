@@ -32,7 +32,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[bot]` review 6303214310 is from an account that is not a listed reviewer and was not processed; the maintainer was told. CodeRabbit's comment 7628736004 is a rate-limit notice with no finding. The `josecelano` comment 7628772678 is an `ACK` of the first head. Round 2: da2ce7 6304245748 (COMMENTED; F9 to F11 inline, F12 in the review body). The `josecelano` comment 7630443864 is an `ACK` of the second head. The da2ce7 comment 7629912820 holds two observations outside this pull request, see the Processing Log.
+Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[bot]` review 6303214310 is from an account that is not a listed reviewer and was not processed; the maintainer was told. CodeRabbit's comment 7628736004 is a rate-limit notice with no finding. The `josecelano` comment 7628772678 is an `ACK` of the first head. Round 2: da2ce7 6304245748 (COMMENTED; F9 to F11 inline, F12 in the review body). The `josecelano` comment 7630443864 is an `ACK` of the second head. The da2ce7 comment 7629912820 holds two observations outside this pull request, see the Processing Log. Round 3: da2ce7 6305029675 (APPROVED; F13 and F14 inline, F15 in the review body). The comments 7630903808 (`josecelano`) and 7631995636 (da2ce7) are `ACK`s of earlier heads.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -48,6 +48,9 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 | F10 | review-finding:pr-3230-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3230-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3230-f12 | da2ce7 | Nit | maintainability | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F13 | review-finding:pr-3230-f13 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
+| F14 | review-finding:pr-3230-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F15 | review-finding:pr-3230-f15 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -207,12 +210,52 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - Follow-up PR URL: N/A
 - Reply URL: N/A (finding in the review body, no thread)
 
+### F13 - Say whose limit bounds the parsing of the query
+
+- PR number: 3230
+- Source review ID: 6305029675
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4892738520
+- Concern: The comment at the HTTP `MAX_SCRAPE_INFO_HASHES` named "the HTTP server's limit on the request head", which the tree does not set, and the register rule would then ask for a row that does not exist.
+- Solution: The comment says the bound is the default limit of the HTTP library and that the tracker sets none. The register's scope says a library default the tracker does not set is out of scope, and becomes a row when the tracker sets its own value.
+- Current-tree verification: Read `packages/axum-server/src/custom_axum_server.rs` (it configures timeouts only); read the comment and the scope paragraph of the register.
+- Resolution reference: docs(http-protocol): [#3163] name the HTTP library default that bounds query parsing
+- Follow-up PR URL: N/A
+- Reply URL: pending (replies follow the push)
+
+### F14 - The register row still states the UDP cut for every platform
+
+- PR number: 3230
+- Source review ID: 6305029675
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4892738530
+- Concern: The comment at `MAX_PACKET_SIZE` limits the cut to Linux, while the UDP register row and the amendment entry of the scrape cap ADR stated it without a platform.
+- Solution: Both now say "on Linux" and that other platforms are not verified.
+- Current-tree verification: Read the UDP row of the register, the amendment entry of the scrape cap ADR and the comment at `MAX_PACKET_SIZE`.
+- Resolution reference: docs(adrs): [#3163] state the UDP datagram cut for Linux only
+- Follow-up PR URL: N/A
+- Reply URL: pending (replies follow the push)
+
+### F15 - The evidence file kept its old `last-updated-utc`
+
+- PR number: 3230
+- Source review ID: 6305029675
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3230#pullrequestreview-6305029675
+- Concern: The commit that named the tree of the second run changed the evidence file and left its stamp at 17:57.
+- Solution: The stamp is updated.
+- Current-tree verification: Read the frontmatter of `manual-verification-evidence.md`.
+- Resolution reference: docs(issues): [#3163] update the stamp of the manual verification evidence
+- Follow-up PR URL: N/A
+- Reply URL: N/A (finding in the review body, no thread)
+
 ## Processing Log
 
 - 2026-12-11 17:58 UTC - Created this record before the first reply. The eight findings were checked against the tree and fixed in one signed commit; replies and thread resolution follow the push. The check "Test (Docker) (release)" failed on the first head in the step "Run Persistence Transition Regression": the tracker logged "Torrust tracker successfully shutdown." and `run_tracker` then reported exit status 137. The step sends no scrape, and the same workflow passed on other branches the same day; the next head runs it again.
 - 2026-12-11 18:04 UTC - Pushed the fix commit and this record; `git ls-remote` showed the pushed head, the commit `docs(pr-reviews): record the review round of PR 3230`. Replied on the eight threads and resolved them; a GraphQL refresh shows 8 threads and 0 unresolved. This update stays local and goes up with the next push of the branch.
 - 2026-12-11 18:32 UTC - Round 2: review 6304245748 (da2ce7), F9 to F12. Each fix is its own commit. The da2ce7 comment 7629912820 has two observations that this pull request did not introduce. The first, about the UDP receive loop, is outside issue #3163 and was handed to the maintainer. The second, that the HTTP limit bounds decoding and lookup and not the parsing of the query, led to the commit `docs(http-protocol): [#3163] say what the scrape limits bound and where`. The check "Test (Docker) (release)" has not finished on the second head.
 - 2026-12-11 18:38 UTC - Pushed round 2; `git ls-remote` showed the pushed head, the commit `docs(pr-reviews): record round 2 of the review of PR 3230`. Replied on the three threads of F9 to F11 and resolved them; a GraphQL refresh shows 11 threads and 0 unresolved. F12 has no thread. This entry is pushed by itself, because the reviewer waits for the reply URLs in this record.
+- 2026-12-11 19:26 UTC - Round 3: review 6305029675 (da2ce7, APPROVED), F13 to F15, none blocking. The scope sentence for library defaults (F13) is in the commit of F14, because both edit the same ADR file and were staged together; the commit of F13 says so.
 
 ## Completion Rules
 
