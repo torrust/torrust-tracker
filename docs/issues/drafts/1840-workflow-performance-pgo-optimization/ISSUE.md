@@ -1,13 +1,15 @@
 ---
+schema-version: 1
 doc-type: issue
 issue-type: task
 status: draft
 priority: p3
+epic: 1840
 github-issue: null
 spec-path: docs/issues/drafts/1840-workflow-performance-pgo-optimization/ISSUE.md
 branch: "{issue-number}-1840-pgo-optimization"
 related-pr: null
-last-updated-utc: 2026-06-03 00:00
+last-updated-utc: "2026-12-11 14:07"
 semantic-links:
   skill-links:
     - create-issue
@@ -67,7 +69,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                                                                        | Notes / Expected Output                                                                           |
 | --- | ------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| T1  | TODO   | Install and configure `cargo-pgo` in the development environment                            | `cargo pgo` command available; verify `rustc` supports instrumentation PGO on current MSRV (1.88) |
+| T1  | TODO   | Install and configure `cargo-pgo` in the development environment                            | `cargo pgo` command available; verify `rustc` supports instrumentation PGO on the current MSRV (the `rust-version` of the root `Cargo.toml`) |
 | T2  | TODO   | Define a representative training workload script                                            | Script that sends realistic announce/scrape traffic to a running instrumented tracker             |
 | T3  | TODO   | Run instrumented build, collect PGO profile, run optimized build                            | PGO-optimized release binary produced; profile stored under a well-known path                     |
 | T4  | TODO   | Benchmark PGO-optimized binary against baseline (no PGO) using the existing benchmark suite | Measured throughput/latency delta; regression risk assessed                                       |

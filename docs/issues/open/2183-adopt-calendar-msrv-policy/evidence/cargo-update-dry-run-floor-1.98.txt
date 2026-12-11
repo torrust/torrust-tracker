@@ -1,0 +1,24 @@
+    Blocking waiting for file lock on package cache
+    Updating crates.io index
+     Locking 18 packages to highest Rust 1.98 compatible versions
+    Updating cc v1.13.0 -> v1.14.0
+    Updating chrono v0.4.45 -> v0.4.46
+    Removing core-foundation v0.9.4
+    Updating cpufeatures v0.3.1 -> v0.3.2
+    Updating find-msvc-tools v0.1.17 -> v0.1.18
+    Updating hybrid-array v0.4.15 -> v0.4.16
+    Updating hyper-util v0.1.21 -> v0.1.22
+      Adding lock_api v0.5.0
+      Adding parking_lot v0.13.0
+      Adding parking_lot_core v0.10.0
+    Updating rustls v0.23.47 -> v0.23.48
+    Updating siphasher v1.0.4 -> v1.0.5
+    Updating system-configuration v0.7.0 -> v0.8.0
+    Updating tonic v0.14.9 -> v0.14.10
+    Updating tonic-prost v0.14.9 -> v0.14.10
+    Updating uuid v1.26.1 -> v1.29.3
+    Updating windows-registry v0.6.1 -> v0.101.0
+      Adding windows-result v0.101.0
+      Adding windows-strings v0.101.0
+note: pass `--verbose` to see 4 unchanged dependencies behind latest
+warning: not updating lockfile due to dry run

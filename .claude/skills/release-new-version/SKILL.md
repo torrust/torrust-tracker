@@ -3,7 +3,7 @@ name: release-new-version
 description: "Release a new tracker version: version bump, staging branch, PR to main, tag, crate publication, merge-back. Use when asked to release or cut version vX.Y.Z."
 metadata:
   author: torrust
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Release New Version
@@ -42,6 +42,8 @@ Before starting:
 - [ ] `develop` branch is up to date with `torrust/develop`
 - [ ] All CI checks pass on `develop`
 - [ ] Working version in manifests is `X.Y.Z-develop`
+- [ ] MSRV floor recomputed, and the pin changes since the previous release listed for the
+      release notes (step 1 of the primary reference)
 
 ## Commands
 
@@ -106,7 +108,8 @@ ran successfully and that `torrust-tracker` X.Y.Z is on crates.io. The workflow 
 
 ### 7) Create GitHub Release
 
-Create a release from tag `vX.Y.Z` after the deployment workflow passes.
+Create a release from tag `vX.Y.Z` after the deployment workflow passes. Record in its notes every
+MSRV raise since the previous release, as step 7 of the primary reference says.
 
 ### 8) Merge-back: Stage main → staging/develop
 

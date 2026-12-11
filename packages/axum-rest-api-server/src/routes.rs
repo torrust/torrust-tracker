@@ -84,8 +84,7 @@ fn with_layers(
                     let request_id = request
                         .headers()
                         .get("x-request-id")
-                        .map(|v| v.to_str().unwrap_or_default())
-                        .unwrap_or_default();
+                        .map_or_default(|v| v.to_str().unwrap_or_default());
 
                     span.record("request_id", request_id);
 
@@ -106,8 +105,7 @@ fn with_layers(
                     let request_id = response
                         .headers()
                         .get("x-request-id")
-                        .map(|v| v.to_str().unwrap_or_default())
-                        .unwrap_or_default();
+                        .map_or_default(|v| v.to_str().unwrap_or_default());
 
                     if status_code.is_server_error() {
                         tracing::event!(

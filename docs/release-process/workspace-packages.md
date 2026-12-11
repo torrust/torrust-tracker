@@ -64,6 +64,42 @@ Whenever a workspace crate's version changes. Examples:
 - You need to publish a crate for the first time (initial release).
 - You need to publish a crate for extraction to a standalone repository.
 
+### MSRV Floor (workspace package)
+
+Before preparing the version-bump pull request, recompute the MSRV floor: `rust-version` is the
+newest stable Rust release published at least three months ago
+([ADR](../adrs/20261211135832_adopt_calendar_based_msrv_policy.md)). Follow
+[the recomputation step](../../.claude/skills/update-dependencies/SKILL.md#step-1b-recompute-the-msrv-floor)
+of the `update-dependencies` skill. If the computed value is not higher than the pin, do nothing.
+If it is higher, raise the pin in a pull request that is merged before the version bump.
+
+No second check is made at publication. A package prepared before a newer Rust release qualifies
+is published with the floor it was checked with; the ADR explains why that is accepted.
+
+Then list every change of the pin since the previous release of the package, also when the
+recomputation was a no-op:
+
+```sh
+git fetch torrust
+git log --oneline --remerge-diff -G'^rust-version = ' pkg/<crate-name>/v<previous semver>..torrust/develop -- Cargo.toml
+```
+
+The command prints each commit that changed the pin, with the change. `--remerge-diff` makes it
+also find a change made while resolving a merge conflict, which a plain `git log -G` skips.
+
+Another raise can be merged between this listing and the merge of the version-bump pull request.
+Before publishing, run the command again with the commit to be published in place of
+`torrust/develop`. If it lists a raise the changelog entry does not have, add it through a pull
+request. The merged commit of that pull request is then the commit to be published, and it can
+carry yet another raise: run the command against it too, and publish only a commit whose listing
+matches its changelog entry. This check applies only to a package that keeps a changelog; for a
+package without one, the commit messages are the record and nothing blocks publication.
+
+A package gets no GitHub release, so record each raise (old floor, new floor, the policy as the
+reason, and the advisory identifier for a security raise) in the changelog entry of this release
+when the package keeps a changelog. The commit that raised the pin already records it in its
+message. For a first release there is no previous tag and nothing to list.
+
 ### Preconditions (both variants)
 
 1. The package has its own explicit `version` field (not `version.workspace = true`) with the

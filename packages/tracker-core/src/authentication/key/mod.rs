@@ -467,7 +467,7 @@ mod tests {
             let expiring_key = authentication::key::generate_permanent_key();
 
             // Mock the time has passed 10 years.
-            clock::Stopped::local_add(&Duration::from_secs(10 * 365 * 24 * 60 * 60)).unwrap();
+            clock::Stopped::local_add(&Duration::from_hours(10 * 365 * 24)).unwrap();
 
             assert!(authentication::key::verify_key_expiration(&expiring_key).is_ok());
         }
@@ -540,7 +540,7 @@ mod tests {
 
         #[rstest]
         #[case::at_the_epoch(Duration::ZERO)]
-        #[case::after_a_year(Duration::from_secs(365 * 24 * 60 * 60))]
+        #[case::after_a_year(Duration::from_hours(365 * 24))]
         #[case::at_the_largest_time(Duration::new(u64::MAX, 0))]
         fn it_should_never_expire_a_permanent_key(#[case] now: Duration) {
             // Arrange
@@ -573,8 +573,8 @@ mod tests {
         }
 
         #[rstest]
-        #[case::a_whole_number_of_seconds(Some(Duration::from_secs(500)), Some(Duration::from_secs(1_500)))]
-        #[case::with_nanoseconds(Some(Duration::new(500, 7)), Some(Duration::from_secs(1_500)))]
+        #[case::a_whole_number_of_seconds(Some(Duration::from_secs(500)), Some(Duration::from_mins(25)))]
+        #[case::with_nanoseconds(Some(Duration::new(500, 7)), Some(Duration::from_mins(25)))]
         #[case::no_lifetime(None, None)]
         fn it_should_generate_a_key_that_expires_at_now_plus_its_lifetime(
             #[case] lifetime: Option<Duration>,

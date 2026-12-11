@@ -4,13 +4,13 @@
 
 ## 📋 Project Overview
 
-**Torrust Tracker** is a production-grade BitTorrent tracker written in Rust (edition 2024, MSRV 1.88;
+**Torrust Tracker** is a production-grade BitTorrent tracker written in Rust (edition 2024, MSRV 1.98;
 AGPL-3.0-only; version 3.0.0-develop). It matchmakes peers and collects statistics over UDP, HTTP and
 TLS, with IPv4/IPv6, private/whitelisted mode and a management REST API.
 
-**MSRV policy**: once the `bittorrent-*` crates are extracted as standalone libraries (#1669), the
-tracker application tracks a recent stable Rust, while each library carries the minimum MSRV its
-external consumers need.
+**MSRV policy**: `rust-version` in the root `Cargo.toml` is the newest stable Rust release published
+at least three months ago; it is recomputed at releases and dependency maintenance passes, and the
+`msrv` CI job enforces it. See the [ADR](docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md).
 
 ## 📁 Key Directories
 

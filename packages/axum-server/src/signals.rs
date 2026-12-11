@@ -7,7 +7,7 @@ use tracing::instrument;
 
 /// Longest drain the timer accepts; a longer request is shortened to it. One year is far beyond any
 /// shutdown policy and far below the range where adding it to the clock overflows.
-const MAX_DRAIN_TIMEOUT: Duration = Duration::from_secs(365 * 24 * 60 * 60);
+const MAX_DRAIN_TIMEOUT: Duration = Duration::from_hours(365 * 24);
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum GracefulShutdownOutcome {
