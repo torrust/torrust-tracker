@@ -88,6 +88,7 @@ impl AnnounceService {
     /// - Cookie validation fails and `validate_cookie` is `true`.
     /// - `left`, `uploaded` or `downloaded` is negative.
     /// - `num_want` is negative and is not `-1`.
+    /// - The announced port is 0.
     /// - The tracker is running in listed mode and the torrent is not in the
     ///   whitelist.
     ///
