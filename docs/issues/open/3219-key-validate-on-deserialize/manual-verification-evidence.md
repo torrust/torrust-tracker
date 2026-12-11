@@ -93,6 +93,10 @@ Not run yet: it runs after the implementation (spec-only PR).
 
 ## Final recheck
 
-Not run yet: after the fix it runs the V2 inputs as a rejection check. An invalid `Key` and an invalid `PeerKey` must each
-return `Err`, and the recorded error must not contain the rejected value. The V2 test itself is not rerun, because it
-asserts the bug and fails after the fix.
+Not run yet: after the fix it runs two checks.
+
+1. The V2 inputs as a rejection check. An invalid `Key` and an invalid `PeerKey` must each return `Err`, and the recorded
+   error must not contain the rejected value.
+2. The original V2 reproduction test (the temporary test above), once, in the same temporary way. It asserts the bug
+   (`key.is_ok() && peer_key.is_ok()`), so it is expected to **fail** after the fix; record that failure and the
+   printed `Err` values as the like-for-like proof that the bug is gone. The test is reverted afterwards, as before.

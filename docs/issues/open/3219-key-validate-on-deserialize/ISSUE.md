@@ -9,7 +9,7 @@ github-issue: 3219
 spec-path: docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md
 branch: "3219-key-validate-on-deserialize-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 12:40"
+last-updated-utc: "2026-12-11 12:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -129,7 +129,9 @@ Light form (see Q4), following [fix-bug](../../../../.claude/skills/fix-bug/SKIL
   [`manual-verification-evidence.md`](manual-verification-evidence.md) (V2): an invalid key and a `PeerKey` holding one
   both deserialize today, and a JSON number secret shows the gap of option A.
 - Regression-test boundary: the unit tests of `peer_key.rs` (T2), red first.
-- Fix, green evidence and final recheck: T3, then M2 again as a rejection check (both inputs must return `Err`, with no rejected value in the error). Evidence goes in `manual-verification-evidence.md`.
+- Fix, green evidence and final recheck: T3, then M2 again as a rejection check (both inputs must return `Err`, with no rejected value in the error), and the
+  original V2 reproduction test once more, in the same temporary way: its assertion of the bug (`key.is_ok() && peer_key.is_ok()`)
+  is expected to **fail** after the fix, which shows that the bug is gone. Evidence goes in `manual-verification-evidence.md`.
 
 ## Regression Test Strategy
 
