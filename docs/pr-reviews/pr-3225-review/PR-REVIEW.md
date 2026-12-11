@@ -146,7 +146,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -n "main.rs" docs/issues/drafts/profiling-stdout-shutdown-message/ISSUE.md` matches only the round-2 progress-log entry.
 - Resolution reference: docs(issues): apply the review round 2 nits to the profiling stdout spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3225#discussion_r4891291634
 
 ### F8 - valgrind and flamegraph do not share stdout
 
@@ -159,7 +159,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -c "share with their own" docs/issues/drafts/profiling-stdout-shutdown-message/ISSUE.md` prints `0`.
 - Resolution reference: docs(issues): apply the review round 2 nits to the profiling stdout spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3225#discussion_r4891292258
 
 ### F9 - Follow-up issues should be limited to programs the contract covers
 
@@ -172,7 +172,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Inspection of the Out of Scope section of the spec.
 - Resolution reference: docs(issues): apply the review round 2 nits to the profiling stdout spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3225#discussion_r4891293022
 
 ### F10 - The audit cites line 121 instead of 120
 
@@ -185,13 +185,14 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -n "excluded from the" docs/adrs/20260519000000_define_global_cli_output_contract.md` prints line 120.
 - Resolution reference: docs(pr-reviews): [#3225] record the review round 2 audit
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3225#discussion_r4891293678
 
 ## Processing Log
 
 - 2026-12-11 16:48 UTC - Started audit for review 6300567283 (da2ce7, CHANGES_REQUESTED). Review 6300125146 (`claude[bot]`) is not from a listed reviewer and is not processed; the CodeRabbit comment 7623193210 is a rate-limit notice with no findings.
 - 2026-12-11 16:53 UTC - Pushed the fix and audit commits, edited the PR title and body (F6), replied on and resolved the five threads (F1-F5), and posted the consolidated response for review 6300567283.
 - 2026-12-11 17:18 UTC - Started round 2: review 6303143301 (da2ce7, APPROVED) with four nits F7-F10. F7 re-raises F3, whose check had missed the bare `main.rs`. The maintainer posted `ACK 3080fe0b49dd79509013e06d3499afc83b717906` before this round; the round-2 commits make that ACK stale.
+- 2026-12-11 17:22 UTC - Pushed the round-2 fix and audit commits, replied on and resolved the four threads (F7-F10).
 
 ## Completion Rules
 
