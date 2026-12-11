@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md
-last-updated-utc: "2026-12-11 13:01"
+last-updated-utc: "2026-12-11 17:26"
 ---
 
 <!-- cspell:ignore peerslee sqqqi fromhex -->
@@ -11,7 +11,7 @@ last-updated-utc: "2026-12-11 13:01"
 ## Purpose
 
 Record the real-artifact reproduction made while drafting the specification, as the `fix-bug`
-skill asks. The post-fix recheck is added to this file during implementation.
+skill asks, and the recheck after the fix ([Recheck After the Fix](#recheck-after-the-fix-t5)).
 
 **Outcome: Reproduced.** The wrong outcome itself was observed: an HTTP announce with `port=0` is
 accepted and the peer is handed to another peer as `127.0.0.1` port `0`, while a UDP announce with
@@ -323,3 +323,82 @@ both protocols.
   `it_should_report_a_rejected_peer_ip_with_its_failure_reason`, with the expected text as a
   literal. It is a separate test because that one is about the `ip` parameter.
 - The existing conversion tests now call `.unwrap()` on the result; their contracts did not change.
+
+## Recheck After the Fix (T5)
+
+**Outcome: Fixed.** The same requests as V1 and V2, sent to a tracker built with the fix, are
+refused on both protocols, and the port-0 peer is no longer handed out.
+
+- Date and time (UTC): 2026-12-11, 17:25
+- Artifact under test: `torrust-tracker` built from the branch
+  `3169-announce-port-zero-udp-http-parity` after the commit "docs(adrs): record that both
+  protocols refuse announce port 0", `cargo build --bin torrust-tracker`, stable Rust toolchain
+  `rustc 1.100.1`, `dev` profile.
+- Operating system / environment: Linux 7.0.0-44-generic, local machine.
+- Setup: the same configuration and start command as in
+  [Environment and Prerequisites](#environment-and-prerequisites), with a new empty database. The
+  steps ran one at a time, each after the previous one returned.
+
+### V1 recheck - HTTP refuses `port=0` (scenario M1)
+
+1. Started 17:25:38.619, ended 17:25:38.626. The V1 step 1 request (`port=0`). Refused with a
+   failure reason that names the port:
+
+   ```text
+   HTTP/1.1 200 OK
+   content-type: text/plain; charset=utf-8
+   content-length: 53
+
+   d14:failure reason31:The announce port must not be 0e
+   ```
+
+2. Started 17:25:38.628, ended 17:25:38.634. The V1 step 2 request (second peer, `port=6881`). The
+   peer list is empty: the first peer was not stored.
+
+   ```text
+   d8:completei0e10:incompletei1e8:intervali120e12:min intervali120e5:peerslee
+   ```
+
+### V2 recheck - UDP refuses `port = 0` at the conversion (scenario M2)
+
+1. Started 17:25:38.636, ended 17:25:38.658. The V2 packet unchanged (made-up connection id, no
+   connect request). It is now refused for the connection id, because the port check moved after
+   authentication, as the specification accepts:
+
+   ```text
+   len 98 action 3 transaction_id 0x1234 message Invalid or expired connection id: send a new connect request
+   ```
+
+2. Started 17:25:38.660, ended 17:25:38.674. A connect request first, then the same announce with
+   the returned connection id, once with `port = 0` and once with `port = 6881` as a control:
+
+   ```bash
+   python3 -I -c '
+   import socket,struct
+   s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);s.settimeout(3)
+   s.sendto(struct.pack(">qii",0x41727101980,0,0x1111),("127.0.0.1",26969));d,_=s.recvfrom(2048)
+   a,t,cid=struct.unpack(">iiq",d[:16]);print("connect action",a,"transaction_id",hex(t))
+   for port in (0,6881):
+       pkt=struct.pack(">qii20s20sqqqiIIiH",cid,1,0x1234,bytes.fromhex("3b245504cf5f11bbdbe1201cea6a6bf45aee1bc0"),b"-qB00000000000000003",0,0,0,2,0,0,-1,port)
+       s.sendto(pkt,("127.0.0.1",26969));d,_=s.recvfrom(2048)
+       a,t=struct.unpack(">ii",d[:8])
+       print("port",port,"len",len(pkt),"action",a,"transaction_id",hex(t),("message "+d[8:].decode()) if a==3 else "announce response, %d bytes"%len(d))'
+   ```
+
+   ```text
+   connect action 0 transaction_id 0x1111
+   port 0 len 98 action 3 transaction_id 0x1234 message Invalid announce request: `port` must not be 0
+   port 6881 len 98 action 1 transaction_id 0x1234 announce response, 20 bytes
+   ```
+
+   Tracker log line (shortened):
+
+   ```text
+   {"level":"ERROR","target":"UDP TRACKER","message":"response error","error":"tracker announce error: Invalid announce request: `port` must not be 0", ...}
+   ```
+
+### Conclusion
+
+Both protocols refuse an announce with port `0` and name the port in the error. On UDP the refusal
+now comes from the conversion into a peer (`tracker announce error`), not from the wire parser
+(`error parsing request` in V2). A non-zero port is still accepted.
