@@ -1,0 +1,58 @@
+# aria2 version
+$ aria2c --version
+aria2 version 1.37.0
+Copyright (C) 2006, 2019 Tatsuhiro Tsujikawa
+
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 2 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+** Configuration **
+Enabled Features: Async DNS, BitTorrent, Firefox3 Cookie, GZip, HTTPS, Message Digest, Metalink, XML-RPC, SFTP
+Hash Algorithms: sha-1, sha-224, sha-256, sha-384, sha-512, md5, adler32
+Libraries: zlib/1.3.1 libxml2/2.15.1 sqlite3/3.46.1 GnuTLS/3.8.10 nettle GMP/6.3.0 c-ares/1.34.5 libssh2/1.11.1
+Compiler: gcc 15.2.0
+  built by  x86_64-pc-linux-gnu
+  on        Nov 27 2025 12:25:27
+System: Linux 7.0.0-44-generic #44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:38:04 UTC 2026 x86_64
+
+Report bugs to https://github.com/aria2/aria2/issues
+Visit https://aria2.github.io/
+
+# 1. start aria2 on a magnet link that names the local HTTP tracker (aria2 1.37 has no UDP tracker support) (no DHT, no peer exchange, no LPD)
+$ aria2c --enable-dht=false --enable-dht6=false --bt-enable-lpd=false --enable-peer-exchange=false --listen-port=6891 --dir=.tmp/numwant-recheck/aria2 --log=.tmp/numwant-recheck/aria2/aria2.log --log-level=debug 'magnet:?xt=urn:btih:9c38422213e30bff212b30c360d26f9a02136422&tr=http://127.0.0.1:17079/announce'
+
+# 2. the swarm while aria2 runs: another peer asks for everyone (-1) and should see aria2 (127.0.0.1:6891)
+$ curl -s 'http://127.0.0.1:17079/announce?info_hash=%9c%38%42%22%13%e3%0b%ff%21%2b%30%c3%60%d2%6f%9a%02%13%64%22&peer_id=-qB00000000000000010&port=7010&left=100&compact=0'
+d8:completei1e10:incompletei1e8:intervali120e12:min intervali120e5:peersld2:ip9:127.0.0.17:peer id20:A2-1-37-0-{TkÅÀÍp¡i%4:porti6891eeee
+# 3. stop aria2 with SIGINT, as a user quitting the client does; aria2 sends its stopped announce
+$ kill -INT 4088332
+aria2 exited: yes
+
+# 4. the swarm after aria2 stopped: the other peer asks for everyone again; aria2 must be gone
+$ curl -s 'http://127.0.0.1:17079/announce?info_hash=%9c%38%42%22%13%e3%0b%ff%21%2b%30%c3%60%d2%6f%9a%02%13%64%22&peer_id=-qB00000000000000010&port=7010&left=100&compact=0'
+d8:completei0e10:incompletei1e8:intervali120e12:min intervali120e5:peerslee
+# 5. what aria2 logged about the tracker requests (lines with 'num_want', 'stopped' or the tracker response)
+2026-12-11 13:17:55.097960 [DEBUG] [TrackerWatcherCommand.cc:372] This is single-tracker announce.
+2026-12-11 13:17:55.097963 [INFO] [TrackerWatcherCommand.cc:401] Creating tracker request group GID#0c21893ea06b379f
+2026-12-11 13:17:55.097965 [DEBUG] [TrackerWatcherCommand.cc:96] added tracker request command
+2026-12-11 13:17:55.097966 [DEBUG] [TrackerWatcherCommand.cc:233] tracker request created
+GET /announce?info_hash=%9C8B%22%13%E3%0B%FF%21%2B0%C3%60%D2o%9A%02%13d%22&peer_id=A2-1-37-0-%7BTk%81%CB%EAp%C1i%25&uploaded=0&downloaded=0&left=0&compact=1&key=k%81%CB%EAp%C1i%25&numwant=50&no_peer_id=1&port=6891&event=started&supportcrypto=1 HTTP/1.1
+2026-12-11 13:17:55.098451 [DEBUG] [RequestGroup.cc:1045] Finding PreDownloadHandler for path [tracker.announce].
+2026-12-11 13:17:55.098491 [DEBUG] [DefaultBtAnnounce.cc:294] Now processing tracker response.
+2026-12-11 13:18:02.103943 [DEBUG] [TrackerWatcherCommand.cc:372] This is single-tracker announce.
+2026-12-11 13:18:02.103951 [INFO] [TrackerWatcherCommand.cc:401] Creating tracker request group GID#c2f66f8192142aa8
+2026-12-11 13:18:02.103956 [DEBUG] [TrackerWatcherCommand.cc:96] added tracker request command
+2026-12-11 13:18:02.103958 [DEBUG] [TrackerWatcherCommand.cc:233] tracker request created
+GET /announce?info_hash=%9C8B%22%13%E3%0B%FF%21%2B0%C3%60%D2o%9A%02%13d%22&peer_id=A2-1-37-0-%7BTk%81%CB%EAp%C1i%25&uploaded=0&downloaded=0&left=0&compact=1&key=k%81%CB%EAp%C1i%25&numwant=0&no_peer_id=1&port=6891&event=stopped&supportcrypto=1 HTTP/1.1
+2026-12-11 13:18:02.105160 [DEBUG] [RequestGroup.cc:1045] Finding PreDownloadHandler for path [tracker.announce].
+2026-12-11 13:18:02.105243 [DEBUG] [DefaultBtAnnounce.cc:294] Now processing tracker response.
+2026-12-11 13:18:02.105278 [DEBUG] [TrackerWatcherCommand.cc:266] no more announce
+
+# 6. WARN and ERROR lines of the tracker log during this run (none means every announce was accepted)

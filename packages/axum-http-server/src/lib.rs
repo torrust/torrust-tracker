@@ -52,7 +52,7 @@
 //! [`left`](torrust_tracker_http_protocol::v1::requests::announce::Announce::left) | non-negative integer | The number of bytes pending to download. | No | `0` | `0`
 //! [`event`](torrust_tracker_http_protocol::v1::requests::announce::Announce::event) | positive integer | The event that triggered the `Announce` request: `started`, `completed`, `stopped` | No | `None` | `completed`
 //! [`compact`](torrust_tracker_http_protocol::v1::requests::announce::Announce::compact) | `0` or `1` | Whether the tracker should return a compact peer list. Compact by default per [BEP 23](https://www.bittorrent.org/beps/bep_0023.html). | No | `1` (compact) | `0`
-//! `numwant` | positive integer | **Not implemented**. The maximum number of peers you want in the reply. | No | `50` | `50`
+//! `numwant` | non-negative integer | The maximum number of peers you want in the reply. `0` asks for no peers. A value above the tracker limit (`max_peers_per_announce`) is capped, never refused, as long as it fits an unsigned 32-bit integer; a negative, non-integer or non-numeric value, or one above `4294967295`, is refused. If the parameter is repeated, only the first value is read and validated; later values are not read as numbers and are ignored, whatever number or text they hold, but the query as a whole must still be well formed (a later value such as `a=b`, or a bare `numwant` with no `=`, makes the query malformed and it is refused). | No | the tracker limit (`74` by default) | `50`
 //!
 //! Refer to the [`Announce`](torrust_tracker_http_protocol::v1::requests::announce::Announce)
 //! request for more information about the parameters.

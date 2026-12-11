@@ -49,11 +49,15 @@ pub struct AnnouncePolicy {
 
     /// Maximum number of peers returned in a single announce response.
     ///
-    /// When a client requests peers (via the `numwant` parameter or by
-    /// omitting it), the tracker caps the response at this value. Clients
-    /// requesting more peers than this limit will still receive at most
-    /// `max_peers_per_announce` peers. Clients that omit `numwant` (asking
-    /// for "as many as possible") also receive at most this many peers.
+    /// When a client requests peers (via the `numwant` parameter over HTTP,
+    /// the `num_want` field over UDP, or by omitting it), the tracker caps the
+    /// response at this value. Clients requesting more peers than this limit
+    /// will still receive at most `max_peers_per_announce` peers; the request
+    /// is capped, never refused, as long as the wire type can carry it (a UDP
+    /// `i32`, an HTTP `u32`: a larger `numwant` is refused by the parser). Clients that omit `numwant`, or send the UDP
+    /// default `num_want = -1` (asking for "as many as possible"), also
+    /// receive at most this many peers. A client that asks for zero peers
+    /// receives none.
     ///
     /// Defaults to `74` (the standard `BitTorrent` peer-list size).
     #[serde(default = "AnnouncePolicy::default_max_peers_per_announce")]

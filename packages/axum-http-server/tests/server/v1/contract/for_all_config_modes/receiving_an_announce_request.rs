@@ -583,7 +583,10 @@ async fn should_fail_when_the_numwant_param_is_invalid() {
     let default_peer_id = percent_encode_byte_array(&AnnounceBuilder::default().query().peer_id.0);
     let default_port = AnnounceBuilder::default().query().port;
 
-    let invalid_values = ["-1", "1.1", "a"];
+    // Number of peers wanted, issue #3173 (decision D4): `numwant` is parsed as an unsigned 32-bit integer, so every
+    // negative value is refused, `-1` included. The UDP counterpart accepts `-1` as the BEP 15 default and refuses the
+    // values below it: see `receiving_an_announce_request` in `packages/udp-server/tests/server/contract.rs`.
+    let invalid_values = ["-1", "-2", "-2147483648", "1.1", "a", "4294967296"];
 
     for invalid_value in invalid_values {
         let url = format!(
@@ -725,6 +728,54 @@ async fn should_return_the_list_of_previously_announced_peers() {
                 ip: previously_announced_peer.peer_addr.ip().to_string(),
                 port: previously_announced_peer.peer_addr.port(),
             }],
+        },
+    )
+    .await;
+
+    env.stop().await;
+}
+
+/// Number of peers wanted, issue #3173 (decision D1): zero means zero peers. The announce is still processed, so the
+/// swarm counts include the announcing peer. The UDP counterpart is
+/// `it_should_return_no_peers_when_the_client_wants_zero_peers` in `packages/udp-server/tests/server/contract.rs`.
+#[tokio::test]
+async fn should_return_no_peers_but_the_swarm_counts_when_numwant_is_zero() {
+    logging::setup();
+
+    let cfg = configuration::ephemeral_public();
+    let core_config = Arc::new(cfg.core.clone());
+    let http_tracker_config = Arc::new(cfg.http_trackers.unwrap()[0].clone());
+    let env = Started::new(&core_config, &http_tracker_config).await;
+
+    let info_hash = InfoHash::from_str("9c38422213e30bff212b30c360d26f9a02136422").unwrap(); // DevSkim: ignore DS173237
+
+    let previously_announced_peer = PeerBuilder::default()
+        .with_peer_id(&DomainPeerId(*b"-qB00000000000000001"))
+        .build();
+    env.add_torrent_peer(&info_hash, &previously_announced_peer).await;
+
+    let response = Client::new(env.base_url(), Duration::from_secs(5))
+        .unwrap()
+        .announce(
+            &AnnounceBuilder::default()
+                .with_info_hash(&info_hash)
+                .with_peer_id(&PeerId(*b"-qB00000000000000002"))
+                .with_numwant(0)
+                .query(),
+        )
+        .await
+        .unwrap();
+
+    let announce_policy = env.container.tracker_core_container.core_config.announce_policy;
+
+    assert_announce_response(
+        response,
+        &DeserializedNormal {
+            complete: 2,
+            incomplete: 0,
+            interval: announce_policy.interval.get(),
+            min_interval: announce_policy.interval_min.get(),
+            peers: vec![],
         },
     )
     .await;

@@ -833,7 +833,10 @@ mod tests {
 
         mod when_it_is_instantiated_from_the_url_query_params {
 
-            use crate::v1::query::Query;
+            use rstest::rstest;
+
+            use crate::test_helpers::assert_names_no_source_path;
+            use crate::v1::query::{ParseQueryError, Query};
             use crate::v1::requests::announce::{
                 Announce, COMPACT, DOWNLOADED, EVENT, INFO_HASH, LEFT, NUMWANT, PEER_ID, PORT, ParseAnnounceQueryError, UPLOADED,
             };
@@ -973,6 +976,115 @@ mod tests {
                         ..
                     }) if param_name == NUMWANT && param_value == "-1"
                 ));
+            }
+
+            // Number of peers wanted (`numwant`), issue #3173.
+            //
+            // This is the HTTP wire layer. `numwant` is a de facto parameter (BEP 3 does not define it) and it is
+            // parsed as a `u32`, so every negative value is refused here, `-1` included (decision D4). UDP is
+            // different: its wire type is a signed 32-bit integer that follows BEP 15, so the sign reaches the
+            // application layer and `packages/udp-core/src/services/announce.rs` refuses the values below `-1`
+            // (`it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_and_not_register_the_peer`).
+            // The parity test of the root crate, `tests/num_want_parity.rs`, compares both protocols.
+
+            fn announce_query_with_numwant(numwant: &str) -> Query {
+                format!(
+                    "info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&peer_id=-RC3000-000000000001&port=17548&numwant={numwant}"
+                )
+                .parse::<Query>()
+                .unwrap()
+            }
+
+            #[rstest]
+            #[case::zero("0", 0)]
+            #[case::one("1", 1)]
+            #[case::above_the_default_cap("75", 75)]
+            #[case::the_largest_value("4294967295", u32::MAX)]
+            fn it_should_parse_zero_and_a_count_as_the_numwant_param(#[case] raw_value: &str, #[case] expected: u32) {
+                let announce = Announce::try_from(announce_query_with_numwant(raw_value)).unwrap();
+
+                assert_eq!(announce.numwant, Some(expected));
+            }
+
+            // A repeated param is not an error: `Query::get_param` returns the first value only, so the later
+            // values are neither read nor validated. This pins that rule for `numwant`; the other announce params read with
+            // `get_param` behave the same way (a scrape reads its repeated `info_hash` params with `get_param_vec`).
+            #[rstest]
+            #[case::a_valid_value_first_ignores_an_invalid_one("numwant=1&numwant=abc", Some(1))]
+            #[case::a_valid_value_first_ignores_a_negative_one("numwant=0&numwant=-1", Some(0))]
+            fn it_should_use_only_the_first_value_when_the_numwant_param_is_repeated(
+                #[case] repeated: &str,
+                #[case] expected: Option<u32>,
+            ) {
+                let query = format!(
+                    "info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&peer_id=-RC3000-000000000001&port=17548&{repeated}"
+                )
+                .parse::<Query>()
+                .unwrap();
+
+                let announce = Announce::try_from(query).unwrap();
+
+                assert_eq!(announce.numwant, expected);
+            }
+
+            // The later values are not read as numbers, but the query as a whole must still be well formed: a pair
+            // without exactly one `=` is refused by `Query::from_str`, before `Announce::try_from` runs.
+            #[rstest]
+            #[case::a_later_value_with_two_equal_signs("numwant=1&numwant=a=b")]
+            #[case::a_later_bare_param_without_equal_sign("numwant=1&numwant")]
+            fn it_should_refuse_a_query_with_a_malformed_later_numwant_pair(#[case] repeated: &str) {
+                let query = format!(
+                    "info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&peer_id=-RC3000-000000000001&port=17548&{repeated}"
+                )
+                .parse::<Query>();
+
+                assert!(matches!(query, Err(ParseQueryError::InvalidParam { .. })));
+            }
+
+            #[test]
+            fn it_should_fail_if_the_first_value_of_a_repeated_numwant_param_is_invalid() {
+                let query =
+                    "info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&peer_id=-RC3000-000000000001&port=17548&numwant=abc&numwant=1"
+                        .parse::<Query>()
+                        .unwrap();
+
+                let error = Announce::try_from(query).unwrap_err();
+
+                assert!(matches!(
+                    &error,
+                    ParseAnnounceQueryError::InvalidParam { param_name, param_value, .. }
+                        if param_name == NUMWANT && param_value == "abc"
+                ));
+            }
+
+            #[test]
+            fn it_should_leave_the_numwant_param_empty_when_the_query_does_not_have_it() {
+                let query =
+                    "info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&peer_id=-RC3000-000000000001&port=17548"
+                        .parse::<Query>()
+                        .unwrap();
+
+                let announce = Announce::try_from(query).unwrap();
+
+                assert_eq!(announce.numwant, None);
+            }
+
+            #[rstest]
+            #[case::the_udp_default_sentinel("-1")]
+            #[case::just_below_the_udp_default_sentinel("-2")]
+            #[case::the_smallest_i32("-2147483648")]
+            #[case::a_decimal("1.1")]
+            #[case::not_a_number("a")]
+            #[case::above_u32_max("4294967296")]
+            fn it_should_fail_if_the_numwant_param_is_not_an_unsigned_32_bit_integer(#[case] raw_value: &str) {
+                let error = Announce::try_from(announce_query_with_numwant(raw_value)).unwrap_err();
+
+                assert!(matches!(
+                    &error,
+                    ParseAnnounceQueryError::InvalidParam { param_name, param_value, .. }
+                        if param_name == NUMWANT && param_value == raw_value
+                ));
+                assert_names_no_source_path(&error.to_string());
             }
         }
 
