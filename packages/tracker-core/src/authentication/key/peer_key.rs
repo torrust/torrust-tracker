@@ -515,6 +515,133 @@ mod tests {
         }
     }
 
+    mod key_deserialization {
+        use rstest::rstest;
+
+        use crate::authentication::{Key, PeerKey};
+        use crate::test_helpers::tests::key_expiry;
+
+        const KEY: &str = "YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ";
+
+        // A 32-character value with one invalid character (the hyphen). Every character of it is
+        // absent from the fixed error texts, so finding it in an error proves the error holds the
+        // rejected value. A short value such as `x` would match a letter of the error text.
+        const REJECTED_SECRET: &str = "SecretRejectedKey-0000000000042Z";
+
+        #[rstest]
+        #[case::one_character_short("YZSl4lMZupRuOpSRC3krIKR5BPB14nr", "expected 32 characters, got 31")]
+        #[case::one_character_long("YZSl4lMZupRuOpSRC3krIKR5BPB14nrJx", "expected 32 characters, got 33")]
+        #[case::empty("", "expected 32 characters, got 0")]
+        #[case::a_hyphen("YZSl4lMZupRuOpSRC3krIKR5BPB14n-J", "only the characters 0-9, a-z and A-Z are allowed")]
+        #[case::a_32_character_value_with_a_multi_byte_character(
+            "TestPeerKeyWithAccent0000000000\u{e9}",
+            "only the characters 0-9, a-z and A-Z are allowed"
+        )]
+        fn it_should_reject_a_string_that_key_new_rejects(#[case] input: &str, #[case] expected_reason: &str) {
+            // Arrange
+            let json = serde_json::to_string(input).unwrap();
+
+            // Act
+            let error = serde_json::from_str::<Key>(&json).unwrap_err();
+
+            // Assert
+            assert!(
+                error.to_string().starts_with(expected_reason),
+                "the error should start with {expected_reason:?}, got {error}"
+            );
+        }
+
+        #[test]
+        fn it_should_accept_a_valid_key() {
+            // Arrange
+            let json = format!(r#""{KEY}""#);
+
+            // Act
+            let key = serde_json::from_str::<Key>(&json).unwrap();
+
+            // Assert
+            assert_eq!(key, Key::new(KEY).unwrap());
+        }
+
+        #[test]
+        fn it_should_keep_the_serialized_form_of_a_key_as_a_plain_string() {
+            // Arrange
+            let key = Key::new(KEY).unwrap();
+
+            // Act
+            let json = serde_json::to_string(&key).unwrap();
+
+            // Assert
+            assert_eq!(json, format!(r#""{KEY}""#));
+            assert_eq!(serde_json::from_str::<Key>(&json).unwrap(), key);
+        }
+
+        #[test]
+        fn it_should_reject_a_peer_key_whose_key_is_invalid() {
+            // Arrange
+            let json = r#"{"key":"x","valid_until":null}"#;
+
+            // Act
+            let result = serde_json::from_str::<PeerKey>(json);
+
+            // Assert
+            assert!(result.is_err(), "got {result:?}");
+        }
+
+        #[test]
+        fn it_should_accept_a_peer_key_whose_key_is_valid() {
+            // Arrange
+            let peer_key = PeerKey {
+                key: Key::new(KEY).unwrap(),
+                valid_until: Some(key_expiry(100)),
+            };
+            let json = serde_json::to_string(&peer_key).unwrap();
+
+            // Act
+            let deserialized = serde_json::from_str::<PeerKey>(&json).unwrap();
+
+            // Assert
+            assert_eq!(deserialized, peer_key);
+        }
+
+        #[test]
+        fn it_should_not_put_the_rejected_string_in_the_error() {
+            // Arrange
+            let json = serde_json::to_string(REJECTED_SECRET).unwrap();
+
+            // Act
+            let error = serde_json::from_str::<Key>(&json).unwrap_err().to_string();
+
+            // Assert
+            assert!(
+                !error.contains(REJECTED_SECRET),
+                "the error holds the rejected value: {error}"
+            );
+            assert!(
+                !error.contains("Secret"),
+                "the error holds part of the rejected value: {error}"
+            );
+        }
+
+        #[rstest]
+        #[case::an_unsigned_integer("1234567890123456789", "1234567890123456789")]
+        #[case::a_negative_integer("-1234567890123456789", "1234567890123456789")]
+        #[case::an_integer_above_u64("123456789012345678901234567890", "123456789012345678901234567890")]
+        #[case::a_float("1234.5678", "1234.5678")]
+        #[case::a_boolean("true", "true")]
+        fn it_should_reject_a_scalar_that_is_not_a_string_without_putting_it_in_the_error(
+            #[case] json: &str,
+            #[case] secret: &str,
+        ) {
+            // Act
+            let error = serde_json::from_str::<Key>(json).unwrap_err().to_string();
+
+            // Assert
+            assert!(!error.contains(secret), "the error holds the rejected value: {error}");
+            assert!(error.starts_with("a key must be a string"), "got {error}");
+        }
+    }
+
     mod peer_key_equality {
         use std::time::Duration;
 
