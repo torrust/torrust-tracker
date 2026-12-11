@@ -16,8 +16,9 @@ const INFO_HASH: &str = "info_hash";
 ///
 /// An abuse-mitigation policy value that bounds the decoding and the lookup
 /// work of one request. It does not bound the parsing of the query: every
-/// param of the query is parsed before this limit applies, and the HTTP
-/// server's limit on the request head is what bounds that. Unlike UDP, HTTP
+/// param of the query is parsed before this limit applies. What bounds that is
+/// the default limit of the HTTP library on the size of the request head; the
+/// tracker sets none of its own. Unlike UDP, HTTP
 /// has no transport reason for a limit. Params past the limit,
 /// duplicates included, are ignored without being decoded; the request is
 /// still served and [`Scrape::truncated`] reports the fact. A per-request cap
