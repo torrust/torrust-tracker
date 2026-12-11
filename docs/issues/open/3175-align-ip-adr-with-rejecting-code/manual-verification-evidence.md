@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md
-last-updated-utc: "2026-12-11 18:32"
+last-updated-utc: "2026-12-11 18:50"
 ---
 
 <!-- cspell:ignore badpercent hexbyte ipquery peerslee parametere literale disablede -->
@@ -15,7 +15,8 @@ evidence from commands or interactions actually performed against the artifact;
 do not invent commands, output, logs, or results.
 
 This file holds the reproduction the `fix-bug` skill asks for before the spec is
-reviewed (V1). The final recheck of scenarios M1a and M1b is the section R1 below.
+reviewed (V1). The recheck of scenarios M1a and M1b after the code change is the
+section R1 below; the final recheck, R2, follows the ADR amendment (T2).
 The red and green runs of the regression tests, with the review of the tests'
 design, are the section RT1 below.
 
@@ -175,7 +176,7 @@ Coverage: the override-enabled tracker (port 17071) received only the empty
 `ip=`, `ip=localhost`, `ip=999.999.999.999` and `ip=192.0.2.1` (B1 to B4). An
 absent `ip` and `ip=%ZZ` were sent only to the default tracker (A1, A6) and were
 not reproduced with `use_ip_from_query_string = true`; scenario M1b of the spec
-runs them for the first time in the final recheck. `ip=example.com` was also sent
+ran them for the first time in R1. `ip=example.com` was also sent
 only to the default tracker (A4): the DNS name rejected under both policies is
 `ip=localhost` (A3, B2). Each step used its own info hash (hex byte `a1` to
 `a7`, `b1` to `b4`), so no step announced to a torrent that an earlier step had
@@ -395,8 +396,9 @@ the failure reason the spec names, and its torrent holds no peer. The absent
 `ip` and `ip=%ZZ` with the override on (M1b cases 1 and 5), which V1 did not
 send there, behave as in M1a. Every other row is unchanged from V1.
 
-Limit: this run happened before the ADR amendment (T2), which changes no code; the run
-needs no repeat unless the code changes again. The stored peers were read from one process, right after each announce;
+Limit: this run happened before the ADR amendment (T2), which changes no code. The spec
+repeats M1a and M1b as R2 after T2 lands, as the final recheck; R1 is the recheck of the code
+change. The stored peers were read from one process, right after each announce;
 a rejected announce is shown to have stored no peer for its own torrent only.
 
 ## Regression Test Runs
