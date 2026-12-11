@@ -64,7 +64,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -n "excluded from the" docs/adrs/20260519000000_define_global_cli_output_contract.md` matches line 121; `grep -n "issue-type" docs/issues/drafts/profiling-stdout-shutdown-message/ISSUE.md` prints `task`; `grep -c "violates the ADR" docs/issues/drafts/profiling-stdout-shutdown-message/ISSUE.md` prints `0`.
 - Resolution reference: docs(issues): rework the profiling stdout spec after review round 1
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3225#discussion_r4890928537
 
 ### F2 - `docs/profiling.md` already shows the JSON record; only the rustdoc keeps the stale line
 
@@ -77,7 +77,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -n "Loading" docs/profiling.md` matches only JSON records (lines 61, 92); `sed -n 66,67p src/console/profiling.rs` shows the stale lines.
 - Resolution reference: docs(issues): rework the profiling stdout spec after review round 1
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3225#discussion_r4890929209
 
 ### F3 - The tracker's equivalent line is in `src/app.rs:196`, not `src/main.rs`
 
@@ -90,7 +90,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -n "successfully shutdown" src/app.rs` matches line 196; `grep -c "src/main.rs" docs/issues/drafts/profiling-stdout-shutdown-message/ISSUE.md` prints `0`.
 - Resolution reference: docs(issues): rework the profiling stdout spec after review round 1
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3225#discussion_r4890929934
 
 ### F4 - The planned test does not cover AC2
 
@@ -103,7 +103,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Inspection of the `Regression Test Strategy` section and AC5 in the spec.
 - Resolution reference: docs(issues): rework the profiling stdout spec after review round 1
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3225#discussion_r4890930597
 
 ### F5 - The `info` run of the evidence is paraphrased
 
@@ -116,7 +116,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -n "Torrust timed shutdown" docs/issues/drafts/profiling-stdout-shutdown-message/manual-verification-evidence.md` matches the quoted record.
 - Resolution reference: docs(issues): rework the profiling stdout spec after review round 1
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3225#discussion_r4890931286
 
 ### F6 - The PR body has no validation line
 
@@ -127,13 +127,14 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Concern: `open-pull-request` lists a validation line under "PR body must include"; the PR body has none.
 - Solution: The PR body now has a validation line (pre-commit gate, `linter markdown`, `linter cspell`) and the corrected premise.
 - Current-tree verification: PR body edit; see the reply.
-- Resolution reference: PENDING
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3225#issuecomment-7627853908
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3225#issuecomment-7627853908
 
 ## Processing Log
 
 - 2026-12-11 16:48 UTC - Started audit for review 6300567283 (da2ce7, CHANGES_REQUESTED). Review 6300125146 (`claude[bot]`) is not from a listed reviewer and is not processed; the CodeRabbit comment 7623193210 is a rate-limit notice with no findings.
+- 2026-12-11 16:53 UTC - Pushed the fix and audit commits, edited the PR title and body (F6), replied on and resolved the five threads (F1-F5), and posted the consolidated response for review 6300567283.
 
 ## Completion Rules
 
