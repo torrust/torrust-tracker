@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-progress
+status: done
 priority: p2
 epic: null
 github-issue: 2183
-spec-path: docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md
+spec-path: docs/issues/closed/2183-adopt-calendar-msrv-policy/ISSUE.md
 branch: "2183-adopt-calendar-msrv-policy"
-related-pr: null
-last-updated-utc: "2026-12-11 14:34"
+related-pr: 3226
+last-updated-utc: "2026-12-11 21:40"
 semantic-links:
   skill-links:
     - create-issue
@@ -191,14 +191,14 @@ Record a justified no-change decision in the task's evidence without creating an
 - [x] GitHub issue [#2183](https://github.com/torrust/torrust-tracker/issues/2183) created and issue number added to this spec
 - [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
 - [x] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded (status + evidence)
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [x] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Independent reviewer reports recorded in issue-local `agent-review-reports.md` when reviewers received this folder-style specification
-- [ ] Committer verified spec progress is up to date before commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Committer verified spec progress is up to date before commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -216,13 +216,14 @@ Record a justified no-change decision in the task's evidence without creating an
 - 2026-12-11 14:12 UTC - Implementer - T3 to T6 done: the `msrv` job is in `testing.yaml`; the prose statements are aligned (the PGO draft also moved to the v1 frontmatter, which the frontmatter check required); the recomputation step is in the `update-dependencies` skill, with the held list reported through the dependency-update PR template, and both release processes link to it; the five manual scenarios are `DONE` in [`manual-verification-evidence.md`](manual-verification-evidence.md); the completion review is in [`implementation-retrospective.md`](implementation-retrospective.md). The acceptance criteria are left for the reviewer to tick.
 - 2026-12-11 14:19 UTC - Implementer - Independent task review recorded in [`agent-review-reports.md`](agent-review-reports.md): every criterion passes. Its findings are addressed: the recomputation step of the `update-dependencies` skill now names the two documents that repeat the number (`AGENTS.md` and the `setup-dev-environment` skill), so a later raise does not leave them stale; the ADR says that each published package version carries its floor on crates.io; two counts in the evidence and the retrospective are corrected. The reviewer also noted that the `cargo machete` baseline in the Out of Scope list is out of date on `develop`; this change adds no dependency, so it is left as found.
 - 2026-12-11 14:34 UTC - Implementer - Review round 1 on PR #3226 (audit record: `docs/pr-reviews/pr-3226-review/PR-REVIEW.md`): AC4 is open again until the `msrv` job passes on the pull request, because the verification plan requires that run and a local check does not replace it. The `update-dependencies` skill no longer stops on an unchanged lockfile when the floor was raised, and its Quick Reference names the recomputation and the held list. The release processes list pin changes with `git log --remerge-diff`, which also finds a change made in a merge resolution; the tracker process updates local `develop` before staging, and the package process repeats the listing against the commit to be published. `testing.yaml` carries the `# adr:` marker of the policy.
+- 2026-12-11 21:40 UTC - Implementer - Close-out after the merge of PR #3226 (merged 2026-12-11 21:32 UTC, merge commit `74861bcd0`; the issue was closed by it). The `msrv` job passed on GitHub on the last head of that pull request ([V5](manual-verification-evidence.md)), and the independent reviewer ticked AC4 on that evidence ([review report](agent-review-reports.md)). `linter all` and the pre-push gate passed on every push, and every workflow of the last head passed. The two review threads left open on the merged pull request (CodeRabbit and `da2ce7`, both about `pipefail` before the first `cargo update` in the `update-dependencies` skill) are fixed in the close-out pull request. The spec moves to `docs/issues/closed/`. The run of the `Testing` workflow on `develop` for the merge commit was still queued when this was written.
 
 ## Acceptance Criteria
 
 - [x] AC1: A repository-wide ADR in `docs/adrs/` states the calendar rule with its three-month window, its dated computation, alternatives A to G, the recomputation moments, the security exception, the condition for reconsidering the window, and the consequences, and is registered with a row in `docs/adrs/index.md`.
 - [x] AC2: `[workspace.package] rust-version` equals the value the rule computes on the day the change lands, recomputed rather than copied from this specification, and the computation is recorded in the progress log.
 - [x] AC3: Every workspace member still inherits the floor through `rust-version.workspace = true`, and no member declares a floor of its own.
-- [ ] AC4: `.github/workflows/testing.yaml` contains an MSRV job that derives the toolchain from `Cargo.toml` rather than from a duplicated literal, introduces no `uses:` reference this repository does not already pin, and passes on the floor toolchain.
+- [x] AC4: `.github/workflows/testing.yaml` contains an MSRV job that derives the toolchain from `Cargo.toml` rather than from a duplicated literal, introduces no `uses:` reference this repository does not already pin, and passes on the floor toolchain.
 - [x] AC5: No live prose reference to the MSRV disagrees with the manifest, evidenced by a `git grep -n -i -e msrv -e rust-version` sweep excluding `docs/issues/closed/`, whose remaining hits are manifest inheritance lines, historical records, statements that now agree with the pin, the `derive_more::Constructor` comments and `#[allow]` reasons that call the locked `derive_more` release "MSRV-compatible", and the `MSRV` entry in `project-words.txt`.
 - [x] AC6: The deferred split-policy note is gone from `AGENTS.md`, replaced by the rule and a link to the ADR, and the ADR records that it supersedes the follow-up #1787 deferred.
 - [x] AC7: The recomputation procedure is documented at the moments the policy names, in the `update-dependencies` skill, in the tracker release process and in the workspace package release process, each stating what to do when the recomputed value is not higher than the pin and when it is higher, and both release processes carry every raise made since the previous release into their record, also when the recomputation is a no-op; the `update-dependencies` skill also lists the dependencies the floor is holding back and states the security exception.
@@ -272,7 +273,7 @@ Notes:
 | AC1   | DONE                   | ADR `docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md` read against T1; row in `docs/adrs/index.md`; [review report](agent-review-reports.md) |
 | AC2   | DONE                   | `Cargo.toml` line 90 is `1.98`; reviewer recomputed 1.98 from `evidence/rust-release-dates.txt` for 2026-12-11; progress log entry of 14:00 UTC; [review report](agent-review-reports.md) |
 | AC3   | DONE                   | `cargo metadata --no-deps --locked`: 37 of 37 packages with `rust_version` 1.98; one literal in the tree; [review report](agent-review-reports.md) |
-| AC4   | TODO                   | `msrv` job read; no new `uses:` value against `torrust/develop`; `cargo +1.98 check --locked --workspace --all-targets --all-features` exit `0` (reviewer run). The `msrv` job must still pass on the pull request: its run on GitHub is pending; [review report](agent-review-reports.md) |
+| AC4   | DONE                   | `msrv` job read against Job shape; no new `uses:` value; `cargo +1.98 check --locked --workspace --all-targets --all-features` exit `0` (reviewer run); GitHub Testing run 48845110602 (head `ec5127d90`), job 150198450785 `MSRV`: conclusion `success`, rustc 1.98.1 installed, `Finished` in 2m 52s (reviewer read of the API and the job log); [review report](agent-review-reports.md) |
 | AC5   | DONE                   | Sweep rerun and read: 167 hits outside this folder, equal to `evidence/m5-msrv-sweep.txt`; none states another current floor; [review report](agent-review-reports.md) |
 | AC6   | DONE                   | `AGENTS.md` lines 11 to 13; last consequence of the ADR; [review report](agent-review-reports.md) |
 | AC7   | DONE                   | Step 1b and step 2 of the `update-dependencies` skill; `docs/release-process/tracker.md` steps 1 and 7; "MSRV Floor" in `docs/release-process/workspace-packages.md`; both release skills; [review report](agent-review-reports.md) |

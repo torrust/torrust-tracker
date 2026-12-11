@@ -181,7 +181,8 @@ for judging the length of the window.
 
 If `Cargo.lock` has no changes and Step 1b did not raise the floor, there is nothing to update —
 exit early, and report the held list in the result of the pass, because no PR will carry it. If
-Step 1b raised the floor, do not stop here: the commit of the raise must still reach `develop`. Skip the dependency commit of Step 5, and run Step 4, the push of Step 5 and
+Step 1b raised the floor, do not stop here: the commit of the raise must still reach `develop`.
+Skip the dependency commit of Step 5, and run Step 4, the push of Step 5 and
 Step 6 for the raise alone, with the PR title `chore: raise the MSRV from <old> to <new>`.
 
 Review `"$UPDATE_OUTPUT"` to identify any major version bumps that may be breaking.

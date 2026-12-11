@@ -143,3 +143,62 @@ semantic-links:
     specification; correct it or leave it as dated.
   - The `msrv` job must be seen green on the pull request (Automatic Checks); the workflow as a
     whole must not end as `startup_failure`.
+
+### 2026-12-11 21:42 UTC - task-reviewer (close-out review: AC4 and the skill fix)
+
+- Invocation scope: only what changed since the entry of 14:17 UTC: the hosted result of the `msrv`
+  job (AC4), the post-merge claim in section V5, and the commit `b1c654391` (`docs: [#2183] stop the
+  update-dependencies workflow when the first cargo update fails`). Other criteria were not re-reviewed.
+- Inputs: section V5 of `manual-verification-evidence.md`, `evidence/ci-msrv-job-pr-3226.txt`,
+  the `msrv` job of `.github/workflows/testing.yaml`, the "Job shape" section of `ISSUE.md`, and
+  read-only GitHub API output (GET only) for runs 48845110602, 48829660424 and 48880285416 and jobs
+  150198450785 and 150319716198.
+- Evidence:
+  - Run 48845110602: `Testing`, `pull_request`, attempt 2, head `ec5127d909dd`, conclusion
+    `success`. Job `MSRV` (150198450785): conclusion `success`, started 2026-12-11T18:39:14Z,
+    completed 18:42:28Z. Steps 1 to 7 and the post steps 13 to 15 are `success`, with the names V5
+    lists (3 "Read MSRV from Cargo.toml", 4 "Setup Toolchain", 7 "Check Workspace on MSRV"). Matches.
+  - Job log (1507 lines): line 132 "HEAD is now at 61ba85d Merge ec5127d... into 47790a4..."; the
+    read step is the anchored `sed` of `rust-version`; `toolchain: 1.98` appears; line 234
+    "1.98-x86_64-unknown-linux-gnu installed - rustc 1.98.1 (48a229cea 2026-09-01)"; line 393 runs
+    `cargo check --locked --workspace --all-targets --all-features`; line 1373 "Finished `dev`
+    profile ... in 2m 52s"; 493 lines are Compiling or Checking. Matches.
+  - Run 48829660424: head `b72fde873`, attempt 2, `MSRV` job 150152599954 conclusion `success`
+    (17:18:15Z to 17:21:45Z). Matches. That it was "the first run of the job on GitHub" was not
+    checked beyond this run.
+  - `msrv` job against Job shape: no `needs`; key read by the anchored `sed` and `head -1`; toolchain
+    from the step output; `--locked --workspace --all-targets --all-features`; sccache steps as in the
+    sibling jobs; every `uses:` form (`actions/checkout@v7.0.1`, `dtolnay/rust-toolchain@stable`,
+    `mozilla-actions/sccache-action@v0.0.11`, `./.github/actions/enable-sccache`) is already used by
+    other jobs of the file; no literal of the version. Matches.
+  - Post-merge claim: GitHub shows run 48880285416, `Testing`, `push` on `develop`, head `74861bcd0`
+    (the merge commit of PR 3226), created 21:32:47Z, status `queued`; job 150319716198 `MSRV`
+    status `queued`, conclusion null. At the time of this read (about 21:40 UTC) it was still queued.
+    The statement in V5 is what GitHub shows; the run has no result yet, so no claim about it can be
+    made. State: PENDING for that run only; it is not a condition of AC4.
+  - Commit `b1c654391`: `set -o pipefail` now stands before the first `cargo update` in the Quick
+    Reference code block (SKILL.md line 61 area) and before it in Step 2 (line 161 area), and was
+    removed from before the dry run; the added text says to stop if the update fails; the metadata
+    version is 1.8 (was 1.7). The only other `cargo update` of the workflow code blocks is the dry
+    run, covered by the same shell option. The commit touches only that file.
+  - `linter all`: exit 0 ("All linters passed").
+- Acceptance criteria matrix (scoped):
+  - AC4: PASS. The job derives the toolchain from the manifest, adds no new `uses:` reference, and
+    passed on GitHub on floor toolchain 1.98 (rustc 1.98.1).
+- Findings:
+  - 1 (Nit, imprecise statement): `manual-verification-evidence.md` line 224 and the evidence file
+    say `toolchain: 1.98` appears "in the three toolchain steps". The log has `toolchain: 1.98`
+    nine times, in the `dtolnay/rust-toolchain` action and its eight internal steps (lines 146 to
+    329), not in three steps of the job. The conclusion (the toolchain input is `1.98`) holds.
+  - 2 (Nit, formatting): in `.claude/skills/update-dependencies/SKILL.md` Step 2 the commit
+    re-wraps one paragraph but leaves a very long line ("... reach `develop`. Skip the dependency
+    commit of Step 5, and run Step 4, ..."). It passes `linter all`; only the wrap is untidy.
+  - 3 (Note): the two review threads this commit answers (CodeRabbit, `da2ce7`) were not read; the
+    reviewer checked the text of the change only.
+- Completion-review finding: unchanged from the entry of 14:17 UTC.
+- Specification updates: AC4 checkbox ticked; AC4 row of the Acceptance Verification table set to
+  `DONE` with its evidence. No other row, status, checkpoint or progress-log entry touched.
+- Verdict: REVIEW PASSED (for this scope)
+- Follow-up actions:
+  - Implementer: optionally correct the "three toolchain steps" wording (finding 1).
+  - The run on `develop` for `74861bcd0` should be seen green when it finishes; it does not block AC4.

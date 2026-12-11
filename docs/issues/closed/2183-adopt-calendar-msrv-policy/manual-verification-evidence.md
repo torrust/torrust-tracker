@@ -1,6 +1,6 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md
+issue-spec: docs/issues/closed/2183-adopt-calendar-msrv-policy/ISSUE.md
 last-updated-utc: "2026-12-11 21:37"
 ---
 
@@ -221,6 +221,6 @@ merge commit of the pull request had not started when this was written (job 1503
 
 #### Conclusion
 
-The job extracted `1.98` from `Cargo.toml` (`toolchain: 1.98` in the three toolchain steps), installed
+The job extracted `1.98` from `Cargo.toml` (the log of the toolchain action shows `toolchain: 1.98` nine times; the evidence file keeps three of those lines), installed
 exactly rustc 1.98.1, and the check with the committed `Cargo.lock` finished without error. The
 expected result of AC4 is met on GitHub, not only locally.
