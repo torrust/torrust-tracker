@@ -1261,6 +1261,185 @@ mod tests {
             }
         }
 
+        mod when_a_scalar_param_is_repeated {
+
+            use rstest::rstest;
+
+            use crate::v1::query::Query;
+            use crate::v1::requests::announce::{
+                Announce, COMPACT, DOWNLOADED, EVENT, INFO_HASH, IP, LEFT, NUMWANT, PEER_ID, PORT, ParseAnnounceQueryError,
+                SCALAR_PARAMS, UPLOADED,
+            };
+
+            const VALID_INFO_HASH: &str = "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0";
+            const OTHER_VALID_INFO_HASH: &str = "%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA";
+            const VALID_PEER_ID: &str = "-qB00000000000000001";
+
+            /// A valid announce query that carries every scalar param once.
+            const ALL_PARAMS_ONCE: &str = "info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0\
+                &peer_id=-qB00000000000000001&port=17548&downloaded=1&uploaded=2&left=3&event=started&compact=1&numwant=5&ip=192.0.2.1";
+
+            fn parse(raw_query: &str) -> Result<Announce, ParseAnnounceQueryError> {
+                Announce::try_from(raw_query.parse::<Query>().unwrap())
+            }
+
+            fn assert_refused_naming(result: &Result<Announce, ParseAnnounceQueryError>, expected_param: &str) {
+                match result {
+                    Err(ParseAnnounceQueryError::RepeatedParam { param_name }) => assert_eq!(param_name, expected_param),
+                    other => panic!("expected a repeated param error for {expected_param}, got {other:?}"),
+                }
+            }
+
+            /// A valid query that carries `param_name` twice, with the first
+            /// and the second value given, and every other mandatory param once.
+            fn query_repeating(param_name: &str, first: &str, second: &str) -> String {
+                let others = [(INFO_HASH, VALID_INFO_HASH), (PEER_ID, VALID_PEER_ID), (PORT, "17548")]
+                    .iter()
+                    .filter(|(name, _)| *name != param_name)
+                    .map(|(name, value)| format!("{name}={value}"))
+                    .collect::<Vec<String>>()
+                    .join("&");
+
+                format!("{others}&{param_name}={first}&{param_name}={second}")
+            }
+
+            #[rstest]
+            #[case::info_hash(INFO_HASH, VALID_INFO_HASH, OTHER_VALID_INFO_HASH)]
+            #[case::peer_id(PEER_ID, VALID_PEER_ID, "-qB00000000000000002")]
+            #[case::port(PORT, "1111", "2222")]
+            #[case::downloaded(DOWNLOADED, "1", "2")]
+            #[case::uploaded(UPLOADED, "1", "2")]
+            #[case::left(LEFT, "1", "2")]
+            #[case::event(EVENT, "started", "stopped")]
+            #[case::compact(COMPACT, "1", "0")]
+            #[case::numwant(NUMWANT, "1", "50")]
+            #[case::ip(IP, "192.0.2.1", "192.0.2.2")]
+            fn it_should_refuse_a_param_that_appears_twice_with_different_values(
+                #[case] param_name: &str,
+                #[case] first: &str,
+                #[case] second: &str,
+            ) {
+                let result = parse(&query_repeating(param_name, first, second));
+
+                assert_refused_naming(&result, param_name);
+            }
+
+            #[rstest]
+            #[case::info_hash(INFO_HASH, VALID_INFO_HASH)]
+            #[case::peer_id(PEER_ID, VALID_PEER_ID)]
+            #[case::port(PORT, "1111")]
+            #[case::downloaded(DOWNLOADED, "1")]
+            #[case::uploaded(UPLOADED, "1")]
+            #[case::left(LEFT, "1")]
+            #[case::event(EVENT, "started")]
+            #[case::compact(COMPACT, "1")]
+            #[case::numwant(NUMWANT, "1")]
+            #[case::ip(IP, "192.0.2.1")]
+            fn it_should_refuse_a_param_that_appears_twice_with_identical_values(#[case] param_name: &str, #[case] value: &str) {
+                let result = parse(&query_repeating(param_name, value, value));
+
+                assert_refused_naming(&result, param_name);
+            }
+
+            #[test]
+            fn it_should_name_the_param_and_echo_no_value_in_the_message() {
+                let error = parse(&query_repeating(PORT, "SENTINEL-1", "SENTINEL-2")).unwrap_err();
+
+                assert_eq!(error.to_string(), "param port is repeated");
+            }
+
+            #[test]
+            fn it_should_refuse_the_repeat_before_it_parses_an_invalid_first_value() {
+                let result = parse(&query_repeating(PORT, "x", "1"));
+
+                assert_refused_naming(&result, PORT);
+            }
+
+            #[test]
+            fn it_should_refuse_the_repeat_when_only_the_second_value_is_invalid() {
+                let result = parse(&query_repeating(PORT, "1", "x"));
+
+                assert_refused_naming(&result, PORT);
+            }
+
+            #[test]
+            fn it_should_refuse_the_repeat_when_every_value_is_invalid() {
+                let result = parse(&query_repeating(PORT, "x", "y"));
+
+                assert_refused_naming(&result, PORT);
+            }
+
+            #[test]
+            fn it_should_name_the_first_repeated_param_in_the_order_of_the_scalar_set() {
+                let raw_query = format!("info_hash={VALID_INFO_HASH}&peer_id={VALID_PEER_ID}&port=1&port=2&left=1&left=2");
+
+                assert_refused_naming(&parse(&raw_query), PORT);
+            }
+
+            #[test]
+            fn it_should_name_the_first_repeated_param_of_the_scalar_set_whatever_the_order_in_the_query() {
+                let raw_query = format!("left=1&left=2&info_hash={VALID_INFO_HASH}&peer_id={VALID_PEER_ID}&port=1&port=2");
+
+                assert_refused_naming(&parse(&raw_query), PORT);
+            }
+
+            #[test]
+            fn it_should_refuse_the_repeat_before_it_reports_a_missing_mandatory_param() {
+                let raw_query = format!("info_hash={VALID_INFO_HASH}&port=1&port=2");
+
+                assert_refused_naming(&parse(&raw_query), PORT);
+            }
+
+            #[test]
+            fn it_should_refuse_a_repeated_info_hash_when_one_value_is_not_twenty_bytes() {
+                let raw_query = format!("info_hash={VALID_INFO_HASH}&info_hash=0123456789&peer_id={VALID_PEER_ID}&port=17548");
+
+                assert_refused_naming(&parse(&raw_query), INFO_HASH);
+            }
+
+            #[test]
+            fn it_should_accept_an_unknown_param_that_appears_twice() {
+                let raw_query = format!("{ALL_PARAMS_ONCE}&foo=1&foo=2");
+
+                assert!(parse(&raw_query).is_ok());
+            }
+
+            #[test]
+            fn it_should_accept_every_scalar_param_when_each_appears_once() {
+                assert!(parse(ALL_PARAMS_ONCE).is_ok());
+            }
+
+            #[test]
+            fn it_should_refuse_every_param_of_the_scalar_set_when_it_is_repeated() {
+                for param_name in SCALAR_PARAMS {
+                    let result = parse(&format!("{param_name}=1&{param_name}=2"));
+
+                    assert_refused_naming(&result, param_name);
+                }
+            }
+
+            #[test]
+            fn it_should_have_exactly_the_ten_params_the_announce_reads_in_the_scalar_set() {
+                let mut expected = vec![
+                    "info_hash",
+                    "peer_id",
+                    "port",
+                    "downloaded",
+                    "uploaded",
+                    "left",
+                    "event",
+                    "compact",
+                    "numwant",
+                    "ip",
+                ];
+                let mut actual = SCALAR_PARAMS.to_vec();
+                expected.sort_unstable();
+                actual.sort_unstable();
+
+                assert_eq!(actual, expected);
+            }
+        }
+
         mod when_a_number_of_bytes_param_is_parsed {
 
             use rstest::rstest;

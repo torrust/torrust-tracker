@@ -49,8 +49,25 @@ impl Query {
     /// whether the values differ or not. It never returns one of several
     /// values: use [`get_param_vec`](Self::get_param_vec) for a param that may
     /// legitimately repeat, such as the `info_hash` of a scrape request.
+    ///
+    /// ```rust
+    /// use torrust_tracker_http_protocol::v1::query::{Query, RepeatedParamError};
+    ///
+    /// let query = "param1=value1&param1=value1".parse::<Query>().unwrap();
+    ///
+    /// assert_eq!(
+    ///     query.get_param("param1"),
+    ///     Err(RepeatedParamError { param_name: "param1".to_string() })
+    /// );
+    /// ```
     pub fn get_param(&self, name: &str) -> Result<Option<String>, RepeatedParamError> {
-        Ok(self.params.get(name).map(|pair| pair.value.clone()))
+        match self.params.get_vec(name) {
+            None => Ok(None),
+            Some(pairs) if pairs.len() > 1 => Err(RepeatedParamError {
+                param_name: name.to_owned(),
+            }),
+            Some(pairs) => Ok(pairs.first().map(|pair| pair.value.clone())),
+        }
     }
 
     /// Returns all the param values as a vector.
@@ -254,11 +271,120 @@ mod tests {
             assert_eq!(query.get_param("param2").unwrap(), Some("value2".to_string()));
         }
 
-        #[test]
-        fn should_ignore_duplicate_param_values_when_asked_to_return_only_one_value() {
-            let query = Query::from(vec![("param1", "value1"), ("param1", "value2")]);
+        mod a_scalar_param {
+            use crate::v1::query::{Query, RepeatedParamError};
 
-            assert_eq!(query.get_param("param1").unwrap(), Some("value1".to_string()));
+            fn repeated(param_name: &str) -> RepeatedParamError {
+                RepeatedParamError {
+                    param_name: param_name.to_owned(),
+                }
+            }
+
+            #[test]
+            fn it_should_return_the_value_of_a_param_that_appears_once() {
+                let query = "port=1111".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("port"), Ok(Some("1111".to_string())));
+            }
+
+            #[test]
+            fn it_should_return_nothing_for_a_param_that_does_not_appear() {
+                let query = "port=1111".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("left"), Ok(None));
+            }
+
+            #[test]
+            fn it_should_refuse_a_param_that_appears_twice_with_different_values() {
+                let query = "port=1111&port=2222".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("port"), Err(repeated("port")));
+            }
+
+            #[test]
+            fn it_should_refuse_a_param_that_appears_twice_with_identical_values() {
+                let query = "port=1111&port=1111".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("port"), Err(repeated("port")));
+            }
+
+            #[test]
+            fn it_should_refuse_a_param_that_appears_three_times() {
+                let query = "port=1&port=2&port=3".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("port"), Err(repeated("port")));
+            }
+
+            #[test]
+            fn it_should_refuse_a_param_whose_repeats_are_not_adjacent() {
+                let query = "a=1&b=2&a=3".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("a"), Err(repeated("a")));
+            }
+
+            #[test]
+            fn it_should_still_return_a_single_param_next_to_a_repeated_one() {
+                let query = "a=1&b=2&a=3".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("b"), Ok(Some("2".to_string())));
+            }
+
+            #[test]
+            fn it_should_refuse_a_param_that_appears_twice_with_empty_values() {
+                let query = "port=&port=".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("port"), Err(repeated("port")));
+            }
+
+            #[test]
+            fn it_should_refuse_a_param_that_appears_twice_with_one_empty_and_one_non_empty_value() {
+                let query = "port=&port=1111".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("port"), Err(repeated("port")));
+            }
+
+            #[test]
+            fn it_should_not_treat_names_that_differ_only_in_case_as_the_same_param() {
+                let query = "Port=1111&port=2222".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("port"), Ok(Some("2222".to_string())));
+                assert_eq!(query.get_param("Port"), Ok(Some("1111".to_string())));
+            }
+
+            #[test]
+            fn it_should_compare_param_names_as_written_without_percent_decoding_them() {
+                // `po%72t` is `port` once percent-decoded. The query groups
+                // names as written, so these are two different params.
+                let query = "po%72t=1111&port=2222".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("port"), Ok(Some("2222".to_string())));
+            }
+
+            #[test]
+            fn it_should_still_return_every_value_of_a_repeated_param_as_a_vector() {
+                let query = "info_hash=a&info_hash=b&info_hash=c".parse::<Query>().unwrap();
+
+                assert_eq!(
+                    query.get_param_vec("info_hash"),
+                    Some(vec!["a".to_string(), "b".to_string(), "c".to_string()])
+                );
+            }
+
+            #[test]
+            fn it_should_name_the_repeated_param_and_no_value_in_the_error_message() {
+                let query = "port=SENTINEL-1&port=SENTINEL-2".parse::<Query>().unwrap();
+
+                let message = query.get_param("port").unwrap_err().to_string();
+
+                assert_eq!(message, "param port is repeated");
+            }
+
+            #[test]
+            fn it_should_refuse_a_repeated_param_when_the_query_is_built_from_pairs() {
+                let query = Query::from(vec![("port", "1111"), ("port", "2222")]);
+
+                assert_eq!(query.get_param("port"), Err(repeated("port")));
+            }
         }
 
         #[test]
