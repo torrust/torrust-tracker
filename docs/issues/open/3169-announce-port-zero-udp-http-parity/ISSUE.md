@@ -9,7 +9,7 @@ github-issue: 3169
 spec-path: docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md
 branch: "3169-announce-port-zero-udp-http-parity"
 related-pr: null
-last-updated-utc: "2026-12-11 13:13"
+last-updated-utc: "2026-12-11 17:21"
 semantic-links:
   skill-links:
     - create-issue
@@ -211,7 +211,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1  | DONE   | Failing parity test | The root `tests/` parity test exists; on `develop` it fails for HTTP (port 0 accepted). The red run is recorded in the evidence file. Depends on nothing. |
 | T2  | DONE   | Refuse at the UDP conversion | New `FromRequestError` variant with a unit test; the parser check is removed and a `udp-protocol` unit test shows the parser accepts port 0. UDP still refuses port 0, now with an `Invalid announce request:` message. Depends on T1. |
 | T3  | DONE   | Refuse at the HTTP conversion | `peer_from_request` is fallible and refuses port 0 with a `failure reason` that names `port`; unit test in `http-core`. The parity test passes. Depends on T1. |
-| T4  | TODO   | Update the ADR inventory row | The `port` row of the inventory states that both protocols refuse at the first project-owned conversion and links this issue. Depends on T2 and T3. |
+| T4  | DONE   | Update the ADR inventory row | The `port` row of the inventory states that both protocols refuse at the first project-owned conversion and links this issue. Depends on T2 and T3. |
 | T5  | TODO   | Recheck on a real tracker | V1 and V2 of the evidence file repeated after the fix (see the manual scenarios). Depends on T4. |
 
 ## Commit Points
@@ -265,6 +265,8 @@ before T4, final verification and the pull request.
 - 2026-12-11 13:05 UTC - Claude Code (Claude Opus 5.5) - Started the implementation on branch `3169-announce-port-zero-udp-http-parity`. T1: added the root parity test `tests/protocol/announce_port_parity.rs` (target `protocol-announce-port-parity`, with `serde_bencode` as a root dev-dependency to read the HTTP `failure reason`); it is red on `develop` for HTTP port 0. Red run and design review in [manual-verification-evidence.md](manual-verification-evidence.md).
 - 2026-12-11 13:06 UTC - Claude Code (Claude Opus 5.5) - T2: `peer_builder::from_request` refuses port 0 with the new `FromRequestError::ZeroPort`, and the `port == 0` check is removed from the UDP wire parser; unit tests in `udp-core` and `udp-protocol`, red runs and design review in the evidence file.
 - 2026-12-11 13:13 UTC - Claude Code (Claude Opus 5.5) - T3: `peer_from_request` in `http-core` is fallible and refuses port 0 with `HttpAnnounceError::PortZero` (`failure reason` `The announce port must not be 0`); unit tests in `http-core`; the T1 parity test passes. Stopping for the maintainer's review before T4, as the plan says.
+- 2026-12-11 17:21 UTC - Claude Code (Claude Fable 5.2) - The maintainer reviewed T1 to T3 in the session chat and said to continue with T4. He also agreed that the wire port and the domain port should be two types (a domain port that cannot be 0, and a plain 16-bit `Port::new` on the wire type); that goes in its own specification, not in this issue.
+- 2026-12-11 17:21 UTC - Claude Code (Claude Fable 5.2) - T4: the ADR inventory row for `port` states the outcome and links this issue; an amendment entry records it.
 
 ## Acceptance Criteria
 
@@ -272,7 +274,7 @@ before T4, final verification and the pull request.
 - [ ] AC2: A UDP announce with `port = 0` is refused with a BEP 15 error packet whose message names the port, raised by `peer_builder::from_request`, not by the wire parser.
 - [ ] AC3: The UDP wire parser accepts an announce with port 0 (BEP 15 shape), shown by a `udp-protocol` unit test.
 - [ ] AC4: A parity test in the root `tests/` sends announces with port `0`, `1` and `65535` over both protocols to a running tracker, so it covers the wire-to-domain conversion, and asserts the same verdict on both: refused for `0`, accepted for the others.
-- [ ] AC5: The ADR inventory row for `port` states the outcome and links this issue.
+- [x] AC5: The ADR inventory row for `port` states the outcome and links this issue.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -311,7 +313,7 @@ script file.
 | AC2   | TODO   | `udp-core` unit test, parity test, M2 |
 | AC3   | TODO   | `udp-protocol` unit test |
 | AC4   | TODO   | Parity test |
-| AC5   | TODO   | ADR diff |
+| AC5   | DONE   | ADR diff |
 
 ## Risks and Trade-offs
 

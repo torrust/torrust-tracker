@@ -33,6 +33,9 @@ semantic-links:
 >
 > **Amended on 2026-12-03 (issue #2842 follow-up for `num_want`).** The decision stands. Rule 3 now says how
 > evidence is weighed. See [Amendments](#amendments).
+>
+> **Amended on 2026-12-11 (issue #3169, announce `port` = 0).** The decision stands. The inventory row for
+> `port` records the outcome. See [Amendments](#amendments).
 
 ## Scope
 
@@ -171,7 +174,7 @@ protocols in its own issue; this ADR does not change any of them.
 | Field | UDP | HTTP | Note |
 | ----- | --- | ---- | ---- |
 | Announce `left`, `downloaded`, `uploaded` | rejects negative (`NegativeNumberOfBytes` in `udp-core`; accepted before #2850) | rejects negative and above `i64::MAX` (the limit exists only to fit an `i64` type) | First application: bug #2838, fixed by issue #2850 (PR #2872) |
-| Announce `port` = 0 | rejected by the parser | no zero check found in the parser (to verify) | Possible disagreement. BEP 15 does not forbid port 0, so under rule 6 this parser check deserves a review. The event check (`0..=3`) mirrors BEP 15 |
+| Announce `port` = 0 | rejected at the conversion into a peer (`FromRequestError::ZeroPort` in `udp-core`); the wire parser accepts it, as BEP 15 allows (it rejected it before #3169) | rejected at the conversion into a peer (`HttpAnnounceError::PortZero` in `http-core`; accepted before #3169, so the peer was stored and returned as `ip:0`) | Consistent since issue [#3169](https://github.com/torrust/torrust-tracker/issues/3169): both protocols refuse at the first project-owned conversion (rules 6 and 7). No client is known to need port 0, so no tolerance is registered. The event check (`0..=3`) in the UDP parser mirrors BEP 15 |
 | Announce `num_want` / `numwant` | refuses a value below `-1`; `-1` is the BEP 15 default, `0` asks for no peers, a positive value is capped at the tracker limit and never refused (`peer_builder::peers_wanted` in `udp-core`; before issue #3173: any `i32`, with zero and negative meaning as many as possible) | `u32` only, so every negative value is rejected, `-1` included; `0` asks for no peers (`PeersWanted::only`) | Settled by issue #3173. Both protocols agree on zero and on the refusal of `-2` and below; the one difference is the literal `-1`, the BEP 15 default over UDP and refused over HTTP, where no client was found that sends it (decision D4). No tolerance was chosen, so the register has no row for it |
 | Announce event outside the defined set | rejected | rejected | Consistent |
 | Announce `ip` that is not an IP address | field ignored always | rejected (`PeerIpDnsNameUnsupported`, `PeerIpInvalid`); an absent or empty value uses the connection IP | Not a leniency on HTTP today. [The `ip` ADR](20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md) records an older policy, a silent fallback to the connection IP; the code now rejects. The difference between that ADR and the code needs its own follow-up; no metric |
@@ -257,6 +260,11 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
 - **2026-12-11, issue #3173 (announce `num_want` / `numwant`, implementation).** The `num_want` row of the inventory now
   records the result: UDP refuses a value below `-1` and zero means no peers on both protocols, with HTTP `-1` still
   refused. No rule changed and no tolerance was added, so the register stays as it was.
+- **2026-12-11, issue #3169 (announce `port` = 0).** The inventory row for `port` said "possible disagreement": UDP
+  rejected port 0 in the wire parser, and HTTP was to be verified. It was a disagreement: HTTP accepted port 0, stored
+  the peer and returned it to other peers as `ip:0`. Issue #3169 applies rules 6 and 7: both protocols now refuse port 0
+  when the request is converted into a peer, and the UDP wire parser accepts it, because BEP 15 does not forbid it. The
+  row now states this. No tolerance is registered, because no client is known to send port 0.
 
 ## References
 
