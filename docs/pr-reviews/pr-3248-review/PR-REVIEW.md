@@ -128,6 +128,7 @@ Its body only lists the same five findings.
 - 2026-12-11 20:58 UTC - Started audit before the first reply. Review 6306384142 by `claude[bot]` is not from a listed reviewer account and was not processed; the maintainer is told. The CodeRabbit issue comment 7634546568 is its walkthrough and holds no finding.
 - 2026-12-11 21:06 UTC - The fixes and this audit were pushed (head after `docs(issues): [#3175] state the steps left after T2 and restore the 18:50 log entry`); replied to F1 to F5 between 21:06:00 and 21:06:08 UTC and recorded the reply URLs. Correction: the pushed record named the function `parse_peer_ip` in F1; the function is `extract_ip`, fixed in this update. The threads are resolved after the validator runs.
 - 2026-12-11 21:06 UTC - The validator exited 0 (5 rows, 0 failures). All five threads are resolved: the bot resolved two, and three were already resolved when it ran (no other account was asked to). A GraphQL refresh shows no unresolved review thread on the pull request.
+- 2026-12-11 21:08 UTC - Correction to the entry above: GraphQL `resolvedBy` shows that `coderabbitai[bot]` resolved the threads of F2, F3 and F5 after the replies, and `josecelano-bot` resolved those of F1 and F4; the words "no other account was asked to" add nothing the data shows.
 
 ## Completion Rules
 
