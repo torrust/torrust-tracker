@@ -64,10 +64,15 @@
 //!
 //! > **NOTICE**: the [`ip`](torrust_tracker_http_protocol::v1::requests::announce::Announce::ip)
 //! > parameter is defined in [BEP 03](https://www.bittorrent.org/beps/bep_0003.html).
-//! > It is used to provide the peer's IP address to the tracker, but it is
-//! > ignored by the tracker. The tracker uses the IP address of the peer that
-//! > sent the request or the right-most-ip in the `X-Forwarded-For` header if
-//! > the tracker is behind a reverse proxy.
+//! > It is used to provide the peer's IP address to the tracker. It must be an
+//! > IPv4 or IPv6 literal, and the tracker uses it only when the HTTP tracker
+//! > sets `use_ip_from_query_string = true`; with the default (`false`) a valid
+//! > literal is rejected. An empty `ip=`, a DNS name and any other value that is
+//! > not an IP literal are always rejected. When the parameter is absent the
+//! > tracker uses the IP address of the peer that sent the request or the
+//! > right-most-ip in the `X-Forwarded-For` header if the tracker is behind a
+//! > reverse proxy, and replaces a loopback address with the listener's
+//! > `network.external_ip` when it is set.
 //!
 //! > **NOTICE**: the maximum number of peers that the tracker can return per
 //! > announce response is controlled by the `max_peers_per_announce` field in

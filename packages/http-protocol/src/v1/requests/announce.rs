@@ -163,8 +163,9 @@ fn percent_decode_ip_parameter(value: &str) -> Result<String, ParseAnnounceQuery
 /// query params of the request; boundary layers map them to domain types.
 ///
 /// This type is used both for server-side parsing and client-side construction.
-/// The `ip` field preserves its raw semantic state so service policy can make a
-/// client-visible decision without silently ignoring non-empty values.
+/// The `ip` field preserves its raw semantic state (absent, empty, literal, DNS
+/// name or invalid) and holds no policy: the service decides what each state
+/// means, and no value is ignored silently.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Announce {
     // Mandatory params
