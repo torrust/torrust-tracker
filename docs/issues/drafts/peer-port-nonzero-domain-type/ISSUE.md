@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md
 branch: "port-nonzero-domain-type-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 18:24"
+last-updated-utc: "2026-12-11 19:00"
 semantic-links:
   skill-links:
     - create-issue
@@ -47,6 +47,22 @@ be two types, in a separate issue:
 
 No GitHub comment holds these decisions; this table is their record. They reached the session that
 drafted this specification in its brief, which did not carry the time of the answers.
+
+The maintainer answered the design options and open questions of this draft in the chat of the
+session that drafted it (the session that owns PR #3231), on 2026-12-11. No GitHub comment holds
+these answers either:
+
+| Date and time (UTC) | Decision | Given by |
+| ------------------- | -------- | -------- |
+| 2026-12-11 18:59 | 3. D2: option **C**, a peer address type built on a non-zero port type. | Maintainer, session chat (PR #3231) |
+| 2026-12-11 18:59 | 4. D3: option **A**, the types live in `torrust-tracker-primitives`. | Maintainer, session chat (PR #3231) |
+| 2026-12-11 18:59 | 5. D4: the conversion is a `TryFrom` **in the domain crate**. | Maintainer, session chat (PR #3231) |
+| 2026-12-11 18:59 | 6. Q1: a peer with port 0 found at implementation time is **refused**. | Maintainer, session chat (PR #3231) |
+| 2026-12-11 18:59 | 7. Q2: breaking changes are **acceptable now**: a major tracker release is coming, and some packages were never published. | Maintainer, session chat (PR #3231) |
+| 2026-12-11 18:59 | 8. Q3: HTTP keeps a **plain `u16`**, mirroring the specification as closely as possible. | Maintainer, session chat (PR #3231) |
+| 2026-12-11 18:59 | 9. Q4: **one issue** with a series of steps, not an EPIC. | Maintainer, session chat (PR #3231) |
+
+The time is the clock time when the answers were recorded, taken with `date -u`.
 
 This issue is a follow-up that builds on #3169: the two `if port == 0` checks that #3169 adds become
 the fallible conversion into the new domain type. It must not block #3169.
@@ -140,8 +156,8 @@ domain rule to remove. Whether it should get a named wire type is open question 
 
 ## Proposed Design
 
-This section gives the options; the maintainer decides. The recommendation of the drafting agent is
-marked, with its reason.
+This section gives the options and, for each, the maintainer's decision (see the decision table in
+Background).
 
 ### D1. The UDP wire port: `Port::new(u16)`
 
@@ -150,7 +166,8 @@ marked, with its reason.
 `quickcheck::Arbitrary` implementation can then generate port 0, which a wire type must accept. This
 is a breaking change to the public API of `torrust-tracker-udp-protocol`.
 
-No alternative is proposed: keeping `NonZeroU16` keeps the rule in the wrong layer.
+No alternative is proposed: keeping `NonZeroU16` keeps the rule in the wrong layer. The plan keeps it
+as step T1 (decision 9).
 
 ### D2. The domain type that makes port 0 impossible
 
@@ -160,9 +177,9 @@ No alternative is proposed: keeping `NonZeroU16` keeps the rule in the wrong lay
 | B. Peer address newtype | `pub struct PeerAddr { ip: IpAddr, port: PeerPort }` (or wrapping a `SocketAddr` checked at construction), and `Peer.peer_addr: PeerAddr` | One field changes type; the IP and the port stay together as today; `PeerAddr` can give a `SocketAddr` for the response encoders | A wrapper of a `SocketAddr` must keep its field private, or the rule can be bypassed |
 | C. Both | Option B built on option A's port type | Each type holds one rule; the port type stays available | Two new types |
 
-Recommendation of the drafting agent: **C**, a `PeerAddr` built from an IP and a non-zero port type,
-because it keeps today's shape (one address field) and the port rule lives in one type that the
-conversions use. The maintainer decides.
+**Decision (3): C**, a `PeerAddr` built from an IP and a non-zero port type, because it keeps today's
+shape (one address field) and the port rule lives in one type that the conversions use. The type names
+are the implementer's choice.
 
 In all options the type keeps its field private and offers a fallible constructor, so the only way to
 get one is through the rule (ADR rule 9). Domain types carry no special case for malformed input (ADR
@@ -175,43 +192,47 @@ rule 6): the type refuses 0; it does not normalize it.
 | A. `torrust-tracker-primitives` | next to `Peer` in `packages/primitives/src/peer.rs` or a new `port` module | `Peer` is there; both protocols' cores already depend on it |
 | B. `tracker-core` | the domain core | `Peer` is in `primitives`, so the field type must be visible there; this option does not work without moving `Peer` |
 
-Recommendation of the drafting agent: **A**. The maintainer decides, together with Q2 (the
-`primitives` extraction plan in #1669).
+**Decision (4): A**, `torrust-tracker-primitives`.
 
 ### D4. One fallible conversion from each wire type
 
 Each wire type gets a single `TryFrom` into the domain type, and the #3169 checks become calls to it:
 
-- UDP: `impl TryFrom<udp_protocol::Port> for PeerPort` (or the conversion into `PeerAddr`), used by
-  `peer_builder::from_request`. `FromRequestError::ZeroPort` stays the error the UDP client sees, or
+- UDP: `peer_builder::from_request` in `udp-core` takes the `u16` out of the wire `Port`
+  (`port.0.get()`) and calls the domain crate's `PeerPort::try_from(u16)`. `FromRequestError::ZeroPort` stays the error the UDP client sees, or
   wraps the conversion error.
-- HTTP: the `u16` from the HTTP request goes through `PeerPort::try_from(u16)` (or `NonZeroU16`), used
-  by `AnnounceService::peer_from_request`. `HttpAnnounceError::PortZero` stays the error the HTTP client
+- HTTP: the `u16` from the HTTP request goes through the same `PeerPort::try_from(u16)`, used by
+  `AnnounceService::peer_from_request`. `HttpAnnounceError::PortZero` stays the error the HTTP client
   sees, or wraps the conversion error.
 
-Where the `TryFrom` implementations live depends on the dependency direction: the domain crate must not
-depend on `udp-protocol` ([Keep protocol and domain types decoupled](../../../adrs/20260527175600_keep_protocol_and_domain_types_decoupled.md)),
-so the UDP conversion is either `TryFrom<u16>` in the domain crate called from `udp-core`, or a
-conversion function in `udp-core`. The client-visible error messages from #3169 must not change.
+**Decision (5):** the `TryFrom<u16>` lives in the domain crate (`torrust-tracker-primitives`), and both
+protocols call it. The domain crate does not depend on `udp-protocol`
+([Keep protocol and domain types decoupled](../../../adrs/20260527175600_keep_protocol_and_domain_types_decoupled.md)),
+so it converts from the plain `u16`, not from the UDP wire type. The client-visible error messages
+from #3169 must not change.
 
 ## Open Questions
 
-Listed for the maintainer; not decided by this draft.
+All answered by the maintainer (decisions 6 to 9 in Background).
 
 - **Q1. Peers that already exist with port 0.** On `develop` the peer list is not persisted and `Peer`
   has no `Deserialize`, so nothing stored should hold port 0. Confirm at implementation time that no
   import path, snapshot, fixture or benchmark data builds peers with port 0, and decide what happens to
-  one if found (refuse, or fix the data).
+  one if found. **Decision (6): refuse it.** The fallible constructor has no exception path; fixture or
+  benchmark data with port 0 is changed to a non-zero port.
 - **Q2. Public API changes.** `torrust-tracker-udp-protocol` changes `Port::new`'s signature (D1), and
   `torrust-tracker-primitives` changes the type of the public field `Peer.peer_addr` (D2). Both crates
   are part of the package extraction and publication plan in
   [#1669](../../open/1669-overhaul-packages/EPIC.md). Decide how this fits the release plan (a breaking
-  version of each crate, and the order with any first publication).
+  version of each crate, and the order with any first publication). **Decision (7):** breaking changes
+  are acceptable now; a major tracker release is coming and some packages were never published.
 - **Q3. The HTTP wire type.** HTTP carries `port: u16`, which already mirrors BEP 3. Should it get a
-  named wire type for symmetry with UDP, or stay a plain `u16`?
+  named wire type for symmetry with UDP, or stay a plain `u16`? **Decision (8): plain `u16`**, mirroring
+  the specification as closely as possible.
 - **Q4. Reach and split.** The change touches the core, the swarm registry, both protocols, the REST API
   resource mapping, benchmarks and tests. Should it be one issue, a sequence of steps (for example D1
-  first, which is small and independent, then the domain type), or an EPIC with subissues?
+  first, which is small and independent, then the domain type), or an EPIC with subissues? **Decision
+  (9): one issue with a series of steps** (T1 to T5).
 
 ## Scope
 
@@ -229,7 +250,7 @@ Listed for the maintainer; not decided by this draft.
   it.
 - Other wire fields (`left`, `downloaded`, `uploaded`, `num_want`, `ip`), each with its own issue.
 - UDP source port 0 (#1450).
-- A new HTTP wire port type, unless the answer to Q3 adds it.
+- A new HTTP wire port type: HTTP keeps a plain `u16` (decision 8).
 - Output changes: peers in UDP and HTTP responses keep their current byte and bencode format; the REST
   API torrent resource keeps its `peer_addr` string (built with `value.peer_addr.to_string()` in
   `packages/rest-api-runtime-adapter/src/v1/conversion.rs`); and `Peer`'s JSON serialization keeps
@@ -265,8 +286,7 @@ branch of issue #3169) must keep passing unchanged: it is the behavioral guard o
 
 Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
-The plan assumes the maintainer's answers to D2, D3 and Q4 do not split the work into an EPIC. It is
-revised after those answers.
+One issue, implemented as a series of steps (decision 9).
 
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
@@ -298,7 +318,7 @@ the narrow affected scope, and sign every commit with GPG.
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer (D2, D3 and Q1 to Q4 answered)
+- [ ] Spec reviewed and approved by user/maintainer (D2 to D4 and Q1 to Q4 answered on 2026-12-11)
 - [ ] GitHub issue created and issue number added to this spec
 - [ ] Spec-only PR merged into `develop` before implementation
 - [ ] #3169 merged
@@ -322,6 +342,8 @@ the narrow affected scope, and sign every commit with GPG.
   dated table, names from the #3169 branch are marked provisional, the REST `peer_addr` and `Peer`'s
   JSON are kept unchanged (AC7), AC1 and AC3 made checkable, `const fn` wording fixed, and the
   closed-issue crate noted - this file
+- 2026-12-11 19:00 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's answers to D2 to D4 and Q1 to
+  Q4 (decisions 3 to 9) - this file
 
 ## Acceptance Criteria
 
@@ -386,10 +408,10 @@ None planned.
 ## Risks and Trade-offs
 
 - **Wide reach.** `peer_addr` is used in about 12 crates. Mitigation: option B or C of D2 keeps one
-  field and can offer a `SocketAddr` accessor, so most readers change one call; Q4 decides whether to
-  split.
-- **Public API breaks** in two crates planned for publication (Q2). Mitigation: decide the release
-  order with #1669 before the code PR.
+  field and can offer a `SocketAddr` accessor, so most readers change one call; the work is one issue
+  in steps (decision 9).
+- **Public API breaks** in `udp-protocol` and `primitives`. Accepted (decision 7): a major tracker
+  release is coming and some packages were never published.
 - **Merge conflicts with #3169.** Mitigation: T0; no code starts before #3169 merges.
 - **Performance.** `Peer` is stored per swarm entry and copied often. A `NonZeroU16` has the same size
   as a `u16`, and `Option<PeerPort>` gets the niche for free, so no size increase is expected; check
