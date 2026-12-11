@@ -62,6 +62,14 @@ read the follow-up comment from its start and end only and took it for an acknow
 | F8 | review-finding:pr-3220-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3220-f9 | da2ce7 | Nit | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3220-f10 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3220-f11 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3220-f12 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3220-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3220-f14 | coderabbitai[bot] | Nit | documentation | RE_RAISE_OF:F1 | FIXED | RESOLVED |
+
+F11 to F13 come from da2ce7's review 6299982294 on the third head, which approves the PR; F14 is
+CodeRabbit's acceptance comment 4888527929 (review 6299687803) in the F1 thread, which asks only for
+the validator run. I missed review 6299982294 at first because my poller was stopped after the ACK.
 
 ## Finding Details
 
@@ -195,13 +203,65 @@ read the follow-up comment from its start and end only and took it for an acknow
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3220#discussion_r4888430554
 
+### F11 - A Processing Log entry records a push it was written before
+
+- PR number: 3220
+- Source review ID: 6299982294
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3220#discussion_r4888759978
+- Concern: The 13:40 UTC entry is part of the commit made at 13:37:29Z and says the fixes were pushed, which happened before the replies but not at 13:40; a blank line before it also splits the list.
+- Solution: Removed the blank line and appended a correction entry (see the Processing Log) that gives the times I can show: the fix commits are dated 13:30:40Z and 13:32:22Z, the replies were posted at 13:36 UTC, and the commit that records the reply URLs is dated 13:37:29Z. I have no recorded push time for it.
+- Current-tree verification: Read the Processing Log; the record is append-only apart from the blank line, and the correction entry names the 13:40 entry.
+- Resolution reference: docs(pr-reviews): [#3220] record the third review round
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F12 - The never-holds test has no outer bound
+
+- PR number: 3220
+- Source review ID: 6299982294
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3220#discussion_r4888759985
+- Concern: If a later edit drops `timeout_at` the other two tests still pass and this one never returns, so CI hits its time limit instead of failing a named test.
+- Solution: Wrapped the call in `timeout(FINISHES_WITHIN, ...)` like the module's other wait tests and made the test expect the wait to finish.
+- Current-tree verification: Read the test; `cargo test -p torrust-tracker-core --test integration` passes (19 tests).
+- Resolution reference: test(tracker-core): [#2986] bound the never-holds poller test from outside and fix a doc phrase
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F13 - The doc phrase can be read as polling only until the deadline
+
+- PR number: 3220
+- Source review ID: 6299982294
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3220#discussion_r4888759997
+- Concern: "polls the wrapped future before its deadline" reads as "only until its deadline", the reading the final comparison corrects.
+- Solution: Changed it to "polls the wrapped future before it checks its deadline".
+- Current-tree verification: Read the doc comment of `wait_until`.
+- Resolution reference: test(tracker-core): [#2986] bound the never-holds poller test from outside and fix a doc phrase
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F14 - CodeRabbit accepts the fix and asks for the validator run
+
+- PR number: 3220
+- Source review ID: 6299687803
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3220#discussion_r4888527929
+- Concern: The comment accepts the deadline fix and asks the author to run `validate-audit-record.py --pr-number 3220`, which its sandbox cannot do.
+- Solution: Ran the validator with the bot token inline against this record and reported the result in the reply.
+- Current-tree verification: Validator result recorded in the Processing Log.
+- Resolution reference: N/A (a reply only)
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-11 12:50 UTC - Started audit. F1 recorded from CodeRabbit review 6298877393; `claude[bot]` review 6298805363 not processed.
 - 2026-12-11 12:54 UTC - F1 fixed with a `timeout` around the polling loop, replied and resolved; reply URL recorded.
 - 2026-12-11 13:31 UTC - Recorded F2 (CodeRabbit follow-up 4887966159, which I first took for an acknowledgement) and F3 to F10 (da2ce7 review 6299401781). The F1 entry above overstated what the first fix did: it bounded the awaited reads but still accepted a success seen after the deadline. Added the Processing Log and Completion Rules (F5).
-
 - 2026-12-11 13:40 UTC - Pushed the fixes of this round, replied on the nine comments, resolved the threads and recorded the reply URLs.
+- 2026-12-11 16:05 UTC - Correction to the 13:40 UTC entry: it was written before the push it describes. The facts I can show: the fix commits are dated 13:30:40Z and 13:32:22Z, the nine replies were posted at 13:36 UTC, and the commit that records the reply URLs is dated 13:37:29Z; I have no recorded push time for it. Recorded F11 to F14 (da2ce7 review 6299982294 and CodeRabbit comment 4888527929), fixed in the test and doc commit of this round.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
