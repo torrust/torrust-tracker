@@ -24,19 +24,7 @@ semantic-links:
 
 # Reject Malformed Inbound Protocol Values Unless Real Clients Need the Tolerance
 
-> **Amendment of 2026-12-02 (follow-up of #2842).** The decision stands. Three statements in this ADR
-> described issue #2850 as a plan; #2850 is implemented (PR #2872, merged 2026-11-16, which also closed
-> #2838). A negative `left`, `uploaded` or `downloaded` is now refused in `udp-core`
-> (`peer_builder::from_request`, error `NegativeNumberOfBytes`) and the domain byte count is
-> non-negative by construction. Those statements, and the first row of the inventory, are in the past
-> tense.
->
-> **Amended on 2026-12-03 (issue #2842 follow-up for `num_want`).** The decision stands. Rule 3 now says how
-> evidence is weighed. See [Amendments](#amendments).
->
-> **Amended on 2026-12-11 (issue #3187).** The decision stands. The inventory row for the announce event now names the
-> event set per protocol; on HTTP it includes the empty string (`event=`) beside the word `empty`, both
-> specification-allowed. See [Amendments](#amendments).
+> Amended: see [Amendments](#amendments).
 
 ## Scope
 
