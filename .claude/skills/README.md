@@ -96,7 +96,7 @@ See [`add-new-skill`](add-new-skill/SKILL.md).
 | Skill                                                           | Purpose                                                                                                    |
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | [`cleanup-completed-issues`](cleanup-completed-issues/SKILL.md) | Guide for archiving closed issue specification files from docs/issues/open/ to docs/issues/closed/.        |
-| [`create-adr`](create-adr/SKILL.md)                             | Guide for creating Architectural Decision Records (ADRs) in the torrust-tracker project.                   |
+| [`create-adr`](create-adr/SKILL.md)                             | Guide for creating, amending and superseding Architectural Decision Records (ADRs).                            |
 | [`create-issue`](create-issue/SKILL.md)                         | Guide for creating GitHub issues in the torrust-tracker project.                                           |
 | [`create-markdown-template`](create-markdown-template/SKILL.md) | Create or maintain reusable Markdown document templates in the torrust-tracker repository.                 |
 | [`create-refactor-plan`](create-refactor-plan/SKILL.md)         | Guide for creating refactor plans in the torrust-tracker project.                                          |
