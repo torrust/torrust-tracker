@@ -200,6 +200,7 @@ impl AnnounceService {
     ///
     /// - The tracker is running in `listed` mode and the torrent is not whitelisted.
     /// - There is an error when resolving the client IP address.
+    /// - The announced port is 0.
     pub async fn handle_announce(
         &self,
         announce_request: &Announce,

@@ -9,7 +9,7 @@ github-issue: 3169
 spec-path: docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md
 branch: "3169-announce-port-zero-udp-http-parity"
 related-pr: null
-last-updated-utc: "2026-12-11 17:39"
+last-updated-utc: "2026-12-11 17:44"
 semantic-links:
   skill-links:
     - create-issue
@@ -246,7 +246,7 @@ before T4, final verification and the pull request.
 - [x] GitHub issue created, issue number added to this spec, and the folder moved to `docs/issues/open/3169-announce-port-zero-udp-http-parity/` with `spec-path`, `related-artifacts` and the evidence file's `issue-spec` updated (#3169)
 - [x] Spec-only PR merged into `develop` before implementation (PR #3144, merge commit `a7fdeb6db`)
 - [x] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded
@@ -271,6 +271,7 @@ before T4, final verification and the pull request.
 - 2026-12-11 17:29 UTC - Claude Code (Claude Fable 5.2) - Correction: the T4 and T5 commits ticked AC1 to AC5 and the manual-verification box. The `implement-task` skill says the implementer does not tick acceptance criteria; the task reviewer does. They are unticked again here and left for the task review.
 - 2026-12-11 17:29 UTC - Claude Code (Claude Fable 5.2) - Implementation completion review: no retrospective is needed. The work followed the plan (T1 to T5) with no design change and no deviation; the one design point raised in review, a domain port type that cannot be 0, was moved to its own specification by the maintainer.
 - 2026-12-11 17:39 UTC - Task Reviewer (claude-fable-5-2) - Pre-PR task review of T1 to T5, round 1: REVIEW PASSED. AC1 to AC5 and the generic criteria verified and ticked; `linter all` exits 0 and the focused tests pass. The "Automatic verification completed" checkpoint stays open because the pre-push checks were not run in the review. Findings in `agent-replies/task-reviewer-t5-r1.json`.
+- 2026-12-11 17:44 UTC - Claude Code (Claude Fable 5.2) - Task review findings addressed. Finding 1 (minor): a `udp-server` test, `it_should_name_the_port_when_an_announce_has_port_zero`, pins the text a UDP client receives; it passes at once because it describes the behavior T2 already added. Finding 3 (nit): the `# Errors` doc of `handle_announce` names the port-zero refusal. Finding 2 (nit, optional) is not applied: the parity helper keeps the two announces and their three assertions together for each port, as the T1 design review records. Finding 4 (nit): the branch is rebased onto the current `develop` before the pull request. Finding 5 (nit): the pre-push checks passed on this branch before the task review, and the pre-push hook runs them again on the rebased branch when it is pushed.
 
 ## Acceptance Criteria
 
