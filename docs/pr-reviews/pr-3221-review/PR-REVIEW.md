@@ -53,9 +53,9 @@ Review 6298818747 (`claude[bot]`) only says that automated review is disabled fo
 | F5 | review-finding:pr-3221-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F6 | review-finding:pr-3221-f6 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3221-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
-| F8 | review-finding:pr-3221-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F9 | review-finding:pr-3221-f9 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
-| F10 | review-finding:pr-3221-f10 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3221-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3221-f9 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3221-f10 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -161,7 +161,7 @@ Review 6298818747 (`claude[bot]`) only says that automated review is disabled fo
 - Current-tree verification: Read the introduction of `## Findings` in this record: it holds no commit id.
 - Resolution reference: docs(pr-reviews): [#3219] name commits by what they do in the Findings paragraph of the PR 3221 audit
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3221#discussion_r4889166492
 
 ### F9 - `last-updated-utc` predates three later edits of the spec
 
@@ -171,10 +171,10 @@ Review 6298818747 (`claude[bot]`) only says that automated review is disabled fo
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3221#discussion_r4889063172
 - Concern: Three commits changed the spec after 13:38 without moving `last-updated-utc`.
 - Solution: Set the field from the clock in its own commit, and again in the F10 commit, which edits the spec after it.
-- Current-tree verification: `grep -n last-updated-utc docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md` prints `2026-12-11 14:31`; `git log -1 --format=%cI` for that file gives the same minute.
+- Current-tree verification: `grep -n last-updated-utc docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md` prints `2026-12-11 14:31`, the clock time when the last edit was written; `git log -1 --format=%cI` for that file prints `2026-12-11T14:32:14Z`, the time its commit was created.
 - Resolution reference: docs(issues): [#3219] bring last-updated-utc of the spec up to date
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3221#discussion_r4889166866
 
 ### F10 - Q3's sentence on the delivery layer is wider than the code
 
@@ -187,7 +187,7 @@ Review 6298818747 (`claude[bot]`) only says that automated review is disabled fo
 - Current-tree verification: `git show torrust/develop:packages/axum-http-server/src/v1/extractors/authentication_key.rs` lines 104 to 121: `extract_key` calls `parse_key`, which runs `key.parse::<Key>()` and maps `ParseKeyError` to a response. Read the Q3 item of `Decisions` in the spec.
 - Resolution reference: docs(issues): [#3219] scope the delivery-layer sentence of Q3 to the REST API
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3221#discussion_r4889167239
 
 ## Processing Log
 
@@ -199,6 +199,7 @@ Review 6298818747 (`claude[bot]`) only says that automated review is disabled fo
 - 2026-12-11 13:55 UTC - Round 3: review 6299729071 (`coderabbitai[bot]`, submitted 2026-12-11 13:48 UTC, found when the threads were listed after the round 2 push) triaged into F6 and F7. Both fixed in one local commit; nothing pushed or replied to yet for this round.
 - 2026-12-11 13:58 UTC - Round 3: pushed the fix of F6 and F7 with the commit `docs(pr-reviews): [#3219] record review round 3 in the PR 3221 audit` as head, replied on both threads and resolved them (`resolveReviewThread` returned `isResolved: true` for each).
 - 2026-12-11 14:33 UTC - Round 4: review 6300385202 (`da2ce7`, an approval submitted 2026-12-11 14:29 UTC) triaged into F8, F9 and F10. Each fixed in its own local commit; nothing pushed or replied to yet for this round.
+- 2026-12-11 14:37 UTC - Round 4: pushed the fixes of F8, F9 and F10 with the commit `docs(pr-reviews): [#3219] record review round 4 in the PR 3221 audit` as head, replied on the three threads and resolved them (`resolveReviewThread` returned `isResolved: true` for each). This entry's commit also corrects the F9 verification line, which said the field and the commit time were in the same minute; they are one minute apart.
 
 ## Completion Rules
 
