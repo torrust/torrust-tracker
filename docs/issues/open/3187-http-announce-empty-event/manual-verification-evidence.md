@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3187-http-announce-empty-event/ISSUE.md
-last-updated-utc: "2026-12-11 19:02"
+last-updated-utc: "2026-12-11 21:52"
 ---
 
 # Manual Verification Evidence
@@ -147,6 +147,7 @@ are unchanged. `paused`, `Started` and a key with no `=` are still refused. Only
 - Date and time (UTC): 2026-12-11 19:02
 - Toolchain: `rustc 1.100.1 (20ddd0171 2026-11-25)`.
 - Method: in `packages/http-protocol/src/v1/requests/announce.rs`, change the `"" | "empty" => Ok(Self::Empty)` arm of `impl FromStr for Event` to `"empty" => Ok(Self::Empty)` (red), run the two tests, restore the arm (green), run them again. After the restore, `git diff` of that file shows no change from the production arm.
+- Code state: the branch at the commit `test(http-protocol): [#3187] name the event test after the asserted Event::Empty` (the production arm and the tests as pushed for review, before the merges from `develop`), plus the mutation above. The panic locations quoted below (`announce.rs:816:88`, `receiving_an_announce_request.rs:547:9`) are lines of that state; after the merges from `develop` the same asserts are at `announce.rs:817` and `receiving_an_announce_request.rs:577`. The run was not repeated on the merged head.
 - Commands:
 
   ```bash
