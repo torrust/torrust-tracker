@@ -32,7 +32,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-All findings come from review 6304199935 of da2ce7 (state `APPROVED`, on the head of the first push of this PR). Six are inline threads; F7 is an assertion of the review body without a thread. The review of `claude[bot]` (6303515047) and the rate-limit notice of `coderabbitai[bot]` (comment 7629311694) are not processed: the first account is not a reviewer this process listens to (reported to the maintainer), the second holds no finding.
+F1 to F7 come from review 6304199935 of da2ce7 (state `APPROVED` when posted). Six are inline threads; F7 is an assertion of the review body without a thread. F8 comes from the body of review 6305350063; F9 to F12 come from review 6307175085 (two inline threads and body points). The review of `claude[bot]` (6303515047) and the rate-limit notice of `coderabbitai[bot]` (comment 7629311694) are not processed: the first account is not a reviewer this process listens to (reported to the maintainer), the second holds no finding.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -43,6 +43,11 @@ All findings come from review 6304199935 of da2ce7 (state `APPROVED`, on the hea
 | F5 | review-finding:pr-3233-f5 | da2ce7 | Nit | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3233-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3233-f7 | da2ce7 | Nit | formatting | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
+| F8 | review-finding:pr-3233-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F9 | review-finding:pr-3233-f9 | da2ce7 | Minor | maintainability | RE_RAISE_OF:F8 | FIXED | RESOLVED |
+| F10 | review-finding:pr-3233-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3233-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3233-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -137,12 +142,79 @@ All findings come from review 6304199935 of da2ce7 (state `APPROVED`, on the hea
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3233#issuecomment-7631718551
 
+### F8 - The new ADR banner line follows the older one-line-per-amendment form
+
+- PR number: 3233
+- Source review ID: 6305350063
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3233#pullrequestreview-6305350063
+- Concern: In the body of review 6305350063: `develop` holds the ADR maintenance rule, which asks for a single one-line banner; the banner line added by this PR follows the older form, and whichever PR edits the banner second has to follow the rule.
+- Solution: Replaced the three per-amendment banner paragraphs by `> Amended: see [Amendments](#amendments).` (see F9, which raised it again on an inline thread).
+- Current-tree verification: The ADR has the one-line banner under its title and no other banner paragraph; the 2026-12-02 and 2026-12-03 notes keep their entries in the Amendments section.
+- Resolution reference: docs(adrs): [#3187] collect the ADR banners into one line
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F9 - The banner paragraphs follow the older per-amendment form and omit the #3173 amendment
+
+- PR number: 3233
+- Source review ID: 6307175085
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3233#discussion_r4894383195
+- Concern: The banner paragraph follows the older form of one banner per amendment, which the ADR maintenance rule replaces with a single one-line banner and the collection of older notes into `## Amendments`. The per-amendment form also names the 2026-12-02, 2026-12-03 and #3187 amendments but not the #3173 one of the same day.
+- Solution: Collected the banners into the one-line banner. The 2026-12-02 and 2026-12-03 notes already had their entries in `## Amendments` with their dates, so the collection only removed paragraphs, and the #3173 amendment is covered by the same banner.
+- Current-tree verification: `sed -n 24,30p` of the ADR shows the one-line banner; the Amendments section lists the entries of 2026-12-02, 2026-12-03 and the two of 2026-12-11.
+- Resolution reference: docs(adrs): [#3187] collect the ADR banners into one line
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F10 - The pull-request description does not say why the decision still stands
+
+- PR number: 3233
+- Source review ID: 6307175085
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3233#discussion_r4894383195
+- Concern: The ADR maintenance rule's patch checklist asks the PR description to say why the decision still stands; the Amendments entry says so but the description did not.
+- Solution: Added a paragraph to the PR description: the amendment names the event set in an inventory row and adds the Amendments entry; the rule to reject what the specification does not allow is unchanged, because the empty value is read as allowed by BEP 3, so no tolerance and no register row. The PR body is outside the tree, so the resolution reference is the conversation response that states the edit.
+- Current-tree verification: `gh api repos/torrust/torrust-tracker/pulls/3233 --jq .body` contains the paragraph that starts `Why the decision of the ADR stands`.
+- Resolution reference: pending
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F11 - V3 does not name the code state of its runs and its panic line numbers drifted after the merges
+
+- PR number: 3233
+- Source review ID: 6307175085
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3233#discussion_r4894383209
+- Concern: The panic locations quoted in V3 (`announce.rs:816:88`, `receiving_an_announce_request.rs:547:9`) are the lines before the merges from `develop`; V3 did not name the code state, which `fix-bug` asks for.
+- Solution: V3 now names the state (the commit `test(http-protocol): [#3187] name the event test after the asserted Event::Empty` plus the mutation), says the quoted lines belong to that state, gives the lines at the merged head and says the run was not repeated on the merged head.
+- Current-tree verification: `grep -n 'Code state' docs/issues/open/3187-http-announce-empty-event/manual-verification-evidence.md` finds the line; `grep -n 'assert_eq!(peers.len(), 1' packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs` gives line 577 and the parser test's `try_from` line is 817 at this head.
+- Resolution reference: docs(issues): [#3187] name the code state of the V3 regression runs
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F12 - Review 6305350063 has no audit row or reply
+
+- PR number: 3233
+- Source review ID: 6307175085
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3233#pullrequestreview-6307175085
+- Concern: Review 6305350063 was posted after the last audit commit of round 1 and had no row and no reply in this record.
+- Solution: Added F8 for the point of its body and a reply to its review in the conversation response of round 2. The record says in its Processing Log that it was late.
+- Current-tree verification: `grep -n '^### F8' docs/pr-reviews/pr-3233-review/PR-REVIEW.md` finds the entry; the validator passes.
+- Resolution reference: docs(pr-reviews): [#3187] add round 2 of the review audit of PR 3233
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-11 19:00 UTC - Started audit after the maintainer asked about Cameron's review and the inline comments were found: they were first missed because the command that listed them printed nothing, and the PR was reported as ready to merge before this record existed (late start; no reply had been posted yet).
 
 - 2026-12-11 19:07 UTC - Pushed the four commits of round 1 (six fixes and this record) to the fork branch; the pushed head moved from the head that held both `ACK`s.
 - 2026-12-11 19:11 UTC - Replied on the six threads (F1 to F6), resolved them, and posted the conversation response for F7 (`https://github.com/torrust/torrust-tracker/pull/3233#issuecomment-7631718551`). Refreshed the GraphQL thread data: no unresolved thread. The new head needs new `ACK`s from the maintainer and da2ce7.
+
+- 2026-12-11 21:52 UTC - Round 2: review 6307175085 of da2ce7 (two inline threads and body points) and the unrecorded body point of review 6305350063 added as F8 to F12. The audit row of review 6305350063 was missing until now (late; see F12). Fixes committed locally; replies follow the push.
 
 ## Completion Rules
 
