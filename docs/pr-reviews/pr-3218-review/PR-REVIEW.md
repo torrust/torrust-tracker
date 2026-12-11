@@ -114,7 +114,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887804886
 - Concern: A maintenance pass can raise the pin for an advisory before the next tracker release. At that release the calendar result is lower, T5 is a no-op, and nothing carries the raise or the advisory identifier into the release notes the rule requires.
 - Solution: T5 now makes each release step list every change of the pin since the previous release of the tracker, or of that package, and carry each into the release notes or the changelog entry, with the advisory identifier for a security raise. AC7 requires it also when the recomputation is a no-op.
-- Current-tree verification: `grep -c "since the previous release" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `3` (twice in T5 and once in AC7).
+- Current-tree verification: `grep -c "since the previous release" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `3` (T5, the progress log and AC7).
 - Resolution reference: docs(issues): [#2183] carry MSRV raises made between releases into the release record
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887887394
@@ -138,9 +138,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source review ID: 6298775531
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887804897
-- Concern: The three rows of the audit on head `457363093` had `Reply URL: pending`, so the committed record could not pass the validator.
+- Concern: The three rows of the audit, on the head that added this record, had a pending reply URL, so the committed record could not pass the validator.
 - Solution: The commit that records the reply URLs existed locally when that head was reviewed and is now pushed. The URLs exist only after the replies, and the replies follow the push, so the record of a round reaches the pull request with the next push.
-- Current-tree verification: `grep -c "Reply URL: pending" docs/pr-reviews/pr-3218-review/PR-REVIEW.md` prints `0`; the validator reported `failures: 0`.
+- Current-tree verification: `grep -c '^- Reply URL: pending' docs/pr-reviews/pr-3218-review/PR-REVIEW.md` prints `0`; the validator reported `failures: 0`.
 - Resolution reference: docs(pr-reviews): record the replies and resolutions of round 1 on PR 3218
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887887732
@@ -151,6 +151,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-11 12:35 UTC - Pushed the three fix commits and this record in one push, replied on the three threads (12:34 UTC, GitHub `created_at`), and recorded the reply URLs. `validate-audit-record.py --pr-number 3218` reported `rows: 3`, `failures: 0`. The threads of F1 and F2 were already resolved when read after the replies; resolved the thread of F3. A GraphQL refresh shows the three threads resolved. Review 6298512959 by `claude[bot]` is not processed here: that account is not on the maintainer's reviewer list, and the maintainer was told.
 - 2026-12-11 12:48 UTC - Round 2. Review 6298775531 (`coderabbitai[bot]`, `COMMENTED`, on the head of round 1) has three inline comments holding four findings and no finding in its body; recorded as F4 to F7. Pushed three fix commits and the round 1 record commit in one push, then replied on the three threads (12:48 UTC, GitHub `created_at`). A GraphQL refresh shows the threads of F4 and F7 resolved by `coderabbitai[bot]`. The thread of F5 and F6 is left open: F6 declines the requested check, and that choice is the maintainer's to confirm.
 - 2026-12-11 12:50 UTC - Review 6298904710 (`coderabbitai[bot]`, `COMMENTED`, 12:49 UTC) is one reply on the thread of F5 and F6 (https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887905647): it confirms F5 and withdraws the recheck recommendation of F6, and the reviewer resolved the thread. No new finding. A GraphQL refresh shows the six threads resolved.
+- 2026-12-11 13:24 UTC - Correction to the 12:35 entry: its reason for leaving review 6298512959 (`claude[bot]`) out was wrong. `process-pr-review` processes every author. The review has no inline comment, and its body only says that automated review is disabled for a pull request from a fork; it holds no request, so the normalization rule gives it no row. Review 6299331698 (`da2ce7`, `APPROVED`, 13:19 UTC) raised this with five other findings; in this record three statements of F5 and F7 were corrected in place in their detail entries, and the log is appended only.
 
 ## Completion Rules
 
