@@ -46,13 +46,13 @@ One row for each independent concern, from the inline comments of da2ce7 review 
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3238-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3238-f2 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3238-f3 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3238-f4 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3238-f5 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3238-f6 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3238-f7 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3238-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3238-f2 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3238-f3 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3238-f4 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3238-f5 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3238-f6 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3238-f7 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -67,7 +67,7 @@ One row for each independent concern, from the inline comments of da2ce7 review 
 - Current-tree verification: Read the Acceptance Criteria, Acceptance Verification and Manual Verification Scenarios sections of `docs/issues/open/3207-compact-peer-decoding/ISSUE.md` on the current tree: AC1 to AC6 are `- [ ]`, the AC rows cite evidence, M2 and M3 read DONE.
 - Resolution reference: test(http-protocol): [#3207] cover the missing peers6 key, IPv6 order, the encoder round trip and the CLI failure path
 - Follow-up PR URL: NA
-- Reply URL: REPLY_4892174982
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3238#discussion_r4892306906
 
 ### F2 - No test for a response without the peers6 key
 
@@ -80,7 +80,7 @@ One row for each independent concern, from the inline comments of da2ce7 review 
 - Current-tree verification: `cargo test -p torrust-tracker-http-protocol --lib deserialization` passes with the new test; the test builds a body that has no `peers6` key.
 - Resolution reference: test(http-protocol): [#3207] cover the missing peers6 key, IPv6 order, the encoder round trip and the CLI failure path
 - Follow-up PR URL: NA
-- Reply URL: REPLY_4892174993
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3238#discussion_r4892307341
 
 ### F3 - The peers6 remainder check was never seen red
 
@@ -93,7 +93,7 @@ One row for each independent concern, from the inline comments of da2ce7 review 
 - Current-tree verification: Read V2b and V3 of `manual-verification-evidence.md` on the current tree: the third mutation row, the probe code and the command are there; the front matter reads 2026-12-11 18:43.
 - Resolution reference: test(http-protocol): [#3207] cover the missing peers6 key, IPv6 order, the encoder round trip and the CLI failure path
 - Follow-up PR URL: NA
-- Reply URL: REPLY_4892175000
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3238#discussion_r4892307818
 
 ### F4 - The failure half of AC6 has no command-level test
 
@@ -106,7 +106,7 @@ One row for each independent concern, from the inline comments of da2ce7 review 
 - Current-tree verification: `cargo test -p torrust-tracker-client --test output_contract` passes with the two new tests.
 - Resolution reference: test(http-protocol): [#3207] cover the missing peers6 key, IPv6 order, the encoder round trip and the CLI failure path
 - Follow-up PR URL: NA
-- Reply URL: REPLY_4892175010
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3238#discussion_r4892308350
 
 ### F5 - The README breaking-changes list omits this change
 
@@ -119,7 +119,7 @@ One row for each independent concern, from the inline comments of da2ce7 review 
 - Current-tree verification: Read the Breaking changes list of `console/tracker-client/README.md` on the current tree: the bullet names issue #3207, the new shape and the failure.
 - Resolution reference: test(http-protocol): [#3207] cover the missing peers6 key, IPv6 order, the encoder round trip and the CLI failure path
 - Follow-up PR URL: NA
-- Reply URL: REPLY_4892175018
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3238#discussion_r4892308862
 
 ### F6 - The round-trip test never calls the encoder
 
@@ -132,7 +132,7 @@ One row for each independent concern, from the inline comments of da2ce7 review 
 - Current-tree verification: Read the test in `packages/http-protocol/src/v1/responses/announce/encoding.rs` on the current tree: it uses `CompactPeersEncoded` and both constructors.
 - Resolution reference: test(http-protocol): [#3207] cover the missing peers6 key, IPv6 order, the encoder round trip and the CLI failure path
 - Follow-up PR URL: NA
-- Reply URL: REPLY_4892175024
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3238#discussion_r4892309339
 
 ### F7 - IPv6 wire order is not pinned
 
@@ -145,13 +145,14 @@ One row for each independent concern, from the inline comments of da2ce7 review 
 - Current-tree verification: Read `it_should_list_ipv4_peers_before_ipv6_peers_in_wire_order` in `deserialization.rs` on the current tree: one `assert_eq!` on a four-peer list with distinct addresses.
 - Resolution reference: test(http-protocol): [#3207] cover the missing peers6 key, IPv6 order, the encoder round trip and the CLI failure path
 - Follow-up PR URL: NA
-- Reply URL: REPLY_4892175031
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3238#discussion_r4892309887
 
 ## Processing Log
 
 - 2026-12-11 17:52 UTC - Review 6303645317 by `claude[bot]` only says that automated review is disabled for fork pull requests; it is not from a listed reviewer account and carries no finding. CodeRabbit comment 7629556635 is a rate-limit notice with no finding.
 - 2026-12-11 18:37 UTC - Review 6304341937 by da2ce7 (APPROVED at 1992598d2) with seven inline findings (F1 to F7), all read in full and verified against the current tree. The maintainer's ACK on 1992598d2 was already posted; the push of the fixes makes it stale, which the maintainer chose (fix now).
 - 2026-12-11 18:45 UTC - Round 1: the fixes for F1 to F7 were committed in one commit.
+- 2026-12-11 18:50 UTC - Round 1: the fix commit and the audit were pushed, F1 to F7 were replied to (reply URLs recorded) and their seven threads resolved.
 
 ## Completion Rules
 
