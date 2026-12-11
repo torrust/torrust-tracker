@@ -260,7 +260,7 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Current-tree verification: `torrent_resource_should_be_converted_from_torrent_info` in `packages/rest-api-runtime-adapter/src/v1/conversion.rs` expects `from_domain_peer(sample_peer())`; no REST test asserts a literal address string; read AC7 and T3 in the spec.
 - Resolution reference: docs(issues): pin literal REST peer addresses in the peer port spec
 - Follow-up PR URL: NA
-- Reply URL: pending-F15
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893345753
 
 ### F16 - The round 2 log entry still holds a branch commit id
 
@@ -273,7 +273,7 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Current-tree verification: Ran the commit-id check of the open-pull-request skill against `torrust/develop`: empty output.
 - Resolution reference: docs(pr-reviews): [PR 3231] audit review round 4
 - Follow-up PR URL: NA
-- Reply URL: pending-F16
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893346065
 
 ## Processing Log
 
