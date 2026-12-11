@@ -188,7 +188,6 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-11 13:11 UTC - Claude Code (Claude Sonnet 5.5) - PR #3165 merged on 2026-12-09; issue #3186 created; the spec moved from `docs/issues/drafts/` to `docs/issues/open/3186-maintain-adrs-by-amending-or-superseding/`; frontmatter, title and checkpoints carry the issue number.
 - 2026-12-11 13:14 UTC - Claude Code (Claude Sonnet 5.5) - The maintainer confirmed decisions 7 and 8 as written and asked for decision 9 (optional `Decision history` section, needed by issue #3175); scope, T1, T2, T3 and AC7 updated.
 - 2026-12-11 13:51 UTC - Claude Code (Claude Sonnet 5.5) - Review of PR #3222 (da2ce7): T1 and T2 carry decision 9 and AC7, the template scope names the `Decision history` placement, `branch:` is the `-spec` branch of PR #3222, and the maintainer's confirmation cites its record comment; see the [audit](../../../pr-reviews/pr-3222-review/PR-REVIEW.md).
-
 - 2026-12-11 16:21 UTC - Claude Code (Claude Sonnet 5.5) - Implemented T1 to T3 (ADR `20261211161701`, `create-adr` skill 1.1, README, index pointer, template); M1 and M2 recorded in `manual-verification-evidence.md`; `linter all` passes.
 
 ## Acceptance Criteria
