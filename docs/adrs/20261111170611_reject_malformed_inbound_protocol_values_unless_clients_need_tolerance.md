@@ -154,6 +154,37 @@ and Transmission sends `left = i64::MAX`; neither sends a negative value.
 | ----- | --------- | ---------------- | ------------- | -------- | ------ | --------------- |
 | _None yet_ | | | | | | |
 
+### Register of policy limits
+
+A limit is not a tolerance, and it is not registered as one. Three terms keep them apart:
+
+- **Malformed**: a value a client sends that its protocol specification does not allow (rule 1). A
+  **tolerance** is a deliberate acceptance of a malformed value, and it applies only to what the
+  specifications leave undefined or ambiguous. Where a specification states a limit, clients are
+  expected to follow it.
+- **Policy limit**: the protocol specification allows the request, and the tracker serves only part
+  of it because of a limit the tracker itself sets. The value is hardcoded today and could become a
+  configuration setting.
+- **Transport limit**: a policy limit that follows from how the tracker reads the transport, not
+  from a choice about one request type. Bytes past it are never read, so the tracker makes no
+  decision to accept or reject them.
+
+Every policy limit and every transport limit on inbound requests must have a row here. The code
+that defines the limit links to this register.
+
+| Limit | Protocols | Value | Where defined | Behavior above the limit | Metric | Reconsider when |
+| ----- | --------- | ----- | ------------- | ------------------------ | ------ | --------------- |
+| Info hashes per scrape (policy limit) | HTTP | 100 | `MAX_SCRAPE_INFO_HASHES` in [`packages/http-protocol/src/v1/requests/scrape.rs`](../../packages/http-protocol/src/v1/requests/scrape.rs) | The first 100 `info_hash` parameters are served and the response does not say that some were left out. The info hashes past the limit are not decoded or validated; the syntax of the whole query is still checked. The `TcpScrape` event carries `truncated: true` | `http_tracker_core_scrapes_truncated_total`. The event exists; the counter is not exposed yet (issue #3163, task T7) | The counter shows that real clients exceed the limit: raise the value or make it a setting. A counter at zero is not by itself a reason to reject: it only says that no truncation was recorded where and while the counter was collected. Rejecting needs a stated observation period, instances that have the metric enabled and exposed, and client evidence |
+| Bytes read per datagram (transport limit) | UDP | 1496, which is 74 info hashes per scrape | `MAX_PACKET_SIZE` in [`packages/udp-protocol/src/common.rs`](../../packages/udp-protocol/src/common.rs); `MAX_SCRAPE_INFO_HASHES` in [`packages/udp-protocol/src/request.rs`](../../packages/udp-protocol/src/request.rs) | The rest of the datagram is not read, for any request type. A scrape is served with its first 74 info hashes | None. A longer datagram cannot be told from a full one without a change to the receive path | Clients report missing scrape results, or the receive path is reworked |
+
+BEP 48 states no maximum for an HTTP scrape, so the 100 is the tracker's own choice. BEP 15 says
+"Up to about 74 torrents can be scraped at once", which describes a capacity and gives no rule;
+the 74 here is an implementation policy based on the conventional reading of that sentence. No
+client checked for issue #3163 sends more than 74 info hashes in one scrape (see the
+[client evidence](../issues/open/3163-scrape-info-hash-cap-policy/client-evidence.md)). The two
+values differ and rule 7 holds: up to 74 info hashes the same scrape gets the same answer on both
+protocols, and a test pins that.
+
 ### Existing leniencies (inventory, not yet applied to this rule)
 
 These were found while writing this ADR. They predate it, so none has recorded evidence or a
@@ -167,7 +198,7 @@ protocols in its own issue; this ADR does not change any of them.
 | Announce `num_want` / `numwant` | refuses a value below `-1`; `-1` is the BEP 15 default, `0` asks for no peers, a positive value is capped at the tracker limit and never refused (`peer_builder::peers_wanted` in `udp-core`; before issue #3173: any `i32`, with zero and negative meaning as many as possible) | `u32` only, so every negative value is rejected, `-1` included; `0` asks for no peers (`PeersWanted::only`) | Settled by issue #3173. Both protocols agree on zero and on the refusal of `-2` and below; the one difference is the literal `-1`, the BEP 15 default over UDP and refused over HTTP, where no client was found that sends it (decision D4). No tolerance was chosen, so the register has no row for it |
 | Announce event outside the defined set | rejected; the set is `0..=3` (BEP 15) | rejected; the set is `started`, `completed`, `stopped`, the word `empty` and the empty string (`event=`); the last two mean no event | Consistent: each protocol rejects what its own set does not allow. BEP 3 is ambiguous about `empty` and the tracker reads it as allowing both the word and the empty string, so `event=` is specification-allowed, not a tolerance and not in the register ([issue #3187](https://github.com/torrust/torrust-tracker/issues/3187)). UDP cannot express "present but empty" |
 | Announce `ip` that is not an IP address | field ignored always | rejected (`PeerIpDnsNameUnsupported`, `PeerIpInvalid`), an empty `ip=` included; an absent `ip` uses the resolved client address | The `ip` field has no tolerance left, the empty value included, so it has no row in the register of tolerances. [The `ip` ADR](20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md) was amended to say so (issue #3175); no metric |
-| Scrape above the info-hash cap | extra hashes dropped | extra hashes dropped | Recorded in [the scrape cap ADR](20261005124222_cap_scrape_info_hashes_per_protocol.md); no metric |
+| Scrape above the info-hash cap | extra hashes dropped | extra hashes dropped | Resolved by issue #3163: not a leniency. HTTP is a policy limit and UDP a transport limit, both in the [Register of policy limits](#register-of-policy-limits) |
 
 ## Alternatives Considered
 
@@ -266,6 +297,14 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
   connection IP and that the difference between the `ip` ADR and the code needed a follow-up. The follow-up is done:
   an empty `ip=` is rejected, the `ip` ADR is amended, and the row now says the field has no tolerance left. The
   decision and the rules are unchanged.
+- **2026-12-11, issue #3163 (scrape above the info-hash cap).** The ADR gains the terms "policy limit" and "transport
+  limit" next to "malformed", and a "Register of policy limits" with two rows: the 100 info hashes of an HTTP scrape
+  and the 1496 bytes read from a UDP datagram (74 info hashes per scrape). The inventory row for the scrape cap is
+  marked as resolved. Why: the inventory listed the dropped info hashes as a leniency, but nothing a client sends
+  there is malformed. BEP 48 states no maximum, and BEP 15 gives a capacity ("up to about 74") and no rule. Putting
+  these limits in the register of tolerances would have changed what a tolerance means, so they get their own table,
+  and registering a limit there is mandatory. The register of tolerances stays empty. Rule 7 is not amended: the two
+  values differ, and up to the lower one both protocols answer alike. The core decision and the rules are unchanged.
 
 ## References
 
