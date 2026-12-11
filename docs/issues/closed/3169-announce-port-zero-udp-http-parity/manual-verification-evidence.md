@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md
-last-updated-utc: "2026-12-11 17:26"
+issue-spec: docs/issues/closed/3169-announce-port-zero-udp-http-parity/ISSUE.md
+last-updated-utc: "2026-12-11 22:22"
 ---
 
 <!-- cspell:ignore peerslee sqqqi fromhex -->

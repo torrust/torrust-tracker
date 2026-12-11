@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md
 branch: "port-nonzero-domain-type-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 20:10"
+last-updated-utc: "2026-12-11 22:22"
 semantic-links:
   skill-links:
     - create-issue
@@ -17,7 +17,7 @@ semantic-links:
     - .claude/skills/create-issue/SKILL.md
     - docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md
     - docs/adrs/20260527175600_keep_protocol_and_domain_types_decoupled.md
-    - docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md
+    - docs/issues/closed/3169-announce-port-zero-udp-http-parity/ISSUE.md
     - docs/issues/open/1669-overhaul-packages/EPIC.md
 ---
 
@@ -33,7 +33,7 @@ plain `u16`.
 
 ## Background
 
-Issue [#3169](../../open/3169-announce-port-zero-udp-http-parity/ISSUE.md) makes UDP and HTTP agree:
+Issue [#3169](../../closed/3169-announce-port-zero-udp-http-parity/ISSUE.md) makes UDP and HTTP agree:
 both refuse an announce with `port = 0`, at the first conversion into a project-owned type, as rule 6
 of the
 [inbound tolerance ADR](../../../adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md)
