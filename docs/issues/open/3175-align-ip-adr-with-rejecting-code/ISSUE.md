@@ -9,7 +9,7 @@ github-issue: 3175
 spec-path: docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "3175-align-ip-adr-with-rejecting-code-spec"
 related-pr: 3232
-last-updated-utc: "2026-12-11 20:48"
+last-updated-utc: "2026-12-11 21:01"
 semantic-links:
   skill-links:
     - create-issue
@@ -312,7 +312,10 @@ What would change the decision again, and where to record it:
   as the pre-amendment behavior.
 - Row A of Considered Alternatives keeps its original text as the record of the 2026-07-16
   choice, and gets a short addition after "silently ignore non-IP values": "(amended: rejected
-  since `3820989e6`; see the amendment note)". The closing paragraph ("A future issue may choose
+  since `3820989e6`; see the amendment note)". Superseded: the merged ADR on amending ADRs
+  (`20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md`) says the Alternatives
+  Considered never change, so row A keeps its original text with no marker, and the Amendments
+  entry records the change. The closing paragraph ("A future issue may choose
   to return an explicit parse error ...") is rewritten in the past tense: commit `3820989e6` made
   that choice and the amendment records it. Its last sentence ("Clients MUST NOT send hostnames
   in the `ip` field ...") stays.
@@ -469,6 +472,7 @@ final verification and commit.
 - 2026-12-11 18:32 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of PR #3232 (da2ce7, review 6303953217, F1): `manual-verification-evidence.md` gets the section RT1 with the red run (only the production change of `select_peer_ip_with_policy` reverted, then restored with `git diff` empty) and the green run of the unit test and the `peer_ip` contract tests, each with its printed output and the toolchain, and the prose-first Arrange-Act-Assert review of the two added tests (no change needed). R1 now holds the raw output of its run of 13:16:09 UTC and says that it did not record its toolchain.
 - 2026-12-11 18:50 UTC - Claude Code (Claude Opus 5.5) - Review round 2 of PR #3232 (CodeRabbit, review 6304500048, F7): T5 is IN_PROGRESS, not DONE, because the spec makes the run after the amendment the final recheck. R1 (2026-12-11, before T2) is the recheck of the code change; M1a and M1b are repeated as R2 after T2 lands, in the PR of T2 (the M1a and M1b rows say "R1 and R2 done", and the R1 limit in the evidence file says R2 follows T2). R2 was not run. In the same change, the present-tense statements that PR #3165 is open or that the ADR on patching ADRs is still to come now say that PR #3165 merged on 2026-12-09 and the ADR `20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md` merged with PR #3228 on 2026-12-11, so T2 is unblocked and ships in its own PR, which closes #3175; earlier log entries stay as written.
 - 2026-12-11 20:48 UTC - Claude Code (Claude Sonnet 5.5) - T2 done in the second implementation PR, after PR 3232 (the empty-`ip=` rejection, T6, T3, T4, T5 up to R1) merged on 2026-12-11 and the ADR on amending ADRs merged with PR 3228: the `ip` ADR has the banner, the corrected Context, Decision, Considered Alternatives row A and Consequences, the Decision history table (copied from this spec) and an Amendments entry; the inventory row of the #2842 ADR (and an entry in its Amendments), and the `ip` row of `docs/adrs/index.md` say the field has no tolerance left. R2 (M1a and M1b after the amendment) ran against a tracker built from the branch and matched R1; T5 is done. Acceptance criteria are left for the task reviewer.
+- 2026-12-11 21:01 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of PR #3248 (CodeRabbit, review 6306443860, F3): row A of the Considered Alternatives of the `ip` ADR is back to its original text, without the "(amended: rejected since `3820989e6`; see the amendment note)" marker that the Scope section asked for. That instruction is superseded by the merged ADR on amending ADRs, which says the Alternatives Considered never change; the Amendments entry records the change. The Scope bullet and AC2 say so; the past-tense rewrite of the closing paragraph stays.
 
 ## Acceptance Criteria
 
@@ -480,8 +484,8 @@ final verification and commit.
   `use_ip_from_query_string` on and rejected (`PeerIpOverrideDisabled`) with it off. The amendment
   is dated and names this issue.
 - [ ] AC2: No ADR, doc or code comment states, as the current behavior, that a non-IP `ip` value
-  is ignored or that an empty `ip=` is accepted. Historical statements stay: row A of the old ADR's Considered Alternatives (with the
-  amendment marker of the Scope section), its closing paragraph rewritten in the past tense, and
+  is ignored or that an empty `ip=` is accepted. Historical statements stay: row A of the old ADR's Considered Alternatives (unchanged,
+  with no amendment marker; see the Scope section), its closing paragraph rewritten in the past tense, and
   the archived specs of #1985 and #1987.
 - [ ] AC3: Tests pin every row of the agreed behavior in Decision.
 - [ ] AC4: The inventory row in the #2842 ADR no longer says the difference is unresolved, and says
