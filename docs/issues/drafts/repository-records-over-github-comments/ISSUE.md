@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/repository-records-over-github-comments/ISSUE.md
 branch: "agents-md-source-of-truth-rule-spec"
 related-pr: null
-last-updated-utc: "2026-12-09 20:16"
+last-updated-utc: "2026-12-11 18:09"
 semantic-links:
   skill-links:
     - create-issue
@@ -218,7 +218,7 @@ in this repository, and the personal line only matters for sessions in other Tor
   `## References` (or as the last section if the ADR has none) with one entry (UTC date, issue or
   PR, what changed, why), and a one-line banner under the title that links to it. This is the form
   the maintainer settled in the
-  [spec](../../open/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md) (decisions 1 to 3). That policy is
+  [spec](../../closed/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md) (decisions 1 to 3). That policy is
   not implemented yet; if it lands first, T4 follows the `create-adr` skill instead of this
   paragraph.
 - The ADR defines the tier and `AGENTS.md` policy 9 states the rule and the live-state list; the

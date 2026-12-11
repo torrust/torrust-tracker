@@ -3,7 +3,7 @@ semantic-links:
   skill-links:
     - write-markdown-docs
   related-artifacts:
-    - docs/issues/open/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md
+    - docs/issues/closed/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md
 ---
 
 # Implementation Retrospective — Issue #3186

@@ -9,7 +9,7 @@ github-issue: 3205
 spec-path: docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md
 branch: "3205-announce-event-paused-bep-21-spec"
 related-pr: null
-last-updated-utc: "2026-12-09 19:13"
+last-updated-utc: "2026-12-11 18:09"
 semantic-links:
   skill-links:
     - create-issue
@@ -205,7 +205,7 @@ The row for the empty `event=` value
 row. Whichever issue is implemented second rebases its amendment on the first.
 
 The amendment follows the rule for patching ADRs of the
-[maintain-adrs-by-amending-or-superseding](../3186-maintain-adrs-by-amending-or-superseding/ISSUE.md)
+[maintain-adrs-by-amending-or-superseding](../../closed/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md)
 specification. If that rule is not implemented yet, it uses the form of the ADR's existing
 Amendments section.
 
