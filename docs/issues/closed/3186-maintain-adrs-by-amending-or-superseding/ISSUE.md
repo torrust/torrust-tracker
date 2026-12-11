@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: done
 priority: p2
 epic: null
 github-issue: 3186
-spec-path: docs/issues/open/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md
+spec-path: docs/issues/closed/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md
 branch: "3186-maintain-adrs-by-amending-or-superseding"
-related-pr: null
-last-updated-utc: "2026-12-11 17:26"
+related-pr: 3228
+last-updated-utc: "2026-12-11 18:09"
 semantic-links:
   skill-links:
     - create-issue
@@ -177,7 +177,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -191,6 +191,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-11 16:21 UTC - Claude Code (Claude Sonnet 5.5) - Implemented T1 to T3 (ADR `20261211161701`, `create-adr` skill 1.1, README, index pointer, template); M1 and M2 recorded in `manual-verification-evidence.md`; `linter all` passes.
 
 - 2026-12-11 17:26 UTC - Claude Code (Claude Sonnet 5.5) - Round 1 (da2ce7, CodeRabbit): the banner goes after the `Status` line, the skill carries the collection of older notes and the start date of the ADR, V1 is redone against the text of ADR `20260716000000`, the acceptance rows return to `TODO` for the task reviewer, the completion review is recorded in `implementation-retrospective.md`; see the [audit](../../../pr-reviews/pr-3228-review/PR-REVIEW.md).
+
+- 2026-12-11 18:09 UTC - Claude Code (Claude Sonnet 5.5) - PR #3228 merged on 2026-12-11 and issue #3186 closed; the spec moved from `docs/issues/open/` to `docs/issues/closed/`. The acceptance verification rows and the two reviewer checkpoints stay open for the task reviewer.
 
 ## Acceptance Criteria
 

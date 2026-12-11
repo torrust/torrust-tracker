@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md
-last-updated-utc: "2026-12-11 17:26"
+issue-spec: docs/issues/closed/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md
+last-updated-utc: "2026-12-11 18:09"
 ---
 
 # Manual Verification Evidence
