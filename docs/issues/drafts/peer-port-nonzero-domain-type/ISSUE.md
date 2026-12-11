@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md
 branch: "port-nonzero-domain-type-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 17:22"
+last-updated-utc: "2026-12-11 17:37"
 semantic-links:
   skill-links:
     - create-issue
@@ -298,6 +298,8 @@ the narrow affected scope, and sign every commit with GPG.
 - 2026-12-11 17:22 UTC - Claude Code (Claude Opus 5.5) - Drafted the spec from the maintainer's
   decision during the #3169 review; code claims checked on `torrust/develop` and on the local #3169
   implementation branch - this file
+- 2026-12-11 17:37 UTC - Claude Code (Claude Opus 5.5) - PR #3231 review round 1: scenario M1 now
+  uses a packet tool with a connection id, because the tracker client refuses port 0 - this file
 
 ## Acceptance Criteria
 
@@ -333,7 +335,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1  | UDP announce with port 0 on a running tracker | Run the tracker locally; send a UDP announce with `port = 0` with the tracker client or a packet tool | BEP 15 error packet whose message names `port`, same text as after #3169 | TODO | `manual-verification-evidence.md` section V1 |
+| M1  | UDP announce with port 0 on a running tracker | Run the tracker locally. With a packet tool (the tracker client cannot be used: `parse_non_zero_port` in `console/tracker-client/src/console/clients/unified/udp.rs` refuses port 0 before sending), send a BEP 15 connect request, take the connection id from the reply, then send an announce with that connection id and `port = 0`. The check runs after authentication since #3169, so a valid connection id is needed. #3169's evidence (V2 recheck) does this with Python's standard library (`struct`, `socket`) | BEP 15 error packet whose message names `port`, same text as after #3169 | TODO | `manual-verification-evidence.md` section V1 |
 | M2  | HTTP announce with port 0 on a running tracker | `curl` an announce URL with `port=0` | Bencoded `failure reason` naming the port, same text as after #3169 | TODO | `manual-verification-evidence.md` section V2 |
 | M3  | Normal announces still work | Announce with ports 1 and 65535 over both protocols, then a second peer announces | The second peer receives the first with the announced port | TODO | `manual-verification-evidence.md` section V3 |
 
