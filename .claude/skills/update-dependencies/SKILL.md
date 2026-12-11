@@ -3,7 +3,7 @@ name: update-dependencies
 description: Update Cargo dependencies with cargo update, telling Cargo.lock-only updates from breaking ones, then check, commit and push. Use when updating or bumping dependencies.
 metadata:
   author: torrust
-  version: "1.3"
+  version: "1.4"
 semantic-links:
   skill-links:
     - update-github-workflow-actions
@@ -58,10 +58,16 @@ git checkout -b "$UPDATE_BRANCH"
 # Ensure the workspace-local ignored log directory exists.
 mkdir -p .tmp
 
+# Recompute the MSRV floor first (Step 1b of the complete workflow). If it is
+# higher than the pin, raise `rust-version` in its own commit before the update.
+
 # Update dependencies
 cargo update 2>&1 | tee "$UPDATE_OUTPUT"
 
-# If Cargo.lock has no changes, nothing to do — stop here.
+# If Cargo.lock has no changes and the floor was not raised, nothing to do — stop here.
+
+# List what the MSRV floor still holds back, for the PR description (Step 2).
+cargo update --dry-run --ignore-rust-version 2>&1 | tee ".tmp/${TIMESTAMP}-held-by-msrv.txt"
 
 # Verify
 ./contrib/dev-tools/git/hooks/pre-commit.sh --format=json
@@ -158,7 +164,10 @@ cargo update --dry-run --ignore-rust-version 2>&1 | tee ".tmp/${TIMESTAMP}-held-
 Report that output in the PR description, also when it lists nothing: the list is the evidence
 for judging the length of the window.
 
-If `Cargo.lock` has no changes, there is nothing to update — exit early.
+If `Cargo.lock` has no changes and Step 1b did not raise the floor, there is nothing to update —
+exit early. If Step 1b raised the floor, do not stop here: the commit of the raise must still
+reach `develop`. Skip the dependency commit of Step 5, and run Step 4, the push of Step 5 and
+Step 6 for the raise alone, with the PR title `chore: raise the MSRV from <old> to <new>`.
 
 Review `"$UPDATE_OUTPUT"` to identify any major version bumps that may be breaking.
 
