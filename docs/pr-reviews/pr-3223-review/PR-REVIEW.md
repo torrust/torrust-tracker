@@ -32,7 +32,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads; its review body holds no other actionable assertion). Round 2 is review 6300210257 by `da2ce7`, an approving review with seven inline findings (F3 to F9); its body repeats them and adds none. Round 3 is review 6300959668 by `da2ce7`, an approving review with two inline nits (F10, F11); its body repeats them and adds none.
+Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads; its review body holds no other actionable assertion). Round 2 is review 6300210257 by `da2ce7`, an approving review with seven inline findings (F3 to F9); its body repeats them and adds none. Round 3 is review 6300959668 by `da2ce7`, an approving review with two inline nits (F10, F11); its body repeats them and adds none. Round 4 is review 6301219447 by `coderabbitai[bot]` with three inline findings (F12 to F14); its body repeats them and adds none.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -47,6 +47,9 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 | F9 | review-finding:pr-3223-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3223-f10 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3223-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3223-f12 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | OPEN |
+| F13 | review-finding:pr-3223-f13 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | OPEN |
+| F14 | review-finding:pr-3223-f14 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -193,6 +196,45 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889562954
 
+### F12 - The red record's left assertion line ends mid-number
+
+- PR number: 3223
+- Source review ID: 6301219447
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889690909
+- Concern: line 36 of `evidence/red-tests-before-the-fix.txt` ends mid-number at 400 bytes, so the capture was not filtered only by lines, as the header and the F3 entry of this audit say.
+- Solution: valid, and the same kind of mistake as F3 and F10: my capture command cut every line at 400 bytes and the header said no line was changed. Recaptured the three red runs without the cut, from the same committed red state (the four source files restored and then put back, `git status` clean), and made the header say that every kept line is whole. The F3 entry's description of the filter is now true.
+- Current-tree verification: `awk 'length($0)>=399' docs/issues/open/3173-num-want-parity/evidence/red-tests-before-the-fix.txt` reports line 36 with 506 characters ending in `event: Started }]`; the mutation record has no line cut at 300 (its two longer lines are headers).
+- Resolution reference: docs(issues): recapture the red runs with no line shortened (#3173)
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F13 - Document how a repeated numwant param is handled
+
+- PR number: 3223
+- Source review ID: 6301219447
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889690925
+- Concern: a query such as `numwant=1&numwant=abc` is accepted because `Query::get_param` returns the first value only, while the crate docs imply that every non-numeric value is refused.
+- Solution: valid. Checked `Query::get_param` and `extract_numwant`: only the first value is read and validated, for every parameter, not only `numwant`; this is existing behaviour that the pull request neither introduces nor changes. The `numwant` row of the crate docs now says that. Added three `http-protocol` tests that pin it (`numwant=1&numwant=abc` gives `Some(1)`, `numwant=0&numwant=-1` gives `Some(0)`, `numwant=abc&numwant=1` is refused), so the sentence cannot drift. Whether repeated parameters should be refused is a separate policy question under the inbound tolerance ADR; it is not decided or changed here.
+- Current-tree verification: `cargo test -p torrust-tracker-http-protocol numwant` passes with the three new tests; `sed -n 55p packages/axum-http-server/src/lib.rs` ends with the repeated-parameter sentence; `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps -p torrust-tracker-axum-http-server` exits 0.
+- Resolution reference: docs(axum-http-server): say that a repeated numwant param uses its first value (#3173)
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F14 - Describe the UDP input of the parity test accurately
+
+- PR number: 3223
+- Source review ID: 6301219447
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889690939
+- Concern: `tests/AGENTS.md` says the parity test drives each service from the wire text, but the UDP path builds an `AnnounceRequest` from an `i32` in `tests/num_want_parity.rs` and does not parse bytes.
+- Solution: valid. `tests/AGENTS.md` now says where each path starts: HTTP at the `numwant` query text through the public `http-protocol` types, UDP at an `AnnounceRequest` built from an `i32`, with the BEP 15 byte parsing of every `i32` pinned in `packages/udp-protocol`. Swept the same phrase in the spec (the test-observation paragraph and AC6) and in the two cross-reference comments of `udp-core` and `http-core`, which now say "the wire value of each"; the doc of `tests/num_want_parity.rs` itself was already accurate.
+- Current-tree verification: `git grep -n "wire text" -- tests docs/issues/open/3173-num-want-parity packages` lists only the HTTP-specific uses (`tests/num_want_parity.rs` doc of the HTTP verdict); `sed -n 52,60p tests/AGENTS.md` shows the new wording.
+- Resolution reference: docs(tests): say where each protocol path of the parity test starts (#3173)
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-11 13:30 UTC - Review 6299486034 arrived (CodeRabbit, two inline threads); started this audit.
@@ -205,6 +247,8 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - 2026-12-11 15:01 UTC - Review 6300959668 arrived (da2ce7, approving, two nits F10 and F11).
 - 2026-12-11 15:04 UTC - F10 and F11 checked against the current tree and fixed in two commits; audit rows added before the push; replies follow the push.
 - 2026-12-11 15:08 UTC - The round-3 commits were pushed in one push; replied on both threads, resolved both, ran `validate-audit-record.py` (`failures: 0`, 11 rows). A fresh GraphQL fetch shows every thread resolved. The head moved again, so any earlier `ACK` no longer names it.
+- 2026-12-11 15:17 UTC - Review 6301219447 arrived (CodeRabbit, three inline findings F12 to F14).
+- 2026-12-11 15:22 UTC - F12 to F14 checked against the current tree and fixed in four commits; audit rows added before the push; replies follow the push.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
