@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md
-last-updated-utc: "2026-12-11 20:48"
+last-updated-utc: "2026-12-11 21:54"
 ---
 
 <!-- cspell:ignore badpercent hexbyte ipquery peerslee parametere literale disablede -->
@@ -643,6 +643,18 @@ changed by it.
   `cargo build --bin torrust-tracker` (exit 0) from the branch of the pull
   request of T2, which holds the merge of pull request 3232 (the code change)
   and the amendment of the `ip` ADR. The amendment changes documents only.
+- Code under test: the production code of the announce path is that of the
+  merge of pull request 3232 into `develop`
+  (`Merge torrust/torrust-tracker#3232: fix(http-core): [#3175] reject an empty ip parameter in the HTTP announce`).
+  The binary was built before the 20:48:29 run, so before the amendment commit
+  and before the branch was rebased onto `develop`, from the branch whose last
+  commit was that merge. Between that merge and the rebased branch, the
+  production code of the HTTP announce path (`http-protocol`, `http-core`,
+  `axum-http-server`, `tracker-core`, `primitives`) differs only in doc
+  comments and in the removal of `PeersWanted::from_client_request`, which only
+  `udp-core` called; the other changes are tests and UDP code (`git diff` from
+  that merge to the rebased branch, read on 2026-12-11 after the run). The raw
+  output below is unchanged.
 - Environment: Linux 7.0.0-44-generic, `rustc 1.100.1 (20ddd0171 2026-11-25)`,
   `cargo 1.100.1 (3acc79c0c 2026-11-05)`; a fresh SQLite database, deleted
   before the run.
