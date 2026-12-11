@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md
 branch: "port-nonzero-domain-type-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 19:57"
+last-updated-utc: "2026-12-11 20:10"
 semantic-links:
   skill-links:
     - create-issue
@@ -294,7 +294,7 @@ One issue, implemented as a series of steps (decision 9).
 | T0  | BLOCKED | Wait for #3169 to merge | Blocked on #3169. This work starts from its conversions; re-check the provisional names from its branch and update this spec |
 | T1  | TODO   | `Port::new(u16)` on the UDP wire type (D1) | Signature changed; 11 call sites drop `NonZeroU16`; `Arbitrary` can generate 0; a unit test shows `Port::new(0)` is valid on the wire |
 | T2  | TODO   | Add the domain port type (D2, D3) | Private field, fallible constructor, unit tests for 0 (refused), 1 and 65535 (accepted) |
-| T3  | TODO   | Use it in `Peer` | `Peer.peer_addr` (or its replacement) uses the new type; all crates that read or write it compile; UDP and HTTP responses, the REST `peer_addr` and `Peer`'s JSON unchanged |
+| T3  | TODO   | Use it in `Peer` | `Peer.peer_addr` (or its replacement) uses the new type; all crates that read or write it compile; UDP and HTTP responses, the REST `peer_addr` and `Peer`'s JSON unchanged; a REST adapter test pins literal IPv4 and IPv6 `peer_addr` strings (AC7) |
 | T4  | TODO   | Replace the #3169 checks with the conversion (D4) | `from_request` and `peer_from_request` call the single conversion; client-visible errors unchanged; #3169 parity test green |
 | T5  | TODO   | Update the ADR inventory row for `port` | The row says the rule lives in the domain type |
 
@@ -348,6 +348,8 @@ the narrow affected scope, and sign every commit with GPG.
 - 2026-12-11 19:57 UTC - Claude Code (Claude Opus 5.5) - PR #3231 review round 3 (da2ce7): D4 and In Scope
   now name one `TryFrom<u16>` for both wire ports, AC7 keeps the expected values and allows the peer
   construction to change, and three sentences follow the decisions - this file
+- 2026-12-11 20:10 UTC - Claude Code (Claude Opus 5.5) - PR #3231 review round 4 (CodeRabbit): AC7 and T3 add
+  a REST adapter test with literal IPv4 and IPv6 `peer_addr` strings - this file
 
 ## Acceptance Criteria
 
@@ -365,7 +367,11 @@ the narrow affected scope, and sign every commit with GPG.
 - [ ] AC6: The ADR inventory row for `port` points to the domain type.
 - [ ] AC7: The existing tests of the REST API torrent resource's `peer_addr` and of `Peer`'s JSON
   serialization (`it_should_serialize_every_field_in_its_json_form`) keep their expected values
-  unchanged; only the construction of the peer in them changes.
+  unchanged; only the construction of the peer in them changes. Because the REST torrent resource
+  test builds its expected peer with the same `from_domain_peer` it checks, a new REST adapter test
+  asserts literal `peer_addr` strings for an IPv4 peer (`"126.0.0.1:8080"`) and an IPv6 peer (with
+  brackets, for example `"[2001:db8::1]:8080"`), written in the test and not computed by
+  `from_domain_peer`; it is added in T3 and passes before and after the type change.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
