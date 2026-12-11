@@ -42,13 +42,14 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Review 6305273038 (`da2ce7`, an approval submitted 2026-12-11 19:40 UTC on the head `chore(issues): [#3219] archive the spec of the closed issue to docs/issues/closed`) holds one inline finding (F1) and two findings in its body (F2 and F3). The maintainer's comment of 2026-12-11 19:27 UTC names the same head and holds no finding.
+Review 6305273038 (`da2ce7`, an approval submitted 2026-12-11 19:40 UTC on the head `chore(issues): [#3219] archive the spec of the closed issue to docs/issues/closed`) holds one inline finding (F1) and two findings in its body (F2 and F3). The maintainer's comment of 2026-12-11 19:27 UTC names the same head and holds no finding. Review 6305658843 (`da2ce7`, an approval submitted 2026-12-11 20:06 UTC on the head `docs(pr-reviews): [#3219] record the replies and resolutions of PR 3244 round 1`) holds one finding in its body (F4); its clarification about who validates the criteria asks for nothing and has no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3244-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3244-f2 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F3 | review-finding:pr-3244-f3 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F4 | review-finding:pr-3244-f4 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -91,10 +92,24 @@ Review 6305273038 (`da2ce7`, an approval submitted 2026-12-11 19:40 UTC on the h
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3244#issuecomment-7632571913
 
+### F4 - The archive entry of the progress log was rewritten
+
+- PR number: 3244
+- Source review ID: 6305658843
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3244#pullrequestreview-6305658843
+- Concern: The progress-log entry that recorded the archive at 19:13 was rewritten in place and now carries a later time, so the log no longer says when the specification was archived.
+- Solution: Restored the 19:13 entry to its text in the archive commit and appended a dated correction entry that says what changed in the credit of the acceptance criteria and who the validation is by.
+- Current-tree verification: Compared the 19:13 entry with `git show` of the archive commit `chore(issues): [#3219] archive the spec of the closed issue to docs/issues/closed`: the same text. Read the appended correction entry.
+- Resolution reference: pending
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-11 19:42 UTC - Started audit. Review 6305273038 (`da2ce7`, submitted 2026-12-11 19:40 UTC) triaged into F1 to F3. F1 fixed in a local commit; the title (F2) and the description (F3) were edited. Nothing pushed or replied to yet.
 - 2026-12-11 19:46 UTC - Round 1: pushed the fix of F1 with the commit `docs(pr-reviews): [#3219] start the review audit of PR 3244` as head, replied on its thread and resolved it (`resolveReviewThread` returned `isResolved: true`). F2 and F3: the title and the description were edited before the push, and a consolidated response was posted on the pull request.
+- 2026-12-11 20:07 UTC - Round 2: review 6305658843 (`da2ce7`, an approval submitted 2026-12-11 20:06 UTC) triaged into F4. Fixed in a local commit; nothing pushed or replied to yet for this round.
 
 ## Completion Rules
 
