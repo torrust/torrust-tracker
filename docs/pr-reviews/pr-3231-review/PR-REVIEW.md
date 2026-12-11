@@ -44,7 +44,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-One row for each independent concern, from the reviews of `coderabbitai[bot]` (review 6303404030) and da2ce7 (review 6304130218).
+One row for each independent concern, from the reviews of `coderabbitai[bot]` (review 6303404030) and da2ce7 (reviews 6304130218 and 6305465057).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -56,6 +56,12 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 | F6 | review-finding:pr-3231-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3231-f7 | da2ce7 | Suggestion | metadata | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3231-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F9 | review-finding:pr-3231-f9 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3231-f10 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3231-f11 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3231-f12 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3231-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3231-f14 | da2ce7 | Suggestion | metadata | ORIGINAL | FOLLOW_UP | OPEN |
 
 ## Finding Details
 
@@ -119,7 +125,7 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4892008416
 - Concern: The error names, the parity test path and the "V2 recheck" come from the unmerged #3169 branch and are on neither `develop` nor the #3169 spec.
 - Solution: The spec marks these names as provisional under "The problem today" and in M1, and T0 re-checks them when #3169 merges. The F1 Solution of this audit names the same V2 recheck; it is left as written (an audit row is not rewritten) and this row records that it is provisional.
-- Current-tree verification: `git grep ZeroPort PortZero announce_port_parity` on this branch finds them only in the spec; read the provisional paragraph, M1 and T0 in the spec.
+- Current-tree verification: `git grep -n -w -e ZeroPort -e PortZero -e announce_port_parity` on this branch finds them only in the spec (and in this record); read the provisional paragraph, M1 and T0 in the spec.
 - Resolution reference: docs(issues): address review round 2 of the peer port spec
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4892078061
@@ -163,11 +169,91 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#issuecomment-7630632228
 
+### F9 - AC7 cannot hold as written once `Peer`'s address type changes
+
+- PR number: 3231
+- Source review ID: 6305465057
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893103596
+- Concern: Both named tests build their `Peer` with a `SocketAddr`, so under decision 3 they must change how they build the peer; "pass unchanged" cannot be met.
+- Solution: AC7 now says the tests keep their expected values and only the construction of the peer in them changes.
+- Current-tree verification: `it_should_serialize_every_field_in_its_json_form` in `packages/primitives/src/peer.rs` builds `peer_addr: SocketAddr::new(..)`; read AC7 in the spec.
+- Resolution reference: docs(issues): address review round 3 of the peer port spec
+- Follow-up PR URL: NA
+- Reply URL: pending-F9
+
+### F10 - D4's opening sentence gives each wire type its own conversion, against decision 5
+
+- PR number: 3231
+- Source review ID: 6305465057
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893103616
+- Concern: The D4 heading, its opening sentence and the In Scope line read as one conversion per wire type, while decision 5 is one `TryFrom<u16>` in the domain crate.
+- Solution: The D4 heading and opening sentence and the In Scope line now name one `TryFrom<u16>` in the domain crate that both protocols call.
+- Current-tree verification: Read the D4 heading and first sentence and the In Scope list in the spec.
+- Resolution reference: docs(issues): address review round 3 of the peer port spec
+- Follow-up PR URL: NA
+- Reply URL: pending-F10
+
+### F11 - The log cites a branch commit id
+
+- PR number: 3231
+- Source review ID: 6305465057
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893103627
+- Concern: The round 2 Processing Log entry names the reviewed head and the stale ACKs by the branch commit id, which a rebase can change.
+- Solution: The entry is kept as written, as the skill asks for a pushed log, and a correction entry appended after it names that head by its commit subject.
+- Current-tree verification: Read the Processing Log of this record: the correction entry follows the round 2 entry.
+- Resolution reference: docs(pr-reviews): [PR 3231] audit review round 3
+- Follow-up PR URL: NA
+- Reply URL: pending-F11
+
+### F12 - The recorded grep command fails as written
+
+- PR number: 3231
+- Source review ID: 6305465057
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893103635
+- Concern: The F5 verification command takes `PortZero` as a revision and fails; as three patterns without `-w` it also matches `PortZeroMetricsPolicyConfiguration`.
+- Solution: The F5 verification now gives `git grep -n -w -e ZeroPort -e PortZero -e announce_port_parity`, and a log entry records the change.
+- Current-tree verification: Ran `git grep -n -w -e ZeroPort -e PortZero -e announce_port_parity` on this branch: matches only in the spec and in this record.
+- Resolution reference: docs(pr-reviews): [PR 3231] audit review round 3
+- Follow-up PR URL: NA
+- Reply URL: pending-F12
+
+### F13 - Three sentences still read as before the decisions
+
+- PR number: 3231
+- Source review ID: 6305465057
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893103648
+- Concern: "The plan keeps it" reads as `NonZeroU16`; the ADR line still waits for answers to D2 and D3; the wide-reach risk still offers option B or C.
+- Solution: D1 now says "The plan keeps D1"; the ADR line says decision 3 is a newtype as ADR rule 9 asks and sets no new pattern, so no ADR; the risk names decision 3 (option C).
+- Current-tree verification: Read the end of D1, the Architectural Decisions list and the wide-reach risk in the spec.
+- Resolution reference: docs(issues): address review round 3 of the peer port spec
+- Follow-up PR URL: NA
+- Reply URL: pending-F13
+
+### F14 - Give decisions 3 to 9 a source a reader can open
+
+- PR number: 3231
+- Source review ID: 6305465057
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893103665
+- Concern: Decisions 3 to 9 cite only a session chat, which no reader can open.
+- Solution: A checkable source needs a comment by the maintainer on this pull request listing decisions 3 to 9; the agent cannot write it. The maintainer is asked; when the comment exists, the decision table cites its URL.
+- Current-tree verification: Read the decision table in Background: its source column cites the session chat only.
+- Resolution reference: pending-maintainer
+- Follow-up PR URL: NA
+- Reply URL: pending-F14
+
 ## Processing Log
 
 - 2026-12-11 17:37 UTC - Started audit before the first reply. Review 6303333610 by `claude[bot]` is a notice that automated review is disabled for forks, from an account that is not a listed reviewer; not processed, and the maintainer is told. CodeRabbit comment 7628976701 is its "review in progress" placeholder and carries no finding.
 - 2026-12-11 17:41 UTC - Fix and audit pushed (after "docs(pr-reviews): [PR 3231] add review audit record"); replied to F1 and recorded its reply URL. The thread is resolved after the validator runs.
 - 2026-12-11 18:29 UTC - Round 2: da2ce7 approved head 7af3ec0a7 (review 6304130218) with seven non-blocking findings, F2 to F8. Fixes and audit pushed (after "docs(pr-reviews): [PR 3231] audit review round 2"); replied to F2 to F7 on their threads and to F8 (a review-body finding, no thread) in a PR conversation comment; recorded the reply URLs. This push makes the ACKs of josecelano and da2ce7 on 7af3ec0a7 stale; the maintainer is told.
+- 2026-12-11 19:58 UTC - Correction (F11): the round 2 entry above names a head by its branch commit id. That head is the commit "docs(pr-reviews): [PR 3231] record the round 1 reply"; both the approved head and the head whose ACKs went stale are that commit. The entry is kept as written.
+- 2026-12-11 19:58 UTC - Round 3: da2ce7 approved the head "docs(issues): record the maintainer's decisions on the peer port spec" (review 6305465057) with six non-blocking findings, F9 to F14. F5's verification command is corrected in place (F12). F14 needs a comment by the maintainer and stays open. Fixes and audit pushed (after "docs(pr-reviews): [PR 3231] audit review round 3"); replied on each thread and recorded the reply URLs. This push makes the ACKs of josecelano and da2ce7 on that head stale; the maintainer is told.
 
 ## Completion Rules
 
