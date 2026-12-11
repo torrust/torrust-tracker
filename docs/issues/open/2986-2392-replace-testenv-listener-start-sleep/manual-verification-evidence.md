@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md
-last-updated-utc: "2026-12-11 17:12"
+last-updated-utc: "2026-12-11 17:23"
 ---
 
 # Manual Verification Evidence
@@ -13,7 +13,7 @@ Real evidence for the replacement of the fixed listener-start sleep in the track
 
 ## Environment and Prerequisites
 
-- Date and time (UTC): 2026-12-11 12:28 (V1); 2026-12-11 17:08 to 17:20 (V2 to V4)
+- Date and time (UTC): 2026-12-11 12:28 (V1); 2026-12-11 17:08 to 17:12 (V2 to V4); 17:23 (V4 default-run timing)
 - Artifact under test: the test `it_should_make_every_listener_handle_an_event_published_right_after_the_environment_is_started`
   (added by the commit `test(tracker-core): [#2986] guard that listeners handle an event published right after the start`).
 - Operating system / environment: Linux, `cargo test` in the repository workspace.
@@ -90,9 +90,33 @@ the test file modified before the commit).
 
 #### Steps Performed
 
-1. A small loop script (kept in the session scratchpad, not in the repository) ran the built test binary
-   `<binary> it_should_make_every_listener_handle_an_event_published_right_after_the_environment_is_started`
-   300 times and counted passes and failures; the output of a failing run would be kept.
+1. Built the test binary once and took its path from cargo's JSON output:
+   `cargo test -p torrust-tracker-core --test integration --no-run --message-format=json`
+   (the `executable` of the target named `integration` with kind `test`). The loop script below
+   (it was kept in the session scratchpad, not in the repository; this is its full text, with one variable renamed `busy` for the spell check) runs that
+   binary `<runs>` times, counts a run as a pass when the binary exits with status 0 (cargo's test
+   harness exits non-zero when any test fails) and as a failure otherwise, keeping the last 15 lines
+   of each failing run. `<binary>` stands for the path of that executable:
+
+   ```bash
+   #!/usr/bin/env bash
+   # usage: loop.sh <label> <runs> <load:0|N> [test filter]
+   set -u
+   B=<binary>
+   label=$1; runs=$2; load=$3; filter=${4:-}
+   busy=()
+   for i in $(seq 1 "$load"); do bash -c 'while :; do :; done' & busy+=($!); done
+   pass=0; fail=0; start=$(date -u +%FT%TZ)
+   for i in $(seq 1 "$runs"); do
+     if out=$($B $filter 2>&1); then pass=$((pass+1)); else fail=$((fail+1)); echo "$out" | tail -15 > "<scratchpad>/$label.fail.$i"; fi
+   done
+   for p in "${busy[@]}"; do kill "$p" 2>/dev/null; done
+   wait 2>/dev/null
+   echo "$label runs=$runs load=$load filter='$filter' pass=$pass fail=$fail start=$start end=$(date -u +%FT%TZ) loadavg_after=$(cut -d' ' -f1 /proc/loadavg)"
+   ```
+
+   The commands were `loop.sh v2-idle 300 0 <test name>` and `loop.sh v2-load 300 32 <test name>`
+   with `<test name>` the full test name above.
 2. Idle run: nothing added. The machine was not quiet: other agent sessions kept the load average
    at about 6 to 11 throughout.
 3. Loaded run: the same loop with 32 busy loops (`bash -c 'while :; do :; done'`, one per CPU of the
@@ -117,7 +141,8 @@ v2-load  runs=300 load=32 pass=300 fail=0 (2026-12-11T17:08:45Z to 17:09:06Z)
 
 #### Steps Performed
 
-1. The same loop ran the whole binary (no filter) 100 times idle, then 100 times with the 32 busy loops.
+1. The same loop ran the whole binary (no filter) 100 times idle, then 100 times with the 32 busy loops:
+   `loop.sh v3-idle 100 0` and `loop.sh v3-load 100 32`.
 
 #### Observed Result
 
@@ -144,15 +169,29 @@ running in each pass.
    `tokio::time::sleep(Duration::from_millis(100)).await` at its end and its caller awaiting it;
    rebuilt and timed seven runs the same way.
 3. Restored `test_env.rs` from a copy taken before the edit (`git status` clean afterwards).
+4. At 17:23 UTC, timed twenty runs of the default (parallel) binary on the current tree and
+   twenty with the sleep restored by the same temporary patch (restored from a copy afterwards,
+   `git status` clean).
 
-#### Observed Result
+#### Observed Result (single-threaded runs)
 
 ```text
 after  (no sleep):    1.41 1.42 1.42 1.42 1.42 1.42 1.43 s
 before (sleep back):  2.83 2.83 2.83 2.83 2.83 2.84 2.85 s
 ```
 
+#### Observed Result (default parallel runs)
+
+```text
+after  (no sleep):    0.57 0.58 0.58 0.59 0.60 0.60 0.60 0.60 0.60 0.61 0.61 0.61 0.61 0.61 0.62 0.62 0.62 0.63 0.63 0.64 s
+before (sleep back):  0.53 0.53 0.54 0.54 0.54 0.54 0.54 0.54 0.54 0.54 0.54 0.55 0.55 0.55 0.56 0.58 0.58 0.58 0.58 0.59 s
+```
+
 #### Conclusion
 
 The single-threaded run is 1.41 s shorter (2.83 s to 1.42 s), as predicted for 14 environments at
-100 ms each. The default parallel run was not timed: the spec expects little or no difference there.
+100 ms each. The default parallel run shows no saving: its time is bounded below by the two
+500 ms `STILL_PENDING_AFTER` tests and the sleeps overlap across threads, and the runs with the
+sleep removed were about 0.06 s slower (median 0.61 s against 0.54 s), which is the order of the
+noise of a host shared with other sessions (the two builds were timed one after the other, not
+interleaved); the spec expected little or no difference, and this shows none that favours the change.

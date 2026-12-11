@@ -9,7 +9,7 @@ github-issue: 2986
 spec-path: docs/issues/open/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md
 branch: "2986-verify-testenv-listener-start"
 related-pr: 3220
-last-updated-utc: "2026-12-11 17:13"
+last-updated-utc: "2026-12-11 17:23"
 semantic-links:
   skill-links:
     - create-issue
@@ -254,23 +254,28 @@ scope.
 - 2026-12-11 17:13 UTC - Claude Code (Claude Sonnet 5.5) - T4 done: acceptance criteria and checkpoints reviewed against the
   evidence, Q2 answered (no issue for the `yield_now()` calls), no retrospective needed. This PR
   closes #2986; the spec moves to `closed/` in a close-out PR after the merge.
+- 2026-12-11 17:23 UTC - Claude Code (Claude Sonnet 5.5) - Review round on PR 3229: the acceptance-criteria checkboxes are
+  unticked again, because the author does not tick them (`implement-task`, Boundaries); the
+  status table keeps the evidence for the reviewer. V4 now also times the default parallel run
+  (no saving, as the spec expected), the evidence file records the loop script and how a pass is
+  counted, and its time range was corrected (audit: `docs/pr-reviews/pr-3229-review/PR-REVIEW.md`).
 
 ## Acceptance Criteria
 
-- [x] AC1: The fixed `tokio::time::sleep` in `TestEnv::run_jobs` and its `todo` are gone.
-- [x] AC2: A comment in `run_jobs` records why the listeners are ready when it returns (or, with
+- [ ] AC1: The fixed `tokio::time::sleep` in `TestEnv::run_jobs` and its `todo` are gone.
+- [ ] AC2: A comment in `run_jobs` records why the listeners are ready when it returns (or, with
       Options B or C, the readiness wait is bounded by one absolute deadline and fails, not hangs,
       when a listener dies before it is ready).
-- [x] AC3: A maintained test shows that an event sent right after the environment started is
+- [ ] AC3: A maintained test shows that an event sent right after the environment started is
       handled by the listeners.
-- [x] AC4: 300 runs of a listener-dependent test and 100 runs of the whole tracker-core
+- [ ] AC4: 300 runs of a listener-dependent test and 100 runs of the whole tracker-core
       integration binary pass, also under CPU load, with the commands recorded.
-- [x] AC5: No production code changes, or, if Option C was needed, this spec was updated and
+- [ ] AC5: No production code changes, or, if Option C was needed, this spec was updated and
       approved before the production change.
-- [x] `linter all` exits with code `0`
-- [x] Relevant tests pass
-- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
