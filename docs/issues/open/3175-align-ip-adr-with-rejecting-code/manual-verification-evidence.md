@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md
-last-updated-utc: "2026-12-11 21:54"
+last-updated-utc: "2026-12-11 23:07"
 ---
 
 <!-- cspell:ignore badpercent hexbyte ipquery peerslee parametere literale disablede -->
@@ -648,12 +648,20 @@ changed by it.
   (`Merge torrust/torrust-tracker#3232: fix(http-core): [#3175] reject an empty ip parameter in the HTTP announce`).
   The binary was built before the 20:48:29 run, so before the amendment commit
   and before the branch was rebased onto `develop`, from the branch whose last
-  commit was that merge. Between that merge and the rebased branch, the
+  commit was that merge. Between that merge and the branch rebased onto
+  `develop` at the merge of #3223 (`d5d037a98`), the
   production code of the HTTP announce path (`http-protocol`, `http-core`,
   `axum-http-server`, `tracker-core`, `primitives`) differs only in doc
   comments and in the removal of `PeersWanted::from_client_request`, which only
   `udp-core` called; the other changes are tests and UDP code (`git diff` from
-  that merge to the rebased branch, read on 2026-12-11 after the run). The raw
+  that merge to that rebased branch, read on 2026-12-11 after the run). A later
+  rebase onto `develop` at the merge of #3236 (`6d001485d`) brought production
+  changes on that path: `AnnounceService::peer_from_request` in `http-core`
+  refuses port 0 (`HttpAnnounceError::PortZero`), and the MSRV change of #3226
+  rewrote two header reads in `axum-http-server/src/v1/routes.rs` with
+  `map_or_default`. The port-0 refusal runs after the `ip` selection
+  (`select_peer_ip` before `peer_from_request` in `handle_announce`), and every
+  R2 announce sends `port=17000`, so R2's announces do not reach it. The raw
   output below is unchanged.
 - Environment: Linux 7.0.0-44-generic, `rustc 1.100.1 (20ddd0171 2026-11-25)`,
   `cargo 1.100.1 (3acc79c0c 2026-11-05)`; a fresh SQLite database, deleted

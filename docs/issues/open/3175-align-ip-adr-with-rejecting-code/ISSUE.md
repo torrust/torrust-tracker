@@ -9,7 +9,7 @@ github-issue: 3175
 spec-path: docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "3175-align-ip-adr-with-rejecting-code-spec"
 related-pr: 3232
-last-updated-utc: "2026-12-11 22:14"
+last-updated-utc: "2026-12-11 23:07"
 semantic-links:
   skill-links:
     - create-issue
@@ -484,6 +484,7 @@ final verification and commit.
 - 2026-12-11 22:12 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3248 (CodeRabbit, review 6307402018, F13 and F16): the `ip` ADR, the crate notice of `axum-http-server` and step 10 of the migration guide no longer say that the query as a whole must be well formed for a repeated `ip`. The query parser only requires every parameter to be a name and a value separated by exactly one `=` and decodes no value, so `ip=192.0.2.1&ip=%ZZ` passes it; they now say that later values are not decoded or validated. The entry of 21:52 UTC above states the round 3 wording that this replaces.
 - 2026-12-11 22:13 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3248 (CodeRabbit, review 6307402018, F14): the first bullet of "What would change the decision again", in the Decision History here and in the `ip` ADR, no longer says that evidence of a client that sends an empty `ip=` restores the tolerance; it triggers a decision under rule 3 of the #2842 ADR (open-source clients only, weighed by use), and only a decision to restore it adds the register row and the history row. The third bullet points to the first and needs no change.
 - 2026-12-11 22:14 UTC - Claude Code (Claude Opus 5.5) - Correction to the entry above (F14): its commit changed only the bullet of the `ip` ADR; the same change to the first bullet here followed in the next commit. The two lists are not copies of each other (here the second bullet points to open question 5 and the first ends with "the history in the ADR"), so only the first bullet is changed in each.
+- 2026-12-11 23:07 UTC - Claude Code (Claude Opus 5.5) - Review round 5 of PR #3248 (da2ce7, review 6308037439, F17): R2's "Code under test" line names the base its `git diff` was read against, the branch rebased onto `develop` at the merge of #3223 (`d5d037a98`), and says that a later rebase onto `develop` at the merge of #3236 (`6d001485d`) brought the refusal of port 0 in `peer_from_request` (and, from #3226, a `map_or_default` rewrite in `routes.rs`). The port-0 refusal runs after the `ip` selection and every R2 announce sends `port=17000`, so R2's result stands. The entry of 21:54 UTC above states the round 3 wording that this extends. R2's raw output is unchanged.
 
 ## Acceptance Criteria
 
