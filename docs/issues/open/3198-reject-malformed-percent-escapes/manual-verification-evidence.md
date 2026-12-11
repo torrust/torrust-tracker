@@ -253,7 +253,7 @@ maintainer's review of these tests.
 
 - Goal: repeat the five steps of V1 unchanged against the fixed build.
 - Date and time (UTC): 2026-12-11 17:37.
-- Artifact under test: the `torrust-tracker` binary built from the fix commit `715e3c41d` of branch
+- Artifact under test: the `torrust-tracker` binary built from the fix commit `fix(http-protocol): [#3198] reject malformed percent escapes in info_hash and peer_id` of branch
   `3198-reject-malformed-percent-escapes` (the last production change), dev profile, `rustc 1.100.1 (20ddd0171 2026-11-25)`.
   The same loopback configuration and addresses as V1 (`127.0.0.1:17070`), the tracker stopped with `SIGINT` after the run.
 - Status: `DONE`. Outcome: **Fixed** (the expected refusals were observed, like for like).
@@ -303,7 +303,7 @@ entry, step 4 is unchanged, and a valid request still works. The bug of V1 is fi
 
 ### T2 and T4 - Green run of the regression tests (after the fix)
 
-Toolchain: stable Rust, the workspace default; on the fix commit `715e3c41d`.
+Toolchain: stable Rust, the workspace default; on the fix commit `fix(http-protocol): [#3198] reject malformed percent escapes in info_hash and peer_id`.
 
 - `cargo test -p torrust-tracker-http-protocol`: `116 passed` (library tests, including the twelve decoder cases,
   the four query-level message tests and the two cap tests of T2) and `12 passed` (doctests); `0 failed`.
