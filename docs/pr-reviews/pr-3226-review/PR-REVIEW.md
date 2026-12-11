@@ -61,6 +61,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F15 | review-finding:pr-3226-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3226-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3226-f17 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3226-f18 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3226-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -285,12 +287,39 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889952918
 
+### F18 - A verification command of this record reads a ref only the author's clone has
+
+- PR number: 3226
+- Source review ID: 6302336547
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4890581854
+- Concern: The verification of F10 read `josecelano-bot/2183-adopt-calendar-msrv-policy`, a remote-tracking name that exists only in the clone that wrote it.
+- Solution: The command reads `HEAD`, so it runs on any checkout of the branch.
+- Current-tree verification: Read in this file: the "Current-tree verification" line of F10 runs `git ls-tree` on `HEAD`. A `grep` for the old ref name would match this entry's own Concern, so no count is given.
+- Resolution reference: docs(pr-reviews): [#2183] make the F10 verification command of the PR 3226 audit run on any checkout
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4890647593
+
+### F19 - The description overstates the task review and its list of review changes stops early
+
+- PR number: 3226
+- Source review ID: 6302336547
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#pullrequestreview-6302336547
+- Concern: Finding in the review body, with no thread: the description said the task review passed all acceptance criteria while AC4 waits on the hosted `msrv` run, and its list of review changes did not include the later threads.
+- Solution: The description was edited through the REST API. It says the task review ran before the pull request was opened, on local evidence, and that AC4 is open until the `msrv` job passes on the pull request. Its list of review changes includes the held list, the fetch, the recheck of a correction and the removed date.
+- Current-tree verification: `gh api repos/torrust/torrust-tracker/pulls/3226 --jq .body | grep -c 'passed all acceptance criteria'` prints `0`.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7627259140
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7627259140
+
 ## Processing Log
 
 - 2026-12-11 14:45 UTC - Started audit. Review 6300299109 (`claude[bot]`, `COMMENTED`) has no inline comment, and its body only says that automated review is disabled for a pull request from a fork; it holds no request and no row. Review 6300433696 (`coderabbitai[bot]`, `COMMENTED`) has six inline findings and two more in its body; recorded as F1 to F8. Its body also lists a failed "Linked Issues check", explained in the reviewer's summary comment; recorded as F9. Pushed five fix commits in one push, then replied on the six threads and posted one conversation comment for F7 to F9 (14:45 UTC, GitHub `created_at`). A GraphQL refresh after the replies showed all six threads resolved; this account did not resolve them.
 - 2026-12-11 15:20 UTC - Round 2. Review 6301186936 (`da2ce7`, `COMMENTED`) has three inline findings and one more in its body; recorded as F10 to F13. Its other body items are checks with no request. F10 is about this record: it was written to disk before the first reply of round 1 and committed locally after those replies, but not pushed until this round, so the head the reviewer read cited a file it did not have. Pushed two fix commits and the round 1 record commit in one push, edited the description, then replied on the three threads and posted one conversation comment for F13.
 - 2026-12-11 15:36 UTC - Round 3. Review 6301479836 (`coderabbitai[bot]`, `COMMENTED`, on the head of round 2) has four inline findings and no finding in its body; recorded as F14 to F17. Pushed two fix commits in one push, replied on the four threads, and pushed this record in a push of its own right after the replies.
 - 2026-12-11 15:39 UTC - Correction to the F14 entry: its verification said the first `grep` prints `2`; it prints `1`, because the sentence wraps in the Quick Reference. The entry now gives one command for each place.
+- 2026-12-11 16:30 UTC - Round 4. Review 6302336547 (`da2ce7`, `APPROVED`, on the head of round 3) has one inline finding and one more in its body, both Nits it calls non-blocking; recorded as F18 and F19. Its other body items are checks with no request. Pushed the one-line fix of this record, edited the description, replied on the thread, posted one conversation comment for F19, and pushed these rows in a push of their own. The reviewer's `ACK` comment names the head of round 3; the two pushes of this round moved the head after it.
 
 ## Completion Rules
 
