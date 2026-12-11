@@ -9,7 +9,7 @@ github-issue: 3186
 spec-path: docs/issues/closed/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md
 branch: "3186-maintain-adrs-by-amending-or-superseding"
 related-pr: 3228
-last-updated-utc: "2026-12-11 18:09"
+last-updated-utc: "2026-12-11 18:38"
 semantic-links:
   skill-links:
     - create-issue
@@ -173,9 +173,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Implementation completed
 - [x] Automatic verification completed (`linter all`)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Implementation completion review recorded
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Spec progress is up to date before each commit
 - [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
@@ -194,17 +194,19 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 - 2026-12-11 18:09 UTC - Claude Code (Claude Sonnet 5.5) - PR #3228 merged on 2026-12-11 and issue #3186 closed; the spec moved from `docs/issues/open/` to `docs/issues/closed/`. The acceptance verification rows and the two reviewer checkpoints stay open for the task reviewer.
 
+- 2026-12-11 18:38 UTC - Claude Code (Claude Sonnet 5.5) - At the maintainer's request in chat, re-checked AC1 to AC7 against the merged tree (ADR `20261211161701` Agreements 1 to 7, the "Maintaining an ADR" section of `create-adr`, the README, the index and the template) and ticked the acceptance criteria and the two reviewer checkpoints; `linter all` passed in the pre-commit hook of PR 3228 (head `2b93aa4ff`).
+
 ## Acceptance Criteria
 
-- [ ] AC1: The ADR states the patch-or-supersede criterion so that a reviewer can apply it to a change without further judgment about size.
-- [ ] AC2: The ADR and the `create-adr` skill define the `Amendments` entry (date UTC, issue or PR, what changed, why), its placement (before `## References`, or last when there is none), its order, the banner, and what it must not contain.
-- [ ] AC3: The ADR and the skill list what is immutable and what may change.
-- [ ] AC4: A superseded or partly superseded ADR carries a `Status` line with a link directly under its title; the skill says so.
-- [ ] AC5: `docs/adrs/README.md` summarizes the rule and links to the ADR and the skill; `docs/adrs/index.md` has the ADR row and a pointer.
-- [ ] AC6: The ADR records that existing ADRs are left as history.
-- [ ] AC7: The ADR and the `create-adr` skill define the optional `## Decision history` section (position, columns, append-only, link from `Amendments`), and `docs/templates/ADR.md` shows where it goes.
-- [ ] `linter all` exits with code `0`
-- [ ] Documentation is updated (this issue is documentation only)
+- [x] AC1: The ADR states the patch-or-supersede criterion so that a reviewer can apply it to a change without further judgment about size.
+- [x] AC2: The ADR and the `create-adr` skill define the `Amendments` entry (date UTC, issue or PR, what changed, why), its placement (before `## References`, or last when there is none), its order, the banner, and what it must not contain.
+- [x] AC3: The ADR and the skill list what is immutable and what may change.
+- [x] AC4: A superseded or partly superseded ADR carries a `Status` line with a link directly under its title; the skill says so.
+- [x] AC5: `docs/adrs/README.md` summarizes the rule and links to the ADR and the skill; `docs/adrs/index.md` has the ADR row and a pointer.
+- [x] AC6: The ADR records that existing ADRs are left as history.
+- [x] AC7: The ADR and the `create-adr` skill define the optional `## Decision history` section (position, columns, append-only, link from `Amendments`), and `docs/templates/ADR.md` shows where it goes.
+- [x] `linter all` exits with code `0`
+- [x] Documentation is updated (this issue is documentation only)
 
 ## Verification Plan
 
@@ -225,13 +227,13 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO                   | ADR Agreement 1 (criterion and PR statement); M2. |
-| AC2   | TODO                   | ADR Agreement 2 with example; skill "Logging a patch"; M1. |
-| AC3   | TODO                   | ADR Agreement 3; skill "What may change". |
-| AC4   | TODO                   | ADR Agreement 4; skill "ADR Status"; M2. |
-| AC5   | TODO                   | `docs/adrs/README.md` "Maintaining an ADR"; index row and pointer. |
-| AC6   | TODO                   | ADR Agreement 7. |
-| AC7   | TODO                   | ADR Agreement 5; skill "Optional decision history"; `docs/templates/ADR.md`. |
+| AC1   | DONE                   | ADR Agreement 1 (criterion and PR statement); M2. |
+| AC2   | DONE                   | ADR Agreement 2 with example; skill "Logging a patch"; M1. |
+| AC3   | DONE                   | ADR Agreement 3; skill "What may change". |
+| AC4   | DONE                   | ADR Agreement 4; skill "ADR Status"; M2. |
+| AC5   | DONE                   | `docs/adrs/README.md` "Maintaining an ADR"; index row and pointer. |
+| AC6   | DONE                   | ADR Agreement 7. |
+| AC7   | DONE                   | ADR Agreement 5; skill "Optional decision history"; `docs/templates/ADR.md`. |
 
 ## Risks and Trade-offs
 
