@@ -120,6 +120,35 @@ async fn it_should_return_a_failure_response_for_a_non_empty_peer_ip_when_overri
 }
 
 #[tokio::test]
+async fn it_should_return_a_failure_response_for_an_empty_peer_ip_when_overrides_are_enabled() {
+    // Arrange
+    logging::setup();
+    let cfg = configuration::ephemeral_public();
+    let core_config = Arc::new(cfg.core.clone());
+    let mut http_tracker_config = cfg.http_trackers.unwrap()[0].clone();
+    http_tracker_config.use_ip_from_query_string = true;
+    let env = Started::new(&core_config, &Arc::new(http_tracker_config)).await;
+    let required_parameters = format!(
+        "info_hash={}&peer_id={}&port={}",
+        percent_encode_byte_array(&AnnounceBuilder::default().query().info_hash.bytes()),
+        percent_encode_byte_array(&AnnounceBuilder::default().query().peer_id.0),
+        AnnounceBuilder::default().query().port,
+    );
+
+    // Act
+    let response = Client::new(env.base_url(), Duration::from_secs(5))
+        .unwrap()
+        .get(&format!("announce?{required_parameters}&ip="))
+        .await
+        .unwrap();
+
+    // Assert
+    let response_body = String::from_utf8(response.bytes().await.unwrap().to_vec()).unwrap();
+    assert!(response_body.contains("The announce ip parameter must be an IPv4 or IPv6 literal"));
+    env.stop().await;
+}
+
+#[tokio::test]
 async fn should_fail_when_url_query_parameters_are_invalid() {
     logging::setup();
 

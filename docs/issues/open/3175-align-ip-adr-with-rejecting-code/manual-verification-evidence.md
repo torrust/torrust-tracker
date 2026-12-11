@@ -1,10 +1,10 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md
-last-updated-utc: "2026-12-04 07:20"
+last-updated-utc: "2026-12-11 13:20"
 ---
 
-<!-- cspell:ignore hexbyte ipquery peerslee parametere literale disablede -->
+<!-- cspell:ignore badpercent hexbyte ipquery peerslee parametere literale disablede -->
 
 # Manual Verification Evidence
 
@@ -15,7 +15,7 @@ evidence from commands or interactions actually performed against the artifact;
 do not invent commands, output, logs, or results.
 
 This file holds the reproduction the `fix-bug` skill asks for before the spec is
-reviewed (V1). The final recheck of scenario M1 is added after implementation.
+reviewed (V1). The final recheck of scenarios M1a and M1b is the section R1 below.
 
 ## Preserving Verification Artifacts
 
@@ -181,6 +181,132 @@ stored a peer in; all steps used the same `peer_id` and port. The stored peers
 were read only after the accepted steps (A1, A2, B1, B4): for the rejected
 steps the table says "not read", so V1 does not show that a rejected announce
 stored no peer.
+
+## Recheck after the change
+
+### R1 - M1a and M1b: announce with each kind of `ip` value
+
+- Goal: observe the agreed behavior of the spec's Decision section after the
+  empty-`ip=` rejection (T6) and the doc changes, under both policies, and
+  check for every case, rejected ones included, that its own torrent holds no
+  peer.
+- Date and time (UTC): 2026-12-11, one tracker process, announces from
+  13:16:09.350 to 13:16:09.972, tracker stopped with `SIGINT` right after.
+- Artifact under test: the `torrust-tracker` binary built with
+  `cargo build --bin torrust-tracker` (exit 0) from the implementation branch
+  at the commit `docs(http): state the current handling of the announce ip
+  parameter`, on top of the commit that rejects the empty `ip=`.
+- Operating system / environment: Linux 7.0.0-44-generic, same configuration
+  as V1 apart from the database path (a fresh SQLite database, deleted before
+  the run).
+- Status: `DONE`
+
+#### Steps Performed
+
+1. Configuration (`.tmp/ip-recheck/tracker.toml`; ports 17070 default policy,
+   17071 override on):
+
+   ```toml
+   [metadata]
+   app = "torrust-tracker"
+   purpose = "configuration"
+   schema_version = "3.0.0"
+
+   [logging]
+   trace_filter = "info"
+
+   [core]
+   listed = false
+   private = false
+
+   [core.database]
+   driver = "sqlite3"
+   path = "./.tmp/ip-recheck/sqlite3.db"
+
+   # Default policy: use_ip_from_query_string = false
+   [[http_trackers]]
+   bind_address = "127.0.0.1:17070"
+
+   # Override enabled
+   [[http_trackers]]
+   bind_address = "127.0.0.1:17071"
+   use_ip_from_query_string = true
+
+   [http_api]
+   bind_address = "127.0.0.1:11212"
+
+   [http_api.access_tokens]
+   admin = "MyAccessToken"
+   ```
+
+2. Started `./target/debug/torrust-tracker --config-toml-path
+   "$PWD/.tmp/ip-recheck/tracker.toml"`; the log reported the HTTP trackers on
+   `17070` and `17071`, the API on `11212`.
+
+3. Ran the script below. Each case has its own `info_hash` (`c1` to `c6` for
+   M1a, `d1` to `d6` for M1b), so no case reads a torrent that an earlier
+   accepted case stored a peer in; after each case it prints the raw API
+   response for that case's torrent.
+
+   ```bash
+   #!/usr/bin/env bash
+   # One info hash per case; the stored peers of every case are read after it.
+   set -u
+   case_() { # label port hexbyte ipquery
+     local label=$1 port=$2 b=$3 ipq=$4 ih=""
+     for _ in $(seq 20); do ih+="%${b}"; done
+     local hex; hex=$(printf "${b}%.0s" $(seq 20))
+     local url="http://127.0.0.1:${port}/announce?info_hash=${ih}&peer_id=-qB00000000000000001&port=17000&uploaded=0&downloaded=0&left=0&compact=0${ipq}"
+     echo "### ${label}"
+     echo "start: $(date -u +%T.%3N)"
+     echo "\$ curl -s '${url}'"
+     curl -s "$url"; echo
+     echo "\$ curl -s 'http://127.0.0.1:11212/api/v1/torrent/${hex}?token=***'"
+     curl -s "http://127.0.0.1:11212/api/v1/torrent/${hex}?token=MyAccessToken"; echo
+     echo "end:   $(date -u +%T.%3N)"
+   }
+   i=0
+   for spec in "17070 M1a" "17071 M1b"; do
+     set -- $spec; port=$1; m=$2
+     n=0
+     for pair in "absent|" "empty|&ip=" "localhost|&ip=localhost" "invalid|&ip=999.999.999.999" "badpercent|&ip=%ZZ" "literal|&ip=192.0.2.1"; do
+       n=$((n+1)); b=$(printf '%02x' $((0xc0 + (port-17070)*16 + n)))
+       case_ "$m ${pair%%|*}" "$port" "$b" "${pair#*|}"
+     done
+   done
+   ```
+
+#### Observed Result
+
+The API answers `"torrent not known"` for a torrent that has no entry, and the
+torrent object with its `peers` otherwise. All cases ran in one tracker
+process, so `"torrent not known"` means that no announce of that case stored a
+peer.
+
+| Case | `ip` query part       | M1a, default policy (port 17070)                                                     | M1b, override on (port 17071)                                                        |
+| ---- | --------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| 1    | absent                | accepted, stored peer `127.0.0.1:17000`                                              | accepted, stored peer `127.0.0.1:17000`                                              |
+| 2    | `&ip=` (empty)        | `The announce ip parameter must be an IPv4 or IPv6 literal`; `torrent not known`      | `The announce ip parameter must be an IPv4 or IPv6 literal`; `torrent not known`      |
+| 3    | `&ip=localhost`       | `DNS names are not supported for the announce ip parameter`; `torrent not known`      | `DNS names are not supported for the announce ip parameter`; `torrent not known`      |
+| 4    | `&ip=999.999.999.999` | `The announce ip parameter must be an IPv4 or IPv6 literal`; `torrent not known`      | `The announce ip parameter must be an IPv4 or IPv6 literal`; `torrent not known`      |
+| 5    | `&ip=%ZZ`             | `Invalid announce request: malformed percent encoding or invalid UTF-8 for ip`; `torrent not known` | same failure reason; `torrent not known`                          |
+| 6    | `&ip=192.0.2.1`       | `Client-supplied peer IPs are disabled`; `torrent not known`                          | accepted, stored peer `192.0.2.1:17000`                                               |
+
+Raw output of the run: the script prints, for each case, the `curl` command,
+the bencoded response, the API command and the API response; the stored peers
+quoted above are the `peer_addr` fields of those API responses.
+
+#### Conclusion
+
+**Matches the expected results of M1a and M1b.** The empty `ip=` that V1 saw
+accepted under both policies (A2, B1) is now rejected under both (case 2) with
+the failure reason the spec names, and its torrent holds no peer. The absent
+`ip` and `ip=%ZZ` with the override on (M1b cases 1 and 5), which V1 did not
+send there, behave as in M1a. Every other row is unchanged from V1.
+
+Limit: this run happened before the ADR amendment (T2), which changes no code; the run
+needs no repeat unless the code changes again. The stored peers were read from one process, right after each announce;
+a rejected announce is shown to have stored no peer for its own torrent only.
 
 ## Failures and Follow-up
 
