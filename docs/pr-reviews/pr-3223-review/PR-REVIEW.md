@@ -32,7 +32,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads; its review body holds no other actionable assertion). Round 2 is review 6300210257 by `da2ce7`, an approving review with seven inline findings (F3 to F9); its body repeats them and adds none. Round 3 is review 6300959668 by `da2ce7`, an approving review with two inline nits (F10, F11); its body repeats them and adds none. Round 4 is review 6301219447 by `coderabbitai[bot]` with three inline findings (F12 to F14); its body repeats them and adds none.
+Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads; its review body holds no other actionable assertion). Round 2 is review 6300210257 by `da2ce7`, an approving review with seven inline findings (F3 to F9); its body repeats them and adds none. Round 3 is review 6300959668 by `da2ce7`, an approving review with two inline nits (F10, F11); its body repeats them and adds none. Round 4 is review 6301219447 by `coderabbitai[bot]` with three inline findings (F12 to F14); its body repeats them and adds none. Round 5 is review 6301506622 by `coderabbitai[bot]` with one inline finding (F15).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -50,6 +50,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 | F12 | review-finding:pr-3223-f12 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 | F13 | review-finding:pr-3223-f13 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3223-f14 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3223-f15 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -216,7 +217,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889690925
 - Concern: a query such as `numwant=1&numwant=abc` is accepted because `Query::get_param` returns the first value only, while the crate docs imply that every non-numeric value is refused.
-- Solution: valid. Checked `Query::get_param` and `extract_numwant`: only the first value is read and validated, for every parameter, not only `numwant`; this is existing behaviour that the pull request neither introduces nor changes. The `numwant` row of the crate docs now says that. Added three `http-protocol` tests that pin it (`numwant=1&numwant=abc` gives `Some(1)`, `numwant=0&numwant=-1` gives `Some(0)`, `numwant=abc&numwant=1` is refused), so the sentence cannot drift. Whether repeated parameters should be refused is a separate policy question under the inbound tolerance ADR; it is not decided or changed here.
+- Solution: valid. Checked `Query::get_param` and `extract_numwant`: only the first value is read and validated, for every announce parameter read with `get_param`, not only `numwant` (a scrape reads its repeated `info_hash` with `get_param_vec`, see F15); this is existing behaviour that the pull request neither introduces nor changes. The `numwant` row of the crate docs now says that. Added three `http-protocol` tests that pin it (`numwant=1&numwant=abc` gives `Some(1)`, `numwant=0&numwant=-1` gives `Some(0)`, `numwant=abc&numwant=1` is refused), so the sentence cannot drift. Whether repeated parameters should be refused is a separate policy question under the inbound tolerance ADR; it is not decided or changed here.
 - Current-tree verification: `cargo test -p torrust-tracker-http-protocol numwant` passes with the three new tests; `sed -n 55p packages/axum-http-server/src/lib.rs` ends with the repeated-parameter sentence; `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps -p torrust-tracker-axum-http-server` exits 0.
 - Resolution reference: docs(axum-http-server): say that a repeated numwant param uses its first value (#3173)
 - Follow-up PR URL: N/A
@@ -235,6 +236,19 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889803201
 
+### F15 - Limit the repeated-parameter claim to announces
+
+- PR number: 3223
+- Source review ID: 6301506622
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889911719
+- Concern: the F13 entry of this audit says only the first value of a repeated parameter is read "for every parameter", but a scrape request reads and validates up to 100 repeated `info_hash` parameters.
+- Solution: valid, an over-general statement in my own record (the same kind as F3, F10 and F12). `packages/http-protocol/src/v1/requests/scrape.rs` reads `info_hash` with `get_param_vec`, while every announce parameter is read with `get_param`. Limited the F13 entry to the announce parameters, and made the comment of the new `http-protocol` test say the same and name the scrape exception. The `numwant` row of the crate docs was already limited to `numwant`. The reply I posted on the F13 thread said "every parameter"; the reply on this thread corrects it.
+- Current-tree verification: `grep -n "get_param_vec" packages/http-protocol/src/v1/requests/*.rs` finds only the scrape use; `git grep -n "every param"` finds nothing in the crates or the spec; `cargo test -p torrust-tracker-http-protocol numwant` passes.
+- Resolution reference: docs(http-protocol): limit the repeated-param comment to the announce params (#3173)
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-11 13:30 UTC - Review 6299486034 arrived (CodeRabbit, two inline threads); started this audit.
@@ -250,6 +264,8 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - 2026-12-11 15:17 UTC - Review 6301219447 arrived (CodeRabbit, three inline findings F12 to F14).
 - 2026-12-11 15:22 UTC - F12 to F14 checked against the current tree and fixed in four commits; audit rows added before the push; replies follow the push.
 - 2026-12-11 15:25 UTC - The round-4 commits were pushed in one push (head moved to the audit commit); replied on the three threads (15:25:36 to 15:25:41 UTC). A GraphQL fetch before resolving showed the three threads already resolved by the reviewer (`viewerCanResolve` false), so no resolve call was made. `validate-audit-record.py` ran after this entry was written.
+- 2026-12-11 15:33 UTC - Review 6301506622 arrived (CodeRabbit, one inline finding F15).
+- 2026-12-11 15:36 UTC - F15 checked against the current tree and fixed in one commit; the F13 entry corrected; audit row added before the push.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
