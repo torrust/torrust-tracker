@@ -7,9 +7,9 @@ priority: p3
 epic: null
 github-issue: 3219
 spec-path: docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md
-branch: "3219-key-validate-on-deserialize-spec"
+branch: "3219-key-validate-on-deserialize"
 related-pr: null
-last-updated-utc: "2026-12-11 14:31"
+last-updated-utc: "2026-12-11 16:14"
 semantic-links:
   skill-links:
     - create-issue
@@ -170,11 +170,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                                                           | Notes / Expected Output                                                                                                                                                  |
 | --- | ------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| T1  | TODO   | Re-check the state of the code (the list in Background) against `develop`      | Written in the progress log. If a reachable deserialization path appeared, stop and ask the maintainer (Q4).                                                             |
-| T2  | TODO   | Failing unit tests first (not for option C)                                                     | `serde_json::from_str::<Key>` rejects: too short, too long, a non-alphanumeric character, a 32-character string with a multi-byte character; accepts a valid key; round-trips; `PeerKey` rejects an invalid `key`; the error does not contain the rejected value (a distinctive value, as in Q2, so a coincidental match of the fixed error text is not mistaken for a leak). Red on the current derive: every rejection test, the `PeerKey` test and the no-value test. Green already on the derive, kept as guards for T3: the valid-key and round-trip tests. |
-| T3  | TODO   | Implement option B: a hand-written `Deserialize` with a `Visitor` (not for option C)           | The T2 tests pass. `Key::new`, `from_str` and `Deserialize` share one validation. The serialized form is unchanged (a test pins it).                                    |
-| T4  | TODO   | Update the rustdoc of `Key` and the module                                     | Option B: the doc says every construction path validates. Option C: the doc says `Deserialize` does not validate and why. The \"Secrecy\" section stays correct.                                                                                     |
-| T5  | TODO   | Close-out: mark F3 resolved in the spec of #2902 only if it records resolutions | A note linking this issue; otherwise no change.                                                                                                                          |
+| T1  | DONE   | Re-check the state of the code (the list in Background) against `develop`      | Written in the progress log. If a reachable deserialization path appeared, stop and ask the maintainer (Q4).                                                             |
+| T2  | DONE   | Failing unit tests first (not for option C)                                                     | `serde_json::from_str::<Key>` rejects: too short, too long, a non-alphanumeric character, a 32-character string with a multi-byte character; accepts a valid key; round-trips; `PeerKey` rejects an invalid `key`; the error does not contain the rejected value (a distinctive value, as in Q2, so a coincidental match of the fixed error text is not mistaken for a leak). Red on the current derive: every rejection test, the `PeerKey` test and the no-value test. Green already on the derive, kept as guards for T3: the valid-key and round-trip tests. |
+| T3  | DONE   | Implement option B: a hand-written `Deserialize` with a `Visitor` (not for option C)           | The T2 tests pass. `Key::new`, `from_str` and `Deserialize` share one validation. The serialized form is unchanged (a test pins it).                                    |
+| T4  | DONE   | Update the rustdoc of `Key` and the module                                     | Option B: the doc says every construction path validates. Option C: the doc says `Deserialize` does not validate and why. The \"Secrecy\" section stays correct.                                                                                     |
+| T5  | DONE   | Close-out: mark F3 resolved in the spec of #2902 only if it records resolutions | A note linking this issue; otherwise no change.                                                                                                                          |
 
 ## Commit Points
 
@@ -195,10 +195,10 @@ increment. Use a Conventional Commit message with the narrow scope, signed with 
 - [x] Folder-style spec drafted in `docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md`
 - [x] Draft spec reviewed and merged (PR 3211); the maintainer chose option B
 - [x] GitHub issue created (#3219) and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Spec-only PR merged into `develop` before implementation (PR 3221)
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -214,6 +214,7 @@ increment. Use a Conventional Commit message with the narrow scope, signed with 
   B; Q2 to Q4 adopt their recommendations pending confirmation in this PR's review.
 - 2026-12-11 13:38 UTC - Claude Code (Fable 5.2) - Recorded the maintainer's decisions for Q2, Q3 and Q4 (asked one at a
   time in the session): see `Decisions` under `Open Questions`.
+- 2026-12-11 16:14 UTC - Claude Code (Sonnet 5.5) - Implemented option B after PR 3221 was merged. T1: the code state of the Background still holds on `develop` (no deserialization of `Key` or `PeerKey` outside the unit tests of `peer_key.rs`). T2: 15 tests, 12 red on the derive (evidence V3). T3: hand-written `Deserialize` with a visitor through `deserialize_any` (evidence V4). T4: rustdoc of the module and of `Key` (new "Validation" section). T5: no change; the F3 row of #2902 records a decision (record only, not reachable), not a resolution, and that spec is closed. M1 and M2 recorded in `manual-verification-evidence.md`. No retrospective: no lesson and no deviation from the plan. The acceptance criteria stay unticked for the reviewer.
 
 ## Acceptance Criteria
 
@@ -244,8 +245,8 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario                                         | Human-oriented command/steps                                                                                          | Expected Result                                                                            | Status | Evidence                                     |
 | --- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------ | -------------------------------------------- |
-| M1  | A private tracker still accepts a valid key      | Start a private tracker, add a key through `POST /api/v1/keys`, announce with it                                      | The announce succeeds; nothing changed for the user.                                       | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | A scratch program shows the bypass closed (option B only; not run for option C) | Before and after the change, run a throwaway Rust test that deserializes an invalid value as a `Key` and as a `PeerKey` (not committed) | Before: `Ok` for both. After: `Err` for both, naming the length or the rule. The check that the error holds no rejected value runs on a third input, the distinctive 32-character value of Q2 with one invalid character: the V2 input `x` is a letter of `expected`, so it cannot be searched for. | IN_PROGRESS (initial reproduction done) | `manual-verification-evidence.md` section V2 |
+| M1  | A private tracker still accepts a valid key      | Start a private tracker, add a key through `POST /api/v1/keys`, announce with it                                      | The announce succeeds; nothing changed for the user.                                       | DONE   | `manual-verification-evidence.md` section V1 |
+| M2  | A scratch program shows the bypass closed (option B only; not run for option C) | Before and after the change, run a throwaway Rust test that deserializes an invalid value as a `Key` and as a `PeerKey` (not committed) | Before: `Ok` for both. After: `Err` for both, naming the length or the rule. The check that the error holds no rejected value runs on a third input, the distinctive 32-character value of Q2 with one invalid character: the V2 input `x` is a letter of `expected`, so it cannot be searched for. | DONE (initial reproduction V2, rejection check and original test in the Final recheck) | `manual-verification-evidence.md` section V2 |
 
 ### Acceptance Verification
 
@@ -266,7 +267,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: not needed. No reusable lesson and no deviation from the plan; see the progress-log entry of the implementation.
 - If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md`.
 - If none is needed, add a concise progress-log entry explaining why.
 

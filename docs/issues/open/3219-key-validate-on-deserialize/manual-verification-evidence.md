@@ -87,18 +87,124 @@ deserialize_any: a key must be a string at line 1 column 19
 `deserialize_str` leaks the number before the visitor runs; `deserialize_any` reaches the override. Option B therefore
 uses `deserialize_any` (finding F8 of PR 3211).
 
-## V1 - A private tracker still accepts a valid key
+## V3 - Regression tests, red before the fix
 
-Not run yet: it runs after the implementation (spec-only PR).
+- Date: 2026-12-11, on the code state of the commit `test(tracker-core): [#3219] add failing tests for validating a Key on deserialization`
+  (the new tests on top of the derived `Deserialize`); stable Rust toolchain.
+- Command: `cargo test -p torrust-tracker-core key_deserialization`
+- Boundary: the unit tests of `peer_key.rs`, the smallest deterministic maintained test that fails on the derive and
+  passes on the fix (see "Regression Test Strategy" of the spec).
 
-## Final recheck
+```text
+test ...key_deserialization::it_should_accept_a_peer_key_whose_key_is_valid ... ok
+test ...key_deserialization::it_should_accept_a_valid_key ... ok
+test ...key_deserialization::it_should_keep_the_serialized_form_of_a_key_as_a_plain_string ... ok
+test ...key_deserialization::it_should_not_put_the_rejected_string_in_the_error ... FAILED
+test ...key_deserialization::it_should_reject_a_peer_key_whose_key_is_invalid ... FAILED
+test ...key_deserialization::it_should_reject_a_scalar_that_is_not_a_string_without_putting_it_in_the_error::case_1_an_unsigned_integer ... FAILED
+test ...key_deserialization::it_should_reject_a_scalar_that_is_not_a_string_without_putting_it_in_the_error::case_2_a_negative_integer ... FAILED
+test ...key_deserialization::it_should_reject_a_scalar_that_is_not_a_string_without_putting_it_in_the_error::case_3_an_integer_above_u64 ... FAILED
+test ...key_deserialization::it_should_reject_a_scalar_that_is_not_a_string_without_putting_it_in_the_error::case_4_a_float ... FAILED
+test ...key_deserialization::it_should_reject_a_scalar_that_is_not_a_string_without_putting_it_in_the_error::case_5_a_boolean ... FAILED
+test ...key_deserialization::it_should_reject_a_string_that_key_new_rejects::case_1_one_character_short ... FAILED
+test ...key_deserialization::it_should_reject_a_string_that_key_new_rejects::case_2_one_character_long ... FAILED
+test ...key_deserialization::it_should_reject_a_string_that_key_new_rejects::case_3_empty ... FAILED
+test ...key_deserialization::it_should_reject_a_string_that_key_new_rejects::case_4_a_hyphen ... FAILED
+test ...key_deserialization::it_should_reject_a_string_that_key_new_rejects::case_5_a_32_character_value_with_a_multi_byte_character ... FAILED
+test result: FAILED. 3 passed; 12 failed; 0 ignored; 0 measured; 419 filtered out
+```
 
-Not run yet: after the fix it runs two checks.
+Excerpts of the failures:
 
-1. The V2 inputs as a rejection check. An invalid `Key` (`x`) and an invalid `PeerKey` must each return `Err`. The
-   secrecy check does not use `x`: the length error text holds that letter (`expected 32 characters, got 1`), so a
-   search for it would fail without any leak. It uses a third input, the distinctive 32-character value with one
-   invalid character described in Q2 of the spec, and the recorded error must not contain that value.
-2. The original V2 reproduction test (the temporary test above), once, in the same temporary way. It asserts the bug
-   (`key.is_ok() && peer_key.is_ok()`), so it is expected to **fail** after the fix; record that failure and the
-   printed `Err` values as the like-for-like proof that the bug is gone. The test is reverted afterwards, as before.
+```text
+called `Result::unwrap_err()` on an `Ok` value: Key([REDACTED])          (every rejection case, the secrecy check)
+the error holds the rejected value: invalid type: floating point `1234.5678`, expected a string at line 1 column 9
+the error holds the rejected value: invalid type: boolean `true`, expected a string at line 1 column 4
+```
+
+The three tests that pass are the guards named in T2 (valid key, round trip, valid `PeerKey`). Every rejection test,
+the `PeerKey` test, the secrecy test and the five scalar tests are red, as the plan expects.
+
+## V4 - Regression tests, green after the fix
+
+- Command: `cargo test -p torrust-tracker-core` on the code state of the commit
+  `fix(tracker-core): [#3219] validate a Key when it is deserialized`.
+- Result: `434 passed; 0 failed` (unit tests; the `key_deserialization` module is 15 of them), the doc tests and the
+  other test targets pass too. The 12 tests of V3 are green.
+
+## V1 - A private tracker still accepts a valid key (M1)
+
+- Outcome: **Passed.**
+- Date: 2026-12-11 16:13 UTC, built from the commit `fix(tracker-core): [#3219] validate a Key when it is deserialized`
+  (the documentation commit that follows changes comments only); stable Rust toolchain; SQLite database in the
+  scratchpad.
+- Configuration: `core.private = true`, `core.listed = false`, one HTTP tracker on `127.0.0.1:17070`, the REST API on
+  `127.0.0.1:11212` with the repository's default development token (`MyAccessToken`), database `sqlite3`.
+- Start: `TORRUST_TRACKER_CONFIG_TOML_PATH=<config> cargo run --bin torrust-tracker`.
+
+Add a pre-generated key (a 32-character key; a first attempt with a 34-character key was rejected, which is the
+existing behavior and a useful side check):
+
+```text
+$ curl -s -X POST "http://127.0.0.1:11212/api/v1/keys?token=MyAccessToken" -H 'Content-Type: application/json' \
+    -d '{"key":"M1ValidKeyForTheDeserializeFix0001","seconds_valid":3600}'
+Invalid URL: invalid auth key: expected 32 characters, got 34
+
+$ curl -s -X POST "http://127.0.0.1:11212/api/v1/keys?token=MyAccessToken" -H 'Content-Type: application/json' \
+    -d '{"key":"M1ValidKeyDeserializeFix00000001","seconds_valid":3600}'
+{"key":"M1ValidKeyDeserializeFix00000001","valid_until":1797009207,"expiry_time":"2026-12-11 17:13:27 UTC"}
+```
+
+Announce with it, and with a bad key:
+
+```text
+$ curl -s -w "%{http_code}" "http://127.0.0.1:17070/announce/M1ValidKeyDeserializeFix00000001?info_hash=...&peer_id=-qB00000000000000001&port=17171&left=0&event=started&compact=1"
+d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e   (HTTP 200)
+
+$ curl -s "http://127.0.0.1:17070/announce/WrongKey?info_hash=...&peer_id=-qB00000000000000001&port=17171&left=0&compact=1"
+d14:failure reason57:Invalid authentication key: expected 32 characters, got 8e
+```
+
+Conclusion: the valid key is accepted and the announce succeeds; nothing changed for the user. The tracker was stopped
+by its process id afterwards. This run does not exercise `Deserialize` (nothing deserializes a `Key`); it shows the
+change did not disturb the paths that parse a key.
+
+## Final recheck (M2)
+
+- Date: 2026-12-11, run after the last production change (the commit
+  `fix(tracker-core): [#3219] validate a Key when it is deserialized`; the commit after it changes comments only), on
+  the same toolchain as V2.
+- The temporary test below was appended to `peer_key.rs`, run once and reverted (`git status` clean afterwards).
+
+### Check 1: the V2 inputs are rejected, and no error holds the rejected value
+
+Command: `cargo test -q -p torrust-tracker-core reproduction_f3 -- --nocapture --test-threads=1` with a temporary
+`rejection_check` test that prints the errors of the V2 inputs, of the distinctive value of Q2
+(`SecretRejectedKey-0000000000042Z`: 32 characters with one hyphen) and of the number of V2:
+
+```text
+Key from x: expected 32 characters, got 1 at line 1 column 3
+PeerKey from an invalid key: expected 32 characters, got 16 at line 1 column 25
+distinctive value: only the characters 0-9, a-z and A-Z are allowed at line 1 column 34 / contains the value: false
+number: a key must be a string at line 1 column 19
+```
+
+Both V2 inputs now return `Err`, naming the length or the rule. The distinctive value does not appear in its error,
+and the number of V2, which option A printed, does not either. The only position serde adds is the column where the
+input ends, which is the length of the caller's own input; no error names a character of the value or its position.
+
+### Check 2: the original V2 reproduction test, once
+
+The original temporary test (the one in "Temporary test" above, asserting the bug) on the fixed code:
+
+```text
+Key from "x": Err(Error("expected 32 characters, got 1", line: 1, column: 3)) / value = Err(Error("expected 32 characters, got 1", line: 1, column: 3))
+PeerKey from an invalid key: Err(Error("expected 32 characters, got 16", line: 1, column: 25))
+thread '...reproduction_f3::invalid_key_deserializes' panicked at ...:
+assertion failed: key.is_ok() && peer_key.is_ok()
+test result: FAILED. 1 passed; 1 failed
+```
+
+The test asserts the bug (`key.is_ok() && peer_key.is_ok()`), so its failure is the expected result: before the fix it
+printed `Ok` for both and passed (V2); after it, both are `Err` and the assertion fails. This is the like-for-like proof
+that the bypass is closed. The temporary test was reverted afterwards.
