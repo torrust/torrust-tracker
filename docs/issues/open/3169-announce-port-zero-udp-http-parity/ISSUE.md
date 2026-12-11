@@ -9,7 +9,7 @@ github-issue: 3169
 spec-path: docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md
 branch: "3169-announce-port-zero-udp-http-parity"
 related-pr: null
-last-updated-utc: "2026-12-11 19:31"
+last-updated-utc: "2026-12-11 21:17"
 semantic-links:
   skill-links:
     - create-issue
@@ -274,6 +274,7 @@ before T4, final verification and the pull request.
 - 2026-12-11 17:44 UTC - Claude Code (Claude Fable 5.2) - Task review findings addressed. Finding 1 (minor): a `udp-server` test, `it_should_name_the_port_when_an_announce_has_port_zero`, pins the text a UDP client receives; it passes at once because it describes the behavior T2 already added. Finding 3 (nit): the `# Errors` doc of `handle_announce` names the port-zero refusal. Finding 2 (nit, optional) is not applied: the parity helper keeps the two announces and their two assertions (HTTP and UDP) together for each of the three ports, as the T1 design review records. Finding 4 (nit): the branch is rebased onto the current `develop` before the pull request. Finding 5 (nit): the pre-push checks passed on this branch before the task review, and the pre-push hook runs them again on the rebased branch when it is pushed.
 - 2026-12-11 18:39 UTC - Claude Code (Claude Fable 5.2) - PR #3236, review round 1 (`da2ce7`, four findings, all applied): the ADR row, its amendment and the Risks line now name the libtorrent report instead of saying no client is known to send port 0; the UDP `handle_announce` doc names the port-zero refusal; the review-findings entry above now counts two assertions per port; the parity test reuses the shared UDP handshake of `tests/common/udp_requests.rs`. Audit in `docs/pr-reviews/pr-3236-review/PR-REVIEW.md`.
 - 2026-12-11 19:31 UTC - Claude Code (Claude Fable 5.2) - PR #3236, review round 2 (`da2ce7`, approved, two non-blocking findings, both applied): the three dated banners under the ADR's title become the one-line banner that the ADR maintenance rule (merged on `develop` after this branch's base) asks for, since the `Amendments` section already holds the three notes; the PR description says why the decision still stands; and the reply to the hardening observation no longer calls it an audit finding.
+- 2026-12-11 21:17 UTC - Claude Code (Claude Fable 5.2) - Rebased the branch on `develop` after the `num_want` fix (issue #3173) merged and conflicted with it in `udp-core`, `http-core` and the inbound tolerance ADR. Every conflict was resolved by keeping both sides; the focused tests, the parity test and the pre-commit gate pass on the rebased branch.
 
 ## Acceptance Criteria
 
