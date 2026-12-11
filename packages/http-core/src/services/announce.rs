@@ -215,7 +215,7 @@ impl AnnounceService {
 
         let peer_ip = self.select_peer_ip(announce_request, remote_client_addr.ip())?;
 
-        let mut peer = Self::peer_from_request(announce_request, &peer_ip);
+        let mut peer = Self::peer_from_request(announce_request, &peer_ip)?;
 
         let peers_wanted = Self::peers_wanted(announce_request);
 
@@ -235,16 +235,29 @@ impl AnnounceService {
         Ok(announce_data)
     }
 
-    fn peer_from_request(announce_request: &Announce, peer_ip: &std::net::IpAddr) -> PeerAnnouncement {
+    /// Converts the protocol request into the domain announcement, the first
+    /// type the project owns.
+    ///
+    /// # Errors
+    ///
+    /// It returns [`HttpAnnounceError::PortZero`] if the announced port is 0:
+    /// the query string can carry it, but no peer can be reached at port 0. The
+    /// UDP tracker refuses it in its conversion too.
+    // adr: docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md
+    fn peer_from_request(announce_request: &Announce, peer_ip: &std::net::IpAddr) -> Result<PeerAnnouncement, HttpAnnounceError> {
         // Intentional adapter boundary: map protocol-owned request DTOs into
         // domain announcements here instead of sharing domain types with the
         // protocol crate. This limits coupling and keeps protocol evolution
         // from forcing domain-wide refactors.
+        if announce_request.port == 0 {
+            return Err(HttpAnnounceError::PortZero);
+        }
+
         let uploaded = announce_request.uploaded.unwrap_or(ProtocolNumberOfBytes::new(0));
         let downloaded = announce_request.downloaded.unwrap_or(ProtocolNumberOfBytes::new(0));
         let left = announce_request.left.unwrap_or(ProtocolNumberOfBytes::new(0));
 
-        PeerAnnouncement {
+        Ok(PeerAnnouncement {
             peer_id: announce_request.peer_id,
             peer_addr: std::net::SocketAddr::new(*peer_ip, announce_request.port),
             updated: <crate::CurrentClock as torrust_clock::clock::Time>::now(),
@@ -260,7 +273,7 @@ impl AnnounceService {
                     ProtocolAnnounceEvent::Completed => AnnounceEvent::Completed,
                     ProtocolAnnounceEvent::Empty => AnnounceEvent::None,
                 }),
-        }
+        })
     }
 
     fn select_peer_ip(
@@ -371,6 +384,9 @@ pub enum HttpAnnounceError {
 
     #[error("The announce ip parameter must be an IPv4 or IPv6 literal")]
     PeerIpInvalid,
+
+    #[error("The announce port must not be 0")]
+    PortZero,
 }
 
 impl From<PeerIpResolutionError> for HttpAnnounceError {
@@ -420,7 +436,8 @@ impl From<HttpAnnounceError> for HttpProtocolErrorResponse {
             HttpAnnounceError::TrackerCoreError { source } => protocol_error_from_tracker_core_error(source),
             HttpAnnounceError::PeerIpOverrideDisabled
             | HttpAnnounceError::PeerIpDnsNameUnsupported
-            | HttpAnnounceError::PeerIpInvalid => Self {
+            | HttpAnnounceError::PeerIpInvalid
+            | HttpAnnounceError::PortZero => Self {
                 failure_reason: error.to_string(),
             },
         }
@@ -1316,7 +1333,7 @@ mod tests {
         };
 
         // Act
-        let announcement = AnnounceService::peer_from_request(&request, &localhost());
+        let announcement = AnnounceService::peer_from_request(&request, &localhost()).unwrap();
 
         // Assert
         assert_eq!(announcement.event, expected_event);
@@ -1333,7 +1350,7 @@ mod tests {
         };
 
         // Act
-        let announcement = AnnounceService::peer_from_request(&request, &localhost());
+        let announcement = AnnounceService::peer_from_request(&request, &localhost()).unwrap();
 
         // Assert
         assert_eq!(
@@ -1355,7 +1372,7 @@ mod tests {
         };
 
         // Act
-        let announcement = AnnounceService::peer_from_request(&request, &peer_ip);
+        let announcement = AnnounceService::peer_from_request(&request, &peer_ip).unwrap();
 
         // Assert
         let expected_announcement = Peer {
@@ -1368,6 +1385,50 @@ mod tests {
             event: AnnounceEvent::Started,
         };
         assert_eq!(announcement, expected_announcement);
+    }
+
+    #[test]
+    fn it_should_reject_port_zero() {
+        // Arrange
+        let request = Announce {
+            port: 0,
+            ..sample_announce_request()
+        };
+
+        // Act
+        let result = AnnounceService::peer_from_request(&request, &localhost());
+
+        // Assert
+        assert!(
+            matches!(result, Err(HttpAnnounceError::PortZero)),
+            "expected the port-zero error, got: {result:?}"
+        );
+    }
+
+    #[rstest]
+    #[case::lowest(1)]
+    #[case::highest(65535)]
+    fn it_should_keep_a_non_zero_port_in_the_announcement(#[case] port: u16) {
+        // Arrange
+        let request = Announce {
+            port,
+            ..sample_announce_request()
+        };
+
+        // Act
+        let announcement = AnnounceService::peer_from_request(&request, &localhost()).unwrap();
+
+        // Assert
+        assert_eq!(announcement.peer_addr.port(), port);
+    }
+
+    #[test]
+    fn it_should_report_port_zero_with_a_failure_reason_that_names_the_port() {
+        // Act
+        let response = HttpProtocolErrorResponse::from(HttpAnnounceError::PortZero);
+
+        // Assert
+        assert_eq!(response.failure_reason, "The announce port must not be 0");
     }
 
     /// Number of peers wanted (`numwant`), issue #3173.

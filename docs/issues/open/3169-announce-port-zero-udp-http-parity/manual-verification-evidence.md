@@ -267,3 +267,59 @@ port `0`, which T3 fixes.
   fixed request.
 - No helper was added; the existing `announce_request()` fixture already owns only incidental
   mechanics.
+
+### T3 - HTTP refuses port 0 at the conversion
+
+- Tests in `http-core`, `services::announce::tests`:
+  - `it_should_reject_port_zero`: `peer_from_request` with port `0` returns
+    `HttpAnnounceError::PortZero`.
+  - `it_should_keep_a_non_zero_port_in_the_announcement` (ports `1` and `65535`): the announcement
+    keeps the announced port.
+  - `it_should_report_port_zero_with_a_failure_reason_that_names_the_port`: the error becomes the
+    `failure reason` `The announce port must not be 0`.
+- Code under test for the red run: the branch after the T2 commit, with `peer_from_request` made
+  fallible and the new `HttpAnnounceError::PortZero` variant added, but no check yet.
+
+Red run before the fix (shortened):
+
+```text
+$ cargo test -p torrust-tracker-http-core --lib services::announce
+thread 'services::announce::tests::it_should_reject_port_zero' panicked at packages/http-core/src/services/announce.rs:1387:9:
+expected the port-zero error, got: Ok(Peer { ..., peer_addr: 127.0.0.1:0, ... })
+test result: FAILED. 53 passed; 1 failed; 0 ignored; 0 measured; 150 filtered out
+```
+
+Fix: `peer_from_request` returns `HttpAnnounceError::PortZero` when the port is `0`, and
+`handle_announce` propagates it with `?`. The error maps to a bencoded `failure reason` through the
+existing `From<HttpAnnounceError> for HttpProtocolErrorResponse`, next to the client-facing `ip`
+errors. The check runs after authentication, authorization and peer IP selection, as the UDP check
+runs after authentication.
+
+Green runs after the fix (2026-12-11 13:13 UTC):
+
+```text
+$ cargo test -p torrust-tracker-http-core
+test result: ok. 204 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo test -p torrust-tracker-axum-http-server
+(no failing test)
+
+$ cargo test --test protocol-announce-port-parity
+test it_should_give_the_same_announce_port_verdict_on_both_protocols ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+```
+
+The parity test from T1 now passes: port `0` is refused and ports `1` and `65535` are accepted on
+both protocols.
+
+#### Design review
+
+- `it_should_reject_port_zero` and `it_should_keep_a_non_zero_port_in_the_announcement` take the
+  module's `sample_announce_request()` and change only `port`, so the port is the one causal
+  difference; Act is the production `peer_from_request`. `HttpAnnounceError` has no `PartialEq`
+  (it holds source errors), so the rejection test asserts with `matches!` and prints the result on
+  failure.
+- `it_should_report_port_zero_with_a_failure_reason_that_names_the_port` follows the existing
+  `it_should_report_a_rejected_peer_ip_with_its_failure_reason`, with the expected text as a
+  literal. It is a separate test because that one is about the `ip` parameter.
+- The existing conversion tests now call `.unwrap()` on the result; their contracts did not change.

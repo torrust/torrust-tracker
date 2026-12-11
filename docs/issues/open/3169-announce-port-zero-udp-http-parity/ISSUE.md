@@ -9,7 +9,7 @@ github-issue: 3169
 spec-path: docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md
 branch: "3169-announce-port-zero-udp-http-parity"
 related-pr: null
-last-updated-utc: "2026-12-11 13:06"
+last-updated-utc: "2026-12-11 13:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -210,7 +210,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | ---- | ----------------------- |
 | T1  | DONE   | Failing parity test | The root `tests/` parity test exists; on `develop` it fails for HTTP (port 0 accepted). The red run is recorded in the evidence file. Depends on nothing. |
 | T2  | DONE   | Refuse at the UDP conversion | New `FromRequestError` variant with a unit test; the parser check is removed and a `udp-protocol` unit test shows the parser accepts port 0. UDP still refuses port 0, now with an `Invalid announce request:` message. Depends on T1. |
-| T3  | TODO   | Refuse at the HTTP conversion | `peer_from_request` is fallible and refuses port 0 with a `failure reason` that names `port`; unit test in `http-core`. The parity test passes. Depends on T1. |
+| T3  | DONE   | Refuse at the HTTP conversion | `peer_from_request` is fallible and refuses port 0 with a `failure reason` that names `port`; unit test in `http-core`. The parity test passes. Depends on T1. |
 | T4  | TODO   | Update the ADR inventory row | The `port` row of the inventory states that both protocols refuse at the first project-owned conversion and links this issue. Depends on T2 and T3. |
 | T5  | TODO   | Recheck on a real tracker | V1 and V2 of the evidence file repeated after the fix (see the manual scenarios). Depends on T4. |
 
@@ -264,6 +264,7 @@ before T4, final verification and the pull request.
 - 2026-12-03 18:02 UTC - Claude Code (Claude Opus 5.5) - PR #3144 merged (`a7fdeb6db`); created GitHub issue #3169 and moved the spec from `docs/issues/drafts/` to `docs/issues/open/3169-announce-port-zero-udp-http-parity/`; updated `status` (planned), `github-issue`, `spec-path`, `branch`, `related-artifacts`, the evidence file's `issue-spec` and the checkpoints. The Type field of #3169 could not be set by the bot account and is left to the maintainer.
 - 2026-12-11 13:05 UTC - Claude Code (Claude Opus 5.5) - Started the implementation on branch `3169-announce-port-zero-udp-http-parity`. T1: added the root parity test `tests/protocol/announce_port_parity.rs` (target `protocol-announce-port-parity`, with `serde_bencode` as a root dev-dependency to read the HTTP `failure reason`); it is red on `develop` for HTTP port 0. Red run and design review in [manual-verification-evidence.md](manual-verification-evidence.md).
 - 2026-12-11 13:06 UTC - Claude Code (Claude Opus 5.5) - T2: `peer_builder::from_request` refuses port 0 with the new `FromRequestError::ZeroPort`, and the `port == 0` check is removed from the UDP wire parser; unit tests in `udp-core` and `udp-protocol`, red runs and design review in the evidence file.
+- 2026-12-11 13:13 UTC - Claude Code (Claude Opus 5.5) - T3: `peer_from_request` in `http-core` is fallible and refuses port 0 with `HttpAnnounceError::PortZero` (`failure reason` `The announce port must not be 0`); unit tests in `http-core`; the T1 parity test passes. Stopping for the maintainer's review before T4, as the plan says.
 
 ## Acceptance Criteria
 
