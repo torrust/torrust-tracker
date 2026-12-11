@@ -9,7 +9,7 @@ github-issue: 3163
 spec-path: docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md
 branch: "3163-scrape-info-hash-cap-policy"
 related-pr: null
-last-updated-utc: "2026-12-11 17:12"
+last-updated-utc: "2026-12-11 17:15"
 semantic-links:
   skill-links:
     - create-issue
@@ -402,6 +402,7 @@ final increment, before final verification, commit, or pull request.
 - 2026-12-11 13:12 UTC - Claude Code (Claude Fable 5.2) - The maintainer reviewed the T1 evidence and asked where the 74 of BEP 15 comes from. Researched the history of the XBT Tracker document and code, of the BEP, of opentracker and of this repository: no source records the reason; the original tracker's 2048-byte buffer does not explain it; a 1500-byte packet budget is consistent and unconfirmed; here the literal 74 came first (2021) and the 1496-byte buffer later (2022). Recorded in `client-evidence.md`. The maintainer kept option A and decision 4, with the 74 worded as an implementation policy based on the conventional reading of BEP 15. T1 is done.
 - 2026-12-11 17:03 UTC - Claude Code (Claude Fable 5.2) - T3 agreed with the maintainer. He rejected a separate `TcpScrapeTruncated` event: events are agnostic facts and are not designed for one consumer, and many small events make a listener of several facts harder. Agreed: a `truncated` field on the existing `TcpScrape` event and on the parsed `Scrape` request; its own counter `http_tracker_core_scrapes_truncated_total`, exposed in T7; no change to the HTTP response (the flag is for the operator); the breaking change of `Scrape` is accepted. Recorded in "T3 agreement (2026-12-11)".
 - 2026-12-11 17:12 UTC - Claude Code (Claude Fable 5.2) - T4, T5 and T6 done. T4: `Scrape::truncated` in `http-protocol` (the parser compares the number of `info_hash` parameters with the limit and decodes nothing past it) and `truncated` on `Event::TcpScrape` in `http-core`; comments at both limits link to the register. T5: the parser, service and extractor tests of the flag at 100 and 101 failed before the change and pass after it; the `info_hash=a=b` extractor test and the new main-application test `scrape-protocol-parity` (1 and 74 info hashes over HTTP and UDP) pin existing behavior, and each was run once against a deliberately wrong expectation and failed. `should_return_only_the_first_74_torrent_stats_when_the_request_has_75_info_hashes` still passes unchanged, so no UDP test was added. T6: both ADRs amended, HTTP and UDP protocol docs updated. T7 stays blocked. The acceptance criteria are left for the task reviewer.
+- 2026-12-11 17:15 UTC - Claude Code (Claude Fable 5.2) - Manual verification M1 and M2 done against a local tracker; see `manual-verification-evidence.md`. HTTP: 101 and 100 `info_hash` parameters both return 100 entries and no error. UDP: 75 info hashes return 74 entries and no error. M3 stays blocked on T7.
 
 ## Acceptance Criteria
 
@@ -434,8 +435,8 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1 | HTTP scrape with 101 info hashes against a local tracker | `curl` with 101 `info_hash` parameters, then with exactly 100 | 101: 100 entries. 100: 100 entries. Neither is an error | TODO | `manual-verification-evidence.md` section V1 |
-| M2 | UDP scrape with 75 info hashes | `torrust-tracker-client` UDP scrape with 75 hashes, checking the transmitted count | 74 entries and no error | TODO | `manual-verification-evidence.md` section V2 |
+| M1 | HTTP scrape with 101 info hashes against a local tracker | `curl` with 101 `info_hash` parameters, then with exactly 100 | 101: 100 entries. 100: 100 entries. Neither is an error | DONE | `manual-verification-evidence.md` section V1 |
+| M2 | UDP scrape with 75 info hashes | `torrust-tracker-client` UDP scrape with 75 hashes, checking the transmitted count | 74 entries and no error | DONE | `manual-verification-evidence.md` section V2 |
 | M3 | The "scrape truncated" event of a human-sent request is visible | The two `curl` requests of M1, reading the exposed counter before and after each | The counter grows by 1 after the 101-hash request and does not change after the 100-hash request | BLOCKED | `manual-verification-evidence.md` section V3 |
 
 M3 is blocked on T7: until the counter is exposed, nothing shows a person that their own request
