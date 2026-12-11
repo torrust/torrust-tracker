@@ -101,15 +101,16 @@ Review 6305273038 (`da2ce7`, an approval submitted 2026-12-11 19:40 UTC on the h
 - Concern: The progress-log entry that recorded the archive at 19:13 was rewritten in place and now carries a later time, so the log no longer says when the specification was archived.
 - Solution: Restored the 19:13 entry to its text in the archive commit and appended a dated correction entry that says what changed in the credit of the acceptance criteria and who the validation is by.
 - Current-tree verification: Compared the 19:13 entry with `git show` of the archive commit `chore(issues): [#3219] archive the spec of the closed issue to docs/issues/closed`: the same text. Read the appended correction entry.
-- Resolution reference: pending
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3244#issuecomment-7633202387
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3244#issuecomment-7633202387
 
 ## Processing Log
 
 - 2026-12-11 19:42 UTC - Started audit. Review 6305273038 (`da2ce7`, submitted 2026-12-11 19:40 UTC) triaged into F1 to F3. F1 fixed in a local commit; the title (F2) and the description (F3) were edited. Nothing pushed or replied to yet.
 - 2026-12-11 19:46 UTC - Round 1: pushed the fix of F1 with the commit `docs(pr-reviews): [#3219] start the review audit of PR 3244` as head, replied on its thread and resolved it (`resolveReviewThread` returned `isResolved: true`). F2 and F3: the title and the description were edited before the push, and a consolidated response was posted on the pull request.
 - 2026-12-11 20:07 UTC - Round 2: review 6305658843 (`da2ce7`, an approval submitted 2026-12-11 20:06 UTC) triaged into F4. Fixed in a local commit; nothing pushed or replied to yet for this round.
+- 2026-12-11 20:10 UTC - Round 2: pushed the fix of F4 with the commit `docs(pr-reviews): [#3219] record review round 2 in the PR 3244 audit` as head and posted the consolidated response on the pull request; F4 is in a review body and has no thread to resolve.
 
 ## Completion Rules
 
