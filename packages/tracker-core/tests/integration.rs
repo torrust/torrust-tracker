@@ -4,6 +4,8 @@ use common::fixtures::{ephemeral_configuration, remote_client_ip, sample_info_ha
 use common::test_env::TestEnv;
 use tokio::time::{Duration, Instant, sleep};
 use tokio_util::sync::CancellationToken;
+use torrust_metrics::label::{LabelName, LabelSet, LabelValue};
+use torrust_metrics::metric::MetricName;
 use torrust_tracker_core::statistics::event::listener::run_persistent_completed_statistics_event_listener_unspawned;
 use torrust_tracker_events::drain::DEFAULT_DRAIN_TIMEOUT;
 use torrust_tracker_primitives::peer::Peer;
@@ -384,6 +386,98 @@ async fn it_should_cancel_every_listener_when_the_environment_is_dropped_without
         0,
         "dropping the environment without stop() must still cancel every listener"
     );
+}
+
+/// Waits, within one absolute deadline of five seconds, until `condition` holds, and returns
+/// whether it held when the wait ended.
+async fn condition_holds_within_deadline<F, Fut>(mut condition: F) -> bool
+where
+    F: FnMut() -> Fut,
+    Fut: std::future::Future<Output = bool>,
+{
+    let deadline = Instant::now() + Duration::from_secs(5);
+
+    loop {
+        if condition().await {
+            return true;
+        }
+
+        if Instant::now() >= deadline {
+            return false;
+        }
+
+        sleep(Duration::from_millis(10)).await;
+    }
+}
+
+#[tokio::test]
+async fn it_should_make_every_listener_handle_an_event_published_right_after_the_environment_is_started() {
+    // Arrange
+    // Persistence for completed downloads is on, so the environment runs three swarm-bus
+    // listeners. The event is published straight on the swarm bus, with no announce and no
+    // yield, so nothing gives a listener task a chance to run before the event is buffered.
+    let ephemeral = ephemeral_configuration();
+    let mut core_config = ephemeral.config.clone();
+    core_config.tracker_policy.persistent_torrent_completed_stat = true;
+    let test_env = TestEnv::started(core_config).await;
+    let sender = test_env
+        .swarm_coordination_registry_container
+        .event_bus
+        .sender()
+        .expect("the swarm event bus must be enabled for this test");
+
+    // Act
+    let receivers = sender
+        .send(Event::PeerDownloadCompleted {
+            info_hash: sample_info_hash(),
+            peer: sample_peer(),
+        })
+        .await
+        .expect("an enabled sender always reports a result")
+        .unwrap_or_default();
+
+    // Assert
+    assert_eq!(
+        receivers, 3,
+        "the three listeners must be subscribed when the environment is started"
+    );
+
+    let swarm_counter_name = MetricName::new("swarm_coordination_registry_torrents_downloads_total");
+    let seeder_labels: LabelSet = (LabelName::new("peer_role"), LabelValue::new("seeder")).into();
+    let swarm_statistics_handled = condition_holds_within_deadline(|| async {
+        test_env
+            .swarm_coordination_registry_container
+            .stats_repository
+            .read_metrics(|metrics| {
+                metrics
+                    .metric_collection()
+                    .get_counter_value(&swarm_counter_name, &seeder_labels)
+                    .is_some_and(|counter| counter.value() == 1)
+            })
+            .await
+    })
+    .await;
+    assert!(
+        swarm_statistics_handled,
+        "the swarm statistics listener must count the event published right after the start"
+    );
+
+    let in_memory_statistics_handled = condition_holds_within_deadline(|| async {
+        test_env
+            .tracker_core_container
+            .stats_repository
+            .get_torrents_downloads_in_session_total()
+            .await
+            == 1
+    })
+    .await;
+    assert!(
+        in_memory_statistics_handled,
+        "the in-memory statistics listener must count the event published right after the start"
+    );
+
+    // The persistent listener's effect: the global downloads reach the database and the counter.
+    test_env.wait_for_global_downloads_persisted(1).await;
 }
 
 fn sample_peer_listening_on_port(port: u16) -> Peer {
