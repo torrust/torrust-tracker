@@ -45,6 +45,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3245-f1 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3245-f2 | coderabbitai[bot] | Minor | other | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -61,10 +62,24 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3245#discussion_r4892972768
 
+### F2 - The audit record is flagged as an out-of-scope change
+
+- PR number: 3245
+- Source review ID: 6305420760
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3245#pullrequestreview-6305420760
+- Concern: The failed "Out of Scope Changes" pre-merge check asks to remove `docs/pr-reviews/pr-3245-review/PR-REVIEW.md` from the pull request and keep review audit records in a separate process change.
+- Solution: No change. The `process-pr-review` skill makes the PR author create and keep this record in the pull request that receives the review; removing it would break the process, and changing the process is outside this PR.
+- Current-tree verification: `grep -n "The PR author owns one tracked audit record" .claude/skills/process-pr-review/SKILL.md` matches the first lines of the skill; `ls docs/pr-reviews` lists one folder per recent pull request.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3245#issuecomment-7632713865
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3245#issuecomment-7632713865
+
 ## Processing Log
 
 - 2026-12-11 19:39 UTC - Started audit for review 6305220822 (`coderabbitai[bot]`, COMMENTED, one inline finding).
 - 2026-12-11 19:43 UTC - Pushed the fix and audit commits, replied on and resolved the thread (F1).
+- 2026-12-11 19:52 UTC - Started round 2: review 6305420760 (`coderabbitai[bot]`, COMMENTED, a failed pre-merge check with no inline thread). Row F2 declined with a PR conversation reply; no code change.
 
 ## Completion Rules
 
