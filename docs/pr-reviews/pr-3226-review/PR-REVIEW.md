@@ -189,7 +189,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889665450
 - Concern: Every thread was answered and resolved, but the head the reviewer read had no `docs/pr-reviews/pr-3226-review/PR-REVIEW.md`, which the progress log of the specification cites.
 - Solution: The record is pushed with the rows F1 to F9. It was written before the first reply and committed locally after the replies, but the commit was held back for a later push; it should have been pushed at once.
-- Current-tree verification: `git ls-tree -r --name-only josecelano-bot/2183-adopt-calendar-msrv-policy -- docs/pr-reviews/pr-3226-review/` prints `docs/pr-reviews/pr-3226-review/PR-REVIEW.md`.
+- Current-tree verification: `git ls-tree -r --name-only HEAD -- docs/pr-reviews/pr-3226-review/` prints `docs/pr-reviews/pr-3226-review/PR-REVIEW.md`.
 - Resolution reference: docs(pr-reviews): [#2183] record review round 1 of PR 3226
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889732237
