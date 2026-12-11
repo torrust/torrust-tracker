@@ -92,7 +92,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -n "Test placement" docs/issues/open/3239-profiling-stdout-shutdown-message/ISSUE.md` matches, and `grep -n "V4 - Test placement" docs/issues/open/3239-profiling-stdout-shutdown-message/manual-verification-evidence.md` matches.
 - Resolution reference: docs(issues): [#3239] record the test placement and point AC4 at its evidence
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3245#discussion_r4893531252
 
 ### F4 - The AC4 row cites evidence that does not cover AC4
 
@@ -105,7 +105,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -n "^| AC4" docs/issues/open/3239-profiling-stdout-shutdown-message/ISSUE.md` shows the commit subjects.
 - Resolution reference: docs(issues): [#3239] record the test placement and point AC4 at its evidence
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3245#discussion_r4893532067
 
 ### F5 - "or below" points at no output
 
@@ -118,7 +118,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `sed -n 122,123p docs/profiling.md` reads "does not appear in the output above."
 - Resolution reference: docs(profiling): [#3239] fix the reference to output that does not follow the paragraph
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3245#discussion_r4893532873
 
 ### F6 - The reason for the two dev-dependencies is not recorded
 
@@ -131,7 +131,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `sed -n 24,30p packages/e2e-tools/Cargo.toml` shows the comment.
 - Resolution reference: chore(e2e-tools): [#3239] record why the two dev-dependencies are needed
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3245#discussion_r4893533601
 
 ### F7 - A Windows temporary path breaks the TOML string
 
@@ -144,7 +144,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -n "sqlite3.db" packages/e2e-tools/tests/profiling_output.rs` shows only the relative path; `cargo test -p torrust-tracker-e2e-tools --test profiling_output` passes both tests (stable Rust toolchain).
 - Resolution reference: test(e2e-tools): [#3239] use a relative database path in the profiling test configuration
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3245#discussion_r4893534338
 
 ### F8 - The title has no `[#3239]`
 
@@ -155,9 +155,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Concern: The title has no `[#3239]`; the `open-pull-request` skill asks for the implemented issue's reference so the merge subject links it.
 - Solution: Added `[#3239]` to the PR title (a change outside the repository tree).
 - Current-tree verification: `gh pr view 3245 --json title` returns `fix(profiling): [#3239] log the shutdown message as a record instead of printing it on stdout`.
-- Resolution reference: PENDING
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3245#issuecomment-7633876495
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3245#issuecomment-7633876495
 
 ## Processing Log
 
@@ -165,6 +165,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-11 19:43 UTC - Pushed the fix and audit commits, replied on and resolved the thread (F1).
 - 2026-12-11 19:52 UTC - Started round 2: review 6305420760 (`coderabbitai[bot]`, COMMENTED, a failed pre-merge check with no inline thread). Row F2 declined with a PR conversation reply; no code change.
 - 2026-12-11 20:28 UTC - Started round 3: review 6305901388 (da2ce7, APPROVED, five inline findings and a title nit). Fixes committed in separate commits; the title edited.
+- 2026-12-11 20:31 UTC - Pushed the fix and audit commits, replied on and resolved the five threads (F3-F7), edited the title and posted the consolidated response (F8).
 
 ## Completion Rules
 
