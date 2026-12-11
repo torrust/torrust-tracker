@@ -1,0 +1,30 @@
+$ gh api repos/torrust/torrust-tracker/actions/runs/48845110602/jobs   (the MSRV job, summarized)
+run: Testing, run id 48845110602, attempt 2, event pull_request, pull request 3226
+job: MSRV, id 150198450785, conclusion success
+started_at 2026-12-11T18:39:14Z, completed_at 2026-12-11T18:42:28Z
+url: https://github.com/torrust/torrust-tracker/actions/runs/48845110602/job/150198450785
+  step  1 success  Set up job
+  step  2 success  Checkout Repository
+  step  3 success  Read MSRV from Cargo.toml
+  step  4 success  Setup Toolchain
+  step  5 success  Install sccache (GHA backend)
+  step  6 success  Enable sccache
+  step  7 success  Check Workspace on MSRV
+  step 13 success  Post Install sccache (GHA backend)
+  step 14 success  Post Checkout Repository
+  step 15 success  Complete job
+
+$ gh api repos/torrust/torrust-tracker/actions/jobs/150198450785/logs   (selected lines; the full log has 1507 lines, 493 of them Compiling or Checking)
+2026-12-11T18:39:19.9262017Z HEAD is now at 61ba85d Merge ec5127d909dde185b62cbced6ce1dcf8e931ff7e into 47790a4e58e2ab4f03a82c03b39094a3121da05f
+2026-12-11T18:39:19.9275353Z ##[endgroup]
+2026-12-11T18:39:19.9604936Z ##[group]Run version="$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+2026-12-11T18:39:19.9606352Z test -n "$version"
+2026-12-11T18:39:19.9606823Z echo "version=$version" >> "$GITHUB_OUTPUT"
+2026-12-11T18:39:20.0010583Z   toolchain: 1.98
+2026-12-11T18:39:20.0192928Z   toolchain: 1.98
+2026-12-11T18:39:20.0662692Z   toolchain: 1.98
+2026-12-11T18:39:30.7996461Z   1.98-x86_64-unknown-linux-gnu installed - rustc 1.98.1 (48a229cea 2026-09-01)
+2026-12-11T18:39:30.9697944Z rustc 1.98.1 (48a229cea 2026-09-01)
+2026-12-11T18:39:32.6089376Z ##[group]Run cargo check --locked --workspace --all-targets --all-features
+2026-12-11T18:39:32.6090442Z cargo check --locked --workspace --all-targets --all-features
+2026-12-11T18:42:25.4747988Z     Finished `dev` profile [optimized + debuginfo] target(s) in 2m 52s

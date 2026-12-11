@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md
-last-updated-utc: "2026-12-11 14:19"
+issue-spec: docs/issues/closed/2183-adopt-calendar-msrv-policy/ISSUE.md
+last-updated-utc: "2026-12-11 21:37"
 ---
 
 # Manual Verification Evidence
@@ -181,3 +181,46 @@ results of M3 and M4 are met.
 #### Conclusion
 
 No remaining hit states a current floor other than `1.98`. The expected result of M5 is met.
+
+### V5 - The `msrv` job passes on GitHub (AC4)
+
+- Goal: the job added to `testing.yaml` reads the floor from the manifest, installs that toolchain and
+  passes on the pull request, which V1 shows only for a local run.
+- Initial state: pull request 3226 at its last head, `ec5127d90`, which `develop` now contains.
+- Status: `DONE`
+
+#### Steps Performed
+
+1. Read the result of the `Testing` workflow run of that head and of its `MSRV` job with
+   `gh api repos/torrust/torrust-tracker/actions/runs/48845110602/jobs`.
+2. Read the job log with `gh api repos/torrust/torrust-tracker/actions/jobs/150198450785/logs` and
+   selected the lines that show what the job read, installed and ran.
+
+#### Observed Result
+
+Stored in [`evidence/ci-msrv-job-pr-3226.txt`](evidence/ci-msrv-job-pr-3226.txt); the job is
+<https://github.com/torrust/torrust-tracker/actions/runs/48845110602/job/150198450785>. The lines
+that matter:
+
+```text
+job: MSRV, id 150198450785, conclusion success
+started_at 2026-12-11T18:39:14Z, completed_at 2026-12-11T18:42:28Z
+  step  3 success  Read MSRV from Cargo.toml
+  step  4 success  Setup Toolchain
+  step  7 success  Check Workspace on MSRV
+  1.98-x86_64-unknown-linux-gnu installed - rustc 1.98.1 (48a229cea 2026-09-01)
+  cargo check --locked --workspace --all-targets --all-features
+  Finished `dev` profile [optimized + debuginfo] target(s) in 2m 52s
+```
+
+The job ran on the merge that GitHub builds of the head with `develop` as it was then, as its
+first log line shows. An earlier run of the same job, on the head the pull request had before it was rebased onto `develop`
+(<https://github.com/torrust/torrust-tracker/actions/runs/48829660424/job/150152599954>), also
+concluded `success`; that was the first run of the job on GitHub. The run on `develop` for the
+merge commit of the pull request had not started when this was written (job 150319716198, queued).
+
+#### Conclusion
+
+The job extracted `1.98` from `Cargo.toml` (the log of the toolchain action shows `toolchain: 1.98` nine times; the evidence file keeps three of those lines), installed
+exactly rustc 1.98.1, and the check with the committed `Cargo.lock` finished without error. The
+expected result of AC4 is met on GitHub, not only locally.

@@ -67,6 +67,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F21 | review-finding:pr-3226-f21 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F22 | review-finding:pr-3226-f22 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F23 | review-finding:pr-3226-f23 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F24 | review-finding:pr-3226-f24 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F25 | review-finding:pr-3226-f25 | da2ce7 | Minor | correctness | RE_RAISE_OF:F24 | FIXED | RESOLVED |
+| F26 | review-finding:pr-3226-f26 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -369,6 +372,45 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4890856531
 
+### F24 - A failed first `cargo update` passes through `tee`
+
+- PR number: 3226
+- Source review ID: 6302849069
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4891003713
+- Concern: The held-list command had `pipefail`, but the first `cargo update` of the Quick Reference and of Step 2 did not. If it fails and the registry recovers before the dry run, `tee` hides the failure and the dry run on the stale lockfile lists ordinary updates as held by the MSRV floor.
+- Solution: `set -o pipefail` is set before the first `cargo update` in both places, and both say to stop when that update fails. The fix is in pull request https://github.com/torrust/torrust-tracker/pull/3249, because the review arrived after the fifth round of fixes and the maintainer ACKed the head with the thread open.
+- Current-tree verification: In `.claude/skills/update-dependencies/SKILL.md`, `awk '/^set -o pipefail$/{p=NR} /cargo update 2>&1 \| tee/{print p, NR}'` prints two pairs in which the first number is one less than the second.
+- Resolution reference: docs: [#2183] stop the update-dependencies workflow when the first cargo update fails
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3249
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4894378410
+
+### F25 - The same point, raised by the second reviewer
+
+- PR number: 3226
+- Source review ID: 6303064659
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4891174472
+- Concern: `pipefail` is set after the first `cargo update` pipeline, so a failed update leaves `Cargo.lock` unchanged, the no-change exit applies, and the dry run on the stale lockfile lists every compatible update as held by the floor.
+- Solution: As for F24; the reviewer also asked to set it before the update of Step 2 and to stop when the update fails, which the same change does.
+- Current-tree verification: As for F24.
+- Resolution reference: docs: [#2183] stop the update-dependencies workflow when the first cargo update fails
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3249
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4894378738
+
+### F26 - An automated thread opened after the last commit has no reply or row
+
+- PR number: 3226
+- Source review ID: 6303064659
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#pullrequestreview-6303064659
+- Concern: Finding in the review body, with no thread: the CodeRabbit thread of F24 opened after the head's last commit and had no reply or row in this record.
+- Solution: F24 and F25 are recorded here and both threads are answered and resolved.
+- Current-tree verification: `grep -c '^| F2[456] ' docs/pr-reviews/pr-3226-review/PR-REVIEW.md` prints `3`.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7636021188
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7636021188
+
 ## Processing Log
 
 - 2026-12-11 14:45 UTC - Started audit. Review 6300299109 (`claude[bot]`, `COMMENTED`) has no inline comment, and its body only says that automated review is disabled for a pull request from a fork; it holds no request and no row. Review 6300433696 (`coderabbitai[bot]`, `COMMENTED`) has six inline findings and two more in its body; recorded as F1 to F8. Its body also lists a failed "Linked Issues check", explained in the reviewer's summary comment; recorded as F9. Pushed five fix commits in one push, then replied on the six threads and posted one conversation comment for F7 to F9 (14:45 UTC, GitHub `created_at`). A GraphQL refresh after the replies showed all six threads resolved; this account did not resolve them.
@@ -377,6 +419,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-11 15:39 UTC - Correction to the F14 entry: its verification said the first `grep` prints `2`; it prints `1`, because the sentence wraps in the Quick Reference. The entry now gives one command for each place.
 - 2026-12-11 16:30 UTC - Round 4. Review 6302336547 (`da2ce7`, `APPROVED`, on the head of round 3) has one inline finding and one more in its body, both Nits it calls non-blocking; recorded as F18 and F19. Its other body items are checks with no request. Pushed the one-line fix of this record, edited the description, replied on the thread, posted one conversation comment for F19, and pushed these rows in a push of their own. The reviewer's `ACK` comment names the head of round 3; the two pushes of this round moved the head after it.
 - 2026-12-11 16:47 UTC - Round 5. Review 6302563465 (`coderabbitai[bot]`, `COMMENTED`, on the head of round 4) has four inline findings and no finding in its body; recorded as F20 to F23. Pushed three fix commits in one push, replied on the four threads, and pushed this record in a push of its own. This is the fifth round of review fixes; the review loop stops here and a further round is the contributor's decision.
+- 2026-12-11 21:50 UTC - Close-out. After the merge of this pull request, the two threads left open at the merge (CodeRabbit review 6302849069 and `da2ce7` review 6303064659, both about `pipefail` before the first `cargo update`) and the body finding of review 6303064659 are recorded as F24 to F26. The maintainer had ACKed the head with those threads open, and five rounds of fixes had been used, so the fix went into the close-out pull request https://github.com/torrust/torrust-tracker/pull/3249. The replies were posted on the merged pull request after the push of that branch (GitHub `created_at` of the first reply), the two threads were resolved by this account, and the review body finding was answered in a conversation comment (21:50 UTC).
 
 ## Completion Rules
 
