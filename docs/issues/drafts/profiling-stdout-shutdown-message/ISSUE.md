@@ -75,8 +75,8 @@ Both options are allowed by the ADRs, since the binary is out of the contract's 
 - **(a) Log the message as a `tracing` record and fix the example output.** Chosen. The binary already installs the
   shared JSON logger, and its two other shutdown messages in `wait_for_shutdown` (`Torrust timed shutdown.`,
   `Torrust tracker shutting down via Ctrl+C ...`, lines 243 and 246) are `tracing` records; the tracker binary logs its
-  equivalent the same way. After the change the binary has one output channel, and stdout, which `valgrind` and
-  `flamegraph` runs share with their own output, carries nothing from the tracker. No ADR change is needed.
+  equivalent the same way. After the change the binary has one output channel, and stdout carries nothing from the
+  tracker. No ADR change is needed.
 - **(b) Document stdout as a deliberate exception of the profiling binary.** Rejected, though it needs no ADR
   amendment (the binary is already excluded). It keeps two channels for a binary that has only one message left on
   the second, and adds a sentence to the docs to explain why. Its only advantage, a visible end-of-run marker in the
@@ -91,7 +91,7 @@ Known consequence of (a): the profiling configuration
 [`tracker.udp.benchmarking.toml`](../../../../share/default/config/tracker.udp.benchmarking.toml) sets
 `trace_filter = "error"`, so an `info` record does not appear in the documented profiling run. That is acceptable
 and intended (profiling runs should log as little as possible); the documentation must say so instead of showing a
-line that is not printed. The level stays `info`, as in `main.rs`: raising it to `error` to force the line would
+line that is not printed. The level stays `info`, as in `report_shutdown` (`src/app.rs:196`): raising it to `error` to force the line would
 report a normal shutdown as an error.
 
 ## Scope
@@ -113,7 +113,10 @@ report a normal shutdown as an error.
 - Any other program. A grep for `println!` and `print!` in `src` and `packages` (2026-12-11) found, besides this
   one, only the package examples (demonstration programs for developers) and
   `packages/persistence-benchmark` (which prints its JSON result on stdout on purpose). The implementer repeats the
-  grep and files a separate issue for any other tracker process that writes on stdout.
+  grep and files a separate issue only for a program the output contract covers (an operator binary, or a program
+  a script, a CI job or an agent consumes; see
+  `docs/adrs/20261106102632_scope_the_cli_output_contract_and_keep_exit_codes_to_zero_one_two.md:41-48`) whose stdout
+  breaks its contract class. Programs the ADRs exempt (`profiling`, benchmarks, examples, tests) get no issue.
 
 ## Architectural Decisions
 
@@ -193,6 +196,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 - 2026-12-11 14:07 UTC - Claude Code (Claude Sonnet 5.5) - Drafted the spec and recorded the baseline - [manual-verification-evidence.md](manual-verification-evidence.md)
 - 2026-12-11 16:47 UTC - Claude Code (Claude Opus 5.5) - Review round 1 (da2ce7): the output-contract ADRs exclude `profiling`, so reclassified as a task (consistency, not a violation), re-weighed (b), narrowed the docs scope to `docs/profiling.md:62` and the rustdoc, corrected the tracker line to `src/app.rs:196`, made the planned test cover AC2, quoted the `info` run verbatim
+- 2026-12-11 17:18 UTC - Claude Code (Claude Opus 5.5) - Review round 2 (da2ce7 nits): replaced the bare `main.rs` reference, dropped the wrong claim that valgrind and flamegraph share stdout, limited follow-up issues to programs the output contract covers
 
 ## Acceptance Criteria
 
