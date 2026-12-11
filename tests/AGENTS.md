@@ -196,6 +196,7 @@ tests/
 │   ├── udp_error_disabled_port_zero.rs # Disabled-listener error filtering
 │   └── udp_error_enabled_port_zero.rs # Enabled-listener error metrics
 ├── http_health_check.rs              # Black-box contract tests of the `http_health_check` binary
+├── num_want_parity.rs                # UDP `num_want` and HTTP `numwant` give the same verdicts (issue #3173)
 ├── persistence/
 │   └── scrape_after_restart.rs       # Persisted scrape downloads after a restart
 └── scaffold.rs                       # Scaffolding demo — pattern reference for new binaries

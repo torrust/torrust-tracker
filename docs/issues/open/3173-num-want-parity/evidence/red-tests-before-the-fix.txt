@@ -1,0 +1,42 @@
+# Red runs before the fix (issue #3173, task T2). Production code is unchanged; only the tests are added.
+# Command: cargo test -p torrust-tracker-udp-core services::announce
+# Toolchain: rustc 1.100.1 (20ddd0171 2026-11-25)
+# Code state: the tests of commit "test(udp-core): ..." on top of torrust/develop, production code unchanged
+
+test services::announce::tests::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_before_revealing_whether_the_torrent_is_whitelisted ... FAILED
+test services::announce::tests::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_and_not_register_the_peer::case_2_the_smallest_value ... FAILED
+test services::announce::tests::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_and_not_register_the_peer::case_1_just_below_the_default_sentinel ... FAILED
+test services::announce::tests::it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm_and_the_tracker_limit::case_3_exactly_the_peers_in_the_swarm ... ok
+test services::announce::tests::it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm_and_the_tracker_limit::case_2_one_peer ... ok
+test services::announce::tests::it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm_and_the_tracker_limit::case_4_more_than_the_swarm_holds ... ok
+test services::announce::tests::it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm_and_the_tracker_limit::case_1_the_default_sentinel ... ok
+test services::announce::tests::it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers ... FAILED
+test services::announce::tests::it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm_and_the_tracker_limit::case_5_the_largest_value ... ok
+thread 'services::announce::tests::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_before_revealing_whether_the_torrent_is_whitelisted' panicked at packages/udp-core/src/services/announce.rs:724:9:
+assertion failed: matches!(result, Err(UdpAnnounceError::InvalidAnnounceRequest { .. }))
+thread 'services::announce::tests::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_and_not_register_the_peer::case_2_the_smallest_value' panicked at packages/udp-core/src/services/announce.rs:704:9:
+expected a bad announce request for num_want -2147483648, got Ok(AnnounceData { peers: [], stats: SwarmMetadata { downloaded: 0, complete: 1, incomplete: 0 }, policy: AnnouncePolicy { interval: AnnounceIntervalInSecs(120), interval_min: AnnounceIntervalInSecs(120), max_peers_per_announce: 74 } })
+thread 'services::announce::tests::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_and_not_register_the_peer::case_1_just_below_the_default_sentinel' panicked at packages/udp-core/src/services/announce.rs:704:9:
+expected a bad announce request for num_want -2, got Ok(AnnounceData { peers: [], stats: SwarmMetadata { downloaded: 0, complete: 1, incomplete: 0 }, policy: AnnouncePolicy { interval: AnnounceIntervalInSecs(120), interval_min: AnnounceIntervalInSecs(120), max_peers_per_announce: 74 } })
+thread 'services::announce::tests::it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers' panicked at packages/udp-core/src/services/announce.rs:658:9:
+assertion failed: announce_data.peers.is_empty()
+test result: FAILED. 16 passed; 4 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.00s
+
+# Red run of the udp-server contract tests, before the fix
+# Command: cargo test -p torrust-tracker-udp-server --test integration receiving_an_announce_request
+test server::contract::receiving_an_announce_request::it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers ... FAILED   (assertion at contract.rs: the peer list is not empty)
+test server::contract::receiving_an_announce_request::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_with_a_message_that_names_the_field_and_holds_no_source_path ... FAILED
+  expected an error response for num_want -2, got AnnounceIpv4(AnnounceResponse { fixed: AnnounceResponseFixedData { transaction_id: TransactionId(I32(123)), announce_interval: AnnounceInterval(I32(120)), leechers: NumberOfPeers(I32(0)), seeders: NumberOfPeers(I32(1)) }, peers: [] })
+test server::contract::receiving_an_announce_request::it_should_return_the_other_peers_when_the_client_wants_the_default_number_of_peers ... ok   (already correct before the fix)
+test result: FAILED. 6 passed; 2 failed
+
+# Red run of the parity test of the root crate, before the fix
+# Command: cargo test --test num_want_parity
+test http_refuses_the_values_that_udp_cannot_express ... ok
+test both_protocols_give_the_documented_verdict_for_every_value_of_the_table ... FAILED
+test an_absent_numwant_over_http_gives_the_same_answer_as_the_default_num_want_over_udp ... ok
+the verdicts differ from the table:
+UDP num_want = -2147483648: expected Refused, got Peers(74)
+UDP num_want = -2: expected Refused, got Peers(74)
+UDP num_want = 0: expected Peers(0), got Peers(74)
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

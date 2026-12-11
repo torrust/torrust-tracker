@@ -7,9 +7,9 @@ priority: p2
 epic: null
 github-issue: 3173
 spec-path: docs/issues/open/3173-num-want-parity/ISSUE.md
-branch: "3173-num-want-parity-spec"
+branch: "3173-num-want-parity"
 related-pr: null
-last-updated-utc: "2026-12-03 21:43"
+last-updated-utc: "2026-12-11 13:06"
 semantic-links:
   skill-links:
     - create-issue
@@ -320,6 +320,25 @@ rows use the same numbers in text form (`-2`, `-1`, `0`, ...), plus `1.1`, `a` a
 | Delivery integration (`udp-server`, `axum-http-server`) | The observable wire behavior | UDP: `num_want = 0` returns an empty peer list with correct counts; `-2` returns an error packet whose text holds no source path and the peer is not registered. HTTP: `numwant=0` returns an empty list with correct `complete` and `incomplete` | Each names its sibling in the other protocol |
 | Parity, root `tests/` crate (D5) | Rule 7: both protocols give the same verdict in one place | The same value table through the UDP path and the HTTP path up to the accept-or-refuse point, parsing the HTTP query text with `http-protocol`'s public `Query` and `Announce` before `http-core`'s `handle_announce`, calling `udp-core`'s `handle_announce` for UDP, against the same swarm, and comparing the number of peers in the returned `AnnounceData`, or the refusal (the `PeersWanted` value is compared in the layer unit tests, because `http-core`'s `peers_wanted` is private). The table asserts the D4 difference (UDP `-1` accepted, HTTP `-1` refused) and the shared refusal of `-2` and `i32::MIN`; only the rows one wire format cannot carry at all (HTTP `1.1`, `a`, above `u32::MAX`) are listed with the intended verdict and the reason | Names every layer test above, and each layer test names this one |
 
+### Record of the test plan (T2)
+
+For every row of the layer table: what was done, and the run before the fix. The failing output is in
+[`evidence/red-tests-before-the-fix.txt`](evidence/red-tests-before-the-fix.txt).
+
+| Layer | Test | Before the fix |
+| ----- | ---- | -------------- |
+| Wire, UDP | `it_should_parse_every_value_of_the_peers_wanted_field_unchanged` (`udp-protocol`), added; the quickcheck round-trip already covered any `i32` | Passes: the wire layer is right, and the test pins it |
+| Wire, HTTP | `it_should_parse_zero_and_a_count_as_the_numwant_param`, `it_should_leave_the_numwant_param_empty_when_the_query_does_not_have_it` and `it_should_fail_if_the_numwant_param_is_not_an_unsigned_32_bit_integer` (`http-protocol`), added | Passes: the parser already refuses `-1`, `-2`, `i32::MIN`, `1.1`, `a` and `4294967296` with a message that holds no source path |
+| Application, UDP | `it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers`, `it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm_and_the_tracker_limit`, `it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_and_not_register_the_peer` and `..._before_revealing_whether_the_torrent_is_whitelisted` (`udp-core` announce service), added. The unit table of the conversion function is added with T3, because the function does not exist yet | **Red** for four of them: `0` returns the other peers, `-2` and `i32::MIN` are accepted and register the peer, and a listed tracker answers "not whitelisted" before it looks at the value. The cap and default cases pass |
+| Application, HTTP | `it_should_translate_numwant_into_the_number_of_peers_wanted` gets the cases `0`, `1` and `u32::MAX` (`http-core`) | Passes: no production change on HTTP (T4) |
+| Domain | `it_should_return_no_peers_but_register_the_peer_and_count_the_swarm_when_zero_peers_are_wanted` and `it_should_remove_the_peer_and_return_no_peers_when_a_stopped_announce_wants_zero_peers` (`tracker-core`), added. The `from_client_request` test is rewritten with T3, because it tests the removed function | Pass: the domain already treats `Only(0)` as zero peers |
+| Delivery, UDP | `it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers`, `it_should_return_the_other_peers_when_the_client_wants_the_default_number_of_peers` and `it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_with_a_message_that_names_the_field_and_holds_no_source_path` (`udp-server` contract tests, real sockets), added | **Red** for zero and for the values below `-1`; the default passes |
+| Delivery, HTTP | `should_return_no_peers_but_the_swarm_counts_when_numwant_is_zero` added; `should_fail_when_the_numwant_param_is_invalid` gets `-2`, `-2147483648` and `4294967296` (`axum-http-server`) | Pass |
+| Parity | `tests/num_want_parity.rs`: the value table through both protocols, the absent-versus-default row, and the rows only HTTP can carry (`1.1`, `a`, `4294967296`) with the reason | **Red**: UDP accepts `i32::MIN` and `-2` and answers `0` with 74 peers; every other row agrees |
+
+Not added, with the reason: a `udp-server` handler-level test (the contract tests and the service tests already cover the
+same behavior at both sides of it), and a domain test with a negative value (the type cannot hold one).
+
 ### Boundary choice, as the bug-fix process requires
 
 The smallest deterministic maintained test that fails for the defect and passes for the fix is the `udp-core` unit table: it
@@ -342,7 +361,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | -- | ------ | ---- | ----------------------- |
 | T1 | DONE | Gather client evidence and confirm D1 to D5 | Done in `evidence/client-and-tracker-behavior.md` (open-source clients and trackers, with file and line; rtorrent's wire values read in `rakshasa/libtorrent`; closed-source clients out of scope by maintainer decision). The maintainer decided D1 to D5 on 2026-12-03 (see Decisions). |
-| T2 | TODO | Add the red tests, one set per layer | Follow the layer table in Regression Test Strategy: wire, application, domain, delivery integration and parity, each with its own tests and a counterpart comment naming the test in the neighboring layer. For every row record whether the test is added, already exists or is not needed, and why. The tests that can fail on today's code are shown failing for the right reason; record the output. |
+| T2 | DONE | Add the red tests, one set per layer | Follow the layer table in Regression Test Strategy: wire, application, domain, delivery integration and parity, each with its own tests and a counterpart comment naming the test in the neighboring layer. For every row record whether the test is added, already exists or is not needed, and why. The tests that can fail on today's code are shown failing for the right reason; record the output. |
 | T3 | TODO | UDP fallible conversion | Implement D1 to D3 in `udp-core`; remove `PeersWanted::from_client_request`. The refusal is a new `FromRequestError` variant carried by the existing `UdpAnnounceError::InvalidAnnounceRequest`, **not** a new `UdpAnnounceError` variant: `UdpAnnounceError` is `#[non_exhaustive]` and `udp-server` maps unknown variants to an internal failure (`packages/udp-server/src/error.rs`, `_ => internal_failure(..)`; `packages/udp-server/src/event.rs`, `unknown => Self::InternalServer(..)`), while `InvalidAnnounceRequest` already maps to the bad-request text and event, as for the negative byte counts. The text names the field and the value and holds no source path. |
 | T4 | TODO | HTTP verification | No HTTP production change (D4 keeps rejecting `numwant=-1`). Confirm the `numwant=0` behavior and the refusals of `-1` and `-2` with the new tests. |
 | T5 | TODO | Documentation | Fix the `udp-server` notice, the `numwant` row in the `axum-http-server` crate docs, and the `PeersWanted` and `AnnouncePolicy` doc comments; add the DEC-10 note; update the ADR inventory row. No register row: D2 and D4 chose rejection. |
@@ -389,6 +408,7 @@ commit with GPG.
 - 2026-12-03 17:13 UTC - Claude Code (Sonnet 5.5) - Maintainer decided D4 (option A, keep rejecting HTTP `numwant=-1`) and D5 (option A, root `tests/` crate plus table-driven tests in each layer); closed-source clients are out of scope; the maintainer asked to amend the inbound tolerance ADR to weigh evidence by client popularity, open source only - `ISSUE.md`
 - 2026-12-03 17:54 UTC - Claude Code (Opus 5.5) - Answered review rounds 1 and 2 of PR #3146 (da2ce7): BEP statements, error class, parity path through the HTTP parser, reproduction (Reproduced), stale HTTP docs, DEC-10 and #2246 citations, T1 done - `manual-verification-evidence.md`, `docs/pr-reviews/pr-3146-review/PR-REVIEW.md`
 - 2026-12-03 21:43 UTC - Claude Code (Opus 5.5) - Spec-only PR #3146 merged (maintainer and da2ce7 ACK); created issue #3173 and moved this spec to `docs/issues/open/3173-num-want-parity/` - `ISSUE.md`
+- 2026-12-11 13:06 UTC - Claude Code (Sonnet 5.5) - Implementation started on branch `3173-num-want-parity`: T2 done, the red tests for every layer and the red runs recorded - `evidence/red-tests-before-the-fix.txt`, `tests/num_want_parity.rs`
 
 ## Acceptance Criteria
 

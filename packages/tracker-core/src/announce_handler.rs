@@ -634,6 +634,90 @@ mod tests {
                     );
                 }
 
+                // Number of peers wanted, issue #3173.
+                //
+                // This is the domain layer. `PeersWanted` can only hold what the domain understands (as many as
+                // possible, or a count, `0` included), so there is no negative case to test here: a negative wire
+                // value is refused by the delivery layer before it gets here. Its counterparts are the conversion
+                // tests in `packages/udp-core/src/services/announce.rs` (UDP refuses the values below `-1` there) and
+                // the translation test in `packages/http-core/src/services/announce.rs` (`numwant` to `PeersWanted`).
+
+                #[tokio::test]
+                async fn it_should_return_no_peers_but_register_the_peer_and_count_the_swarm_when_zero_peers_are_wanted() {
+                    let ephemeral = public_tracker_configuration();
+                    let (announce_handler, _scrape_handler) = initialize_handlers(&ephemeral.config).await;
+
+                    for mut previously_announced_peer in [sample_peer_1(), sample_peer_2()] {
+                        announce_handler
+                            .handle_announcement(
+                                &sample_info_hash(),
+                                &mut previously_announced_peer,
+                                &peer_ip(),
+                                None,
+                                &PeersWanted::AsManyAsPossible,
+                            )
+                            .await
+                            .unwrap();
+                    }
+
+                    // `sample_peer_2` and `sample_peer_3` share a port, and the announce handler gives both the same
+                    // source IP, so they would be one peer. Use another port for the third.
+                    let mut peer = sample_peer_3();
+                    peer.peer_addr.set_port(8083);
+                    let announce_data = announce_handler
+                        .handle_announcement(&sample_info_hash(), &mut peer, &peer_ip(), None, &PeersWanted::only(0))
+                        .await
+                        .unwrap();
+
+                    assert_eq!(announce_data.peers, []);
+                    assert_eq!(announce_data.stats.complete + announce_data.stats.incomplete, 3);
+                }
+
+                #[tokio::test]
+                async fn it_should_remove_the_peer_and_return_no_peers_when_a_stopped_announce_wants_zero_peers() {
+                    let ephemeral = public_tracker_configuration();
+                    let (announce_handler, _scrape_handler) = initialize_handlers(&ephemeral.config).await;
+
+                    let mut previously_announced_peer = sample_peer_1();
+                    announce_handler
+                        .handle_announcement(
+                            &sample_info_hash(),
+                            &mut previously_announced_peer,
+                            &peer_ip(),
+                            None,
+                            &PeersWanted::AsManyAsPossible,
+                        )
+                        .await
+                        .unwrap();
+
+                    let mut leaving_peer = sample_peer_3();
+                    announce_handler
+                        .handle_announcement(
+                            &sample_info_hash(),
+                            &mut leaving_peer,
+                            &peer_ip(),
+                            None,
+                            &PeersWanted::AsManyAsPossible,
+                        )
+                        .await
+                        .unwrap();
+
+                    leaving_peer.event = torrust_tracker_primitives::AnnounceEvent::Stopped;
+                    let announce_data = announce_handler
+                        .handle_announcement(
+                            &sample_info_hash(),
+                            &mut leaving_peer,
+                            &peer_ip(),
+                            None,
+                            &PeersWanted::only(0),
+                        )
+                        .await
+                        .unwrap();
+
+                    assert_eq!(announce_data.peers, []);
+                    assert_eq!(announce_data.stats.complete + announce_data.stats.incomplete, 1);
+                }
+
                 mod it_should_update_the_swarm_stats_for_the_torrent {
 
                     use crate::announce_handler::PeersWanted;
