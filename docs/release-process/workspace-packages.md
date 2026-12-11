@@ -92,7 +92,8 @@ Before publishing, run the command again with the commit to be published in plac
 `torrust/develop`. If it lists a raise the changelog entry does not have, add it through a pull
 request. The merged commit of that pull request is then the commit to be published, and it can
 carry yet another raise: run the command against it too, and publish only a commit whose listing
-matches its changelog entry.
+matches its changelog entry. This check applies only to a package that keeps a changelog; for a
+package without one, the commit messages are the record and nothing blocks publication.
 
 A package gets no GitHub release, so record each raise (old floor, new floor, the policy as the
 reason, and the advisory identifier for a security raise) in the changelog entry of this release
