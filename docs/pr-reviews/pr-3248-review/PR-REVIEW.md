@@ -50,11 +50,11 @@ Its body only lists the same five findings.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3248-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3248-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3248-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3248-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3248-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3248-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3248-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3248-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3248-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3248-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -65,11 +65,11 @@ Its body only lists the same five findings.
 - Reviewer finding ID: NA
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4893808201
 - Concern: With the override on, `ip=192.0.2.1&ip=` succeeds because the parser reads only the first value, while the reverse order is rejected; the ADR, the inventory and the index state the rejection without that qualification.
-- Solution: Verified: `parse_peer_ip` calls `query.get_param(IP)` (`packages/http-protocol/src/v1/requests/announce.rs`), and `Query::get_param` returns only the first value of a repeated parameter (`packages/http-protocol/src/v1/query.rs`, doc test `param1=value1&param1=value2`); no open PR changes this. The Decision of the ADR states that only the first `ip` value is read and validated, and the 2026-12-11 Amendments entry of this PR names that sentence. The inventory row of the #2842 ADR and the index row describe which values are rejected, which stays true for the value that is read, so they are unchanged.
-- Current-tree verification: Read `parse_peer_ip` and `Query::get_param` on the branch (base `develop` at the merge of PR #3232); `gh-bot pr list --state open --search duplicate` lists no PR on duplicate parameters.
+- Solution: Verified: `extract_ip` calls `query.get_param(IP)` (`packages/http-protocol/src/v1/requests/announce.rs`), and `Query::get_param` returns only the first value of a repeated parameter (`packages/http-protocol/src/v1/query.rs`, doc test `param1=value1&param1=value2`); no open PR changes this. The Decision of the ADR states that only the first `ip` value is read and validated, and the 2026-12-11 Amendments entry of this PR names that sentence. The inventory row of the #2842 ADR and the index row describe which values are rejected, which stays true for the value that is read, so they are unchanged.
+- Current-tree verification: Read `extract_ip` and `Query::get_param` on the branch (base `develop` at the merge of PR #3232); `gh-bot pr list --state open --search duplicate` lists no PR on duplicate parameters.
 - Resolution reference: docs(adrs): [#3175] say that the first of repeated ip values is the one validated
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4893900940
 
 ### F2 - The loopback condition names the connection instead of the resolved client address
 
@@ -82,7 +82,7 @@ Its body only lists the same five findings.
 - Current-tree verification: Read `handle_announce`, `select_peer_ip_with_policy` and `external_ip_for_loopback_connection` in `packages/http-core/src/services/announce.rs` and `resolve_remote_client_addr` in `packages/http-protocol/src/v1/services/peer_ip_resolver.rs`.
 - Resolution reference: docs(adrs): [#3175] tie the external_ip replacement to the resolved client address
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4893901320
 
 ### F3 - Row A of the considered alternatives was changed
 
@@ -95,7 +95,7 @@ Its body only lists the same five findings.
 - Current-tree verification: `git show 41edc6d49:docs/adrs/20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md` and the branch show the same row A line; read the rule "The original date, the Alternatives Considered, the Evidence and the core decision never change" in `docs/adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md`.
 - Resolution reference: docs(adrs): [#3175] restore row A of the considered alternatives of the ip ADR
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4893901714
 
 ### F4 - The T2 row still says a later PR closes the issue
 
@@ -108,7 +108,7 @@ Its body only lists the same five findings.
 - Current-tree verification: Read the T2 row of the spec.
 - Resolution reference: docs(issues): [#3175] state the steps left after T2 and restore the 18:50 log entry
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4893902088
 
 ### F5 - The 18:50 log entry was rewritten with a later status
 
@@ -121,11 +121,13 @@ Its body only lists the same five findings.
 - Current-tree verification: `git show 41edc6d49:docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md | grep '^- 2026-12-11 18:50'` matches the line on the branch.
 - Resolution reference: docs(issues): [#3175] state the steps left after T2 and restore the 18:50 log entry
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4893902466
 
 ## Processing Log
 
 - 2026-12-11 20:58 UTC - Started audit before the first reply. Review 6306384142 by `claude[bot]` is not from a listed reviewer account and was not processed; the maintainer is told. The CodeRabbit issue comment 7634546568 is its walkthrough and holds no finding.
+- 2026-12-11 21:06 UTC - The fixes and this audit were pushed (head after `docs(issues): [#3175] state the steps left after T2 and restore the 18:50 log entry`); replied to F1 to F5 between 21:06:00 and 21:06:08 UTC and recorded the reply URLs. Correction: the pushed record named the function `parse_peer_ip` in F1; the function is `extract_ip`, fixed in this update. The threads are resolved after the validator runs.
+- 2026-12-11 21:06 UTC - The validator exited 0 (5 rows, 0 failures). All five threads are resolved: the bot resolved two, and three were already resolved when it ran (no other account was asked to). A GraphQL refresh shows no unresolved review thread on the pull request.
 
 ## Completion Rules
 
