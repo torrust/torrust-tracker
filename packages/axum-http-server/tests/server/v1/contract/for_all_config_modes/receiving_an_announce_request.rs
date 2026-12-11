@@ -274,6 +274,7 @@ async fn it_should_return_distinct_failure_reasons_for_non_literal_peer_ip_param
 
     // Act / Assert
     for (ip, expected_failure_reason) in [
+        ("", "The announce ip parameter must be an IPv4 or IPv6 literal"),
         ("localhost", "DNS names are not supported for the announce ip parameter"),
         ("tracker", "DNS names are not supported for the announce ip parameter"),
         ("example.com", "DNS names are not supported for the announce ip parameter"),

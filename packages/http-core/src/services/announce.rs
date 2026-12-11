@@ -51,7 +51,7 @@ pub struct AnnounceService {
 }
 
 /// Controls whether an HTTP announce may override its peer IP with BEP 3's
-/// non-empty `ip` parameter. Enabling this trusts client-supplied addresses.
+/// `ip` parameter (an IP literal; an empty `ip=` is rejected). Enabling this trusts client-supplied addresses.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct PeerIpSelectionPolicy {
     use_ip_from_query_string: bool,
@@ -277,7 +277,7 @@ impl AnnounceService {
         connection_peer_ip: std::net::IpAddr,
     ) -> Result<std::net::IpAddr, HttpAnnounceError> {
         match &announce_request.ip {
-            PeerIp::Absent | PeerIp::Empty => Ok(Self::external_ip_for_loopback_connection(
+            PeerIp::Absent => Ok(Self::external_ip_for_loopback_connection(
                 peer_ip_selection_policy,
                 connection_peer_ip,
             )),
@@ -286,7 +286,7 @@ impl AnnounceService {
             }
             PeerIp::Literal(ip) => Ok(*ip),
             PeerIp::DnsName => Err(HttpAnnounceError::PeerIpDnsNameUnsupported),
-            PeerIp::Invalid => Err(HttpAnnounceError::PeerIpInvalid),
+            PeerIp::Empty | PeerIp::Invalid => Err(HttpAnnounceError::PeerIpInvalid),
         }
     }
 
@@ -671,14 +671,12 @@ mod tests {
         }
     }
 
-    #[rstest]
-    #[case::absent(PeerIp::Absent)]
-    #[case::empty(PeerIp::Empty)]
-    fn it_should_select_the_connection_address_for_an_absent_or_empty_peer_ip(#[case] peer_ip: PeerIp) {
+    #[test]
+    fn it_should_select_the_connection_address_for_an_absent_peer_ip() {
         // Arrange
         let connection_ip = localhost();
         let request = Announce {
-            ip: peer_ip,
+            ip: PeerIp::Absent,
             ..sample_announce_request()
         };
 
@@ -689,12 +687,8 @@ mod tests {
         assert_eq!(selected.unwrap(), connection_ip);
     }
 
-    #[rstest]
-    #[case::absent(PeerIp::Absent)]
-    #[case::empty(PeerIp::Empty)]
-    fn it_should_replace_a_loopback_connection_address_with_the_external_ip_for_an_absent_or_empty_peer_ip(
-        #[case] peer_ip: PeerIp,
-    ) {
+    #[test]
+    fn it_should_replace_a_loopback_connection_address_with_the_external_ip_for_an_absent_peer_ip() {
         // Arrange
         let external_ip = ip("203.0.113.195");
         let policy = PeerIpSelectionPolicy {
@@ -702,7 +696,7 @@ mod tests {
             external_ip: Some(external_ip),
         };
         let request = Announce {
-            ip: peer_ip,
+            ip: PeerIp::Absent,
             ..sample_announce_request()
         };
 
@@ -766,6 +760,26 @@ mod tests {
         // Assert
         assert!(
             matches!(selected, Err(HttpAnnounceError::PeerIpDnsNameUnsupported)),
+            "unexpected result: {selected:?}"
+        );
+    }
+
+    #[rstest]
+    #[case::overrides_enabled(PeerIpSelectionPolicy::enabled())]
+    #[case::overrides_disabled(PeerIpSelectionPolicy::disabled())]
+    fn it_should_reject_an_empty_peer_ip_under_any_override_policy(#[case] policy: PeerIpSelectionPolicy) {
+        // Arrange
+        let request = Announce {
+            ip: PeerIp::Empty,
+            ..sample_announce_request()
+        };
+
+        // Act
+        let selected = AnnounceService::select_peer_ip_with_policy(policy, &request, localhost());
+
+        // Assert
+        assert!(
+            matches!(selected, Err(HttpAnnounceError::PeerIpInvalid)),
             "unexpected result: {selected:?}"
         );
     }

@@ -31,7 +31,7 @@ pub struct HttpTracker {
     #[serde(default = "HttpTracker::default_tracker_usage_statistics")]
     pub tracker_usage_statistics: bool,
 
-    /// Whether to trust a non-empty BEP 3 `ip` query parameter as the peer
+    /// Whether to trust a BEP 3 `ip` query parameter (an IP literal) as the peer
     /// address. Defaults to `false` because enabling it allows clients to
     /// spoof peer addresses; use only in a controlled, trusted deployment.
     #[serde(default = "HttpTracker::default_use_ip_from_query_string")]
