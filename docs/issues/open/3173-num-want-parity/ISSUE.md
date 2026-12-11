@@ -9,7 +9,7 @@ github-issue: 3173
 spec-path: docs/issues/open/3173-num-want-parity/ISSUE.md
 branch: "3173-num-want-parity"
 related-pr: null
-last-updated-utc: "2026-12-11 14:27"
+last-updated-utc: "2026-12-11 16:38"
 semantic-links:
   skill-links:
     - create-issue
@@ -368,7 +368,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T3 | DONE | UDP fallible conversion | Implement D1 to D3 in `udp-core`; remove `PeersWanted::from_client_request`. The refusal is a new `FromRequestError` variant carried by the existing `UdpAnnounceError::InvalidAnnounceRequest`, **not** a new `UdpAnnounceError` variant: `UdpAnnounceError` is `#[non_exhaustive]` and `udp-server` maps unknown variants to an internal failure (`packages/udp-server/src/error.rs`, `_ => internal_failure(..)`; `packages/udp-server/src/event.rs`, `unknown => Self::InternalServer(..)`), while `InvalidAnnounceRequest` already maps to the bad-request text and event, as for the negative byte counts. The text names the field and the value and holds no source path. |
 | T4 | DONE | HTTP verification | No HTTP production change (D4 keeps rejecting `numwant=-1`). Confirm the `numwant=0` behavior and the refusals of `-1` and `-2` with the new tests. |
 | T5 | DONE | Documentation | Fix the `udp-server` notice, the `numwant` row in the `axum-http-server` crate docs, and the `PeersWanted` and `AnnouncePolicy` doc comments; add the DEC-10 note; update the ADR inventory row. No register row: D2 and D4 chose rejection. |
-| T6 | IN_PROGRESS | Verification and close-out (M3 over UDP with a real client is outstanding) | Green tests, like-for-like recheck of the reproduction, `linter all`, acceptance review, completion review. |
+| T6 | DONE | Verification and close-out | Green tests, like-for-like recheck of the reproduction, `linter all`, acceptance review, completion review. |
 
 ## Commit Points
 
@@ -418,6 +418,7 @@ commit with GPG.
 - 2026-12-11 13:20 UTC - Claude Code (Sonnet 5.5) - T6 done: completion review recorded (no retrospective needed); the acceptance criteria stay unticked for the task reviewer
 - 2026-12-11 13:34 UTC - Claude Code (Sonnet 5.5) - Review of PR 3223: M3 reopened as BLOCKED, because it names a real client over UDP and aria2 (HTTP only) and `tracker_client` do not satisfy it; T6 is back to IN_PROGRESS until that run exists. The curl lines of the recheck evidence were quoted.
 - 2026-12-11 14:27 UTC - Claude Code (Sonnet 5.5) - Review of PR 3223 (da2ce7): the description of PR 3223 now says `Related to #3173` instead of `Closes #3173` and states that M3 is blocked, so merging it does not close the issue while M3 is open. The close-up pull request closes the issue once M3 has run or the maintainer accepts the gap in writing. This is the author's conservative choice, pending the maintainer's decision.
+- 2026-12-11 16:38 UTC - Claude Code (Sonnet 5.5) - Maintainer decision on M3, given in chat in this implementation session on 2026-12-11: M3 does not need a real UDP client, because it mixes a smoke test with a survey of what clients send, which are different goals; the fix is verified by the value-table tests and by V2, and the real-client observation (aria2 sends `numwant=0` on `stopped`) is client-inventory evidence. M3 is reworded and marked DONE, T6 is DONE, and PR 3223 says `Closes #3173` again. This supersedes the two progress-log entries above that kept M3 BLOCKED and the pull request at `Related to #3173`; they stay as the history. No real UDP client run exists.
 
 ## Acceptance Criteria
 
@@ -457,7 +458,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1 | Reproduce the zero disagreement before the fix | Run the tracker (`run-tracker-locally`); announce four leechers over UDP to one torrent; announce a fifth peer over UDP with `num_want = 0`, then a sixth peer over HTTP with `numwant=0` (the V1 steps) | Before: UDP lists peers, HTTP lists none. After: both list none | DONE (before: Reproduced; after: Fixed) | `manual-verification-evidence.md` sections V1 and V2 |
 | M2 | Default and negative values over UDP | Same swarm; UDP announces with `num_want` of `-1`, `-2` and `i32::MIN` | `-1` lists peers; `-2` and `i32::MIN` get an error packet | DONE (before: `-2` and `i32::MIN` accepted; after: error packet) | `manual-verification-evidence.md` sections V1 and V2 |
-| M3 | A real client on `stopped` | Start and stop a real client (for example Transmission or qBittorrent) against the local tracker over UDP | The `stopped` announce succeeds, the peer is removed, the response holds no peers | BLOCKED (no UDP-capable real client is installed here: aria2 ran over HTTP and `tracker_client` ran over UDP, and neither is the specified scenario; the maintainer or a machine with Transmission or qBittorrent must run it) | `manual-verification-evidence.md` section V3 |
+| M3 | Behaviour on `stopped` and zero peers (smoke test, not a client survey) | Over UDP: `tracker_client` announces `started` and then `stopped` with `--peers-wanted=0` against the local tracker (V2). Over HTTP: a real client, aria2, starts and quits against it (V3) | The `stopped` announce succeeds, the peer is removed, the response holds no peers | DONE. The UDP half ran with `tracker_client`, not a real client; the original wording asked for a real UDP client such as Transmission or qBittorrent, which was not run. The maintainer decided on 2026-12-11 that it is not needed: the fix is checked by value-table tests and V2, and what real clients send is client-inventory evidence for the ADR, a different goal | `manual-verification-evidence.md` sections V2 and V3 |
 
 Notes: manual verification is mandatory and is a real use of the tracker, not a rerun of the
 automated tests. Record the toolchain or runtime for every command result. Create
@@ -512,7 +513,7 @@ None planned.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not needed`. M3 over UDP with a real client is still outstanding (see the progress log). The implementation followed the spec's tasks T2 to T6 without a change of design or scope. Two small surprises were handled in the work itself and need no separate record: the clippy-pedantic `assert_is_empty` rule rejected the first commit of the red tests (rewritten as `assert_eq!(.., [])`), and two sample peers collided on the same address in a domain test (fixed by giving one a distinct port).
+- Retrospective: `Not needed`. M3 was reworded by the maintainer's decision of 2026-12-11 (see the progress log); no real UDP client was run. The implementation followed the spec's tasks T2 to T6 without a change of design or scope. Two small surprises were handled in the work itself and need no separate record: the clippy-pedantic `assert_is_empty` rule rejected the first commit of the red tests (rewritten as `assert_eq!(.., [])`), and two sample peers collided on the same address in a domain test (fixed by giving one a distinct port).
 - If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md`
   in this directory; otherwise record in the progress log why none was needed.
 
