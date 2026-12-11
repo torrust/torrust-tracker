@@ -63,11 +63,12 @@ One row for each independent concern, from the review of `coderabbitai[bot]` (re
 - Current-tree verification: `parse_non_zero_port` in `console/tracker-client/src/console/clients/unified/udp.rs` bails on port 0; read scenario M1 in `docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md`.
 - Resolution reference: docs(issues): use a packet tool for the UDP port 0 manual check
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4891536393
 
 ## Processing Log
 
 - 2026-12-11 17:37 UTC - Started audit before the first reply. Review 6303333610 by `claude[bot]` is a notice that automated review is disabled for forks, from an account that is not a listed reviewer; not processed, and the maintainer is told. CodeRabbit comment 7628976701 is its "review in progress" placeholder and carries no finding.
+- 2026-12-11 17:41 UTC - Fix and audit pushed (after "docs(pr-reviews): [PR 3231] add review audit record"); replied to F1 and recorded its reply URL. The thread is resolved after the validator runs.
 
 ## Completion Rules
 
