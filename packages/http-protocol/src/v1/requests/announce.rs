@@ -191,8 +191,10 @@ pub struct Announce {
     /// The number of bytes left to download by the peer.
     pub left: Option<NumberOfBytes>,
 
-    /// The event that the peer is reporting. It can be `Started`, `Stopped` or
-    /// `Completed`.
+    /// The event that the peer is reporting. It can be `Started`, `Stopped`,
+    /// `Completed` or `Empty`. `Empty` is what the tracker reads from `event=`
+    /// (the key present with an empty value) and from `event=empty`; both mean
+    /// the same as an absent key (`None`): a regular announce. See [`Event`].
     pub event: Option<Event>,
 
     /// Whether the response should be in compact mode or not.
@@ -254,10 +256,18 @@ pub enum ParseAnnounceQueryError {
     MalformedIpEncoding,
 }
 
-/// The event that the peer is reporting: `started`, `completed` or `stopped`.
+/// The event that the peer is reporting.
 ///
-/// If the event is not present or empty that means that the peer is just
-/// updating its status. It's one of the announcements done at regular intervals.
+/// Accepted values of the `event` key: `started`, `completed`, `stopped`, the
+/// word `empty`, and the empty string (`event=`). Anything else is refused.
+///
+/// BEP 3 says the key "maps to `started`, `completed`, or `stopped` (or
+/// `empty`, which is the same as not being present)". The sentence is
+/// ambiguous; the tracker reads it as allowing both the word `empty` and the
+/// empty string, so both are specification-allowed (not a registered
+/// tolerance). They parse to [`Event::Empty`], which means the same as an
+/// absent key: the peer is just updating its status, one of the announcements
+/// done at regular intervals. See issue #3187.
 ///
 /// Refer to [BEP 03. The `BitTorrent Protocol` Specification](https://www.bittorrent.org/beps/bep_0003.html)
 /// for more information.
@@ -273,8 +283,9 @@ pub enum Event {
     /// No `completed` is sent if the file was complete when started.
     Completed,
 
-    /// It is the same as not being present. If not present, this is one of the
-    /// announcements done at regular intervals.
+    /// The word `empty` or the empty string (`event=`). It is the same as not
+    /// being present. If not present, this is one of the announcements done at
+    /// regular intervals.
     Empty,
 }
 
@@ -286,7 +297,9 @@ impl FromStr for Event {
             "started" => Ok(Self::Started),
             "stopped" => Ok(Self::Stopped),
             "completed" => Ok(Self::Completed),
-            "empty" => Ok(Self::Empty),
+            // BEP 3: "or `empty`, which is the same as not being present". Read as
+            // allowing both the word and the empty string (`event=`); see issue #3187.
+            "" | "empty" => Ok(Self::Empty),
             _ => Err(ParseAnnounceQueryError::InvalidParam {
                 param_name: EVENT.to_owned(),
                 param_value: raw_param.to_owned(),
@@ -777,6 +790,34 @@ mod tests {
                     numwant: Some(50),
                 }
             );
+        }
+
+        #[test]
+        fn it_should_read_an_empty_event_value_and_the_word_empty_as_the_empty_event() {
+            // Arrange
+            let mandatory_params = vec![
+                (INFO_HASH, "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0"),
+                (PEER_ID, "-RC3000-000000000001"),
+                (PORT, "17548"),
+            ];
+
+            // Act / Assert
+            for (event, expected) in [
+                (None, None),
+                (Some(""), Some(Event::Empty)),
+                (Some("empty"), Some(Event::Empty)),
+                (Some("started"), Some(Event::Started)),
+            ] {
+                let mut params = mandatory_params.clone();
+                if let Some(event) = event {
+                    params.push((EVENT, event));
+                }
+                let raw_query = Query::from(params).to_string();
+
+                let announce = Announce::try_from(raw_query.parse::<Query>().unwrap()).unwrap();
+
+                assert_eq!(announce.event, expected, "event param {event:?}");
+            }
         }
 
         #[test]
