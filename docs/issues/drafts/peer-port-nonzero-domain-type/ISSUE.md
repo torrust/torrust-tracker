@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md
 branch: "port-nonzero-domain-type-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 22:32"
+last-updated-utc: "2026-12-11 23:04"
 semantic-links:
   skill-links:
     - create-issue
@@ -69,12 +69,14 @@ the fallible conversion into the new domain type. It must not block #3169.
 
 ### The problem today
 
-Verified on `torrust/develop` at `84799a430` (fetched 2026-12-11), and on the unmerged local branch `3169-announce-port-zero-udp-http-parity` for the #3169 changes.
+Verified on `torrust/develop` at `84799a430` (fetched 2026-12-11), and on the local branch `3169-announce-port-zero-udp-http-parity` for the #3169 changes, which merged afterwards (PR #3236, `6d001485d`).
 
 The names from that branch (the errors `FromRequestError::ZeroPort` and `HttpAnnounceError::PortZero`,
-the test file `tests/protocol/announce_port_parity.rs`, and the post-fix "V2 recheck" in its
-manual-verification evidence) are **provisional**: they are not on `develop` or in the #3169
-specification yet, and could change before #3169 merged. Task T0 re-checks them against the merged code.
+the test file `tests/protocol/announce_port_parity.rs`, and the post-fix "Recheck After the Fix" in its
+manual-verification evidence) were taken from the #3169 branch before it merged. They are now on
+`develop` (at `6d001485d`: `packages/udp-core/src/peer_builder.rs`, `packages/http-core/src/services/announce.rs`,
+`tests/protocol/announce_port_parity.rs`) and in the archived #3169 spec, but this spec's text was not re-read
+against them. Task T0 re-checks them against `develop`.
 
 **1. The UDP wire type carries a domain rule.** `packages/udp-protocol/src/common.rs`:
 
@@ -280,8 +282,8 @@ the rule into a type.
 
 ## Regression Test Strategy
 
-Not applicable (not a bug). The #3169 parity test (`tests/protocol/announce_port_parity.rs` on the
-branch of issue #3169) must keep passing unchanged: it is the behavioral guard of this refactor.
+Not applicable (not a bug). The #3169 parity test (`tests/protocol/announce_port_parity.rs`, merged
+with issue #3169) must keep passing unchanged: it is the behavioral guard of this refactor.
 
 ## Implementation Plan
 
@@ -351,6 +353,7 @@ the narrow affected scope, and sign every commit with GPG.
 - 2026-12-11 20:10 UTC - Claude Code (Claude Opus 5.5) - PR #3231 review round 4 (CodeRabbit): AC7 and T3 add
   a REST adapter test with literal IPv4 and IPv6 `peer_addr` strings - this file
 - 2026-12-11 22:32 UTC - Claude Code (Claude Sonnet 5.5) - PR #3250 review (CodeRabbit): #3169 merged (PR #3236), so T0 is TODO instead of BLOCKED, the risk line and the checkpoint say so, and the provisional names are still to be re-checked by T0 against `develop`.
+- 2026-12-11 23:04 UTC - Claude Code (Claude Sonnet 5.5) - PR #3250 review (da2ce7, approved, one minor finding): the background paragraph, the regression-test note and the M1 row no longer call the #3169 names provisional or unmerged; they say the names are on `develop` and that T0 re-checks this spec against them.
 
 ## Acceptance Criteria
 
@@ -394,7 +397,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1  | UDP announce with port 0 on a running tracker | Run the tracker locally. With a packet tool (the tracker client cannot be used: `parse_non_zero_port` in `console/tracker-client/src/console/clients/unified/udp.rs` refuses port 0 before sending), send a BEP 15 connect request, take the connection id from the reply, then send an announce with that connection id and `port = 0`. The check runs after authentication since #3169, so a valid connection id is needed. #3169's evidence (V2 recheck, provisional) does this with Python's standard library (`struct`, `socket`) | BEP 15 error packet whose message names `port`, same text as after #3169 | TODO | `manual-verification-evidence.md` section V1 |
+| M1  | UDP announce with port 0 on a running tracker | Run the tracker locally. With a packet tool (the tracker client cannot be used: `parse_non_zero_port` in `console/tracker-client/src/console/clients/unified/udp.rs` refuses port 0 before sending), send a BEP 15 connect request, take the connection id from the reply, then send an announce with that connection id and `port = 0`. The check runs after authentication since #3169, so a valid connection id is needed. #3169's evidence ("Recheck After the Fix", V2) does this with Python's standard library (`struct`, `socket`) | BEP 15 error packet whose message names `port`, same text as after #3169 | TODO | `manual-verification-evidence.md` section V1 |
 | M2  | HTTP announce with port 0 on a running tracker | `curl` an announce URL with `port=0` | Bencoded `failure reason` naming the port, same text as after #3169 | TODO | `manual-verification-evidence.md` section V2 |
 | M3  | Normal announces still work | Announce with ports 1 and 65535 over both protocols, then a second peer announces | The second peer receives the first with the announced port | TODO | `manual-verification-evidence.md` section V3 |
 
