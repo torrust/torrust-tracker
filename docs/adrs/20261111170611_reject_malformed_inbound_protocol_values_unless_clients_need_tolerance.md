@@ -166,7 +166,7 @@ protocols in its own issue; this ADR does not change any of them.
 | Announce `port` = 0 | rejected at the conversion into a peer (`FromRequestError::ZeroPort` in `udp-core`); the wire parser accepts it, as BEP 15 allows (it rejected it before #3169) | rejected at the conversion into a peer (`HttpAnnounceError::PortZero` in `http-core`; accepted before #3169, so the peer was stored and returned as `ip:0`) | Consistent since issue [#3169](https://github.com/torrust/torrust-tracker/issues/3169): both protocols refuse at the first project-owned conversion (rules 6 and 7). No tolerance is registered: the one report found (a libtorrent bug report through Deluge 1.3.15, `port=0` on IPv6 announces, not verified against the client source) describes a client bug in an old version, not a client that needs port 0. The event check (`0..=3`) in the UDP parser mirrors BEP 15 |
 | Announce `num_want` / `numwant` | refuses a value below `-1`; `-1` is the BEP 15 default, `0` asks for no peers, a positive value is capped at the tracker limit and never refused (`peer_builder::peers_wanted` in `udp-core`; before issue #3173: any `i32`, with zero and negative meaning as many as possible) | `u32` only, so every negative value is rejected, `-1` included; `0` asks for no peers (`PeersWanted::only`) | Settled by issue #3173. Both protocols agree on zero and on the refusal of `-2` and below; the one difference is the literal `-1`, the BEP 15 default over UDP and refused over HTTP, where no client was found that sends it (decision D4). No tolerance was chosen, so the register has no row for it |
 | Announce event outside the defined set | rejected | rejected | Consistent |
-| Announce `ip` that is not an IP address | field ignored always | rejected (`PeerIpDnsNameUnsupported`, `PeerIpInvalid`); an absent or empty value uses the connection IP | Not a leniency on HTTP today. [The `ip` ADR](20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md) records an older policy, a silent fallback to the connection IP; the code now rejects. The difference between that ADR and the code needs its own follow-up; no metric |
+| Announce `ip` that is not an IP address | field ignored always | rejected (`PeerIpDnsNameUnsupported`, `PeerIpInvalid`), an empty `ip=` included; an absent `ip` uses the resolved client address | The `ip` field has no tolerance left, the empty value included, so it has no row in the register of tolerances. [The `ip` ADR](20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md) was amended to say so (issue #3175); no metric |
 | Scrape above the info-hash cap | extra hashes dropped | extra hashes dropped | Recorded in [the scrape cap ADR](20261005124222_cap_scrape_info_hashes_per_protocol.md); no metric |
 
 ## Alternatives Considered
@@ -257,6 +257,10 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
   `port=0` on IPv6 announces, not verified against the client source) describes a client bug in an old version, not a
   client that needs port 0. For such a client the change is real but bounded: HTTP now answers those IPv6 announces with
   a failure reason instead of peers, and UDP already refused them.
+- **2026-12-11, issue #3175.** The inventory row for the announce `ip` said that an absent or empty value uses the
+  connection IP and that the difference between the `ip` ADR and the code needed a follow-up. The follow-up is done:
+  an empty `ip=` is rejected, the `ip` ADR is amended, and the row now says the field has no tolerance left. The
+  decision and the rules are unchanged.
 
 ## References
 
