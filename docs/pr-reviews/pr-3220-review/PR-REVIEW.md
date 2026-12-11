@@ -66,10 +66,12 @@ read the follow-up comment from its start and end only and took it for an acknow
 | F12 | review-finding:pr-3220-f12 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | RESOLVED |
 | F13 | review-finding:pr-3220-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3220-f14 | coderabbitai[bot] | Nit | documentation | RE_RAISE_OF:F1 | FIXED | RESOLVED |
+| F15 | review-finding:pr-3220-f15 | coderabbitai[bot] | Nit | documentation | RE_RAISE_OF:F14 | NO_ACTION | RESOLVED |
 
 F11 to F13 come from da2ce7's review 6299982294 on the third head, which approves the PR; F14 is
 CodeRabbit's acceptance comment 4888527929 (review 6299687803) in the F1 thread, which asks only for
 the validator run. I missed review 6299982294 at first because my poller was stopped after the ACK.
+F15 is CodeRabbit's reply 4890386196 (review 6302097772), written against the head before the reply URLs were pushed.
 
 ## Finding Details
 
@@ -255,6 +257,19 @@ the validator run. I missed review 6299982294 at first because my poller was sto
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3220#discussion_r4890350532
 
+### F15 - CodeRabbit could not find the validator result or F14's reply URL
+
+- PR number: 3220
+- Source review ID: 6302097772
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3220#pullrequestreview-6302097772
+- Concern: Comment 4890386196 says that in its checkout the Processing Log has no validator result and F14's reply URL is `N/A`, and asks for the updated audit to be pushed.
+- Solution: No change. The comment was written against the head before the reply-URL commit; that commit, already on the branch, records the validator result in the Processing Log and F14's reply URL. Replied with where to read both.
+- Current-tree verification: Read the record at the pushed head: the 16:08 UTC log entry gives the result and F14 cites its reply URL; the validator passes (14 rows, 0 failures) on it.
+- Resolution reference: docs(pr-reviews): [#3220] record the reply URLs of the third review round
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3220#discussion_r4890410351
+
 ## Processing Log
 
 - 2026-12-11 12:50 UTC - Started audit. F1 recorded from CodeRabbit review 6298877393; `claude[bot]` review 6298805363 not processed.
@@ -263,6 +278,7 @@ the validator run. I missed review 6299982294 at first because my poller was sto
 - 2026-12-11 13:40 UTC - Pushed the fixes of this round, replied on the nine comments, resolved the threads and recorded the reply URLs.
 - 2026-12-11 16:05 UTC - Correction to the 13:40 UTC entry: it was written before the push it describes. The facts I can show: the fix commits are dated 13:30:40Z and 13:32:22Z, the nine replies were posted at 13:36 UTC, and the commit that records the reply URLs is dated 13:37:29Z; I have no recorded push time for it. Recorded F11 to F14 (da2ce7 review 6299982294 and CodeRabbit comment 4888527929), fixed in the test and doc commit of this round.
 - 2026-12-11 16:08 UTC - The fix commits of this round were pushed before the replies. Replied on the four comments, resolved the three open threads and recorded the reply URLs; the validator passes (14 rows, 0 failures).
+- 2026-12-11 16:12 UTC - Recorded F15 (CodeRabbit comment 4890386196, written against the head before the reply-URL commit), replied with where the validator result and F14's reply URL are, and ran the validator again.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
