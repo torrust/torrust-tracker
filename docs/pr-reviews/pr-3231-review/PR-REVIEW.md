@@ -44,7 +44,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-One row for each independent concern, from the reviews of `coderabbitai[bot]` (review 6303404030) and da2ce7 (reviews 6304130218 and 6305465057), and `coderabbitai[bot]` (review 6305709582).
+One row for each independent concern, from the reviews of `coderabbitai[bot]` (review 6303404030) and da2ce7 (reviews 6304130218 and 6305465057), and `coderabbitai[bot]` (reviews 6305709582 and 6305825442).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -64,6 +64,7 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 | F14 | review-finding:pr-3231-f14 | da2ce7 | Suggestion | metadata | ORIGINAL | FOLLOW_UP | OPEN |
 | F15 | review-finding:pr-3231-f15 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3231-f16 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3231-f17 | coderabbitai[bot] | Minor | other | RE_RAISE_OF:F16 | NO_ACTION | SUPERSEDED |
 
 ## Finding Details
 
@@ -275,6 +276,19 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893346065
 
+### F17 - The two skills disagree on rewriting a pushed log entry
+
+- PR number: 3231
+- Source review ID: 6305709582
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893285920
+- Concern: A follow-up on the F16 thread (comment https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893368025, review 6305825442; the thread is cited by its root comment because GitHub attaches every reply to the root), reviewed at the commit "docs(pr-reviews): [PR 3231] audit review round 4": F16's reply URL was still a placeholder, the validator had not run, and process-pr-review (restore a rewritten log entry) conflicts with open-pull-request (no branch commit id in a durable record).
+- Solution: No change in this PR. The placeholder was replaced in the next commit, "docs(pr-reviews): [PR 3231] record the round 4 replies", after the validator passed. Reconciling the two skills changes agent files, which a review finding cannot ask for here; the maintainer is told.
+- Current-tree verification: `grep -c pending` on this record prints 0; the validator reports 0 failures; the commit-id check prints nothing.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893387976
+- Follow-up PR URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893387976
+
 ## Processing Log
 
 - 2026-12-11 17:37 UTC - Started audit before the first reply. Review 6303333610 by `claude[bot]` is a notice that automated review is disabled for forks, from an account that is not a listed reviewer; not processed, and the maintainer is told. CodeRabbit comment 7628976701 is its "review in progress" placeholder and carries no finding.
@@ -284,6 +298,7 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - 2026-12-11 19:58 UTC - Round 3: da2ce7 approved the head "docs(issues): record the maintainer's decisions on the peer port spec" (review 6305465057) with six non-blocking findings, F9 to F14. F5's verification command is corrected in place (F12). F14 needs a comment by the maintainer and stays open. Fixes and audit pushed (after "docs(pr-reviews): [PR 3231] audit review round 3"); replied on each thread and recorded the reply URLs. This push makes the ACKs of josecelano and da2ce7 on that head stale; the maintainer is told.
 - 2026-12-11 20:11 UTC - Correction (F16): the round 2 entry was rewritten in place. Its two branch commit ids were replaced by the commit subject "docs(pr-reviews): [PR 3231] record the round 1 reply" and by "that head", because the open-pull-request skill forbids a PR-branch commit id in a durable record. This supersedes the F11 correction's choice to keep the entry as written.
 - 2026-12-11 20:11 UTC - Round 4: `coderabbitai[bot]` review 6305709582 with two findings, F15 and F16, both fixed. Fixes and audit pushed (after "docs(pr-reviews): [PR 3231] audit review round 4"); replied on each thread and recorded the reply URLs.
+- 2026-12-11 20:18 UTC - Round 5: `coderabbitai[bot]` review 6305825442 is a follow-up on the F16 thread, recorded as F17 (re-raise, no change). The conflict between the process-pr-review and open-pull-request skills goes to the maintainer.
 
 ## Completion Rules
 
