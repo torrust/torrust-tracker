@@ -256,8 +256,8 @@ head with the commit `docs(pr-reviews): [PR 3248] record the round 3 reply URLs 
 - Reviewer finding ID: NA
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894566452
 - Concern: The "what would change the decision again" bullets said evidence from a named client restores the empty-`ip=` tolerance, while rule 3 of the #2842 ADR counts only open-source clients and weighs evidence by how widely the client is used.
-- Solution: The first and third bullets, in the ADR and in the spec's Decision History (the two stay equal), say that such evidence triggers a decision under rule 3 of the #2842 ADR, and that only if that decision restores the tolerance does it become a register row and a new history row.
-- Current-tree verification: Read rule 3 of `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md` and the changed bullets; `diff` of the two Decision History sections prints nothing.
+- Solution: The first bullet, in the ADR and in the spec's Decision History, says that such evidence triggers a decision under rule 3 of the #2842 ADR, and that only if that decision restores the tolerance does it become a register row and a new history row. The third bullet points to the first and is unchanged. The two lists are not copies of each other (the spec's second bullet points to open question 5), so each got the same change to its first bullet; the spec's change is in `docs(issues): [#3175] route new client evidence through the #2842 policy in the spec too`.
+- Current-tree verification: Read rule 3 of `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md` and the changed first bullet in both files.
 - Resolution reference: docs(adrs): [#3175] route new client evidence through the policy of the #2842 ADR
 - Follow-up PR URL: NA
 - Reply URL: pending
@@ -299,6 +299,7 @@ head with the commit `docs(pr-reviews): [PR 3248] record the round 3 reply URLs 
 - 2026-12-11 21:58 UTC - The fixes and the F7 to F12 rows were pushed (head after `docs(adrs): [#3175] say whose records the 2026-12-03 history rows cite`); replied to F7 to F12 between 21:58:19 and 21:58:29 UTC and recorded the reply URLs. F10 was fixed outside the tree by the description edit of the session that owns the PR, so its reply is its resolution reference. The threads are resolved after the validator runs.
 - 2026-12-11 21:59 UTC - The validator exited 0 (12 rows, 0 failures); `josecelano-bot` resolved the six threads of F7 to F12, and a GraphQL refresh shows no unresolved review thread on the pull request.
 - 2026-12-11 22:11 UTC - Round 4: added F13 to F16 (CodeRabbit, review 6307402018) before the replies. Correction (F15): the F11 Solution, written in round 3, said the R2 binary was built at 20:48:29 UTC; that is the time of the announce run, and the binary was built before it. The F11 Solution was edited for this only.
+- 2026-12-11 22:15 UTC - Correction (F14), before any reply: the F14 entry said the bullets of the ADR and the spec stay equal and that a `diff` prints nothing; the two lists differ by design, the fix of the spec's bullet came in a second commit, and the entry now says so.
 
 ## Completion Rules
 
