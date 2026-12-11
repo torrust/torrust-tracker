@@ -269,18 +269,19 @@ specification is merged. The maintainer answered D1 to D5 on 2026-12-09.
 - 2026-12-09 19:50 UTC - Claude Code (Sonnet 5.5) - T2 done in three increments (decoder, announce and scrape query level, axum contract), each seen red with its design review recorded in `manual-verification-evidence.md`; waiting for the maintainer review before the fix (T3)
 - 2026-12-11 17:37 UTC - Claude Code (Sonnet 5.5) - Fix `fix(http-protocol): [#3198] reject malformed percent escapes in info_hash and peer_id` (T3): one shared `check_percent_escapes`, `InfoHashDecodeError`, `PeerIdConversionError::MalformedPercentEncoding`, query variants that echo the value; the `ip` decoder uses the shared check. Green run and V2 recheck recorded (T4): steps 1, 3, 5 refused, step 2 zero-count entry, step 4 unchanged
 - 2026-12-11 17:37 UTC - Claude Code (Sonnet 5.5) - Implementation completion review: no `implementation-retrospective.md` is needed. The implementation followed the plan; the only deviations are small and recorded here: the red tests of T2 assert `is_err()` (the typed error did not exist yet) and the fix commit adapts them to the typed errors, and two green guards (lower and upper case hexadecimal escapes decode alike, a well-formed escape at the very end is accepted) were added with the fix. No design change, no reusable lesson beyond what `write-unit-test` already says
+- 2026-12-11 20:42 UTC - Claude Code (Sonnet 5.5) - Review round 3 (CodeRabbit, 1 minor finding): the acceptance criteria were ticked by the author; they are unticked again, because only the reviewer ticks them (`commit-changes`, `implement-task`). The reviewer-validation checkpoint stays open
 
 ## Acceptance Criteria
 
-- [x] AC1: An announce with a malformed escape in `info_hash` or in `peer_id` is answered with a `failure reason` that names the parameter; no peer is stored.
-- [x] AC2: A scrape with a malformed escape in an `info_hash` within the cap is answered with a `failure reason`.
-- [x] AC3: Well-formed values, including every lower-case and upper-case hexadecimal escape and raw unreserved bytes, decode as before (existing tests unchanged).
-- [x] AC4: The escape rule exists in one place; the `ip` parameter keeps its message and behavior (D2).
-- [x] AC5: The failure reason follows the client error text ADR (bad request class, echo within 64 characters, escaped).
-- [x] AC6: The regression tests were seen red before the fix and green after it, and V1 was rechecked like for like (V2).
-- [x] `linter all` exits with code `0`
-- [x] Relevant tests pass
-- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] AC1: An announce with a malformed escape in `info_hash` or in `peer_id` is answered with a `failure reason` that names the parameter; no peer is stored.
+- [ ] AC2: A scrape with a malformed escape in an `info_hash` within the cap is answered with a `failure reason`.
+- [ ] AC3: Well-formed values, including every lower-case and upper-case hexadecimal escape and raw unreserved bytes, decode as before (existing tests unchanged).
+- [ ] AC4: The escape rule exists in one place; the `ip` parameter keeps its message and behavior (D2).
+- [ ] AC5: The failure reason follows the client error text ADR (bad request class, echo within 64 characters, escaped).
+- [ ] AC6: The regression tests were seen red before the fix and green after it, and V1 was rechecked like for like (V2).
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
