@@ -149,7 +149,7 @@ One row for each independent concern, from the inline comments of the review `da
 - Current-tree verification: Read the Processing Log in this audit on the pushed head: the correction entry names that head by subject, and the entries after the first name no commit id.
 - Resolution reference: docs(pr-reviews): correct the head named in the PR 3235 audit
 - Follow-up PR URL: N/A
-- Reply URL: TBD
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3235#discussion_r4893534778
 
 ## Processing Log
 
