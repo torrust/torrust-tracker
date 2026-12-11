@@ -1,68 +1,68 @@
 # Red runs before the fix (issue #3173, task T2). Production code is unchanged; only the tests are added.
 # Code state: the four source files of this tree restored to the commit "test(announce): add red tests for the num_want and numwant parity (#3173)" (git checkout <that commit> -- <files>), so the committed tests run against the unchanged production code.
 # Toolchain: rustc 1.100.1 (20ddd0171 2026-11-25)
-# Captured: 2026-12-11 14:20 UTC. Each section keeps the lines of cargo's output that start with 'test ', or that hold a panic, an assertion, an expected/got line or the result line (the tracker's own WARN and ERROR log lines are dropped); nothing is paraphrased.
+# Captured: 2026-12-11 15:18 UTC. Each section keeps the whole lines of cargo's output that start with the word test, or that hold a panic, an assertion, an expected/got line, a left/right line or the result line (the tracker's own WARN and ERROR log lines are dropped). No line is shortened or paraphrased.
 
 # Red run of the udp-core service tests
 # Command: cargo test -p torrust-tracker-udp-core services::announce
 test services::announce::tests::it_should_reject_a_negative_number_of_bytes_before_revealing_whether_the_torrent_is_whitelisted ... ok
-test services::announce::tests::it_should_announce_the_peer_with_the_client_socket_ip_instead_of_the_ip_in_the_request ... ok
-test services::announce::tests::it_should_announce_a_loopback_client_with_the_configured_tracker_external_ip ... ok
 test services::announce::tests::it_should_accept_an_expired_connection_id_when_cookie_validation_is_skipped ... ok
-test services::announce::tests::it_should_publish_an_announce_event_with_the_connection_context_and_the_announced_peer ... ok
-test services::announce::tests::it_should_reject_an_announce_for_a_torrent_that_is_not_whitelisted_on_a_listed_tracker ... ok
-test services::announce::tests::it_should_log_the_sent_event_under_the_udp_tracker_log_target ... ok
+test services::announce::tests::it_should_announce_the_peer_with_the_client_socket_ip_instead_of_the_ip_in_the_request ... ok
 test services::announce::tests::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_and_not_register_the_peer::case_1_just_below_the_default_sentinel ... FAILED
-test services::announce::tests::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_before_revealing_whether_the_torrent_is_whitelisted ... FAILED
-test services::announce::tests::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_and_not_register_the_peer::case_2_the_smallest_value ... FAILED
+test services::announce::tests::it_should_log_the_sent_event_under_the_udp_tracker_log_target ... ok
+test services::announce::tests::it_should_publish_an_announce_event_with_the_connection_context_and_the_announced_peer ... ok
 test services::announce::tests::it_should_report_a_failing_persisted_downloads_lookup_as_a_tracker_core_announce_error ... ok
+test services::announce::tests::it_should_announce_a_loopback_client_with_the_configured_tracker_external_ip ... ok
+test services::announce::tests::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_before_revealing_whether_the_torrent_is_whitelisted ... FAILED
+test services::announce::tests::it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm_and_the_tracker_limit::case_2_one_peer ... ok
+test services::announce::tests::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_and_not_register_the_peer::case_2_the_smallest_value ... FAILED
+test services::announce::tests::it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm_and_the_tracker_limit::case_4_more_than_the_swarm_holds ... ok
 test services::announce::tests::it_should_reject_an_expired_connection_id_when_cookie_validation_is_enabled ... ok
 test services::announce::tests::it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers ... FAILED
+test services::announce::tests::it_should_reject_an_announce_for_a_torrent_that_is_not_whitelisted_on_a_listed_tracker ... ok
 test services::announce::tests::it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm_and_the_tracker_limit::case_1_the_default_sentinel ... ok
-test services::announce::tests::it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm_and_the_tracker_limit::case_2_one_peer ... ok
 test services::announce::tests::it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm_and_the_tracker_limit::case_3_exactly_the_peers_in_the_swarm ... ok
-test services::announce::tests::it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm_and_the_tracker_limit::case_4_more_than_the_swarm_holds ... ok
-test services::announce::tests::it_should_validate_the_connection_id_before_the_number_of_bytes ... ok
-test services::announce::tests::it_should_validate_the_connection_id_before_revealing_whether_the_torrent_is_whitelisted ... ok
 test services::announce::tests::it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm_and_the_tracker_limit::case_5_the_largest_value ... ok
-thread 'services::announce::tests::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_and_not_register_the_peer::case_1_just_below_the_default_sentinel' (852749) panicked at packages/udp-core/src/services/announce.rs:712:9:
+test services::announce::tests::it_should_validate_the_connection_id_before_revealing_whether_the_torrent_is_whitelisted ... ok
+test services::announce::tests::it_should_validate_the_connection_id_before_the_number_of_bytes ... ok
+thread 'services::announce::tests::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_and_not_register_the_peer::case_1_just_below_the_default_sentinel' (1239983) panicked at packages/udp-core/src/services/announce.rs:712:9:
 expected a bad announce request for num_want -2, got Ok(AnnounceData { peers: [], stats: SwarmMetadata { downloaded: 0, complete: 1, incomplete: 0 }, policy: AnnouncePolicy { interval: AnnounceIntervalInSecs(120), interval_min: AnnounceIntervalInSecs(120), max_peers_per_announce: 74 } })
-thread 'services::announce::tests::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_before_revealing_whether_the_torrent_is_whitelisted' (852751) panicked at packages/udp-core/src/services/announce.rs:732:9:
+thread 'services::announce::tests::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_before_revealing_whether_the_torrent_is_whitelisted' (1239985) panicked at packages/udp-core/src/services/announce.rs:732:9:
 assertion failed: matches!(result, Err(UdpAnnounceError::InvalidAnnounceRequest { .. }))
-thread 'services::announce::tests::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_and_not_register_the_peer::case_2_the_smallest_value' (852750) panicked at packages/udp-core/src/services/announce.rs:712:9:
+thread 'services::announce::tests::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_and_not_register_the_peer::case_2_the_smallest_value' (1239984) panicked at packages/udp-core/src/services/announce.rs:712:9:
 expected a bad announce request for num_want -2147483648, got Ok(AnnounceData { peers: [], stats: SwarmMetadata { downloaded: 0, complete: 1, incomplete: 0 }, policy: AnnouncePolicy { interval: AnnounceIntervalInSecs(120), interval_min: AnnounceIntervalInSecs(120), max_peers_per_announce: 74 } })
-thread 'services::announce::tests::it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers' (852755) panicked at packages/udp-core/src/services/announce.rs:664:9:
+thread 'services::announce::tests::it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers' (1239989) panicked at packages/udp-core/src/services/announce.rs:664:9:
 assertion `left == right` failed
-  left: [Peer { peer_id: PeerId([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), peer_addr: 203.0.113.100:6881, updated: 1796998856.833461069s, uploaded: NumberOfBytes(0), downloaded: NumberOfBytes(0), left: NumberOfBytes(0), event: Started }, Peer { peer_id: PeerId([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]), peer_addr: 203.0.113.101:6881, updated: 1796998856.83346
+  left: [Peer { peer_id: PeerId([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), peer_addr: 203.0.113.100:6881, updated: 1797002307.942481234s, uploaded: NumberOfBytes(0), downloaded: NumberOfBytes(0), left: NumberOfBytes(0), event: Started }, Peer { peer_id: PeerId([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]), peer_addr: 203.0.113.101:6881, updated: 1797002307.942481234s, uploaded: NumberOfBytes(0), downloaded: NumberOfBytes(0), left: NumberOfBytes(0), event: Started }]
  right: []
 test result: FAILED. 16 passed; 4 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.00s
 error: test failed, to rerun pass `-p torrust-tracker-udp-core --lib`
 
 # Red run of the udp-server contract tests
 # Command: cargo test -p torrust-tracker-udp-server --test integration receiving_an_announce_request
-test server::contract::receiving_an_announce_request::it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers ... FAILED
-test server::contract::receiving_an_announce_request::it_should_return_the_other_peers_when_the_client_wants_the_default_number_of_peers ... ok
-test server::contract::receiving_an_announce_request::should_return_an_announce_response ... ok
-test server::contract::receiving_an_announce_request::should_reject_a_torrent_that_is_not_whitelisted_with_a_message_that_holds_no_source_path ... ok
-test server::contract::receiving_an_announce_request::should_tell_the_client_to_send_a_new_connect_request_and_no_clock_value_when_the_connection_id_is_wrong ... ok
 test server::contract::receiving_an_announce_request::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_with_a_message_that_names_the_field_and_holds_no_source_path ... FAILED
+test server::contract::receiving_an_announce_request::should_return_an_announce_response ... ok
+test server::contract::receiving_an_announce_request::should_tell_the_client_to_send_a_new_connect_request_and_no_clock_value_when_the_connection_id_is_wrong ... ok
+test server::contract::receiving_an_announce_request::it_should_return_the_other_peers_when_the_client_wants_the_default_number_of_peers ... ok
+test server::contract::receiving_an_announce_request::should_reject_a_torrent_that_is_not_whitelisted_with_a_message_that_holds_no_source_path ... ok
+test server::contract::receiving_an_announce_request::it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers ... FAILED
 test server::contract::receiving_an_announce_request::should_return_many_announce_response ... ok
 test server::contract::receiving_an_announce_request::should_ban_the_client_ip_if_it_sends_more_than_10_requests_with_a_cookie_value_not_normal ... ok
-thread 'server::contract::receiving_an_announce_request::it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers' (854183) panicked at packages/udp-server/tests/server/contract.rs:313:9:
-assertion `left == right` failed
-  left: [ResponsePeer { ip_address: Ipv4AddrBytes([127, 0, 0, 1]), port: Port(U16(41555)) }]
- right: []
-thread 'server::contract::receiving_an_announce_request::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_with_a_message_that_names_the_field_and_holds_no_source_path' (854182) panicked at packages/udp-server/tests/server/contract.rs:369:36:
+thread 'server::contract::receiving_an_announce_request::it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_with_a_message_that_names_the_field_and_holds_no_source_path' (1241337) panicked at packages/udp-server/tests/server/contract.rs:369:36:
 expected an error response for num_want -2, got AnnounceIpv4(AnnounceResponse { fixed: AnnounceResponseFixedData { transaction_id: TransactionId(I32(123)), announce_interval: AnnounceInterval(I32(120)), leechers: NumberOfPeers(I32(0)), seeders: NumberOfPeers(I32(1)) }, peers: [] })
-test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 14 filtered out; finished in 5.04s
+thread 'server::contract::receiving_an_announce_request::it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers' (1241338) panicked at packages/udp-server/tests/server/contract.rs:313:9:
+assertion `left == right` failed
+  left: [ResponsePeer { ip_address: Ipv4AddrBytes([127, 0, 0, 1]), port: Port(U16(42459)) }]
+ right: []
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 14 filtered out; finished in 5.03s
 error: test failed, to rerun pass `-p torrust-tracker-udp-server --test integration`
 
 # Red run of the parity test of the root crate
 # Command: cargo test --test num_want_parity
 test both_protocols_give_the_documented_verdict_for_every_value_of_the_table ... FAILED
-test an_absent_numwant_over_http_gives_the_same_answer_as_the_default_num_want_over_udp ... ok
 test http_refuses_the_values_that_udp_cannot_express ... ok
-thread 'both_protocols_give_the_documented_verdict_for_every_value_of_the_table' (856775) panicked at tests/num_want_parity.rs:251:5:
+test an_absent_numwant_over_http_gives_the_same_answer_as_the_default_num_want_over_udp ... ok
+thread 'both_protocols_give_the_documented_verdict_for_every_value_of_the_table' (1246031) panicked at tests/num_want_parity.rs:251:5:
 the verdicts differ from the table:
 UDP num_want = -2147483648: expected Refused, got Peers(74)
 UDP num_want = -2: expected Refused, got Peers(74)
