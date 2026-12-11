@@ -7,9 +7,9 @@ priority: p2
 epic: null
 github-issue: 3186
 spec-path: docs/issues/open/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md
-branch: "3186-maintain-adrs-by-amending-or-superseding-spec"
+branch: "3186-maintain-adrs-by-amending-or-superseding"
 related-pr: null
-last-updated-utc: "2026-12-11 13:51"
+last-updated-utc: "2026-12-11 16:21"
 semantic-links:
   skill-links:
     - create-issue
@@ -149,10 +149,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Depends on | Expected output | Verified by |
 | --- | ------ | ---- | ---------- | --------------- | ----------- |
-| T1  | TODO | Write the ADR and its row in `docs/adrs/index.md` | This spec merged | Root ADR with scope, decisions 1 to 9, Alternatives (always supersede; size limit; banner log; sidecar log; no decision-history section), Consequences. | `linter markdown` and `linter cspell` on the files; every decision of this spec appears in it (AC1 to AC4, AC6, AC7). |
-| T2  | TODO | Update the `create-adr` skill | T1 (links to the ADR) | "Maintaining an ADR" section with the criterion, the `Amendments` entry format and an example, the immutable parts, the `Status` rule and the optional `Decision history` section; "ADR Status" reconciled; skill version bumped. | `linter markdown`; the example entry follows the ADR's format (M1); the skill defines the `Decision history` section (AC7). |
-| T3  | TODO | Update `docs/adrs/index.md` (the one-line pointer only), `docs/adrs/README.md` and `docs/templates/ADR.md` | T1, T2 | Index pointer; README summary linking the ADR and the skill; template shows where `Amendments` goes (before `## References`, or last when there is none; decision 2) and where the optional `Decision history` goes (decision 9). | `linter markdown`; every added link resolves (AC5, AC7). |
-| T4  | TODO | Verify | T1 to T3 | All acceptance criteria checked with evidence. | `linter all`; M1 and M2. |
+| T1  | DONE | Write the ADR and its row in `docs/adrs/index.md` | This spec merged | Root ADR with scope, decisions 1 to 9, Alternatives (always supersede; size limit; banner log; sidecar log; no decision-history section), Consequences. | `linter markdown` and `linter cspell` on the files; every decision of this spec appears in it (AC1 to AC4, AC6, AC7). |
+| T2  | DONE | Update the `create-adr` skill | T1 (links to the ADR) | "Maintaining an ADR" section with the criterion, the `Amendments` entry format and an example, the immutable parts, the `Status` rule and the optional `Decision history` section; "ADR Status" reconciled; skill version bumped. | `linter markdown`; the example entry follows the ADR's format (M1); the skill defines the `Decision history` section (AC7). |
+| T3  | DONE | Update `docs/adrs/index.md` (the one-line pointer only), `docs/adrs/README.md` and `docs/templates/ADR.md` | T1, T2 | Index pointer; README summary linking the ADR and the skill; template shows where `Amendments` goes (before `## References`, or last when there is none; decision 2) and where the optional `Decision history` goes (decision 9). | `linter markdown`; every added link resolves (AC5, AC7). |
+| T4  | DONE | Verify | T1 to T3 | All acceptance criteria checked with evidence. | `linter all`; M1 and M2. |
 
 ## Commit Points
 
@@ -170,13 +170,13 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation (PR #3165; this move is a second spec-only PR)
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Spec progress is up to date before each commit
+- [x] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
@@ -188,6 +188,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-11 13:11 UTC - Claude Code (Claude Sonnet 5.5) - PR #3165 merged on 2026-12-09; issue #3186 created; the spec moved from `docs/issues/drafts/` to `docs/issues/open/3186-maintain-adrs-by-amending-or-superseding/`; frontmatter, title and checkpoints carry the issue number.
 - 2026-12-11 13:14 UTC - Claude Code (Claude Sonnet 5.5) - The maintainer confirmed decisions 7 and 8 as written and asked for decision 9 (optional `Decision history` section, needed by issue #3175); scope, T1, T2, T3 and AC7 updated.
 - 2026-12-11 13:51 UTC - Claude Code (Claude Sonnet 5.5) - Review of PR #3222 (da2ce7): T1 and T2 carry decision 9 and AC7, the template scope names the `Decision history` placement, `branch:` is the `-spec` branch of PR #3222, and the maintainer's confirmation cites its record comment; see the [audit](../../../pr-reviews/pr-3222-review/PR-REVIEW.md).
+
+- 2026-12-11 16:21 UTC - Claude Code (Claude Sonnet 5.5) - Implemented T1 to T3 (ADR `20261211161701`, `create-adr` skill 1.1, README, index pointer, template); M1 and M2 recorded in `manual-verification-evidence.md`; `linter all` passes.
 
 ## Acceptance Criteria
 
@@ -213,20 +215,20 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario                                                                 | Human-oriented command/steps                                                                                                  | Expected Result                                                                   | Status | Evidence                                     |
 | --- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | Apply the rule to a real minimal patch                                   | Take the announce `ip` ADR patch of the sibling spec (or a past amendment such as the 2026-12-02 one) and write its entry by the skill's instructions | The skill is enough to produce a valid entry and banner without other guidance    | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | Apply the rule to a replacement                                          | Walk through a past replacement (`20260902074438` to `20261021184946`) against the criterion and the `Status` rule             | The criterion gives "supersede" and the `Status` line goes directly under the title | TODO   | `manual-verification-evidence.md` section V2 |
+| M1  | Apply the rule to a real minimal patch                                   | Take the announce `ip` ADR patch of the sibling spec (or a past amendment such as the 2026-12-02 one) and write its entry by the skill's instructions | The skill is enough to produce a valid entry and banner without other guidance    | DONE   | `manual-verification-evidence.md` section V1 |
+| M2  | Apply the rule to a replacement                                          | Walk through a past replacement (`20260902074438` to `20261021184946`) against the criterion and the `Status` rule             | The criterion gives "supersede" and the `Status` line goes directly under the title | DONE   | `manual-verification-evidence.md` section V2 |
 
 ### Acceptance Verification
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO                   |          |
-| AC2   | TODO                   |          |
-| AC3   | TODO                   |          |
-| AC4   | TODO                   |          |
-| AC5   | TODO                   |          |
-| AC6   | TODO                   |          |
-| AC7   | TODO                   |          |
+| AC1   | DONE                   | ADR Agreement 1 (criterion and PR statement); M2. |
+| AC2   | DONE                   | ADR Agreement 2 with example; skill "Logging a patch"; M1. |
+| AC3   | DONE                   | ADR Agreement 3; skill "What may change". |
+| AC4   | DONE                   | ADR Agreement 4; skill "ADR Status"; M2. |
+| AC5   | DONE                   | `docs/adrs/README.md` "Maintaining an ADR"; index row and pointer. |
+| AC6   | DONE                   | ADR Agreement 7. |
+| AC7   | DONE                   | ADR Agreement 5; skill "Optional decision history"; `docs/templates/ADR.md`. |
 
 ## Risks and Trade-offs
 
