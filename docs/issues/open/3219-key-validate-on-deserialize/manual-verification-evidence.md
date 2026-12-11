@@ -143,8 +143,8 @@ gives `0 passed; 5 failed`. With the production code in place the 20 `key_deseri
 ## V1 - A private tracker still accepts a valid key (M1)
 
 - Outcome: **Passed.**
-- Date: 2026-12-11 16:13 UTC, built from the commit `fix(tracker-core): [#3219] validate a Key when it is deserialized`
-  ; the later commit `fix(tracker-core): [#3219] accept a Key handed over as bytes and pin the 128-bit paths` adds
+- Date: 2026-12-11 16:13 UTC, built from the commit `fix(tracker-core): [#3219] validate a Key when it is deserialized`;
+  the later commit `fix(tracker-core): [#3219] accept a Key handed over as bytes and pin the 128-bit paths` adds
   `visit_bytes`, which no path of this run reaches (nothing deserializes a `Key`); stable Rust toolchain; SQLite
   database in the scratchpad.
 - Configuration: `core.private = true`, `core.listed = false`, one HTTP tracker on `127.0.0.1:17070`, the REST API on
