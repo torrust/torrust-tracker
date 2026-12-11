@@ -55,3 +55,13 @@ There is no rigid template. A typical ADR includes:
 - **Agreement** — what was decided and why
 - **Date** — decision date (`YYYY-MM-DD`)
 - **References** — related issues, PRs, external docs
+
+## Maintaining an ADR
+
+Patch an ADR in place when the core decision still stands and only a clause, a fact or a scope
+detail changes; log each patch in an `## Amendments` section and add a banner under the title.
+Write a new ADR when the decision is reversed or replaced, and mark the old one with
+`- Status: Superseded by [link]` directly under its title. The rule is recorded in
+[Maintain ADRs by Amending in Place or Superseding](20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md);
+the procedure is in the [`create-adr` skill](../../.claude/skills/create-adr/SKILL.md#maintaining-an-adr).
+Existing ADRs are left as history until they are next patched.

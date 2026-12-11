@@ -83,3 +83,6 @@ A `- Status:` header appears in an ADR file only for special terminal states, fo
 - `- Status: Superseded by [ADR link]` — this decision has been replaced by a newer ADR.
 
 Additional states (e.g. `Deprecated`) may be introduced as needed.
+
+To patch or supersede an ADR, see
+[Maintain ADRs by Amending in Place or Superseding](20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md).
