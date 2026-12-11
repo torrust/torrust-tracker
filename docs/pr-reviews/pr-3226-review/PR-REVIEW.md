@@ -241,7 +241,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889891213
 - Concern: When neither the lockfile nor the floor changed, the Quick Reference stopped before the held-list command, so the pass could omit the versions the floor blocks.
 - Solution: The held-list command runs before the stop. The Quick Reference and Step 2 say to report the list in the result of the pass when no pull request is opened.
-- Current-tree verification: `grep -c 'report the held list in the result of the pass' .claude/skills/update-dependencies/SKILL.md` prints `2`.
+- Current-tree verification: `grep -c 'report the held list in the result of the pass' .claude/skills/update-dependencies/SKILL.md` prints `1` (Step 2), and `grep -c 'held list in the result of the pass and stop here' .claude/skills/update-dependencies/SKILL.md` prints `1` (the Quick Reference, where the sentence wraps).
 - Resolution reference: docs: [#2183] report the held list of update-dependencies in every outcome
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889951588
@@ -290,6 +290,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-11 14:45 UTC - Started audit. Review 6300299109 (`claude[bot]`, `COMMENTED`) has no inline comment, and its body only says that automated review is disabled for a pull request from a fork; it holds no request and no row. Review 6300433696 (`coderabbitai[bot]`, `COMMENTED`) has six inline findings and two more in its body; recorded as F1 to F8. Its body also lists a failed "Linked Issues check", explained in the reviewer's summary comment; recorded as F9. Pushed five fix commits in one push, then replied on the six threads and posted one conversation comment for F7 to F9 (14:45 UTC, GitHub `created_at`). A GraphQL refresh after the replies showed all six threads resolved; this account did not resolve them.
 - 2026-12-11 15:20 UTC - Round 2. Review 6301186936 (`da2ce7`, `COMMENTED`) has three inline findings and one more in its body; recorded as F10 to F13. Its other body items are checks with no request. F10 is about this record: it was written to disk before the first reply of round 1 and committed locally after those replies, but not pushed until this round, so the head the reviewer read cited a file it did not have. Pushed two fix commits and the round 1 record commit in one push, edited the description, then replied on the three threads and posted one conversation comment for F13.
 - 2026-12-11 15:36 UTC - Round 3. Review 6301479836 (`coderabbitai[bot]`, `COMMENTED`, on the head of round 2) has four inline findings and no finding in its body; recorded as F14 to F17. Pushed two fix commits in one push, replied on the four threads, and pushed this record in a push of its own right after the replies.
+- 2026-12-11 15:39 UTC - Correction to the F14 entry: its verification said the first `grep` prints `2`; it prints `1`, because the sentence wraps in the Quick Reference. The entry now gives one command for each place.
 
 ## Completion Rules
 
