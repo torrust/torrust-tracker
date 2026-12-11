@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: planned
 priority: p2
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/maintain-adrs-by-amending-or-superseding/ISSUE.md
-branch: "{issue-number}-maintain-adrs-by-amending-or-superseding"
+github-issue: 3186
+spec-path: docs/issues/open/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md
+branch: "3186-maintain-adrs-by-amending-or-superseding"
 related-pr: null
-last-updated-utc: "2026-12-03 16:18"
+last-updated-utc: "2026-12-11 13:11"
 semantic-links:
   skill-links:
     - create-issue
@@ -24,7 +24,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Record how the repository maintains ADRs (amend in place or supersede)
+# Issue #3186 - Record how the repository maintains ADRs (amend in place or supersede)
 
 ## Goal
 
@@ -163,10 +163,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/maintain-adrs-by-amending-or-superseding/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Folder-style spec drafted in `docs/issues/drafts/maintain-adrs-by-amending-or-superseding/ISSUE.md` (now `docs/issues/open/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md`)
+- [x] Spec reviewed and approved by user/maintainer
+- [x] GitHub issue created and issue number added to this spec
+- [x] Spec-only PR merged into `develop` before implementation (PR #3165; this move is a second spec-only PR)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -182,6 +182,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-03 14:27 UTC - Claude Code (Claude Sonnet 5.5) - Round 1 (CodeRabbit): index markers, task table and completion review clarified; see the [audit](../../../pr-reviews/pr-3165-review/PR-REVIEW.md).
 - 2026-12-03 15:50 UTC - Claude Code (Claude Sonnet 5.5) - Round 2 (da2ce7): four existing index markers, `Amendments` placement without `References`, the ADR's index row back in T1, background statements corrected; see the [audit](../../../pr-reviews/pr-3165-review/PR-REVIEW.md).
 - 2026-12-03 16:18 UTC - Claude Code (Claude Sonnet 5.5) - Round 3 (da2ce7, CodeRabbit): T3 now states the `Amendments` placement rule; audit citations use commit subjects; see the [audit](../../../pr-reviews/pr-3165-review/PR-REVIEW.md).
+- 2026-12-11 13:11 UTC - Claude Code (Claude Sonnet 5.5) - PR #3165 merged on 2026-12-09; issue #3186 created; the spec moved from `docs/issues/drafts/` to `docs/issues/open/3186-maintain-adrs-by-amending-or-superseding/`; frontmatter, title and checkpoints carry the issue number.
 
 ## Acceptance Criteria
 
@@ -242,6 +243,6 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 ## References
 
-- Related issues: #[To be assigned]
+- Related issues: #3186
 - Related PRs: [torrust/torrust-tracker#3142](https://github.com/torrust/torrust-tracker/pull/3142) (sibling spec that will patch an ADR in place)
 - Related ADRs: `docs/adrs/20260830124000_place_adrs_by_decision_scope.md`
