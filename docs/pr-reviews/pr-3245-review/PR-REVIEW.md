@@ -59,11 +59,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `TORRUST_TRACKER_CONFIG_TOML='[metadata]' TORRUST_TRACKER_CONFIG_OVERRIDE_CORE__LISTED=true cargo test -p torrust-tracker-e2e-tools --test profiling_output` passes both tests (stable Rust toolchain); an inherited `[metadata]` inline configuration would otherwise make the child fail to start.
 - Resolution reference: test(e2e-tools): [#3239] isolate the profiling output tests from the inherited tracker configuration
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3245#discussion_r4892972768
 
 ## Processing Log
 
 - 2026-12-11 19:39 UTC - Started audit for review 6305220822 (`coderabbitai[bot]`, COMMENTED, one inline finding).
+- 2026-12-11 19:43 UTC - Pushed the fix and audit commits, replied on and resolved the thread (F1).
 
 ## Completion Rules
 
