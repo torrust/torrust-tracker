@@ -163,7 +163,7 @@ One row for each independent concern, from the inline comments of the review `da
 - Current-tree verification: Read the Acceptance Criteria of `ISSUE.md` on the pushed head: all nine boxes are unticked and the reviewer-validation checkpoint is open.
 - Resolution reference: docs(issues): [#3198] [review] fix: leave the acceptance criteria for the reviewer to tick
 - Follow-up PR URL: N/A
-- Reply URL: TBD
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3235#discussion_r4893694254
 
 ## Processing Log
 
