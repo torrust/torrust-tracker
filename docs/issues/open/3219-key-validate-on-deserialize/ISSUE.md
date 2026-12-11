@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: planned
 priority: p3
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/key-validate-on-deserialize/ISSUE.md
-branch: "key-validate-on-deserialize-spec"
+github-issue: 3219
+spec-path: docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md
+branch: "3219-key-validate-on-deserialize-spec"
 related-pr: null
-last-updated-utc: "2026-12-09 19:55"
+last-updated-utc: "2026-12-11 14:31"
 semantic-links:
   skill-links:
     - create-issue
@@ -23,7 +23,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Make `Key` validate its value when it is deserialized
+# Issue #3219 - Make `Key` validate its value when it is deserialized
 
 ## Goal
 
@@ -71,7 +71,8 @@ why the type is the right place for it.
 ### Out of Scope
 
 - Changing `AddKeyForm::opt_key` or `AuthKey::key` from `String` to `Key`. That moves the validation point of the
-  REST API and changes its error replies; it is a separate decision (see Q3).
+  REST API and changes its error replies, and it would put a domain type in the REST contract; the maintainer
+  decided against it (see Q3 in `Decisions`).
 - The `Key` type of `tracker-client`.
 - The expiry of a key (done in #3095), the key length or the allowed character set.
 - Any change of the serialized form: a `Key` still serializes as a plain JSON string.
@@ -96,7 +97,10 @@ any implemented option must meet AC4.
 
 Asked to the maintainer one at a time, in this order. Each has a recommendation.
 
-- **Q1. Which option?** Recommendation: B (see Options). A is ruled out by the secrecy rule (it leaks a numeric secret in its error); the choice is B or C.
+**Status (2026-12-11):** all four questions are decided by the maintainer; see `Decisions` below. The questions stay
+here as asked.
+
+- **Q1. Which option?** Decided: B. Recommendation: B (see Options). A is ruled out by the secrecy rule (it leaks a numeric secret in its error); the choice is B or C.
 - **Q2. Which message does a rejected key give?** For a string input, serde reports the `ParseKeyError` text
   (`expected 32 characters, got 5`, or the allowed-characters rule) inside its own message, which can add the
   position (`at line 1 column 7`). Recommendation: keep `ParseKeyError` as it is; it never holds the key, so a
@@ -107,6 +111,30 @@ Asked to the maintainer one at a time, in this order. Each has a recommendation.
   value, which the `create-issue` skill treats as incorrect behavior, so the `fix-bug` sections below apply in a
   light form. If the
   maintainer finds a reachable path, it becomes a bug and the `Bug-Fix Process` sections apply.
+
+### Decisions
+
+Maintainer decisions of 2026-12-11. Provenance: none of them was made on GitHub, so there is no comment URL to cite.
+Q1 came in the maintainer's brief that started the implementation session; Q2, Q3 and Q4 were asked one at a time in
+that session and answered there by the maintainer. This section is their record, and the maintainer's `ACK` of a head
+of the spec-only pull request that carries it (PR 3221) is the confirmation on the forge.
+
+- **Q1: option B.**
+- **Q2: keep `ParseKeyError` as it is, and put nothing else in the error.** The maintainer's rule, in priority order:
+  (1) an error reveals nothing that the source code does not already reveal; (2) it tells a legitimate user enough to
+  know what happened; (3) it stays easy to maintain if the key format changes. The two messages meet it: they state
+  only the public rule (the length and the allowed characters) and the length of the caller's own input, never a
+  character or a position of the value; a non-string input gets the fixed message. The visitor calls `Key::new` and
+  reuses its error, so a format change touches one place.
+- **Q3: no. The REST types keep the key as a `String`, and no follow-up issue is filed.** This is a layering
+  decision, not a deferral: syntactic validation belongs to the delivery layer and semantic validation to the domain
+  layer. The key format is a rule of the tracker that may change, so it is semantic and stays in `tracker-core`; the
+  REST API, the delivery layer this question is about, checks only that the field is a string. (The HTTP tracker's
+  extractor in `axum-http-server` does parse the key of the announce URL into a `Key` and answers a bad length or
+  character itself; the rule it applies still lives in `tracker-core`.) A domain type in the REST contract would couple the
+  contract to the domain. Types with a format fixed outside the domain (an email address, for example) are the case
+  where the delivery layer validates.
+- **Q4: `task`**, with the bug-fix sections in the light form. The GitHub issue type is set by the maintainer.
 
 ## Architectural Decisions
 
@@ -126,7 +154,9 @@ Light form (see Q4), following [fix-bug](../../../../.claude/skills/fix-bug/SKIL
   [`manual-verification-evidence.md`](manual-verification-evidence.md) (V2): an invalid key and a `PeerKey` holding one
   both deserialize today, and a JSON number secret shows the gap of option A.
 - Regression-test boundary: the unit tests of `peer_key.rs` (T2), red first.
-- Fix, green evidence and final recheck: T3, then M2 again as a rejection check (both inputs must return `Err`, with no rejected value in the error). Evidence goes in `manual-verification-evidence.md`.
+- Fix, green evidence and final recheck: T3, then M2 again as a rejection check (both V2 inputs must return `Err`; the no-value check uses the distinctive value of Q2, not `x`, which is a letter of the error text), and the
+  original V2 reproduction test once more, in the same temporary way: its assertion of the bug (`key.is_ok() && peer_key.is_ok()`)
+  is expected to **fail** after the fix, which shows that the bug is gone. Evidence goes in `manual-verification-evidence.md`.
 
 ## Regression Test Strategy
 
@@ -141,7 +171,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID  | Status | Task                                                                           | Notes / Expected Output                                                                                                                                                  |
 | --- | ------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | T1  | TODO   | Re-check the state of the code (the list in Background) against `develop`      | Written in the progress log. If a reachable deserialization path appeared, stop and ask the maintainer (Q4).                                                             |
-| T2  | TODO   | Failing unit tests first (not for option C)                                                     | `serde_json::from_str::<Key>` rejects: too short, too long, a non-alphanumeric character, a 32-character string with a multi-byte character; accepts a valid key; round-trips; `PeerKey` rejects an invalid `key`; the error does not contain the rejected value (a distinctive value, as in Q2, so a coincidental match of the fixed error text is not mistaken for a leak). They fail on the current derive. |
+| T2  | TODO   | Failing unit tests first (not for option C)                                                     | `serde_json::from_str::<Key>` rejects: too short, too long, a non-alphanumeric character, a 32-character string with a multi-byte character; accepts a valid key; round-trips; `PeerKey` rejects an invalid `key`; the error does not contain the rejected value (a distinctive value, as in Q2, so a coincidental match of the fixed error text is not mistaken for a leak). Red on the current derive: every rejection test, the `PeerKey` test and the no-value test. Green already on the derive, kept as guards for T3: the valid-key and round-trip tests. |
 | T3  | TODO   | Implement option B: a hand-written `Deserialize` with a `Visitor` (not for option C)           | The T2 tests pass. `Key::new`, `from_str` and `Deserialize` share one validation. The serialized form is unchanged (a test pins it).                                    |
 | T4  | TODO   | Update the rustdoc of `Key` and the module                                     | Option B: the doc says every construction path validates. Option C: the doc says `Deserialize` does not validate and why. The \"Secrecy\" section stays correct.                                                                                     |
 | T5  | TODO   | Close-out: mark F3 resolved in the spec of #2902 only if it records resolutions | A note linking this issue; otherwise no change.                                                                                                                          |
@@ -150,7 +180,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | Task | Coherent change set                                         | Commit policy                                        |
 | ---- | ----------------------------------------------------------- | ---------------------------------------------------- |
-| T2   | The failing tests, shown red against the derive             | Commit after focused validation and required review. |
+| T2   | The new tests; the rejection, `PeerKey` and no-value tests shown red against the derive | Commit after focused validation and required review. |
 | T3   | The chosen deserialization path, tests green                | Commit after focused validation and required review. |
 | T4   | The rustdoc update                                          | Commit after focused validation and required review. |
 
@@ -162,9 +192,9 @@ increment. Use a Conventional Commit message with the narrow scope, signed with 
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/key-validate-on-deserialize/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec (only on the maintainer's go)
+- [x] Folder-style spec drafted in `docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md`
+- [x] Draft spec reviewed and merged (PR 3211); the maintainer chose option B
+- [x] GitHub issue created (#3219) and issue number added to this spec
 - [ ] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
@@ -179,6 +209,11 @@ increment. Use a Conventional Commit message with the narrow scope, signed with 
 
 - 2026-12-09 19:55 UTC - Claude Code (Sonnet 5.5) - Drafted the spec from F3 of #2902 and Q5 of #3095; the code was
   read on `develop` at `dddfbd91e`: no production code deserializes a `Key` (latent hazard).
+- 2026-12-11 12:40 UTC - Claude Code (Sonnet 5.5) - Created issue #3219 as the contributor account and moved the spec
+  from `drafts/` to `open/3219-key-validate-on-deserialize/` (frontmatter and paths updated). The maintainer chose option
+  B; Q2 to Q4 adopt their recommendations pending confirmation in this PR's review.
+- 2026-12-11 13:38 UTC - Claude Code (Fable 5.2) - Recorded the maintainer's decisions for Q2, Q3 and Q4 (asked one at a
+  time in the session): see `Decisions` under `Open Questions`.
 
 ## Acceptance Criteria
 
@@ -210,7 +245,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID  | Scenario                                         | Human-oriented command/steps                                                                                          | Expected Result                                                                            | Status | Evidence                                     |
 | --- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------ | -------------------------------------------- |
 | M1  | A private tracker still accepts a valid key      | Start a private tracker, add a key through `POST /api/v1/keys`, announce with it                                      | The announce succeeds; nothing changed for the user.                                       | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | A scratch program shows the bypass closed (option B only; not run for option C) | Before and after the change, run a throwaway Rust test that deserializes an invalid value as a `Key` and as a `PeerKey` (not committed) | Before: `Ok` for both. After: `Err` for both, naming the length or the rule, and the error holds no rejected value. | IN_PROGRESS (initial reproduction done) | `manual-verification-evidence.md` section V2 |
+| M2  | A scratch program shows the bypass closed (option B only; not run for option C) | Before and after the change, run a throwaway Rust test that deserializes an invalid value as a `Key` and as a `PeerKey` (not committed) | Before: `Ok` for both. After: `Err` for both, naming the length or the rule. The check that the error holds no rejected value runs on a third input, the distinctive 32-character value of Q2 with one invalid character: the V2 input `x` is a letter of `expected`, so it cannot be searched for. | IN_PROGRESS (initial reproduction done) | `manual-verification-evidence.md` section V2 |
 
 ### Acceptance Verification
 
