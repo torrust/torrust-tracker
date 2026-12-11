@@ -243,6 +243,9 @@
 //! > bounds the work of one request, not the total load. Defined by
 //! > [`MAX_SCRAPE_INFO_HASHES`](torrust_tracker_http_protocol::v1::requests::scrape::MAX_SCRAPE_INFO_HASHES);
 //! > see the [ADR](https://github.com/torrust/torrust-tracker/blob/develop/docs/adrs/20261005124222_cap_scrape_info_hashes_per_protocol.md).
+//! > The response does not say that it was truncated: it only has fewer
+//! > entries than the request asked for. The tracker records the fact in its
+//! > scrape event for the operator.
 //!
 //! **Sample response**
 //!
