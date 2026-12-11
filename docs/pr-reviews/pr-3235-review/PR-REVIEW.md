@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-One row for each independent concern, from the inline comments of the review `da2ce7` submitted at 2026-12-11 18:27 UTC (state `CHANGES_REQUESTED`, six findings F1 to F6: three Major, three Nit) and of the review `da2ce7` submitted at 2026-12-11 19:23 UTC (state `APPROVED`, one Minor finding F7).
+One row for each independent concern, from the inline comments of the review `da2ce7` submitted at 2026-12-11 18:27 UTC (state `CHANGES_REQUESTED`, six findings F1 to F6: three Major, three Nit) and of the review `da2ce7` submitted at 2026-12-11 19:23 UTC (state `APPROVED`, one Minor finding F7) and of the review `coderabbitai[bot]` submitted at 2026-12-11 20:40 UTC (state `COMMENTED`, one Minor finding F8).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -57,6 +57,7 @@ One row for each independent concern, from the inline comments of the review `da
 | F5 | review-finding:pr-3235-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3235-f6 | da2ce7 | Nit | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3235-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3235-f8 | coderabbitai[bot] | Minor | process | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -151,6 +152,19 @@ One row for each independent concern, from the inline comments of the review `da
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3235#discussion_r4893534778
 
+### F8 - The acceptance criteria are ticked by the author
+
+- PR number: 3235
+- Source review ID: 6306186760
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3235#discussion_r4893625216
+- Concern: AC1 to AC6 are ticked while the reviewer-validation checkpoint is still open; only criteria a reviewer verified are ticked, and the author never ticks them.
+- Solution: The finding holds. AC1 to AC6 and the three generic criteria below them (`linter all`, relevant tests, criteria re-reviewed) are unticked, and a progress-log entry says why. The reviewer ticks them when validating; the evidence of each stays in the spec and `manual-verification-evidence.md`.
+- Current-tree verification: Read the Acceptance Criteria of `ISSUE.md` on the pushed head: all nine boxes are unticked and the reviewer-validation checkpoint is open.
+- Resolution reference: docs(issues): [#3198] [review] fix: leave the acceptance criteria for the reviewer to tick
+- Follow-up PR URL: N/A
+- Reply URL: TBD
+
 ## Processing Log
 
 - 2026-12-11 18:37 UTC - Started audit before replying. Review 6304197924 of `da2ce7` (CHANGES_REQUESTED, six inline findings, reviewed head `7e134ee4a`) reported by the poller at 2026-12-11 18:27 UTC. The `claude[bot]` review 6303532076 is not from a listed reviewer and was not processed; the CodeRabbit issue comment 7629388729 is its review-limit notice with no finding. The maintainer's `ACK` of 2026-12-11 17:58 UTC names the reviewed head and becomes stale with the push of this round.
@@ -158,6 +172,8 @@ One row for each independent concern, from the inline comments of the review `da
 - 2026-12-11 18:43 UTC - Pushed the review-fix commits and this audit (the push of this round), replied on the six threads (reply URLs above) and resolved them. Three of the replies were edited after posting to correct a claim: the removed id occurs in `docs/` only in this audit record, which quotes the finding (the first wording said no occurrence). GraphQL review threads show no unresolved thread.
 
 - 2026-12-11 19:25 UTC - Review 6305051996 of `da2ce7` (APPROVED, one inline Minor finding F7, on the head whose commit has the subject `docs(pr-reviews): record the replies of the PR 3235 audit`) reported by the poller at 2026-12-11 19:23 UTC. The audit row F7 was added before replying. Correction of the first entry: it names the head reviewed by review 6304197924 by a branch commit id; that head is the commit with the subject `docs(issues): [#3198] record the green run and the recheck`, and the maintainer's `ACK` of 2026-12-11 17:58 UTC names the same head. The entry itself is not rewritten.
+
+- 2026-12-11 20:42 UTC - Review 6306186760 of `coderabbitai[bot]` (COMMENTED, one inline Minor finding F8) reported by the poller at 2026-12-11 20:40 UTC. The audit row F8 was added before replying. The maintainer's `ACK` of 2026-12-11 20:37 UTC names the head of the commit with the subject `docs(pr-reviews): record the reply of finding F7 in the PR 3235 audit`; the fix of this round moves the head, so that `ACK` goes stale.
 
 ## Completion Rules
 
