@@ -16,7 +16,9 @@ the output is captured from the commands.
 ## Preserving Verification Artifacts
 
 The captured output is in [`evidence/`](evidence/). In the stored output the repository path is
-replaced with `<repo>` and the home directory with `<home>`; the rest is verbatim.
+replaced with `<repo>` and the home directory with `<home>`. In the V1 output the line that
+identified the commit under test by its id is replaced by the commit subject, because a branch
+commit id does not survive a rebase. The rest is verbatim.
 
 ## Environment and Prerequisites
 
@@ -57,8 +59,8 @@ $ date -u
 2026-12-11 14:10:53 UTC
 $ rustc +1.98 --version
 rustc 1.98.1 (48a229cea 2026-09-01)
-$ git rev-parse --short HEAD
-5772f6aac
+$ git log -1 --format=%s
+docs: [#2183] document when and how the MSRV floor is recomputed
 $ ls .tmp/target-msrv-1.98
 ls: cannot access '.tmp/target-msrv-1.98': No such file or directory
 $ CARGO_TARGET_DIR=.tmp/target-msrv-1.98 RUSTC_WRAPPER= cargo +1.98 check --locked --workspace --all-targets --all-features
