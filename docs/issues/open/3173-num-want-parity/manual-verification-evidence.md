@@ -130,7 +130,7 @@ and `-1` (V1 there), which D1 reverses.
 
 #### Steps Performed
 
-The same commands as V1, in the same order, with these additions: a `stopped` announce that wants no peers over each protocol, and HTTP rows for `numwant=-2`, `numwant=-2147483648` and `numwant=4294967296`. The commands and outputs are in [`evidence/recheck-udp.txt`](evidence/recheck-udp.txt), [`evidence/recheck-http.txt`](evidence/recheck-http.txt) and, for the tracker's own WARN and ERROR lines, [`evidence/recheck-tracker-log.txt`](evidence/recheck-tracker-log.txt).
+The same commands as V1, in the same order, with these additions: a `stopped` announce that wants no peers over each protocol, and HTTP rows for `numwant=-2`, `numwant=-2147483648` and `numwant=4294967296`. The commands and outputs are in [`evidence/recheck-udp.txt`](evidence/recheck-udp.txt), [`evidence/recheck-http.txt`](evidence/recheck-http.txt) and, for the tracker's own WARN and ERROR lines, [`evidence/recheck-tracker-log.txt`](evidence/recheck-tracker-log.txt). The script passed each URL to `curl` as one quoted argument; the first capture printed the command line without the quotes, so the `curl` lines of `recheck-http.txt` and `recheck-aria2-stopped.txt` were quoted afterwards (review of PR 3223) to make them copy-and-paste correct. The outputs are unchanged.
 
 #### Observed Result
 
