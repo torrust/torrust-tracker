@@ -792,7 +792,7 @@ mod tests {
         }
 
         #[test]
-        fn it_should_read_an_empty_event_value_and_the_word_empty_as_no_event() {
+        fn it_should_read_an_empty_event_value_and_the_word_empty_as_the_empty_event() {
             // Arrange
             let mandatory_params = vec![
                 (INFO_HASH, "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0"),
