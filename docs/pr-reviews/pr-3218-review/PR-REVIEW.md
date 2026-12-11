@@ -47,6 +47,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F1 | review-finding:pr-3218-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3218-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3218-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3218-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3218-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F6 | review-finding:pr-3218-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3218-f7 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -89,10 +93,63 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887743028
 
+### F4 - The month-end boundary of the window is not defined
+
+- PR number: 3218
+- Source review ID: 6298775531
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887804873
+- Concern: A release published on 30 November has no day 30 in February, and the rule did not say when it qualifies.
+- Solution: The rule now says that when the third month has no day D the release qualifies from the last day of that month, with the 30 November example.
+- Current-tree verification: `grep -c "has no day D" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `1`.
+- Resolution reference: docs(issues): [#2183] define the month-end boundary of the MSRV window
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887887017
+
+### F5 - A raise made between two releases does not reach the release notes
+
+- PR number: 3218
+- Source review ID: 6298775531
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887804886
+- Concern: A maintenance pass can raise the pin for an advisory before the next tracker release. At that release the calendar result is lower, T5 is a no-op, and nothing carries the raise or the advisory identifier into the release notes the rule requires.
+- Solution: T5 now makes each release step list every change of the pin since the previous release of the tracker, or of that package, and carry each into the release notes or the changelog entry, with the advisory identifier for a security raise. AC7 requires it also when the recomputation is a no-op.
+- Current-tree verification: `grep -c "since the previous release" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `3` (twice in T5 and once in AC7).
+- Resolution reference: docs(issues): [#2183] carry MSRV raises made between releases into the release record
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887887394
+
+### F6 - The floor is not checked again when a package is published
+
+- PR number: 3218
+- Source review ID: 6298775531
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887804886
+- Concern: Second finding of the same comment as F5. A version-bump pull request prepared before 2027-01-01 and published afterwards would carry `1.98` although the rule then yields `1.99`; the reviewer asked for a check at publication and a way to update the release commit.
+- Solution: The requested check was not added. The rule now states that it names the moments of recomputation and does not require the pin to equal the calendar value on the day of a publication: the pin may lag between two of those moments, a lower floor is still a floor the workspace builds on, and the next recomputation raises it. The sentence in T5 that claimed a package is never published with an older floor was removed, because it promised more than the rule does. The maintainer may still ask for the check.
+- Current-tree verification: `grep -c "never published with a floor" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `0`; `grep -c "lag behind the calendar value\|lagging behind the calendar value" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `3` (the rule, T5 and the progress log).
+- Resolution reference: docs(issues): [#2183] state that the MSRV pin may lag between recomputation moments
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887887394
+
+### F7 - The committed audit has pending reply URLs
+
+- PR number: 3218
+- Source review ID: 6298775531
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887804897
+- Concern: The three rows of the audit on head `457363093` had `Reply URL: pending`, so the committed record could not pass the validator.
+- Solution: The commit that records the reply URLs existed locally when that head was reviewed and is now pushed. The URLs exist only after the replies, and the replies follow the push, so the record of a round reaches the pull request with the next push.
+- Current-tree verification: `grep -c "Reply URL: pending" docs/pr-reviews/pr-3218-review/PR-REVIEW.md` prints `0`; the validator reported `failures: 0`.
+- Resolution reference: docs(pr-reviews): record the replies and resolutions of round 1 on PR 3218
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887887732
+
 ## Processing Log
 
 - 2026-12-11 12:30 UTC - Started audit. Review 6298580094 (`coderabbitai[bot]`, `COMMENTED`) has three inline findings and no finding in its body; recorded as F1 to F3.
 - 2026-12-11 12:35 UTC - Pushed the three fix commits and this record in one push, replied on the three threads (12:34 UTC, GitHub `created_at`), and recorded the reply URLs. `validate-audit-record.py --pr-number 3218` reported `rows: 3`, `failures: 0`. The threads of F1 and F2 were already resolved when read after the replies; resolved the thread of F3. A GraphQL refresh shows the three threads resolved. Review 6298512959 by `claude[bot]` is not processed here: that account is not on the maintainer's reviewer list, and the maintainer was told.
+- 2026-12-11 12:48 UTC - Round 2. Review 6298775531 (`coderabbitai[bot]`, `COMMENTED`, on the head of round 1) has three inline comments holding four findings and no finding in its body; recorded as F4 to F7. Pushed three fix commits and the round 1 record commit in one push, then replied on the three threads (12:48 UTC, GitHub `created_at`). A GraphQL refresh shows the threads of F4 and F7 resolved by `coderabbitai[bot]`. The thread of F5 and F6 is left open: F6 declines the requested check, and that choice is the maintainer's to confirm.
 
 ## Completion Rules
 
