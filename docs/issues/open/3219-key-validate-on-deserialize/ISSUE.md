@@ -114,7 +114,10 @@ here as asked.
 
 ### Decisions
 
-Maintainer decisions of 2026-12-11.
+Maintainer decisions of 2026-12-11. Provenance: none of them was made on GitHub, so there is no comment URL to cite.
+Q1 came in the maintainer's brief that started the implementation session; Q2, Q3 and Q4 were asked one at a time in
+that session and answered there by the maintainer. This section is their record, and the maintainer's `ACK` of a head
+of the spec-only pull request that carries it (PR 3221) is the confirmation on the forge.
 
 - **Q1: option B.**
 - **Q2: keep `ParseKeyError` as it is, and put nothing else in the error.** The maintainer's rule, in priority order:
