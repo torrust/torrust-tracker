@@ -49,6 +49,14 @@ integration tests when you genuinely need the full application context.
 `tests/http_health_check.rs`) also lives here, because `CARGO_BIN_EXE_<name>` reaches only the
 integration tests of the package that owns the binary. Such a test runs the tool, not the tracker.
 
+**Exception — cross-protocol parity tests**: `tests/num_want_parity.rs` compares the UDP and HTTP answers to
+one value table. It starts no application and does not use `TrackerApplicationFixture`: it composes the
+`udp-core` and `http-core` services on one `tracker-core` container and drives each through its public
+`handle_announce`, from the wire text. It therefore holds several `#[tokio::test]` functions instead of the
+single runner described under Execution Model, and it needs no port or workspace. Add a test of that kind here
+only when the contract is the *comparison* of two protocols; a single-protocol contract belongs in that
+protocol's package.
+
 ## Execution Model
 
 Each top-level Rust source file in `tests/` is a **separate Cargo integration-test
