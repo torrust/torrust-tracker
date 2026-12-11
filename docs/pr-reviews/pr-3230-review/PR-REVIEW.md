@@ -48,8 +48,8 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 | F10 | review-finding:pr-3230-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3230-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3230-f12 | da2ce7 | Nit | maintainability | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F13 | review-finding:pr-3230-f13 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
-| F14 | review-finding:pr-3230-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F13 | review-finding:pr-3230-f13 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3230-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3230-f15 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
@@ -221,7 +221,7 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - Current-tree verification: Read `packages/axum-server/src/custom_axum_server.rs` (it configures timeouts only); read the comment and the scope paragraph of the register.
 - Resolution reference: docs(http-protocol): [#3163] name the HTTP library default that bounds query parsing
 - Follow-up PR URL: N/A
-- Reply URL: pending (replies follow the push)
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4892828584
 
 ### F14 - The register row still states the UDP cut for every platform
 
@@ -234,7 +234,7 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - Current-tree verification: Read the UDP row of the register, the amendment entry of the scrape cap ADR and the comment at `MAX_PACKET_SIZE`.
 - Resolution reference: docs(adrs): [#3163] state the UDP datagram cut for Linux only
 - Follow-up PR URL: N/A
-- Reply URL: pending (replies follow the push)
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4892828976
 
 ### F15 - The evidence file kept its old `last-updated-utc`
 
@@ -256,6 +256,7 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - 2026-12-11 18:32 UTC - Round 2: review 6304245748 (da2ce7), F9 to F12. Each fix is its own commit. The da2ce7 comment 7629912820 has two observations that this pull request did not introduce. The first, about the UDP receive loop, is outside issue #3163 and was handed to the maintainer. The second, that the HTTP limit bounds decoding and lookup and not the parsing of the query, led to the commit `docs(http-protocol): [#3163] say what the scrape limits bound and where`. The check "Test (Docker) (release)" has not finished on the second head.
 - 2026-12-11 18:38 UTC - Pushed round 2; `git ls-remote` showed the pushed head, the commit `docs(pr-reviews): record round 2 of the review of PR 3230`. Replied on the three threads of F9 to F11 and resolved them; a GraphQL refresh shows 11 threads and 0 unresolved. F12 has no thread. This entry is pushed by itself, because the reviewer waits for the reply URLs in this record.
 - 2026-12-11 19:26 UTC - Round 3: review 6305029675 (da2ce7, APPROVED), F13 to F15, none blocking. The scope sentence for library defaults (F13) is in the commit of F14, because both edit the same ADR file and were staged together; the commit of F13 says so.
+- 2026-12-11 19:30 UTC - Pushed round 3; `git ls-remote` showed the pushed head, the commit `docs(pr-reviews): record round 3 of the review of PR 3230`. Replied on the two threads of F13 and F14 and resolved them; a GraphQL refresh shows 13 threads and 0 unresolved. F15 has no thread. This entry is pushed by itself, so the record on the branch is complete.
 
 ## Completion Rules
 
