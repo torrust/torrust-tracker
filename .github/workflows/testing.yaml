@@ -110,6 +110,46 @@ jobs:
         name: Run Unit Tests
         run: cargo test --tests --benches --examples --workspace --all-targets --all-features
 
+  # issue: #2183
+  # ADR 20261211135832: the workspace compiles on its Minimum Supported Rust Version, with the
+  # dependency versions of the committed `Cargo.lock`. The toolchain is read from `rust-version`
+  # in the root `Cargo.toml`, so the manifest is the only place that holds the number. The anchored
+  # pattern cannot match the members' `rust-version.workspace = true` lines.
+  msrv:
+    name: MSRV
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - id: checkout
+        name: Checkout Repository
+        uses: actions/checkout@v7.0.1
+
+      - id: msrv
+        name: Read MSRV from Cargo.toml
+        run: |
+          version="$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - id: setup
+        name: Setup Toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ steps.msrv.outputs.version }}
+
+      - id: sccache
+        name: Install sccache (GHA backend)
+        uses: mozilla-actions/sccache-action@v0.0.11
+
+      - id: enable-sccache
+        name: Enable sccache
+        uses: ./.github/actions/enable-sccache
+
+      - id: check
+        name: Check Workspace on MSRV
+        run: cargo check --locked --workspace --all-targets --all-features
+
   documented-clippy-allows:
     name: Documented Clippy Allows
     runs-on: ubuntu-latest
