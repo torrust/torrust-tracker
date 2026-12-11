@@ -87,7 +87,7 @@ keywords = [ "bittorrent", "file-sharing", "peer-to-peer", "torrent", "tracker" 
 license = "AGPL-3.0-only"
 publish = true
 repository = "https://github.com/torrust/torrust-tracker"
-rust-version = "1.88"
+rust-version = "1.98"
 
 [dependencies]
 anyhow = "1"

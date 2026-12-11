@@ -58,9 +58,7 @@ pub fn layout_findings<'a>(
 ) -> Vec<LayoutFinding> {
     let files: BTreeSet<&str> = files.into_iter().collect();
     let text = |path: &str| files.contains(path).then(|| text(path)).flatten();
-    let inventory = text(STUB_INVENTORY)
-        .map(|inventory| stub_inventory(&inventory))
-        .unwrap_or_default();
+    let inventory = text(STUB_INVENTORY).map_or_default(|inventory| stub_inventory(&inventory));
 
     let mut findings: Vec<LayoutFinding> = files
         .iter()

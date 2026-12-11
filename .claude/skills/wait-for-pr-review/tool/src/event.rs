@@ -256,7 +256,7 @@ impl Feedback<'_> {
     fn into_event(self, head_sha: &str, baseline: &Baseline) -> Event {
         let current_head = head_sha.to_owned();
         let head_moved = head_sha != baseline.head_sha;
-        let login = |user: &Option<User>| user.as_ref().map(|user| user.login.clone()).unwrap_or_default();
+        let login = |user: &Option<User>| user.as_ref().map_or_default(|user| user.login.clone());
 
         match self {
             Self::Review(review) => Event::Review {
