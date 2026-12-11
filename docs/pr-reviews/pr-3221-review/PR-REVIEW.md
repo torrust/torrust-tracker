@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Review 6298818747 (`claude[bot]`) only says that automated review is disabled for fork pull requests: it holds no request, so it has no row. Review 6298889215 (`coderabbitai[bot]`) holds one inline finding. Review 6299403467 (`da2ce7`, submitted on head `0cdd9cc51`, later dismissed by a push) holds three inline findings (F2 to F4) and one finding in its body (F5). Review 6299729071 (`coderabbitai[bot]`, on head `15628aa28`) holds two inline findings (F6 and F7): the same concern in two files.
+Review 6298818747 (`claude[bot]`) only says that automated review is disabled for fork pull requests: it holds no request, so it has no row. Review 6298889215 (`coderabbitai[bot]`) holds one inline finding. Review 6299403467 (`da2ce7`, submitted on the head whose last commit records the round 1 reply and resolution, later dismissed by a push) holds three inline findings (F2 to F4) and one finding in its body (F5). Review 6299729071 (`coderabbitai[bot]`, on the head whose last commit records the maintainer's decisions for Q2, Q3 and Q4) holds two inline findings (F6 and F7): the same concern in two files.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
