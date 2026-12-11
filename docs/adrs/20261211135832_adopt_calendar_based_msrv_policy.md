@@ -129,6 +129,12 @@ that holds the number. The job checks that the workspace compiles on the floor w
 `Cargo.lock`; it does not run the tests, the formatter or the lints there, which the `stable` and
 `nightly` jobs cover.
 
+A raise is more than the manifest edit. Clippy reads `rust-version` and only suggests a
+replacement the floor supports, so a raise can enable lints that were silent before: run
+`linter clippy` and fix what it reports in the commit of the raise. Two documents repeat the
+number and are updated in that commit: the Project Overview of `AGENTS.md` and the Rust Toolchain
+step of the `setup-dev-environment` skill.
+
 ### Alternatives Considered
 
 | Alternative                                            | Why not                                                                                                                                                                              |
