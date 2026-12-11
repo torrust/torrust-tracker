@@ -48,7 +48,7 @@ One row for each independent concern, from the inline comment of da2ce7 (review 
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3237-f1 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3237-f1 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -63,12 +63,13 @@ One row for each independent concern, from the inline comment of da2ce7 (review 
 - Current-tree verification: `grep -n "T1  \|AC1" docs/issues/open/3234-http-announce-duplicate-params/ISSUE.md` shows T1 `DONE`, AC1 `[x]` and the AC1 row `DONE`.
 - Resolution reference: docs(issues): [#3234] mark the maintainer decision task and criterion done
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3237#discussion_r4892107754
 
 ## Processing Log
 
 - 2026-12-11 18:27 UTC - Started audit, before the first reply. Round 1: review 6304128511 by da2ce7 (APPROVED) with one inline nit on head `948619c9d`.
 - 2026-12-11 18:27 UTC - Review 6303624648 by `claude[bot]` is not from a listed reviewer account and was not processed; the CodeRabbit comment 7629552108 carries no finding. Both ACKs on `948619c9d` (maintainer and da2ce7) go stale with the push; the maintainer asked in the session to fix the nit first.
+- 2026-12-11 18:31 UTC - Fix pushed, reply to F1 posted and the thread resolved; reply URL recorded.
 
 ## Completion Rules
 
