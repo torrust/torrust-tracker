@@ -134,7 +134,10 @@ mod root_tests {
         )
         .with_public_url(Some(public_url.to_string()));
 
-        Event::TcpScrape { connection }
+        Event::TcpScrape {
+            connection,
+            truncated: false,
+        }
     }
 
     #[test]

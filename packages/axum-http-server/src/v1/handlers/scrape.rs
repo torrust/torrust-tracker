@@ -206,6 +206,7 @@ mod tests {
     fn sample_scrape_request() -> Scrape {
         Scrape {
             info_hashes: vec!["3b245504cf5f11bbdbe1201cea6a6bf45aee1bc0".parse::<InfoHash>().unwrap()], // DevSkim: ignore DS173237
+            truncated: false,
         }
     }
 

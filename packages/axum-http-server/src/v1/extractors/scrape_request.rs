@@ -122,6 +122,7 @@ mod tests {
             scrape,
             Scrape {
                 info_hashes: vec![info_hash.value],
+                truncated: false,
             }
         );
     }
@@ -138,6 +139,7 @@ mod tests {
             scrape,
             Scrape {
                 info_hashes: vec![info_hash.value, info_hash.value],
+                truncated: false,
             }
         );
     }
@@ -174,5 +176,59 @@ mod tests {
         let response = extract_scrape_from(Some("param1=value1")).unwrap_err();
 
         assert_error_response(&response, "Invalid scrape request");
+    }
+
+    /// The limit of 100 `info_hash` params applies to decoding and validating
+    /// the info hashes. The syntax of the query is checked for the whole
+    /// query, before the limit. Counts are literals so that changing the limit
+    /// fails here; see the "Register of policy limits" in
+    /// `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`.
+    mod with_more_info_hashes_than_the_limit {
+        use super::{extract_scrape_from, test_info_hash};
+
+        fn raw_query_with_valid_info_hashes(count: usize) -> String {
+            vec![format!("info_hash={}", test_info_hash().bencoded); count].join("&")
+        }
+
+        #[test]
+        fn it_should_extract_the_first_100_info_hashes_and_report_the_truncation_when_the_request_has_101() {
+            // Arrange
+            let raw_query = raw_query_with_valid_info_hashes(101);
+
+            // Act
+            let scrape = extract_scrape_from(Some(&raw_query)).unwrap();
+
+            // Assert
+            assert_eq!(scrape.info_hashes.len(), 100);
+            assert!(scrape.truncated);
+        }
+
+        #[test]
+        fn it_should_not_report_a_truncation_when_the_request_has_exactly_100() {
+            // Arrange
+            let raw_query = raw_query_with_valid_info_hashes(100);
+
+            // Act
+            let scrape = extract_scrape_from(Some(&raw_query)).unwrap();
+
+            // Assert
+            assert_eq!(scrape.info_hashes.len(), 100);
+            assert!(!scrape.truncated);
+        }
+
+        #[test]
+        fn it_should_reject_a_query_param_that_is_not_a_name_value_pair_after_the_first_100_info_hashes() {
+            // Arrange
+            let raw_query = format!("{}&info_hash=a=b", raw_query_with_valid_info_hashes(100));
+
+            // Act
+            let response = extract_scrape_from(Some(&raw_query)).unwrap_err();
+
+            // Assert
+            assert_eq!(
+                response.failure_reason,
+                "Invalid request: malformed query param info_hash=a=b"
+            );
+        }
     }
 }
