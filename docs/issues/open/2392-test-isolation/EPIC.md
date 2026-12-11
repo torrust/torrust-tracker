@@ -6,7 +6,7 @@ epic: null
 github-issue: 2392
 spec-path: docs/issues/open/2392-test-isolation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-09 16:26"
+last-updated-utc: "2026-12-11 12:28"
 semantic-links:
   skill-links:
     - create-issue
@@ -119,6 +119,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | 10 | #2925 - Move tests to the guard-owned SQLite database and default to no database | `docs/issues/closed/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md` | DONE | Bug, split from order 7. Moves the tests that need persistence to order 9's factory, one pull request per package, then removes the database from `ephemeral*()`. Owns the check that a fresh `TMPDIR` is empty after the suite. Depends on order 9. Done on 2026-12-02: PRs #3067 (spec), #3082, #3088, #3100, #3108, #3113, #3117 and the close-out #3131 are merged; the full suite on a fresh `TMPDIR` leaves 0 entries (V1 left 249). `tracker-core` keeps its own `EphemeralConfiguration` wrappers; no issue owns adopting the shared guard there. The maintainer accepted the T2 migration pattern on 2026-12-02 17:35 UTC, after merging it in #3082 and the later package pull requests. The maintainer closes GitHub issue #2925. |
 | 11 | #2943 - Keep `figment::Jail` tests from changing the environment other tests see | `docs/issues/open/2943-2392-figment-jail-process-environment/ISSUE.md` | TODO | Bug, found by #2907. The `Jail` tests of `packages/configuration` clear and set the process environment and change the current directory while tests of the same binary that do not use `Jail` run. The order 2 audit classified this resource (G2) as isolated; this issue corrects that row and rechecks G1. The maintainer chooses the design in its T2. Independent of the other orders. |
 | 12 | #3171 - Fix the flaky UDP listener release test | `docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md` | TODO | Bug. `app::tests::it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails` failed 7 of 300 whole-binary runs with `AddrInUse`, never alone. The reserved address is still held shortly after startup returns, and then free, so the working hypothesis is a late release rather than a stolen port; T1 names the holder. Independent of the other orders. |
+| 13 | #2986 - Replace the fixed listener-start sleep in the tracker-core `TestEnv` | `docs/issues/open/2986-replace-testenv-listener-start-sleep/ISSUE.md` | IN_PROGRESS | Task. Removes the 100 ms sleep in `TestEnv::run_jobs`: the listeners subscribe before they are spawned, so buffered events reach them. Proved by a test that publishes right after `started()` and by repeated runs. Linked as a subissue by the maintainer on 2026-12-11. |
 
 ## Delivery Strategy
 
