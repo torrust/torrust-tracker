@@ -68,7 +68,8 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 - The parser's expression accepts IPv4 only (`[0-9.]+`); a reader of `service_binding` should not copy that limit.
 - Unit-test fixtures to rewrite: `src/console/ci/e2e/logs_parser.rs:119-165`, `tests/common/native_tracker/health.rs:79-112`.
 - Documents that show these lines: `.claude/skills/manual-udp-download-completion-e2e/SKILL.md:48-49`, `manual-http-download-completion-e2e/SKILL.md:54-55`, `setup-dev-environment/SKILL.md:121-124`, `contrib/dev-tools/experiments/dual-stack-sockets/README.md:107-114`.
-- Readers that match a message without reading a value, for the catalogue: `Tracker shutdown signal handlers installed.` (`tests/common/native_tracker/mod.rs:47`, `packages/hung-component-tracker/tests/common/mod.rs:17`), ` panicked at ` (`src/console/ci/e2e/tracker_container.rs:125`).
+- Readers that match a message without reading a value, for the catalogue: `Tracker shutdown signal handlers installed.` (`tests/common/native_tracker/mod.rs:47`, `packages/hung-component-tracker/tests/common/mod.rs:17`).
+- Not a reader of message text any more: the E2E runner's panic check (`logs_hold_a_panic`, `src/console/ci/e2e/tracker_container.rs:133`) reads the JSON `kind:panic` record since PR 3153 (issue #3145).
 - The signal name read from `Torrust tracker shutting down (SIGTERM) ...` is SI-18's (maintainer, 2026-11-24).
 
 The bullets below come from the recheck of 2026-12-01 against `develop` `c5d7f8017`, after the JSON logs of #2766 (PRs 3083, 3103 and 3114).
