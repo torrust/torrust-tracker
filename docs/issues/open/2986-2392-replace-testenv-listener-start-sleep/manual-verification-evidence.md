@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/2986-replace-testenv-listener-start-sleep/ISSUE.md
-last-updated-utc: "2026-12-11 12:31"
+issue-spec: docs/issues/open/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md
+last-updated-utc: "2026-12-11 13:28"
 ---
 
 # Manual Verification Evidence
@@ -15,7 +15,7 @@ Real evidence for the replacement of the fixed listener-start sleep in the track
 
 - Date and time (UTC): 2026-12-11 12:28 (V1)
 - Artifact under test: the test `it_should_make_every_listener_handle_an_event_published_right_after_the_environment_is_started`
-  (commit `test(tracker-core): [#2986] ...`, added by the T1 change).
+  (added by the commit `test(tracker-core): [#2986] guard that listeners handle an event published right after the start`).
 - Operating system / environment: Linux, `cargo test` in the repository workspace.
 - Prerequisites and setup performed: none beyond the workspace build.
 
@@ -31,7 +31,8 @@ Prose-first Arrange-Act-Assert comparison (`write-unit-test` skill):
   downloads (database and counter) show the event.
 - Review result: one behavior per test, names say the behavior, no private state read, the only
   waits are bounded and wait for an effect. No change needed. The 5 s deadline is per assertion;
-  a late subscription is also caught at once by the receiver count.
+  a late subscription is also caught at once by the receiver count. The three waits share the
+  fixture's `wait_until` helper, which gives each wait its own five-second absolute deadline.
 
 ## Fixture Design Review (T2)
 

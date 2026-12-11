@@ -2,19 +2,20 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: in-progress
 priority: p3
 epic: 2392
 github-issue: 2986
-spec-path: docs/issues/open/2986-replace-testenv-listener-start-sleep/ISSUE.md
+spec-path: docs/issues/open/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md
 branch: "2986-replace-testenv-listener-start-sleep"
-related-pr: null
-last-updated-utc: "2026-12-11 12:31"
+related-pr: 3220
+last-updated-utc: "2026-12-11 13:28"
 semantic-links:
   skill-links:
     - create-issue
     - write-unit-test
   related-artifacts:
+    - docs/issues/open/2392-test-isolation/EPIC.md
     - .claude/skills/create-issue/SKILL.md
     - docs/issues/closed/2953-fix-persisted-downloads-integration-test-race/ISSUE.md
     - packages/tracker-core/tests/common/test_env.rs
@@ -29,6 +30,8 @@ semantic-links:
 <!-- skill-link: create-issue -->
 
 # Issue #2986 - Replace the fixed listener-start sleep in the tracker-core TestEnv
+
+Parent EPIC: #2392 - Test Isolation (`docs/issues/open/2392-test-isolation/EPIC.md`)
 
 ## Goal
 
@@ -239,6 +242,11 @@ scope.
   `TestEnv::run_jobs`, replaced by a comment with the reason, and the persistence-free restart test
   waits for the in-session total with the new `wait_for_in_session_downloads`. The whole binary
   passed three times. Stopped here for the maintainer's review before T3.
+- 2026-12-11 13:28 UTC - Claude Code (Claude Opus 5.5) - Review round on PR #3220: the polling helper moved
+  to `tests/common` as `wait_until` with one absolute deadline and a final comparison, tested for a
+  success after the deadline; the folder was renamed to the subissue convention
+  (`2986-2392-...`); `status` and `related-pr` were updated; M4 counts 14 environments (audit:
+  `docs/pr-reviews/pr-3220-review/PR-REVIEW.md`).
 
 ## Acceptance Criteria
 
@@ -274,7 +282,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | M1 | Probe that the new test can fail | Temporarily make both changes of the T1 probe: subscribe inside the spawned task in `run_jobs` and remove the 100 ms sleep (with only the first, the task subscribes during the sleep and the test can pass); run the new test; revert both | The test fails; after the revert it passes | DONE | `manual-verification-evidence.md` section V1 |
 | M2 | Repeated runs of one listener-dependent test, idle and under CPU load | Loop `cargo test -p torrust-tracker-core --test integration <test>` 300 times, once idle and once with a CPU stress process | 300 passes each | TODO | `manual-verification-evidence.md` section V2 |
 | M3 | Repeated runs of the whole binary, idle and under CPU load | Loop the binary 100 times, once idle and once with a CPU stress process | 100 passes each | TODO | `manual-verification-evidence.md` section V3 |
-| M4 | Time saved | Time one full binary run before and after, with `-- --test-threads=1` (the default runs tests in parallel threads, so the saving does not add up, and the two 500 ms `STILL_PENDING_AFTER` tests in `test_env.rs` bound the default time from below) | The single-threaded run is shorter by about 100 ms per started environment (13 environments, about 1.3 s); a default run shows little or no difference | TODO | `manual-verification-evidence.md` section V4 |
+| M4 | Time saved | Time one full binary run before and after, with `-- --test-threads=1` (the default runs tests in parallel threads, so the saving does not add up, and the two 500 ms `STILL_PENDING_AFTER` tests in `test_env.rs` bound the default time from below) | The single-threaded run is shorter by about 100 ms per started environment (14 environments with the new test of T1, about 1.4 s; measure both runs on the tree that has the new test); a default run shows little or no difference | TODO | `manual-verification-evidence.md` section V4 |
 
 ### Acceptance Verification
 
