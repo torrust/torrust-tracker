@@ -9,7 +9,7 @@ github-issue: 3073
 spec-path: docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
 branch: "3073-close-text-only-friction-register-rows"
 related-pr: 3079
-last-updated-utc: "2026-12-03 09:31"
+last-updated-utc: "2026-12-11 12:29"
 semantic-links:
   skill-links:
     - create-issue
@@ -357,6 +357,7 @@ Each commit uses a Conventional Commit message with the narrow affected scope. N
 - 2026-12-03 08:42 UTC - Torrust Contributors - Clarified M3's browser check: click each rendered link from its source page; file headings must come into view, while a comment link passes when its destination loads and the named comment is the selected target. The earlier audit-page observation found the targets by setting their addresses but did not click the audit's rendered links. M3 and T16 remain in progress for a published-branch observation of those links and the retrospective page.
 - 2026-12-03 09:18 UTC - Torrust Contributors - At the published tip, the retrospective page and its link opened, and 34 audit links were clicked from their source page. The issue comment was highlighted by the page, while one review comment did not become selected after its click and entry loading; fifteen other occurrences needed a separate fragment request to select. Recorded those limits for reviewer judgment. The node checks passed at the supplied tips, and audit validation passed with thirteen rows before the two new audit links. M3 and T16 remain in progress.
 - 2026-12-03 09:31 UTC - Torrust Contributors - The audit's two newer links opened from source-page clicks: issue #3158 loaded, and the maintainer response was the selected target on arrival. All 36 audit links and the retrospective link now have browser observations across the published tips; no link observation remains pending. The node checks passed at the prior published tip, and the audit validator reported thirteen rows, seventeen log entries and no failures. M3 and T16 remain in progress for reviewer judgment of the recorded comment-selection limits; this evidence update still needs node checks.
+- 2026-12-11 12:29 UTC - Torrust Contributors - Replayed the published implementation commits onto `develop` `f7a20180c22065f0b1a842c218ecbe9324f49663`, retaining their messages and both sides' intended skill text. The evidence file maps moved basis and evidence citations to the current passages. M3 and T16 remain in progress for reviewer judgment of the recorded comment-selection limits; the rebased tree needs node checks.
 
 ## Acceptance Criteria
 
