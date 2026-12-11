@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md
 branch: "port-nonzero-domain-type-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 22:22"
+last-updated-utc: "2026-12-11 22:32"
 semantic-links:
   skill-links:
     - create-issue
@@ -74,7 +74,7 @@ Verified on `torrust/develop` at `84799a430` (fetched 2026-12-11), and on the un
 The names from that branch (the errors `FromRequestError::ZeroPort` and `HttpAnnounceError::PortZero`,
 the test file `tests/protocol/announce_port_parity.rs`, and the post-fix "V2 recheck" in its
 manual-verification evidence) are **provisional**: they are not on `develop` or in the #3169
-specification yet, and can change before #3169 merges. Task T0 re-checks them.
+specification yet, and could change before #3169 merged. Task T0 re-checks them against the merged code.
 
 **1. The UDP wire type carries a domain rule.** `packages/udp-protocol/src/common.rs`:
 
@@ -291,7 +291,7 @@ One issue, implemented as a series of steps (decision 9).
 
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
-| T0  | BLOCKED | Wait for #3169 to merge | Blocked on #3169. This work starts from its conversions; re-check the provisional names from its branch and update this spec |
+| T0  | TODO   | Re-check the provisional names against the merged #3169 | #3169 merged on 2026-12-11 (PR #3236). This work starts from its conversions (`peer_builder::from_request` and `peer_from_request`); re-check the provisional names on `develop` and update this spec before any code |
 | T1  | TODO   | `Port::new(u16)` on the UDP wire type (D1) | Signature changed; 11 call sites drop `NonZeroU16`; `Arbitrary` can generate 0; a unit test shows `Port::new(0)` is valid on the wire |
 | T2  | TODO   | Add the domain port type (D2, D3) | Private field, fallible constructor, unit tests for 0 (refused), 1 and 65535 (accepted) |
 | T3  | TODO   | Use it in `Peer` | `Peer.peer_addr` (or its replacement) uses the new type; all crates that read or write it compile; UDP and HTTP responses, the REST `peer_addr` and `Peer`'s JSON unchanged; a REST adapter test pins literal IPv4 and IPv6 `peer_addr` strings (AC7) |
@@ -322,7 +322,7 @@ the narrow affected scope, and sign every commit with GPG.
 - [ ] Spec reviewed and approved by user/maintainer (D2 to D4 and Q1 to Q4 answered on 2026-12-11)
 - [ ] GitHub issue created and issue number added to this spec
 - [ ] Spec-only PR merged into `develop` before implementation
-- [ ] #3169 merged
+- [x] #3169 merged (PR #3236, 2026-12-11)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -350,6 +350,7 @@ the narrow affected scope, and sign every commit with GPG.
   construction to change, and three sentences follow the decisions - this file
 - 2026-12-11 20:10 UTC - Claude Code (Claude Opus 5.5) - PR #3231 review round 4 (CodeRabbit): AC7 and T3 add
   a REST adapter test with literal IPv4 and IPv6 `peer_addr` strings - this file
+- 2026-12-11 22:32 UTC - Claude Code (Claude Sonnet 5.5) - PR #3250 review (CodeRabbit): #3169 merged (PR #3236), so T0 is TODO instead of BLOCKED, the risk line and the checkpoint say so, and the provisional names are still to be re-checked by T0 against `develop`.
 
 ## Acceptance Criteria
 
@@ -423,7 +424,7 @@ None planned.
   in steps (decision 9).
 - **Public API breaks** in `udp-protocol` and `primitives`. Accepted (decision 7): a major tracker
   release is coming and some packages were never published.
-- **Merge conflicts with #3169.** Mitigation: T0; no code starts before #3169 merges.
+- **Merge conflicts with #3169.** #3169 merged on 2026-12-11. Mitigation: T0 re-checks the provisional names on `develop` before any code starts.
 - **Performance.** `Peer` is stored per swarm entry and copied often. A `NonZeroU16` has the same size
   as a `u16`, and `Option<PeerPort>` gets the niche for free, so no size increase is expected; check
   with the swarm registry benchmarks if `Peer`'s layout changes.
