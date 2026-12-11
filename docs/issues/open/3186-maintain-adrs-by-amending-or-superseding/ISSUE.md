@@ -9,7 +9,7 @@ github-issue: 3186
 spec-path: docs/issues/open/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md
 branch: "3186-maintain-adrs-by-amending-or-superseding"
 related-pr: null
-last-updated-utc: "2026-12-11 13:11"
+last-updated-utc: "2026-12-11 13:14"
 semantic-links:
   skill-links:
     - create-issue
@@ -83,22 +83,25 @@ them; it does not reopen them.
    ADR gets an `Amendments` section the next time it is patched, and the older notes are collected
    into it then.
 
-### Proposed, to confirm in this spec's review
+### Confirmed and added on 2026-12-11
+
+The maintainer confirmed decisions 7 and 8 as written and asked for decision 9, in this session on 2026-12-11.
 
 - **Decision 7, what the log must not contain.** No secret, credential or personal data. Not the full replaced
   text (the git history holds the diff; the entry names the statement and the change in a sentence or
    two). No review discussion. It records the fact and the reason, not the process.
 - **Decision 8, the decision still stands.** A patch PR names, in its description, why the
    decision still stands. A reviewer who finds the decision itself changed asks for a new ADR.
+- **Decision 9, decision history.** An ADR whose decision was answered several times may have an optional `## Decision history` section, placed immediately before `## Amendments`. It is a table with one row per answer: date, where it was decided, the answer, why it was given and why it replaced the earlier one. Each `Amendments` entry stays short and links to the history. The section is append-only, like the log, and the table is not an amendment of its own: a change to the decision is still logged in `Amendments`. The first use is issue #3175, which copies its decision-history table into the announce `ip` ADR.
 
 ## Scope
 
 ### In Scope
 
 - A new root ADR, `docs/adrs/<timestamp>_maintain_adrs_by_amending_or_superseding.md`, recording
-  decisions 1 to 8 with Alternatives Considered, and registered in `docs/adrs/index.md`.
+  decisions 1 to 9 with Alternatives Considered, and registered in `docs/adrs/index.md`.
 - A new "Maintaining an ADR" section in the `create-adr` skill: the criterion, the `Amendments` entry
-  format with an example, the immutable parts, the `Status` rule, and a short checklist for a patch
+  format with an example, the immutable parts, the `Status` rule, the optional `Decision history` section, and a short checklist for a patch
   PR. The skill's current "ADR Status" section is reconciled with it.
 - A short summary in `docs/adrs/README.md` and a pointer in `docs/adrs/index.md`.
 - A `docs/templates/ADR.md` check: add the optional `Amendments` section placement if the template
@@ -146,9 +149,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Depends on | Expected output | Verified by |
 | --- | ------ | ---- | ---------- | --------------- | ----------- |
-| T1  | TODO | Write the ADR and its row in `docs/adrs/index.md` | This spec merged | Root ADR with scope, decisions 1 to 8, Alternatives (always supersede; size limit; banner log; sidecar log), Consequences. | `linter markdown` and `linter cspell` on the files; every decision of this spec appears in it (AC1 to AC4, AC6). |
+| T1  | TODO | Write the ADR and its row in `docs/adrs/index.md` | This spec merged | Root ADR with scope, decisions 1 to 9, Alternatives (always supersede; size limit; banner log; sidecar log; no decision-history section), Consequences. | `linter markdown` and `linter cspell` on the files; every decision of this spec appears in it (AC1 to AC4, AC6). |
 | T2  | TODO | Update the `create-adr` skill | T1 (links to the ADR) | "Maintaining an ADR" section with the criterion, the `Amendments` entry format and an example, the immutable parts and the `Status` rule; "ADR Status" reconciled; skill version bumped. | `linter markdown`; the example entry follows the ADR's format (M1). |
-| T3  | TODO | Update `docs/adrs/index.md` (the one-line pointer only), `docs/adrs/README.md` and `docs/templates/ADR.md` | T1, T2 | Index pointer; README summary linking the ADR and the skill; template shows where `Amendments` goes (before `## References`, or last when there is none; decision 2). | `linter markdown`; every added link resolves (AC5). |
+| T3  | TODO | Update `docs/adrs/index.md` (the one-line pointer only), `docs/adrs/README.md` and `docs/templates/ADR.md` | T1, T2 | Index pointer; README summary linking the ADR and the skill; template shows where `Amendments` goes (before `## References`, or last when there is none; decision 2) and where the optional `Decision history` goes (decision 9). | `linter markdown`; every added link resolves (AC5, AC7). |
 | T4  | TODO | Verify | T1 to T3 | All acceptance criteria checked with evidence. | `linter all`; M1 and M2. |
 
 ## Commit Points
@@ -183,6 +186,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-03 15:50 UTC - Claude Code (Claude Sonnet 5.5) - Round 2 (da2ce7): four existing index markers, `Amendments` placement without `References`, the ADR's index row back in T1, background statements corrected; see the [audit](../../../pr-reviews/pr-3165-review/PR-REVIEW.md).
 - 2026-12-03 16:18 UTC - Claude Code (Claude Sonnet 5.5) - Round 3 (da2ce7, CodeRabbit): T3 now states the `Amendments` placement rule; audit citations use commit subjects; see the [audit](../../../pr-reviews/pr-3165-review/PR-REVIEW.md).
 - 2026-12-11 13:11 UTC - Claude Code (Claude Sonnet 5.5) - PR #3165 merged on 2026-12-09; issue #3186 created; the spec moved from `docs/issues/drafts/` to `docs/issues/open/3186-maintain-adrs-by-amending-or-superseding/`; frontmatter, title and checkpoints carry the issue number.
+- 2026-12-11 13:14 UTC - Claude Code (Claude Sonnet 5.5) - The maintainer confirmed decisions 7 and 8 as written and asked for decision 9 (optional `Decision history` section, needed by issue #3175); scope, T1, T2, T3 and AC7 updated.
 
 ## Acceptance Criteria
 
@@ -192,6 +196,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [ ] AC4: A superseded or partly superseded ADR carries a `Status` line with a link directly under its title; the skill says so.
 - [ ] AC5: `docs/adrs/README.md` summarizes the rule and links to the ADR and the skill; `docs/adrs/index.md` has the ADR row and a pointer.
 - [ ] AC6: The ADR records that existing ADRs are left as history.
+- [ ] AC7: The ADR and the `create-adr` skill define the optional `## Decision history` section (position, columns, append-only, link from `Amendments`), and `docs/templates/ADR.md` shows where it goes.
 - [ ] `linter all` exits with code `0`
 - [ ] Documentation is updated (this issue is documentation only)
 
@@ -220,6 +225,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | AC4   | TODO                   |          |
 | AC5   | TODO                   |          |
 | AC6   | TODO                   |          |
+| AC7   | TODO                   |          |
 
 ## Risks and Trade-offs
 
