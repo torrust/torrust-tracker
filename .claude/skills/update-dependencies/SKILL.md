@@ -3,7 +3,7 @@ name: update-dependencies
 description: Update Cargo dependencies with cargo update, telling Cargo.lock-only updates from breaking ones, then check, commit and push. Use when updating or bumping dependencies.
 metadata:
   author: torrust
-  version: "1.5"
+  version: "1.6"
 semantic-links:
   skill-links:
     - update-github-workflow-actions
@@ -64,12 +64,14 @@ mkdir -p .tmp
 # Update dependencies
 cargo update 2>&1 | tee "$UPDATE_OUTPUT"
 
-# If Cargo.lock has no changes and the floor was not raised, nothing to do — stop here.
+# List what the MSRV floor still holds back (Step 2). Run it again after any
+# deferral of Step 3, and report the last output.
+cargo update --dry-run --ignore-rust-version 2>&1 | tee ".tmp/${TIMESTAMP}-held-by-msrv.txt"
+
+# If Cargo.lock has no changes and the floor was not raised, there is no PR: report the
+# held list in the result of the pass and stop here.
 # If Cargo.lock has no changes but the floor was raised (Step 2): skip the dependency
 # commit below, push the raise, and title the PR `chore: raise the MSRV from <old> to <new>`.
-
-# List what the MSRV floor still holds back, for the PR description (Step 2).
-cargo update --dry-run --ignore-rust-version 2>&1 | tee ".tmp/${TIMESTAMP}-held-by-msrv.txt"
 
 # Verify
 ./contrib/dev-tools/git/hooks/pre-commit.sh --format=json
@@ -167,7 +169,7 @@ Report that output in the PR description, also when it lists nothing: the list i
 for judging the length of the window.
 
 If `Cargo.lock` has no changes and Step 1b did not raise the floor, there is nothing to update —
-exit early. If Step 1b raised the floor, do not stop here: the commit of the raise must still
+exit early, and report the held list in the result of the pass, because no PR will carry it. If Step 1b raised the floor, do not stop here: the commit of the raise must still
 reach `develop`. Skip the dependency commit of Step 5, and run Step 4, the push of Step 5 and
 Step 6 for the raise alone, with the PR title `chore: raise the MSRV from <old> to <new>`.
 
@@ -204,6 +206,10 @@ description. Only some edits also cross the compatibility boundary of the old re
 such as `"0.27.0"` to `"0.28.0"` excludes versions the old requirement allowed, so it is outside the
 old compatible range. A bump such as `"0.28.0"` to `"0.28.1"` only raises the minimum within the old
 range and must not be described as outside it. State which case applies.
+
+A deferral changes `Cargo.lock` after the held list of Step 2 was captured. If you deferred or
+reworked anything in this step, run the held-list command of Step 2 again and report that output,
+saying which of its entries are your deferrals and not held by the floor.
 
 ### Step 4: Verify
 
