@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md
 branch: "port-nonzero-domain-type-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 19:00"
+last-updated-utc: "2026-12-11 19:57"
 semantic-links:
   skill-links:
     - create-issue
@@ -166,7 +166,7 @@ Background).
 `quickcheck::Arbitrary` implementation can then generate port 0, which a wire type must accept. This
 is a breaking change to the public API of `torrust-tracker-udp-protocol`.
 
-No alternative is proposed: keeping `NonZeroU16` keeps the rule in the wrong layer. The plan keeps it
+No alternative is proposed: keeping `NonZeroU16` keeps the rule in the wrong layer. The plan keeps D1
 as step T1 (decision 9).
 
 ### D2. The domain type that makes port 0 impossible
@@ -194,9 +194,10 @@ rule 6): the type refuses 0; it does not normalize it.
 
 **Decision (4): A**, `torrust-tracker-primitives`.
 
-### D4. One fallible conversion from each wire type
+### D4. One fallible conversion for both wire ports
 
-Each wire type gets a single `TryFrom` into the domain type, and the #3169 checks become calls to it:
+Both wire ports go through one `TryFrom<u16>` in the domain crate, and the #3169 checks become calls
+to it:
 
 - UDP: `peer_builder::from_request` in `udp-core` takes the `u16` out of the wire `Port`
   (`port.0.get()`) and calls the domain crate's `PeerPort::try_from(u16)`. `FromRequestError::ZeroPort` stays the error the UDP client sees, or
@@ -240,8 +241,8 @@ All answered by the maintainer (decisions 6 to 9 in Background).
 
 - `Port::new(u16)` on the UDP wire type, and the 11 call sites updated (D1).
 - A domain type that makes a peer port of 0 impossible, used by `Peer` (D2, D3).
-- One fallible conversion from each wire port into the domain type, replacing the two #3169 checks
-  (D4), with the client-visible errors unchanged.
+- One fallible conversion, a `TryFrom<u16>` in the domain crate that both protocols call, replacing the
+  two #3169 checks (D4), with the client-visible errors unchanged.
 - Every code that builds a `Peer` (production, tests, benchmarks, examples) updated to the new type.
 
 ### Out of Scope
@@ -264,8 +265,8 @@ All answered by the maintainer (decisions 6 to 9 in Background).
   - `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
     (rules 6, 8 and 9)
   - `docs/adrs/20260527175600_keep_protocol_and_domain_types_decoupled.md`
-- ADRs to create: none known. The work applies the existing rules. If the answer to D2 or D3 sets a
-  pattern for other domain value types, record it in an ADR then.
+- ADRs to create: none. The work applies the existing rules; decision 3 (option C) is a newtype with a
+  checking constructor, as ADR rule 9 already asks, and sets no new pattern.
 
 ## Design and Ownership Review
 
@@ -344,6 +345,9 @@ the narrow affected scope, and sign every commit with GPG.
   closed-issue crate noted - this file
 - 2026-12-11 19:00 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's answers to D2 to D4 and Q1 to
   Q4 (decisions 3 to 9) - this file
+- 2026-12-11 19:57 UTC - Claude Code (Claude Opus 5.5) - PR #3231 review round 3 (da2ce7): D4 and In Scope
+  now name one `TryFrom<u16>` for both wire ports, AC7 keeps the expected values and allows the peer
+  construction to change, and three sentences follow the decisions - this file
 
 ## Acceptance Criteria
 
@@ -360,7 +364,8 @@ the narrow affected scope, and sign every commit with GPG.
   the same as after #3169.
 - [ ] AC6: The ADR inventory row for `port` points to the domain type.
 - [ ] AC7: The existing tests of the REST API torrent resource's `peer_addr` and of `Peer`'s JSON
-  serialization (`it_should_serialize_every_field_in_its_json_form`) pass unchanged.
+  serialization (`it_should_serialize_every_field_in_its_json_form`) keep their expected values
+  unchanged; only the construction of the peer in them changes.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -407,7 +412,7 @@ None planned.
 
 ## Risks and Trade-offs
 
-- **Wide reach.** `peer_addr` is used in about 12 crates. Mitigation: option B or C of D2 keeps one
+- **Wide reach.** `peer_addr` is used in about 12 crates. Mitigation: decision 3 (option C) keeps one
   field and can offer a `SocketAddr` accessor, so most readers change one call; the work is one issue
   in steps (decision 9).
 - **Public API breaks** in `udp-protocol` and `primitives`. Accepted (decision 7): a major tracker
