@@ -9,7 +9,7 @@ last-updated-utc: "2026-12-11 17:57"
 ## Environment and Prerequisites
 
 - Date and time (UTC): V1 and V3 on 2026-12-11 at 17:56 (a second run, after the review of PR #3230 asked for reproducible commands); V2 on 2026-12-11 at 17:15
-- Artifact under test: the branch `3163-scrape-info-hash-cap-policy`. V2 ran at the commit `docs(adrs): [#3163] register the scrape limits as policy limits (T6)`; V1 and V3 ran after the rebase on `develop`, with the same production code
+- Artifact under test: the branch `3163-scrape-info-hash-cap-policy`. V2 ran at the commit `docs(adrs): [#3163] register the scrape limits as policy limits (T6)`; V1 and V3 ran on the tree of the commit `docs(issues): [#3163] record the manual verification of the scrape limits` plus the edits that became the commit `docs(issues): [#3163] apply the review findings of PR 3230`, which were not committed yet; the only production source those edits change is the doc comment of `MAX_PACKET_SIZE`
 - Operating system / environment: Linux, `rustc 1.100.1`, debug build of the `torrust-tracker` binary (`cargo build --bin torrust-tracker`), no containers
 - Setup: one tracker started by hand from the repository root with `./target/debug/torrust-tracker --config-toml-path <workspace>/tracker.toml`, where `<workspace>` is a temporary folder under `.tmp/`. No torrent was announced, so every scrape entry is zero. The tracker was stopped with `SIGINT` afterwards and its log had no `ERROR` record.
 
