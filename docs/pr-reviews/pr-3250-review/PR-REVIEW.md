@@ -49,7 +49,7 @@ Review 6308026937 (`da2ce7`, APPROVED) has one inline comment, F2.
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3250-f1 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F2 | review-finding:pr-3250-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F2 | review-finding:pr-3250-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -77,13 +77,14 @@ Review 6308026937 (`da2ce7`, APPROVED) has one inline comment, F2.
 - Current-tree verification: `rg -n "V2 recheck|unmerged|not on .develop." docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md` prints nothing.
 - Resolution reference: docs(issues): say the #3169 names are on develop in the non-zero port spec
 - Follow-up PR URL: NA
-- Reply URL: NA until the reply is posted
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895089981
 
 ## Processing Log
 
 - 2026-12-11 22:32 UTC - Started audit for review 6307661417. Applied F1 to the draft spec this PR already touches for a link. The finding says to revise the names to the merged ones; T0 does that, because the maintainer's decisions of that spec are still open.
 - 2026-12-11 22:35 UTC - Pushed the fix and replied on the PR conversation, because the finding sits in the review body and has no thread: https://github.com/torrust/torrust-tracker/pull/3250#issuecomment-7637212793
 - 2026-12-11 23:04 UTC - Review 6308026937 (`da2ce7`, APPROVED, one minor inline finding F2, non-blocking) applied in the same file as F1.
+- 2026-12-11 23:07 UTC - Pushed the F2 fix, replied on the thread (https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895089981) and resolved it. The `ACK` of `da2ce7` on the previous head is stale.
 
 ## Completion Rules
 
