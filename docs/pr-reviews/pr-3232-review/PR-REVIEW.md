@@ -50,6 +50,10 @@ Its body summarizes the change and the checks and repeats the six findings; it h
 actionable assertion. The issue comment 7630195538 of da2ce7 is an `ACK` with no request, and the
 issue comment 7630522732 is the bot's own record of the maintainer's T3 review; neither gets a row.
 
+F7 is the one inline finding of the review of CodeRabbit (review 6304500048, COMMENTED) on the
+head with the commit `docs(pr-reviews): [PR 3232] record the reply URLs and resolved threads`; its
+body only repeats that finding.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3232-f1 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
@@ -58,6 +62,7 @@ issue comment 7630522732 is the bot's own record of the maintainer's T3 review; 
 | F4 | review-finding:pr-3232-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3232-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3232-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3232-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -139,11 +144,25 @@ issue comment 7630522732 is the bot's own record of the maintainer's T3 review; 
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3232#discussion_r4892180252
 
+### F7 - T5 is marked done before the final recheck after the amendment
+
+- PR number: 3232
+- Source review ID: 6304500048
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3232#discussion_r4892306101
+- Concern: The spec makes the run of M1a and M1b after the ADR amendment the final recheck, but T5 was marked done on R1, which ran before the amendment, and R1 said it needed no repeat.
+- Solution: T5 is IN_PROGRESS: R1 (2026-12-11, before the amendment) is the recheck of the code change, and M1a and M1b are repeated as R2 after T2 lands, in the PR of T2. The M1a and M1b rows say "R1 done, R2 after T2", the Verification Plan notes name R1 and R2, and the evidence file's R1 limit and purpose say R2 follows T2. R2 was not run. In the same commit, the present-tense statements that PR #3165 is open or that the ADR on patching ADRs is still to come say that PR #3165 merged and the ADR merged with PR #3228.
+- Current-tree verification: Read the T5 row, the M1a and M1b rows and the notes under them in the spec, and the purpose and R1 limit in `manual-verification-evidence.md`; `gh-bot pr view` reports PR #3165 merged on 2026-12-09 and PR #3228 on 2026-12-11.
+- Resolution reference: docs(issues): [#3175] keep T5 open until the recheck after the amendment
+- Follow-up PR URL: NA
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-11 18:33 UTC - Started audit before the first reply. Review 6303359490 by `claude[bot]` is not from a listed reviewer account and was not processed; the maintainer is told. The CodeRabbit issue comment 7629052730 is a review-limit notice (no review was done) and holds no finding.
 - 2026-12-11 18:37 UTC - The fixes and this audit were pushed (head after `docs(pr-reviews): [PR 3232] add review audit record`); replied to F1 to F6 between 18:37:26 and 18:37:35 UTC and recorded the reply URLs. The threads are resolved after the validator runs.
 - 2026-12-11 18:38 UTC - The validator exited 0 (6 rows, 0 failures); the six threads were resolved, and a GraphQL refresh shows no unresolved review thread on the pull request.
+- 2026-12-11 18:52 UTC - Round 2: added F7 (CodeRabbit, review 6304500048) before the reply.
 
 ## Completion Rules
 
