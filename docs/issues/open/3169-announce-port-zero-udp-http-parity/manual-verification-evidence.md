@@ -203,3 +203,67 @@ are constants or fixed values inside the two helpers, which own only the protoco
 (connect handshake, bencode parsing). The helpers are named by the action they perform, at the
 same level as the scenario, and have one consumer, so they live in the test binary (rule B of the
 test support ADR). No pattern of `docs/testing/refactoring-patterns/` applied beyond this.
+
+### T2 - UDP refuses port 0 at the conversion, not in the parser
+
+- Tests:
+  - `udp-core`, `peer_builder::tests::it_should_reject_port_zero`: `from_request` with port `0`
+    returns `FromRequestError::ZeroPort`.
+  - `udp-core`, `peer_builder::tests::it_should_keep_a_non_zero_port` (ports `1` and `65535`):
+    the peer keeps the announced port.
+  - `udp-protocol`, `request::tests::it_should_accept_an_announce_request_with_port_zero`:
+    `Request::parse_bytes` keeps an announce with port `0`.
+  - The round-trip property `it_should_preserve_announce_request_when_encoded_and_parsed` now
+    generates any 16-bit port, `0` included, instead of only non-zero ports.
+- Code under test for the red runs: the branch after the T1 commit, with the new
+  `FromRequestError::ZeroPort` variant added but not yet returned, and the parser check still in
+  place.
+
+Red runs before the fix (shortened):
+
+```text
+$ cargo test -p torrust-tracker-udp-protocol --lib it_should_accept_an_announce_request_with_port_zero
+thread 'request::tests::it_should_accept_an_announce_request_with_port_zero' panicked at packages/udp-protocol/src/request.rs:362:56:
+called `Result::unwrap()` on an `Err` value: Sendable { connection_id: ConnectionId(I64(1)), transaction_id: TransactionId(I32(2)), err: "Port can't be 0" }
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out
+
+$ cargo test -p torrust-tracker-udp-core --lib peer_builder
+thread 'peer_builder::tests::it_should_reject_port_zero' panicked at packages/udp-core/src/peer_builder.rs:243:9:
+  left: Ok(Peer { ..., peer_addr: 203.0.113.10:0, ... })
+ right: Err(ZeroPort)
+test result: FAILED. 17 passed; 1 failed; 0 ignored; 0 measured; 99 filtered out
+```
+
+Fix: `from_request` returns `FromRequestError::ZeroPort` when the port is `0`, and the `port == 0`
+branch is removed from `Request::parse_bytes`. The error reaches the client through the existing
+`UdpAnnounceError::InvalidAnnounceRequest` mapping, so its text is
+``Invalid announce request: `port` must not be 0``.
+
+Green run after the fix:
+
+```text
+$ cargo test -p torrust-tracker-udp-protocol -p torrust-tracker-udp-core
+test result: ok. 117 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+```
+
+`cargo test -p torrust-tracker-udp-server` also passes. No other code or document quotes the old
+`Port can't be 0` text outside the issue records. The parity test still fails, now only for HTTP
+port `0`, which T3 fixes.
+
+#### Design review
+
+- `it_should_reject_port_zero`: Arrange takes the shared valid `announce_request()` and changes only
+  the port to `0`; Act is the production `from_request`; Assert compares with the literal
+  `Err(FromRequestError::ZeroPort)`. The port is the one causal difference.
+- `it_should_keep_a_non_zero_port`: the same shape for the two edge values, asserting the port of
+  the built peer against the case value.
+- `it_should_accept_an_announce_request_with_port_zero`: the request is written out field by field
+  so the port `0` is visible next to the other values, encoded with the production `write_bytes`,
+  and parsed with the production `parse_bytes`; the expected value is the request itself. The
+  module's quickcheck generator is not reused because it draws random values, and the test needs one
+  fixed request.
+- No helper was added; the existing `announce_request()` fixture already owns only incidental
+  mechanics.
