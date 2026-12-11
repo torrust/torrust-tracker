@@ -389,26 +389,23 @@ async fn it_should_cancel_every_listener_when_the_environment_is_dropped_without
     );
 }
 
-/// Waits, within one absolute deadline of five seconds, until `condition` holds, and returns
-/// whether it held when the wait ended.
+/// Waits, within one deadline of five seconds, until `condition` holds, and returns whether it
+/// held before the deadline.
+///
+/// The deadline bounds the whole wait, the awaited reads of `condition` included: a condition that
+/// becomes true only after the deadline counts as not held.
 async fn condition_holds_within_deadline<F, Fut>(mut condition: F) -> bool
 where
     F: FnMut() -> Fut,
     Fut: std::future::Future<Output = bool>,
 {
-    let deadline = Instant::now() + Duration::from_secs(5);
-
-    loop {
-        if condition().await {
-            return true;
+    tokio::time::timeout(Duration::from_secs(5), async {
+        while !condition().await {
+            sleep(Duration::from_millis(10)).await;
         }
-
-        if Instant::now() >= deadline {
-            return false;
-        }
-
-        sleep(Duration::from_millis(10)).await;
-    }
+    })
+    .await
+    .is_ok()
 }
 
 #[tokio::test]
