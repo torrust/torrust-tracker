@@ -65,7 +65,7 @@ One row for each independent concern, from the review of da2ce7 (review 63050066
 - Current-tree verification: Read the 18:38 entry in the spec: it carries both links. The statuses were not changed, since da2ce7 recomputed AC1 to AC7 and found each met.
 - Resolution reference: docs(issues): [#3186] cite the acceptance verification records and tighten the log
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3243#discussion_r4892854046
 
 ### F2 - The new entry is appended after a blank line
 
@@ -78,7 +78,7 @@ One row for each independent concern, from the review of da2ce7 (review 63050066
 - Current-tree verification: Read the Progress Log of the spec: no blank line between the entries.
 - Resolution reference: docs(issues): [#3186] cite the acceptance verification records and tighten the log
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3243#discussion_r4892854450
 
 ### F3 - The title carries [#3186] for an issue the PR neither implements nor closes
 
@@ -89,13 +89,15 @@ One row for each independent concern, from the review of da2ce7 (review 63050066
 - Concern: open-pull-request keeps an already-closed issue that the PR neither implements nor closes out of the title.
 - Solution: The PR title is now "docs(issues): record the acceptance verification of the ADR maintenance spec". The commit subject keeps its form; the merge tool uses the title.
 - Current-tree verification: Read the PR title on GitHub after the edit.
-- Resolution reference: PENDING
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3243#issuecomment-7632240066
 - Follow-up PR URL: NA
 - Reply URL: N/A
 
 ## Processing Log
 
 - 2026-12-11 19:27 UTC - Started the audit before the first reply. `claude[bot]` review 6304410718 is not from a listed reviewer and was not processed. The maintainer and da2ce7 had posted `ACK d3ac18a48` at the previous head; the fix push makes those ACKs stale and the maintainer is told.
+
+- 2026-12-11 19:32 UTC - Fixes and this audit were pushed (after "docs(pr-reviews): [PR 3243] add review audit record"); replied on F1 and F2, edited the PR title for F3 and posted the PR comment; recorded the reply URLs. The threads are resolved after the validator runs.
 
 ## Completion Rules
 
