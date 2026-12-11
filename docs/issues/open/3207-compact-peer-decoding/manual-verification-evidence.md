@@ -85,3 +85,44 @@ with no error.
 To be recorded when the issue is implemented (unit tests in `encoding.rs` and `deserialization.rs`,
 see the spec's Regression Test Strategy), with the red runs (V2: one before the fix, two by
 mutate-then-restore after it) and the green run and the final recheck (V3).
+
+## V2: red runs
+
+### V2a: before the fix (2026-12-11 17:32 UTC)
+
+State: `develop` at `84799a430` plus the test below, run before any production change, on stable
+`rustc 1.100.1`. The test is not committed while it fails (no commit holds a failing test); it
+enters the tree with the fix in the `TryFrom` commit.
+
+```rust
+#[test]
+fn it_should_decode_both_ipv4_and_ipv6_compact_peers() {
+    let mut peers6 = Ipv6Addr::LOCALHOST.octets().to_vec();
+    peers6.extend_from_slice(&8081u16.to_be_bytes());
+
+    let compact = DeserializedCompact {
+        complete: 1, incomplete: 1, interval: 120, min_interval: 60,
+        peers: vec![127, 0, 0, 1, 0x1F, 0x90],
+        peers6,
+    };
+
+    let parsed = DeserializedCompactParsed::from(compact);
+
+    assert_eq!(parsed.peers, CompactPeerList::new(vec![
+        CompactPeer::V4(CompactPeerData { ip: Ipv4Addr::LOCALHOST, port: 8080 }),
+        CompactPeer::V6(CompactPeerData { ip: Ipv6Addr::LOCALHOST, port: 8081 }),
+    ]));
+}
+```
+
+Command: `cargo test -p torrust-tracker-http-protocol --lib it_should_decode_both`
+
+```text
+test v1::responses::announce::deserialization::tests::it_should_decode_both_ipv4_and_ipv6_compact_peers ... FAILED
+assertion `left == right` failed
+  left: CompactPeerList { peers: [V4(CompactPeerData { ip: 127.0.0.1, port: 8080 })] }
+ right: CompactPeerList { peers: [V4(CompactPeerData { ip: 127.0.0.1, port: 8080 }), V6(CompactPeerData { ip: ::1, port: 8081 })] }
+test result: FAILED. 0 passed; 1 failed
+```
+
+Outcome: red. The IPv6 peer in `peers6` is dropped, which is F3.
