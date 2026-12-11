@@ -28,8 +28,8 @@ pub struct Query {
 }
 
 impl Query {
-    /// It return `Some(value)` for a URL query param if the param with the
-    /// input `name` exists. For example:
+    /// It returns `Ok(Some(value))` for a URL query param that appears once,
+    /// and `Ok(None)` when it does not appear. For example:
     ///
     /// ```rust
     /// use torrust_tracker_http_protocol::v1::query::Query;
@@ -38,24 +38,19 @@ impl Query {
     ///
     /// let query = raw_query.parse::<Query>().unwrap();
     ///
-    /// assert_eq!(query.get_param("param1").unwrap(), "value1");
-    /// assert_eq!(query.get_param("param2").unwrap(), "value2");
+    /// assert_eq!(query.get_param("param1").unwrap().unwrap(), "value1");
+    /// assert_eq!(query.get_param("param2").unwrap().unwrap(), "value2");
+    /// assert_eq!(query.get_param("param3").unwrap(), None);
     /// ```
     ///
-    /// It returns only the first param value even if it has multiple values:
+    /// # Errors
     ///
-    /// ```rust
-    /// use torrust_tracker_http_protocol::v1::query::Query;
-    ///
-    /// let raw_query = "param1=value1&param1=value2";
-    ///
-    /// let query = raw_query.parse::<Query>().unwrap();
-    ///
-    /// assert_eq!(query.get_param("param1").unwrap(), "value1");
-    /// ```
-    #[must_use]
-    pub fn get_param(&self, name: &str) -> Option<String> {
-        self.params.get(name).map(|pair| pair.value.clone())
+    /// Returns [`RepeatedParamError`] when the param appears more than once,
+    /// whether the values differ or not. It never returns one of several
+    /// values: use [`get_param_vec`](Self::get_param_vec) for a param that may
+    /// legitimately repeat, such as the `info_hash` of a scrape request.
+    pub fn get_param(&self, name: &str) -> Result<Option<String>, RepeatedParamError> {
+        Ok(self.params.get(name).map(|pair| pair.value.clone()))
     }
 
     /// Returns all the param values as a vector.
@@ -92,6 +87,17 @@ impl Query {
             param_values
         })
     }
+}
+
+/// The error of [`Query::get_param`] when a param appears more than once.
+///
+/// It names the param and carries no value: the message reaches the client
+/// and the values are not echoed back.
+#[derive(Error, Debug, Clone, PartialEq, Eq)]
+#[error("param {param_name} is repeated")]
+pub struct RepeatedParamError {
+    /// The name of the param that appears more than once.
+    pub param_name: String,
 }
 
 /// This error can be returned when parsing a [`Query`]
@@ -233,26 +239,26 @@ mod tests {
             let query = raw_query.parse::<Query>().unwrap();
 
             assert_eq!(
-                query.get_param("info_hash").unwrap(),
+                query.get_param("info_hash").unwrap().unwrap(),
                 "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0"
             );
-            assert_eq!(query.get_param("peer_id").unwrap(), "-RC3000-000000000001");
-            assert_eq!(query.get_param("port").unwrap(), "17548");
+            assert_eq!(query.get_param("peer_id").unwrap().unwrap(), "-RC3000-000000000001");
+            assert_eq!(query.get_param("port").unwrap().unwrap(), "17548");
         }
 
         #[test]
         fn should_be_instantiated_from_a_string_pair_vector() {
             let query = Query::from(vec![("param1", "value1"), ("param2", "value2")]);
 
-            assert_eq!(query.get_param("param1"), Some("value1".to_string()));
-            assert_eq!(query.get_param("param2"), Some("value2".to_string()));
+            assert_eq!(query.get_param("param1").unwrap(), Some("value1".to_string()));
+            assert_eq!(query.get_param("param2").unwrap(), Some("value2".to_string()));
         }
 
         #[test]
         fn should_ignore_duplicate_param_values_when_asked_to_return_only_one_value() {
             let query = Query::from(vec![("param1", "value1"), ("param1", "value2")]);
 
-            assert_eq!(query.get_param("param1"), Some("value1".to_string()));
+            assert_eq!(query.get_param("param1").unwrap(), Some("value1".to_string()));
         }
 
         #[test]
@@ -290,7 +296,7 @@ mod tests {
 
             let query = raw_query.parse::<Query>().unwrap();
 
-            assert_eq!(query.get_param("name"), Some("value".to_string()));
+            assert_eq!(query.get_param("name").unwrap(), Some("value".to_string()));
         }
 
         #[test]
@@ -299,7 +305,7 @@ mod tests {
 
             let query = raw_query.parse::<Query>().unwrap();
 
-            assert_eq!(query.get_param("name"), Some("value".to_string()));
+            assert_eq!(query.get_param("name").unwrap(), Some("value".to_string()));
         }
 
         mod should_allow_more_than_one_value_for_the_same_param {

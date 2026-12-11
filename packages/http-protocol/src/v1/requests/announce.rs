@@ -16,7 +16,7 @@ use crate::percent_encoding::{
     percent_decode_peer_id, percent_encode_byte_array,
 };
 use crate::v1::echo::echo;
-use crate::v1::query::{ParseQueryError, Query};
+use crate::v1::query::{ParseQueryError, Query, RepeatedParamError};
 use crate::v1::responses;
 
 // Query param names
@@ -30,6 +30,22 @@ const EVENT: &str = "event";
 const COMPACT: &str = "compact";
 const NUMWANT: &str = "numwant";
 const IP: &str = "ip";
+
+/// The announce params the tracker reads, each with a single value.
+///
+/// An announce that repeats one of them is refused (see
+/// [`ParseAnnounceQueryError::RepeatedParam`]). The parser checks the whole
+/// set, in this order, before any extractor runs, so the first repeated name
+/// of this list is the one an error names. The completeness test iterates this
+/// same constant.
+///
+/// A new extractor must read a name that is in this set. A name read outside
+/// it is still protected by [`Query::get_param`], but only if the extractor
+/// propagates the error; no test catches an extractor that reads another key
+/// and discards it, or that reads it with `get_param_vec`. Review is the guard.
+const SCALAR_PARAMS: [&str; 10] = [
+    INFO_HASH, PEER_ID, PORT, DOWNLOADED, UPLOADED, LEFT, EVENT, COMPACT, NUMWANT, IP,
+];
 
 // Intentionally protocol-local: this currently mirrors the UDP protocol
 // `NumberOfBytes` concept and domain byte counters, but it is kept local so
@@ -253,6 +269,18 @@ pub enum ParseAnnounceQueryError {
     /// The `ip` parameter contains malformed percent encoding or invalid UTF-8.
     #[error("malformed percent encoding or invalid UTF-8 for ip")]
     MalformedIpEncoding,
+    /// A param that takes a single value appears more than once. The message
+    /// names the param and echoes no value.
+    #[error("param {param_name} is repeated")]
+    RepeatedParam { param_name: String },
+}
+
+impl From<RepeatedParamError> for ParseAnnounceQueryError {
+    fn from(err: RepeatedParamError) -> Self {
+        Self::RepeatedParam {
+            param_name: err.param_name,
+        }
+    }
 }
 
 /// The event that the peer is reporting.
@@ -380,6 +408,10 @@ impl TryFrom<Query> for Announce {
     type Error = ParseAnnounceQueryError;
 
     fn try_from(query: Query) -> Result<Self, Self::Error> {
+        for param_name in SCALAR_PARAMS {
+            query.get_param(param_name)?;
+        }
+
         Ok(Self {
             info_hash: extract_info_hash(&query)?,
             peer_id: extract_peer_id(&query)?,
@@ -566,7 +598,7 @@ impl AnnounceBuilder {
 // Mandatory params
 
 fn extract_info_hash(query: &Query) -> Result<InfoHash, ParseAnnounceQueryError> {
-    let Some(raw_param) = query.get_param(INFO_HASH) else {
+    let Some(raw_param) = query.get_param(INFO_HASH)? else {
         return Err(ParseAnnounceQueryError::MissingParam {
             param_name: INFO_HASH.to_owned(),
         });
@@ -587,7 +619,7 @@ fn extract_info_hash(query: &Query) -> Result<InfoHash, ParseAnnounceQueryError>
 }
 
 fn extract_peer_id(query: &Query) -> Result<PeerId, ParseAnnounceQueryError> {
-    let Some(raw_param) = query.get_param(PEER_ID) else {
+    let Some(raw_param) = query.get_param(PEER_ID)? else {
         return Err(ParseAnnounceQueryError::MissingParam {
             param_name: PEER_ID.to_owned(),
         });
@@ -608,7 +640,7 @@ fn extract_peer_id(query: &Query) -> Result<PeerId, ParseAnnounceQueryError> {
 }
 
 fn extract_port(query: &Query) -> Result<u16, ParseAnnounceQueryError> {
-    match query.get_param(PORT) {
+    match query.get_param(PORT)? {
         Some(raw_param) => Ok(u16::from_str(&raw_param).map_err(|_e| ParseAnnounceQueryError::InvalidParam {
             param_name: PORT.to_owned(),
             param_value: raw_param.clone(),
@@ -634,7 +666,7 @@ fn extract_left(query: &Query) -> Result<Option<NumberOfBytes>, ParseAnnounceQue
 }
 
 fn extract_number_of_bytes_from_param(param_name: &str, query: &Query) -> Result<Option<NumberOfBytes>, ParseAnnounceQueryError> {
-    match query.get_param(param_name) {
+    match query.get_param(param_name)? {
         Some(raw_param) => {
             let number_of_bytes = u64::from_str(&raw_param).map_err(|_e| ParseAnnounceQueryError::InvalidParam {
                 param_name: param_name.to_owned(),
@@ -648,25 +680,25 @@ fn extract_number_of_bytes_from_param(param_name: &str, query: &Query) -> Result
 }
 
 fn extract_ip(query: &Query) -> Result<PeerIp, ParseAnnounceQueryError> {
-    PeerIp::from_raw(query.get_param(IP))
+    PeerIp::from_raw(query.get_param(IP)?)
 }
 
 fn extract_event(query: &Query) -> Result<Option<Event>, ParseAnnounceQueryError> {
-    match query.get_param(EVENT) {
+    match query.get_param(EVENT)? {
         Some(raw_param) => Ok(Some(Event::from_str(&raw_param)?)),
         None => Ok(None),
     }
 }
 
 fn extract_compact(query: &Query) -> Result<Option<Compact>, ParseAnnounceQueryError> {
-    match query.get_param(COMPACT) {
+    match query.get_param(COMPACT)? {
         Some(raw_param) => Ok(Some(Compact::from_str(&raw_param)?)),
         None => Ok(None),
     }
 }
 
 fn extract_numwant(query: &Query) -> Result<Option<u32>, ParseAnnounceQueryError> {
-    query.get_param(NUMWANT).map_or(Ok(None), |raw_param| {
+    query.get_param(NUMWANT)?.map_or(Ok(None), |raw_param| {
         u32::from_str(&raw_param)
             .map(Some)
             .map_err(|_| ParseAnnounceQueryError::InvalidParam {
