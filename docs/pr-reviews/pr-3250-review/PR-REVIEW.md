@@ -44,7 +44,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 Review 6307661417 (`coderabbitai[bot]`, COMMENTED) has no inline comment; its body lists one finding
 outside the diff, F1.
-Review 6308026937 (`da2ce7`, APPROVED) has one inline comment, F2.
+Review 6308026937 (`da2ce7`, APPROVED) has three inline comments, F2, F4 and F5, and one finding in its body
+with no thread, F6.
 Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
@@ -52,6 +53,9 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 | F1 | review-finding:pr-3250-f1 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F2 | review-finding:pr-3250-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3250-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3250-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F5 | review-finding:pr-3250-f5 | da2ce7 | Minor | correctness | RE_RAISE_OF:F3 | FIXED | OPEN |
+| F6 | review-finding:pr-3250-f6 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -94,6 +98,45 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895180546
 
+### F4 - The scrape-cap spec says all sibling specs are under `docs/issues/open/`
+
+- PR number: 3250
+- Source review ID: 6308026937
+- Reviewer finding ID: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895047083
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895047083
+- Concern: The sentence under the sibling table of `docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md` still said the `ip`, `port = 0` and `num_want` specs are under `docs/issues/open/`, while the row for #3169 now points under `docs/issues/closed/`. The old-path search of the archive skill cannot find it, because the sentence names no folder of the spec.
+- Solution: The sentence now says the `ip` and `num_want` specs are under `docs/issues/open/` and that issue #3169 is closed and its spec archived under `docs/issues/closed/`.
+- Current-tree verification: `rg -n "so their paths are under" docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md` prints nothing (exit code 1), run at this commit.
+- Resolution reference: docs(issues): say in the scrape-cap spec that the spec of #3169 is archived
+- Follow-up PR URL: NA
+- Reply URL: NA until the reply is posted
+
+### F5 - The F1 check does print something
+
+- PR number: 3250
+- Source review ID: 6308026937
+- Reviewer finding ID: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895047092
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895047092
+- Concern: The same concern as F3, raised on the head before the F3 correction: the original F1 pattern matches the two `Status values:` lines and the progress-log entry, so "prints nothing" was wrong.
+- Solution: Fixed by the F3 correction, which replaces the pattern with one anchored on the T0 row and the two phrases, records that it prints nothing (exit code 1), and names the three lines the original pattern prints and why they are not a regression.
+- Current-tree verification: see F3 and F1; the anchored pattern prints nothing at this commit.
+- Resolution reference: docs(pr-reviews): record the real output of the verification checks of PR #3250
+- Follow-up PR URL: NA
+- Reply URL: NA until the reply is posted
+
+### F6 - The description omits what the draft spec change covers
+
+- PR number: 3250
+- Source review ID: 6308026937
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3250#pullrequestreview-6308026937
+- Concern: The "Files touched" section of the PR description says one link changes in each of the three specs and omits the audit record, but the draft spec also changes task T0, a risk line, a checkpoint, a background sentence and its log. The merge tool copies the description into the merge commit.
+- Solution: The description is edited to name the audit record and to say what changed in each of the three specs.
+- Current-tree verification: the live description of https://github.com/torrust/torrust-tracker/pull/3250 lists the audit record and the edits of the draft spec.
+- Resolution reference: NA until the reply is posted
+- Follow-up PR URL: NA
+- Reply URL: NA until the reply is posted
+
 ## Processing Log
 
 - 2026-12-11 22:32 UTC - Started audit for review 6307661417. Applied F1 to the draft spec this PR already touches for a link. The finding says to revise the names to the merged ones; T0 does that, because the maintainer's decisions of that spec are still open.
@@ -102,6 +145,7 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 - 2026-12-11 23:07 UTC - Pushed the F2 fix, replied on the thread (https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895089981) and resolved it. The `ACK` of `da2ce7` on the previous head is stale.
 - 2026-12-11 23:16 UTC - Review 6308151595 (`coderabbitai[bot]`, COMMENTED, one inline finding F3) is right: the verification lines of F1 and F2 were written without running the commands. Corrected in the rows above, with the output of the commands as run.
 - 2026-12-11 23:19 UTC - Pushed the F3 correction, replied on the thread (https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895180546) and resolved it.
+- 2026-12-11 23:37 UTC - I had read only the first of the three inline comments of review 6308026937 from the poller event; the other two threads (F4 and F5) and the body finding F6 were found when I listed the review threads. Correction: all four findings of the review are now recorded here and handled.
 
 ## Completion Rules
 
