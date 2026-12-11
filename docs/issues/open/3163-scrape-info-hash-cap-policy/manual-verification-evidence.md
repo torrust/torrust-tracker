@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md
-last-updated-utc: "2026-12-11 17:57"
+last-updated-utc: "2026-12-11 19:24"
 ---
 
 # Manual Verification Evidence
