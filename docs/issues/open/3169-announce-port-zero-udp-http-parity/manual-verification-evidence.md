@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md
-last-updated-utc: "2026-12-03 13:31"
+last-updated-utc: "2026-12-11 13:01"
 ---
 
 <!-- cspell:ignore peerslee sqqqi fromhex -->
@@ -148,3 +148,58 @@ Tracker log line (shortened):
 The UDP tracker refuses `port = 0` with an error packet (action `3`) whose text is
 `Invalid request: Port can't be 0`. The connection id was never issued by the tracker, so the
 refusal happens in the wire parser, before the connection id is checked.
+
+## Regression Tests
+
+The `fix-bug` skill asks for the red output of every maintained regression test before the fix
+and its green output after it. Code states on the implementation branch are named by commit
+subject, because a rebase rewrites the ids.
+
+### T1 - Parity test, red on `develop`
+
+- Date and time (UTC): 2026-12-11 13:01.
+- Test: `tests/protocol/announce_port_parity.rs`, Cargo target `protocol-announce-port-parity`.
+  It starts one HTTP and one UDP tracker on OS-assigned ports and sends an announce with port `0`,
+  `1` and `65535` over each protocol. It expects port `0` refused and the other two accepted on
+  both protocols.
+- Code under test: `develop` at `f7a20180c` plus the test only (no production change).
+- Toolchain: `rustc 1.100.1`, `test` profile.
+- Boundary: a running tracker is the smallest boundary that covers both the wire parser and the
+  conversion into the domain peer on both protocols, which ADR rule 7 asks for. `deny.toml` lets
+  only the root crate and the client library depend on both protocol crates, so the test is a
+  root integration test. The unit tests at each conversion follow in T2 and T3.
+
+Command and output (shortened to the failure):
+
+```text
+$ cargo test --test protocol-announce-port-parity
+running 1 test
+test it_should_give_the_same_announce_port_verdict_on_both_protocols ... FAILED
+
+thread 'it_should_give_the_same_announce_port_verdict_on_both_protocols' panicked at tests/protocol/announce_port_parity.rs:137:5:
+HTTP announce with port 0: expected Refused, got accepted
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+```
+
+The HTTP tracker accepts port `0`, as V1 showed by hand. The first failing assertion stops the
+scenario, so the run does not show the UDP verdict for port `0`; V2 shows that UDP refuses it.
+
+#### Design review
+
+Prose-first Arrange-Act-Assert comparison, written as temporary prose and then removed once the
+code said the same:
+
+- Arrange: start a tracker with one HTTP and one UDP listener and find their addresses. The code
+  does this in the runner and groups the two addresses in `Trackers`.
+- Act: send the same announce, differing only in the port, to each tracker. The scenario does it in
+  two calls, `http_announce_verdict` and `udp_announce_verdict`, whose names are the two actions.
+- Assert: each verdict is the one the ADR asks for. The first draft passed the expectation as a
+  bare `true` or `false`, which said nothing at the call site; it is now `ExpectedVerdict::Refused`
+  or `ExpectedVerdict::Accepted`, specified apart from the tracker's answer.
+
+The one causal difference is the port: the info-hash, the peer id and the other announce fields
+are constants or fixed values inside the two helpers, which own only the protocol mechanics
+(connect handshake, bencode parsing). The helpers are named by the action they perform, at the
+same level as the scenario, and have one consumer, so they live in the test binary (rule B of the
+test support ADR). No pattern of `docs/testing/refactoring-patterns/` applied beyond this.

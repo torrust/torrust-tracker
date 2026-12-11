@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: in-progress
 priority: p2
 epic: null
 github-issue: 3169
 spec-path: docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md
-branch: "3169-announce-port-zero-udp-http-parity-spec"
+branch: "3169-announce-port-zero-udp-http-parity"
 related-pr: null
-last-updated-utc: "2026-12-03 18:02"
+last-updated-utc: "2026-12-11 13:05"
 semantic-links:
   skill-links:
     - create-issue
@@ -208,7 +208,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
-| T1  | TODO   | Failing parity test | The root `tests/` parity test exists; on `develop` it fails for HTTP (port 0 accepted). The red run is recorded in the evidence file. Depends on nothing. |
+| T1  | DONE   | Failing parity test | The root `tests/` parity test exists; on `develop` it fails for HTTP (port 0 accepted). The red run is recorded in the evidence file. Depends on nothing. |
 | T2  | TODO   | Refuse at the UDP conversion | New `FromRequestError` variant with a unit test; the parser check is removed and a `udp-protocol` unit test shows the parser accepts port 0. UDP still refuses port 0, now with an `Invalid announce request:` message. Depends on T1. |
 | T3  | TODO   | Refuse at the HTTP conversion | `peer_from_request` is fallible and refuses port 0 with a `failure reason` that names `port`; unit test in `http-core`. The parity test passes. Depends on T1. |
 | T4  | TODO   | Update the ADR inventory row | The `port` row of the inventory states that both protocols refuse at the first project-owned conversion and links this issue. Depends on T2 and T3. |
@@ -262,6 +262,7 @@ before T4, final verification and the pull request.
 - 2026-12-03 16:38 UTC - Claude Code (Claude Opus 5.5) - On the maintainer's instruction (relayed by the EPIC #1347 coordinator session), rewrote the Decisions section: the decisions were given in the session chat between 13:27 and 13:30 UTC, not in a PR review, and are now a dated decision log; this replaces the sentence of the previous entry about the `ACK` confirming them
 - 2026-12-03 17:18 UTC - Claude Code (Claude Opus 5.5) - Addressed the third `da2ce7` review of PR #3144: named the `num_want` parity specification (PR #3146) among the siblings, in Out of Scope and References
 - 2026-12-03 18:02 UTC - Claude Code (Claude Opus 5.5) - PR #3144 merged (`a7fdeb6db`); created GitHub issue #3169 and moved the spec from `docs/issues/drafts/` to `docs/issues/open/3169-announce-port-zero-udp-http-parity/`; updated `status` (planned), `github-issue`, `spec-path`, `branch`, `related-artifacts`, the evidence file's `issue-spec` and the checkpoints. The Type field of #3169 could not be set by the bot account and is left to the maintainer.
+- 2026-12-11 13:05 UTC - Claude Code (Claude Opus 5.5) - Started the implementation on branch `3169-announce-port-zero-udp-http-parity`. T1: added the root parity test `tests/protocol/announce_port_parity.rs` (target `protocol-announce-port-parity`, with `serde_bencode` as a root dev-dependency to read the HTTP `failure reason`); it is red on `develop` for HTTP port 0. Red run and design review in [manual-verification-evidence.md](manual-verification-evidence.md).
 
 ## Acceptance Criteria
 
