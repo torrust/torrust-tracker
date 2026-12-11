@@ -2,6 +2,7 @@ name: Testing
 
 # skill-link: update-github-workflow-actions
 # adr: docs/adrs/20260612000000_adopt_sccache_for_ci_bare_builds.md
+# adr: docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md
 # This workflow includes sccache for bare CI builds outside Docker containers, replacing Swatinem/rust-cache.
 # See ADR for evidence and rationale.
 
