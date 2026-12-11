@@ -359,8 +359,8 @@ IPv6 literal included. When enabled, an `ip` value must be an IPv4 or IPv6
 literal and becomes the peer address. Under either setting an empty `ip=`, a
 DNS name and any other value that is not an IP literal are rejected with a
 failure reason. Today, when a request repeats `ip`, only its first value is read
-and validated; later values are not read, but the query as a whole must still be
-well formed. Issue [#3234](https://github.com/torrust/torrust-tracker/issues/3234) decided to reject a repeated scalar announce
+and validated; later values are not decoded or validated, but every parameter
+must still be a name and a value separated by exactly one `=`. Issue [#3234](https://github.com/torrust/torrust-tracker/issues/3234) decided to reject a repeated scalar announce
 parameter, `ip` included.
 
 **Change against the released `v3.0.0`**: the released `v3.0.0` reads no `ip`

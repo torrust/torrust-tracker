@@ -70,7 +70,8 @@
 //! > literal is rejected. An empty `ip=`, a DNS name and any other value that is
 //! > not an IP literal are rejected under either setting. Today, when a request
 //! > repeats the parameter, only its first value is read and validated; later
-//! > values are not read, but the query as a whole must still be well formed.
+//! > values are not decoded or validated, but every parameter must still be a
+//! > name and a value separated by exactly one `=`.
 //! > Issue [#3234](https://github.com/torrust/torrust-tracker/issues/3234) decided
 //! > to reject a repeated scalar announce parameter, `ip` included. When the
 //! > parameter is absent the
