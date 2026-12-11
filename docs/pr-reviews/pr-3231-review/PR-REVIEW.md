@@ -180,7 +180,7 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Current-tree verification: `it_should_serialize_every_field_in_its_json_form` in `packages/primitives/src/peer.rs` builds `peer_addr: SocketAddr::new(..)`; read AC7 in the spec.
 - Resolution reference: docs(issues): address review round 3 of the peer port spec
 - Follow-up PR URL: NA
-- Reply URL: pending-F9
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893186045
 
 ### F10 - D4's opening sentence gives each wire type its own conversion, against decision 5
 
@@ -193,7 +193,7 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Current-tree verification: Read the D4 heading and first sentence and the In Scope list in the spec.
 - Resolution reference: docs(issues): address review round 3 of the peer port spec
 - Follow-up PR URL: NA
-- Reply URL: pending-F10
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893186561
 
 ### F11 - The log cites a branch commit id
 
@@ -206,7 +206,7 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Current-tree verification: Read the Processing Log of this record: the correction entry follows the round 2 entry.
 - Resolution reference: docs(pr-reviews): [PR 3231] audit review round 3
 - Follow-up PR URL: NA
-- Reply URL: pending-F11
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893186966
 
 ### F12 - The recorded grep command fails as written
 
@@ -219,7 +219,7 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Current-tree verification: Ran `git grep -n -w -e ZeroPort -e PortZero -e announce_port_parity` on this branch: matches only in the spec and in this record.
 - Resolution reference: docs(pr-reviews): [PR 3231] audit review round 3
 - Follow-up PR URL: NA
-- Reply URL: pending-F12
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893187359
 
 ### F13 - Three sentences still read as before the decisions
 
@@ -232,7 +232,7 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Current-tree verification: Read the end of D1, the Architectural Decisions list and the wide-reach risk in the spec.
 - Resolution reference: docs(issues): address review round 3 of the peer port spec
 - Follow-up PR URL: NA
-- Reply URL: pending-F13
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893187857
 
 ### F14 - Give decisions 3 to 9 a source a reader can open
 
@@ -243,9 +243,9 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Concern: Decisions 3 to 9 cite only a session chat, which no reader can open.
 - Solution: A checkable source needs a comment by the maintainer on this pull request listing decisions 3 to 9; the agent cannot write it. The maintainer is asked; when the comment exists, the decision table cites its URL.
 - Current-tree verification: Read the decision table in Background: its source column cites the session chat only.
-- Resolution reference: pending-maintainer
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893188291
 - Follow-up PR URL: NA
-- Reply URL: pending-F14
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893188291
 
 ## Processing Log
 
