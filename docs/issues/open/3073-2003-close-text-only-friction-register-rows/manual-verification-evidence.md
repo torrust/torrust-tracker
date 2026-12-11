@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
-last-updated-utc: "2026-12-03 09:31"
+last-updated-utc: "2026-12-11 12:29"
 ---
 
 # Manual Verification Evidence
@@ -398,3 +398,27 @@ The issue-local retrospective records reusable lessons found during review after
 ## Failures and Follow-up
 
 M3's rendered-page and anchor checks passed by the API method, and clicked file links passed at the observed thirty-two-file tip. At the later published tip, the retrospective page and its issue #3157 link opened after a source-page click. All 34 audit links were clicked: the issue comment received the forge's highlight, one review comment did not become selected after click and entry loading, and fifteen other review-comment occurrences needed a separate fragment request to select. Those actions and the signed-out browser limit are recorded above for reviewer judgment; M3 is not marked done. The audit's two newer links also passed by source-page click; no link observation remains pending. The earlier pre-push hook exited 1 when the stable toolchain was absent, then later runs passed all six checks after it was installed. The unpublished spelling failure was corrected before publication. Node checks and audit validation passed at the published tips named above; this evidence update still needs its own node checks. No issue-local agent reply artifact was required by this work.
+
+## Current base and citation locations
+
+The 51 published commits were replayed onto `develop` `f7a20180c22065f0b1a842c218ecbe9324f49663` in their original order, with their subjects and bodies unchanged. The conflict in `.claude/skills/open-pull-request/SKILL.md` combined the branch's issue-link wording with `develop`'s exception for the closed specification of a completed legacy issue. The conflict in `.claude/skills/create-issue/SKILL.md` kept the branch's title, body and commit-message scan and `develop`'s legacy-issue exception. Both files keep `develop`'s `metadata.version` values. `AGENTS.md` merged without a conflict.
+
+The earlier dated checks above remain evidence for the trees and dates they name. At this branch head, the following unqualified `Basis:` and evidence citations resolve through this location map. The destination points to the passage described by the citation; some earlier line numbers already pointed near, rather than at, the quoted words. Revision-qualified citations retain their named revision.
+
+| Earlier citation | Current passage |
+| ---------------- | --------------- |
+| `docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md:106` | `docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md:113` |
+| `.claude/skills/open-pull-request/SKILL.md:308` | `.claude/skills/open-pull-request/SKILL.md:316` |
+| `.claude/skills/open-pull-request/SKILL.md:180` | `.claude/skills/open-pull-request/SKILL.md:186` |
+| `.claude/skills/open-pull-request/SKILL.md:199` | `.claude/skills/open-pull-request/SKILL.md:210` |
+| `.claude/skills/create-issue/SKILL.md:166` | `.claude/skills/create-issue/SKILL.md:180` |
+| `docs/agents/orchestration.md:100` | `docs/agents/orchestration.md:102` |
+| `.claude/skills/create-issue/SKILL.md:410` | `.claude/skills/create-issue/SKILL.md:430` |
+| `.claude/skills/open-pull-request/SKILL.md:220` | `.claude/skills/open-pull-request/SKILL.md:218` |
+| `.claude/skills/create-issue/SKILL.md:206` | `.claude/skills/create-issue/SKILL.md:220` |
+| `.claude/skills/create-issue/SKILL.md:314` | `.claude/skills/create-issue/SKILL.md:328` |
+| `.claude/skills/create-issue/SKILL.md:358` | `.claude/skills/create-issue/SKILL.md:372` |
+| `docs/skills/semantic-skill-link-convention.md:173` | `docs/skills/semantic-skill-link-convention.md:172` |
+| `AGENTS.md:169` | `AGENTS.md:180` |
+
+The rebase changes no row label or planned file family. The 72 `Friction:` labels still occur once each, and their bases were checked against the current passages or their named revisions. The branch still changes the same 34 files allowed by the specification. The rebased tree and this evidence update need the repository checks on the node; the older results do not cover them. M3 and T16 remain in progress for reviewer judgment of the recorded comment-selection limits.
