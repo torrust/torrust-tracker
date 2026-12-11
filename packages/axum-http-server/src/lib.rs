@@ -68,9 +68,12 @@
 //! > IPv4 or IPv6 literal, and the tracker uses it only when the HTTP tracker
 //! > sets `use_ip_from_query_string = true`; with the default (`false`) a valid
 //! > literal is rejected. An empty `ip=`, a DNS name and any other value that is
-//! > not an IP literal are rejected under either setting. When a request repeats the
-//! > parameter, only its first value is read and validated; the others are
-//! > not read. When the parameter is absent the
+//! > not an IP literal are rejected under either setting. Today, when a request
+//! > repeats the parameter, only its first value is read and validated; later
+//! > values are not read, but the query as a whole must still be well formed.
+//! > Issue [#3234](https://github.com/torrust/torrust-tracker/issues/3234) decided
+//! > to reject a repeated scalar announce parameter, `ip` included. When the
+//! > parameter is absent the
 //! > tracker uses the IP address of the peer that sent the request or the
 //! > right-most-ip in the `X-Forwarded-For` header if the tracker is behind a
 //! > reverse proxy; when that resolved address is a loopback address and the

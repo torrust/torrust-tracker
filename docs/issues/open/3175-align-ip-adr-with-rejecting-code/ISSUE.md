@@ -9,7 +9,7 @@ github-issue: 3175
 spec-path: docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "3175-align-ip-adr-with-rejecting-code-spec"
 related-pr: 3232
-last-updated-utc: "2026-12-11 21:15"
+last-updated-utc: "2026-12-11 21:52"
 semantic-links:
   skill-links:
     - create-issue
@@ -475,6 +475,7 @@ final verification and commit.
 - 2026-12-11 21:01 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of PR #3248 (CodeRabbit, review 6306443860, F3): row A of the Considered Alternatives of the `ip` ADR is back to its original text, without the "(amended: rejected since `3820989e6`; see the amendment note)" marker that the Scope section asked for. That instruction is superseded by the merged ADR on amending ADRs, which says the Alternatives Considered never change; the Amendments entry records the change. The Scope bullet and AC2 say so; the past-tense rewrite of the closing paragraph stays.
 - 2026-12-11 21:02 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of PR #3248 (CodeRabbit, review 6306443860, F4 and F5): the T2 row says T2 is done in PR #3248, which closes #3175, and that the task reviewer's acceptance review and the separate close-up PR are left. The entry of 2026-12-11 18:50 UTC, which the T2 commit had edited to say the M1 rows read "R1 and R2 done", is back to its wording at that time ("R1 done, R2 after T2"); the current status is in the scenario table and the entry of 20:48 UTC. The same round states in the `ip` ADR that only the first of repeated `ip` values is read (F1) and that `network.external_ip` replaces a loopback resolved client address, not a loopback connection (F2).
 - 2026-12-11 21:15 UTC - Claude Code (Claude Opus 5.5) - Review round 2 of PR #3248 (CodeRabbit, review 6306685120, F6): the `ip` notice of the `axum-http-server` crate docs and the `use_ip_from_query_string` part of step 10 of the migration guide say that only the first value of a repeated `ip` is read and validated, as the amended ADR does (with the override on, `ip=192.0.2.1&ip=` is accepted), and no longer say that an empty `ip=` is "always" rejected. The index row and the inventory row of the #2842 ADR, which say which values are rejected and not "always", stay unchanged. The Evidence cell of the M1a and M1b rows names R1 and R2.
+- 2026-12-11 21:52 UTC - Claude Code (Claude Opus 5.5) - Review round 3 of PR #3248 (da2ce7, review 6307144534, F7 and F8): the `ip` ADR (Decision and this change's Amendments entry), the crate notice of `axum-http-server` and step 10 of the migration guide state first-value reading of a repeated `ip` as today's behavior, not as a decision: later values are not read, but the query as a whole must still be well formed, and issue #3234 decided to reject a repeated scalar announce parameter, `ip` included. The #3234 spec is unchanged.
 
 ## Acceptance Criteria
 
