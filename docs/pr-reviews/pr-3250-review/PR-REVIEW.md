@@ -51,7 +51,7 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3250-f1 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F2 | review-finding:pr-3250-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
-| F3 | review-finding:pr-3250-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F3 | review-finding:pr-3250-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -92,7 +92,7 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 - Current-tree verification: `rg -n "Blocked on #3169|before #3169 merges|Wait for #3169|\| T0  \| BLOCKED" docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md` and `rg -n "V2 recheck|provisional\)|on the branch of issue #3169|not on .develop." docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md` both print nothing (exit code 1), run at this commit.
 - Resolution reference: docs(pr-reviews): record the real output of the verification checks of PR #3250
 - Follow-up PR URL: NA
-- Reply URL: NA until the reply is posted
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895180546
 
 ## Processing Log
 
@@ -101,6 +101,7 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 - 2026-12-11 23:04 UTC - Review 6308026937 (`da2ce7`, APPROVED, one minor inline finding F2, non-blocking) applied in the same file as F1.
 - 2026-12-11 23:07 UTC - Pushed the F2 fix, replied on the thread (https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895089981) and resolved it. The `ACK` of `da2ce7` on the previous head is stale.
 - 2026-12-11 23:16 UTC - Review 6308151595 (`coderabbitai[bot]`, COMMENTED, one inline finding F3) is right: the verification lines of F1 and F2 were written without running the commands. Corrected in the rows above, with the output of the commands as run.
+- 2026-12-11 23:19 UTC - Pushed the F3 correction, replied on the thread (https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895180546) and resolved it.
 
 ## Completion Rules
 
