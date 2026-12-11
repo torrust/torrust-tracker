@@ -8,6 +8,10 @@
 //! A `Key` is a 32-character alphanumeric token, while a `PeerKey` couples a
 //! `Key` with an optional expiration timestamp. If the expiration is set (via
 //! `valid_until`), the key will become invalid after that time.
+//!
+//! Every way to build a `Key` validates it: [`Key::new`], [`FromStr`] and
+//! `Deserialize` accept exactly the same inputs, so a `Key` that exists is always
+//! a valid one.
 use std::fmt;
 use std::str::FromStr;
 
@@ -105,9 +109,16 @@ impl PeerKey {
 /// let random_key = Key::random();
 /// ```
 ///
+/// # Validation
+///
+/// A `Key` is valid by construction. [`Key::new`], [`FromStr`] and `Deserialize` accept exactly
+/// the same inputs and reject the rest with the same [`ParseKeyError`]. A value that is not a
+/// string (a number, a boolean) is rejected by `Deserialize` with the fixed message
+/// `a key must be a string`. `Deserialize` needs a self-describing format such as JSON or TOML.
+///
 /// # Secrecy
 ///
-/// A key is a secret. `Debug` redacts it (`Key([REDACTED])`), so a type that derives `Debug` and
+/// A key is a secret. No deserialization error holds the rejected input. `Debug` redacts it (`Key([REDACTED])`), so a type that derives `Debug` and
 /// holds a `Key` cannot print one by accident. `Display` and `Serialize` print the key and stay
 /// only where it is deliberately handed to its owner or persisted: the REST reply that returns a
 /// generated or added key, the database store, and the REST client building a key delete URL.
