@@ -9,7 +9,7 @@ github-issue: 3219
 spec-path: docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md
 branch: "3219-key-validate-on-deserialize"
 related-pr: null
-last-updated-utc: "2026-12-11 16:14"
+last-updated-utc: "2026-12-11 16:55"
 semantic-links:
   skill-links:
     - create-issue
@@ -200,7 +200,7 @@ increment. Use a Conventional Commit message with the narrow scope, signed with 
 - [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Implementation completion review recorded
+- [x] Implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
@@ -215,6 +215,7 @@ increment. Use a Conventional Commit message with the narrow scope, signed with 
 - 2026-12-11 13:38 UTC - Claude Code (Fable 5.2) - Recorded the maintainer's decisions for Q2, Q3 and Q4 (asked one at a
   time in the session): see `Decisions` under `Open Questions`.
 - 2026-12-11 16:14 UTC - Claude Code (Sonnet 5.5) - Implemented option B after PR 3221 was merged. T1: the code state of the Background still holds on `develop` (no deserialization of `Key` or `PeerKey` outside the unit tests of `peer_key.rs`). T2: 15 tests, 12 red on the derive (evidence V3). T3: hand-written `Deserialize` with a visitor through `deserialize_any` (evidence V4). T4: rustdoc of the module and of `Key` (new "Validation" section). T5: no change; the F3 row of #2902 records a decision (record only, not reachable), not a resolution, and that spec is closed. M1 and M2 recorded in `manual-verification-evidence.md`. No retrospective: no lesson and no deviation from the plan. The acceptance criteria stay unticked for the reviewer.
+- 2026-12-11 16:55 UTC - Claude Code (Sonnet 5.5) - Review round 1 of PR 3227 (`da2ce7`): `visit_bytes` added so a key handed over as bytes still reads back, tests added for the 128-bit and bytes paths (evidence V5), the Secrecy paragraph scoped, the completion-review checkpoint ticked. The final recheck was run again on the new code (same output).
 
 ## Acceptance Criteria
 

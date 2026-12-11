@@ -132,12 +132,21 @@ the `PeerKey` test, the secrecy test and the five scalar tests are red, as the p
 - Result: `434 passed; 0 failed` (unit tests; the `key_deserialization` module is 15 of them), the doc tests and the
   other test targets pass too. The 12 tests of V3 are green.
 
+## V5 - The tests added in review round 1 are red without their overrides
+
+The commit `fix(tracker-core): [#3219] accept a Key handed over as bytes and pin the 128-bit paths` adds five tests
+(module `key_deserialization_from_other_kinds_of_values`): the two 128-bit integers, valid bytes, bytes of the wrong
+length and bytes that are not UTF-8. Mutate-then-restore: with `visit_i128`, `visit_u128` and `visit_bytes` removed
+from the visitor (not staged, then restored), `cargo test -p torrust-tracker-core key_deserialization_from_other`
+gives `0 passed; 5 failed`. With the production code in place the 20 `key_deserialization*` tests pass.
+
 ## V1 - A private tracker still accepts a valid key (M1)
 
 - Outcome: **Passed.**
 - Date: 2026-12-11 16:13 UTC, built from the commit `fix(tracker-core): [#3219] validate a Key when it is deserialized`
-  (the documentation commit that follows changes comments only); stable Rust toolchain; SQLite database in the
-  scratchpad.
+  ; the later commit `fix(tracker-core): [#3219] accept a Key handed over as bytes and pin the 128-bit paths` adds
+  `visit_bytes`, which no path of this run reaches (nothing deserializes a `Key`); stable Rust toolchain; SQLite
+  database in the scratchpad.
 - Configuration: `core.private = true`, `core.listed = false`, one HTTP tracker on `127.0.0.1:17070`, the REST API on
   `127.0.0.1:11212` with the repository's default development token (`MyAccessToken`), database `sqlite3`.
 - Start: `TORRUST_TRACKER_CONFIG_TOML_PATH=<config> cargo run --bin torrust-tracker`.
@@ -171,9 +180,10 @@ change did not disturb the paths that parse a key.
 
 ## Final recheck (M2)
 
-- Date: 2026-12-11, run after the last production change (the commit
-  `fix(tracker-core): [#3219] validate a Key when it is deserialized`; the commit after it changes comments only), on
-  the same toolchain as V2.
+- Date: 2026-12-11, run after the last production change: the commit
+  `fix(tracker-core): [#3219] accept a Key handed over as bytes and pin the 128-bit paths`, which answers review round 1
+  of PR 3227 (the first run, on the commit `fix(tracker-core): [#3219] validate a Key when it is deserialized`, gave
+  the same output). Same toolchain as V2.
 - The temporary test below was appended to `peer_key.rs`, run once and reverted (`git status` clean afterwards).
 
 ### Check 1: the V2 inputs are rejected, and no error holds the rejected value
