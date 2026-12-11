@@ -65,7 +65,7 @@ One row for each independent concern, from da2ce7 review 6306550480 (round 1): F
 - Current-tree verification: Read the Workflow Checkpoints and Implementation Completion Review of `docs/issues/closed/3207-compact-peer-decoding/ISSUE.md` on the current tree: the checkpoint is `- [ ]` and the review says a retrospective is not needed, with the reason.
 - Resolution reference: docs(issues): [#3207] fix the review findings of the archived compact peer decoding spec
 - Follow-up PR URL: NA
-- Reply URL: REPLY_4893882859
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3247#discussion_r4893927511
 
 ### F2 - The AC rows read DONE while the criteria are unticked
 
@@ -78,7 +78,7 @@ One row for each independent concern, from da2ce7 review 6306550480 (round 1): F
 - Current-tree verification: Read the Acceptance Verification table on the current tree: AC1 to AC6 read TODO. The Progress Log line links the review, and `docs/pr-reviews/pr-3238-review/PR-REVIEW.md` has the 19:27 UTC entry.
 - Resolution reference: docs(issues): [#3207] fix the review findings of the archived compact peer decoding spec
 - Follow-up PR URL: NA
-- Reply URL: REPLY_4893882874
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3247#discussion_r4893927864
 
 ### F3 - A relative link breaks with the move
 
@@ -91,7 +91,7 @@ One row for each independent concern, from da2ce7 review 6306550480 (round 1): F
 - Current-tree verification: `grep -n '3192-1347' docs/issues/closed/3207-compact-peer-decoding/ISSUE.md` shows the link with `../../open/`, and the target exists on the current tree.
 - Resolution reference: docs(issues): [#3207] fix the review findings of the archived compact peer decoding spec
 - Follow-up PR URL: NA
-- Reply URL: REPLY_4893882890
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3247#discussion_r4893928201
 
 ### F4 - status done while T7 is in progress
 
@@ -104,7 +104,7 @@ One row for each independent concern, from da2ce7 review 6306550480 (round 1): F
 - Current-tree verification: Read rows F2 and F3 of the Findings Register in the tests spec and row T7 of the closed spec on the current tree.
 - Resolution reference: docs(issues): [#3207] fix the review findings of the archived compact peer decoding spec
 - Follow-up PR URL: NA
-- Reply URL: REPLY_4893882894
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3247#discussion_r4893928526
 
 ### F5 - The title carries the closed issue number
 
@@ -115,15 +115,16 @@ One row for each independent concern, from da2ce7 review 6306550480 (round 1): F
 - Concern: The PR title and commit subject carry `#3207`, an already-closed issue; `open-pull-request` puts such a reference in the body, while `cleanup-completed-issues` prescribes this subject.
 - Solution: No change: `cleanup-completed-issues` Step 6 and Step 7 prescribe exactly this subject and title (`chore(issues): archive closed issue #N spec to docs/issues/closed`), and the reviewer notes the skills disagree. A change to the skills is out of scope for this PR.
 - Current-tree verification: `grep -n 'archive closed issue' .claude/skills/cleanup-completed-issues/SKILL.md` prints the prescribed subject and title.
-- Resolution reference: NA
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3247#issuecomment-7635013998
 - Follow-up PR URL: NA
-- Reply URL: REPLY_NIT
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3247#issuecomment-7635013998
 
 ## Processing Log
 
 - 2026-12-11 20:39 UTC - CodeRabbit comment 7634112859 is a rate-limit or skip notice with no finding.
 - 2026-12-11 21:04 UTC - Review 6306550480 by da2ce7 (APPROVED at 393564f29) with four inline findings and one nit in the body (F1 to F5), all read in full and verified against the current tree. The maintainer has not ACKed this head yet.
 - 2026-12-11 21:12 UTC - Round 1: F1 to F4 fixed in one commit; F5 needs no change.
+- 2026-12-11 21:20 UTC - Round 1: the fix commit and the audit were pushed, F1 to F4 were replied to (reply URLs recorded) and their four threads resolved; F5 was answered in a PR conversation comment.
 
 ## Completion Rules
 
