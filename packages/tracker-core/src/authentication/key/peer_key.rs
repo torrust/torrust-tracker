@@ -14,6 +14,7 @@ use std::str::FromStr;
 use derive_more::Display;
 use rand::distr::Alphanumeric;
 use rand::{RngExt, rng};
+use serde::de::{self, Deserializer, Visitor};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -110,7 +111,7 @@ impl PeerKey {
 /// holds a `Key` cannot print one by accident. `Display` and `Serialize` print the key and stay
 /// only where it is deliberately handed to its owner or persisted: the REST reply that returns a
 /// generated or added key, the database store, and the REST client building a key delete URL.
-#[derive(Serialize, Deserialize, Eq, PartialEq, Clone, Display, Hash)]
+#[derive(Serialize, Eq, PartialEq, Clone, Display, Hash)]
 pub struct Key(String);
 
 impl fmt::Debug for Key {
@@ -199,6 +200,89 @@ pub enum ParseKeyError {
     /// characters are allowed.
     #[error("only the characters 0-9, a-z and A-Z are allowed")]
     InvalidChars,
+}
+
+impl<'de> Deserialize<'de> for Key {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        // `deserialize_any`, not `deserialize_str`: with `deserialize_str` a self-describing format
+        // such as JSON raises its own type error for a number before the visitor runs, and that
+        // error prints the number, which can be a secret.
+        deserializer.deserialize_any(KeyVisitor)
+    }
+}
+
+/// Builds a [`Key`] through [`Key::new`], so deserialization accepts and rejects the same inputs
+/// as [`Key::new`] and [`FromStr`], with the same [`ParseKeyError`].
+///
+/// A key is a secret, so no error holds the rejected input: a string is rejected with the
+/// [`ParseKeyError`] text, which holds no character of it, and every other scalar with a fixed
+/// message.
+struct KeyVisitor;
+
+impl KeyVisitor {
+    const NOT_A_STRING: &'static str = "a key must be a string";
+}
+
+impl Visitor<'_> for KeyVisitor {
+    type Value = Key;
+
+    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("a string of 32 ASCII alphanumeric characters")
+    }
+
+    fn visit_str<E>(self, value: &str) -> Result<Self::Value, E>
+    where
+        E: de::Error,
+    {
+        Key::new(value).map_err(E::custom)
+    }
+
+    // The default of each of these scalars is a serde type error that prints the value.
+
+    fn visit_bool<E>(self, _value: bool) -> Result<Self::Value, E>
+    where
+        E: de::Error,
+    {
+        Err(E::custom(Self::NOT_A_STRING))
+    }
+
+    fn visit_i64<E>(self, _value: i64) -> Result<Self::Value, E>
+    where
+        E: de::Error,
+    {
+        Err(E::custom(Self::NOT_A_STRING))
+    }
+
+    fn visit_i128<E>(self, _value: i128) -> Result<Self::Value, E>
+    where
+        E: de::Error,
+    {
+        Err(E::custom(Self::NOT_A_STRING))
+    }
+
+    fn visit_u64<E>(self, _value: u64) -> Result<Self::Value, E>
+    where
+        E: de::Error,
+    {
+        Err(E::custom(Self::NOT_A_STRING))
+    }
+
+    fn visit_u128<E>(self, _value: u128) -> Result<Self::Value, E>
+    where
+        E: de::Error,
+    {
+        Err(E::custom(Self::NOT_A_STRING))
+    }
+
+    fn visit_f64<E>(self, _value: f64) -> Result<Self::Value, E>
+    where
+        E: de::Error,
+    {
+        Err(E::custom(Self::NOT_A_STRING))
+    }
 }
 
 impl FromStr for Key {
