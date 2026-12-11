@@ -835,7 +835,7 @@ mod tests {
             use rstest::rstest;
 
             use crate::test_helpers::assert_names_no_source_path;
-            use crate::v1::query::Query;
+            use crate::v1::query::{ParseQueryError, Query};
             use crate::v1::requests::announce::{
                 Announce, COMPACT, DOWNLOADED, EVENT, INFO_HASH, LEFT, NUMWANT, PEER_ID, PORT, ParseAnnounceQueryError, UPLOADED,
             };
@@ -1024,6 +1024,20 @@ mod tests {
                 let announce = Announce::try_from(query).unwrap();
 
                 assert_eq!(announce.numwant, expected);
+            }
+
+            // The later values are not read as numbers, but the query as a whole must still be well formed: a pair
+            // without exactly one `=` is refused by `Query::from_str`, before `Announce::try_from` runs.
+            #[rstest]
+            #[case::a_later_value_with_two_equal_signs("numwant=1&numwant=a=b")]
+            #[case::a_later_bare_param_without_equal_sign("numwant=1&numwant")]
+            fn it_should_refuse_a_query_with_a_malformed_later_numwant_pair(#[case] repeated: &str) {
+                let query = format!(
+                    "info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&peer_id=-RC3000-000000000001&port=17548&{repeated}"
+                )
+                .parse::<Query>();
+
+                assert!(matches!(query, Err(ParseQueryError::InvalidParam { .. })));
             }
 
             #[test]

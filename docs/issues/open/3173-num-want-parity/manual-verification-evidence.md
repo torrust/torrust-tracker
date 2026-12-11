@@ -169,7 +169,7 @@ The commands and outputs are in [`evidence/recheck-aria2-stopped.txt`](evidence/
 
 #### Conclusion
 
-A real client's `stopped` announce with zero wanted peers is accepted and removes the peer (over HTTP). No real client was run over UDP, and that was a decision, not an omission: on 2026-12-11 the maintainer ruled that M3 is a smoke test of the change, not a survey of what clients send, so it needs no real UDP client. The UDP behaviour is verified by the value-table tests (every boundary of the `i32`, at unit, service, real-socket and parity level) and by the `tracker_client` step of V2, which announced `stopped` with zero peers against the running tracker and saw the peer removed. What aria2 sent (`numwant=0` on `stopped`) is client-inventory evidence for the ADR, not a test of the fix.
+A real client's `stopped` announce with zero wanted peers is accepted and removes the peer (over HTTP). No real client was run over UDP, and that was a decision, not an omission: on 2026-12-11 the maintainer ruled that M3 is a smoke test of the change, not a survey of what clients send, so it needs no real UDP client. The UDP behaviour is verified by the value-table tests (the unit, service and parity tables cover `i32::MIN`, -2, -1, 0 and `i32::MAX`; the real-socket tests send 0, -1, -2 and `i32::MIN`, not `i32::MAX`) and by the `tracker_client` step of V2, which announced `stopped` with zero peers against the running tracker and saw the peer removed. What aria2 sent (`numwant=0` on `stopped`) is client-inventory evidence for the ADR, not a test of the fix.
 
 ## Failures and Follow-up
 
