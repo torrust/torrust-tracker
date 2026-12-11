@@ -328,6 +328,7 @@ mod tests {
 
     use torrust_peer_id::PeerId;
 
+    use super::CompactPeersEncoded;
     use crate::v1::responses::announce::{
         Announce, AnnounceData, AnnouncePolicy, Compact, CompactPeer, CompactPeerData, Normal, Peer, SwarmMetadata,
     };
@@ -426,13 +427,26 @@ mod tests {
     }
 
     #[test]
-    fn a_compact_peer_decoded_from_bytes_round_trips_with_the_encoder() {
-        let v4 = CompactPeer::new(&SocketAddr::new(IpAddr::V4(Ipv4Addr::new(1, 2, 3, 4)), 6881));
-        let CompactPeer::V4(data) = &v4 else { unreachable!() };
-        let mut bytes = [0u8; 6];
-        bytes[..4].copy_from_slice(&data.ip.octets());
-        bytes[4..].copy_from_slice(&data.port.to_be_bytes());
+    fn a_compact_peer_decoded_from_the_encoder_output_round_trips() {
+        let v4 = CompactPeerData {
+            ip: Ipv4Addr::new(1, 2, 3, 4),
+            port: 6881,
+        };
+        let v6 = CompactPeerData {
+            ip: Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1),
+            port: 6882,
+        };
 
-        assert_eq!(CompactPeer::from_ipv4_bytes(&bytes), v4);
+        let encoded_v4: CompactPeersEncoded = std::iter::once(v4.clone()).collect();
+        let encoded_v6: CompactPeersEncoded = std::iter::once(v6.clone()).collect();
+
+        assert_eq!(
+            CompactPeer::from_ipv4_bytes(&encoded_v4.0.as_slice().try_into().unwrap()),
+            CompactPeer::V4(v4)
+        );
+        assert_eq!(
+            CompactPeer::from_ipv6_bytes(&encoded_v6.0.as_slice().try_into().unwrap()),
+            CompactPeer::V6(v6)
+        );
     }
 }

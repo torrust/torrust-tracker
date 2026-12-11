@@ -198,17 +198,42 @@ mod tests {
     fn it_should_list_ipv4_peers_before_ipv6_peers_in_wire_order() {
         let mut peers = v4_entry();
         peers.extend_from_slice(&[10, 0, 0, 2, 0x1F, 0x91]);
+
+        let mut second_v6 = Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1).octets().to_vec();
+        second_v6.extend_from_slice(&8082u16.to_be_bytes());
         let mut peers6 = v6_entry();
-        peers6.extend_from_slice(&v6_entry());
+        peers6.extend_from_slice(&second_v6);
 
         let parsed = DeserializedCompactParsed::try_from(compact(peers, peers6)).unwrap();
 
-        let decoded = parsed.peers.peers();
-        assert_eq!(decoded.len(), 4);
-        assert_eq!(decoded[0], v4_peer());
-        assert!(matches!(decoded[1], CompactPeer::V4(_)));
-        assert!(matches!(decoded[2], CompactPeer::V6(_)));
-        assert!(matches!(decoded[3], CompactPeer::V6(_)));
+        assert_eq!(
+            parsed.peers,
+            CompactPeerList::new(vec![
+                v4_peer(),
+                CompactPeer::V4(CompactPeerData {
+                    ip: Ipv4Addr::new(10, 0, 0, 2),
+                    port: 8081
+                }),
+                v6_peer(),
+                CompactPeer::V6(CompactPeerData {
+                    ip: Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1),
+                    port: 8082
+                }),
+            ])
+        );
+    }
+
+    #[test]
+    fn it_should_deserialize_a_response_without_the_peers6_key_as_an_empty_ipv6_list() {
+        let bytes = b"d8:completei1e10:incompletei0e8:intervali120e12:min intervali60e5:peers6:\x7f\x00\x00\x01\x1f\x90e";
+
+        let compact = DeserializedCompact::from_bytes(bytes).unwrap();
+
+        assert_eq!(compact.peers6, Vec::<u8>::new());
+        assert_eq!(
+            DeserializedCompactParsed::try_from(compact).unwrap().peers,
+            CompactPeerList::new(vec![v4_peer()])
+        );
     }
 
     #[test]
