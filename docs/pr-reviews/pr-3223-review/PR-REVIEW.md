@@ -38,13 +38,13 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3223-f1 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3223-f2 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
-| F3 | review-finding:pr-3223-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3223-f4 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3223-f5 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3223-f6 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3223-f7 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F8 | review-finding:pr-3223-f8 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
-| F9 | review-finding:pr-3223-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F3 | review-finding:pr-3223-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3223-f4 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3223-f5 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3223-f6 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3223-f7 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3223-f8 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3223-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -85,7 +85,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Current-tree verification: `sed -n 1,5p` of the file shows the new header; `grep -n "announce.rs:664\|announce.rs:712\|announce.rs:732" docs/issues/open/3173-num-want-parity/evidence/red-tests-before-the-fix.txt` finds the three lines; `grep -c "test(udp-core)"` prints 0.
 - Resolution reference: docs(issues): rerun the red tests at the committed state and record the real output (#3173)
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889109799
 
 ### F4 - The conversion's unit table has no red run
 
@@ -98,7 +98,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Current-tree verification: `grep -c FAILED docs/issues/open/3173-num-want-parity/evidence/mutation-run-peers-wanted.txt` prints 4 test lines; `git diff torrust/develop -- packages/udp-core/src/peer_builder.rs` shows the committed `peers_wanted` body, not the mutation.
 - Resolution reference: docs(issues): record the mutate-then-restore run of the conversion unit table (#3173)
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889110217
 
 ### F5 - The description closes the issue while M3 is blocked and T6 is open
 
@@ -111,7 +111,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/3223 --jq .body` starts with `Related to #3173` and holds no closing keyword for another issue; `grep -n "does not close the issue" docs/issues/open/3173-num-want-parity/ISSUE.md` finds the progress-log entry.
 - Resolution reference: docs(issues): record that PR 3223 does not close the issue while M3 is blocked (#3173)
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889110645
 
 ### F6 - The numwant row says a value above the tracker limit is never refused, but a value above u32::MAX is
 
@@ -124,7 +124,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Current-tree verification: `sed -n 55p packages/axum-http-server/src/lib.rs` shows the new row; `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps -p torrust-tracker-axum-http-server` exits 0; `git grep -n "never refused"` shows each remaining use qualified or about UDP.
 - Resolution reference: docs(axum-http-server): say that a numwant above u32::MAX is refused (#3173)
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889111080
 
 ### F7 - The new root test binary does not follow the execution model the guide describes
 
@@ -137,7 +137,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Current-tree verification: `sed -n 52,58p tests/AGENTS.md` shows the paragraph; `linter markdown` passes in the pre-commit gate of the commit.
 - Resolution reference: docs(tests): document the cross-protocol parity test as an exception to the runner model (#3173)
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889111591
 
 ### F8 - The test name promises the tracker limit, but no case reaches it
 
@@ -150,7 +150,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Current-tree verification: `git grep -n "capped_by_the_swarm_and_the_tracker_limit" -- packages tests docs/issues/open/3173-num-want-parity/ISSUE.md` finds nothing; `cargo test -p torrust-tracker-udp-core` and `-p torrust-tracker-http-core` pass.
 - Resolution reference: test(udp-core): name the num_want cap test for what it checks, the swarm (#3173)
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889112054
 
 ### F9 - The comment says the refusal comes before anything else, but the cookie check and from_request run first
 
@@ -163,7 +163,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Current-tree verification: `sed -n 110,113p packages/udp-core/src/services/announce.rs` shows the new wording; `git grep -n "before anything"` finds nothing.
 - Resolution reference: docs(udp-core): say the num_want refusal comes before the whitelist check, not before everything (#3173)
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889112482
 
 ## Processing Log
 
@@ -173,6 +173,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - 2026-12-11 13:39 UTC - Replied on both threads (13:39:31 and 13:39:33 UTC), resolved both, and ran `validate-audit-record.py`: `failures: 0`. A fresh GraphQL fetch shows both threads resolved and none unresolved.
 - 2026-12-11 14:18 UTC - Review 6300210257 arrived (da2ce7, approving, seven inline findings F3 to F9).
 - 2026-12-11 14:29 UTC - F3 to F9 checked against the current tree; each fixed in its own commit; the description of the pull request edited for F5. Audit rows added before the push; replies follow the push.
+- 2026-12-11 14:32 UTC - The round-2 commits were pushed in one push; replied on the seven threads (14:32:57 to 14:33:10 UTC), resolved all seven, ran `validate-audit-record.py` (`failures: 0`, 9 rows). A fresh GraphQL fetch shows every thread resolved and none unresolved. The head moved, so the maintainer's earlier `ACK` no longer names the head and needs renewing.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
