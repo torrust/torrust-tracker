@@ -36,8 +36,8 @@ Round 1: review 6299486034 by `coderabbitai[bot]` on the head `docs(issues): rec
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3223-f1 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3223-f2 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3223-f1 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3223-f2 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -52,7 +52,7 @@ Round 1: review 6299486034 by `coderabbitai[bot]` on the head `docs(issues): rec
 - Current-tree verification: `grep -c "^\$ curl -s http" docs/issues/open/3173-num-want-parity/evidence/*.txt` prints 0 for every file, and `grep -c "^\$ curl -s '"` prints 8 for `recheck-http.txt` and 2 for `recheck-aria2-stopped.txt`.
 - Resolution reference: docs(issues): quote the curl URLs in the num_want recheck evidence (#3173)
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4888462374
 
 ### F2 - Keep M3 open until a real client uses UDP
 
@@ -65,12 +65,14 @@ Round 1: review 6299486034 by `coderabbitai[bot]` on the head `docs(issues): rec
 - Current-tree verification: `grep -n "^| M3" docs/issues/open/3173-num-want-parity/ISSUE.md` shows `BLOCKED`; the `T6` row shows `IN_PROGRESS`; `manual-verification-evidence.md` section V3 states the UDP half is not verified.
 - Resolution reference: docs(issues): keep manual scenario M3 open until a real UDP client runs it (#3173)
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4888462747
 
 ## Processing Log
 
 - 2026-12-11 13:30 UTC - Review 6299486034 arrived (CodeRabbit, two inline threads); started this audit.
 - 2026-12-11 13:36 UTC - F1 and F2 checked against the current tree, fixed in two commits, validated by the pre-commit gate.
+- 2026-12-11 13:37 UTC - The two fix commits were pushed in one push (the audit commit followed, after a markdown lint fix of this file).
+- 2026-12-11 13:39 UTC - Replied on both threads (13:39:31 and 13:39:33 UTC), resolved both, and ran `validate-audit-record.py`: `failures: 0`. A fresh GraphQL fetch shows both threads resolved and none unresolved.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
