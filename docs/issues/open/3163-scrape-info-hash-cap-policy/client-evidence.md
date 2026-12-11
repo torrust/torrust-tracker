@@ -104,9 +104,51 @@ Nothing found contradicts the decision. Two points bear on it:
    successful response as a success with unknown counts. At a batch of 60 it never meets the
    caps, so the case does not arise today; it would if a cap were ever lowered below 60.
 
+## Where the number 74 comes from
+
+Asked by the maintainer on 2026-12-11. A third research subagent read the full history of the
+original implementation and of the BEP; the session read this repository's own history. Full
+clones, deleted afterwards: `OlafvdSpek/xbt` (HEAD `c5bcfe6d`), `bittorrent/bittorrent.org`
+(HEAD `7b7b41f4`), `git://erdgeist.org/opentracker` (HEAD `952da594`), `arvidn/libtorrent`
+(HEAD `479f8bc8`).
+
+**The reason for 74 is not recorded in any source read.**
+
+| Source | What it says about the count | Buffer or packet size | Reason given |
+| ------ | ---------------------------- | --------------------- | ------------ |
+| XBT Tracker protocol document, first commit `b7b08818` (2004-05-19, Olaf van der Spek) | "Up to about 74 torrents can be scraped at once." | None stated | No; the commit message is "no message" |
+| XBT Tracker code at that commit and today (`Tracker/transaction.cpp`) | No count limit | 2048-byte buffers in and out (`2 << 10`) | No |
+| BEP 15, first version `1c2ca7dc` (2008-02-14, "Original submission from Olaf van der Spek for UDP tracking.") | The same sentence, word for word | None stated | No |
+| opentracker UDP (`ot_udp.c`) | A loop bound of `<= 74` since 2007-03-16, which admits 75; `OT_MAX_SCRAPE_UDP 74` since 2026-11-28 | 8192 | Cites the BEP 15 sentence only |
+| opentracker HTTP (`ot_http.c`) | `OT_MAXMULTISCRAPE_COUNT 64` | 8192 | No |
+| libtorrent `docs/udp_tracker_protocol.rst` (2008-02-01) | No number: the structure is repeated per info hash "but limited by the MTU" | None stated | The MTU, without arithmetic |
+
+- **A receive buffer in the original tracker is not the origin.** Its buffer has been 2048 bytes
+  since 2004-01-20, which fits 101 hashes in a request, and its code never had a limit of 74.
+- **A 1500-byte packet budget is consistent, and unconfirmed.** `floor((1500 - 16) / 20) = 74`.
+  No source states it. The only indirect support is libtorrent's "limited by the MTU". The
+  arithmetic treats 1500 as the UDP payload; with the 28 bytes of IPv4 and UDP headers taken off,
+  72 hashes fit, and with IPv6, 71. A 74-hash scrape is 1524 bytes on the wire with IPv4 and is
+  fragmented on a 1500-byte MTU. The word "about" fits a rough estimate.
+- **Transmission's comment is half right.** opentracker's 64 is its HTTP multi-scrape limit; its
+  UDP bound is 74.
+- **Only the author could confirm the derivation.** The xbtt forums and mailing lists were not
+  searched beyond one web search, which found nothing.
+
+### In this repository
+
+- `88a150ed5` (2021-08-26) added `MAX_SCRAPE_TORRENTS: u8 = 74` with the first working UDP
+  implementation, as a literal. No reason is recorded.
+- `f9eaa10ba` (2022-03-17) changed the UDP packet size "from 65535 to 1496". It had been 2000
+  (2018) and then 65535. The commit message gives no reason.
+- 1496 is exactly `16 + 74 * 20`. The order of the two commits suggests the buffer was sized to fit
+  the 74 hashes of BEP 15. Today the code computes 74 from `MAX_PACKET_SIZE`, and the scrape cap ADR
+  gives the buffer as the reason for 74: the dependency runs the other way from its history. That
+  the buffer was derived from 74 is an inference; no commit says so.
+
 ## Open points
 
 - BiglyBT, older libtorrent branches, and scraper libraries or scripts were not checked.
-- What other trackers do above their own caps was outside this task. Transmission's comment says
-  opentracker has an upper bound of 64; that was not verified in opentracker's source.
+- What other trackers do above their own caps was outside this task, except opentracker's
+  bounds above.
 - How Transmission's interface shows a torrent with unknown counts was not checked.
