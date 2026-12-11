@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-10 14:02"
+last-updated-utc: "2026-12-11 07:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -98,8 +98,9 @@ maintainer gave this criterion: the tracker code is public, and only vulnerabili
 not easy to detect by asking an AI model to analyse the code are kept confidential. He gave it
 for finding 01. The author applied the same criterion to the other ten findings, because all of
 them come from reading the public code and the public sources of its dependencies. The
-maintainer then asked for this draft to be opened as a public pull request. An explicit
-confirmation for the whole set is still to be recorded here.
+maintainer then asked for this draft to be opened as a public pull request. On 2026-12-11 the
+maintainer confirmed it for the whole set, in the same working session: all eleven findings
+are handled in public.
 
 - **Before the release:** findings 01, 03 and the API change of finding 07. Each one breaks
   something, and a major version is where a breaking change belongs:
@@ -284,6 +285,8 @@ the model that produced them.
   #3217: recorded where the maintainer's decisions were given and the publication criterion,
   attributed that criterion to the maintainer in finding 01, and marked the inventory's versions
   as those of its commit. - [Release Plan](#release-plan)
+- 2026-12-11 07:54 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's confirmation that all
+  eleven findings are handled in public. - [Release Plan](#release-plan)
 
 ## Acceptance Criteria
 
