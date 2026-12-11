@@ -65,8 +65,9 @@ Review 6298818747 (`claude[bot]`) only says that automated review is disabled fo
 
 ## Processing Log
 
-- 2026-12-11 12:53 UTC - Started audit (review 6298889215 arrived at 12:48 UTC). F1 fixed in a local commit.
+- 2026-12-11 12:53 UTC - Started audit (review 6298889215 arrived at 12:48 UTC). F1 fixed in a local commit, not yet pushed or replied to.
 - 2026-12-11 12:56 UTC - Pushed the fix (head `ba2aac7cf`) and replied on the F1 thread. The thread was already resolved by `coderabbitai[bot]` when read (the bot account cannot resolve: `viewerCanResolve` is `false`).
+- 2026-12-11 13:46 UTC - Correction (F2): the commit `docs(pr-reviews): [#3219] record the reply and resolution of PR 3221 round 1` rewrote the 12:53 entry in place, dropping `, not yet pushed or replied to`; the entry is restored above. The 12:56 entry names the pushed head by a branch commit id; the commit it means is `docs(pr-reviews): [#3219] start the review audit of PR 3221`. That entry is left as written, because the log is append-only.
 
 ## Completion Rules
 
