@@ -80,12 +80,6 @@ bytes ignored). F3: the input holds one IPv4 peer, 3 stray bytes after it and on
 `peers6`; the parsed result holds only the IPv4 peer. The IPv6 peer and the stray bytes are gone
 with no error.
 
-## Regression-test boundary
-
-To be recorded when the issue is implemented (unit tests in `encoding.rs` and `deserialization.rs`,
-see the spec's Regression Test Strategy), with the red runs (V2: one before the fix, two by
-mutate-then-restore after it) and the green run and the final recheck (V3).
-
 ## V2: red runs
 
 ### V2a: before the fix (2026-12-11 17:32 UTC)
@@ -126,3 +120,57 @@ test result: FAILED. 0 passed; 1 failed
 ```
 
 Outcome: red. The IPv6 peer in `peers6` is dropped, which is F3.
+
+### V2b: red under two mutations (2026-12-11 17:45 UTC)
+
+State: the commit `fix(http-protocol): [#3207] decode peers6 and reject a partial compact entry`, on stable `rustc 1.100.1`. Each mutation edits `deserialization.rs` in the working tree
+only; the file was restored with `git checkout` after each run, nothing staged.
+
+Command for both: `cargo test -p torrust-tracker-http-protocol --lib deserialization`
+
+| Mutation | Result | Tests seen red |
+| -------- | ------ | -------------- |
+| `peers6` decoding removed (`.chain(v6_entries[..0]...)`) | 4 passed, 3 failed | `it_should_decode_both_ipv4_and_ipv6_compact_peers`, `it_should_decode_an_ipv6_only_response`, `it_should_list_ipv4_peers_before_ipv6_peers_in_wire_order` |
+| remainder check of `peers` removed (`if !v4_rest.is_empty()` block) | 5 passed, 2 failed | `it_should_reject_a_trailing_partial_ipv4_entry`, `it_should_reject_a_string_shorter_than_one_entry` |
+
+Outcome: red under both mutations, so the IPv6 and partial-entry tests pin the behavior. The
+remainder check of `peers6` is pinned by `it_should_reject_a_trailing_partial_ipv6_entry`.
+
+## V3: green run and final recheck (2026-12-11 17:46 UTC)
+
+State: the commit `feat(tracker-client): [#3207] print decoded peers for a compact HTTP announce response`
+(the last production change), stable `rustc 1.100.1`.
+
+- `cargo test -p torrust-tracker-http-protocol -p torrust-tracker-axum-http-server -p torrust-tracker-client`:
+  every test result `ok`, 0 failed (107 unit tests in `http-protocol`, 72 in the client lib).
+- `cargo machete`: no finding in the changed packages (`http-protocol`, `axum-http-server`, `tracker-client`); the findings it prints are in other crates and were there before. `cargo clippy --workspace --all-targets`: clean. `linter all` ran in the pre-commit hook of every commit.
+
+Recheck of V1 through the new API, with a throwaway integration test (removed afterwards):
+
+```text
+input1 (valid v4 + v6): Ok(DeserializedCompactParsed { complete: 1, incomplete: 1, interval: 120, min_interval: 60, peers: CompactPeerList { peers: [V4(CompactPeerData { ip: 127.0.0.1, port: 8080 }), V6(CompactPeerData { ip: ::1, port: 8081 })] } })
+input2 (v4 + 3 stray bytes, v6): Err(PartialEntry { field: "peers", length: 9, entry_size: 6 })
+```
+
+Reading: F3 is fixed (IPv4 then IPv6 peer decoded; the partial entry is a typed error, not dropped). F2 is
+fixed at compile time: `from_ipv4_bytes(&[u8; 6])` and `from_ipv6_bytes(&[u8; 18])` accept no other
+length, so the probe of V1 (lengths 0, 5, 7, 17, 19) no longer compiles.
+
+## V4: CLI scenario M3 (2026-12-11 17:46 UTC)
+
+State: the same commit as V3. A local tracker (`torrust-tracker`, one HTTP tracker on
+`127.0.0.1:7070`, config in `.tmp/`) and the commands of M3 with stdout redirected.
+
+```text
+$ tracker_client http announce http://127.0.0.1:7070 9c38422213e30bff212b30c360d26f9a02136422 --port 8081 > .tmp/announce-first.json
+{"complete":1,"incomplete":0,"interval":120,"min interval":120,"peers":[]}
+$ tracker_client http announce http://127.0.0.1:7070 9c38422213e30bff212b30c360d26f9a02136422 --compact 1 > .tmp/announce-compact.json
+{"complete":2,"incomplete":0,"interval":120,"min interval":120,"peers":["127.0.0.1:8081"]}
+$ tracker_client http announce ... --compact 0 --port 8082 > .tmp/announce-normal.json
+{"complete":3,"incomplete":0,"interval":120,"min interval":120,"peers":[{"ip":"127.0.0.1","peer id":[...],"port":8081},{"ip":"127.0.0.1","peer id":[...],"port":17548}]}
+```
+
+Outcome: passed. The compact response prints the decoded peer as an `ip:port` string and has no
+`peers6` key; the non-compact output keeps its previous shape. The partial-entry path (stderr record,
+exit 1) is covered by the unit test `it_should_fail_on_a_compact_response_with_a_partial_peer_entry` and
+`announce_command`'s `bail!`; the tracker never sends such a response, so it was not run live.
