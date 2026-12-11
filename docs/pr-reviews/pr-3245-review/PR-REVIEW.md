@@ -46,6 +46,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3245-f1 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3245-f2 | coderabbitai[bot] | Minor | other | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
+| F3 | review-finding:pr-3245-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3245-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3245-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3245-f6 | da2ce7 | Nit | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3245-f7 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3245-f8 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -75,11 +81,90 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3245#issuecomment-7632713865
 
+### F3 - The test placement and helper reuse are not recorded
+
+- PR number: 3245
+- Source review ID: 6305901388
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3245#discussion_r4893421636
+- Concern: The spec asks the implementer to record why the test lives where it does and whether the `native_tracker` helpers fit; neither the spec entry, the evidence nor the test says why the test is in `packages/e2e-tools/tests/` with its own spawn code.
+- Solution: The spec progress log and a new V4 section of the evidence record the reason: `CARGO_BIN_EXE_profiling` exists only for tests of the package that owns the binary, and the root crate's `tests/common` is not reachable from it.
+- Current-tree verification: `grep -n "Test placement" docs/issues/open/3239-profiling-stdout-shutdown-message/ISSUE.md` matches, and `grep -n "V4 - Test placement" docs/issues/open/3239-profiling-stdout-shutdown-message/manual-verification-evidence.md` matches.
+- Resolution reference: docs(issues): [#3239] record the test placement and point AC4 at its evidence
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F4 - The AC4 row cites evidence that does not cover AC4
+
+- PR number: 3245
+- Source review ID: 6305901388
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3245#discussion_r4893421644
+- Concern: All five Acceptance Verification rows cite the same evidence cell, which covers the streams and the exit code but not the rustdoc and `docs/profiling.md` that AC4 is about.
+- Solution: The AC4 row now cites the two documentation commits by subject and a grep that shows only the intended mentions remain.
+- Current-tree verification: `grep -n "^| AC4" docs/issues/open/3239-profiling-stdout-shutdown-message/ISSUE.md` shows the commit subjects.
+- Resolution reference: docs(issues): [#3239] record the test placement and point AC4 at its evidence
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F5 - "or below" points at no output
+
+- PR number: 3245
+- Source review ID: 6305901388
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3245#discussion_r4893421663
+- Concern: No example output follows the paragraph on `docs/profiling.md`, so "the output above or below" is wrong.
+- Solution: Dropped "or below".
+- Current-tree verification: `sed -n 122,123p docs/profiling.md` reads "does not appear in the output above."
+- Resolution reference: docs(profiling): [#3239] fix the reference to output that does not follow the paragraph
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F6 - The reason for the two dev-dependencies is not recorded
+
+- PR number: 3245
+- Source review ID: 6305901388
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3245#discussion_r4893421674
+- Concern: The `add-rust-dependency` skill asks the change to say why a dependency is added; the commit and description do not.
+- Solution: A comment above the two dev-dependencies in `packages/e2e-tools/Cargo.toml` says what each is for, and the commit that adds the comment says it; the earlier commit keeps its message (history is not rewritten).
+- Current-tree verification: `sed -n 24,30p packages/e2e-tools/Cargo.toml` shows the comment.
+- Resolution reference: chore(e2e-tools): [#3239] record why the two dev-dependencies are needed
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F7 - A Windows temporary path breaks the TOML string
+
+- PR number: 3245
+- Source review ID: 6305901388
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3245#discussion_r4893421679
+- Concern: The absolute database path goes into a TOML basic string, where a Windows backslash starts an escape, so the configuration would fail to parse on Windows.
+- Solution: The configuration uses the relative path `./sqlite3.db`, as the profiling configuration does; the child already runs in the temporary directory.
+- Current-tree verification: `grep -n "sqlite3.db" packages/e2e-tools/tests/profiling_output.rs` shows only the relative path; `cargo test -p torrust-tracker-e2e-tools --test profiling_output` passes both tests (stable Rust toolchain).
+- Resolution reference: test(e2e-tools): [#3239] use a relative database path in the profiling test configuration
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F8 - The title has no `[#3239]`
+
+- PR number: 3245
+- Source review ID: 6305901388
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3245#pullrequestreview-6305901388
+- Concern: The title has no `[#3239]`; the `open-pull-request` skill asks for the implemented issue's reference so the merge subject links it.
+- Solution: Added `[#3239]` to the PR title (a change outside the repository tree).
+- Current-tree verification: `gh pr view 3245 --json title` returns `fix(profiling): [#3239] log the shutdown message as a record instead of printing it on stdout`.
+- Resolution reference: PENDING
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-11 19:39 UTC - Started audit for review 6305220822 (`coderabbitai[bot]`, COMMENTED, one inline finding).
 - 2026-12-11 19:43 UTC - Pushed the fix and audit commits, replied on and resolved the thread (F1).
 - 2026-12-11 19:52 UTC - Started round 2: review 6305420760 (`coderabbitai[bot]`, COMMENTED, a failed pre-merge check with no inline thread). Row F2 declined with a PR conversation reply; no code change.
+- 2026-12-11 20:28 UTC - Started round 3: review 6305901388 (da2ce7, APPROVED, five inline findings and a title nit). Fixes committed in separate commits; the title edited.
 
 ## Completion Rules
 
