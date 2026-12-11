@@ -114,14 +114,18 @@ impl PeerKey {
 /// A `Key` is valid by construction. [`Key::new`], [`FromStr`] and `Deserialize` accept exactly
 /// the same inputs and reject the rest with the same [`ParseKeyError`]. A value that is not a
 /// string (a number, a boolean) is rejected by `Deserialize` with the fixed message
-/// `a key must be a string`. `Deserialize` needs a self-describing format such as JSON or TOML.
+/// `a key must be a string`; a byte string is read as text when it is UTF-8 and rejected with the
+/// same message when it is not. `Deserialize` needs a self-describing format such as JSON or TOML.
 ///
 /// # Secrecy
 ///
-/// A key is a secret. No deserialization error holds the rejected input. `Debug` redacts it (`Key([REDACTED])`), so a type that derives `Debug` and
+/// A key is a secret. `Debug` redacts it (`Key([REDACTED])`), so a type that derives `Debug` and
 /// holds a `Key` cannot print one by accident. `Display` and `Serialize` print the key and stay
 /// only where it is deliberately handed to its owner or persisted: the REST reply that returns a
 /// generated or added key, the database store, and the REST client building a key delete URL.
+///
+/// No error that `Deserialize` builds holds the rejected input. A format may still quote its own
+/// source when it renders the error, as the `toml` crate does.
 #[derive(Serialize, Eq, PartialEq, Clone, Display, Hash)]
 pub struct Key(String);
 
@@ -249,6 +253,16 @@ impl Visitor<'_> for KeyVisitor {
         E: de::Error,
     {
         Key::new(value).map_err(E::custom)
+    }
+
+    // A format that hands a string over as bytes (bencode does) reaches `visit_bytes`; the derived
+    // `Deserialize` accepted it through `String`'s visitor, so a key serialized to such a format
+    // still reads back. Bytes that are not UTF-8 cannot be a key and get the fixed message.
+    fn visit_bytes<E>(self, value: &[u8]) -> Result<Self::Value, E>
+    where
+        E: de::Error,
+    {
+        std::str::from_utf8(value).map_or_else(|_| Err(E::custom(Self::NOT_A_STRING)), |string| self.visit_str(string))
     }
 
     // The default of each of these scalars is a serde type error that prints the value.
@@ -721,7 +735,7 @@ mod tests {
         #[rstest]
         #[case::an_unsigned_integer("1234567890123456789", "1234567890123456789")]
         #[case::a_negative_integer("-1234567890123456789", "1234567890123456789")]
-        #[case::an_integer_above_u64("123456789012345678901234567890", "123456789012345678901234567890")]
+        #[case::an_integer_above_u64_read_as_a_float("123456789012345678901234567890", "123456789012345678901234567890")]
         #[case::a_float("1234.5678", "1234.5678")]
         #[case::a_boolean("true", "true")]
         fn it_should_reject_a_scalar_that_is_not_a_string_without_putting_it_in_the_error(
@@ -734,6 +748,92 @@ mod tests {
             // Assert
             assert!(!error.contains(secret), "the error holds the rejected value: {error}");
             assert!(error.starts_with("a key must be a string"), "got {error}");
+        }
+    }
+
+    mod key_deserialization_from_other_kinds_of_values {
+        use serde::Deserialize;
+        use serde::de::IntoDeserializer;
+        use serde::de::value::{BytesDeserializer, Error};
+
+        use crate::authentication::Key;
+
+        const KEY: &str = "YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ";
+
+        // serde_json reads an integer above `u64::MAX` as a float (it has no `arbitrary_precision`
+        // feature here), so these values come from serde's own deserializers to reach the 128-bit
+        // paths of the visitor.
+        #[test]
+        fn it_should_reject_an_unsigned_128_bit_integer_without_putting_it_in_the_error() {
+            // Arrange
+            let secret: u128 = 123_456_789_012_345_678_901_234_567_890;
+
+            // Act
+            let error = Key::deserialize(IntoDeserializer::<Error>::into_deserializer(secret))
+                .unwrap_err()
+                .to_string();
+
+            // Assert
+            assert!(
+                !error.contains(&secret.to_string()),
+                "the error holds the rejected value: {error}"
+            );
+            assert_eq!(error, "a key must be a string");
+        }
+
+        #[test]
+        fn it_should_reject_a_signed_128_bit_integer_without_putting_it_in_the_error() {
+            // Arrange
+            let secret: i128 = -123_456_789_012_345_678_901_234_567_890;
+
+            // Act
+            let error = Key::deserialize(IntoDeserializer::<Error>::into_deserializer(secret))
+                .unwrap_err()
+                .to_string();
+
+            // Assert
+            assert!(
+                !error.contains(&secret.to_string()),
+                "the error holds the rejected value: {error}"
+            );
+            assert_eq!(error, "a key must be a string");
+        }
+
+        #[test]
+        fn it_should_accept_a_valid_key_handed_over_as_bytes() {
+            // Arrange: a format such as bencode hands a string over as bytes
+            let deserializer = BytesDeserializer::<Error>::new(KEY.as_bytes());
+
+            // Act
+            let key = Key::deserialize(deserializer).unwrap();
+
+            // Assert
+            assert_eq!(key, Key::new(KEY).unwrap());
+        }
+
+        #[test]
+        fn it_should_reject_bytes_of_the_wrong_length_with_the_length_error() {
+            // Arrange
+            let deserializer = BytesDeserializer::<Error>::new(b"short");
+
+            // Act
+            let error = Key::deserialize(deserializer).unwrap_err().to_string();
+
+            // Assert
+            assert_eq!(error, "expected 32 characters, got 5");
+        }
+
+        #[test]
+        fn it_should_reject_bytes_that_are_not_utf_8_with_the_fixed_message() {
+            // Arrange: 32 bytes that are not UTF-8
+            let bytes = [0xff_u8; 32];
+            let deserializer = BytesDeserializer::<Error>::new(&bytes);
+
+            // Act
+            let error = Key::deserialize(deserializer).unwrap_err().to_string();
+
+            // Assert
+            assert_eq!(error, "a key must be a string");
         }
     }
 
