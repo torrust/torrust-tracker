@@ -59,6 +59,10 @@ after the rebase onto `develop`). Its body summarizes the checks and repeats the
 F13 to F16 are the four inline findings of the review of CodeRabbit 6307402018 (COMMENTED, on the
 head with the commit `docs(pr-reviews): [PR 3248] record the round 3 reply URLs and resolved threads`).
 
+F17 is the one inline finding of the review of da2ce7 6308037439 (APPROVED, on the head with the
+commit `docs(pr-reviews): [PR 3248] record the round 4 reply URLs and resolved threads`, after the
+branch was rebased onto `develop` at the merge of #3236).
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3248-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -77,6 +81,7 @@ head with the commit `docs(pr-reviews): [PR 3248] record the round 3 reply URLs 
 | F14 | review-finding:pr-3248-f14 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3248-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3248-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3248-f17 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -288,6 +293,19 @@ head with the commit `docs(pr-reviews): [PR 3248] record the round 3 reply URLs 
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894666185
 
+### F17 - R2's code-under-test line is falsified by the later rebase
+
+- PR number: 3248
+- Source review ID: 6308037439
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4895055477
+- Concern: Since the rebase onto `develop` at the merge of #3236, "the rebased branch" also holds production code on the HTTP announce path (`AnnounceService::peer_from_request` refuses port 0 with `HttpAnnounceError::PortZero`; `axum-http-server/src/v1/routes.rs` changed), so the line about the `git diff` from the merge of #3232 no longer holds as written. R2's result stands, because every R2 announce sends `port=17000` and `select_peer_ip` runs before `peer_from_request`.
+- Solution: R2's "Code under test" line names the base the diff was read against: the branch rebased onto `develop` at the merge of #3223 (`d5d037a98`), read during review round 3. It says R2 itself ran earlier, before any rebase, from the branch whose last commit was the merge of #3232, and that a later rebase onto `develop` at the merge of #3236 brought the port-0 refusal, which runs after the `ip` selection and which R2's announces (all with `port=17000`) do not reach. R2's raw output is unchanged. A new spec log entry records it.
+- Current-tree verification: `git merge-base --is-ancestor 6d001485d HEAD` succeeds; `git diff --stat d5d037a98 6d001485d` over the announce packages lists `http-core/src/services/announce.rs`, `axum-http-server/src/v1/routes.rs` (a `map_or_default` rewrite) and `tracker-core/src/authentication/key/mod.rs` (test durations); in `handle_announce`, `select_peer_ip` (line 217) runs before `peer_from_request` (line 219); the R2 script sends `port=17000` in every announce.
+- Resolution reference: docs(issues): [#3175] name the base of the R2 code diff and the later port-0 refusal
+- Follow-up PR URL: NA
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-11 20:58 UTC - Started audit before the first reply. Review 6306384142 by `claude[bot]` is not from a listed reviewer account and was not processed; the maintainer is told. The CodeRabbit issue comment 7634546568 is its walkthrough and holds no finding.
@@ -302,6 +320,7 @@ head with the commit `docs(pr-reviews): [PR 3248] record the round 3 reply URLs 
 - 2026-12-11 22:15 UTC - Correction (F14), before any reply: the F14 entry said the bullets of the ADR and the spec stay equal and that a `diff` prints nothing; the two lists differ by design, the fix of the spec's bullet came in a second commit, and the entry now says so.
 - 2026-12-11 22:19 UTC - The fixes and the F13 to F16 rows were pushed (head after `docs(pr-reviews): [PR 3248] correct the F14 entry before the replies`); replied to F13 to F16 between 22:19:07 and 22:19:13 UTC and recorded the reply URLs. The threads are resolved after the validator runs.
 - 2026-12-11 22:19 UTC - The validator exited 0 (16 rows, 0 failures); `josecelano-bot` resolved the four threads of F13 to F16, and a GraphQL refresh shows no unresolved review thread on the pull request.
+- 2026-12-11 23:05 UTC - Round 5: added F17 (da2ce7, review 6308037439) before the reply.
 
 ## Completion Rules
 
