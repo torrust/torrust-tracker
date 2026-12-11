@@ -81,7 +81,7 @@ branch was rebased onto `develop` at the merge of #3236).
 | F14 | review-finding:pr-3248-f14 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3248-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3248-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F17 | review-finding:pr-3248-f17 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F17 | review-finding:pr-3248-f17 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -304,7 +304,7 @@ branch was rebased onto `develop` at the merge of #3236).
 - Current-tree verification: `git merge-base --is-ancestor 6d001485d HEAD` succeeds; `git diff --stat d5d037a98 6d001485d` over the announce packages lists `http-core/src/services/announce.rs`, `axum-http-server/src/v1/routes.rs` (a `map_or_default` rewrite) and `tracker-core/src/authentication/key/mod.rs` (test durations); in `handle_announce`, `select_peer_ip` (line 217) runs before `peer_from_request` (line 219); the R2 script sends `port=17000` in every announce.
 - Resolution reference: docs(issues): [#3175] name the base of the R2 code diff and the later port-0 refusal
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4895107241
 
 ## Processing Log
 
@@ -321,6 +321,8 @@ branch was rebased onto `develop` at the merge of #3236).
 - 2026-12-11 22:19 UTC - The fixes and the F13 to F16 rows were pushed (head after `docs(pr-reviews): [PR 3248] correct the F14 entry before the replies`); replied to F13 to F16 between 22:19:07 and 22:19:13 UTC and recorded the reply URLs. The threads are resolved after the validator runs.
 - 2026-12-11 22:19 UTC - The validator exited 0 (16 rows, 0 failures); `josecelano-bot` resolved the four threads of F13 to F16, and a GraphQL refresh shows no unresolved review thread on the pull request.
 - 2026-12-11 23:05 UTC - Round 5: added F17 (da2ce7, review 6308037439) before the reply.
+- 2026-12-11 23:09 UTC - The fix and the F17 row were pushed (head after `docs(issues): [#3175] name the base of the R2 code diff and the later port-0 refusal`); replied to F17 at 23:09:51 UTC and recorded the reply URL. The thread is resolved after the validator runs. The F11 Solution (round 3) also says "the rebased head"; it states what that round read against `d5d037a98`, and F17 records the later rebase.
+- 2026-12-11 23:10 UTC - The validator exited 0 (17 rows, 0 failures); `josecelano-bot` resolved the F17 thread, and a GraphQL refresh shows no unresolved review thread on the pull request.
 
 ## Completion Rules
 
