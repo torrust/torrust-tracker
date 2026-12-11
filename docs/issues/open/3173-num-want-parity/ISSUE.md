@@ -9,7 +9,7 @@ github-issue: 3173
 spec-path: docs/issues/open/3173-num-want-parity/ISSUE.md
 branch: "3173-num-want-parity"
 related-pr: null
-last-updated-utc: "2026-12-11 13:18"
+last-updated-utc: "2026-12-11 13:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -365,7 +365,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T3 | DONE | UDP fallible conversion | Implement D1 to D3 in `udp-core`; remove `PeersWanted::from_client_request`. The refusal is a new `FromRequestError` variant carried by the existing `UdpAnnounceError::InvalidAnnounceRequest`, **not** a new `UdpAnnounceError` variant: `UdpAnnounceError` is `#[non_exhaustive]` and `udp-server` maps unknown variants to an internal failure (`packages/udp-server/src/error.rs`, `_ => internal_failure(..)`; `packages/udp-server/src/event.rs`, `unknown => Self::InternalServer(..)`), while `InvalidAnnounceRequest` already maps to the bad-request text and event, as for the negative byte counts. The text names the field and the value and holds no source path. |
 | T4 | DONE | HTTP verification | No HTTP production change (D4 keeps rejecting `numwant=-1`). Confirm the `numwant=0` behavior and the refusals of `-1` and `-2` with the new tests. |
 | T5 | DONE | Documentation | Fix the `udp-server` notice, the `numwant` row in the `axum-http-server` crate docs, and the `PeersWanted` and `AnnouncePolicy` doc comments; add the DEC-10 note; update the ADR inventory row. No register row: D2 and D4 chose rejection. |
-| T6 | IN_PROGRESS | Verification and close-out | Green tests, like-for-like recheck of the reproduction, `linter all`, acceptance review, completion review. |
+| T6 | DONE | Verification and close-out | Green tests, like-for-like recheck of the reproduction, `linter all`, acceptance review, completion review. |
 
 ## Commit Points
 
@@ -412,6 +412,7 @@ commit with GPG.
 - 2026-12-11 13:10 UTC - Claude Code (Sonnet 5.5) - T3 done: `udp-core` converts `num_want` in `peer_builder::peers_wanted` (`-1` is the default, `0` is zero peers, below `-1` is refused with `FromRequestError::PeersWantedBelowDefault`) before the whitelist check; `PeersWanted::from_client_request` is removed; the red tests are green - `packages/udp-core/src/peer_builder.rs`, `packages/udp-core/src/services/announce.rs`, `packages/tracker-core/src/announce_handler.rs`
 - 2026-12-11 13:12 UTC - Claude Code (Sonnet 5.5) - T4 done (no HTTP production change; the new HTTP tests pass: `numwant=0` gives no peers, every negative value is refused). T5 done: the `udp-server` notice, the `axum-http-server` `numwant` row, the `PeersWanted` and `AnnouncePolicy` doc comments, the DEC-10 note, the ADR inventory row and its Amendments entry - `packages/udp-server/src/lib.rs`, `packages/axum-http-server/src/lib.rs`, `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
 - 2026-12-11 13:18 UTC - Claude Code (Sonnet 5.5) - T6 manual recheck done: V2 (UDP and HTTP like-for-like, Fixed) and V3 (aria2 `stopped` with `numwant=0`, Verified) recorded in `manual-verification-evidence.md`; evidence files in `evidence/recheck-*.txt`
+- 2026-12-11 13:20 UTC - Claude Code (Sonnet 5.5) - T6 done: completion review recorded (no retrospective needed); the acceptance criteria stay unticked for the task reviewer
 
 ## Acceptance Criteria
 
@@ -506,7 +507,7 @@ None planned.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: `Not needed`. The implementation followed the spec's tasks T2 to T6 without a change of design or scope. Two small surprises were handled in the work itself and need no separate record: the clippy-pedantic `assert_is_empty` rule rejected the first commit of the red tests (rewritten as `assert_eq!(.., [])`), and two sample peers collided on the same address in a domain test (fixed by giving one a distinct port).
 - If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md`
   in this directory; otherwise record in the progress log why none was needed.
 
