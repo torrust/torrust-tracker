@@ -95,8 +95,10 @@ Not run yet: it runs after the implementation (spec-only PR).
 
 Not run yet: after the fix it runs two checks.
 
-1. The V2 inputs as a rejection check. An invalid `Key` and an invalid `PeerKey` must each return `Err`, and the recorded
-   error must not contain the rejected value.
+1. The V2 inputs as a rejection check. An invalid `Key` (`x`) and an invalid `PeerKey` must each return `Err`. The
+   secrecy check does not use `x`: the length error text holds that letter (`expected 32 characters, got 1`), so a
+   search for it would fail without any leak. It uses a third input, the distinctive 32-character value with one
+   invalid character described in Q2 of the spec, and the recorded error must not contain that value.
 2. The original V2 reproduction test (the temporary test above), once, in the same temporary way. It asserts the bug
    (`key.is_ok() && peer_key.is_ok()`), so it is expected to **fail** after the fix; record that failure and the
    printed `Err` values as the like-for-like proof that the bug is gone. The test is reverted afterwards, as before.
