@@ -52,12 +52,12 @@ issue comment 7630522732 is the bot's own record of the maintainer's T3 review; 
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3232-f1 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3232-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3232-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3232-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3232-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3232-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3232-f1 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3232-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3232-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3232-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3232-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3232-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -72,7 +72,7 @@ issue comment 7630522732 is the bot's own record of the maintainer's T3 review; 
 - Current-tree verification: Read `manual-verification-evidence.md`: RT1 shows the red runs failing (2 unit cases, 2 contract tests) and the green runs passing; `git diff` was empty after restoring `packages/http-core/src/services/announce.rs`; R1 holds the raw output.
 - Resolution reference: docs(issues): [#3175] record the red and green test runs and the raw output of R1
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3232#discussion_r4892178384
 
 ### F2 - The ADR index row summarizes a decision that its ADR does not contain
 
@@ -85,7 +85,7 @@ issue comment 7630522732 is the bot's own record of the maintainer's T3 review; 
 - Current-tree verification: `git diff 84799a430 -- docs/adrs/index.md` prints nothing; T2, T4 and the Scope bullet of the spec name the move.
 - Resolution reference: docs(adrs): [#3175] keep the ip row of the ADR index until the amendment
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3232#discussion_r4892178764
 
 ### F3 - T3 is marked done on a review that nothing outside the session records
 
@@ -98,7 +98,7 @@ issue comment 7630522732 is the bot's own record of the maintainer's T3 review; 
 - Current-tree verification: Read the progress log of the spec: the 13:30 entry cites issue comment 7630522732 and the new correction entry states the order commit, R1, review.
 - Resolution reference: docs(issues): [#3175] cite the record of the T3 review and name the real E2E job
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3232#discussion_r4892179114
 
 ### F4 - T6 and the frontmatter do not match the state at this head
 
@@ -111,7 +111,7 @@ issue comment 7630522732 is the bot's own record of the maintainer's T3 review; 
 - Current-tree verification: `grep -n qbittorrent .github/workflows/container.yaml` lists the three qBittorrent steps in the `Test (Docker)` job; the `if:` of `docker-e2e` in `testing.yaml` excludes pull requests into `develop` and `main`; read the frontmatter, T6, AC6 and the Verification Plan.
 - Resolution reference: docs(issues): [#3175] cite the record of the T3 review and name the real E2E job
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3232#discussion_r4892179502
 
 ### F5 - The protocol-crate docs that T6 names are unchanged
 
@@ -124,7 +124,7 @@ issue comment 7630522732 is the bot's own record of the maintainer's T3 review; 
 - Current-tree verification: Read `packages/http-protocol/src/v1/requests/announce.rs` above `pub struct Announce` and the T6 row of the spec.
 - Resolution reference: docs(http-protocol): [#3175] say the announce ip field keeps its raw state for the service
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3232#discussion_r4892179877
 
 ### F6 - The absent case leaves out the loopback replacement
 
@@ -137,11 +137,13 @@ issue comment 7630522732 is the bot's own record of the maintainer's T3 review; 
 - Current-tree verification: Read the `ip` notice in `packages/axum-http-server/src/lib.rs` and `external_ip_for_loopback_connection` in `packages/http-core/src/services/announce.rs`, which takes `external_ip` from the HTTP tracker's `network.external_ip`.
 - Resolution reference: docs(axum-http-server): [#3175] name the loopback replacement for an absent ip
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3232#discussion_r4892180252
 
 ## Processing Log
 
 - 2026-12-11 18:33 UTC - Started audit before the first reply. Review 6303359490 by `claude[bot]` is not from a listed reviewer account and was not processed; the maintainer is told. The CodeRabbit issue comment 7629052730 is a review-limit notice (no review was done) and holds no finding.
+- 2026-12-11 18:37 UTC - The fixes and this audit were pushed (head after `docs(pr-reviews): [PR 3232] add review audit record`); replied to F1 to F6 between 18:37:26 and 18:37:35 UTC and recorded the reply URLs. The threads are resolved after the validator runs.
+- 2026-12-11 18:38 UTC - The validator exited 0 (6 rows, 0 failures); the six threads were resolved, and a GraphQL refresh shows no unresolved review thread on the pull request.
 
 ## Completion Rules
 
