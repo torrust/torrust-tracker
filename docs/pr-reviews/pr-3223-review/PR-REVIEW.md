@@ -50,7 +50,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 | F12 | review-finding:pr-3223-f12 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 | F13 | review-finding:pr-3223-f13 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3223-f14 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
-| F15 | review-finding:pr-3223-f15 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | OPEN |
+| F15 | review-finding:pr-3223-f15 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -247,7 +247,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Current-tree verification: `grep -n "get_param_vec" packages/http-protocol/src/v1/requests/*.rs` finds only the scrape use; `git grep -n "every param"` finds nothing in the crates or the spec; `cargo test -p torrust-tracker-http-protocol numwant` passes.
 - Resolution reference: docs(http-protocol): limit the repeated-param comment to the announce params (#3173)
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889995155
 
 ## Processing Log
 
@@ -266,6 +266,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - 2026-12-11 15:25 UTC - The round-4 commits were pushed in one push (head moved to the audit commit); replied on the three threads (15:25:36 to 15:25:41 UTC). A GraphQL fetch before resolving showed the three threads already resolved by the reviewer (`viewerCanResolve` false), so no resolve call was made. `validate-audit-record.py` ran after this entry was written.
 - 2026-12-11 15:33 UTC - Review 6301506622 arrived (CodeRabbit, one inline finding F15).
 - 2026-12-11 15:36 UTC - F15 checked against the current tree and fixed in one commit; the F13 entry corrected; audit row added before the push.
+- 2026-12-11 15:40 UTC - The round-5 commits were pushed in one push; replied on the thread (15:39:54 UTC) and resolved it; `validate-audit-record.py` reports `failures: 0` (15 rows). A fresh GraphQL fetch shows every thread resolved.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
