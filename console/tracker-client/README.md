@@ -98,6 +98,20 @@ cargo run --bin tracker_client -- http announce http://127.0.0.1:7070 9c38422213
 }
 ```
 
+A compact announce response (`--compact 1`) prints the decoded peers as `ip:port` strings, IPv4 peers first, then IPv6 peers in bracket form (there is no `peers6` key):
+
+```json
+{
+  "complete": 2,
+  "incomplete": 0,
+  "interval": 120,
+  "min interval": 120,
+  "peers": ["126.0.0.1:8081", "[2001:db8::1]:8082"]
+}
+```
+
+If a peer list ends with a partial entry, the command writes an `invalid_compact_peers` record on stderr, leaves stdout empty and exits with `1`.
+
 `Scrape` request:
 
 ```text
