@@ -43,7 +43,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 to F4 come from the CodeRabbit review 6303199643 on the first head of the PR. `claude[bot]` posted an automated-review-disabled notice for fork PRs with no finding; it is not a listed reviewer and was not processed.
+F1 to F4 come from the CodeRabbit review 6303199643 on the first head of the PR, and F5 and F6 from its review 6303545290 on the second head. `claude[bot]` posted an automated-review-disabled notice for fork PRs with no finding; it is not a listed reviewer and was not processed.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -51,6 +51,8 @@ F1 to F4 come from the CodeRabbit review 6303199643 on the first head of the PR.
 | F2 | review-finding:pr-3229-f2 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3229-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3229-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3229-f5 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3229-f6 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -106,11 +108,38 @@ F1 to F4 come from the CodeRabbit review 6303199643 on the first head of the PR.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3229#discussion_r4891347580
 
+### F5 - An interrupted load run leaves the busy loops running
+
+- PR number: 3229
+- Source review ID: 6303545290
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3229#discussion_r4891563384
+- Concern: The documented loop script stops its busy loops only after the run loop ends, so an interrupt leaves them consuming CPU and skews later timings.
+- Solution: The documented script now has the two `trap` lines the review suggests (an EXIT handler that stops and waits for the loops, and INT and TERM that exit so it runs). The evidence says plainly that the runs used the script without them and ended normally, so the recorded text does not claim more than was run.
+- Current-tree verification: Read V2 of the evidence file; the traps and the note are there.
+- Resolution reference: docs(issues): [#2986] answer the second CodeRabbit review of the evidence PR
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F6 - The reply URLs are N/A in the audit
+
+- PR number: 3229
+- Source review ID: 6303545290
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3229#discussion_r4891563396
+- Concern: The four rows record `Reply URL: N/A`, which the validator rejects.
+- Solution: Already fixed when the review was posted: the reply URLs were committed in the commit named below, which the review's head did not yet contain because its push was still pending (the first push of that commit was rejected by GitHub and had to be retried).
+- Current-tree verification: Read F1 to F4: each cites its one reply URL; the validator passes (6 rows, 0 failures) at this head.
+- Resolution reference: docs(pr-reviews): [#3229] record the reply URLs of the first review round
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-11 17:24 UTC - Started audit. F1 to F4 recorded from CodeRabbit review 6303199643; `claude[bot]` notice not processed.
 
 - 2026-12-11 17:39 UTC - Fixes committed and pushed. Note: I posted the four replies before this commit existed, because the first two commit attempts failed the pre-commit gate (spell check, then markdown lint) and I did not check `git log` before replying; the replies became true when the commit was pushed. Resolved the four threads and recorded the reply URLs.
+- 2026-12-11 17:47 UTC - The push of the reply-URL commit was rejected by GitHub (`remote rejected`), and CodeRabbit's second review (6303545290) arrived against the head before it. Recorded F5 and F6; F6 is the stale point the pending push fixes. Replies and resolution follow the push.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 

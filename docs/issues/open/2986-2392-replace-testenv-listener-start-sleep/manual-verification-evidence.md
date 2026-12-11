@@ -93,7 +93,7 @@ the test file modified before the commit).
 1. Built the test binary once and took its path from cargo's JSON output:
    `cargo test -p torrust-tracker-core --test integration --no-run --message-format=json`
    (the `executable` of the target named `integration` with kind `test`). The loop script below
-   (it was kept in the session scratchpad, not in the repository; this is its full text, with one variable renamed `busy` for the spell check) runs that
+   (it was kept in the session scratchpad, not in the repository; this is its full text, with one variable renamed `busy` for the spell check, and the two `trap` lines added after the review of PR 3229 so that an interrupted run stops its busy loops; the runs used the script without the traps and ended normally) runs that
    binary `<runs>` times, counts a run as a pass when the binary exits with status 0 (cargo's test
    harness exits non-zero when any test fails) and as a failure otherwise, keeping the last 15 lines
    of each failing run. `<binary>` stands for the path of that executable:
@@ -105,6 +105,8 @@ the test file modified before the commit).
    B=<binary>
    label=$1; runs=$2; load=$3; filter=${4:-}
    busy=()
+   trap 'for p in "${busy[@]}"; do kill "$p" 2>/dev/null; done; wait 2>/dev/null' EXIT
+   trap 'exit 130' INT TERM
    for i in $(seq 1 "$load"); do bash -c 'while :; do :; done' & busy+=($!); done
    pass=0; fail=0; start=$(date -u +%FT%TZ)
    for i in $(seq 1 "$runs"); do
