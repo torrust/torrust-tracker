@@ -409,6 +409,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-10 14:07 UTC - Third round: review 6281266178 by `da2ce7` approves the head and holds five
   findings, F20 to F24. Comment 4873233241 by `coderabbitai[bot]` accepts the F19 fix and holds
   no finding.
+- 2026-12-11 07:54 UTC - The maintainer confirmed in the author's working session that all eleven findings
+  are handled in public. The EPIC records it in the commit `docs(issues): record the
+  maintainer's confirmation that all findings are public`, which closes the point F20 left
+  open. Review 6281713370 by `da2ce7` approved the previous head and holds no finding.
 
 ## Completion Rules
 
