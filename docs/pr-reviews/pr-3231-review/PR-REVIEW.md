@@ -83,7 +83,7 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Current-tree verification: `packages/rest-api-runtime-adapter/src/v1/conversion.rs` builds `peer_addr` with `value.peer_addr.to_string()`; `it_should_serialize_every_field_in_its_json_form` in `packages/primitives/src/peer.rs` pins `"peer_addr": "126.0.0.1:8080"`; read Out of Scope, T3 and AC7 in the spec.
 - Resolution reference: docs(issues): address review round 2 of the peer port spec
 - Follow-up PR URL: NA
-- Reply URL: pending-F2
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4892076755
 
 ### F3 - AC1 and AC3 cannot be checked as written
 
@@ -96,7 +96,7 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Current-tree verification: `console/tracker-client/src/console/clients/udp/checker.rs` uses `params.port.and_then(NonZeroU16::new).unwrap_or(local_port)`; read AC1 and AC3 in the spec.
 - Resolution reference: docs(issues): address review round 2 of the peer port spec
 - Follow-up PR URL: NA
-- Reply URL: pending-F3
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4892077239
 
 ### F4 - `Port::new` is not a `const fn` today
 
@@ -109,7 +109,7 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Current-tree verification: `packages/udp-protocol/src/common.rs` declares `pub fn new(v: NonZeroU16)`; read D1 in the spec.
 - Resolution reference: docs(issues): address review round 2 of the peer port spec
 - Follow-up PR URL: NA
-- Reply URL: pending-F4
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4892077660
 
 ### F5 - Names from the unmerged #3169 branch cannot be checked from the tree
 
@@ -122,7 +122,7 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Current-tree verification: `git grep ZeroPort PortZero announce_port_parity` on this branch finds them only in the spec; read the provisional paragraph, M1 and T0 in the spec.
 - Resolution reference: docs(issues): address review round 2 of the peer port spec
 - Follow-up PR URL: NA
-- Reply URL: pending-F5
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4892078061
 
 ### F6 - The closed-issue crate stops building after D1
 
@@ -135,7 +135,7 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Current-tree verification: Its `Cargo.toml` depends on `udp-protocol` by path and calls `Port::new(NonZeroU16::new(6881)...)`; read the sentence after the call-site table in the spec.
 - Resolution reference: docs(issues): address review round 2 of the peer port spec
 - Follow-up PR URL: NA
-- Reply URL: pending-F6
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4892078483
 
 ### F7 - Give the recorded decision its date and source
 
@@ -148,7 +148,7 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Current-tree verification: Read the decision table in Background of the spec.
 - Resolution reference: docs(issues): address review round 2 of the peer port spec
 - Follow-up PR URL: NA
-- Reply URL: pending-F7
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4892078958
 
 ### F8 - The description's Files list omits the audit record
 
@@ -159,14 +159,15 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Concern: The PR description lists only the spec under Files, and the merge tool copies the description into the merge commit.
 - Solution: The PR description now also lists `docs/pr-reviews/pr-3231-review/PR-REVIEW.md`; the description is not in the tree, so no commit fixes it.
 - Current-tree verification: Read the Files section of the PR description through the REST API after the edit.
-- Resolution reference: pending-F8
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3231#issuecomment-7630632228
 - Follow-up PR URL: NA
-- Reply URL: pending-F8
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#issuecomment-7630632228
 
 ## Processing Log
 
 - 2026-12-11 17:37 UTC - Started audit before the first reply. Review 6303333610 by `claude[bot]` is a notice that automated review is disabled for forks, from an account that is not a listed reviewer; not processed, and the maintainer is told. CodeRabbit comment 7628976701 is its "review in progress" placeholder and carries no finding.
 - 2026-12-11 17:41 UTC - Fix and audit pushed (after "docs(pr-reviews): [PR 3231] add review audit record"); replied to F1 and recorded its reply URL. The thread is resolved after the validator runs.
+- 2026-12-11 18:29 UTC - Round 2: da2ce7 approved head 7af3ec0a7 (review 6304130218) with seven non-blocking findings, F2 to F8. Fixes and audit pushed (after "docs(pr-reviews): [PR 3231] audit review round 2"); replied to F2 to F7 on their threads and to F8 (a review-body finding, no thread) in a PR conversation comment; recorded the reply URLs. This push makes the ACKs of josecelano and da2ce7 on 7af3ec0a7 stale; the maintainer is told.
 
 ## Completion Rules
 
