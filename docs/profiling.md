@@ -120,7 +120,7 @@ The `profiling` binary writes its logs as JSON lines on standard error, like the
 those messages share one stream.
 
 The profiling configuration sets `trace_filter = "error"`, so the `info` record `Torrust successfully shutdown.`
-that the binary writes at the end of a run does not appear in the output above or below. The binary writes
+that the binary writes at the end of a run does not appear in the output above. The binary writes
 nothing on standard output.
 
 > NOTICE: You should make requests to the services you want to profile. For example, using the [UDP load test](./benchmarking.md#e2e-udp-load-testing).
