@@ -7,9 +7,9 @@ priority: p2
 epic: null
 github-issue: 3186
 spec-path: docs/issues/open/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md
-branch: "3186-maintain-adrs-by-amending-or-superseding"
+branch: "3186-maintain-adrs-by-amending-or-superseding-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 13:14"
+last-updated-utc: "2026-12-11 13:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -85,7 +85,7 @@ them; it does not reopen them.
 
 ### Confirmed and added on 2026-12-11
 
-The maintainer confirmed decisions 7 and 8 as written and asked for decision 9, in this session on 2026-12-11.
+The maintainer confirmed decisions 7 and 8 as written and asked for decision 9 on 2026-12-11, in chat with the session that owns this spec. His answer is quoted in the [record comment of PR #3222](https://github.com/torrust/torrust-tracker/pull/3222#issuecomment-7622591907).
 
 - **Decision 7, what the log must not contain.** No secret, credential or personal data. Not the full replaced
   text (the git history holds the diff; the entry names the statement and the change in a sentence or
@@ -104,8 +104,8 @@ The maintainer confirmed decisions 7 and 8 as written and asked for decision 9, 
   format with an example, the immutable parts, the `Status` rule, the optional `Decision history` section, and a short checklist for a patch
   PR. The skill's current "ADR Status" section is reconciled with it.
 - A short summary in `docs/adrs/README.md` and a pointer in `docs/adrs/index.md`.
-- A `docs/templates/ADR.md` check: add the optional `Amendments` section placement if the template
-  has a References section.
+- A `docs/templates/ADR.md` check: add the optional `Amendments` section placement and the optional
+  `Decision history` placement (immediately before `Amendments`) if the template has a References section.
 
 ### Out of Scope
 
@@ -149,8 +149,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Depends on | Expected output | Verified by |
 | --- | ------ | ---- | ---------- | --------------- | ----------- |
-| T1  | TODO | Write the ADR and its row in `docs/adrs/index.md` | This spec merged | Root ADR with scope, decisions 1 to 9, Alternatives (always supersede; size limit; banner log; sidecar log; no decision-history section), Consequences. | `linter markdown` and `linter cspell` on the files; every decision of this spec appears in it (AC1 to AC4, AC6). |
-| T2  | TODO | Update the `create-adr` skill | T1 (links to the ADR) | "Maintaining an ADR" section with the criterion, the `Amendments` entry format and an example, the immutable parts and the `Status` rule; "ADR Status" reconciled; skill version bumped. | `linter markdown`; the example entry follows the ADR's format (M1). |
+| T1  | TODO | Write the ADR and its row in `docs/adrs/index.md` | This spec merged | Root ADR with scope, decisions 1 to 9, Alternatives (always supersede; size limit; banner log; sidecar log; no decision-history section), Consequences. | `linter markdown` and `linter cspell` on the files; every decision of this spec appears in it (AC1 to AC4, AC6, AC7). |
+| T2  | TODO | Update the `create-adr` skill | T1 (links to the ADR) | "Maintaining an ADR" section with the criterion, the `Amendments` entry format and an example, the immutable parts, the `Status` rule and the optional `Decision history` section; "ADR Status" reconciled; skill version bumped. | `linter markdown`; the example entry follows the ADR's format (M1); the skill defines the `Decision history` section (AC7). |
 | T3  | TODO | Update `docs/adrs/index.md` (the one-line pointer only), `docs/adrs/README.md` and `docs/templates/ADR.md` | T1, T2 | Index pointer; README summary linking the ADR and the skill; template shows where `Amendments` goes (before `## References`, or last when there is none; decision 2) and where the optional `Decision history` goes (decision 9). | `linter markdown`; every added link resolves (AC5, AC7). |
 | T4  | TODO | Verify | T1 to T3 | All acceptance criteria checked with evidence. | `linter all`; M1 and M2. |
 
@@ -187,6 +187,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-03 16:18 UTC - Claude Code (Claude Sonnet 5.5) - Round 3 (da2ce7, CodeRabbit): T3 now states the `Amendments` placement rule; audit citations use commit subjects; see the [audit](../../../pr-reviews/pr-3165-review/PR-REVIEW.md).
 - 2026-12-11 13:11 UTC - Claude Code (Claude Sonnet 5.5) - PR #3165 merged on 2026-12-09; issue #3186 created; the spec moved from `docs/issues/drafts/` to `docs/issues/open/3186-maintain-adrs-by-amending-or-superseding/`; frontmatter, title and checkpoints carry the issue number.
 - 2026-12-11 13:14 UTC - Claude Code (Claude Sonnet 5.5) - The maintainer confirmed decisions 7 and 8 as written and asked for decision 9 (optional `Decision history` section, needed by issue #3175); scope, T1, T2, T3 and AC7 updated.
+- 2026-12-11 13:51 UTC - Claude Code (Claude Sonnet 5.5) - Review of PR #3222 (da2ce7): T1 and T2 carry decision 9 and AC7, the template scope names the `Decision history` placement, `branch:` is the `-spec` branch of PR #3222, and the maintainer's confirmation cites its record comment; see the [audit](../../../pr-reviews/pr-3222-review/PR-REVIEW.md).
 
 ## Acceptance Criteria
 
