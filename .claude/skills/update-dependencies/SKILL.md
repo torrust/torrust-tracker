@@ -3,7 +3,7 @@ name: update-dependencies
 description: Update Cargo dependencies with cargo update, telling Cargo.lock-only updates from breaking ones, then check, commit and push. Use when updating or bumping dependencies.
 metadata:
   author: torrust
-  version: "1.2"
+  version: "1.3"
 semantic-links:
   skill-links:
     - update-github-workflow-actions
@@ -11,6 +11,8 @@ semantic-links:
     - .github/dependabot.yaml
     - .claude/skills/update-github-workflow-actions/SKILL.md
     - docs/templates/CARGO-DEPENDENCY-UPDATE-PR.md
+    - docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md
+    - Cargo.toml
 ---
 
 # Updating Dependencies
@@ -104,12 +106,55 @@ UPDATE_BRANCH="${TIMESTAMP}-{issue-number}-update-dependencies"
 git checkout -b "$UPDATE_BRANCH"
 ```
 
+### Step 1b: Recompute the MSRV Floor
+
+The workspace `rust-version` is the newest stable Rust release published at least three months
+ago ([calendar-based MSRV policy](../../../docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md)).
+Recompute it before the update, because the floor decides which versions `cargo update` selects.
+This step is the procedure the release processes link to.
+
+```bash
+# The 1.N.0 releases with their publication dates, newest first.
+gh api 'repos/rust-lang/rust/releases?per_page=30' \
+  --jq '.[] | select(.tag_name | test("^1\\.[0-9]+\\.0$")) | "\(.tag_name) \(.published_at[0:10])"'
+
+# The current pin.
+sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml
+```
+
+Take the newest release that is at least three calendar months old today; the ADR says how a
+month end counts. Then:
+
+- **Not higher than the pin**: nothing to do, and nothing to record. The computed value is lower
+  than the pin only after a security raise; the pin stays.
+- **Higher than the pin**: raise `rust-version` in the root `Cargo.toml`, in its own commit, before
+  the dependency update. Name the old floor, the new floor and the policy in the commit message,
+  for example `chore: raise the MSRV from 1.98 to 1.99`. Clippy reads `rust-version`, so a raise
+  can enable lints that were silent on the old floor: run `linter clippy` and fix what it reports
+  in the same commit. Say in the PR description that the floor was raised.
+
+A dependency that needs a newer Rust than the floor is not a reason to raise it. The one
+exception is a published security advisory with no fixed release compatible with the floor: then
+raise the pin to the lowest release that admits the fix, and put the advisory identifier in the
+commit message and the PR description.
+
 ### Step 2: Run Cargo Update
 
 ```bash
 mkdir -p .tmp
 cargo update 2>&1 | tee "$UPDATE_OUTPUT"
 ```
+
+After the update, list what the floor still holds back. With `Cargo.lock` up to date, the
+updates this command still reports are the ones `rust-version` blocks, plus any you deferred with
+`cargo update --precise`:
+
+```bash
+cargo update --dry-run --ignore-rust-version 2>&1 | tee ".tmp/${TIMESTAMP}-held-by-msrv.txt"
+```
+
+Report that output in the PR description, also when it lists nothing: the list is the evidence
+for judging the length of the window.
 
 If `Cargo.lock` has no changes, there is nothing to update — exit early.
 
