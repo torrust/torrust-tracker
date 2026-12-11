@@ -9,7 +9,7 @@ github-issue: 3219
 spec-path: docs/issues/closed/3219-key-validate-on-deserialize/ISSUE.md
 branch: "3219-key-validate-on-deserialize"
 related-pr: 3227
-last-updated-utc: "2026-12-11 19:13"
+last-updated-utc: "2026-12-11 19:42"
 semantic-links:
   skill-links:
     - create-issue
@@ -216,7 +216,7 @@ increment. Use a Conventional Commit message with the narrow scope, signed with 
   time in the session): see `Decisions` under `Open Questions`.
 - 2026-12-11 16:14 UTC - Claude Code (Sonnet 5.5) - Implemented option B after PR 3221 was merged. T1: the code state of the Background still holds on `develop` (no deserialization of `Key` or `PeerKey` outside the unit tests of `peer_key.rs`). T2: 15 tests, 12 red on the derive (evidence V3). T3: hand-written `Deserialize` with a visitor through `deserialize_any` (evidence V4). T4: rustdoc of the module and of `Key` (new "Validation" section). T5: no change; the F3 row of #2902 records a decision (record only, not reachable), not a resolution, and that spec is closed. M1 and M2 recorded in `manual-verification-evidence.md`. No retrospective: no lesson and no deviation from the plan. The acceptance criteria stay unticked for the reviewer.
 - 2026-12-11 16:55 UTC - Claude Code (Sonnet 5.5) - Review round 1 of PR 3227 (`da2ce7`): `visit_bytes` added so a key handed over as bytes still reads back, tests added for the 128-bit and bytes paths (evidence V5), the Secrecy paragraph scoped, the completion-review checkpoint ticked. The final recheck was run again on the new code (same output).
-- 2026-12-11 19:13 UTC - Claude Code (Sonnet 5.5) - PR 3227 was merged and issue #3219 is closed. Archived the spec to `docs/issues/closed/` (status `done`, `spec-path`, `related-pr`). The acceptance criteria are ticked on the evidence above and on the approval of `da2ce7` (review 6302721901, reviewed at the code head, and the later approvals of the same PR); that review, not this entry, is the reviewer's validation.
+- 2026-12-11 19:42 UTC - Claude Code (Sonnet 5.5) - PR 3227 was merged and issue #3219 is closed. Archived the spec to `docs/issues/closed/` (status `done`, `spec-path`, `related-pr`). The acceptance criteria are ticked on the evidence in the Acceptance Verification table and on the approval of `da2ce7` that saw the final code ([review 6303227298](https://github.com/torrust/torrust-tracker/pull/3227#pullrequestreview-6303227298)); that approval, not this entry, is the reviewer's validation. An earlier review of the same PR, 6302721901, had found AC1 to AC3 holding and AC4 for JSON at its head (https://github.com/torrust/torrust-tracker/pull/3227#pullrequestreview-6302721901), before the bytes tests were added.
 
 ## Acceptance Criteria
 
@@ -254,10 +254,10 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence           |
 | ----- | ---------------------- | ------------------ |
-| AC1   | DONE                   | The `key_deserialization` tests (rejection cases agree with `Key::new` in text; valid key accepted), 12 red on the derive in evidence V3 and green in V4; the bytes tests (V5). Reviewed by `da2ce7` in review 6302721901 of PR 3227. |
+| AC1   | DONE                   | The `key_deserialization` tests (rejection cases agree with `Key::new` in text; valid key accepted), 12 red on the derive in evidence V3 and green in V4; the bytes tests (V5). The approval of `da2ce7` that saw the final code, bytes tests included: [review 6303227298](https://github.com/torrust/torrust-tracker/pull/3227#pullrequestreview-6303227298). |
 | AC2   | DONE                   | `it_should_reject_a_peer_key_whose_key_is_invalid`; evidence V2 and the final recheck (M2). |
 | AC3   | DONE                   | `it_should_keep_the_serialized_form_of_a_key_as_a_plain_string` and the existing `PeerKey` serialization test. |
-| AC4   | DONE                   | `it_should_not_put_the_rejected_string_in_the_error`, the scalar tests and the 128-bit tests; final recheck check 1 (M2). Review 6302721901 confirmed it for JSON. |
+| AC4   | DONE                   | `it_should_not_put_the_rejected_string_in_the_error`, the scalar tests and the 128-bit tests; final recheck check 1 (M2). Review 6302721901 (https://github.com/torrust/torrust-tracker/pull/3227#pullrequestreview-6302721901), at an earlier head, found AC1 to AC3 holding and AC4 for JSON, as its body says; [review 6303227298](https://github.com/torrust/torrust-tracker/pull/3227#pullrequestreview-6303227298) approved the final code. |
 
 ## Risks and Trade-offs
 
