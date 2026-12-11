@@ -12,7 +12,8 @@ use torrust_info_hash::InfoHash;
 use torrust_peer_id::PeerId;
 
 use crate::percent_encoding::{
-    PeerIdConversionError, percent_decode_info_hash, percent_decode_peer_id, percent_encode_byte_array,
+    InfoHashDecodeError, MalformedPercentEncoding, PeerIdConversionError, check_percent_escapes, percent_decode_info_hash,
+    percent_decode_peer_id, percent_encode_byte_array,
 };
 use crate::v1::echo::echo;
 use crate::v1::query::{ParseQueryError, Query};
@@ -139,19 +140,7 @@ fn is_dns_name(value: &str) -> bool {
 }
 
 fn percent_decode_ip_parameter(value: &str) -> Result<String, ParseAnnounceQueryError> {
-    let bytes = value.as_bytes();
-    let mut index = 0;
-
-    while index < bytes.len() {
-        if bytes[index] == b'%' {
-            if index + 2 >= bytes.len() || !bytes[index + 1].is_ascii_hexdigit() || !bytes[index + 2].is_ascii_hexdigit() {
-                return Err(ParseAnnounceQueryError::MalformedIpEncoding);
-            }
-            index += 3;
-        } else {
-            index += 1;
-        }
-    }
+    check_percent_escapes(value).map_err(|_| ParseAnnounceQueryError::MalformedIpEncoding)?;
 
     percent_encoding::percent_decode_str(value)
         .decode_utf8()
@@ -247,6 +236,16 @@ pub enum ParseAnnounceQueryError {
         param_value: String,
         #[source]
         source: PeerIdConversionError,
+    },
+    /// A parameter holds a `%` that is not followed by two hexadecimal digits.
+    ///
+    /// It is a bad request the client can fix: the message names the parameter and repeats its value.
+    #[error("invalid param value {} for {param_name}: {source}", echo(param_value))]
+    MalformedPercentEncoding {
+        param_name: String,
+        param_value: String,
+        #[source]
+        source: MalformedPercentEncoding,
     },
     /// The `ip` parameter contains malformed percent encoding or invalid UTF-8.
     #[error("malformed percent encoding or invalid UTF-8 for ip")]
@@ -553,35 +552,45 @@ impl AnnounceBuilder {
 // Mandatory params
 
 fn extract_info_hash(query: &Query) -> Result<InfoHash, ParseAnnounceQueryError> {
-    match query.get_param(INFO_HASH) {
-        Some(raw_param) => {
-            Ok(
-                percent_decode_info_hash(&raw_param).map_err(|err| ParseAnnounceQueryError::InvalidInfoHashParam {
-                    param_name: INFO_HASH.to_owned(),
-                    param_value: raw_param.clone(),
-                    source: err,
-                })?,
-            )
-        }
-        None => Err(ParseAnnounceQueryError::MissingParam {
+    let Some(raw_param) = query.get_param(INFO_HASH) else {
+        return Err(ParseAnnounceQueryError::MissingParam {
             param_name: INFO_HASH.to_owned(),
-        }),
-    }
+        });
+    };
+
+    percent_decode_info_hash(&raw_param).map_err(|err| match err {
+        InfoHashDecodeError::InvalidLength(source) => ParseAnnounceQueryError::InvalidInfoHashParam {
+            param_name: INFO_HASH.to_owned(),
+            param_value: raw_param.clone(),
+            source,
+        },
+        InfoHashDecodeError::MalformedPercentEncoding(source) => ParseAnnounceQueryError::MalformedPercentEncoding {
+            param_name: INFO_HASH.to_owned(),
+            param_value: raw_param.clone(),
+            source,
+        },
+    })
 }
 
 fn extract_peer_id(query: &Query) -> Result<PeerId, ParseAnnounceQueryError> {
-    match query.get_param(PEER_ID) {
-        Some(raw_param) => Ok(
-            percent_decode_peer_id(&raw_param).map_err(|err| ParseAnnounceQueryError::InvalidPeerIdParam {
-                param_name: PEER_ID.to_owned(),
-                param_value: raw_param.clone(),
-                source: err,
-            })?,
-        ),
-        None => Err(ParseAnnounceQueryError::MissingParam {
+    let Some(raw_param) = query.get_param(PEER_ID) else {
+        return Err(ParseAnnounceQueryError::MissingParam {
             param_name: PEER_ID.to_owned(),
-        }),
-    }
+        });
+    };
+
+    percent_decode_peer_id(&raw_param).map_err(|err| match err {
+        PeerIdConversionError::MalformedPercentEncoding(source) => ParseAnnounceQueryError::MalformedPercentEncoding {
+            param_name: PEER_ID.to_owned(),
+            param_value: raw_param.clone(),
+            source,
+        },
+        source => ParseAnnounceQueryError::InvalidPeerIdParam {
+            param_name: PEER_ID.to_owned(),
+            param_value: raw_param.clone(),
+            source,
+        },
+    })
 }
 
 fn extract_port(query: &Query) -> Result<u16, ParseAnnounceQueryError> {

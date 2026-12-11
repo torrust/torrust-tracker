@@ -18,6 +18,28 @@
 use torrust_info_hash::InfoHash;
 use torrust_peer_id::PeerId;
 
+/// A `%` that is not followed by two hexadecimal digits.
+///
+/// [RFC 3986, section 2.1](https://datatracker.ietf.org/doc/html/rfc3986#section-2.1) defines a
+/// percent escape as a `%` followed by two hexadecimal digits. Any other `%` is not an escape, and the
+/// decoders refuse the value instead of passing the `%` through as a literal byte, which would file
+/// the client under a value it did not send.
+#[derive(thiserror::Error, Debug, Clone, Copy, PartialEq, Eq)]
+#[error("a '%' must be followed by two hexadecimal digits")]
+pub struct MalformedPercentEncoding;
+
+/// Why a percent-encoded info-hash could not be decoded.
+#[derive(thiserror::Error, Debug)]
+#[non_exhaustive]
+pub enum InfoHashDecodeError {
+    /// The value holds a `%` that is not followed by two hexadecimal digits.
+    #[error(transparent)]
+    MalformedPercentEncoding(#[from] MalformedPercentEncoding),
+    /// The decoded bytes are not a valid [`InfoHash`] (they are not exactly 20).
+    #[error("the decoded bytes are not a valid info-hash")]
+    InvalidLength(#[source] torrust_info_hash::ConversionError),
+}
+
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum PeerIdConversionError {
@@ -25,6 +47,35 @@ pub enum PeerIdConversionError {
     NotEnoughBytes { actual: usize },
     #[error("Peer id too long: expected 20 bytes, got {actual}")]
     TooManyBytes { actual: usize },
+    /// The value holds a `%` that is not followed by two hexadecimal digits.
+    #[error(transparent)]
+    MalformedPercentEncoding(#[from] MalformedPercentEncoding),
+}
+
+/// Checks that every `%` of `raw` starts a percent escape: it is followed by two hexadecimal digits.
+///
+/// This is the one place that decides what a well-formed escape is. The decoders of the `info_hash`,
+/// the `peer_id` and the `ip` parameter share it, so that the three refuse the same values.
+///
+/// # Errors
+///
+/// Returns [`MalformedPercentEncoding`] for the first `%` that is not followed by two hexadecimal digits.
+pub(crate) fn check_percent_escapes(raw: &str) -> Result<(), MalformedPercentEncoding> {
+    let bytes = raw.as_bytes();
+    let mut index = 0;
+
+    while index < bytes.len() {
+        if bytes[index] == b'%' {
+            match bytes.get(index + 1..index + 3) {
+                Some([high, low]) if high.is_ascii_hexdigit() && low.is_ascii_hexdigit() => index += 3,
+                _ => return Err(MalformedPercentEncoding),
+            }
+        } else {
+            index += 1;
+        }
+    }
+
+    Ok(())
 }
 
 /// Percent decodes a percent encoded infohash. Internally an
@@ -50,11 +101,14 @@ pub enum PeerIdConversionError {
 ///
 /// # Errors
 ///
-/// Will return `Err` if the decoded bytes do not represent a valid
-/// [`InfoHash`].
-pub fn percent_decode_info_hash(raw_info_hash: &str) -> Result<InfoHash, torrust_info_hash::ConversionError> {
+/// Will return `Err` if the value holds a `%` that is not followed by two hexadecimal digits
+/// ([`InfoHashDecodeError::MalformedPercentEncoding`]), or if the decoded bytes do not represent a valid
+/// [`InfoHash`] ([`InfoHashDecodeError::InvalidLength`]).
+pub fn percent_decode_info_hash(raw_info_hash: &str) -> Result<InfoHash, InfoHashDecodeError> {
+    check_percent_escapes(raw_info_hash)?;
+
     let bytes = percent_encoding::percent_decode_str(raw_info_hash).collect::<Vec<u8>>();
-    InfoHash::try_from(bytes)
+    InfoHash::try_from(bytes).map_err(InfoHashDecodeError::InvalidLength)
 }
 
 /// Percent decodes a percent encoded peer id. Internally a peer [`Id`](PeerId)
@@ -79,8 +133,12 @@ pub fn percent_decode_info_hash(raw_info_hash: &str) -> Result<InfoHash, torrust
 ///
 /// # Errors
 ///
-/// Will return `Err` if if the decoded bytes do not represent a valid [`PeerId`].
+/// Will return `Err` if the value holds a `%` that is not followed by two hexadecimal digits
+/// ([`PeerIdConversionError::MalformedPercentEncoding`]), or if the decoded bytes do not represent a valid
+/// [`PeerId`].
 pub fn percent_decode_peer_id(raw_peer_id: &str) -> Result<PeerId, PeerIdConversionError> {
+    check_percent_escapes(raw_peer_id)?;
+
     let bytes = percent_encoding::percent_decode_str(raw_peer_id).collect::<Vec<u8>>();
 
     if bytes.len() < 20 {
@@ -167,10 +225,34 @@ mod tests {
         assert!(peer_id.is_err());
     }
 
+    #[test]
+    fn it_should_decode_lower_and_upper_case_hexadecimal_escapes_alike() {
+        let upper_case = "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0";
+        let lower_case = "%3b%24U%04%cf%5f%11%bb%db%e1%20%1c%eajk%f4Z%ee%1b%c0";
+
+        assert_eq!(
+            percent_decode_info_hash(lower_case).unwrap(),
+            percent_decode_info_hash(upper_case).unwrap()
+        );
+    }
+
+    #[test]
+    fn it_should_not_reject_a_well_formed_escape_at_the_very_end_of_the_value() {
+        let escape_at_the_end = "aaaaaaaaaaaaaaaaaaa%41";
+
+        assert_eq!(
+            percent_decode_peer_id(escape_at_the_end).unwrap(),
+            PeerId(*b"aaaaaaaaaaaaaaaaaaaA")
+        );
+    }
+
     mod malformed_percent_escape {
         use rstest::rstest;
 
-        use crate::percent_encoding::{percent_decode_info_hash, percent_decode_peer_id};
+        use crate::percent_encoding::{
+            InfoHashDecodeError, MalformedPercentEncoding, PeerIdConversionError, percent_decode_info_hash,
+            percent_decode_peer_id,
+        };
 
         // Every case is exactly 20 characters long and holds a `%` that is not followed by two hexadecimal digits.
         // If the decoder passed the malformed escape through as literal bytes, the value would decode to exactly
@@ -193,8 +275,11 @@ mod tests {
             let result = percent_decode_info_hash(raw_info_hash);
 
             assert!(
-                result.is_err(),
-                "a malformed percent escape in the info_hash {raw_info_hash:?} must be rejected, but it decoded to {result:?}"
+                matches!(
+                    result,
+                    Err(InfoHashDecodeError::MalformedPercentEncoding(MalformedPercentEncoding))
+                ),
+                "a malformed percent escape in the info_hash {raw_info_hash:?} must be rejected as such, got {result:?}"
             );
         }
 
@@ -209,8 +294,11 @@ mod tests {
             let result = percent_decode_peer_id(raw_peer_id);
 
             assert!(
-                result.is_err(),
-                "a malformed percent escape in the peer_id {raw_peer_id:?} must be rejected, but it decoded to {result:?}"
+                matches!(
+                    result,
+                    Err(PeerIdConversionError::MalformedPercentEncoding(MalformedPercentEncoding))
+                ),
+                "a malformed percent escape in the peer_id {raw_peer_id:?} must be rejected as such, got {result:?}"
             );
         }
     }

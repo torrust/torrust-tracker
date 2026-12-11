@@ -4,7 +4,7 @@
 use thiserror::Error;
 use torrust_info_hash::InfoHash;
 
-use crate::percent_encoding::percent_decode_info_hash;
+use crate::percent_encoding::{InfoHashDecodeError, MalformedPercentEncoding, percent_decode_info_hash};
 use crate::v1::echo::echo;
 use crate::v1::query::Query;
 use crate::v1::responses;
@@ -57,6 +57,16 @@ pub enum ParseScrapeQueryError {
         #[source]
         source: torrust_info_hash::ConversionError,
     },
+    /// An `info_hash` holds a `%` that is not followed by two hexadecimal digits.
+    ///
+    /// It is a bad request the client can fix: the message names the parameter and repeats its value.
+    #[error("invalid param value {} for {param_name}: {source}", echo(param_value))]
+    MalformedPercentEncoding {
+        param_name: String,
+        param_value: String,
+        #[source]
+        source: MalformedPercentEncoding,
+    },
 }
 
 impl From<ParseScrapeQueryError> for responses::error::Error {
@@ -83,12 +93,18 @@ fn extract_info_hashes(query: &Query) -> Result<Vec<InfoHash>, ParseScrapeQueryE
             let mut info_hashes = vec![];
 
             for raw_param in raw_params.into_iter().take(MAX_SCRAPE_INFO_HASHES) {
-                let info_hash =
-                    percent_decode_info_hash(&raw_param).map_err(|err| ParseScrapeQueryError::InvalidInfoHashParam {
+                let info_hash = percent_decode_info_hash(&raw_param).map_err(|err| match err {
+                    InfoHashDecodeError::InvalidLength(source) => ParseScrapeQueryError::InvalidInfoHashParam {
                         param_name: INFO_HASH.to_owned(),
                         param_value: raw_param.clone(),
-                        source: err,
-                    })?;
+                        source,
+                    },
+                    InfoHashDecodeError::MalformedPercentEncoding(source) => ParseScrapeQueryError::MalformedPercentEncoding {
+                        param_name: INFO_HASH.to_owned(),
+                        param_value: raw_param.clone(),
+                        source,
+                    },
+                })?;
 
                 info_hashes.push(info_hash);
             }
@@ -289,7 +305,7 @@ mod tests {
 
                 // Assert
                 assert!(
-                    matches!(result, Err(ParseScrapeQueryError::InvalidInfoHashParam { .. })),
+                    matches!(result, Err(ParseScrapeQueryError::MalformedPercentEncoding { .. })),
                     "a malformed percent escape in the first of 100 info_hashes must be rejected, got {result:?}"
                 );
             }
