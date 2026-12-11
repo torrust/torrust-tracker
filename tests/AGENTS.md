@@ -75,6 +75,7 @@ A different initial configuration requires a separate top-level file. For exampl
 | `tests/metrics/udp_error_*.rs`                    | Enabled/disabled UDP cookie-error metric policy             |
 | `tests/banning/udp_metrics_disabled_port_zero.rs` | Disabled-listener banning metric                            |
 | `tests/persistence/scrape_after_restart.rs`       | Persisted scrape downloads survive an application restart  |
+| `tests/scrape/protocol_parity.rs`                 | HTTP and UDP answer the same scrape alike up to 74 hashes  |
 | `tests/lifecycle/fixture_shutdown_assertion.rs`   | The fixture's shutdown fails when a component does not stop |
 | `tests/scaffold.rs`                               | Scaffolding demo — same pattern, isolated process           |
 
@@ -211,7 +212,9 @@ tests/
 │   └── scrape_after_restart.rs       # Persisted scrape downloads after a restart
 ├── protocol/
 │   └── announce_port_parity.rs       # Same announce port verdict on HTTP and UDP
-└── scaffold.rs                       # Scaffolding demo — pattern reference for new binaries
+├── scaffold.rs                       # Scaffolding demo — pattern reference for new binaries
+└── scrape/
+    └── protocol_parity.rs            # HTTP and UDP answer the same scrape alike
 ```
 
 ## Future Test Coverage
