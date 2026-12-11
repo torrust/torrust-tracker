@@ -64,12 +64,12 @@ after the rebase onto `develop`). Its body summarizes the checks and repeats the
 | F4 | review-finding:pr-3248-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3248-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3248-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F7 | review-finding:pr-3248-f7 | da2ce7 | Major | correctness | ORIGINAL | FIXED | OPEN |
-| F8 | review-finding:pr-3248-f8 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F9 | review-finding:pr-3248-f9 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F10 | review-finding:pr-3248-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F11 | review-finding:pr-3248-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F12 | review-finding:pr-3248-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3248-f7 | da2ce7 | Major | correctness | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3248-f8 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3248-f9 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3248-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3248-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3248-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -162,7 +162,7 @@ after the rebase onto `develop`). Its body summarizes the checks and repeats the
 - Current-tree verification: Read the Decision History row of 2026-12-09 and the `ip` row of the scope of `docs/issues/open/3234-http-announce-duplicate-params/ISSUE.md`; read the changed sentences in the four files.
 - Resolution reference: docs(adrs): [#3175] state first-value reading of a repeated ip as today's behavior
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894455209
 
 ### F8 - "the others are not read" misses a later malformed pair
 
@@ -175,7 +175,7 @@ after the rebase onto `develop`). Its body summarizes the checks and repeats the
 - Current-tree verification: Read `Query::from_str` and `NameValuePair::from_str` in `packages/http-protocol/src/v1/query.rs` (a pair that does not split into exactly two parts is an error) and `it_should_refuse_a_query_with_a_malformed_later_numwant_pair` in `packages/http-protocol/src/v1/requests/announce.rs`.
 - Resolution reference: docs(adrs): [#3175] state first-value reading of a repeated ip as today's behavior
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894455512
 
 ### F9 - The implementer's completion review is not recorded
 
@@ -188,7 +188,7 @@ after the rebase onto `develop`). Its body summarizes the checks and repeats the
 - Current-tree verification: Read step 6 of `.claude/skills/implement-task/SKILL.md`, the Implementation Completion Review section and the checkpoint of `docs/templates/ISSUE.md`, and the changed section, log entry and T2 row of the spec.
 - Resolution reference: docs(issues): [#3175] record the implementer's completion review
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894455835
 
 ### F10 - The PR description's file list omits three changed files
 
@@ -199,9 +199,9 @@ after the rebase onto `develop`). Its body summarizes the checks and repeats the
 - Concern: The Changes list of the PR description did not name `packages/configuration/docs/migrate-v2-to-v3.md`, `packages/axum-http-server/src/lib.rs` or the audit record, and its summary said the wording outside the ADR was fixed earlier.
 - Solution: The session that owns the pull request edited the description (GitHub `updatedAt` 2026-12-11T21:49:25Z): the Changes list names the two files and the audit record, and the summary says this PR corrects the two statements outside the ADR. The fix is outside the repository tree, so the reply on the thread is the resolution reference.
 - Current-tree verification: `gh-bot pr view 3248 --json body,updatedAt` shows the edited Changes list and summary.
-- Resolution reference: pending
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894456219
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894456219
 
 ### F11 - R2 names no code state
 
@@ -214,7 +214,7 @@ after the rebase onto `develop`). Its body summarizes the checks and repeats the
 - Current-tree verification: `git diff --stat 41edc6d49 HEAD` over the announce packages and `git diff` of the non-test hunks of `packages/http-core`, `packages/http-protocol`, `packages/tracker-core/src/announce_handler.rs` and `packages/primitives/src/announce.rs`; `git grep from_client_request 41edc6d49` finds its only caller in `udp-core`.
 - Resolution reference: docs(issues): [#3175] name the code under test of R2
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894456599
 
 ### F12 - The 2026-12-03 history rows cite the author's records
 
@@ -227,7 +227,7 @@ after the rebase onto `develop`). Its body summarizes the checks and repeats the
 - Current-tree verification: `gh-bot api` on comments 7385042131 (16:33 UTC) and 7387631554 (18:06 UTC), both by `josecelano-bot`, and on the `ACK` comments of PR #3142: 7383261175 and 7383669330 came before both records, and 7404365671 (`josecelano`, 2026-12-04 07:11 UTC) acks head `7288cc260`, whose spec cites both comments (`git grep` at `7288cc260`); PR #3142 was merged by `josecelano` at 2026-12-04 07:17 UTC.
 - Resolution reference: docs(adrs): [#3175] say whose records the 2026-12-03 history rows cite
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894456958
 
 ## Processing Log
 
@@ -237,6 +237,8 @@ after the rebase onto `develop`). Its body summarizes the checks and repeats the
 - 2026-12-11 21:08 UTC - Correction to the entry above: GraphQL `resolvedBy` shows that `coderabbitai[bot]` resolved the threads of F2, F3 and F5 after the replies, and `josecelano-bot` resolved those of F1 and F4; the words "no other account was asked to" add nothing the data shows.
 - 2026-12-11 21:16 UTC - Round 2: added F6 (CodeRabbit, review 6306685120, a review-body finding outside the diff). It has no thread; the skill asks for a reply only on resolvable threads, so no PR comment is posted for it.
 - 2026-12-11 21:51 UTC - Round 3: added F7 to F12 (da2ce7, review 6307144534) before the replies. The branch had been rebased onto `develop` and force-pushed by the session that owns the PR; the commit subjects cited above are unchanged by the rebase.
+- 2026-12-11 21:58 UTC - The fixes and the F7 to F12 rows were pushed (head after `docs(adrs): [#3175] say whose records the 2026-12-03 history rows cite`); replied to F7 to F12 between 21:58:19 and 21:58:29 UTC and recorded the reply URLs. F10 was fixed outside the tree by the description edit of the session that owns the PR, so its reply is its resolution reference. The threads are resolved after the validator runs.
+- 2026-12-11 21:59 UTC - The validator exited 0 (12 rows, 0 failures); `josecelano-bot` resolved the six threads of F7 to F12, and a GraphQL refresh shows no unresolved review thread on the pull request.
 
 ## Completion Rules
 
