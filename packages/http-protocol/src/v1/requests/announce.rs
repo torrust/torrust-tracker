@@ -1006,7 +1006,8 @@ mod tests {
             }
 
             // A repeated param is not an error: `Query::get_param` returns the first value only, so the later
-            // values are neither read nor validated. This pins that rule for `numwant`; it holds for every param.
+            // values are neither read nor validated. This pins that rule for `numwant`; the other announce params read with
+            // `get_param` behave the same way (a scrape reads its repeated `info_hash` params with `get_param_vec`).
             #[rstest]
             #[case::a_valid_value_first_ignores_an_invalid_one("numwant=1&numwant=abc", Some(1))]
             #[case::a_valid_value_first_ignores_a_negative_one("numwant=0&numwant=-1", Some(0))]
