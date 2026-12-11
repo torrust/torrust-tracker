@@ -85,7 +85,8 @@ month has no day D, the release qualifies from the last day of that month: a rel
    the reason, in every place that applies: the message of the commit that changes `rust-version`
    (every raise has it); the notes of the GitHub release of the next tracker release; and, for a
    workspace package, which has no GitHub release, the changelog entry of its next release when the
-   package keeps a changelog. A raise is not a semver-breaking change and does not by itself
+   package keeps a changelog. Each published package version also carries its floor in the
+   `rust-version` field that crates.io shows. A raise is not a semver-breaking change and does not by itself
    require a major version of any package: the rule is published, so a raise is the announced
    behaviour, as is common in the Rust ecosystem. A raise needs no ADR of its own.
 5. **Dependencies do not move the floor.** A dependency that needs more than the floor is held at

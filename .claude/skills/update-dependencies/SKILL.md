@@ -131,7 +131,9 @@ month end counts. Then:
   the dependency update. Name the old floor, the new floor and the policy in the commit message,
   for example `chore: raise the MSRV from 1.98 to 1.99`. Clippy reads `rust-version`, so a raise
   can enable lints that were silent on the old floor: run `linter clippy` and fix what it reports
-  in the same commit. Say in the PR description that the floor was raised.
+  in the same commit. Two documents repeat the number: update it in the Project Overview of
+  `AGENTS.md` and in Step 2 of `.claude/skills/setup-dev-environment/SKILL.md`, also in that
+  commit. Say in the PR description that the floor was raised.
 
 A dependency that needs a newer Rust than the floor is not a reason to raise it. The one
 exception is a published security advisory with no fixed release compatible with the floor: then
