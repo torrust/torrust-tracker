@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: in-review
 priority: p3
 epic: null
 github-issue: 3187
 spec-path: docs/issues/open/3187-http-announce-empty-event/ISSUE.md
-branch: "3187-http-announce-empty-event-spec"
-related-pr: null
-last-updated-utc: "2026-12-11 17:32"
+branch: "3187-http-announce-empty-event"
+related-pr: 3233
+last-updated-utc: "2026-12-11 19:02"
 semantic-links:
   skill-links:
     - create-issue
@@ -266,7 +266,8 @@ sequence follows the [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md) skil
 The causal seam is the parser: `Announce::try_from(Query)` in
 `packages/http-protocol/src/v1/requests/announce.rs`. A unit test there is the smallest
 deterministic test that fails for the defect: a query with `event=` must parse and give the same
-`Announce` event as a query without the key. One contract test in `axum-http-server` covers the
+event as `event=empty` (`Event::Empty`); the domain maps that and an absent key (`None`) to the same
+`AnnounceEvent::None` in `peer_from_request`, which the contract test checks through the stored peer. One contract test in `axum-http-server` covers the
 wire, because the failure reason is what a client sees.
 
 Under A the same two places get tests that expect the rejection, and no red step exists.
@@ -315,7 +316,7 @@ for maintainer review after the final increment, before final verification or a 
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
 - [ ] Spec progress is up to date before each commit
@@ -326,7 +327,8 @@ for maintainer review after the final increment, before final verification or a 
 - 2026-12-03 16:31 UTC - Claude Code (Claude Fable 5.2) - Drafted the spec. Verified the finding on `develop` at `3ba958773` by reading the parser and by running a local tracker (`manual-verification-evidence.md`, V1). Read the specifications, nine other trackers and nine clients (`external-evidence.md`). Searched the issues and the specs of this repository for a duplicate and found none; #1309 (closed) is where the word `empty` came from.
 - 2026-12-03 17:01 UTC - Claude Code (Claude Fable 5.2) - Applied the four findings of da2ce7 review 6174467474 on PR #3167, each checked against the tree: six other trackers accept `event=empty`, not five (also in `external-evidence.md`); the rustdoc of `Announce::event` does not mention `empty`; the word `empty` is in no release tag (`v3.0.0` refuses both forms), recorded in the Decision History, option A and open question 4.
 - 2026-12-09 13:56 UTC - Claude Code (Claude Fable 5.2) - PR #3167 merged (merge commit `86a5bff4e`). Created GitHub issue #3187 and moved the spec to `docs/issues/open/3187-http-announce-empty-event/`. Recorded the maintainer's decision of 2026-12-09 (option B) in the Decision History, "Decision to make", T1, AC1 and the open questions. The bot account could not set the issue Type field; the maintainer has to set it to Bug.
-- %s UTC - Claude Code (Claude Sonnet 5.5) - Implemented T2 to T7 on branch `3187-http-announce-empty-event`: parser tests first (red: `event=` refused), then the `""` arm in `impl FromStr for Event` (`event=` parses to `Event::Empty`, as the word does; the domain maps it to `AnnounceEvent::None`); contract test; rustdoc; ADR inventory row and an Amendments entry; V2 recorded. The contract test announces without `ip` because the default test config refuses client-supplied IPs. Acceptance rows are left for the reviewer. Completion review: no retrospective needed; the implementation followed the plan with no deviation.
+- 2026-12-11 17:32 UTC - Claude Code (Claude Sonnet 5.5) - Implemented T2 to T7 on branch `3187-http-announce-empty-event`: parser tests first (red: `event=` refused), then the `""` arm in `impl FromStr for Event` (`event=` parses to `Event::Empty`, as the word does; the domain maps it to `AnnounceEvent::None`); contract test; rustdoc; ADR inventory row and an Amendments entry; V2 recorded. The contract test announces without `ip` because the default test config refuses client-supplied IPs. Acceptance rows are left for the reviewer. Completion review: no retrospective needed; the implementation followed the plan with no deviation.
+- 2026-12-11 19:02 UTC - Claude Code (Claude Sonnet 5.5) - Correction of the 17:32 entry, after review 6304199935 of da2ce7 on PR #3233: its timestamp was a placeholder (`%s`), now filled with the time of the work. "No deviation" was wrong: the Commit Points table planned a commit per task and the branch had two commits (see Implementation Completion Review). The red and green runs are now recorded in `manual-verification-evidence.md` (section V3). Frontmatter `status`, `branch` and `related-pr` now describe the implementation stage.
 
 ## Acceptance Criteria
 
@@ -411,7 +413,7 @@ the word `empty` stays accepted. The questions are kept as they were asked.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: `Not needed`. The implementation followed the plan; the one deviation is that the Commit Points table planned a commit per task and the branch first carried the parser tests, the parser arm, the contract test and the rustdoc in one commit and the ADR row, spec and evidence in another (the fixes of review round 1 are separate commits). No design change and no reusable lesson came out of it.
 
 ## References
 

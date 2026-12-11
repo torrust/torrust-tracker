@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3187-http-announce-empty-event/ISSUE.md
-last-updated-utc: "2026-12-11 17:32"
+last-updated-utc: "2026-12-11 19:02"
 ---
 
 # Manual Verification Evidence
@@ -140,6 +140,44 @@ three events, and any other value is refused with "Invalid announce event".
 
 `[]`, `[&event=]` and `[&event=empty]` give the identical reply, byte for byte. `started`, `completed` and `stopped`
 are unchanged. `paused`, `Started` and a key with no `=` are still refused. Only `event=` changed against V1.
+
+### V3 - Red and green of the maintained regression tests
+
+- Goal: record the red and green runs of the two regression tests of this issue, which `fix-bug` asks for in this file. They were run during the implementation but not recorded; this is a rerun of the same mutation, made after review 6304199935 of da2ce7 on PR #3233.
+- Date and time (UTC): 2026-12-11 19:02
+- Toolchain: `rustc 1.100.1 (20ddd0171 2026-11-25)`.
+- Method: in `packages/http-protocol/src/v1/requests/announce.rs`, change the `"" | "empty" => Ok(Self::Empty)` arm of `impl FromStr for Event` to `"empty" => Ok(Self::Empty)` (red), run the two tests, restore the arm (green), run them again. After the restore, `git diff` of that file shows no change from the production arm.
+- Commands:
+
+  ```bash
+  cargo test -p torrust-tracker-http-protocol it_should_read_an_empty_event_value_and_the_word_empty_as_the_empty_event
+  cargo test -p torrust-tracker-axum-http-server --test integration should_treat_an_empty_event_value_and_the_word_empty_as_an_announce_without_the_event_key
+  ```
+
+- Status: `DONE`
+
+```text
+## RED (arm removed)
+test v1::requests::announce::tests::announce_request::it_should_read_an_empty_event_value_and_the_word_empty_as_the_empty_event ... FAILED
+thread 'v1::requests::announce::tests::announce_request::it_should_read_an_empty_event_value_and_the_word_empty_as_the_empty_event' (149888) panicked at packages/http-protocol/src/v1/requests/announce.rs:816:88:
+called `Result::unwrap()` on an `Err` value: InvalidParam { param_name: "event", param_value: "" }
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 97 filtered out; finished in 0.00s
+test server::v1::contract::for_all_config_modes::receiving_an_announce_request::should_treat_an_empty_event_value_and_the_word_empty_as_an_announce_without_the_event_key ... FAILED
+thread 'server::v1::contract::for_all_config_modes::receiving_an_announce_request::should_treat_an_empty_event_value_and_the_word_empty_as_an_announce_without_the_event_key' (152751) panicked at packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs:547:9:
+assertion `left == right` failed: event param "&event="
+  left: 0
+ right: 1
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 77 filtered out; finished in 1.03s
+## GREEN (arm restored)
+test v1::requests::announce::tests::announce_request::it_should_read_an_empty_event_value_and_the_word_empty_as_the_empty_event ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 97 filtered out; finished in 0.00s
+test server::v1::contract::for_all_config_modes::receiving_an_announce_request::should_treat_an_empty_event_value_and_the_word_empty_as_an_announce_without_the_event_key ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 77 filtered out; finished in 3.03s
+```
+
+#### Conclusion
+
+Both tests fail without the arm and pass with it. The parser test fails on the `InvalidParam` of the empty value. The contract test fails on the stored peers: a refusal is an HTTP 200 as well, so the status check passes and `peers.len() == 1` is what fails (`left: 0`, `right: 1`).
 
 ## Failures and Follow-up
 
