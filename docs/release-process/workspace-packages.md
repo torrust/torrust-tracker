@@ -80,8 +80,16 @@ Then list every change of the pin since the previous release of the package, als
 recomputation was a no-op:
 
 ```sh
-git log --oneline -G'^rust-version = ' pkg/<crate-name>/v<previous semver>..torrust/develop -- Cargo.toml
+git log --oneline --remerge-diff -G'^rust-version = ' pkg/<crate-name>/v<previous semver>..torrust/develop -- Cargo.toml
 ```
+
+The command prints each commit that changed the pin, with the change. `--remerge-diff` makes it
+also find a change made while resolving a merge conflict, which a plain `git log -G` skips.
+
+Another raise can be merged between this listing and the merge of the version-bump pull request.
+Before publishing, run the command again with the commit to be published in place of
+`torrust/develop`. If it lists a raise the changelog entry does not have, add it through a pull
+request and publish the merged commit that carries it.
 
 A package gets no GitHub release, so record each raise (old floor, new floor, the policy as the
 reason, and the advisory identifier for a security raise) in the changelog entry of this release

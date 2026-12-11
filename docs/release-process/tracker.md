@@ -38,12 +38,24 @@ Follow [the recomputation step](../../.claude/skills/update-dependencies/SKILL.m
 of the `update-dependencies` skill. If the computed value is not higher than the pin, do nothing.
 If it is higher, raise the pin on `develop` through a pull request before staging.
 
+Step 2 pushes your local `develop`, so bring it up to date after that pull request is merged, and
+in any case before listing the changes below:
+
+```sh
+git fetch torrust
+git switch develop
+git merge --ff-only torrust/develop
+```
+
 Then list every change of the pin since the previous release, also when the recomputation was a
 no-op, because a maintenance pass or a security raise may have moved it in between:
 
 ```sh
-git log --oneline -G'^rust-version = ' v[previous semantic version]..torrust/develop -- Cargo.toml
+git log --oneline --remerge-diff -G'^rust-version = ' v[previous semantic version]..develop -- Cargo.toml
 ```
+
+The command prints each commit that changed the pin, with the change. `--remerge-diff` makes it
+also find a change made while resolving a merge conflict, which a plain `git log -G` skips.
 
 Keep the list for the release notes of step 7.
 
