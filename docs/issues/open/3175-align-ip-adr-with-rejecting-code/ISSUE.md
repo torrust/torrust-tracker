@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: in-progress
 priority: p2
 epic: null
 github-issue: 3175
 spec-path: docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "3175-align-ip-adr-with-rejecting-code-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 18:28"
+last-updated-utc: "2026-12-11 18:31"
 semantic-links:
   skill-links:
     - create-issue
@@ -187,7 +187,9 @@ empty value is accepted: **an empty `ip=` is rejected**. His reasons:
   together with the other empty parameters). It is then added as a row of the register of
   tolerances, with that evidence.
 - The E2E tests run a real qBittorrent client against the tracker in CI
-  (`qbittorrent_e2e_runner` in `.github/workflows/testing.yaml`). They fail if the change breaks
+  (`qbittorrent_e2e_runner`: in the `Test (Docker)` job of `.github/workflows/container.yaml` for a
+  pull request into `develop`, and in the `docker-e2e` job of `.github/workflows/testing.yaml`
+  where `container.yaml` does not run). They fail if the change breaks
   what that client sends.
 
 The reason #1987 gives for the tolerance names no client (Background). Read literally, it
@@ -390,7 +392,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID  | Status | Task                                              | Notes / Expected Output                                                                  |
 | --- | ------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | T1  | DONE   | Maintainer confirms the behavior                  | Option A confirmed on 2026-12-03; the empty `ip=` first kept, then rejected the same day. Given by the maintainer outside GitHub, in the session that owns PR #3142, and recorded in PR comment 7385042131; see Decision and the progress log. |
-| T6  | DONE   | Reject an empty `ip=` (do this first, before T2)  | Red: the `empty` unit-test cases expect `PeerIpInvalid` under both policies and fail. Green: `select_peer_ip_with_policy` rejects `PeerIp::Empty`. The contract test has an empty `ip=` row. Doc-comments of `PeerIp::Empty` and of `use_ip_from_query_string` say the new behavior. Done as: the doc-comments of `use_ip_from_query_string` and of `PeerIpSelectionPolicy` (the service) say it; the doc-comment of `PeerIp::Empty` stays neutral, because the protocol crate holds no policy (it only classifies the raw value) and the behavior is documented at the service, and the `Announce` doc of the protocol crate says that the service decides what each raw state means. The qBittorrent E2E jobs pass in CI. Follows the test-development loop below. |
+| T6  | DONE   | Reject an empty `ip=` (do this first, before T2)  | Red: the `empty` unit-test cases expect `PeerIpInvalid` under both policies and fail. Green: `select_peer_ip_with_policy` rejects `PeerIp::Empty`. The contract test has an empty `ip=` row. Doc-comments of `PeerIp::Empty` and of `use_ip_from_query_string` say the new behavior. Done as: the doc-comments of `use_ip_from_query_string` and of `PeerIpSelectionPolicy` (the service) say it; the doc-comment of `PeerIp::Empty` stays neutral, because the protocol crate holds no policy (it only classifies the raw value) and the behavior is documented at the service, and the `Announce` doc of the protocol crate says that the service decides what each raw state means. The qBittorrent E2E jobs are checked on the implementation PR (AC6), not at the commit that marks this task done. Follows the test-development loop below. |
 | T2  | TODO   | Amend the old ADR and the #2842 inventory row     | Amendment note with a patch-log entry and the Decision History table, corrected Decision/Context/Consequences; the `ip` row of `docs/adrs/index.md` changed in the same commit (moved here from T4); links resolve; `linter all` passes. Depends on the ADR on patching ADRs planned by the spec of [PR #3165](https://github.com/torrust/torrust-tracker/pull/3165) (see "In-place amendment or a new ADR"); if that ADR is not accepted when T2 starts, ask the maintainer before writing the patch log. |
 | T3  | DONE   | Pin every row of the agreed behavior with tests   | After T6, a test exists for each row: absent, empty, literal with the override on and off, DNS name, invalid, bad percent encoding. Each added test follows the test-development loop below; stop for maintainer review after the last increment, before final verification and commit. If every test exists, record that and add none. |
 | T4  | DONE   | Fix stale wording in docs and comments            | `packages/axum-http-server/src/lib.rs` crate docs, the `ip` row of `docs/adrs/index.md` and step 10 of `packages/configuration/docs/migrate-v2-to-v3.md` fixed (its empty-value wording, its precedence list, which must give the order of the code, and the change against the released `v3.0.0`); `grep -rniE "silently\|ignored\|absent or empty"` over `docs/`, `packages/` and `src/` finds no stale statement of the current `ip` behavior. Done for the crate docs and step 10. The `ip` row of `docs/adrs/index.md` moved to T2 (review of PR #3232): it summarizes the ADR, so it changes together with the amendment; until T2 the search still finds that row and the two ADRs, which T2 owns. |
@@ -457,10 +459,12 @@ final verification and commit.
 - 2026-12-03 21:27 UTC - Claude Code (Claude Opus 5.5) - Review round 6 of PR #3142 (da2ce7, review 6174874899): Background, the Decision section and the Decision History row of the reversal narrow the #1987 conclusion to `event=`. Read literally, the reason describes a client that sends `event=` on a regular announce, which the parser rejects; the reading does not show that it sends `numwant=`, for which a client usually has a value. The entry of 17:56 UTC above states the round 5 wording that this replaces.
 - 2026-12-03 21:29 UTC - Claude Code (Claude Opus 5.5) - Review round 6 of PR #3142 (CodeRabbit, reviews 6175709078 and 6175793931; da2ce7, reviews 6174874899 and 6176039561): M1a and M1b give each case its own `info_hash` (as V1 did), or clear the store before each case; the round 5 alternative of a distinct `peer_id` and port (entry of 17:58 UTC above) is dropped, because on a shared `info_hash` the peer of an earlier accepted case stays in the torrent and "its torrent holds no peer" would fail for a correct rejection. No new run was made.
 - 2026-12-04 07:20 UTC - Claude Code (Claude Sonnet 5.5) - PR #3142 was merged by the maintainer on 2026-12-04 at 07:17 UTC. The GitHub issue was created as #3175 (the bot token cannot set the issue Type field, so it is unset, as for the sibling issues of the same inventory). The spec moved from `docs/issues/drafts/` to `docs/issues/open/`, its frontmatter (`status`, `github-issue`, `spec-path`, `branch`), its title and its checkpoints now carry the issue number, and the evidence file points at the new path. Nothing else in the spec changed.
-- 2026-12-11 13:30 UTC - Claude Code (Claude Sonnet 5.5) - Implementation started after the maintainer's go-ahead. T6 done (commit `fix(http-core): reject an empty ip parameter in the HTTP announce`: red test first, then `select_peer_ip_with_policy`; contract row for `ip=` under the default policy). T4 done (crate docs, ADR index row, step 10 of the migration guide with the precedence list in the order of the code and the change against `v3.0.0`). T5 done: R1 in `manual-verification-evidence.md`, run before T2 (the amendment changes no code). T3: every row has a unit test at `select_peer_ip_with_policy`; the wire had no case with `use_ip_from_query_string = true`, so one contract test was added for an empty `ip=` under it; the wire acceptance of a literal with the option on stays covered by the unit test and by M1b. The maintainer reviewed the added contract test and accepted it (2026-12-11, in the session). T2 waits for the ADR on amending ADRs.
+- 2026-12-11 13:30 UTC - Claude Code (Claude Sonnet 5.5) - Implementation started after the maintainer's go-ahead. T6 done (commit `fix(http-core): reject an empty ip parameter in the HTTP announce`: red test first, then `select_peer_ip_with_policy`; contract row for `ip=` under the default policy). T4 done (crate docs, ADR index row, step 10 of the migration guide with the precedence list in the order of the code and the change against `v3.0.0`). T5 done: R1 in `manual-verification-evidence.md`, run before T2 (the amendment changes no code). T3: every row has a unit test at `select_peer_ip_with_policy`; the wire had no case with `use_ip_from_query_string = true`, so one contract test was added for an empty `ip=` under it; the wire acceptance of a literal with the option on stays covered by the unit test and by M1b. The added contract test was committed before the maintainer's review; the maintainer reviewed it afterwards and accepted it, as recorded in PR comment https://github.com/torrust/torrust-tracker/pull/3232#issuecomment-7630522732. T2 waits for the ADR on amending ADRs.
 - 2026-12-11 18:26 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of PR #3232 (da2ce7, review 6303953217, F5): the `Announce` doc of `packages/http-protocol/src/v1/requests/announce.rs` no longer says "without silently ignoring non-empty values"; it says the `ip` field keeps its raw state (absent, empty, literal, DNS name or invalid) for the service to decide and that no value is ignored silently. The T6 note says why the doc-comment of `PeerIp::Empty` stays neutral.
 - 2026-12-11 18:28 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of PR #3232 (da2ce7, review 6303953217, F6): the crate notice of `packages/axum-http-server/src/lib.rs` for an absent `ip` also says that a loopback client address is replaced by the listener's `network.external_ip` when it is set (`external_ip_for_loopback_connection`), as step 10 of the migration guide does.
 - 2026-12-11 18:28 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of PR #3232 (da2ce7, review 6303953217, F2): the `ip` row of `docs/adrs/index.md` is back to its text at the merge base, because it summarized a decision that the linked ADR does not contain until T2. The row moves from T4 to T2 (Scope, T2, T4), which amends the ADR and the row together; until then the T4 search still finds the row, the `ip` ADR and the inventory row of the #2842 ADR.
+- 2026-12-11 18:31 UTC - Claude Code (Claude Opus 5.5) - Correction, review round 1 of PR #3232 (da2ce7, review 6303953217, F3): the entry of 2026-12-11 13:30 UTC first said that T3 waited for the maintainer's review (commit `test(axum-http-server): reject an empty ip with the override enabled`), and the commit `docs(issues): [#3175] mark T3 done after the maintainer's review of the added test` rewrote it in place to say the review was given "(2026-12-11, in the session)". The order was: the contract test was committed and R1 ran, then the maintainer reviewed the test and accepted it. That entry now says so and cites PR comment https://github.com/torrust/torrust-tracker/pull/3232#issuecomment-7630522732, the record of the review; it was edited in place for this citation only.
+- 2026-12-11 18:31 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of PR #3232 (da2ce7, review 6303953217, F4): frontmatter `status: in-progress`. T6 no longer states that the qBittorrent E2E jobs pass, which its commit cannot show; AC6, the Verification Plan and the Decision bullet name the `Test (Docker)` job of `.github/workflows/container.yaml`, where these runs happen for a pull request into `develop` (checked: `grep -n qbittorrent .github/workflows/container.yaml` lists the three steps in that job, and the `if:` of the `docker-e2e` job of `testing.yaml` skips it for pull requests into `develop` or `main`).
 
 ## Acceptance Criteria
 
@@ -484,8 +488,9 @@ final verification and commit.
 - [ ] AC5: An announce with an empty `ip=` gets a failure response with "The announce ip parameter
   must be an IPv4 or IPv6 literal" under both values of `use_ip_from_query_string`, and stores no
   peer.
-- [ ] AC6: The qBittorrent E2E jobs of `.github/workflows/testing.yaml` pass on the implementation
-  PR.
+- [ ] AC6: The qBittorrent E2E steps of the `Test (Docker)` job in `.github/workflows/container.yaml`
+  pass on the implementation PR (the `docker-e2e` job of `.github/workflows/testing.yaml` runs the
+  same steps but its `if:` skips it for pull requests into `develop`).
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -500,7 +505,9 @@ final verification and commit.
 - `cargo test -p torrust-tracker-http-core -p torrust-tracker-http-protocol` and the
   `torrust-tracker-axum-http-server` contract tests for the announce `ip` cases (package names as
   in each package's `Cargo.toml`)
-- The qBittorrent E2E jobs in CI (`qbittorrent_e2e_runner`, three database drivers)
+- The qBittorrent E2E steps in CI (`qbittorrent_e2e_runner`, three database drivers) of the
+  `Test (Docker)` job in `.github/workflows/container.yaml`, which runs for a pull request into
+  `develop`
 
 ### Manual Verification Scenarios
 
