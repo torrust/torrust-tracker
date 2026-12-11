@@ -48,8 +48,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F2 | review-finding:pr-3218-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3218-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3218-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F5 | review-finding:pr-3218-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3218-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F5 | review-finding:pr-3218-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3218-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3218-f7 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
@@ -150,6 +150,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-11 12:30 UTC - Started audit. Review 6298580094 (`coderabbitai[bot]`, `COMMENTED`) has three inline findings and no finding in its body; recorded as F1 to F3.
 - 2026-12-11 12:35 UTC - Pushed the three fix commits and this record in one push, replied on the three threads (12:34 UTC, GitHub `created_at`), and recorded the reply URLs. `validate-audit-record.py --pr-number 3218` reported `rows: 3`, `failures: 0`. The threads of F1 and F2 were already resolved when read after the replies; resolved the thread of F3. A GraphQL refresh shows the three threads resolved. Review 6298512959 by `claude[bot]` is not processed here: that account is not on the maintainer's reviewer list, and the maintainer was told.
 - 2026-12-11 12:48 UTC - Round 2. Review 6298775531 (`coderabbitai[bot]`, `COMMENTED`, on the head of round 1) has three inline comments holding four findings and no finding in its body; recorded as F4 to F7. Pushed three fix commits and the round 1 record commit in one push, then replied on the three threads (12:48 UTC, GitHub `created_at`). A GraphQL refresh shows the threads of F4 and F7 resolved by `coderabbitai[bot]`. The thread of F5 and F6 is left open: F6 declines the requested check, and that choice is the maintainer's to confirm.
+- 2026-12-11 12:50 UTC - Review 6298904710 (`coderabbitai[bot]`, `COMMENTED`, 12:49 UTC) is one reply on the thread of F5 and F6 (https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887905647): it confirms F5 and withdraws the recheck recommendation of F6, and the reviewer resolved the thread. No new finding. A GraphQL refresh shows the six threads resolved.
 
 ## Completion Rules
 
