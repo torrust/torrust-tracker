@@ -1,7 +1,7 @@
 ---
 schema-version: 1
 doc-type: issue
-issue-type: bug
+issue-type: task
 status: draft
 priority: p3
 epic: null
@@ -9,13 +9,11 @@ github-issue: null
 spec-path: docs/issues/drafts/profiling-stdout-shutdown-message/ISSUE.md
 branch: "{issue-number}-profiling-stdout-shutdown-message-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 14:07"
+last-updated-utc: "2026-12-11 16:47"
 semantic-links:
   skill-links:
     - create-issue
-    - fix-bug
   related-artifacts:
-    - .claude/skills/fix-bug/SKILL.md
     - .claude/skills/create-issue/SKILL.md
     - docs/logging.md
     - docs/adrs/20261127063102_write_the_daemon_logs_as_json_on_stderr_by_default.md
@@ -26,35 +24,45 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - The profiling binary writes a status line on standard output
+# Issue #[To be assigned] - The profiling binary writes its shutdown message on standard output, not in its logs
 
 ## Goal
 
 The `profiling` binary leaves standard output empty, like every other tracker process: its
-"successfully shutdown" message becomes an ordinary `tracing` record on standard error, and the profiling
-documentation shows what the binary really prints.
+"successfully shutdown" message becomes an ordinary `tracing` record on standard error, like every other record the
+binary writes, and the stale example output in the rustdoc shows what the binary really prints.
 
 ## Background
 
-The ADR [Write the daemon logs as JSON on stderr by default](../../../adrs/20261127063102_write_the_daemon_logs_as_json_on_stderr_by_default.md)
-(issue #2766, documented in [`docs/logging.md`](../../../logging.md)) classifies the tracker processes as
-`no-stdout-result`: nothing on standard output, every record a JSON object on standard error. The ADR lists
-`src/console/profiling.rs` among the entry points that install the logging first, and the binary does: its
-usage errors, startup failures and log records are already JSON on stderr.
+The tracker installs one JSON logger first thing in its entry points
+([Write the daemon logs as JSON on stderr by default](../../../adrs/20261127063102_write_the_daemon_logs_as_json_on_stderr_by_default.md),
+issue #2766, documented in [`docs/logging.md`](../../../logging.md)); that ADR lists `src/console/profiling.rs` among
+the entry points that install it, and the `profiling` binary does: its usage errors, startup failures and log records
+are already JSON on standard error.
 
-One write was left behind. At the end of a profiling run, `run` in
-[`src/console/profiling.rs`](../../../../src/console/profiling.rs) calls
-`println!("Torrust successfully shutdown.")`, a plain-text line on standard output. The file silences
-`clippy::print_stdout` and `clippy::print_stderr` at the top to allow it. The same text is shown as output in the
-rustdoc of that file and in [`docs/profiling.md`](../../../profiling.md), together with a
-`Loading configuration file: ...` line that no longer exists (that record is now JSON on stderr).
+The output-contract ADRs do **not** cover this binary. [Define the Global CLI Output Contract](../../../adrs/20260519000000_define_global_cli_output_contract.md)
+(lines 120-121) says: "The `profiling` binary is a developer-only diagnostic harness and is excluded from the
+normative scope of this contract", and its amendment
+[Scope the CLI Output Contract ...](../../../adrs/20261106102632_scope_the_cli_output_contract_and_keep_exit_codes_to_zero_one_two.md)
+(line 46) repeats that the contract "does not apply to developer-only diagnostics: `profiling`, benchmarks, examples and
+tests". The contract's own specification lists this very `println!` as out of scope
+(`docs/issues/closed/1798-global-cli-output-contract-adr/ISSUE.md:269`). The logging ADR classifies the daemon as
+`no-stdout-result`, not every tracker process. So the line is **not** a contract violation; it is an inconsistency: the
+one record this binary writes outside its logger.
 
-Step by step: an operator runs `profiling <seconds>` (alone, under `valgrind` or under `flamegraph`); after the
-duration, the jobs stop; the process prints one text line on stdout and exits `0`. A program that reads stdout as
-"empty or a result" finds text, and one that reads stderr as JSON lines never sees the end-of-run message. It
-violates the ADR rule "stdout stays empty" and the contract in `docs/logging.md`. The impact is small: the binary is
-a developer tool, nothing parses its output, and no test covers it. The tracker binary already logs the equivalent
-line, `Torrust tracker successfully shutdown.`, with `tracing::info!` (`src/main.rs`).
+What happens: an operator runs `profiling <seconds>` (alone, under `valgrind` or under `flamegraph`); after the
+duration the jobs stop; `run` in [`src/console/profiling.rs`](../../../../src/console/profiling.rs) calls
+`println!("Torrust successfully shutdown.")` (line 229), a plain-text line on standard output, and the process exits
+`0`. Everything else the binary writes is a JSON record on standard error, so a reader of stderr never sees the
+end-of-run message and a reader of stdout sees a lone text line. The file silences `clippy::print_stdout` and
+`clippy::print_stderr` at the top for it. The impact is small: the binary is a developer tool and nothing parses its
+output. The same text is shown as output in the rustdoc of that file (lines 66-67), together with a
+`Loading configuration file: ...` line that no longer exists. [`docs/profiling.md`](../../../profiling.md) already shows
+the JSON `Loading extra configuration from file` record and says the logs are JSON lines on standard error, but its
+example output (line 62) still contains the `Torrust successfully shutdown.` line.
+
+The tracker binary logs its equivalent line with `tracing::info!(target: PROCESS_LOG_TARGET, ...)` in
+`report_shutdown` (`src/app.rs:196`, target `torrust_tracker`).
 
 Found while verifying the specs of EPIC #2387 (lifecycle logs); the draft SI-18
 (`docs/issues/drafts/2387-si-18-job-stop-duration-and-tracker-stopped-line/ISSUE.md`) notes it and leaves it out of
@@ -62,15 +70,22 @@ its scope. This issue belongs to no EPIC.
 
 ### Decision: route through `tracing` (option a), not a documented exception (option b)
 
-- **(a) Log the message as a `tracing` record and update the docs.** Chosen. The code and the ADR give no reason
-  for an exception: the binary already installs the shared logging, `tracing` is already used for the other two
-  shutdown messages in the same function (`Torrust timed shutdown.`, `Torrust tracker shutting down via Ctrl+C ...`),
-  and the main binary logs its own equivalent. The ADR lets no process write on stdout; it has no category for a
-  developer tool, and the one text style it allows is an opt-in for log records, not for a status line.
-- **(b) Document stdout as an exception for profiling.** Rejected. It adds a rule to remember for one developer
-  tool, contradicts "Standard output stays empty. ... in every run and every style" in `docs/logging.md`, and
-  needs an ADR amendment. Its only advantage, a visible end-of-run marker, is not needed: valgrind and flamegraph
-  print their own summaries when the process ends.
+Both options are allowed by the ADRs, since the binary is out of the contract's scope. The choice is about consistency.
+
+- **(a) Log the message as a `tracing` record and fix the example output.** Chosen. The binary already installs the
+  shared JSON logger, and its two other shutdown messages in `wait_for_shutdown` (`Torrust timed shutdown.`,
+  `Torrust tracker shutting down via Ctrl+C ...`, lines 243 and 246) are `tracing` records; the tracker binary logs its
+  equivalent the same way. After the change the binary has one output channel, and stdout, which `valgrind` and
+  `flamegraph` runs share with their own output, carries nothing from the tracker. No ADR change is needed.
+- **(b) Document stdout as a deliberate exception of the profiling binary.** Rejected, though it needs no ADR
+  amendment (the binary is already excluded). It keeps two channels for a binary that has only one message left on
+  the second, and adds a sentence to the docs to explain why. Its only advantage, a visible end-of-run marker in the
+  profiling configuration's output, is not needed: valgrind and flamegraph print their own summaries when the process
+  ends.
+
+The new record keeps the default `tracing` target of the module (`torrust_tracker_lib::console::profiling`), like the
+two sibling messages; it does not use the `torrust_tracker` target of the main binary, because it is not the main
+binary's lifecycle line. Acceptance identifies the record by its level and message.
 
 Known consequence of (a): the profiling configuration
 [`tracker.udp.benchmarking.toml`](../../../../share/default/config/tracker.udp.benchmarking.toml) sets
@@ -86,9 +101,9 @@ report a normal shutdown as an error.
 - Replace the `println!` in `src/console/profiling.rs` with a `tracing::info!` record; keep the message text.
 - Remove the `#![allow(clippy::print_stdout, clippy::print_stderr, ...)]` attribute if nothing else in the file
   needs it (verify with clippy; keep only what is still used, with an accurate reason).
-- Update the example output in the rustdoc of `src/console/profiling.rs` and in `docs/profiling.md`: remove the
-  stdout line and the stale `Loading configuration file` line, and add a note that the logs go to standard error
-  as JSON and that the profiling configuration filters out `info` records.
+- Fix the example outputs that are still wrong: the rustdoc of `src/console/profiling.rs` (lines 66-67: the stale
+  `Loading configuration file` line and the stdout line) and `docs/profiling.md:62` (the stdout line), and say next to
+  the example that the profiling configuration hides `info` records, so no end-of-run line appears.
 - Add the regression test chosen in "Regression Test Strategy".
 
 ### Out of Scope
@@ -105,7 +120,8 @@ report a normal shutdown as an error.
 - Related ADRs:
   [Write the daemon logs as JSON on stderr by default](../../../adrs/20261127063102_write_the_daemon_logs_as_json_on_stderr_by_default.md),
   [Define the Global CLI Output Contract](../../../adrs/20260519000000_define_global_cli_output_contract.md).
-- ADRs to create: None known. The change applies an existing decision.
+- ADRs to create: None known. The profiling binary is out of the contract's scope; the change aligns it with the
+  logging ADR's installation of the shared logger.
 
 ## Design and Ownership Review
 
@@ -113,31 +129,30 @@ Not applicable.
 
 ## Bug-Fix Process
 
-Follows [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md).
-
-- Analysis: the `println!` at the end of `run` in `src/console/profiling.rs` is the only stdout write of the binary.
-- Reproduction: **Reproduced** while drafting (2026-12-11), see
-  [manual-verification-evidence.md](manual-verification-evidence.md) V1: with the profiling configuration the
-  process writes `Torrust successfully shutdown.` to stdout.
-- Regression-test boundary: see the next section.
-- Fix: one-line change plus the documentation updates above.
-- Recheck: repeat V1 like-for-like after the last production change and record the commit subject.
+Not applicable. The behavior breaks no contract or documented promise (the binary is excluded from the output
+contract); it is a consistency task. The current behavior is recorded in
+[manual-verification-evidence.md](manual-verification-evidence.md) V1 as a baseline.
 
 ## Regression Test Strategy
 
-The causal seam is the executable boundary: the defect is "what the process writes to which stream", which no unit
-test of `run` can observe, because a unit test captures `tracing` events, not the process's stdout.
+Not applicable as a bug regression test; the task still adds a maintained test, chosen as follows. The behavior is
+"what the process writes to which stream", which a unit test of `run` cannot observe (it captures `tracing` events,
+not the process's stdout).
 
-- **Preferred boundary:** an executable-boundary test that runs the `profiling` binary with a short duration and
-  asserts that stdout is empty and that every non-empty stderr line is a JSON object. The binary lives in the
-  `torrust-tracker-e2e-tools` package, so `CARGO_BIN_EXE_profiling` is only available to a test in that package
-  (or the test builds it with `cargo`); the implementer chooses the placement, reusing the spawn helpers of
-  `tests/common/native_tracker/` where they fit, and records why. The test needs ports and a database path, so it
-  uses a temporary directory and port `0` or free ports, like the lifecycle tests.
+- **Preferred boundary:** an executable-boundary test that runs the `profiling` binary for a short duration with
+  `trace_filter = "info"` and asserts (AC1) that stdout is empty, (AC2) that the last stderr record is a JSON `log`
+  record at `INFO` whose `message` is `Torrust successfully shutdown.`, and that every non-empty stderr line is a JSON
+  object. A second case, with the profiling configuration's `trace_filter = "error"`, asserts that stdout is empty and
+  that the message is not on stderr. The binary lives in the `torrust-tracker-e2e-tools` package, so
+  `CARGO_BIN_EXE_profiling` is only available to a test in that package (or the test builds it with `cargo`); the
+  implementer chooses the placement, reusing the spawn helpers of `tests/common/native_tracker/` where they fit, and
+  records why. The profiling configuration keeps UDP on `0.0.0.0:3000` and the health check API on
+  `127.0.0.1:1313`, so the test writes its own configuration in a temporary directory with free or port-`0`
+  addresses and a temporary database path.
 - **Red proof:** run the test before the fix and record the failure (stdout contains `Torrust successfully
   shutdown.`).
-- **Fallback:** if no deterministic maintained executable test is practical, record the attempted approach and keep
-  V1 as manual-only evidence, with the follow-up that would make it testable.
+- **Fallback:** if no deterministic maintained executable test is practical, record the attempted approach, keep
+  V1 as manual-only evidence, and mark the criteria it cannot cover as manual-only.
 
 ## Implementation Plan
 
@@ -147,7 +162,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | -- | ------ | ---- | ----------------------- |
 | T1 | TODO | Add the executable-boundary regression test and see it red | Fails on stdout content today |
 | T2 | TODO | Replace the `println!` with `tracing::info!`, drop unused clippy allows | Test green; `clippy` clean |
-| T3 | TODO | Update the rustdoc and `docs/profiling.md` | No stdout line, no stale `Loading configuration file` line, note on stderr JSON and the `error` filter |
+| T3 | TODO | Fix the rustdoc (`src/console/profiling.rs:66-67`) and `docs/profiling.md:62` | No stdout line, no stale `Loading configuration file` line, note on the `error` filter |
 | T4 | TODO | Final like-for-like recheck (V1) and acceptance review | Evidence recorded |
 
 ## Commit Points
@@ -176,15 +191,16 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ### Progress Log
 
-- 2026-12-11 14:07 UTC - Claude Code (Claude Sonnet 5.5) - Drafted the spec and reproduced the bug - [manual-verification-evidence.md](manual-verification-evidence.md)
+- 2026-12-11 14:07 UTC - Claude Code (Claude Sonnet 5.5) - Drafted the spec and recorded the baseline - [manual-verification-evidence.md](manual-verification-evidence.md)
+- 2026-12-11 16:47 UTC - Claude Code (Claude Opus 5.5) - Review round 1 (da2ce7): the output-contract ADRs exclude `profiling`, so reclassified as a task (consistency, not a violation), re-weighed (b), narrowed the docs scope to `docs/profiling.md:62` and the rustdoc, corrected the tracker line to `src/app.rs:196`, made the planned test cover AC2, quoted the `info` run verbatim
 
 ## Acceptance Criteria
 
 - [ ] AC1: A `profiling` run writes nothing on standard output, with the profiling configuration and with `trace_filter = "info"`.
 - [ ] AC2: With `trace_filter = "info"`, the end of the run is a JSON `log` record on standard error whose `message` is `Torrust successfully shutdown.`; every stderr line is JSON.
 - [ ] AC3: The exit code of a normal run is still `0`.
-- [ ] AC4: The rustdoc of `src/console/profiling.rs` and `docs/profiling.md` no longer show the stdout line or the `Loading configuration file` line, and say that the logs are JSON on standard error and that the profiling configuration hides `info` records.
-- [ ] AC5: A maintained regression test fails before the fix and passes after it (or the fallback is recorded).
+- [ ] AC4: The rustdoc of `src/console/profiling.rs` no longer shows the stdout line or the `Loading configuration file` line, `docs/profiling.md` no longer shows the stdout line, and both say that the profiling configuration hides `info` records. (Manual check: the docs already say the logs are JSON on standard error.)
+- [ ] AC5: A maintained test covering AC1 and AC2 (both `trace_filter` cases) fails before the fix and passes after it, or the fallback is recorded and the uncovered criteria are marked manual-only.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification is executed and documented in `manual-verification-evidence.md`
@@ -202,7 +218,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1 | Reproduce, then recheck after the fix | `TORRUST_TRACKER_CONFIG_TOML_PATH=./cfg.toml target/debug/profiling 2 >out.txt 2>err.txt`, once with the profiling configuration and once with `trace_filter = "info"` | Before: `out.txt` has the text line. After: `out.txt` is empty; `err.txt` is JSON lines and, at `info`, ends with the shutdown record | Reproduced (before); TODO (after) | `manual-verification-evidence.md` V1 |
+| M1 | Baseline, then recheck after the fix | `TORRUST_TRACKER_CONFIG_TOML_PATH=./cfg.toml target/debug/profiling 2 >out.txt 2>err.txt`, once with the profiling configuration and once with `trace_filter = "info"` | Before: `out.txt` has the text line. After: `out.txt` is empty; `err.txt` is JSON lines and, at `info`, ends with the shutdown record | Baseline recorded (before); TODO (after) | `manual-verification-evidence.md` V1 |
 
 Run the final recheck after the last production change, including changes made for review findings.
 
@@ -229,4 +245,4 @@ Run the final recheck after the last production change, including changes made f
 
 - Related issues: EPIC #2387 (found by it; the issue belongs to no EPIC), #2766 (the logging ADR and `docs/logging.md`).
 - Draft notes: `docs/issues/drafts/2387-si-18-job-stop-duration-and-tracker-stopped-line/ISSUE.md` (section on readers of the old lines).
-- Related ADRs: `docs/adrs/20261127063102_write_the_daemon_logs_as_json_on_stderr_by_default.md`
+- Related ADRs: `docs/adrs/20261127063102_write_the_daemon_logs_as_json_on_stderr_by_default.md`, `docs/adrs/20260519000000_define_global_cli_output_contract.md` (excludes `profiling`)
