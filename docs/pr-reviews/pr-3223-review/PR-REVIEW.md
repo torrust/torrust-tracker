@@ -32,12 +32,19 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Round 1: review 6299486034 by `coderabbitai[bot]` on the head `docs(issues): record the completion review of the num_want parity work (#3173)`. Both findings are inline threads; the review body holds no other actionable assertion.
+Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads; its review body holds no other actionable assertion). Round 2 is review 6300210257 by `da2ce7`, an approving review with seven inline findings (F3 to F9); its body repeats them and adds none.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3223-f1 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3223-f2 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3223-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F4 | review-finding:pr-3223-f4 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F5 | review-finding:pr-3223-f5 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F6 | review-finding:pr-3223-f6 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3223-f7 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3223-f8 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
+| F9 | review-finding:pr-3223-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -67,12 +74,105 @@ Round 1: review 6299486034 by `coderabbitai[bot]` on the head `docs(issues): rec
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4888462747
 
+### F3 - The recorded red output was not produced by the committed tests
+
+- PR number: 3223
+- Source review ID: 6300210257
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4888932366
+- Concern: the header of `evidence/red-tests-before-the-fix.txt` names a commit `test(udp-core): ...` that does not exist, the line numbers (`announce.rs:658`, 704, 724) are those of a draft the completion review says was rewritten, and the `udp-server` section is a paraphrase, not output.
+- Solution: valid, and a statement in my own record that went further than what ran. Restored the four source files of the tree to the commit `test(announce): add red tests for the num_want and numwant parity (#3173)` (`git checkout <commit> -- <files>`), reran the three red commands, and replaced the file with the captured output, filtered only to the lines that start with the word `test` or hold a panic, an assertion, an expected/got line or the result line, with the header stating the code state by commit subject and the filter. The new capture reports `announce.rs:664`, `712` and `732`, the lines the reviewer cites, and real udp-server and parity output. The files were restored afterwards (`git status` clean).
+- Current-tree verification: `sed -n 1,5p` of the file shows the new header; `grep -n "announce.rs:664\|announce.rs:712\|announce.rs:732" docs/issues/open/3173-num-want-parity/evidence/red-tests-before-the-fix.txt` finds the three lines; `grep -c "test(udp-core)"` prints 0.
+- Resolution reference: docs(issues): rerun the red tests at the committed state and record the real output (#3173)
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F4 - The conversion's unit table has no red run
+
+- PR number: 3223
+- Source review ID: 6300210257
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4888932381
+- Concern: the `udp-core` unit table of `peer_builder::peers_wanted` arrived with the fix, so the red record covers only the service, contract and parity tests; `fix-bug` asks for a red run of every maintained regression test, by mutating the code and restoring it.
+- Solution: valid. Put the old mapping (a value `<= 0` means as many as possible) back inside `peers_wanted`, ran `cargo test -p torrust-tracker-udp-core peer_builder::tests`, and restored the file. The run is red for exactly the cases the reviewer predicted: `case_2_zero_peers` and the three refusal cases (`-2`, `-100`, `i32::MIN`) fail; `-1` and the positive cases stay green. Recorded in `evidence/mutation-run-peers-wanted.txt`.
+- Current-tree verification: `grep -c FAILED docs/issues/open/3173-num-want-parity/evidence/mutation-run-peers-wanted.txt` prints 4 test lines; `git diff torrust/develop -- packages/udp-core/src/peer_builder.rs` shows the committed `peers_wanted` body, not the mutation.
+- Resolution reference: docs(issues): record the mutate-then-restore run of the conversion unit table (#3173)
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F5 - The description closes the issue while M3 is blocked and T6 is open
+
+- PR number: 3223
+- Source review ID: 6300210257
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4888932394
+- Concern: the PR description said `Closes #3173` and presented V3 over HTTP plus the tests as the whole check, while the spec keeps M3 `BLOCKED` and T6 `IN_PROGRESS` and calls manual verification mandatory.
+- Solution: valid. The M3 run needs a real UDP-capable client, which I cannot run here and which I will not install from the internet without permission. Changed the description to `Related to #3173`, added a paragraph that says M3 is blocked and that the close-up pull request closes the issue once M3 has run or the maintainer accepts the gap in writing, and made the validation paragraph say that the UDP `stopped` case rests on `tracker_client` and the tests. Recorded the choice in the spec's progress log as the author's conservative default, pending the maintainer. The description is not a repository file, so the in-tree record is the spec commit below.
+- Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/3223 --jq .body` starts with `Related to #3173` and holds no closing keyword for another issue; `grep -n "does not close the issue" docs/issues/open/3173-num-want-parity/ISSUE.md` finds the progress-log entry.
+- Resolution reference: docs(issues): record that PR 3223 does not close the issue while M3 is blocked (#3173)
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F6 - The numwant row says a value above the tracker limit is never refused, but a value above u32::MAX is
+
+- PR number: 3223
+- Source review ID: 6300210257
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4888932405
+- Concern: `numwant` is parsed as a `u32`, so `4294967296` is refused (the pull request's own tests assert it), while the crate docs list only negative and non-integer values as refused.
+- Solution: valid. The row now says a value above the tracker limit is capped, never refused, as long as it fits an unsigned 32-bit integer, and that a negative, non-integer or non-numeric value, or one above `4294967295`, is refused. Swept the other statements of the same kind: the spec's task text and AC4, and a comment in `tests/num_want_parity.rs`, now say "up to what the wire type holds" (commit `docs(issues): limit the never-refused claim for a large num_want to what the wire type can carry (#3173)`), and the PR description says it too.
+- Current-tree verification: `sed -n 55p packages/axum-http-server/src/lib.rs` shows the new row; `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps -p torrust-tracker-axum-http-server` exits 0; `git grep -n "never refused"` shows each remaining use qualified or about UDP.
+- Resolution reference: docs(axum-http-server): say that a numwant above u32::MAX is refused (#3173)
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F7 - The new root test binary does not follow the execution model the guide describes
+
+- PR number: 3223
+- Source review ID: 6300210257
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4888932413
+- Concern: `tests/AGENTS.md` says each top-level binary has one `#[tokio::test]` runner that starts the tracker, and names the `src/bin` tools as the only exception, but `num_want_parity.rs` has three tests and starts no application.
+- Solution: valid. Added an exception paragraph beside the `src/bin` one: the parity test composes the `udp-core` and `http-core` services on one `tracker-core` container, drives each through its public `handle_announce`, holds several tests, needs no port or workspace, and a test of that kind belongs here only when the contract is the comparison of two protocols.
+- Current-tree verification: `sed -n 52,58p tests/AGENTS.md` shows the paragraph; `linter markdown` passes in the pre-commit gate of the commit.
+- Resolution reference: docs(tests): document the cross-protocol parity test as an exception to the runner model (#3173)
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F8 - The test name promises the tracker limit, but no case reaches it
+
+- PR number: 3223
+- Source review ID: 6300210257
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4888932420
+- Concern: the udp-core test `..._capped_by_the_swarm_and_the_tracker_limit` runs against a swarm of two peers and a limit of 74, so every case is capped by the swarm; `i32::MAX` returns 2 because of the swarm.
+- Solution: valid. Renamed the test to `it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm`, and updated the doc comment in `http-core` that cites it and the spec's references. The cap by the tracker limit stays covered where the swarm is larger than the limit: the parity test (80 other peers, limit 74) and the `tracker-core` `limit` tests. The AC4 evidence row now cites the parity test and says the udp-core test caps by the swarm only. The old name stays in `red-tests-before-the-fix.txt`, which records the committed state.
+- Current-tree verification: `git grep -n "capped_by_the_swarm_and_the_tracker_limit" -- packages tests docs/issues/open/3173-num-want-parity/ISSUE.md` finds nothing; `cargo test -p torrust-tracker-udp-core` and `-p torrust-tracker-http-core` pass.
+- Resolution reference: test(udp-core): name the num_want cap test for what it checks, the swarm (#3173)
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F9 - The comment says the refusal comes before anything else, but the cookie check and from_request run first
+
+- PR number: 3223
+- Source review ID: 6300210257
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4888932434
+- Concern: the comment in `AnnounceService::handle_announce` claims the `num_want` refusal happens before anything else is looked at, but the connection cookie and `peer_builder::from_request` run first.
+- Solution: valid. The comment now says the refusal comes before the whitelist check, which is the property the code and the whitelist-order test hold, and names what runs earlier. Swept for the phrase: no other record uses it.
+- Current-tree verification: `sed -n 110,113p packages/udp-core/src/services/announce.rs` shows the new wording; `git grep -n "before anything"` finds nothing.
+- Resolution reference: docs(udp-core): say the num_want refusal comes before the whitelist check, not before everything (#3173)
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-11 13:30 UTC - Review 6299486034 arrived (CodeRabbit, two inline threads); started this audit.
 - 2026-12-11 13:36 UTC - F1 and F2 checked against the current tree, fixed in two commits, validated by the pre-commit gate.
 - 2026-12-11 13:37 UTC - The two fix commits were pushed in one push (the audit commit followed, after a markdown lint fix of this file).
 - 2026-12-11 13:39 UTC - Replied on both threads (13:39:31 and 13:39:33 UTC), resolved both, and ran `validate-audit-record.py`: `failures: 0`. A fresh GraphQL fetch shows both threads resolved and none unresolved.
+- 2026-12-11 14:18 UTC - Review 6300210257 arrived (da2ce7, approving, seven inline findings F3 to F9).
+- 2026-12-11 14:29 UTC - F3 to F9 checked against the current tree; each fixed in its own commit; the description of the pull request edited for F5. Audit rows added before the push; replies follow the push.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
