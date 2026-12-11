@@ -62,7 +62,7 @@ body only repeats that finding.
 | F4 | review-finding:pr-3232-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3232-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3232-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
-| F7 | review-finding:pr-3232-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3232-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -155,7 +155,7 @@ body only repeats that finding.
 - Current-tree verification: Read the T5 row, the M1a and M1b rows and the notes under them in the spec, and the purpose and R1 limit in `manual-verification-evidence.md`; `gh-bot pr view` reports PR #3165 merged on 2026-12-09 and PR #3228 on 2026-12-11.
 - Resolution reference: docs(issues): [#3175] keep T5 open until the recheck after the amendment
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3232#discussion_r4892403771
 
 ## Processing Log
 
@@ -163,6 +163,8 @@ body only repeats that finding.
 - 2026-12-11 18:37 UTC - The fixes and this audit were pushed (head after `docs(pr-reviews): [PR 3232] add review audit record`); replied to F1 to F6 between 18:37:26 and 18:37:35 UTC and recorded the reply URLs. The threads are resolved after the validator runs.
 - 2026-12-11 18:38 UTC - The validator exited 0 (6 rows, 0 failures); the six threads were resolved, and a GraphQL refresh shows no unresolved review thread on the pull request.
 - 2026-12-11 18:52 UTC - Round 2: added F7 (CodeRabbit, review 6304500048) before the reply.
+- 2026-12-11 18:54 UTC - The fix and the F7 row were pushed (head after `docs(pr-reviews): [PR 3232] add finding F7 of the CodeRabbit review`); replied to F7 at 18:54:49 UTC and recorded the reply URL. The thread is resolved after the validator runs.
+- 2026-12-11 18:55 UTC - The validator exited 0 (7 rows, 0 failures); the F7 thread was resolved, and a GraphQL refresh shows no unresolved review thread on the pull request.
 
 ## Completion Rules
 
