@@ -32,7 +32,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[bot]` review 6303214310 is from an account that is not a listed reviewer and was not processed; the maintainer was told. CodeRabbit's comment 7628736004 is a rate-limit notice with no finding. The `josecelano` comment 7628772678 is an `ACK` of the first head.
+Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[bot]` review 6303214310 is from an account that is not a listed reviewer and was not processed; the maintainer was told. CodeRabbit's comment 7628736004 is a rate-limit notice with no finding. The `josecelano` comment 7628772678 is an `ACK` of the first head. Round 2: da2ce7 6304245748 (COMMENTED; F9 to F11 inline, F12 in the review body). The `josecelano` comment 7630443864 is an `ACK` of the second head. The da2ce7 comment 7629912820 holds two observations outside this pull request, see the Processing Log.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -44,6 +44,10 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 | F6 | review-finding:pr-3230-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3230-f7 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3230-f8 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3230-f9 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | OPEN |
+| F10 | review-finding:pr-3230-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F11 | review-finding:pr-3230-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F12 | review-finding:pr-3230-f12 | da2ce7 | Nit | maintainability | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -151,10 +155,63 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4891779898
 
+### F9 - The audit record shows every reply as pending and every thread as `OPEN`
+
+- PR number: 3230
+- Source review ID: 6304245748
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4892099564
+- Concern: On the second head the eight entries read "Reply URL: pending" and the table recorded `OPEN`, although the replies were posted and the threads resolved. The audit validator fails such rows.
+- Solution: The reply URLs, `RESOLVED` and a Processing Log entry were recorded right after the replies, in a commit that was held back so the running checks were not restarted. It is pushed with this round.
+- Current-tree verification: Read the table and the eight "Reply URL" lines of this record; a GraphQL refresh showed 8 threads and 0 unresolved at that time.
+- Resolution reference: docs(pr-reviews): record the replies of round 1 of PR 3230
+- Follow-up PR URL: N/A
+- Reply URL: pending (replies follow the push)
+
+### F10 - The ADR patches do not follow the amendment form `develop` now holds
+
+- PR number: 3230
+- Source review ID: 6304245748
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4892099573
+- Concern: `develop` gained the ADR `docs/adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md` after this branch's last commit. It asks for one one-line banner that links `## Amendments`, for that section at the end or immediately before `## References`, for older notes to be collected into it, and for the PR description to say why the decision still stands.
+- Solution: Both ADRs have the one-line banner under the title. In the scrape cap ADR `## Amendments` is now the last section (it has no `## References`). In the tolerance ADR the three notes under the title are replaced by the banner, and the new entry keeps the one detail of the 2026-12-02 note that no entry had. The entries carry a link to the issue. The PR description says why each decision still stands.
+- Current-tree verification: Read decisions 1, 2 and 7 of that ADR with `git show torrust/develop:<path>`; read the head and the end of both patched ADRs. The new ADR is named by its path and not linked, because the file is not on this branch.
+- Resolution reference: docs(adrs): [#3163] put the two ADR patches in the amendment form of develop
+- Follow-up PR URL: N/A
+- Reply URL: pending (replies follow the push)
+
+### F11 - V1 and V3 name their artifact by an event, not by a commit
+
+- PR number: 3230
+- Source review ID: 6304245748
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4892099578
+- Concern: "after the rebase on `develop`, with the same production code" does not say which tree ran.
+- Solution: The evidence names the commit by its subject and the uncommitted edits that were in the tree, and says the only production source they change is the doc comment of `MAX_PACKET_SIZE`.
+- Current-tree verification: Read "Environment and Prerequisites" of `manual-verification-evidence.md` against the commit times of the branch.
+- Resolution reference: docs(issues): [#3163] name the tree of the second manual verification run
+- Follow-up PR URL: N/A
+- Reply URL: pending (replies follow the push)
+
+### F12 - One commit carried eight fixes of different kinds
+
+- PR number: 3230
+- Source review ID: 6304245748
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3230#pullrequestreview-6304245748
+- Concern: The round 1 commit put eight fixes, a code comment and a test change under `docs(issues)`, where `process-pr-review` asks for one commit per independent fix. No history rewrite is asked, only later fixes.
+- Solution: The fixes of round 2 are one commit each. The round 1 commit stays as it is.
+- Current-tree verification: `git log` of the branch after round 2.
+- Resolution reference: docs(adrs): [#3163] put the two ADR patches in the amendment form of develop
+- Follow-up PR URL: N/A
+- Reply URL: N/A (finding in the review body, no thread)
+
 ## Processing Log
 
 - 2026-12-11 17:58 UTC - Created this record before the first reply. The eight findings were checked against the tree and fixed in one signed commit; replies and thread resolution follow the push. The check "Test (Docker) (release)" failed on the first head in the step "Run Persistence Transition Regression": the tracker logged "Torrust tracker successfully shutdown." and `run_tracker` then reported exit status 137. The step sends no scrape, and the same workflow passed on other branches the same day; the next head runs it again.
 - 2026-12-11 18:04 UTC - Pushed the fix commit and this record; `git ls-remote` showed the pushed head, the commit `docs(pr-reviews): record the review round of PR 3230`. Replied on the eight threads and resolved them; a GraphQL refresh shows 8 threads and 0 unresolved. This update stays local and goes up with the next push of the branch.
+- 2026-12-11 18:32 UTC - Round 2: review 6304245748 (da2ce7), F9 to F12. Each fix is its own commit. The da2ce7 comment 7629912820 has two observations that this pull request did not introduce. The first, about the UDP receive loop, is outside issue #3163 and was handed to the maintainer. The second, that the HTTP limit bounds decoding and lookup and not the parsing of the query, led to the commit `docs(http-protocol): [#3163] say what the scrape limits bound and where`. The check "Test (Docker) (release)" has not finished on the second head.
 
 ## Completion Rules
 
