@@ -9,7 +9,7 @@ github-issue: 3173
 spec-path: docs/issues/open/3173-num-want-parity/ISSUE.md
 branch: "3173-num-want-parity"
 related-pr: null
-last-updated-utc: "2026-12-11 13:34"
+last-updated-utc: "2026-12-11 14:27"
 semantic-links:
   skill-links:
     - create-issue
@@ -414,6 +414,7 @@ commit with GPG.
 - 2026-12-11 13:18 UTC - Claude Code (Sonnet 5.5) - T6 manual recheck done: V2 (UDP and HTTP like-for-like, Fixed) and V3 (aria2 `stopped` with `numwant=0`, Verified) recorded in `manual-verification-evidence.md`; evidence files in `evidence/recheck-*.txt`
 - 2026-12-11 13:20 UTC - Claude Code (Sonnet 5.5) - T6 done: completion review recorded (no retrospective needed); the acceptance criteria stay unticked for the task reviewer
 - 2026-12-11 13:34 UTC - Claude Code (Sonnet 5.5) - Review of PR 3223: M3 reopened as BLOCKED, because it names a real client over UDP and aria2 (HTTP only) and `tracker_client` do not satisfy it; T6 is back to IN_PROGRESS until that run exists. The curl lines of the recheck evidence were quoted.
+- 2026-12-11 14:27 UTC - Claude Code (Sonnet 5.5) - Review of PR 3223 (da2ce7): the description of PR 3223 now says `Related to #3173` instead of `Closes #3173` and states that M3 is blocked, so merging it does not close the issue while M3 is open. The close-up pull request closes the issue once M3 has run or the maintainer accepts the gap in writing. This is the author's conservative choice, pending the maintainer's decision.
 
 ## Acceptance Criteria
 
