@@ -255,6 +255,7 @@ depgraph
 devpriv
 dfsg
 didn
+digitse
 dispositioned
 distroless
 distros

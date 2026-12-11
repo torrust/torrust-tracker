@@ -249,8 +249,64 @@ maintainer's review of these tests.
 
 ### V2 - Final like-for-like recheck (after the fix)
 
-- Status: `TODO`. The steps of V1 are repeated unchanged against the fixed build. Expected: steps 1, 3 and
-  5 answer a `failure reason` that names the parameter and says the percent encoding is malformed, step 2
-  answers an entry for that info-hash with `complete` `0` (the scrape handler adds a zeroed entry for an
-  unknown requested hash, so a response with no entry for it is a failure of the recheck), and step 4 is
-  unchanged.
+- Goal: repeat the five steps of V1 unchanged against the fixed build.
+- Date and time (UTC): 2026-12-11 17:37.
+- Artifact under test: the `torrust-tracker` binary built from the fix commit `715e3c41d` of branch
+  `3198-reject-malformed-percent-escapes` (the last production change), dev profile, `rustc 1.100.1 (20ddd0171 2026-11-25)`.
+  The same loopback configuration and addresses as V1 (`127.0.0.1:17070`), the tracker stopped with `SIGINT` after the run.
+- Status: `DONE`. Outcome: **Fixed** (the expected refusals were observed, like for like).
+
+#### Observed Result
+
+`$B` is `http://127.0.0.1:17070` and `$PA` is `-qB00000000000000001`; the commands are those of V1.
+
+- Step 1 (announce, `info_hash=%zzaaaaaaaaaaaaaaaaa`): status `200` and a bencoded refusal, no peer stored:
+
+  ```text
+  d14:failure reason130:Invalid announce request: invalid param value %zzaaaaaaaaaaaaaaaaa for info_hash: a '%' must be followed by two hexadecimal digitse
+  ```
+
+- Step 2 (scrape of the correctly escaped `%25zzaaaaaaaaaaaaaaaaa`): an entry for that info-hash with `complete` `0`, so
+  the earlier step 1 did not file a peer under it (in V1 it answered `complete` `1`):
+
+  ```text
+  d5:filesd20:%zzaaaaaaaaaaaaaaaaad8:completei0e10:downloadedi0e10:incompletei0eeee
+  ```
+
+- Step 3 (announce, `peer_id=aaaaaaaaaaaaaaaaaaa%`):
+
+  ```text
+  d14:failure reason128:Invalid announce request: invalid param value aaaaaaaaaaaaaaaaaaa% for peer_id: a '%' must be followed by two hexadecimal digitse
+  ```
+
+- Step 4 (control, `ip=%zz`): unchanged from V1:
+
+  ```text
+  d14:failure reason76:Invalid announce request: malformed percent encoding or invalid UTF-8 for ipe
+  ```
+
+- Step 5 (scrape, `info_hash=%zzaaaaaaaaaaaaaaaaa`):
+
+  ```text
+  d14:failure reason128:Invalid scrape request: invalid param value %zzaaaaaaaaaaaaaaaaa for info_hash: a '%' must be followed by two hexadecimal digitse
+  ```
+
+- Added control: a valid announce with the escaped info-hash of the examples is still answered as a success
+  (`complete` `1`, `interval` `120`), so well-formed requests are unaffected.
+
+#### Conclusion
+
+Steps 1, 3 and 5 answer a `failure reason` that names the parameter and the rule, step 2 answers the zero-count
+entry, step 4 is unchanged, and a valid request still works. The bug of V1 is fixed on the real artifact.
+
+### T2 and T4 - Green run of the regression tests (after the fix)
+
+Toolchain: stable Rust, the workspace default; on the fix commit `715e3c41d`.
+
+- `cargo test -p torrust-tracker-http-protocol`: `116 passed` (library tests, including the twelve decoder cases,
+  the four query-level message tests and the two cap tests of T2) and `12 passed` (doctests); `0 failed`.
+- `cargo test -p torrust-tracker-axum-http-server`: `79 passed` in the integration suite (including the two contract
+  tests of T2), `0 failed`.
+- `cargo clippy -p torrust-tracker-http-protocol -p torrust-tracker-axum-http-server --all-targets`: no warnings.
+- The pre-commit hook (`linter all`, `cargo machete`, `cargo deny check bans`, `cargo +nightly fmt --all -- --check`
+  on the nightly Rust toolchain, doctests of the workspace) passed on the commit.
