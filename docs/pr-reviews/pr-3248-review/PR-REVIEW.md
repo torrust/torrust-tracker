@@ -73,10 +73,10 @@ head with the commit `docs(pr-reviews): [PR 3248] record the round 3 reply URLs 
 | F10 | review-finding:pr-3248-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3248-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3248-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
-| F13 | review-finding:pr-3248-f13 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F14 | review-finding:pr-3248-f14 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F15 | review-finding:pr-3248-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F16 | review-finding:pr-3248-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F13 | review-finding:pr-3248-f13 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3248-f14 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3248-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3248-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -247,7 +247,7 @@ head with the commit `docs(pr-reviews): [PR 3248] record the round 3 reply URLs 
 - Current-tree verification: Read `Query::from_str` and `NameValuePair::from_str` in `packages/http-protocol/src/v1/query.rs`: each pair is split on `=` and must give exactly two parts; no value is decoded there.
 - Resolution reference: docs(adrs): [#3175] state the pair check of the query for a repeated ip
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894665212
 
 ### F14 - New client evidence restores the tolerance without the policy of the #2842 ADR
 
@@ -260,7 +260,7 @@ head with the commit `docs(pr-reviews): [PR 3248] record the round 3 reply URLs 
 - Current-tree verification: Read rule 3 of `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md` and the changed first bullet in both files.
 - Resolution reference: docs(adrs): [#3175] route new client evidence through the policy of the #2842 ADR
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894665520
 
 ### F15 - The audit gives 20:48:29 as R2's build time
 
@@ -273,7 +273,7 @@ head with the commit `docs(pr-reviews): [PR 3248] record the round 3 reply URLs 
 - Current-tree verification: Read the R2 Date and Code under test lines of `manual-verification-evidence.md` and the F11 entry of this record.
 - Resolution reference: docs(pr-reviews): [PR 3248] add findings F13 to F16 and correct the R2 build time
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894665821
 
 ### F16 - The crate notice and step 10 describe the query check as "well formed"
 
@@ -286,7 +286,7 @@ head with the commit `docs(pr-reviews): [PR 3248] record the round 3 reply URLs 
 - Current-tree verification: Same check as F13; read the changed notice and step 10.
 - Resolution reference: docs(adrs): [#3175] state the pair check of the query for a repeated ip
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894666185
 
 ## Processing Log
 
@@ -300,6 +300,8 @@ head with the commit `docs(pr-reviews): [PR 3248] record the round 3 reply URLs 
 - 2026-12-11 21:59 UTC - The validator exited 0 (12 rows, 0 failures); `josecelano-bot` resolved the six threads of F7 to F12, and a GraphQL refresh shows no unresolved review thread on the pull request.
 - 2026-12-11 22:11 UTC - Round 4: added F13 to F16 (CodeRabbit, review 6307402018) before the replies. Correction (F15): the F11 Solution, written in round 3, said the R2 binary was built at 20:48:29 UTC; that is the time of the announce run, and the binary was built before it. The F11 Solution was edited for this only.
 - 2026-12-11 22:15 UTC - Correction (F14), before any reply: the F14 entry said the bullets of the ADR and the spec stay equal and that a `diff` prints nothing; the two lists differ by design, the fix of the spec's bullet came in a second commit, and the entry now says so.
+- 2026-12-11 22:19 UTC - The fixes and the F13 to F16 rows were pushed (head after `docs(pr-reviews): [PR 3248] correct the F14 entry before the replies`); replied to F13 to F16 between 22:19:07 and 22:19:13 UTC and recorded the reply URLs. The threads are resolved after the validator runs.
+- 2026-12-11 22:19 UTC - The validator exited 0 (16 rows, 0 failures); `josecelano-bot` resolved the four threads of F13 to F16, and a GraphQL refresh shows no unresolved review thread on the pull request.
 
 ## Completion Rules
 
