@@ -9,7 +9,7 @@ github-issue: 3219
 spec-path: docs/issues/closed/3219-key-validate-on-deserialize/ISSUE.md
 branch: "3219-key-validate-on-deserialize"
 related-pr: 3227
-last-updated-utc: "2026-12-11 19:42"
+last-updated-utc: "2026-12-11 20:07"
 semantic-links:
   skill-links:
     - create-issue
@@ -216,7 +216,8 @@ increment. Use a Conventional Commit message with the narrow scope, signed with 
   time in the session): see `Decisions` under `Open Questions`.
 - 2026-12-11 16:14 UTC - Claude Code (Sonnet 5.5) - Implemented option B after PR 3221 was merged. T1: the code state of the Background still holds on `develop` (no deserialization of `Key` or `PeerKey` outside the unit tests of `peer_key.rs`). T2: 15 tests, 12 red on the derive (evidence V3). T3: hand-written `Deserialize` with a visitor through `deserialize_any` (evidence V4). T4: rustdoc of the module and of `Key` (new "Validation" section). T5: no change; the F3 row of #2902 records a decision (record only, not reachable), not a resolution, and that spec is closed. M1 and M2 recorded in `manual-verification-evidence.md`. No retrospective: no lesson and no deviation from the plan. The acceptance criteria stay unticked for the reviewer.
 - 2026-12-11 16:55 UTC - Claude Code (Sonnet 5.5) - Review round 1 of PR 3227 (`da2ce7`): `visit_bytes` added so a key handed over as bytes still reads back, tests added for the 128-bit and bytes paths (evidence V5), the Secrecy paragraph scoped, the completion-review checkpoint ticked. The final recheck was run again on the new code (same output).
-- 2026-12-11 19:42 UTC - Claude Code (Sonnet 5.5) - PR 3227 was merged and issue #3219 is closed. Archived the spec to `docs/issues/closed/` (status `done`, `spec-path`, `related-pr`). The acceptance criteria are ticked on the evidence in the Acceptance Verification table and on the approval of `da2ce7` that saw the final code ([review 6303227298](https://github.com/torrust/torrust-tracker/pull/3227#pullrequestreview-6303227298)); that approval, not this entry, is the reviewer's validation. An earlier review of the same PR, 6302721901, had found AC1 to AC3 holding and AC4 for JSON at its head (https://github.com/torrust/torrust-tracker/pull/3227#pullrequestreview-6302721901), before the bytes tests were added.
+- 2026-12-11 19:13 UTC - Claude Code (Sonnet 5.5) - PR 3227 was merged and issue #3219 is closed. Archived the spec to `docs/issues/closed/` (status `done`, `spec-path`, `related-pr`). The acceptance criteria are ticked on the evidence above and on the approval of `da2ce7` (review 6302721901, reviewed at the code head, and the later approvals of the same PR); that review, not this entry, is the reviewer's validation.
+- 2026-12-11 20:07 UTC - Claude Code (Sonnet 5.5) - Correction of the entry above after review 6305273038 and 6305658843 of PR 3244: the acceptance criteria are ticked on the evidence in the Acceptance Verification table and on the approval of `da2ce7` that saw the final code ([review 6303227298](https://github.com/torrust/torrust-tracker/pull/3227#pullrequestreview-6303227298)); that approval is a review by `da2ce7`, not the maintainer's confirmation of the criteria, whose record is the merge of PR 3227. An earlier review of the same PR, 6302721901, had found AC1 to AC3 holding and AC4 for JSON at its head ([review 6302721901](https://github.com/torrust/torrust-tracker/pull/3227#pullrequestreview-6302721901)), before the bytes tests were added. The archive itself was made at the time of the entry above.
 
 ## Acceptance Criteria
 
