@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Review 6302721901 (`da2ce7`, an approval submitted 2026-12-11 16:50 UTC on the head `docs(issues): [#3219] record the implementation and its manual verification`) holds four inline findings, F1 to F4. The maintainer's `ACK` comment of 2026-12-11 16:47 UTC names the same head and holds no finding.
+Review 6302721901 (`da2ce7`, an approval submitted 2026-12-11 16:50 UTC on the head `docs(issues): [#3219] record the implementation and its manual verification`) holds four inline findings, F1 to F4. The maintainer's `ACK` comment of 2026-12-11 16:47 UTC names the same head and holds no finding. Review 6303227298 (`da2ce7`, an approval submitted 2026-12-11 17:23 UTC on the head `docs(pr-reviews): [#3219] record the replies and resolutions of PR 3227 round 1`) holds one finding in its body (F5) and one inline finding (F6).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -50,6 +50,8 @@ Review 6302721901 (`da2ce7`, an approval submitted 2026-12-11 16:50 UTC on the h
 | F2 | review-finding:pr-3227-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3227-f3 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3227-f4 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3227-f5 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F6 | review-finding:pr-3227-f6 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -105,10 +107,37 @@ Review 6302721901 (`da2ce7`, an approval submitted 2026-12-11 16:50 UTC on the h
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3227#discussion_r4891024431
 
+### F5 - The description is out of date
+
+- PR number: 3227
+- Source review ID: 6303227298
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3227#pullrequestreview-6303227298
+- Concern: The description, which the merge tool copies into the merge commit, still said 15 new unit tests and 434 unit tests, did not mention the bytes path and did not list the audit record under the files.
+- Solution: Edited the pull request description (through the REST API): it now says 20 new tests in two modules and 439 unit tests, describes the bytes path, mentions the review round 1 answers and lists the audit record.
+- Current-tree verification: Read the body returned by the `PATCH repos/torrust/torrust-tracker/pulls/3227` call that set it, against the commit range of the branch. The description is not in the tree.
+- Resolution reference: pending
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F6 - A continuation line starts with a semicolon
+
+- PR number: 3227
+- Source review ID: 6303227298
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3227#discussion_r4891304338
+- Concern: A continuation line of the V1 section of the evidence file starts with a semicolon, so the item renders with a space before the semicolon.
+- Solution: Moved the semicolon onto the line above, after the closing backtick.
+- Current-tree verification: Read the first item of section V1 in `docs/issues/open/3219-key-validate-on-deserialize/manual-verification-evidence.md`.
+- Resolution reference: docs(issues): [#3219] close the gap before a semicolon in the evidence file
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-11 16:56 UTC - Started audit. Review 6302721901 (`da2ce7`, submitted 2026-12-11 16:50 UTC) triaged into F1 to F4; all four fixed in local commits, nothing pushed or replied to yet. The macOS build job of the head was cancelled with no failed step; it is not a finding.
 - 2026-12-11 17:01 UTC - Round 1: pushed the fixes of F1 to F4 with the commit `docs(pr-reviews): [#3219] start the review audit of PR 3227` as head, replied on the four threads and resolved them (`resolveReviewThread` returned `isResolved: true` for each).
+- 2026-12-11 17:25 UTC - Round 2: review 6303227298 (`da2ce7`, an approval submitted 2026-12-11 17:23 UTC, found by the poller) triaged into F5 and F6. F6 fixed in a local commit; the description of F5 was edited. Nothing pushed or replied to yet for this round.
 
 ## Completion Rules
 
