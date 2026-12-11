@@ -48,10 +48,10 @@ One row for each independent concern, from the review of da2ce7 (review 62997603
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3222-f1 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3222-f2 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3222-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3222-f4 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3222-f1 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3222-f2 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3222-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3222-f4 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -64,9 +64,9 @@ One row for each independent concern, from the review of da2ce7 (review 62997603
 - Concern: T2, the template bullet of In Scope and the Verified by of T1 omitted decision 9 and AC7 although T3 and AC7 carry it, and the description said T1 to T3 changed.
 - Solution: T2 now lists the optional Decision history section and AC7 as its check, T1 lists AC7, and the template bullet names the Decision history placement.
 - Current-tree verification: Read T1, T2, T3 and the In Scope bullets in the spec: decision 9 and AC7 appear in each.
-- Resolution reference: docs(issues): [ADR maintenance] address da2ce7 review of PR 3222 on decision 9, branch and source
+- Resolution reference: docs(pr-reviews): [PR 3222] add review audit record
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3222#discussion_r4888667942
 
 ### F2 - `branch:` names the implementation branch, not the spec-only branch
 
@@ -77,9 +77,9 @@ One row for each independent concern, from the review of da2ce7 (review 62997603
 - Concern: The frontmatter `branch:` was the implementation branch name; the create-issue skill sets the -spec branch for a spec-only PR.
 - Solution: `branch:` is now `3186-maintain-adrs-by-amending-or-superseding-spec`.
 - Current-tree verification: Read the frontmatter of the spec; `git branch --show-current` prints the same name.
-- Resolution reference: docs(issues): [ADR maintenance] address da2ce7 review of PR 3222 on decision 9, branch and source
+- Resolution reference: docs(pr-reviews): [PR 3222] add review audit record
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3222#discussion_r4888668318
 
 ### F3 - "in this session" gives the confirmation no source a reader can find
 
@@ -90,9 +90,9 @@ One row for each independent concern, from the review of da2ce7 (review 62997603
 - Concern: The confirmation of decisions 7 and 8 and decision 9 cited a session that no reader can find.
 - Solution: A PR comment on #3222 quotes the maintainer's answer, and the spec cites its URL.
 - Current-tree verification: Read decision 7 to 9 intro in the spec and the comment https://github.com/torrust/torrust-tracker/pull/3222#issuecomment-7622591907.
-- Resolution reference: docs(issues): [ADR maintenance] address da2ce7 review of PR 3222 on decision 9, branch and source
+- Resolution reference: docs(pr-reviews): [PR 3222] add review audit record
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3222#discussion_r4888668676
 
 ### F4 - The records spec calls an open/ spec "the draft spec"
 
@@ -103,14 +103,16 @@ One row for each independent concern, from the review of da2ce7 (review 62997603
 - Concern: The sentence called the moved spec a draft and kept a reason for a path that no longer holds.
 - Solution: The sentence says "the spec" and links it.
 - Current-tree verification: Read the sentence in docs/issues/drafts/repository-records-over-github-comments/ISSUE.md: it links ../../open/3186-.../ISSUE.md.
-- Resolution reference: docs(issues): [ADR maintenance] address da2ce7 review of PR 3222 on decision 9, branch and source
+- Resolution reference: docs(pr-reviews): [PR 3222] add review audit record
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3222#discussion_r4888669100
 
 ## Processing Log
 
 - 2026-12-11 13:52 UTC - Started audit before the first reply. Review 6299356915 by `claude[bot]` is not from a listed reviewer account and was not processed; the maintainer is told.
 - 2026-12-11 13:52 UTC - CodeRabbit comment 7621815733 is a review-limit notice (no review was done) and carries no finding; the only review is da2ce7's.
+- 2026-12-11 13:57 UTC - Fixes and this audit pushed (after "docs(pr-reviews): [PR 3222] add review audit record"); replied to F1 to F4 and recorded the reply URLs. The threads are resolved after the validator runs.
+- 2026-12-11 13:59 UTC - Correction: the replies to F1 to F4 cite a commit subject that was never created (the first commit attempt failed and its staged fixes went into the audit commit). The Resolution reference of F1 to F4 was rewritten in place to "docs(pr-reviews): [PR 3222] add review audit record", and the PR conversation comment https://github.com/torrust/torrust-tracker/pull/3222#issuecomment-7622793899 states the correction for all four findings.
 
 ## Completion Rules
 
