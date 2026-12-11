@@ -53,8 +53,8 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 | F1 | review-finding:pr-3250-f1 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F2 | review-finding:pr-3250-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3250-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F4 | review-finding:pr-3250-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3250-f5 | da2ce7 | Minor | correctness | RE_RAISE_OF:F3 | FIXED | OPEN |
+| F4 | review-finding:pr-3250-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3250-f5 | da2ce7 | Minor | correctness | RE_RAISE_OF:F3 | FIXED | RESOLVED |
 | F6 | review-finding:pr-3250-f6 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
@@ -109,7 +109,7 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 - Current-tree verification: `rg -n "so their paths are under" docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md` prints nothing (exit code 1), run at this commit.
 - Resolution reference: docs(issues): say in the scrape-cap spec that the spec of #3169 is archived
 - Follow-up PR URL: NA
-- Reply URL: NA until the reply is posted
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895372516
 
 ### F5 - The F1 check does print something
 
@@ -122,7 +122,7 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 - Current-tree verification: see F3 and F1; the anchored pattern prints nothing at this commit.
 - Resolution reference: docs(pr-reviews): record the real output of the verification checks of PR #3250
 - Follow-up PR URL: NA
-- Reply URL: NA until the reply is posted
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895372743
 
 ### F6 - The description omits what the draft spec change covers
 
@@ -133,9 +133,9 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 - Concern: The "Files touched" section of the PR description says one link changes in each of the three specs and omits the audit record, but the draft spec also changes task T0, a risk line, a checkpoint, a background sentence and its log. The merge tool copies the description into the merge commit.
 - Solution: The description is edited to name the audit record and to say what changed in each of the three specs.
 - Current-tree verification: the live description of https://github.com/torrust/torrust-tracker/pull/3250 lists the audit record and the edits of the draft spec.
-- Resolution reference: NA until the reply is posted
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3250#issuecomment-7638994511
 - Follow-up PR URL: NA
-- Reply URL: NA until the reply is posted
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3250#issuecomment-7638994511
 
 ## Processing Log
 
@@ -146,6 +146,7 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 - 2026-12-11 23:16 UTC - Review 6308151595 (`coderabbitai[bot]`, COMMENTED, one inline finding F3) is right: the verification lines of F1 and F2 were written without running the commands. Corrected in the rows above, with the output of the commands as run.
 - 2026-12-11 23:19 UTC - Pushed the F3 correction, replied on the thread (https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895180546) and resolved it.
 - 2026-12-11 23:37 UTC - I had read only the first of the three inline comments of review 6308026937 from the poller event; the other two threads (F4 and F5) and the body finding F6 were found when I listed the review threads. Correction: all four findings of the review are now recorded here and handled.
+- 2026-12-11 23:41 UTC - Pushed the F4 fix, edited the description (F6), replied on the F4 and F5 threads (https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895372516, https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895372743) and on the conversation (https://github.com/torrust/torrust-tracker/pull/3250#issuecomment-7638994511), and resolved both threads.
 
 ## Completion Rules
 
