@@ -33,6 +33,10 @@ semantic-links:
 >
 > **Amended on 2026-12-03 (issue #2842 follow-up for `num_want`).** The decision stands. Rule 3 now says how
 > evidence is weighed. See [Amendments](#amendments).
+>
+> **Amended on 2026-12-11 (issue #3187).** The decision stands. The inventory row for the announce event now names the
+> event set per protocol; on HTTP it includes the empty string (`event=`) beside the word `empty`, both
+> specification-allowed. See [Amendments](#amendments).
 
 ## Scope
 
