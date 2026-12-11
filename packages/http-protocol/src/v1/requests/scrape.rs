@@ -14,8 +14,11 @@ const INFO_HASH: &str = "info_hash";
 
 /// The maximum number of `info_hash` params kept from an HTTP scrape request.
 ///
-/// An abuse-mitigation policy value that bounds the work of one request. Unlike
-/// UDP, HTTP has no transport reason for a limit. Params past the limit,
+/// An abuse-mitigation policy value that bounds the decoding and the lookup
+/// work of one request. It does not bound the parsing of the query: every
+/// param of the query is parsed before this limit applies, and the HTTP
+/// server's limit on the request head is what bounds that. Unlike UDP, HTTP
+/// has no transport reason for a limit. Params past the limit,
 /// duplicates included, are ignored without being decoded; the request is
 /// still served and [`Scrape::truncated`] reports the fact. A per-request cap
 /// does not replace rate limiting: parallel requests bypass it.
