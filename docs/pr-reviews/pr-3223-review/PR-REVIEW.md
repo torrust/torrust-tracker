@@ -45,8 +45,8 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 | F7 | review-finding:pr-3223-f7 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3223-f8 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3223-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
-| F10 | review-finding:pr-3223-f10 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
-| F11 | review-finding:pr-3223-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F10 | review-finding:pr-3223-f10 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3223-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -178,7 +178,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Current-tree verification: `grep -c "^test " docs/issues/open/3173-num-want-parity/evidence/mutation-run-peers-wanted.txt` prints 26 (25 tests and the result line) and `grep -c "\.\.\. FAILED"` prints 4; `grep -n "mutation-run-peers-wanted" docs/issues/open/3173-num-want-parity/ISSUE.md` finds the link; `git diff packages/udp-core/src/peer_builder.rs` is empty.
 - Resolution reference: docs(issues): recapture the mutation run with the full filter, name its code state and link it from the spec (#3173)
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889562367
 
 ### F11 - The max_peers_per_announce doc lacks the u32 bound
 
@@ -191,7 +191,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Current-tree verification: `sed -n 52,60p packages/primitives/src/announce.rs` shows the new wording; `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps -p torrust-tracker-primitives` exits 0; `git grep -n "never refused" -- packages tests` lists the sites above.
 - Resolution reference: docs(primitives): say the max_peers_per_announce cap never refuses what the wire type can carry (#3173)
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889562954
 
 ## Processing Log
 
@@ -204,6 +204,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - 2026-12-11 14:32 UTC - The round-2 commits were pushed in one push; replied on the seven threads (14:32:57 to 14:33:10 UTC), resolved all seven, ran `validate-audit-record.py` (`failures: 0`, 9 rows). A fresh GraphQL fetch shows every thread resolved and none unresolved. The head moved, so the maintainer's earlier `ACK` no longer names the head and needs renewing.
 - 2026-12-11 15:01 UTC - Review 6300959668 arrived (da2ce7, approving, two nits F10 and F11).
 - 2026-12-11 15:04 UTC - F10 and F11 checked against the current tree and fixed in two commits; audit rows added before the push; replies follow the push.
+- 2026-12-11 15:08 UTC - The round-3 commits were pushed in one push; replied on both threads, resolved both, ran `validate-audit-record.py` (`failures: 0`, 11 rows). A fresh GraphQL fetch shows every thread resolved. The head moved again, so any earlier `ACK` no longer names it.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
