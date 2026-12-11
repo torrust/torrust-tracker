@@ -62,11 +62,12 @@ outside the diff, F1.
 - Current-tree verification: `rg -n "BLOCKED|before #3169 merges|Blocked on #3169" docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md` prints nothing.
 - Resolution reference: docs(issues): unblock task T0 of the non-zero port spec after #3169 merged
 - Follow-up PR URL: NA
-- Reply URL: NA until the reply is posted
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3250#issuecomment-7637212793
 
 ## Processing Log
 
 - 2026-12-11 22:32 UTC - Started audit for review 6307661417. Applied F1 to the draft spec this PR already touches for a link. The finding says to revise the names to the merged ones; T0 does that, because the maintainer's decisions of that spec are still open.
+- 2026-12-11 22:35 UTC - Pushed the fix and replied on the PR conversation, because the finding sits in the review body and has no thread: https://github.com/torrust/torrust-tracker/pull/3250#issuecomment-7637212793
 
 ## Completion Rules
 
