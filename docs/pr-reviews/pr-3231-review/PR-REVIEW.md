@@ -44,7 +44,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-One row for each independent concern, from the reviews of `coderabbitai[bot]` (review 6303404030) and da2ce7 (reviews 6304130218 and 6305465057).
+One row for each independent concern, from the reviews of `coderabbitai[bot]` (review 6303404030) and da2ce7 (reviews 6304130218 and 6305465057), and `coderabbitai[bot]` (review 6305709582).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -62,6 +62,8 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 | F12 | review-finding:pr-3231-f12 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 | F13 | review-finding:pr-3231-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3231-f14 | da2ce7 | Suggestion | metadata | ORIGINAL | FOLLOW_UP | OPEN |
+| F15 | review-finding:pr-3231-f15 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3231-f16 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -247,13 +249,41 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893188291
 
+### F15 - The REST address is not pinned independently
+
+- PR number: 3231
+- Source review ID: 6305709582
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893285909
+- Concern: The REST torrent resource test builds its expected peer with the same `from_domain_peer` it checks, so a wrong `Display` of the new address type could pass it while changing the REST address; the JSON test checks serialization, not `Display`.
+- Solution: AC7 and T3 now add a REST adapter test that asserts literal `peer_addr` strings for an IPv4 and an IPv6 peer, written in the test and not computed by `from_domain_peer`.
+- Current-tree verification: `torrent_resource_should_be_converted_from_torrent_info` in `packages/rest-api-runtime-adapter/src/v1/conversion.rs` expects `from_domain_peer(sample_peer())`; no REST test asserts a literal address string; read AC7 and T3 in the spec.
+- Resolution reference: docs(issues): pin literal REST peer addresses in the peer port spec
+- Follow-up PR URL: NA
+- Reply URL: pending-F15
+
+### F16 - The round 2 log entry still holds a branch commit id
+
+- PR number: 3231
+- Source review ID: 6305709582
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893285920
+- Concern: The F11 correction kept the round 2 entry as written, so the record still holds a PR-branch commit id, which the open-pull-request commit-id check reports.
+- Solution: The round 2 entry is rewritten in place: the commit id is replaced by the commit subject. A correction entry records the rewrite. The commit-id check now prints nothing.
+- Current-tree verification: Ran the commit-id check of the open-pull-request skill against `torrust/develop`: empty output.
+- Resolution reference: docs(pr-reviews): [PR 3231] audit review round 4
+- Follow-up PR URL: NA
+- Reply URL: pending-F16
+
 ## Processing Log
 
 - 2026-12-11 17:37 UTC - Started audit before the first reply. Review 6303333610 by `claude[bot]` is a notice that automated review is disabled for forks, from an account that is not a listed reviewer; not processed, and the maintainer is told. CodeRabbit comment 7628976701 is its "review in progress" placeholder and carries no finding.
 - 2026-12-11 17:41 UTC - Fix and audit pushed (after "docs(pr-reviews): [PR 3231] add review audit record"); replied to F1 and recorded its reply URL. The thread is resolved after the validator runs.
-- 2026-12-11 18:29 UTC - Round 2: da2ce7 approved head 7af3ec0a7 (review 6304130218) with seven non-blocking findings, F2 to F8. Fixes and audit pushed (after "docs(pr-reviews): [PR 3231] audit review round 2"); replied to F2 to F7 on their threads and to F8 (a review-body finding, no thread) in a PR conversation comment; recorded the reply URLs. This push makes the ACKs of josecelano and da2ce7 on 7af3ec0a7 stale; the maintainer is told.
+- 2026-12-11 18:29 UTC - Round 2: da2ce7 approved head "docs(pr-reviews): [PR 3231] record the round 1 reply" (review 6304130218) with seven non-blocking findings, F2 to F8. Fixes and audit pushed (after "docs(pr-reviews): [PR 3231] audit review round 2"); replied to F2 to F7 on their threads and to F8 (a review-body finding, no thread) in a PR conversation comment; recorded the reply URLs. This push makes the ACKs of josecelano and da2ce7 on that head stale; the maintainer is told.
 - 2026-12-11 19:58 UTC - Correction (F11): the round 2 entry above names a head by its branch commit id. That head is the commit "docs(pr-reviews): [PR 3231] record the round 1 reply"; both the approved head and the head whose ACKs went stale are that commit. The entry is kept as written.
 - 2026-12-11 19:58 UTC - Round 3: da2ce7 approved the head "docs(issues): record the maintainer's decisions on the peer port spec" (review 6305465057) with six non-blocking findings, F9 to F14. F5's verification command is corrected in place (F12). F14 needs a comment by the maintainer and stays open. Fixes and audit pushed (after "docs(pr-reviews): [PR 3231] audit review round 3"); replied on each thread and recorded the reply URLs. This push makes the ACKs of josecelano and da2ce7 on that head stale; the maintainer is told.
+- 2026-12-11 20:11 UTC - Correction (F16): the round 2 entry was rewritten in place. Its two branch commit ids were replaced by the commit subject "docs(pr-reviews): [PR 3231] record the round 1 reply" and by "that head", because the open-pull-request skill forbids a PR-branch commit id in a durable record. This supersedes the F11 correction's choice to keep the entry as written.
+- 2026-12-11 20:11 UTC - Round 4: `coderabbitai[bot]` review 6305709582 with two findings, F15 and F16, both fixed. Fixes and audit pushed (after "docs(pr-reviews): [PR 3231] audit review round 4"); replied on each thread and recorded the reply URLs.
 
 ## Completion Rules
 
