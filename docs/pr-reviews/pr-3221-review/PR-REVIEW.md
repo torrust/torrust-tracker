@@ -46,7 +46,7 @@ Review 6298818747 (`claude[bot]`) only says that automated review is disabled fo
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3221-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3221-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -61,11 +61,12 @@ Review 6298818747 (`claude[bot]`) only says that automated review is disabled fo
 - Current-tree verification: Read the last bullet of `Bug-Fix Process` in `docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md` and the `Final recheck` section of `manual-verification-evidence.md` in the same folder.
 - Resolution reference: docs(issues): [#3219] require the original reproduction in the final recheck
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3221#discussion_r4887978859
 
 ## Processing Log
 
-- 2026-12-11 12:53 UTC - Started audit (review 6298889215 arrived at 12:48 UTC). F1 fixed in a local commit, not yet pushed or replied to.
+- 2026-12-11 12:53 UTC - Started audit (review 6298889215 arrived at 12:48 UTC). F1 fixed in a local commit.
+- 2026-12-11 12:56 UTC - Pushed the fix (head `ba2aac7cf`) and replied on the F1 thread. The thread was already resolved by `coderabbitai[bot]` when read (the bot account cannot resolve: `viewerCanResolve` is `false`).
 
 ## Completion Rules
 
