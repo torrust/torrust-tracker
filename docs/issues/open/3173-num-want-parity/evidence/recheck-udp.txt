@@ -1,0 +1,37 @@
+$ seed four peers over UDP (ports 7001-7004)
+$ ./target/debug/tracker_client udp announce 127.0.0.1:16979 9c38422213e30bff212b30c360d26f9a02136422 --peer-id=-qB00000000000000001 --port 7001 --event started --left 100
+{"AnnounceIpv4":{"transaction_id":-888840697,"announce_interval":120,"leechers":1,"seeders":0,"peers":[]}}
+
+$ ./target/debug/tracker_client udp announce 127.0.0.1:16979 9c38422213e30bff212b30c360d26f9a02136422 --peer-id=-qB00000000000000002 --port 7002 --event started --left 100
+{"AnnounceIpv4":{"transaction_id":-888840697,"announce_interval":120,"leechers":2,"seeders":0,"peers":["127.0.0.1:7001"]}}
+
+$ ./target/debug/tracker_client udp announce 127.0.0.1:16979 9c38422213e30bff212b30c360d26f9a02136422 --peer-id=-qB00000000000000003 --port 7003 --event started --left 100
+{"AnnounceIpv4":{"transaction_id":-888840697,"announce_interval":120,"leechers":3,"seeders":0,"peers":["127.0.0.1:7001"]}}
+
+$ ./target/debug/tracker_client udp announce 127.0.0.1:16979 9c38422213e30bff212b30c360d26f9a02136422 --peer-id=-qB00000000000000004 --port 7004 --event started --left 100
+{"AnnounceIpv4":{"transaction_id":-888840697,"announce_interval":120,"leechers":4,"seeders":0,"peers":["127.0.0.1:7001"]}}
+
+$ fifth peer, UDP, num_want in 0 -1 -2 -2147483648 1
+$ ./target/debug/tracker_client udp announce 127.0.0.1:16979 9c38422213e30bff212b30c360d26f9a02136422 --peer-id=-qB00000000000000009 --port 7009 --left 100 --peers-wanted=0
+{"AnnounceIpv4":{"transaction_id":-888840697,"announce_interval":120,"leechers":5,"seeders":0,"peers":[]}}
+
+$ ./target/debug/tracker_client udp announce 127.0.0.1:16979 9c38422213e30bff212b30c360d26f9a02136422 --peer-id=-qB00000000000000009 --port 7009 --left 100 --peers-wanted=-1
+{"AnnounceIpv4":{"transaction_id":-888840697,"announce_interval":120,"leechers":5,"seeders":0,"peers":["127.0.0.1:7001","127.0.0.1:7002","127.0.0.1:7003","127.0.0.1:7004"]}}
+
+$ ./target/debug/tracker_client udp announce 127.0.0.1:16979 9c38422213e30bff212b30c360d26f9a02136422 --peer-id=-qB00000000000000009 --port 7009 --left 100 --peers-wanted=-2
+{"Error":{"transaction_id":-888840697,"message":"Invalid announce request: `num_want` must be -1 (the default) or not negative, got -2"}}
+
+$ ./target/debug/tracker_client udp announce 127.0.0.1:16979 9c38422213e30bff212b30c360d26f9a02136422 --peer-id=-qB00000000000000009 --port 7009 --left 100 --peers-wanted=-2147483648
+{"Error":{"transaction_id":-888840697,"message":"Invalid announce request: `num_want` must be -1 (the default) or not negative, got -2147483648"}}
+
+$ ./target/debug/tracker_client udp announce 127.0.0.1:16979 9c38422213e30bff212b30c360d26f9a02136422 --peer-id=-qB00000000000000009 --port 7009 --left 100 --peers-wanted=1
+{"AnnounceIpv4":{"transaction_id":-888840697,"announce_interval":120,"leechers":5,"seeders":0,"peers":["127.0.0.1:7001"]}}
+
+$ a stopped announce that wants no peers (M3: what a real client sends when it leaves)
+$ ./target/debug/tracker_client udp announce 127.0.0.1:16979 9c38422213e30bff212b30c360d26f9a02136422 --peer-id=-qB00000000000000009 --port 7009 --left 100 --event stopped --peers-wanted=0
+{"AnnounceIpv4":{"transaction_id":-888840697,"announce_interval":120,"leechers":4,"seeders":0,"peers":[]}}
+
+$ the same swarm afterwards, from a new peer asking for everyone (the stopped peer must be gone)
+$ ./target/debug/tracker_client udp announce 127.0.0.1:16979 9c38422213e30bff212b30c360d26f9a02136422 --peer-id=-qB00000000000000010 --port 7010 --left 100 --peers-wanted=-1
+{"AnnounceIpv4":{"transaction_id":-888840697,"announce_interval":120,"leechers":5,"seeders":0,"peers":["127.0.0.1:7001","127.0.0.1:7002","127.0.0.1:7003","127.0.0.1:7004"]}}
+

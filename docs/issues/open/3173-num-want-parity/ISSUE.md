@@ -9,7 +9,7 @@ github-issue: 3173
 spec-path: docs/issues/open/3173-num-want-parity/ISSUE.md
 branch: "3173-num-want-parity"
 related-pr: null
-last-updated-utc: "2026-12-11 13:12"
+last-updated-utc: "2026-12-11 13:18"
 semantic-links:
   skill-links:
     - create-issue
@@ -365,7 +365,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T3 | DONE | UDP fallible conversion | Implement D1 to D3 in `udp-core`; remove `PeersWanted::from_client_request`. The refusal is a new `FromRequestError` variant carried by the existing `UdpAnnounceError::InvalidAnnounceRequest`, **not** a new `UdpAnnounceError` variant: `UdpAnnounceError` is `#[non_exhaustive]` and `udp-server` maps unknown variants to an internal failure (`packages/udp-server/src/error.rs`, `_ => internal_failure(..)`; `packages/udp-server/src/event.rs`, `unknown => Self::InternalServer(..)`), while `InvalidAnnounceRequest` already maps to the bad-request text and event, as for the negative byte counts. The text names the field and the value and holds no source path. |
 | T4 | DONE | HTTP verification | No HTTP production change (D4 keeps rejecting `numwant=-1`). Confirm the `numwant=0` behavior and the refusals of `-1` and `-2` with the new tests. |
 | T5 | DONE | Documentation | Fix the `udp-server` notice, the `numwant` row in the `axum-http-server` crate docs, and the `PeersWanted` and `AnnouncePolicy` doc comments; add the DEC-10 note; update the ADR inventory row. No register row: D2 and D4 chose rejection. |
-| T6 | TODO | Verification and close-out | Green tests, like-for-like recheck of the reproduction, `linter all`, acceptance review, completion review. |
+| T6 | IN_PROGRESS | Verification and close-out | Green tests, like-for-like recheck of the reproduction, `linter all`, acceptance review, completion review. |
 
 ## Commit Points
 
@@ -411,6 +411,7 @@ commit with GPG.
 - 2026-12-11 13:06 UTC - Claude Code (Sonnet 5.5) - Implementation started on branch `3173-num-want-parity`: T2 done, the red tests for every layer and the red runs recorded - `evidence/red-tests-before-the-fix.txt`, `tests/num_want_parity.rs`
 - 2026-12-11 13:10 UTC - Claude Code (Sonnet 5.5) - T3 done: `udp-core` converts `num_want` in `peer_builder::peers_wanted` (`-1` is the default, `0` is zero peers, below `-1` is refused with `FromRequestError::PeersWantedBelowDefault`) before the whitelist check; `PeersWanted::from_client_request` is removed; the red tests are green - `packages/udp-core/src/peer_builder.rs`, `packages/udp-core/src/services/announce.rs`, `packages/tracker-core/src/announce_handler.rs`
 - 2026-12-11 13:12 UTC - Claude Code (Sonnet 5.5) - T4 done (no HTTP production change; the new HTTP tests pass: `numwant=0` gives no peers, every negative value is refused). T5 done: the `udp-server` notice, the `axum-http-server` `numwant` row, the `PeersWanted` and `AnnouncePolicy` doc comments, the DEC-10 note, the ADR inventory row and its Amendments entry - `packages/udp-server/src/lib.rs`, `packages/axum-http-server/src/lib.rs`, `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
+- 2026-12-11 13:18 UTC - Claude Code (Sonnet 5.5) - T6 manual recheck done: V2 (UDP and HTTP like-for-like, Fixed) and V3 (aria2 `stopped` with `numwant=0`, Verified) recorded in `manual-verification-evidence.md`; evidence files in `evidence/recheck-*.txt`
 
 ## Acceptance Criteria
 
@@ -448,9 +449,9 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1 | Reproduce the zero disagreement before the fix | Run the tracker (`run-tracker-locally`); announce four leechers over UDP to one torrent; announce a fifth peer over UDP with `num_want = 0`, then a sixth peer over HTTP with `numwant=0` (the V1 steps) | Before: UDP lists peers, HTTP lists none. After: both list none | IN_PROGRESS (before-fix run done, Reproduced) | `manual-verification-evidence.md` section V1; the after-fix recheck adds its own section |
-| M2 | Default and negative values over UDP | Same swarm; UDP announces with `num_want` of `-1`, `-2` and `i32::MIN` | `-1` lists peers; `-2` and `i32::MIN` get an error packet | IN_PROGRESS (before-fix run done in V1: `-2` and `i32::MIN` were accepted) | `manual-verification-evidence.md` section V1; the after-fix recheck adds its own section |
-| M3 | A real client on `stopped` | Start and stop a real client (for example Transmission or qBittorrent) against the local tracker over UDP | The `stopped` announce succeeds, the peer is removed, the response holds no peers | TODO | `manual-verification-evidence.md` section V3 |
+| M1 | Reproduce the zero disagreement before the fix | Run the tracker (`run-tracker-locally`); announce four leechers over UDP to one torrent; announce a fifth peer over UDP with `num_want = 0`, then a sixth peer over HTTP with `numwant=0` (the V1 steps) | Before: UDP lists peers, HTTP lists none. After: both list none | DONE (before: Reproduced; after: Fixed) | `manual-verification-evidence.md` sections V1 and V2 |
+| M2 | Default and negative values over UDP | Same swarm; UDP announces with `num_want` of `-1`, `-2` and `i32::MIN` | `-1` lists peers; `-2` and `i32::MIN` get an error packet | DONE (before: `-2` and `i32::MIN` accepted; after: error packet) | `manual-verification-evidence.md` sections V1 and V2 |
+| M3 | A real client on `stopped` | Start and stop a real client (for example Transmission or qBittorrent) against the local tracker over UDP | The `stopped` announce succeeds, the peer is removed, the response holds no peers | DONE (aria2, over HTTP: it has no UDP tracker support; the UDP case is in V2) | `manual-verification-evidence.md` section V3 |
 
 Notes: manual verification is mandatory and is a real use of the tracker, not a rerun of the
 automated tests. Record the toolchain or runtime for every command result. Create
@@ -465,15 +466,15 @@ None planned.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1 | TODO | {test/log/PR link} |
-| AC2 | TODO | {test/log/PR link} |
-| AC3 | TODO | {test/log/PR link} |
-| AC4 | TODO | {test/log/PR link} |
-| AC5 | TODO | {test/log/PR link} |
-| AC6 | TODO | {test/log/PR link} |
-| AC7 | TODO | {test/log/PR link} |
-| AC8 | TODO | {test/log/PR link} |
-| AC9 | TODO | {test/log/PR link} |
+| AC1 | TODO | `it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers` (udp-core, udp-server), `should_return_no_peers_but_the_swarm_counts_when_numwant_is_zero` (axum-http-server), `tests/num_want_parity.rs`; V2 (for the task reviewer to confirm) |
+| AC2 | TODO | `it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm_and_the_tracker_limit`, `an_absent_numwant_over_http_gives_the_same_answer_as_the_default_num_want_over_udp`; V2 (for the task reviewer to confirm) |
+| AC3 | TODO | `it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_*` (udp-core), the udp-server contract test and the `error.rs` text test; V2 (for the task reviewer to confirm) |
+| AC4 | TODO | the rstest cases for `i32::MAX`/`u32::MAX` in udp-core and http-core; `tests/num_want_parity.rs` (for the task reviewer to confirm) |
+| AC5 | TODO | `peer_builder::peers_wanted` in `packages/udp-core/src/peer_builder.rs`; `from_client_request` removed (`grep` finds none) (for the task reviewer to confirm) |
+| AC6 | TODO | `tests/num_want_parity.rs` (for the task reviewer to confirm) |
+| AC7 | TODO | commit "docs(announce): fix the stale num_want and numwant documentation (#3173)" (for the task reviewer to confirm) |
+| AC8 | TODO | same commit: ADR inventory row and Amendments entry; no register row (for the task reviewer to confirm) |
+| AC9 | TODO | red-test record `evidence/red-tests-before-the-fix.txt`, the record of the test plan in this spec, counterpart comments in each layer's tests (for the task reviewer to confirm) |
 
 ## Risks and Trade-offs
 
