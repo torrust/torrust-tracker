@@ -42,8 +42,8 @@ when that resolved address is a loopback address and the listener sets `network.
 `network.external_ip` replaces it. A valid IPv4 or IPv6
 literal is used only when the HTTP tracker sets `use_ip_from_query_string = true`, and is rejected
 (`PeerIpOverrideDisabled`) when it is off. Today, when a request repeats the `ip` parameter, only its
-first value is read and validated as above; later values are not read, but the query as a whole must
-still be well formed. Issue [#3234](https://github.com/torrust/torrust-tracker/issues/3234) decided to reject a repeated scalar announce parameter, `ip`
+first value is read and validated as above; later values are not decoded or validated, and the query
+parser only requires every parameter to be a name and a value separated by exactly one `=`. Issue [#3234](https://github.com/torrust/torrust-tracker/issues/3234) decided to reject a repeated scalar announce parameter, `ip`
 included. The restriction is documented in the module doc-comments.
 
 The rule that a malformed value is rejected unless recorded evidence shows that real clients need a
