@@ -280,6 +280,8 @@ F15 is CodeRabbit's reply 4890386196 (review 6302097772), written against the he
 - 2026-12-11 16:08 UTC - The fix commits of this round were pushed before the replies. Replied on the four comments, resolved the three open threads and recorded the reply URLs; the validator passes (14 rows, 0 failures).
 - 2026-12-11 16:12 UTC - Recorded F15 (CodeRabbit comment 4890386196, written against the head before the reply-URL commit), replied with where the validator result and F14's reply URL are, and ran the validator again.
 
+- 2026-12-11 17:12 UTC - Correction (da2ce7 review 6302435853): the 2026-12-11 16:05 UTC entry above was stamped one minute ahead of its own commit, dated 16:04:03Z; I wrote the time from an estimate instead of the clock. The entries of 16:08 and 16:12 UTC agree with their commits. Noted after the merge, in the follow-up PR for #2986.
+
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
 <!-- Copied verbatim into each audit record. -->
