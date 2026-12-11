@@ -7,7 +7,6 @@ semantic-links:
     - docs/adrs/README.md
     - docs/adrs/index.md
     - docs/templates/ADR.md
-    - docs/issues/open/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md
     - docs/adrs/20260830124000_place_adrs_by_decision_scope.md
     - "issue #3186"
 ---
@@ -29,8 +28,11 @@ only the `- Status: Superseded by` header, and
 location. Practice was not uniform:
 
 - banner quotes under the title (`20260603000000`, `20261021190318`, `20261111170611`);
-- inline dated notes and trailing `### Amendment` sections (`20260822094338`, `20261005145329`,
-  `20260612000000`, `20261118045443`);
+- one banner that links an `## Amendments` section placed before `## References`, the form this ADR
+  adopts (`20260821172000`, since 2026-12-09; `20261111170611`, which keeps its older banners and
+  has such a section since 2026-12-03);
+- inline dated notes, a trailing `### Amendment` section and an `### Amendment` subsection inside
+  the decision (`20260822094338`, `20261005145329`, `20260612000000`, `20261118045443`);
 - a new amending ADR plus an "Amended by" banner (`20260519000000`, amended by `20261106102632`
   and `20261124120307`);
 - `- Status:` headers for replaced or partly replaced ADRs (`20260902074438`, `20260420200013`,
@@ -59,8 +61,9 @@ Every in-place patch adds an entry to a `## Amendments` section.
   when the ADR has no `## References`.
 - **Entry:** the date (UTC, `YYYY-MM-DD`), the issue or PR, what changed, and why.
 - **Order:** oldest first; an entry is never rewritten or removed.
-- **Banner:** a one-line banner directly under the title says the ADR is amended and links to the
-  section.
+- **Banner:** a one-line banner under the title says the ADR is amended and links to the section.
+  When the ADR also has a `Status` line (decision 4), the `Status` line comes first and the banner
+  follows it.
 - **Content:** no secret, credential or personal data; not the full replaced text (the git history
   holds the diff, and the entry names the statement and the change in a sentence or two); no
   review discussion. It records the fact and the reason, not the process.
@@ -86,8 +89,9 @@ may change, and each change is logged.
 ### 4. Superseded ADRs
 
 An ADR that a new ADR replaces gets a `- Status: Superseded by [link]` line directly under its
-title, before any other text, so no reader takes it for valid. A partly replaced ADR gets
-`- Status: Partly superseded by [link]` and names the replaced part.
+title, before any other text (an amendment banner, if any, follows it), so no reader takes it for
+valid. A partly replaced ADR gets `- Status: Partly superseded by [link]` and names the replaced
+part; it still stands in part, so it can be amended.
 
 ### 5. Optional decision history
 
@@ -138,7 +142,4 @@ it then. The four index rows that already say `amended <date>` stay as they are.
 
 ## References
 
-- [Issue #3186](https://github.com/torrust/torrust-tracker/issues/3186) and its
-  [spec](../issues/open/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md)
-- [Place ADRs by Decision Scope](20260830124000_place_adrs_by_decision_scope.md)
-- [`create-adr` skill](../../.claude/skills/create-adr/SKILL.md)
+- [Issue #3186](https://github.com/torrust/torrust-tracker/issues/3186)

@@ -9,7 +9,7 @@ github-issue: 3186
 spec-path: docs/issues/open/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md
 branch: "3186-maintain-adrs-by-amending-or-superseding"
 related-pr: null
-last-updated-utc: "2026-12-11 16:21"
+last-updated-utc: "2026-12-11 17:26"
 semantic-links:
   skill-links:
     - create-issue
@@ -174,7 +174,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Automatic verification completed (`linter all`)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Implementation completion review recorded
+- [x] Implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
@@ -189,6 +189,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-11 13:14 UTC - Claude Code (Claude Sonnet 5.5) - The maintainer confirmed decisions 7 and 8 as written and asked for decision 9 (optional `Decision history` section, needed by issue #3175); scope, T1, T2, T3 and AC7 updated.
 - 2026-12-11 13:51 UTC - Claude Code (Claude Sonnet 5.5) - Review of PR #3222 (da2ce7): T1 and T2 carry decision 9 and AC7, the template scope names the `Decision history` placement, `branch:` is the `-spec` branch of PR #3222, and the maintainer's confirmation cites its record comment; see the [audit](../../../pr-reviews/pr-3222-review/PR-REVIEW.md).
 - 2026-12-11 16:21 UTC - Claude Code (Claude Sonnet 5.5) - Implemented T1 to T3 (ADR `20261211161701`, `create-adr` skill 1.1, README, index pointer, template); M1 and M2 recorded in `manual-verification-evidence.md`; `linter all` passes.
+
+- 2026-12-11 17:26 UTC - Claude Code (Claude Sonnet 5.5) - Round 1 (da2ce7, CodeRabbit): the banner goes after the `Status` line, the skill carries the collection of older notes and the start date of the ADR, V1 is redone against the text of ADR `20260716000000`, the acceptance rows return to `TODO` for the task reviewer, the completion review is recorded in `implementation-retrospective.md`.
 
 ## Acceptance Criteria
 
@@ -221,13 +223,13 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | DONE                   | ADR Agreement 1 (criterion and PR statement); M2. |
-| AC2   | DONE                   | ADR Agreement 2 with example; skill "Logging a patch"; M1. |
-| AC3   | DONE                   | ADR Agreement 3; skill "What may change". |
-| AC4   | DONE                   | ADR Agreement 4; skill "ADR Status"; M2. |
-| AC5   | DONE                   | `docs/adrs/README.md` "Maintaining an ADR"; index row and pointer. |
-| AC6   | DONE                   | ADR Agreement 7. |
-| AC7   | DONE                   | ADR Agreement 5; skill "Optional decision history"; `docs/templates/ADR.md`. |
+| AC1   | TODO                   | ADR Agreement 1 (criterion and PR statement); M2. |
+| AC2   | TODO                   | ADR Agreement 2 with example; skill "Logging a patch"; M1. |
+| AC3   | TODO                   | ADR Agreement 3; skill "What may change". |
+| AC4   | TODO                   | ADR Agreement 4; skill "ADR Status"; M2. |
+| AC5   | TODO                   | `docs/adrs/README.md` "Maintaining an ADR"; index row and pointer. |
+| AC6   | TODO                   | ADR Agreement 7. |
+| AC7   | TODO                   | ADR Agreement 5; skill "Optional decision history"; `docs/templates/ADR.md`. |
 
 ## Risks and Trade-offs
 
@@ -241,7 +243,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: [implementation-retrospective.md](implementation-retrospective.md)
 - After implementation, compare the result with this specification and record the outcome of that
   review in the progress log with evidence (the checks that ran and their results).
 - Create an issue-local `implementation-retrospective.md` (from

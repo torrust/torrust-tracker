@@ -1,6 +1,6 @@
 ---
 name: create-adr
-description: "Create an Architectural Decision Record: where it goes, its timestamp name and its index entry. Use when recording an architectural or design decision."
+description: "Create, amend or supersede an Architectural Decision Record: its place, name, index entry, patch log and status. Use when recording, changing or replacing an architectural or design decision."
 metadata:
   author: torrust
   version: "1.1"
@@ -100,15 +100,17 @@ Optional sections to add when relevant:
 Do **not** add a `- Status:` header by default. An ADR merged into `develop` or `main` is
 implicitly accepted — the PR review process is the acceptance gate.
 
-Only add a `- Status:` header for special terminal states, placed directly under the title, before
-any other text, so no reader takes a replaced ADR for valid:
+Only add a `- Status:` header for special states, placed directly under the title, before any other
+text (an amendment banner, if any, follows it), so no reader takes a replaced ADR for valid:
 
-- `- Status: Superseded by [ADR link]` — this decision has been replaced by a newer ADR.
-- `- Status: Partly superseded by [ADR link]` — name the replaced part.
+- `- Status: Superseded by [ADR link]` — this decision has been replaced by a newer ADR. This is
+  the terminal state.
+- `- Status: Partly superseded by [ADR link]` — name the replaced part. The ADR still stands in
+  part, so it is not terminal and can still be amended.
 - Additional states (e.g. `Deprecated`) may be introduced as needed.
 
-An amended ADR is not a terminal state; it carries a banner and an `Amendments` section instead
-(see [Maintaining an ADR](#maintaining-an-adr)).
+An amended ADR carries a banner and an `Amendments` section instead (see
+[Maintaining an ADR](#maintaining-an-adr)).
 
 ## Step-by-Step Process
 
@@ -170,8 +172,8 @@ same commit when practical.
 
 The rule is recorded in
 [Maintain ADRs by Amending in Place or Superseding](../../../docs/adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md).
-It applies to root and package-local collections and to ADRs merged after 2026-12-11; existing ADRs
-are left as history until they are next patched.
+It applies to root and package-local collections from the date that ADR merges. Existing ADRs are
+left as history: each gets an `Amendments` section the next time it is patched.
 
 ### Patch or supersede
 
@@ -183,9 +185,13 @@ are left as history until they are next patched.
 
 ### Logging a patch
 
-1. Add a one-line banner directly under the title: `> Amended: see [Amendments](#amendments).`
+1. Add a one-line banner under the title: `> Amended: see [Amendments](#amendments).` When the ADR
+   has a `Status` line, the banner goes after it.
 2. Add an entry to `## Amendments`, oldest first, immediately before `## References`, or as the last
-   section when the ADR has no `## References`. Create the section on the first patch.
+   section when the ADR has no `## References`. Create the section on the first patch, and in an
+   ADR that already has older amendment notes in another form (banners, inline notes, an
+   `### Amendment` section), collect them into it with their original dates, oldest first. Never
+   rewrite or remove an entry once it is logged.
 3. Each entry has the UTC date (`YYYY-MM-DD`), the issue or PR, what changed, and why. Name the
    statement and the change in a sentence or two. Do not include a secret, credential or personal
    data, the full replaced text (git holds the diff) or review discussion.

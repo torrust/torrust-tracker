@@ -78,9 +78,11 @@ supersession rules.
 An ADR merged into `develop` or `main` is **accepted**. The PR review process is the acceptance
 gate — no explicit `- Status: Accepted` or `- Status: Proposed` header is needed or written.
 
-A `- Status:` header appears in an ADR file only for special terminal states, for example:
+A `- Status:` header appears in an ADR file only for special states, for example:
 
 - `- Status: Superseded by [ADR link]` — this decision has been replaced by a newer ADR.
+- `- Status: Partly superseded by [ADR link]` — a named part has been replaced; the rest stands and
+  can be amended.
 
 Additional states (e.g. `Deprecated`) may be introduced as needed.
 

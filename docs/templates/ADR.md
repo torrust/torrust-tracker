@@ -45,7 +45,7 @@ earlier one). Place it immediately before `## Amendments`.
 ## Amendments
 
 Optional. Add it the first time the ADR is patched in place, with a banner under the title:
-`> Amended: see [Amendments](#amendments).` One entry per patch, oldest first: UTC date, issue or
+`> Amended: see [Amendments](#amendments).` (after the `Status` line when there is one). One entry per patch, oldest first: UTC date, issue or
 PR, what changed, why. Place it immediately before `## References`, or last when the ADR has no
 `## References`. See the [`create-adr` skill](../../.claude/skills/create-adr/SKILL.md#maintaining-an-adr).
 

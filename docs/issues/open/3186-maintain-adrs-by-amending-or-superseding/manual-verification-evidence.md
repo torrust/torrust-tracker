@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md
-last-updated-utc: "2026-12-11 16:21"
+last-updated-utc: "2026-12-11 17:26"
 ---
 
 # Manual Verification Evidence
@@ -26,18 +26,22 @@ was modified.
 ### V1 - Apply the rule to a real minimal patch
 
 - Goal: the skill alone yields a valid banner and entry.
-- Initial state: ADR `20260716000000` (announce `ip` parameter) has no `## Amendments` section and no
-  `## References` (checked with `grep -n '^## ' docs/adrs/20260716000000*.md`); the sibling issue
-  #3175 will patch it.
+- Initial state: ADR `20260716000000` (announce `ip` parameter) has the sections Context, Decision,
+  Considered Alternatives, Evidence from major trackers and Consequences, with no `## Agreement`,
+  no `## References` and no `## Amendments` (`grep -n '^## ' docs/adrs/20260716000000*.md`). Its
+  Decision says: "Non-IP values (including DNS names) are silently ignored; the tracker falls back
+  to the connection IP." The code already rejects such a value with a distinct failure reason;
+  the sibling issue #3175 aligns the ADR with that code. #3175 also plans to reject an empty `ip=`,
+  which the code at this head still accepts (`PeerIp::Empty` resolves to the client address in
+  `select_peer_ip_with_policy`); that part is a code change of #3175 and is not used here.
 - Status: `DONE`
 
 #### Steps Performed
 
 1. Read only the "Maintaining an ADR" section of the `create-adr` skill.
-2. Apply the criterion to the #3175 change (the ADR's text about an empty `ip=` no longer matches the code
-   that rejects it): the core decision (accept only IP addresses) stands, only a clause changes,
-   so patch in place.
-3. Draft the banner and the entry by the skill's format.
+2. Apply the criterion to the stale statement: the core decision (accept only IP addresses) stands
+   and only a clause about what happens to a non-IP value changes, so patch in place.
+3. Draft the banner and the entry by the skill's format, against the ADR's own text.
 
 #### Observed Result
 
@@ -46,9 +50,10 @@ was modified.
 
 ## Amendments
 
-- 2026-12-11, [issue #3175](https://github.com/torrust/torrust-tracker/issues/3175): the
-  Agreement's statement about an empty `ip=` now matches the code that rejects it. The decision to
-  accept only IP addresses is unchanged.
+- 2026-12-11, [issue #3175](https://github.com/torrust/torrust-tracker/issues/3175): the Decision and
+  the Consequences no longer say that non-IP values are silently ignored; they say the request is
+  rejected with a distinct failure reason, as the code does. The decision to accept only IP
+  addresses is unchanged.
 ```
 
 Placement: the ADR has no `## References`, so the section goes last (skill step 2).
