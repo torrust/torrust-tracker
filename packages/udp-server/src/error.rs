@@ -386,6 +386,18 @@ mod tests {
         }
 
         #[test]
+        fn it_should_name_the_num_want_field_and_value_when_the_number_of_peers_wanted_is_below_the_default() {
+            let error = Error::from(UdpAnnounceError::InvalidAnnounceRequest {
+                source: FromRequestError::PeersWantedBelowDefault { value: -2 },
+            });
+
+            assert_eq!(
+                error.client_message(request_id()),
+                "Invalid announce request: `num_want` must be -1 (the default) or not negative, got -2"
+            );
+        }
+
+        #[test]
         fn it_should_keep_the_negative_byte_count_text() {
             let error = Error::from(UdpAnnounceError::InvalidAnnounceRequest {
                 source: FromRequestError::NegativeNumberOfBytes {

@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 use torrust_info_hash::InfoHash;
 use torrust_net_primitives::service_binding::ServiceBinding;
-use torrust_tracker_core::announce_handler::{AnnounceHandler, PeersWanted};
+use torrust_tracker_core::announce_handler::AnnounceHandler;
 use torrust_tracker_core::error::{AnnounceError, WhitelistError};
 use torrust_tracker_core::whitelist;
 use torrust_tracker_primitives::peer::PeerAnnouncement;
@@ -87,6 +87,7 @@ impl AnnounceService {
     ///
     /// - Cookie validation fails and `validate_cookie` is `true`.
     /// - `left`, `uploaded` or `downloaded` is negative.
+    /// - `num_want` is negative and is not `-1`.
     /// - The tracker is running in listed mode and the torrent is not in the
     ///   whitelist.
     ///
@@ -107,13 +108,14 @@ impl AnnounceService {
 
         let remote_client_ip = client_socket_addr.ip();
 
+        // Refuse a malformed value before anything else is looked at, so that a bad `num_want` is not
+        // answered with whether the torrent is whitelisted.
         let mut peer = peer_builder::from_request(request, &remote_client_ip)?;
+        let peers_wanted = peer_builder::peers_wanted(request.peers_wanted)?;
 
         let info_hash = InfoHash::from(request.info_hash.0);
 
         self.authorize(&info_hash).await?;
-
-        let peers_wanted = PeersWanted::from_client_request(i32::from(request.peers_wanted.0));
 
         let announce_data = self
             .announce_handler

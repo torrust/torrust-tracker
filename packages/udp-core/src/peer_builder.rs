@@ -3,6 +3,7 @@ use std::fmt;
 use std::net::{IpAddr, SocketAddr};
 
 use torrust_clock::clock::Time;
+use torrust_tracker_core::announce_handler::PeersWanted;
 use torrust_tracker_primitives::{NumberOfBytes, peer};
 
 use crate::CurrentClock;
@@ -46,6 +47,35 @@ pub fn from_request(
     })
 }
 
+/// Converts the wire `num_want` field into the number of peers the client wants.
+///
+/// BEP 15 sends `num_want` as a signed 32-bit integer and lists one negative value: `-1`, the default. The domain
+/// type [`PeersWanted`] holds only what the tracker understands: as many peers as possible, or a count. So:
+///
+/// - `-1` becomes [`PeersWanted::AsManyAsPossible`];
+/// - `0` becomes a count of zero, which is a request for no peers (the announce is still processed);
+/// - a positive value becomes a count, capped later at `max_peers_per_announce`, never refused;
+/// - any other negative value has no meaning in BEP 15 and is refused here, so the domain never sees it.
+///
+/// The wire layer (`udp-protocol`) parses every `i32` and does not narrow it, because it follows BEP 15; the
+/// refusal belongs to this layer. See `it_should_parse_every_value_of_the_peers_wanted_field_unchanged` in
+/// `packages/udp-protocol/src/request.rs` for the counterpart that accepts the value, and
+/// `tests/num_want_parity.rs` for the comparison with HTTP, whose `numwant` is parsed as a `u32` and so never
+/// carries a negative value at all.
+///
+/// # Errors
+///
+/// It returns [`FromRequestError::PeersWantedBelowDefault`] if the value is negative and not `-1`.
+// adr: docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md
+pub fn peers_wanted(wire_peers_wanted: torrust_tracker_udp_protocol::NumberOfPeers) -> Result<PeersWanted, FromRequestError> {
+    match wire_peers_wanted.0.get() {
+        -1 => Ok(PeersWanted::AsManyAsPossible),
+        value => u32::try_from(value)
+            .map(PeersWanted::only)
+            .map_err(|_| FromRequestError::PeersWantedBelowDefault { value }),
+    }
+}
+
 /// Converts one wire byte count into the domain type.
 fn number_of_bytes(
     field: ByteCountField,
@@ -66,6 +96,11 @@ pub enum FromRequestError {
     /// number of bytes cannot be negative.
     #[error("`{field}` must not be negative, got {value}")]
     NegativeNumberOfBytes { field: ByteCountField, value: i64 },
+
+    /// `num_want` is negative and is not `-1`. BEP 15 sends it as a signed integer and defines only `-1`, the
+    /// default; a value below it has no meaning.
+    #[error("`num_want` must be -1 (the default) or not negative, got {value}")]
+    PeersWantedBelowDefault { value: i32 },
 }
 
 /// The byte-count fields of an announce request.
@@ -94,13 +129,14 @@ mod tests {
 
     use rstest::rstest;
     use torrust_clock::clock::stopped::Stopped as _;
+    use torrust_tracker_core::announce_handler::PeersWanted;
     use torrust_tracker_primitives::{AnnounceEvent, NumberOfBytes, PeerId};
     use torrust_tracker_udp_protocol::{
         AnnounceActionPlaceholder, AnnounceEvent as WireAnnounceEvent, AnnounceRequest, ConnectionId, InfoHash, NumberOfPeers,
         PeerKey, Port, TransactionId,
     };
 
-    use super::{ByteCountField, FromRequestError, from_request};
+    use super::{ByteCountField, FromRequestError, from_request, peers_wanted};
     use crate::CurrentClock;
 
     fn announce_request() -> AnnounceRequest {
@@ -239,5 +275,50 @@ mod tests {
 
         // Assert
         assert_eq!(peer.left, NumberOfBytes::new(expected_left));
+    }
+
+    // Number of peers wanted (`num_want`), issue #3173: the primary regression tests of the conversion. Counterparts:
+    // the wire layer, `packages/udp-protocol/src/request.rs`, accepts every `i32` and does not narrow it; the domain,
+    // `packages/tracker-core/src/announce_handler.rs`, never receives a negative value; the service tests in
+    // `packages/udp-core/src/services/announce.rs` prove the refusal happens before the peer is registered; and
+    // `tests/num_want_parity.rs` compares the verdict with HTTP.
+
+    #[rstest]
+    #[case::the_default_sentinel(-1, PeersWanted::AsManyAsPossible)]
+    #[case::zero_peers(0, PeersWanted::only(0))]
+    #[case::one_peer(1, PeersWanted::only(1))]
+    #[case::the_default_cap(74, PeersWanted::only(74))]
+    #[case::above_the_default_cap(75, PeersWanted::only(75))]
+    #[case::the_largest_value(i32::MAX, PeersWanted::only(i32::MAX.unsigned_abs()))]
+    fn it_should_convert_the_wire_number_of_peers_wanted_into_the_domain_value(#[case] wire: i32, #[case] expected: PeersWanted) {
+        // Act
+        let peers_wanted = peers_wanted(NumberOfPeers::new(wire));
+
+        // Assert
+        assert_eq!(peers_wanted, Ok(expected));
+    }
+
+    #[rstest]
+    #[case::just_below_the_default_sentinel(-2)]
+    #[case::minus_one_hundred(-100)]
+    #[case::the_smallest_value(i32::MIN)]
+    fn it_should_refuse_a_wire_number_of_peers_wanted_below_the_default_sentinel(#[case] wire: i32) {
+        // Act
+        let peers_wanted = peers_wanted(NumberOfPeers::new(wire));
+
+        // Assert
+        assert_eq!(peers_wanted, Err(FromRequestError::PeersWantedBelowDefault { value: wire }));
+    }
+
+    #[test]
+    fn it_should_name_the_field_and_the_value_when_it_refuses_a_number_of_peers_wanted_and_hold_no_source_path() {
+        // Arrange
+        let error = FromRequestError::PeersWantedBelowDefault { value: -2 };
+
+        // Act
+        let message = error.to_string();
+
+        // Assert
+        assert_eq!(message, "`num_want` must be -1 (the default) or not negative, got -2");
     }
 }

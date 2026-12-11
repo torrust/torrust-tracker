@@ -234,13 +234,21 @@ impl AnnounceHandler {
 }
 
 /// Specifies how many peers a client wants in the announce response.
+///
+/// The type holds only values the tracker understands, so it has no case for a malformed request. The delivery
+/// layers build it from the wire value and refuse what does not fit: `udp-core` refuses a `num_want` below `-1`
+/// (`peer_builder::peers_wanted`), and `http-protocol` parses `numwant` as an unsigned integer. A request for
+/// zero peers is valid on both protocols: the announce is processed (the peer is registered, or removed on
+/// `stopped`) and the response holds no peers, only the swarm counts.
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub enum PeersWanted {
-    /// Request as many peers as possible (default behavior).
+    /// Request as many peers as possible: as many as the tracker allows per announce, which is
+    /// `max_peers_per_announce` (default behavior).
     #[default]
     AsManyAsPossible,
 
-    /// Request a specific number of peers.
+    /// Request a specific number of peers. `Only { amount: 0 }` requests no peers. An amount above
+    /// `max_peers_per_announce` is capped when the response is built, never refused.
     Only { amount: usize },
 }
 
@@ -251,20 +259,6 @@ impl PeersWanted {
     #[must_use]
     pub const fn only(amount: u32) -> Self {
         Self::Only { amount: amount as usize }
-    }
-
-    /// Constructs a `PeersWanted` from a raw client-supplied value.
-    ///
-    /// A value of `0` or negative means "as many as possible";
-    /// any positive value is stored as-is and capped at the tracker limit
-    /// when the crate-private `limit` method is called.
-    #[must_use]
-    pub const fn from_client_request(value: i32) -> Self {
-        if value <= 0 {
-            Self::AsManyAsPossible
-        } else {
-            Self::only(value.unsigned_abs())
-        }
     }
 
     /// Returns the effective number of peers to return, capped at `max_peers`.
@@ -852,29 +846,6 @@ mod tests {
             }
 
             #[test]
-            fn it_should_convert_the_peers_wanted_number_from_i32_via_from_client_request() {
-                // Negative. It should return the maximum (AsManyAsPossible)
-                let peers_wanted = PeersWanted::from_client_request(-1i32);
-                assert_eq!(peers_wanted.limit(MAX_PEERS), MAX_PEERS);
-
-                // Zero. It should return the maximum (AsManyAsPossible)
-                let peers_wanted = PeersWanted::from_client_request(0i32);
-                assert_eq!(peers_wanted.limit(MAX_PEERS), MAX_PEERS);
-
-                // Greater than the maximum. It should be capped at limit time
-                let peers_wanted = PeersWanted::from_client_request(maximum_as_i32() + 1);
-                assert_eq!(peers_wanted.limit(MAX_PEERS), MAX_PEERS);
-
-                // The maximum
-                let peers_wanted = PeersWanted::from_client_request(maximum_as_i32());
-                assert_eq!(peers_wanted.limit(MAX_PEERS), MAX_PEERS);
-
-                // Smaller than the maximum
-                let peers_wanted = PeersWanted::from_client_request(maximum_as_i32() - 1);
-                assert_eq!(i32::try_from(peers_wanted.limit(MAX_PEERS)).unwrap(), maximum_as_i32() - 1);
-            }
-
-            #[test]
             fn it_should_cap_only_peers_wanted_at_limit_time() {
                 // Zero — returns 0 (explicit request for zero peers)
                 let peers_wanted = PeersWanted::only(0u32);
@@ -891,11 +862,6 @@ mod tests {
                 // Smaller than the maximum
                 let peers_wanted = PeersWanted::only(maximum_as_u32() - 1);
                 assert_eq!(i32::try_from(peers_wanted.limit(MAX_PEERS)).unwrap(), maximum_as_i32() - 1);
-            }
-
-            #[test]
-            fn it_should_want_only_one_peer_when_the_client_asks_for_one() {
-                assert_eq!(PeersWanted::from_client_request(1), PeersWanted::only(1));
             }
         }
 

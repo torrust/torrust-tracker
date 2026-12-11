@@ -9,7 +9,7 @@ github-issue: 3173
 spec-path: docs/issues/open/3173-num-want-parity/ISSUE.md
 branch: "3173-num-want-parity"
 related-pr: null
-last-updated-utc: "2026-12-11 13:06"
+last-updated-utc: "2026-12-11 13:10"
 semantic-links:
   skill-links:
     - create-issue
@@ -362,7 +362,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | -- | ------ | ---- | ----------------------- |
 | T1 | DONE | Gather client evidence and confirm D1 to D5 | Done in `evidence/client-and-tracker-behavior.md` (open-source clients and trackers, with file and line; rtorrent's wire values read in `rakshasa/libtorrent`; closed-source clients out of scope by maintainer decision). The maintainer decided D1 to D5 on 2026-12-03 (see Decisions). |
 | T2 | DONE | Add the red tests, one set per layer | Follow the layer table in Regression Test Strategy: wire, application, domain, delivery integration and parity, each with its own tests and a counterpart comment naming the test in the neighboring layer. For every row record whether the test is added, already exists or is not needed, and why. The tests that can fail on today's code are shown failing for the right reason; record the output. |
-| T3 | TODO | UDP fallible conversion | Implement D1 to D3 in `udp-core`; remove `PeersWanted::from_client_request`. The refusal is a new `FromRequestError` variant carried by the existing `UdpAnnounceError::InvalidAnnounceRequest`, **not** a new `UdpAnnounceError` variant: `UdpAnnounceError` is `#[non_exhaustive]` and `udp-server` maps unknown variants to an internal failure (`packages/udp-server/src/error.rs`, `_ => internal_failure(..)`; `packages/udp-server/src/event.rs`, `unknown => Self::InternalServer(..)`), while `InvalidAnnounceRequest` already maps to the bad-request text and event, as for the negative byte counts. The text names the field and the value and holds no source path. |
+| T3 | DONE | UDP fallible conversion | Implement D1 to D3 in `udp-core`; remove `PeersWanted::from_client_request`. The refusal is a new `FromRequestError` variant carried by the existing `UdpAnnounceError::InvalidAnnounceRequest`, **not** a new `UdpAnnounceError` variant: `UdpAnnounceError` is `#[non_exhaustive]` and `udp-server` maps unknown variants to an internal failure (`packages/udp-server/src/error.rs`, `_ => internal_failure(..)`; `packages/udp-server/src/event.rs`, `unknown => Self::InternalServer(..)`), while `InvalidAnnounceRequest` already maps to the bad-request text and event, as for the negative byte counts. The text names the field and the value and holds no source path. |
 | T4 | TODO | HTTP verification | No HTTP production change (D4 keeps rejecting `numwant=-1`). Confirm the `numwant=0` behavior and the refusals of `-1` and `-2` with the new tests. |
 | T5 | TODO | Documentation | Fix the `udp-server` notice, the `numwant` row in the `axum-http-server` crate docs, and the `PeersWanted` and `AnnouncePolicy` doc comments; add the DEC-10 note; update the ADR inventory row. No register row: D2 and D4 chose rejection. |
 | T6 | TODO | Verification and close-out | Green tests, like-for-like recheck of the reproduction, `linter all`, acceptance review, completion review. |
@@ -409,6 +409,7 @@ commit with GPG.
 - 2026-12-03 17:54 UTC - Claude Code (Opus 5.5) - Answered review rounds 1 and 2 of PR #3146 (da2ce7): BEP statements, error class, parity path through the HTTP parser, reproduction (Reproduced), stale HTTP docs, DEC-10 and #2246 citations, T1 done - `manual-verification-evidence.md`, `docs/pr-reviews/pr-3146-review/PR-REVIEW.md`
 - 2026-12-03 21:43 UTC - Claude Code (Opus 5.5) - Spec-only PR #3146 merged (maintainer and da2ce7 ACK); created issue #3173 and moved this spec to `docs/issues/open/3173-num-want-parity/` - `ISSUE.md`
 - 2026-12-11 13:06 UTC - Claude Code (Sonnet 5.5) - Implementation started on branch `3173-num-want-parity`: T2 done, the red tests for every layer and the red runs recorded - `evidence/red-tests-before-the-fix.txt`, `tests/num_want_parity.rs`
+- 2026-12-11 13:10 UTC - Claude Code (Sonnet 5.5) - T3 done: `udp-core` converts `num_want` in `peer_builder::peers_wanted` (`-1` is the default, `0` is zero peers, below `-1` is refused with `FromRequestError::PeersWantedBelowDefault`) before the whitelist check; `PeersWanted::from_client_request` is removed; the red tests are green - `packages/udp-core/src/peer_builder.rs`, `packages/udp-core/src/services/announce.rs`, `packages/tracker-core/src/announce_handler.rs`
 
 ## Acceptance Criteria
 
