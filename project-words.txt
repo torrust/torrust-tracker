@@ -603,6 +603,8 @@ strptime
 subissue
 subkey
 subsec
+subshell
+subshells
 substeps
 suffixless
 summarising

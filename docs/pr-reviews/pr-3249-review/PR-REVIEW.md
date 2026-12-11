@@ -47,6 +47,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F1 | review-finding:pr-3249-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3249-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3249-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F4 | review-finding:pr-3249-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3249-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3249-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -89,9 +92,49 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3249#issuecomment-7636307797
 
+### F4 - The pasted block closes an interactive shell on a failed update
+
+- PR number: 3249
+- Source review ID: 6307432745
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3249#discussion_r4894590502
+- Concern: `-e` in the Quick Reference closed an interactive Bash shell when the update failed.
+- Solution: The update commands of the Quick Reference and Step 2 run in a subshell. Mock probe: the subshell stopped with status 101 and the outer shell stayed alive.
+- Current-tree verification: `grep -c '^($' .claude/skills/update-dependencies/SKILL.md` prints `3` (the three subshells).
+- Resolution reference: docs: [#2183] run the update-dependencies commands in a subshell with their own prerequisites
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3249#discussion_r4894639125
+
+### F5 - The interactive alternative omits `pipefail`
+
+- PR number: 3249
+- Source review ID: 6307432745
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3249#discussion_r4894590516
+- Concern: Without `pipefail`, a successful `tee` hides a failed Cargo update when a user runs the commands one at a time.
+- Solution: The text says to set `pipefail` only, not `-e`, and to check each exit status.
+- Current-tree verification: `grep -c 'set .pipefail. only' .claude/skills/update-dependencies/SKILL.md` prints `1`.
+- Resolution reference: docs: [#2183] run the update-dependencies commands in a subshell with their own prerequisites
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3249#discussion_r4894639424
+
+### F6 - The held-list block assumes `TIMESTAMP` and `.tmp` in a fresh shell
+
+- PR number: 3249
+- Source review ID: 6307432745
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3249#discussion_r4894590528
+- Concern: A fresh shell has no `TIMESTAMP`, so the block wrote `.tmp/-held-by-msrv.txt`.
+- Solution: The block runs `mkdir -p .tmp` and stops with `${TIMESTAMP:?...}` if it is unset.
+- Current-tree verification: `grep -c 'TIMESTAMP:?' .claude/skills/update-dependencies/SKILL.md` prints `1`.
+- Resolution reference: docs: [#2183] run the update-dependencies commands in a subshell with their own prerequisites
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3249#discussion_r4894639709
+
 ## Processing Log
 
 - 2026-12-11 22:02 UTC - Round 1. Review 6307165161 (`claude[bot]`, `COMMENTED`) has no inline comment, and its body only says that automated review is disabled for a pull request from a fork; it holds no request and no row. Review 6307266235 (`coderabbitai[bot]`, `COMMENTED`) has two inline findings and one more in its body ("Outside the diff"); recorded as F1 to F3. Pushed one fix commit, then replied on the two threads (first reply 22:02 UTC, GitHub `created_at`) and answered the review body finding in a conversation comment (22:02 UTC). The audit record was created before the first reply and is pushed right after the replies. A GraphQL refresh at 2026-12-11 22:03 UTC showed both threads resolved, by `coderabbitai[bot]` and not by this account.
+- 2026-12-11 22:16 UTC - Round 2. Review 6307432745 (`coderabbitai[bot]`, `COMMENTED`, on the head of round 1) has three inline findings, recorded as F4 to F6. All three are valid and fixed in one commit; pushed before replying, first reply 22:16 UTC (GitHub `created_at`). The audit record is pushed right after the replies.
 
 ## Completion Rules
 
