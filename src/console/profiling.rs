@@ -1,9 +1,3 @@
-#![allow(
-    clippy::print_stdout,
-    clippy::print_stderr,
-    reason = "profiling console command reports status and failures to the terminal"
-)]
-
 //! This binary is used for profiling with [valgrind](https://valgrind.org/)
 //! and [kcachegrind](https://kcachegrind.github.io/).
 //!
@@ -63,8 +57,7 @@
 //! ==122801==
 //! --122801-- warning: L3 cache found, using its data for the LL simulation.
 //! ==122801== For interactive control, run 'callgrind_control -h'.
-//! Loading configuration file: `./share/default/config/tracker.udp.benchmarking.toml` ...
-//! Torrust successfully shutdown.
+//! {"timestamp":"…","level":"INFO","kind":"log","target":"torrust_tracker_configuration","message":"Loading extra configuration from file: `./share/default/config/tracker.udp.benchmarking.toml` ..."}
 //! ==122801==
 //! ==122801== Events    : Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
 //! ==122801== Collected : 1160654816 278135882 247755311 24453652 12650490 16315690 10932 2481624 4832145
@@ -88,6 +81,9 @@
 //!
 //! > NOTICE: We are using an specific tracker configuration for profiling that
 //! > removes all features except the UDP tracker and sets the logging level to `error`.
+//! > The binary writes its logs as JSON records on standard error and nothing on
+//! > standard output; at that level the `Torrust successfully shutdown.` record
+//! > (an `info` record) is not written.
 //!
 //! Build the aquatic UDP load test command:
 //!
@@ -226,7 +222,7 @@ pub async fn run() -> Result<(), Error> {
 
     wait_for_shutdown(jobs, Duration::from_secs(duration_secs)).await;
 
-    println!("Torrust successfully shutdown.");
+    tracing::info!("Torrust successfully shutdown.");
 
     Ok(())
 }

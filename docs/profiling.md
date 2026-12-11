@@ -59,7 +59,6 @@ The output should be like the following:
 
 ```output
 {"timestamp":"…","level":"INFO","kind":"log","target":"torrust_tracker_configuration","message":"Loading extra configuration from file: `./share/default/config/tracker.udp.benchmarking.toml` ..."}
-Torrust successfully shutdown.
 [ perf record: Woken up 23377 times to write data ]
 Warning:
 Processed 533730 events and lost 3 chunks!
@@ -119,6 +118,10 @@ RUSTFLAGS='-g' cargo build --release --bin profiling \
 The `profiling` binary writes its logs as JSON lines on standard error, like the tracker (see
 [logging.md](./logging.md)). Valgrind prints its own messages on standard error too, so the log records and
 those messages share one stream.
+
+The profiling configuration sets `trace_filter = "error"`, so the `info` record `Torrust successfully shutdown.`
+that the binary writes at the end of a run does not appear in the output above. The binary writes
+nothing on standard output.
 
 > NOTICE: You should make requests to the services you want to profile. For example, using the [UDP load test](./benchmarking.md#e2e-udp-load-testing).
 
