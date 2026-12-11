@@ -37,8 +37,9 @@ restrict the parameter to IP addresses only?
 
 Non-IP values (including DNS names) are rejected with a client-visible failure reason, and an empty
 `ip=` is rejected too. When the `ip` parameter is absent, the tracker uses the resolved client
-address: the connection IP, the right-most `X-Forwarded-For` address behind a reverse proxy, or
-`network.external_ip` when the connection is a loopback address and it is set. A valid IPv4 or IPv6
+address: the connection IP, or the right-most `X-Forwarded-For` address behind a reverse proxy;
+when that resolved address is a loopback address and the listener sets `network.external_ip`,
+`network.external_ip` replaces it. A valid IPv4 or IPv6
 literal is used only when the HTTP tracker sets `use_ip_from_query_string = true`, and is rejected
 (`PeerIpOverrideDisabled`) when it is off. When a request repeats the `ip` parameter, only its first
 value is read and validated as above. The restriction is documented in the module doc-comments.
