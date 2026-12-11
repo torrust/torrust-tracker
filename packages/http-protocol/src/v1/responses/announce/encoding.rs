@@ -226,29 +226,31 @@ impl CompactPeer {
         }
     }
 
-    /// Creates a compact peer from 6 bytes (IPv4) or 18 bytes (IPv6).
+    /// Creates an IPv4 compact peer from one 6-byte BEP 23 entry: 4 bytes of
+    /// address followed by 2 bytes of port, both in network byte order.
     #[must_use]
-    pub const fn new_from_bytes(bytes: &[u8]) -> Self {
-        if bytes.len() == 18 {
-            // IPv6: 16 bytes IP + 2 bytes port
-            let ip = Ipv6Addr::new(
-                u16::from_be_bytes([bytes[0], bytes[1]]),
-                u16::from_be_bytes([bytes[2], bytes[3]]),
-                u16::from_be_bytes([bytes[4], bytes[5]]),
-                u16::from_be_bytes([bytes[6], bytes[7]]),
-                u16::from_be_bytes([bytes[8], bytes[9]]),
-                u16::from_be_bytes([bytes[10], bytes[11]]),
-                u16::from_be_bytes([bytes[12], bytes[13]]),
-                u16::from_be_bytes([bytes[14], bytes[15]]),
-            );
-            let port = u16::from_be_bytes([bytes[16], bytes[17]]);
-            Self::V6(CompactPeerData { ip, port })
-        } else {
-            // IPv4: 4 bytes IP + 2 bytes port (BEP 23)
-            let ip = Ipv4Addr::new(bytes[0], bytes[1], bytes[2], bytes[3]);
-            let port = u16::from_be_bytes([bytes[4], bytes[5]]);
-            Self::V4(CompactPeerData { ip, port })
-        }
+    pub const fn from_ipv4_bytes(bytes: &[u8; 6]) -> Self {
+        let ip = Ipv4Addr::new(bytes[0], bytes[1], bytes[2], bytes[3]);
+        let port = u16::from_be_bytes([bytes[4], bytes[5]]);
+        Self::V4(CompactPeerData { ip, port })
+    }
+
+    /// Creates an IPv6 compact peer from one 18-byte BEP 7 entry: 16 bytes of
+    /// address followed by 2 bytes of port, both in network byte order.
+    #[must_use]
+    pub const fn from_ipv6_bytes(bytes: &[u8; 18]) -> Self {
+        let ip = Ipv6Addr::new(
+            u16::from_be_bytes([bytes[0], bytes[1]]),
+            u16::from_be_bytes([bytes[2], bytes[3]]),
+            u16::from_be_bytes([bytes[4], bytes[5]]),
+            u16::from_be_bytes([bytes[6], bytes[7]]),
+            u16::from_be_bytes([bytes[8], bytes[9]]),
+            u16::from_be_bytes([bytes[10], bytes[11]]),
+            u16::from_be_bytes([bytes[12], bytes[13]]),
+            u16::from_be_bytes([bytes[14], bytes[15]]),
+        );
+        let port = u16::from_be_bytes([bytes[16], bytes[17]]);
+        Self::V6(CompactPeerData { ip, port })
     }
 }
 
@@ -326,7 +328,9 @@ mod tests {
 
     use torrust_peer_id::PeerId;
 
-    use crate::v1::responses::announce::{Announce, AnnounceData, AnnouncePolicy, Compact, Normal, Peer, SwarmMetadata};
+    use crate::v1::responses::announce::{
+        Announce, AnnounceData, AnnouncePolicy, Compact, CompactPeer, CompactPeerData, Normal, Peer, SwarmMetadata,
+    };
 
     // Some ascii values used in tests:
     //
@@ -389,5 +393,46 @@ mod tests {
             String::from_utf8(bytes).unwrap(),
             String::from_utf8(expected_bytes.to_vec()).unwrap()
         );
+    }
+
+    #[test]
+    fn a_compact_peer_can_be_built_from_a_6_byte_ipv4_entry() {
+        let peer = CompactPeer::from_ipv4_bytes(&[127, 0, 0, 1, 0x1F, 0x90]);
+
+        assert_eq!(
+            peer,
+            CompactPeer::V4(CompactPeerData {
+                ip: Ipv4Addr::LOCALHOST,
+                port: 8080
+            })
+        );
+    }
+
+    #[test]
+    fn a_compact_peer_can_be_built_from_an_18_byte_ipv6_entry() {
+        let mut bytes = [0u8; 18];
+        bytes[..16].copy_from_slice(&Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1).octets());
+        bytes[16..].copy_from_slice(&8081u16.to_be_bytes());
+
+        let peer = CompactPeer::from_ipv6_bytes(&bytes);
+
+        assert_eq!(
+            peer,
+            CompactPeer::V6(CompactPeerData {
+                ip: Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1),
+                port: 8081
+            })
+        );
+    }
+
+    #[test]
+    fn a_compact_peer_decoded_from_bytes_round_trips_with_the_encoder() {
+        let v4 = CompactPeer::new(&SocketAddr::new(IpAddr::V4(Ipv4Addr::new(1, 2, 3, 4)), 6881));
+        let CompactPeer::V4(data) = &v4 else { unreachable!() };
+        let mut bytes = [0u8; 6];
+        bytes[..4].copy_from_slice(&data.ip.octets());
+        bytes[4..].copy_from_slice(&data.port.to_be_bytes());
+
+        assert_eq!(CompactPeer::from_ipv4_bytes(&bytes), v4);
     }
 }

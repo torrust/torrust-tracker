@@ -79,10 +79,7 @@ impl CompactPeerList {
 impl From<DeserializedCompact> for DeserializedCompactParsed {
     fn from(compact_announce: DeserializedCompact) -> Self {
         let (peer_chunks, _) = compact_announce.peers.as_chunks::<6>();
-        let peers = peer_chunks
-            .iter()
-            .map(|peer_bytes| CompactPeer::new_from_bytes(peer_bytes))
-            .collect();
+        let peers = peer_chunks.iter().map(CompactPeer::from_ipv4_bytes).collect();
 
         Self {
             complete: compact_announce.complete,
