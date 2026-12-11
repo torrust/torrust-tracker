@@ -237,6 +237,13 @@ via `PeersWanted::limit(max_peers)` at call time, not at `PeersWanted` construct
    Replacing them with `PeersWanted::from_client_request(i32)` makes the cap injection
    point explicit and removes hidden global state from the type system.
 
+   > **Note (issue #3173):** `PeersWanted::from_client_request` was removed. It put wire
+   > knowledge (`-1` is the BEP 15 default) and a tolerance (`<= 0` means "as many as
+   > possible") inside `tracker-core`. The UDP conversion now lives in `udp-core`
+   > (`peer_builder::peers_wanted`) and is fallible; the domain type holds only what it
+   > understands. What this decision chose stays: no `From<i32/u32>` impls and the cap
+   > injected at call time by `PeersWanted::limit`.
+
 ### Tradeoffs accepted
 
 - `AnnouncePolicy::new()` now takes a third argument; callers were updated.

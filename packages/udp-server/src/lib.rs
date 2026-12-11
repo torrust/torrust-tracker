@@ -317,9 +317,12 @@
 //! > **NOTICE**: bytes after offset 98 are part of the [BEP-41. UDP Tracker Protocol Extensions](https://www.bittorrent.org/beps/bep_0041.html).
 //! > There are three options defined for byte 98: `0x0` (`EndOfOptions`), `0x1` (`NOP`) and `0x2` (`URLData`).
 //!
-//! > **NOTICE**: `num_want` is being ignored by the tracker. Refer to
-//! > [issue 262](https://github.com/torrust/torrust-tracker/issues/262) for more
-//! > information.
+//! > **NOTICE**: `num_want` is the number of peers the client wants in the response, and the tracker honors it.
+//! > `-1` is the BEP 15 default: as many peers as the tracker allows per announce (`max_peers_per_announce`).
+//! > `0` asks for no peers: the announce is still processed (the peer is registered, or removed on `stopped`) and the
+//! > response holds no peers, only the swarm counts. A positive value is a count, capped at `max_peers_per_announce`
+//! > and never refused. Any other negative value has no meaning in BEP 15 and is refused with an error response.
+//! > Refer to [issue 3173](https://github.com/torrust/torrust-tracker/issues/3173) for more information.
 //!
 //! **Announce request (parsed struct)**
 //!
