@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md
 branch: "port-nonzero-domain-type-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 17:37"
+last-updated-utc: "2026-12-11 18:24"
 semantic-links:
   skill-links:
     - create-issue
@@ -38,8 +38,15 @@ both refuse an announce with `port = 0`, at the first conversion into a project-
 of the
 [inbound tolerance ADR](../../../adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md)
 requires. While reviewing that fix, the maintainer agreed that the wire port and the domain port should
-be two types. He decided that this goes in its own issue, spec first, and not in the #3169 pull
-request, because of its scope (no spec yet, wide reach, public API changes), not because of its effort.
+be two types, in a separate issue:
+
+| Date (UTC) | Decision | Given by |
+| ---------- | -------- | -------- |
+| 2026-12-11 (time not recorded) | 1. The wire port and the domain port become two types: the wire type carries what BEP 15 allows, a domain type makes port 0 impossible. | Maintainer, session chat of the #3169 implementation session |
+| 2026-12-11 (time not recorded) | 2. This goes in its own issue, spec first, and not in the #3169 pull request, because of its scope (no spec yet, wide reach, public API changes), not because of its effort. | Maintainer, same session chat |
+
+No GitHub comment holds these decisions; this table is their record. They reached the session that
+drafted this specification in its brief, which did not carry the time of the answers.
 
 This issue is a follow-up that builds on #3169: the two `if port == 0` checks that #3169 adds become
 the fallible conversion into the new domain type. It must not block #3169.
@@ -47,6 +54,11 @@ the fallible conversion into the new domain type. It must not block #3169.
 ### The problem today
 
 Verified on `torrust/develop` at `84799a430` (fetched 2026-12-11), and on the unmerged local branch `3169-announce-port-zero-udp-http-parity` for the #3169 changes.
+
+The names from that branch (the errors `FromRequestError::ZeroPort` and `HttpAnnounceError::PortZero`,
+the test file `tests/protocol/announce_port_parity.rs`, and the post-fix "V2 recheck" in its
+manual-verification evidence) are **provisional**: they are not on `develop` or in the #3169
+specification yet, and can change before #3169 merges. Task T0 re-checks them.
 
 **1. The UDP wire type carries a domain rule.** `packages/udp-protocol/src/common.rs`:
 
@@ -82,7 +94,8 @@ keeps the BEP's shape. The constructor also forces every caller to write
 
 A twelfth one is in an archived issue folder
 (`docs/issues/closed/1348-1347-add-tests-udp-core/manual-verification/invalid-connection-id/src/main.rs`),
-which is a historical record and is not changed.
+which is a historical record and is not changed. Its crate is outside the workspace and depends on
+`packages/udp-protocol` by path, so after D1 it no longer builds. That is expected, not a regression.
 
 **2. The domain has no port type.** The peer in `torrust-tracker-primitives`
 (`packages/primitives/src/peer.rs`, `PeerAnnouncement` is a type alias of `Peer`) stores:
@@ -132,7 +145,7 @@ marked, with its reason.
 
 ### D1. The UDP wire port: `Port::new(u16)`
 
-`Port::new` takes a `u16` and stays a `const fn`, like the other wire newtypes in the same file
+`Port::new` takes a `u16` and becomes a `const fn` (today it is a plain `pub fn`), like the other wire newtypes in the same file
 (`ConnectionId::new(i64)`, `NumberOfBytes::new(i64)`). The 11 call sites drop `NonZeroU16`. The
 `quickcheck::Arbitrary` implementation can then generate port 0, which a wire type must accept. This
 is a breaking change to the public API of `torrust-tracker-udp-protocol`.
@@ -217,7 +230,12 @@ Listed for the maintainer; not decided by this draft.
 - Other wire fields (`left`, `downloaded`, `uploaded`, `num_want`, `ip`), each with its own issue.
 - UDP source port 0 (#1450).
 - A new HTTP wire port type, unless the answer to Q3 adds it.
-- Response encoding changes: peers in responses keep their current byte and bencode format.
+- Output changes: peers in UDP and HTTP responses keep their current byte and bencode format; the REST
+  API torrent resource keeps its `peer_addr` string (built with `value.peer_addr.to_string()` in
+  `packages/rest-api-runtime-adapter/src/v1/conversion.rs`); and `Peer`'s JSON serialization keeps
+  `"peer_addr": "<ip>:<port>"` (pinned by `it_should_serialize_every_field_in_its_json_form` in
+  `packages/primitives/src/peer.rs`). A new address type must give the same `Display` and `Serialize`
+  output as `SocketAddr`, including brackets around IPv6 addresses.
 
 ## Architectural Decisions
 
@@ -252,10 +270,10 @@ revised after those answers.
 
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
-| T0  | BLOCKED | Wait for #3169 to merge | Blocked on #3169. This work starts from its conversions |
+| T0  | BLOCKED | Wait for #3169 to merge | Blocked on #3169. This work starts from its conversions; re-check the provisional names from its branch and update this spec |
 | T1  | TODO   | `Port::new(u16)` on the UDP wire type (D1) | Signature changed; 11 call sites drop `NonZeroU16`; `Arbitrary` can generate 0; a unit test shows `Port::new(0)` is valid on the wire |
 | T2  | TODO   | Add the domain port type (D2, D3) | Private field, fallible constructor, unit tests for 0 (refused), 1 and 65535 (accepted) |
-| T3  | TODO   | Use it in `Peer` | `Peer.peer_addr` (or its replacement) uses the new type; all crates that read or write it compile; response encoders unchanged |
+| T3  | TODO   | Use it in `Peer` | `Peer.peer_addr` (or its replacement) uses the new type; all crates that read or write it compile; UDP and HTTP responses, the REST `peer_addr` and `Peer`'s JSON unchanged |
 | T4  | TODO   | Replace the #3169 checks with the conversion (D4) | `from_request` and `peer_from_request` call the single conversion; client-visible errors unchanged; #3169 parity test green |
 | T5  | TODO   | Update the ADR inventory row for `port` | The row says the rule lives in the domain type |
 
@@ -300,20 +318,27 @@ the narrow affected scope, and sign every commit with GPG.
   implementation branch - this file
 - 2026-12-11 17:37 UTC - Claude Code (Claude Opus 5.5) - PR #3231 review round 1: scenario M1 now
   uses a packet tool with a connection id, because the tracker client refuses port 0 - this file
+- 2026-12-11 18:24 UTC - Claude Code (Claude Opus 5.5) - PR #3231 review round 2 (da2ce7): decisions get a
+  dated table, names from the #3169 branch are marked provisional, the REST `peer_addr` and `Peer`'s
+  JSON are kept unchanged (AC7), AC1 and AC3 made checkable, `const fn` wording fixed, and the
+  closed-issue crate noted - this file
 
 ## Acceptance Criteria
 
-- [ ] AC1: `torrust_tracker_udp_protocol::common::Port::new` takes a `u16`, and no call site in the
-  workspace uses `NonZeroU16` to build a wire `Port`.
+- [ ] AC1: `torrust_tracker_udp_protocol::common::Port::new` takes a `u16` parameter, and the tracker
+  client checker (`console/tracker-client/src/console/clients/udp/checker.rs`) still replaces a
+  missing or 0 port with its local port.
 - [ ] AC2: A domain type makes a peer port of 0 unrepresentable: its field is private and its only
   constructors refuse 0 (unit test).
-- [ ] AC3: `Peer` stores its port through that type; building a `Peer` with port 0 does not compile
-  without going through the fallible constructor.
+- [ ] AC3: `Peer` stores its port through that type, and a `compile_fail` doctest shows that a `Peer`
+  cannot be built with a port 0 value without the fallible constructor.
 - [ ] AC4: UDP and HTTP each convert their wire port into the domain type through one fallible
   conversion; the `if port == 0` checks added by #3169 are gone.
 - [ ] AC5: The #3169 parity test passes unchanged, and the client-visible error messages for port 0 are
   the same as after #3169.
 - [ ] AC6: The ADR inventory row for `port` points to the domain type.
+- [ ] AC7: The existing tests of the REST API torrent resource's `peer_addr` and of `Peer`'s JSON
+  serialization (`it_should_serialize_every_field_in_its_json_form`) pass unchanged.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -335,7 +360,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1  | UDP announce with port 0 on a running tracker | Run the tracker locally. With a packet tool (the tracker client cannot be used: `parse_non_zero_port` in `console/tracker-client/src/console/clients/unified/udp.rs` refuses port 0 before sending), send a BEP 15 connect request, take the connection id from the reply, then send an announce with that connection id and `port = 0`. The check runs after authentication since #3169, so a valid connection id is needed. #3169's evidence (V2 recheck) does this with Python's standard library (`struct`, `socket`) | BEP 15 error packet whose message names `port`, same text as after #3169 | TODO | `manual-verification-evidence.md` section V1 |
+| M1  | UDP announce with port 0 on a running tracker | Run the tracker locally. With a packet tool (the tracker client cannot be used: `parse_non_zero_port` in `console/tracker-client/src/console/clients/unified/udp.rs` refuses port 0 before sending), send a BEP 15 connect request, take the connection id from the reply, then send an announce with that connection id and `port = 0`. The check runs after authentication since #3169, so a valid connection id is needed. #3169's evidence (V2 recheck, provisional) does this with Python's standard library (`struct`, `socket`) | BEP 15 error packet whose message names `port`, same text as after #3169 | TODO | `manual-verification-evidence.md` section V1 |
 | M2  | HTTP announce with port 0 on a running tracker | `curl` an announce URL with `port=0` | Bencoded `failure reason` naming the port, same text as after #3169 | TODO | `manual-verification-evidence.md` section V2 |
 | M3  | Normal announces still work | Announce with ports 1 and 65535 over both protocols, then a second peer announces | The second peer receives the first with the announced port | TODO | `manual-verification-evidence.md` section V3 |
 
@@ -356,6 +381,7 @@ None planned.
 | AC4   | TODO                   | {test/log/PR link} |
 | AC5   | TODO                   | {test/log/PR link} |
 | AC6   | TODO                   | {test/log/PR link} |
+| AC7   | TODO                   | {test/log/PR link} |
 
 ## Risks and Trade-offs
 
