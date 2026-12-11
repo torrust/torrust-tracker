@@ -3,7 +3,7 @@ name: update-dependencies
 description: Update Cargo dependencies with cargo update, telling Cargo.lock-only updates from breaking ones, then check, commit and push. Use when updating or bumping dependencies.
 metadata:
   author: torrust
-  version: "1.8"
+  version: "1.9"
 semantic-links:
   skill-links:
     - update-github-workflow-actions
@@ -61,10 +61,10 @@ mkdir -p .tmp
 # Recompute the MSRV floor first (Step 1b of the complete workflow). If it is
 # higher than the pin, raise `rust-version` in its own commit before the update.
 
-# Update dependencies. `pipefail` makes a Cargo failure visible through `tee`: if
-# either command below fails, stop. A failed update leaves a stale lockfile, and
-# the output of a failed dry run is an error, not a held list.
-set -o pipefail
+# Update dependencies. `pipefail` makes a Cargo failure visible through `tee`, and
+# `-e` stops the script at it. A failed update leaves a stale lockfile, and the
+# output of a failed dry run is an error, not a held list.
+set -eo pipefail
 cargo update 2>&1 | tee "$UPDATE_OUTPUT"
 
 # List what the MSRV floor still holds back (Step 2). Run it again after any
@@ -158,23 +158,26 @@ commit message and the PR description.
 
 ```bash
 mkdir -p .tmp
-set -o pipefail
+set -eo pipefail
 cargo update 2>&1 | tee "$UPDATE_OUTPUT"
 ```
 
-`pipefail` makes a Cargo failure visible through `tee`. If the update fails, stop: the lockfile is
-stale, and a dry run on it would list ordinary updates as held by the floor.
+`pipefail` makes a Cargo failure visible through `tee`, and `-e` stops a script at the first failure.
+If the update fails, stop: the lockfile is stale, and a dry run on it would list ordinary updates
+as held by the floor. In an interactive shell, where `-e` would close the shell, run the commands
+one at a time and check each exit status instead.
 
 After the update, list what the floor still holds back. With `Cargo.lock` up to date, the
 updates this command still reports are the ones `rust-version` blocks, plus any you deferred with
 `cargo update --precise`:
 
 ```bash
+set -eo pipefail
 cargo update --dry-run --ignore-rust-version 2>&1 | tee ".tmp/${TIMESTAMP}-held-by-msrv.txt"
 ```
 
-The shell option set above still applies. If this command fails (for example, the registry is
-unreachable), stop: its output is an error, not a held list.
+The block sets the options again, so it also works in a fresh shell. If the command fails (for
+example, the registry is unreachable), stop: its output is an error, not a held list.
 
 Report that output in the PR description, also when it lists nothing: the list is the evidence
 for judging the length of the window.
@@ -263,6 +266,13 @@ for the PR-body structure. Include the complete `"$UPDATE_OUTPUT"` contents in t
 as well as the commit body, replacing the template's placeholder verbatim. Do not replace it with
 a manually abbreviated package list unless the output contains information that must not be
 published.
+
+For a raise alone (Step 2, an unchanged lockfile), the template does not fit as written. Use the
+title `chore: raise the MSRV from <old> to <new>`, and correct the template: the summary says that
+the floor was raised from `<old>` to `<new>` and that `Cargo.lock` did not change; the touched files
+are `Cargo.toml` and the documents that repeat the number, not `Cargo.lock`; and the `cargo update`
+section holds the output of the update that found nothing to change. The section on dependencies held
+back by the floor stays, as for every pass.
 
 ## Optional: One Commit per Dependency
 
