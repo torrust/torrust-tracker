@@ -9,7 +9,7 @@ github-issue: 3169
 spec-path: docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md
 branch: "3169-announce-port-zero-udp-http-parity"
 related-pr: null
-last-updated-utc: "2026-12-11 17:26"
+last-updated-utc: "2026-12-11 17:29"
 semantic-links:
   skill-links:
     - create-issue
@@ -268,17 +268,19 @@ before T4, final verification and the pull request.
 - 2026-12-11 17:21 UTC - Claude Code (Claude Fable 5.2) - The maintainer reviewed T1 to T3 in the session chat and said to continue with T4. He also agreed that the wire port and the domain port should be two types (a domain port that cannot be 0, and a plain 16-bit `Port::new` on the wire type); that goes in its own specification, not in this issue.
 - 2026-12-11 17:21 UTC - Claude Code (Claude Fable 5.2) - T4: the ADR inventory row for `port` states the outcome and links this issue; an amendment entry records it.
 - 2026-12-11 17:26 UTC - Claude Code (Claude Fable 5.2) - T5: V1 and V2 repeated on a tracker built from this branch. HTTP refuses `port=0` with `The announce port must not be 0` and no longer returns the peer; UDP refuses it with ``Invalid announce request: `port` must not be 0`` after a valid connect. Evidence in the "Recheck After the Fix" section.
+- 2026-12-11 17:29 UTC - Claude Code (Claude Fable 5.2) - Correction: the T4 and T5 commits ticked AC1 to AC5 and the manual-verification box. The `implement-task` skill says the implementer does not tick acceptance criteria; the task reviewer does. They are unticked again here and left for the task review.
+- 2026-12-11 17:29 UTC - Claude Code (Claude Fable 5.2) - Implementation completion review: no retrospective is needed. The work followed the plan (T1 to T5) with no design change and no deviation; the one design point raised in review, a domain port type that cannot be 0, was moved to its own specification by the maintainer.
 
 ## Acceptance Criteria
 
-- [x] AC1: An HTTP announce with `port=0` is refused with a bencoded `failure reason` that names the `port` parameter, and the peer is not stored.
-- [x] AC2: A UDP announce with `port = 0` is refused with a BEP 15 error packet whose message names the port, raised by `peer_builder::from_request`, not by the wire parser.
-- [x] AC3: The UDP wire parser accepts an announce with port 0 (BEP 15 shape), shown by a `udp-protocol` unit test.
-- [x] AC4: A parity test in the root `tests/` sends announces with port `0`, `1` and `65535` over both protocols to a running tracker, so it covers the wire-to-domain conversion, and asserts the same verdict on both: refused for `0`, accepted for the others.
-- [x] AC5: The ADR inventory row for `port` states the outcome and links this issue.
+- [ ] AC1: An HTTP announce with `port=0` is refused with a bencoded `failure reason` that names the `port` parameter, and the peer is not stored.
+- [ ] AC2: A UDP announce with `port = 0` is refused with a BEP 15 error packet whose message names the port, raised by `peer_builder::from_request`, not by the wire parser.
+- [ ] AC3: The UDP wire parser accepts an announce with port 0 (BEP 15 shape), shown by a `udp-protocol` unit test.
+- [ ] AC4: A parity test in the root `tests/` sends announces with port `0`, `1` and `65535` over both protocols to a running tracker, so it covers the wire-to-domain conversion, and asserts the same verdict on both: refused for `0`, accepted for the others.
+- [ ] AC5: The ADR inventory row for `port` states the outcome and links this issue.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
-- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 - [ ] Documentation is updated when behavior/workflow changes
 
@@ -310,11 +312,11 @@ script file.
 
 | AC ID | Status | Evidence |
 | ----- | ------ | -------- |
-| AC1   | DONE   | `http-core` unit test, parity test, M1 |
-| AC2   | DONE   | `udp-core` unit test, parity test, M2 |
-| AC3   | DONE   | `udp-protocol` unit test |
-| AC4   | DONE   | Parity test |
-| AC5   | DONE   | ADR diff |
+| AC1   | TODO   | `http-core` unit test, parity test, M1 |
+| AC2   | TODO   | `udp-core` unit test, parity test, M2 |
+| AC3   | TODO   | `udp-protocol` unit test |
+| AC4   | TODO   | Parity test |
+| AC5   | TODO   | ADR diff |
 
 ## Risks and Trade-offs
 
@@ -330,7 +332,7 @@ script file.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: `Not needed` (see the progress log entry of 2026-12-11)
 - If needed, create `implementation-retrospective.md` from
   `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this directory; otherwise add a progress-log
   entry explaining why the work had no material discovery.
