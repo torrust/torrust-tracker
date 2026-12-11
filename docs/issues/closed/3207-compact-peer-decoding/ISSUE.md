@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: done
 priority: p3
 epic: null
 github-issue: 3207
-spec-path: docs/issues/open/3207-compact-peer-decoding/ISSUE.md
-branch: "3207-compact-peer-decoding-spec"
-related-pr: null
-last-updated-utc: "2026-12-09 19:36"
+spec-path: docs/issues/closed/3207-compact-peer-decoding/ISSUE.md
+branch: "3207-compact-peer-decoding"
+related-pr: 3238
+last-updated-utc: "2026-12-11 20:37"
 semantic-links:
   skill-links:
     - create-issue
@@ -268,10 +268,10 @@ Every commit is signed (GPG) with a Conventional Commit message scoped to the pa
 - [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded
+- [x] Evidence-based implementation completion review recorded (da2ce7 review of PR #3238, approved at `5798a3d96`, recomputing the tests and the evidence; the PR review audit is linked in the Progress Log)
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -285,6 +285,7 @@ Every commit is signed (GPG) with a Conventional Commit message scoped to the pa
 - 2026-12-09 19:36 UTC - Claude Code (Fable 5.2) - PR #3183 merged; issue #3207 created on the maintainer's word; spec moved from `drafts/` to `open/3207-compact-peer-decoding/` - [issue](https://github.com/torrust/torrust-tracker/issues/3207)
 - 2026-12-11 17:50 UTC - Claude Code (Sonnet 5.5) - Implemented T2 to T6: constructors (F2), `TryFrom` with `peers6` and partial-entry error (F3), `tracker-client` compact output (Q5); red runs, green run and CLI scenario recorded in `manual-verification-evidence.md`
 - 2026-12-11 18:45 UTC - Claude Code (Sonnet 5.5) - PR #3238 review round 1 (da2ce7, seven findings): added tests, the README breaking-change bullet, the third mutation run, the probe code, and unticked the acceptance criteria pending task review - [audit](../../../pr-reviews/pr-3238-review/PR-REVIEW.md)
+- 2026-12-11 20:37 UTC - Claude Code (Sonnet 5.5) - PR #3238 merged (`e0395e1d9`, 2026-12-11 20:35 UTC) with `Closes #3207`; issue closed; spec archived from `open/` to `closed/`. The acceptance-criteria checkboxes stay unticked: their task review is not recorded, as da2ce7 noted in review 6305104200
 
 ## Acceptance Criteria
 
@@ -335,12 +336,12 @@ above. Every recorded command names its toolchain (stable Rust unless stated).
 
 | AC ID | Status | Evidence |
 | ----- | ------ | -------- |
-| AC1   | TODO   | Implemented, awaiting task review: `CompactPeer` tests in `encoding.rs`; evidence V3 |
-| AC2   | TODO   | Implemented, awaiting task review: `deserialization.rs` tests; evidence V2a, V3 |
-| AC3   | TODO   | Implemented, awaiting task review: `it_should_reject_*` tests; evidence V2b, V3 |
-| AC4   | TODO   | Implemented, awaiting task review: evidence V2a (pre-fix red) and V2b (three mutations red) |
-| AC5   | TODO   | Implemented, awaiting task review: axum-http-server contract tests; evidence V3 |
-| AC6   | TODO   | Implemented, awaiting task review: `output_contract.rs` tests; evidence V4 |
+| AC1   | DONE   | Merged in PR #3238; the task review of the criteria is still open: `CompactPeer` tests in `encoding.rs`; evidence V3 |
+| AC2   | DONE   | Merged in PR #3238; the task review of the criteria is still open: `deserialization.rs` tests; evidence V2a, V3 |
+| AC3   | DONE   | Merged in PR #3238; the task review of the criteria is still open: `it_should_reject_*` tests; evidence V2b, V3 |
+| AC4   | DONE   | Merged in PR #3238; the task review of the criteria is still open: evidence V2a (pre-fix red) and V2b (three mutations red) |
+| AC5   | DONE   | Merged in PR #3238; the task review of the criteria is still open: axum-http-server contract tests; evidence V3 |
+| AC6   | DONE   | Merged in PR #3238; the task review of the criteria is still open: `output_contract.rs` tests; evidence V4 |
 
 ## Risks and Trade-offs
 
@@ -369,6 +370,6 @@ above. Every recorded command names its toolchain (stable Rust unless stated).
 ## References
 
 - Related issues: #3192 (the tests issue that recorded F2 and F3); #3198 (the F1 bug)
-- Related PRs: [#3161](https://github.com/torrust/torrust-tracker/pull/3161) (tests spec with the Findings Register)
+- Related PRs: [#3238](https://github.com/torrust/torrust-tracker/pull/3238) (the implementation), [#3161](https://github.com/torrust/torrust-tracker/pull/3161) (tests spec with the Findings Register)
 - Related ADRs: `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
 - BEPs: [BEP 7](https://www.bittorrent.org/beps/bep_0007.html), [BEP 23](https://www.bittorrent.org/beps/bep_0023.html)
