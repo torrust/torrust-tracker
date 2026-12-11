@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use tokio::task::{JoinHandle, yield_now};
-use tokio::time::{Instant, timeout_at};
+use tokio::time::{Instant, sleep, timeout_at};
 use tokio_util::sync::{CancellationToken, DropGuard};
 use torrust_clock::DurationSinceUnixEpoch;
 use torrust_info_hash::InfoHash;
@@ -22,6 +22,34 @@ use torrust_tracker_swarm_coordination_registry::container::SwarmCoordinationReg
 
 /// Time `TestEnv::stop` allows, in total, for every listener to finish after cancellation.
 const LISTENERS_STOP_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Time the waits of this fixture allow for the event they wait for.
+pub const WAIT_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Polls `condition` every `poll_interval` until it holds, and returns whether it was observed
+/// to hold at or before the deadline of `timeout`.
+///
+/// One absolute deadline bounds the whole wait: the awaited reads of `condition` and the sleeps
+/// between polls. `tokio::time::timeout_at` polls the wrapped future before it checks its deadline, so a
+/// task woken late can see the condition hold after the deadline; the final comparison counts
+/// that as not held.
+pub async fn wait_until<F, Fut>(timeout: Duration, poll_interval: Duration, mut condition: F) -> bool
+where
+    F: FnMut() -> Fut,
+    Fut: std::future::Future<Output = bool>,
+{
+    let deadline = Instant::now() + timeout;
+
+    let finished_in_time = timeout_at(deadline, async {
+        while !condition().await {
+            sleep(poll_interval).await;
+        }
+    })
+    .await
+    .is_ok();
+
+    finished_in_time && Instant::now() <= deadline
+}
 
 pub struct TestEnv {
     pub swarm_coordination_registry_container: Arc<SwarmCoordinationRegistryContainer>,
@@ -132,7 +160,7 @@ impl TestEnv {
         {
             self.load_persisted_metrics(now).await;
         }
-        self.run_jobs().await;
+        self.run_jobs();
     }
 
     async fn load_persisted_metrics(&self, now: DurationSinceUnixEpoch) {
@@ -150,7 +178,7 @@ impl TestEnv {
         .unwrap();
     }
 
-    async fn run_jobs(&mut self) {
+    fn run_jobs(&mut self) {
         let swarm_statistics_listener =
             torrust_tracker_swarm_coordination_registry::statistics::event::listener::run_event_listener(
                 self.swarm_coordination_registry_container.event_bus.receiver(),
@@ -191,9 +219,11 @@ impl TestEnv {
                 .add("persistent completed statistics", persistent_statistics_listener);
         }
 
-        // Give the event listeners some time to start
-        // todo: they should notify when they are ready
-        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        // No wait is needed for the listeners to be ready. Each one took its receiver from the
+        // event bus above, before its task was spawned, and a broadcast receiver buffers every
+        // event sent after it was created (up to the 65,536-event channel capacity). An event
+        // published after this function returns reaches the listeners even if their tasks have
+        // not been polled yet.
     }
 
     /// Cancels the event listeners and waits for all of them to finish.
@@ -280,24 +310,43 @@ impl TestEnv {
             .torrent_metrics_store;
         let stats_repository = &self.tracker_core_container.stats_repository;
 
-        tokio::time::timeout(std::time::Duration::from_secs(5), async {
-            loop {
-                let downloads_in_database = torrent_metrics_store
-                    .load_global_downloads()
-                    .await
-                    .expect("loading the global downloads from the database should not fail");
-                let persisted_in_database = downloads_in_database.is_some_and(|downloads| u64::from(downloads) >= expected);
+        let persisted = wait_until(WAIT_TIMEOUT, Duration::from_millis(50), || async {
+            let downloads_in_database = torrent_metrics_store
+                .load_global_downloads()
+                .await
+                .expect("loading the global downloads from the database should not fail");
+            let persisted_in_database = downloads_in_database.is_some_and(|downloads| u64::from(downloads) >= expected);
 
-                let persisted_in_memory = stats_repository.get_torrents_downloads_persisted_total().await >= expected;
+            let persisted_in_memory = stats_repository.get_torrents_downloads_persisted_total().await >= expected;
 
-                if persisted_in_database && persisted_in_memory {
-                    break;
-                }
-                tokio::time::sleep(std::time::Duration::from_millis(50)).await;
-            }
+            persisted_in_database && persisted_in_memory
         })
-        .await
-        .expect("Timed out waiting for global downloads to be persisted to the database and the in-memory counter");
+        .await;
+
+        assert!(
+            persisted,
+            "Timed out waiting for global downloads to be persisted to the database and the in-memory counter"
+        );
+    }
+
+    /// Waits until the in-memory `tracker_core_in_session_torrents_downloads_total` counter
+    /// reaches `expected`, with a 5-second timeout.
+    ///
+    /// Unlike [`Self::wait_for_global_downloads_persisted`] it needs no persistence: it serves
+    /// environments without a database, where only the in-memory statistics listener counts
+    /// completed downloads.
+    pub async fn wait_for_in_session_downloads(&self, expected: u64) {
+        let stats_repository = &self.tracker_core_container.stats_repository;
+
+        let reached = wait_until(WAIT_TIMEOUT, Duration::from_millis(50), || async {
+            stats_repository.get_torrents_downloads_in_session_total().await >= expected
+        })
+        .await;
+
+        assert!(
+            reached,
+            "Timed out waiting for the in-session downloads counter to reach the expected value"
+        );
     }
 
     /// Writes the global downloads count straight into the database, without
@@ -371,7 +420,7 @@ mod tests {
 
     use tokio::time::timeout;
 
-    use super::TestEnv;
+    use super::{TestEnv, wait_until};
     use crate::common::fixtures::{EphemeralConfiguration, ephemeral_configuration};
 
     /// How long a test that expects the wait to still be pending lets it run. The wait always
@@ -445,6 +494,51 @@ mod tests {
             wait.is_ok(),
             "the wait for 1 persisted global download should finish within {FINISHES_WITHIN:?} \
              when both the database and the in-memory persisted downloads counter hold 1"
+        );
+    }
+
+    #[tokio::test]
+    async fn it_should_report_a_condition_that_holds_on_the_first_poll() {
+        // Arrange and Act
+        let held = wait_until(FINISHES_WITHIN, Duration::from_millis(10), || async { true }).await;
+
+        // Assert
+        assert!(held, "a condition that holds at once should be reported as held");
+    }
+
+    #[tokio::test]
+    async fn it_should_not_report_a_condition_that_never_holds() {
+        // Arrange and Act
+        // The outer timeout turns a poller that lost its deadline into a failed test instead of a hang.
+        let wait = timeout(
+            FINISHES_WITHIN,
+            wait_until(Duration::from_millis(100), Duration::from_millis(10), || async { false }),
+        )
+        .await;
+
+        // Assert
+        let held = wait.expect("the wait should give up at its own deadline, not run on");
+        assert!(!held, "a condition that never holds should not be reported as held");
+    }
+
+    #[tokio::test]
+    async fn it_should_not_report_a_condition_that_holds_only_after_the_deadline() {
+        // Arrange
+        // The condition blocks the thread past the deadline and then holds, so the wrapped
+        // future completes on a poll that starts before the deadline and ends after it.
+        let timeout = Duration::from_millis(50);
+
+        // Act
+        let held = wait_until(timeout, Duration::from_millis(10), || async {
+            std::thread::sleep(timeout * 2);
+            true
+        })
+        .await;
+
+        // Assert
+        assert!(
+            !held,
+            "a condition that holds only after the {timeout:?} deadline should not be reported as held"
         );
     }
 }
