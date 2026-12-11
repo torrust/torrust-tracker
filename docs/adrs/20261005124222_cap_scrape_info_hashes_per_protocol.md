@@ -12,13 +12,11 @@ semantic-links:
 
 # Cap Scrape Info Hashes per Protocol, Each for Its Own Reason
 
+> Amended: see [Amendments](#amendments).
+
 - **Date**: 2026-10-05
 - **Issue**: [#2417](https://github.com/torrust/torrust-tracker/issues/2417)
 - **Spec**: [ISSUE.md](../issues/closed/2417-2411-verify-http-scrape-info-hash-limit/ISSUE.md)
-
-> **Amended on 2026-12-11 (issue #3163).** The decision stands. An HTTP truncation is now reported
-> in an event, and the history of the number 74 in the Context is corrected. See
-> [Amendments](#amendments).
 
 ## Scope
 
@@ -100,11 +98,18 @@ tracked in the spam and abuse EPIC
   callers that parse payloads directly. A `handle_packet` unit test covers the
   parser wiring, because a socket-level test cannot distinguish the two.
 
+## Affected Code
+
+- [`packages/udp-protocol/src/request.rs`](../../packages/udp-protocol/src/request.rs): UDP constant and parser cap
+- [`packages/http-protocol/src/v1/requests/scrape.rs`](../../packages/http-protocol/src/v1/requests/scrape.rs): HTTP constant and parser cap
+- [`packages/udp-server/src/handlers/mod.rs`](../../packages/udp-server/src/handlers/mod.rs): passes the UDP cap to the parser
+- [`packages/tracker-core/src/scrape_handler.rs`](../../packages/tracker-core/src/scrape_handler.rs): uncapped domain handler
+
 ## Amendments
 
 Entries are ordered oldest first. Each says what changed and why; the decision stands in every one.
 
-- **2026-12-11, issue #3163.** Two changes.
+- 2026-12-11, [issue #3163](https://github.com/torrust/torrust-tracker/issues/3163): two changes.
   - Decision 1 said "No log or metric records the truncation". That now holds only for UDP. On
     HTTP the parser reports whether the request had more than 100 `info_hash` parameters
     (`Scrape::truncated`), and the `TcpScrape` event carries the fact. Nothing counts it yet: the
@@ -123,10 +128,3 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
 
   Both limits are now registered in the "Register of policy limits" of the
   [tolerance ADR](20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md#register-of-policy-limits).
-
-## Affected Code
-
-- [`packages/udp-protocol/src/request.rs`](../../packages/udp-protocol/src/request.rs): UDP constant and parser cap
-- [`packages/http-protocol/src/v1/requests/scrape.rs`](../../packages/http-protocol/src/v1/requests/scrape.rs): HTTP constant and parser cap
-- [`packages/udp-server/src/handlers/mod.rs`](../../packages/udp-server/src/handlers/mod.rs): passes the UDP cap to the parser
-- [`packages/tracker-core/src/scrape_handler.rs`](../../packages/tracker-core/src/scrape_handler.rs): uncapped domain handler

@@ -290,7 +290,7 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
   `port=0` on IPv6 announces, not verified against the client source) describes a client bug in an old version, not a
   client that needs port 0. For such a client the change is real but bounded: HTTP now answers those IPv6 announces with
   a failure reason instead of peers, and UDP already refused them.
-- **2026-12-11, issue #3163 (scrape above the info-hash cap).** The ADR gains the terms "policy limit" and "transport
+- 2026-12-11, [issue #3163](https://github.com/torrust/torrust-tracker/issues/3163) (scrape above the info-hash cap): the ADR gains the terms "policy limit" and "transport
   limit" next to "malformed", and a "Register of policy limits" with two rows: the 100 info hashes of an HTTP scrape
   and the 1496 bytes read from a UDP datagram (74 info hashes per scrape). The inventory row for the scrape cap is
   marked as resolved. Why: the inventory listed the dropped info hashes as a leniency, but nothing a client sends
@@ -298,6 +298,11 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
   these limits in the register of tolerances would have changed what a tolerance means, so they get their own table,
   and registering a limit there is mandatory. The register of tolerances stays empty. Rule 7 is not amended: the two
   values differ, and up to the lower one both protocols answer alike. The core decision and the rules are unchanged.
+  The three notes that stood under the title were replaced by one banner in the commit
+  `docs(adrs): use the one-line amendment banner in the inbound tolerance ADR`, and their content is in the entries of
+  this section. The note of 2026-12-02 also said where the first application landed: a negative `left`,
+  `uploaded` or `downloaded` is refused in `udp-core` (`peer_builder::from_request`, error `NegativeNumberOfBytes`), and
+  the domain byte count is non-negative by construction.
 
 ## References
 
