@@ -682,7 +682,7 @@ mod tests {
     #[case::more_than_the_swarm_holds(3, 2)]
     #[case::the_largest_value(i32::MAX, 2)]
     #[tokio::test]
-    async fn it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm_and_the_tracker_limit(
+    async fn it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm(
         #[case] num_want: i32,
         #[case] expected_peers: usize,
     ) {

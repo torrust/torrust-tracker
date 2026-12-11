@@ -1360,7 +1360,7 @@ mod tests {
     ///
     /// The HTTP parser already refused every value that is not a `u32` (`-1`, `1.1`, `a`; see the tests of
     /// `packages/http-protocol`), so this layer only sees absent or a count. The counterpart for UDP is
-    /// `it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm_and_the_tracker_limit` in
+    /// `it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm` in
     /// `packages/udp-core/src/services/announce.rs`: the same count has to give the same `PeersWanted` there.
     /// Zero means zero peers on both protocols; the parity test of the root crate, `tests/num_want_parity.rs`,
     /// compares them from the wire text.
