@@ -166,7 +166,6 @@ that holds the number. The job checks that the workspace compiles on the floor w
 
 ## References
 
-- Issue specification: [#2183](../issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md)
 - Earlier floor raises: [#1778](../issues/closed/1778-migrate-to-rust-edition-2024/ISSUE.md),
   [#1787](../issues/closed/1787-evaluate-msrv-bump/ISSUE.md)
 - [Adopt independent package versioning](20260629000000_adopt_independent_package_versioning.md)
