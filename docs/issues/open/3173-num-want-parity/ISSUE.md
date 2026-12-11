@@ -323,7 +323,10 @@ rows use the same numbers in text form (`-2`, `-1`, `0`, ...), plus `1.1`, `a` a
 ### Record of the test plan (T2)
 
 For every row of the layer table: what was done, and the run before the fix. The failing output is in
-[`evidence/red-tests-before-the-fix.txt`](evidence/red-tests-before-the-fix.txt).
+[`evidence/red-tests-before-the-fix.txt`](evidence/red-tests-before-the-fix.txt). The conversion unit table in
+`udp-core` arrived with the fix, so its red run is a mutate-then-restore run (the old mapping put back inside
+`peers_wanted`), recorded in
+[`evidence/mutation-run-peers-wanted.txt`](evidence/mutation-run-peers-wanted.txt).
 
 | Layer | Test | Before the fix |
 | ----- | ---- | -------------- |
