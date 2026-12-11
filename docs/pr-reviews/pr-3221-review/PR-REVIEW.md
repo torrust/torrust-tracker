@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Review 6298818747 (`claude[bot]`) only says that automated review is disabled for fork pull requests: it holds no request, so it has no row. Review 6298889215 (`coderabbitai[bot]`) holds one inline finding. Review 6299403467 (`da2ce7`, submitted on head `0cdd9cc51`, later dismissed by a push) holds three inline findings (F2 to F4) and one finding in its body (F5).
+Review 6298818747 (`claude[bot]`) only says that automated review is disabled for fork pull requests: it holds no request, so it has no row. Review 6298889215 (`coderabbitai[bot]`) holds one inline finding. Review 6299403467 (`da2ce7`, submitted on head `0cdd9cc51`, later dismissed by a push) holds three inline findings (F2 to F4) and one finding in its body (F5). Review 6299729071 (`coderabbitai[bot]`, on head `15628aa28`) holds two inline findings (F6 and F7): the same concern in two files.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -51,6 +51,8 @@ Review 6298818747 (`claude[bot]`) only says that automated review is disabled fo
 | F3 | review-finding:pr-3221-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3221-f4 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3221-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F6 | review-finding:pr-3221-f6 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3221-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -119,6 +121,32 @@ Review 6298818747 (`claude[bot]`) only says that automated review is disabled fo
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3221#issuecomment-7622560169
 
+### F6 - Use a distinctive value for the secrecy check (spec)
+
+- PR number: 3221
+- Source review ID: 6299729071
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3221#discussion_r4888561505
+- Concern: The final recheck searches the error for the rejected V2 value `x`, but the length error text holds that letter (`expected 32 characters, got 1`), so the check fails with no leak.
+- Solution: The last bullet of `Bug-Fix Process` and the M2 row of the spec now keep the V2 inputs for the rejection check only, and run the no-value check on a third input: the distinctive 32-character value of Q2.
+- Current-tree verification: Read the last bullet of `Bug-Fix Process` and the M2 row in `docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md`.
+- Resolution reference: docs(issues): [#3219] use a distinctive value for the secrecy check of the final recheck
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F7 - Use a distinct input for the secrecy check (evidence file)
+
+- PR number: 3221
+- Source review ID: 6299729071
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3221#discussion_r4888561519
+- Concern: The final recheck searches the error for the rejected V2 value `x`, but the length error text holds that letter (`expected 32 characters, got 1`), so the check fails with no leak.
+- Solution: Point 1 of `Final recheck` in the evidence file now says the secrecy check does not use `x` and why, and uses the distinctive value of Q2. It is the same concern as F6 in another file, fixed in the same commit; it is not a re-raise, because it asks for a change in a different place.
+- Current-tree verification: Read `Final recheck` in `docs/issues/open/3219-key-validate-on-deserialize/manual-verification-evidence.md`.
+- Resolution reference: docs(issues): [#3219] use a distinctive value for the secrecy check of the final recheck
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-11 12:53 UTC - Started audit (review 6298889215 arrived at 12:48 UTC). F1 fixed in a local commit, not yet pushed or replied to.
@@ -126,6 +154,7 @@ Review 6298818747 (`claude[bot]`) only says that automated review is disabled fo
 - 2026-12-11 13:46 UTC - Correction (F2): the commit `docs(pr-reviews): [#3219] record the reply and resolution of PR 3221 round 1` rewrote the 12:53 entry in place, dropping `, not yet pushed or replied to`; the entry is restored above. The 12:56 entry names the pushed head by a branch commit id; the commit it means is `docs(pr-reviews): [#3219] start the review audit of PR 3221`. That entry is left as written, because the log is append-only.
 - 2026-12-11 13:47 UTC - Round 2: review 6299403467 (`da2ce7`, submitted 2026-12-11 13:25 UTC) triaged into F2 to F5. F2, F3 and F4 fixed in local commits; nothing pushed or replied to yet for this round.
 - 2026-12-11 13:50 UTC - Round 2: pushed the fixes of F2, F3 and F4 with the commit `docs(pr-reviews): [#3219] record review round 2 in the PR 3221 audit` as head, replied on their three threads and resolved them (`resolveReviewThread` returned `isResolved: true` for each). F5: edited the pull request description and posted the consolidated response.
+- 2026-12-11 13:55 UTC - Round 3: review 6299729071 (`coderabbitai[bot]`, submitted 2026-12-11 13:48 UTC, found when the threads were listed after the round 2 push) triaged into F6 and F7. Both fixed in one local commit; nothing pushed or replied to yet for this round.
 
 ## Completion Rules
 
