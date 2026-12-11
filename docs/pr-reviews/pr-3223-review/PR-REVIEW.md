@@ -32,7 +32,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads; its review body holds no other actionable assertion). Round 2 is review 6300210257 by `da2ce7`, an approving review with seven inline findings (F3 to F9); its body repeats them and adds none.
+Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads; its review body holds no other actionable assertion). Round 2 is review 6300210257 by `da2ce7`, an approving review with seven inline findings (F3 to F9); its body repeats them and adds none. Round 3 is review 6300959668 by `da2ce7`, an approving review with two inline nits (F10, F11); its body repeats them and adds none.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -45,6 +45,8 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 | F7 | review-finding:pr-3223-f7 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3223-f8 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3223-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3223-f10 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
+| F11 | review-finding:pr-3223-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -95,7 +97,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4888932381
 - Concern: the `udp-core` unit table of `peer_builder::peers_wanted` arrived with the fix, so the red record covers only the service, contract and parity tests; `fix-bug` asks for a red run of every maintained regression test, by mutating the code and restoring it.
 - Solution: valid. Put the old mapping (a value `<= 0` means as many as possible) back inside `peers_wanted`, ran `cargo test -p torrust-tracker-udp-core peer_builder::tests`, and restored the file. The run is red for exactly the cases the reviewer predicted: `case_2_zero_peers` and the three refusal cases (`-2`, `-100`, `i32::MIN`) fail; `-1` and the positive cases stay green. Recorded in `evidence/mutation-run-peers-wanted.txt`.
-- Current-tree verification: `grep -c FAILED docs/issues/open/3173-num-want-parity/evidence/mutation-run-peers-wanted.txt` prints 4 test lines; `git diff torrust/develop -- packages/udp-core/src/peer_builder.rs` shows the committed `peers_wanted` body, not the mutation.
+- Current-tree verification: `grep -c "\.\.\. FAILED" docs/issues/open/3173-num-want-parity/evidence/mutation-run-peers-wanted.txt` prints 4 (the `test result: FAILED` line is not counted); the record was recaptured with the full filter in round 3 (F10); `git diff torrust/develop -- packages/udp-core/src/peer_builder.rs` shows the committed `peers_wanted` body, not the mutation.
 - Resolution reference: docs(issues): record the mutate-then-restore run of the conversion unit table (#3173)
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889110217
@@ -165,6 +167,32 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889112482
 
+### F10 - The mutation record does not stand alone as evidence
+
+- PR number: 3223
+- Source review ID: 6300959668
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889487655
+- Concern: `evidence/mutation-run-peers-wanted.txt` says its lines are kept as in the red record, but it drops about half the test lines and the assertion messages; it does not name the commit it ran at; the spec does not link it; and the audit's `grep -c FAILED` count for it is off by one because the result line also matches.
+- Solution: valid, and a claim in my own record that went further than what ran (F3 was the same kind). Re-ran the mutation (the old mapping inside `peers_wanted`, the file restored afterwards, `git status` clean) with the same filter as the red record, so every `test` line and the left/right assertion lines are kept; the header now names the commit the tree was at by subject, states the filter and the counts (25 tests, 21 passed, 4 failed), and says how to count the failures. Linked the file from the spec's record of the test plan and corrected the count in the F4 entry of this audit.
+- Current-tree verification: `grep -c "^test " docs/issues/open/3173-num-want-parity/evidence/mutation-run-peers-wanted.txt` prints 26 (25 tests and the result line) and `grep -c "\.\.\. FAILED"` prints 4; `grep -n "mutation-run-peers-wanted" docs/issues/open/3173-num-want-parity/ISSUE.md` finds the link; `git diff packages/udp-core/src/peer_builder.rs` is empty.
+- Resolution reference: docs(issues): recapture the mutation run with the full filter, name its code state and link it from the spec (#3173)
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F11 - The max_peers_per_announce doc lacks the u32 bound
+
+- PR number: 3223
+- Source review ID: 6300959668
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889487678
+- Concern: the `AnnouncePolicy::max_peers_per_announce` doc says a larger request is "capped, never refused" without the bound the `numwant` row and the spec now state: an HTTP `numwant` above `4294967295` is refused by the parser.
+- Solution: valid, and a missed site of the F6 sweep. The doc now says capped, never refused, as long as the wire type can carry it (a UDP `i32`, an HTTP `u32`). Swept the remaining "never refused" sites: `peer_builder.rs` and `udp-server/src/lib.rs` speak of UDP only, where every positive `i32` fits; the `PeersWanted` doc in `tracker-core` is about the domain type, which never sees a wire value.
+- Current-tree verification: `sed -n 52,60p packages/primitives/src/announce.rs` shows the new wording; `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps -p torrust-tracker-primitives` exits 0; `git grep -n "never refused" -- packages tests` lists the sites above.
+- Resolution reference: docs(primitives): say the max_peers_per_announce cap never refuses what the wire type can carry (#3173)
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-11 13:30 UTC - Review 6299486034 arrived (CodeRabbit, two inline threads); started this audit.
@@ -174,6 +202,8 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - 2026-12-11 14:18 UTC - Review 6300210257 arrived (da2ce7, approving, seven inline findings F3 to F9).
 - 2026-12-11 14:29 UTC - F3 to F9 checked against the current tree; each fixed in its own commit; the description of the pull request edited for F5. Audit rows added before the push; replies follow the push.
 - 2026-12-11 14:32 UTC - The round-2 commits were pushed in one push; replied on the seven threads (14:32:57 to 14:33:10 UTC), resolved all seven, ran `validate-audit-record.py` (`failures: 0`, 9 rows). A fresh GraphQL fetch shows every thread resolved and none unresolved. The head moved, so the maintainer's earlier `ACK` no longer names the head and needs renewing.
+- 2026-12-11 15:01 UTC - Review 6300959668 arrived (da2ce7, approving, two nits F10 and F11).
+- 2026-12-11 15:04 UTC - F10 and F11 checked against the current tree and fixed in two commits; audit rows added before the push; replies follow the push.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
