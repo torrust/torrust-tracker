@@ -190,7 +190,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-11 13:51 UTC - Claude Code (Claude Sonnet 5.5) - Review of PR #3222 (da2ce7): T1 and T2 carry decision 9 and AC7, the template scope names the `Decision history` placement, `branch:` is the `-spec` branch of PR #3222, and the maintainer's confirmation cites its record comment; see the [audit](../../../pr-reviews/pr-3222-review/PR-REVIEW.md).
 - 2026-12-11 16:21 UTC - Claude Code (Claude Sonnet 5.5) - Implemented T1 to T3 (ADR `20261211161701`, `create-adr` skill 1.1, README, index pointer, template); M1 and M2 recorded in `manual-verification-evidence.md`; `linter all` passes.
 
-- 2026-12-11 17:26 UTC - Claude Code (Claude Sonnet 5.5) - Round 1 (da2ce7, CodeRabbit): the banner goes after the `Status` line, the skill carries the collection of older notes and the start date of the ADR, V1 is redone against the text of ADR `20260716000000`, the acceptance rows return to `TODO` for the task reviewer, the completion review is recorded in `implementation-retrospective.md`.
+- 2026-12-11 17:26 UTC - Claude Code (Claude Sonnet 5.5) - Round 1 (da2ce7, CodeRabbit): the banner goes after the `Status` line, the skill carries the collection of older notes and the start date of the ADR, V1 is redone against the text of ADR `20260716000000`, the acceptance rows return to `TODO` for the task reviewer, the completion review is recorded in `implementation-retrospective.md`; see the [audit](../../../pr-reviews/pr-3228-review/PR-REVIEW.md).
 
 ## Acceptance Criteria
 

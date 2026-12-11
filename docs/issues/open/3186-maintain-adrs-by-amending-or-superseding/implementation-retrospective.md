@@ -60,4 +60,4 @@ No new check or script is justified: the rule is enforced by review, as decided 
 ## Evidence
 
 - [Spec](ISSUE.md) and [manual verification](manual-verification-evidence.md)
-- PR 3228 and its review audit
+- [Audit of PR 3228](../../../pr-reviews/pr-3228-review/PR-REVIEW.md)
