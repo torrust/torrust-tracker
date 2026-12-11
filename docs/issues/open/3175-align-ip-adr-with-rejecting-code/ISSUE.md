@@ -9,7 +9,7 @@ github-issue: 3175
 spec-path: docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "3175-align-ip-adr-with-rejecting-code-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 18:26"
+last-updated-utc: "2026-12-11 18:28"
 semantic-links:
   skill-links:
     - create-issue
@@ -459,6 +459,7 @@ final verification and commit.
 - 2026-12-04 07:20 UTC - Claude Code (Claude Sonnet 5.5) - PR #3142 was merged by the maintainer on 2026-12-04 at 07:17 UTC. The GitHub issue was created as #3175 (the bot token cannot set the issue Type field, so it is unset, as for the sibling issues of the same inventory). The spec moved from `docs/issues/drafts/` to `docs/issues/open/`, its frontmatter (`status`, `github-issue`, `spec-path`, `branch`), its title and its checkpoints now carry the issue number, and the evidence file points at the new path. Nothing else in the spec changed.
 - 2026-12-11 13:30 UTC - Claude Code (Claude Sonnet 5.5) - Implementation started after the maintainer's go-ahead. T6 done (commit `fix(http-core): reject an empty ip parameter in the HTTP announce`: red test first, then `select_peer_ip_with_policy`; contract row for `ip=` under the default policy). T4 done (crate docs, ADR index row, step 10 of the migration guide with the precedence list in the order of the code and the change against `v3.0.0`). T5 done: R1 in `manual-verification-evidence.md`, run before T2 (the amendment changes no code). T3: every row has a unit test at `select_peer_ip_with_policy`; the wire had no case with `use_ip_from_query_string = true`, so one contract test was added for an empty `ip=` under it; the wire acceptance of a literal with the option on stays covered by the unit test and by M1b. The maintainer reviewed the added contract test and accepted it (2026-12-11, in the session). T2 waits for the ADR on amending ADRs.
 - 2026-12-11 18:26 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of PR #3232 (da2ce7, review 6303953217, F5): the `Announce` doc of `packages/http-protocol/src/v1/requests/announce.rs` no longer says "without silently ignoring non-empty values"; it says the `ip` field keeps its raw state (absent, empty, literal, DNS name or invalid) for the service to decide and that no value is ignored silently. The T6 note says why the doc-comment of `PeerIp::Empty` stays neutral.
+- 2026-12-11 18:28 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of PR #3232 (da2ce7, review 6303953217, F6): the crate notice of `packages/axum-http-server/src/lib.rs` for an absent `ip` also says that a loopback client address is replaced by the listener's `network.external_ip` when it is set (`external_ip_for_loopback_connection`), as step 10 of the migration guide does.
 
 ## Acceptance Criteria
 
