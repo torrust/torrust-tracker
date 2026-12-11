@@ -4,6 +4,8 @@ issue-spec: docs/issues/open/3198-reject-malformed-percent-escapes/ISSUE.md
 last-updated-utc: "2026-12-08 19:30"
 ---
 
+<!-- cspell:ignore digitse -->
+
 # Manual Verification Evidence
 
 ## Purpose

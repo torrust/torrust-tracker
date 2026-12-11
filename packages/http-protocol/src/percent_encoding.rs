@@ -167,6 +167,7 @@ pub fn percent_encode_byte_array(bytes: &[u8; 20]) -> String {
 
 #[cfg(test)]
 mod tests {
+    // cspell:ignore eajk zaaaaaaaaaaaaaaaaa zaaaaaaaa
     use std::str::FromStr;
 
     use torrust_info_hash::InfoHash;

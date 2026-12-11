@@ -255,7 +255,6 @@ depgraph
 devpriv
 dfsg
 didn
-digitse
 dispositioned
 distroless
 distros
@@ -269,7 +268,6 @@ dpkg
 dport
 dtolnay
 dylib
-eajk
 elif
 encodability
 endgroup
@@ -700,8 +698,6 @@ worktrees
 writeln
 xxxxxxxxxxxxxxxxxxxxd
 yyyyyyyyyyyyyyyyyyyyd
-zaaaaaaaa
-zaaaaaaaaaaaaaaaaa
 zerocopy
 zeroize
 zstd
