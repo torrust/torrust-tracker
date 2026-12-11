@@ -61,7 +61,8 @@ pub async fn assert_compact_announce_response(response: Response, expected_respo
     let compact_announce = DeserializedCompact::from_bytes(&bytes)
         .unwrap_or_else(|_| panic!("response body should be a valid compact announce response, got \"{bytes:?}\""));
 
-    let actual_response = DeserializedCompactParsed::from(compact_announce);
+    let actual_response = DeserializedCompactParsed::try_from(compact_announce)
+        .unwrap_or_else(|error| panic!("compact announce response should decode its peers: {error}"));
 
     assert_eq!(actual_response, *expected_response);
 }

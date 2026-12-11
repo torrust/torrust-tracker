@@ -1,4 +1,4 @@
-use std::net::IpAddr;
+use std::net::{IpAddr, SocketAddr};
 use std::str::FromStr;
 use std::time::Duration;
 
@@ -12,7 +12,9 @@ use torrust_tracker_client::http::client::Client;
 use torrust_tracker_client::http::client::redaction::request_error_text;
 use torrust_tracker_http_protocol::v1::requests::announce::{AnnounceBuilder, Compact, Event};
 use torrust_tracker_http_protocol::v1::requests::scrape_builder;
-use torrust_tracker_http_protocol::v1::responses::announce::deserialization::{DeserializedCompact, DeserializedNormal};
+use torrust_tracker_http_protocol::v1::responses::announce::deserialization::{
+    CompactPeer, CompactPeersError, DeserializedCompact, DeserializedCompactParsed, DeserializedNormal,
+};
 use torrust_tracker_http_protocol::v1::responses::scrape::deserialization;
 
 use super::app::OutputFormat;
@@ -190,8 +192,16 @@ async fn announce_command(options: AnnounceOptions, timeout: Duration) -> anyhow
     let json = if let Ok(announce_response) = serde_bencode::from_bytes::<DeserializedNormal>(&body) {
         serialize_json(&announce_response, options.output_format).context("failed to serialize announce response into JSON")?
     } else if let Ok(compact_response) = serde_bencode::from_bytes::<DeserializedCompact>(&body) {
-        serialize_json(&compact_response, options.output_format)
-            .context("failed to serialize compact announce response into JSON")?
+        let decoded = match CompactAnnounceOutput::try_from(compact_response) {
+            Ok(decoded) => decoded,
+            Err(error) => {
+                output::write_diagnostic(&undecodable_compact_peers_record(&error));
+
+                bail!("invalid compact peer list in announce response from tracker")
+            }
+        };
+
+        serialize_json(&decoded, options.output_format).context("failed to serialize compact announce response into JSON")?
     } else {
         output::write_diagnostic(&unrecognized_response_record("announce", &body));
 
@@ -199,6 +209,58 @@ async fn announce_command(options: AnnounceOptions, timeout: Duration) -> anyhow
     };
 
     output::write_result(&json).context("failed to write the announce result to stdout")
+}
+
+/// The JSON printed for a compact announce response: the decoded peers as `ip:port` strings,
+/// IPv4 peers first, then IPv6 peers (in bracket form).
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+struct CompactAnnounceOutput {
+    complete: u32,
+    incomplete: u32,
+    interval: u32,
+    #[serde(rename = "min interval")]
+    min_interval: u32,
+    peers: Vec<String>,
+}
+
+impl TryFrom<DeserializedCompact> for CompactAnnounceOutput {
+    type Error = CompactPeersError;
+
+    fn try_from(compact: DeserializedCompact) -> Result<Self, Self::Error> {
+        let parsed = DeserializedCompactParsed::try_from(compact)?;
+
+        Ok(Self {
+            complete: parsed.complete,
+            incomplete: parsed.incomplete,
+            interval: parsed.interval,
+            min_interval: parsed.min_interval,
+            peers: parsed
+                .peers
+                .peers()
+                .iter()
+                .map(|peer| peer_address(peer).to_string())
+                .collect(),
+        })
+    }
+}
+
+const fn peer_address(peer: &CompactPeer) -> SocketAddr {
+    match peer {
+        CompactPeer::V4(data) => SocketAddr::new(IpAddr::V4(data.ip), data.port),
+        CompactPeer::V6(data) => SocketAddr::new(IpAddr::V6(data.ip), data.port),
+    }
+}
+
+/// The stderr record for a compact response whose peer list ends with a partial entry. Stdout
+/// stays empty: the command failed.
+fn undecodable_compact_peers_record(error: &CompactPeersError) -> String {
+    serde_json::json!({
+        "kind": "invalid_compact_peers",
+        "protocol": "http",
+        "command": "announce",
+        "error": error.to_string(),
+    })
+    .to_string()
 }
 
 async fn scrape_command(
@@ -312,7 +374,10 @@ mod tests {
     use reqwest::Url;
     use serde::Serialize;
 
-    use super::{parse_and_validate_tracker_url, serialize_json, validate_tracker_url_parts};
+    use super::{
+        CompactAnnounceOutput, DeserializedCompact, parse_and_validate_tracker_url, serialize_json,
+        undecodable_compact_peers_record, validate_tracker_url_parts,
+    };
     use crate::console::clients::unified::app::OutputFormat;
 
     #[derive(Serialize)]
@@ -369,5 +434,53 @@ mod tests {
         let result = validate_tracker_url_parts(&url);
 
         assert!(result.is_ok());
+    }
+
+    fn compact(peers: Vec<u8>, peers6: Vec<u8>) -> DeserializedCompact {
+        DeserializedCompact {
+            complete: 1,
+            incomplete: 2,
+            interval: 120,
+            min_interval: 60,
+            peers,
+            peers6,
+        }
+    }
+
+    #[test]
+    fn it_should_print_the_decoded_compact_peers_as_socket_addresses_ipv4_first() {
+        let mut peers6 = vec![0x20, 0x01, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1];
+        peers6.extend_from_slice(&8081u16.to_be_bytes());
+
+        let output = CompactAnnounceOutput::try_from(compact(vec![126, 0, 0, 1, 0x1F, 0x90], peers6)).unwrap();
+
+        assert_eq!(
+            serialize_json(&output, OutputFormat::Json).unwrap(),
+            r#"{"complete":1,"incomplete":2,"interval":120,"min interval":60,"peers":["126.0.0.1:8080","[2001:db8::1]:8081"]}"#
+        );
+    }
+
+    #[test]
+    fn it_should_print_an_empty_peer_list_for_a_compact_response_without_peers() {
+        let output = CompactAnnounceOutput::try_from(compact(vec![], vec![])).unwrap();
+
+        assert!(
+            serialize_json(&output, OutputFormat::Json)
+                .unwrap()
+                .ends_with(r#""peers":[]}"#)
+        );
+    }
+
+    #[test]
+    fn it_should_fail_on_a_compact_response_with_a_partial_peer_entry() {
+        let error = CompactAnnounceOutput::try_from(compact(vec![126, 0, 0, 1, 0x1F, 0x90, 1, 2, 3], vec![])).unwrap_err();
+
+        let record: serde_json::Value = serde_json::from_str(&undecodable_compact_peers_record(&error)).unwrap();
+
+        assert_eq!(record["kind"], "invalid_compact_peers");
+        assert_eq!(
+            record["error"],
+            "Compact peer list `peers` has 9 bytes, which is not a multiple of 6"
+        );
     }
 }

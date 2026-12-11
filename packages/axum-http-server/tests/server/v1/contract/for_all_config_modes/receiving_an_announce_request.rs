@@ -881,6 +881,60 @@ async fn should_return_the_compact_response() {
 }
 
 #[tokio::test]
+async fn should_return_both_ipv4_and_ipv6_peers_in_the_compact_response() {
+    logging::setup();
+
+    let cfg = configuration::ephemeral_public();
+    let core_config = Arc::new(cfg.core.clone());
+    let http_tracker_config = Arc::new(cfg.http_trackers.unwrap()[0].clone());
+    let env = Started::new(&core_config, &http_tracker_config).await;
+
+    let info_hash = InfoHash::from_str("9c38422213e30bff212b30c360d26f9a02136422").unwrap(); // DevSkim: ignore DS173237
+
+    let ipv4_peer = PeerBuilder::default()
+        .with_peer_id(&DomainPeerId(*b"-qB00000000000000001"))
+        .with_peer_addr(&SocketAddr::new(IpAddr::V4(Ipv4Addr::new(0x69, 0x69, 0x69, 0x69)), 8080))
+        .build();
+    let ipv6_peer = PeerBuilder::default()
+        .with_peer_id(&DomainPeerId(*b"-qB00000000000000002"))
+        .with_peer_addr(&SocketAddr::new(
+            IpAddr::V6(Ipv6Addr::new(0x6969, 0x6969, 0x6969, 0x6969, 0x6969, 0x6969, 0x6969, 0x6969)),
+            8081,
+        ))
+        .build();
+
+    env.add_torrent_peer(&info_hash, &ipv4_peer).await;
+    env.add_torrent_peer(&info_hash, &ipv6_peer).await;
+
+    let response = Client::new(env.base_url(), Duration::from_secs(5))
+        .unwrap()
+        .announce(
+            &AnnounceBuilder::default()
+                .with_info_hash(&info_hash)
+                .with_peer_id(&PeerId(*b"-qB00000000000000003"))
+                .with_compact(Compact::Accepted)
+                .query(),
+        )
+        .await
+        .unwrap();
+
+    let expected_response = torrust_tracker_http_protocol::v1::responses::announce::deserialization::DeserializedCompactParsed {
+        complete: 3,
+        incomplete: 0,
+        interval: 120,
+        min_interval: 120,
+        peers: CompactPeerList::new(vec![
+            CompactPeer::new(&ipv4_peer.peer_addr),
+            CompactPeer::new(&ipv6_peer.peer_addr),
+        ]),
+    };
+
+    assert_compact_announce_response(response, &expected_response).await;
+
+    env.stop().await;
+}
+
+#[tokio::test]
 async fn should_return_the_compact_response_by_default() {
     logging::setup();
 
