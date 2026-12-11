@@ -45,6 +45,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 Review 6304312726 (`da2ce7`, CHANGES_REQUESTED) has four inline comments, F1 to F4; its body only lists
 them. A separate PR conversation comment by `da2ce7`, a hardening observation that asks for no change
 here, adds no row; the Processing Log records it.
+Review 6305141518 (`da2ce7`, APPROVED) has one inline comment, F5, and one finding in its body
+with no thread, F6.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -52,6 +54,8 @@ here, adds no row; the Processing Log records it.
 | F2 | review-finding:pr-3236-f2 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3236-f3 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3236-f4 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3236-f5 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3236-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -107,11 +111,38 @@ here, adds no row; the Processing Log records it.
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3236#discussion_r4892276090
 
+### F5 - The ADR has a banner per patch instead of the one-line amendment banner
+
+- PR number: 3236
+- Source review ID: 6305141518
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3236#discussion_r4892832918
+- Concern: `develop` now holds the rule for maintaining ADRs (`docs/adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md`, merged after this branch's base). Its rule 2 asks for one one-line banner under the title instead of a banner per patch, and its rule 1 asks a patch pull request to say in its description why the decision still stands. The banner this branch added was the third of its kind, and the description did not say why. Not blocking.
+- Solution: The three dated banners under the ADR's title became the single line `> Amended: see [Amendments](#amendments).`; the `Amendments` section, which already held the three notes, is unchanged. The pull request description (edited, no push) now says the patch only applies rules 6 and 7 to `port`, so the core decision still stands.
+- Current-tree verification: `grep -c '^> '` on the ADR prints 1, the one-line banner; the live description's ADR line contains "in-place patch: the ADR's core decision still stands".
+- Resolution reference: docs(adrs): use the one-line amendment banner in the inbound tolerance ADR
+- Follow-up PR URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3236#discussion_r4892881808
+
+### F6 - A reply calls the conversation comment "audit finding F5", which the audit does not have
+
+- PR number: 3236
+- Source review ID: 6305141518
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3236#pullrequestreview-6305141518
+- Concern: Reply 7631109682 called the hardening observation "audit finding F5", but the audit record had no such row and said the comment adds none, so a reader following the label found nothing.
+- Solution: Edited reply 7631109682 (no push) to remove the label and to say it was edited. The identifier F5 is now used in this record for the banner finding of review 6305141518, not for that comment.
+- Current-tree verification: the live body of https://github.com/torrust/torrust-tracker/pull/3236#issuecomment-7631109682 no longer calls the comment an audit finding; its last paragraph says the label was removed.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3236#issuecomment-7632297515
+- Follow-up PR URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3236#issuecomment-7632297515
+
 ## Processing Log
 
 - 2026-12-11 18:45 UTC - Started audit for review 6304312726 (`da2ce7`, CHANGES_REQUESTED at the head it reviewed), after pushing the three fix commits and before any reply; recorded F1 to F4.
 - 2026-12-11 18:45 UTC - Replied on the four threads of review 6304312726 and resolved them; recorded the reply URLs.
 - 2026-12-11 18:47 UTC - `da2ce7` posted a PR conversation comment after review 6304312726, https://github.com/torrust/torrust-tracker/pull/3236#issuecomment-7631029067: a hardening observation about the UDP ban counting connection-id errors from unproven source addresses. In its own words it does not change the review and was not introduced by this pull request, and it leaves a follow-up issue to the maintainers, so it adds no finding row. Replied in https://github.com/torrust/torrust-tracker/pull/3236#issuecomment-7631109682 that it needs no change here; `git diff --stat torrust/develop...HEAD -- packages/udp-server/src/banning` prints nothing. The maintainer was told in the session chat.
+- 2026-12-11 19:35 UTC - Review 6305141518 (`da2ce7`, APPROVED at the head it reviewed) raised F5 and F6. Pushed the banner commit, edited the pull request description and reply 7631109682, replied on the F5 thread and resolved it, and replied to F6 in the PR conversation; recorded F5 and F6. The `ACK` comments of `josecelano` and `da2ce7` name the head before the banner commit, so they are stale.
 
 ## Completion Rules
 
