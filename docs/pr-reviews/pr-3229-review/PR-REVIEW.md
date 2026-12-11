@@ -65,7 +65,7 @@ F1 to F4 come from the CodeRabbit review 6303199643 on the first head of the PR.
 - Current-tree verification: Read the Acceptance Criteria section: AC1 to AC5 and the verification lines are `- [ ]`; the process checkpoints I performed stay ticked.
 - Resolution reference: docs(issues): [#2986] answer the CodeRabbit review of the evidence PR
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3229#discussion_r4891346447
 
 ### F2 - M4 is marked done without the default-run comparison
 
@@ -78,7 +78,7 @@ F1 to F4 come from the CodeRabbit review 6303199643 on the first head of the PR.
 - Current-tree verification: Read V4: both series and the conclusion are in the evidence file.
 - Resolution reference: docs(issues): [#2986] answer the CodeRabbit review of the evidence PR
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3229#discussion_r4891346843
 
 ### F3 - The recorded verification time range ends after the progress log
 
@@ -91,7 +91,7 @@ F1 to F4 come from the CodeRabbit review 6303199643 on the first head of the PR.
 - Current-tree verification: Read the Environment section of the evidence file and the progress log.
 - Resolution reference: docs(issues): [#2986] answer the CodeRabbit review of the evidence PR
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3229#discussion_r4891347191
 
 ### F4 - The repeated-run commands exist only in the scratchpad
 
@@ -104,11 +104,13 @@ F1 to F4 come from the CodeRabbit review 6303199643 on the first head of the PR.
 - Current-tree verification: Read V2 and V3 of the evidence file.
 - Resolution reference: docs(issues): [#2986] answer the CodeRabbit review of the evidence PR
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3229#discussion_r4891347580
 
 ## Processing Log
 
 - 2026-12-11 17:24 UTC - Started audit. F1 to F4 recorded from CodeRabbit review 6303199643; `claude[bot]` notice not processed.
+
+- 2026-12-11 17:39 UTC - Fixes committed and pushed. Note: I posted the four replies before this commit existed, because the first two commit attempts failed the pre-commit gate (spell check, then markdown lint) and I did not check `git log` before replying; the replies became true when the commit was pushed. Resolved the four threads and recorded the reply URLs.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
