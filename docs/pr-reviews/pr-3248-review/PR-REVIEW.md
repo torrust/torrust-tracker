@@ -56,6 +56,9 @@ F7 to F12 are the six inline findings of the review of da2ce7 6307144534 (CHANGE
 the head with the commit `docs(axum-http-server): [#3175] say that only the first of repeated ip values is read`,
 after the rebase onto `develop`). Its body summarizes the checks and repeats the six findings.
 
+F13 to F16 are the four inline findings of the review of CodeRabbit 6307402018 (COMMENTED, on the
+head with the commit `docs(pr-reviews): [PR 3248] record the round 3 reply URLs and resolved threads`).
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3248-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -70,6 +73,10 @@ after the rebase onto `develop`). Its body summarizes the checks and repeats the
 | F10 | review-finding:pr-3248-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3248-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3248-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3248-f13 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F14 | review-finding:pr-3248-f14 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F15 | review-finding:pr-3248-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F16 | review-finding:pr-3248-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -210,7 +217,7 @@ after the rebase onto `develop`). Its body summarizes the checks and repeats the
 - Reviewer finding ID: NA
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894358095
 - Concern: R2 named no code state for its binary, and its stamp (20:48:29 UTC) precedes the author time of the amendment commit and the rebase onto `develop`.
-- Solution: R2's artifact line names the code under test: a binary built at 20:48:29 UTC, before the amendment commit and the rebase, from the branch whose last commit was the merge of PR #3232 into `develop`; between that merge and the rebased head, the production code of the HTTP announce path differs only in doc comments and in the removal of a function only UDP called. R2's raw output is unchanged.
+- Solution: R2's artifact line names the code under test: a binary built before the announce run of 20:48:29 UTC, so before the amendment commit and the rebase, from the branch whose last commit was the merge of PR #3232 into `develop`; between that merge and the rebased head, the production code of the HTTP announce path differs only in doc comments and in the removal of a function only UDP called. R2's raw output is unchanged.
 - Current-tree verification: `git diff --stat 41edc6d49 HEAD` over the announce packages and `git diff` of the non-test hunks of `packages/http-core`, `packages/http-protocol`, `packages/tracker-core/src/announce_handler.rs` and `packages/primitives/src/announce.rs`; `git grep from_client_request 41edc6d49` finds its only caller in `udp-core`.
 - Resolution reference: docs(issues): [#3175] name the code under test of R2
 - Follow-up PR URL: NA
@@ -229,6 +236,58 @@ after the rebase onto `develop`). Its body summarizes the checks and repeats the
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894456958
 
+### F13 - The query check for a repeated `ip` is described as "well formed"
+
+- PR number: 3248
+- Source review ID: 6307402018
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894566420
+- Concern: `Query` only requires each parameter to be a name and a value separated by exactly one `=`; it does not decode or validate the values, so `ip=192.0.2.1&ip=%ZZ` passes it and the later value is not read. The ADR said the query as a whole must be well formed.
+- Solution: The ADR Decision says that later values of a repeated `ip` are not decoded or validated, and that the query parser only requires every parameter to be a name and a value separated by exactly one `=`. This PR's Amendments entry does not describe the query check and is unchanged.
+- Current-tree verification: Read `Query::from_str` and `NameValuePair::from_str` in `packages/http-protocol/src/v1/query.rs`: each pair is split on `=` and must give exactly two parts; no value is decoded there.
+- Resolution reference: docs(adrs): [#3175] state the pair check of the query for a repeated ip
+- Follow-up PR URL: NA
+- Reply URL: pending
+
+### F14 - New client evidence restores the tolerance without the policy of the #2842 ADR
+
+- PR number: 3248
+- Source review ID: 6307402018
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894566452
+- Concern: The "what would change the decision again" bullets said evidence from a named client restores the empty-`ip=` tolerance, while rule 3 of the #2842 ADR counts only open-source clients and weighs evidence by how widely the client is used.
+- Solution: The first and third bullets, in the ADR and in the spec's Decision History (the two stay equal), say that such evidence triggers a decision under rule 3 of the #2842 ADR, and that only if that decision restores the tolerance does it become a register row and a new history row.
+- Current-tree verification: Read rule 3 of `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md` and the changed bullets; `diff` of the two Decision History sections prints nothing.
+- Resolution reference: docs(adrs): [#3175] route new client evidence through the policy of the #2842 ADR
+- Follow-up PR URL: NA
+- Reply URL: pending
+
+### F15 - The audit gives 20:48:29 as R2's build time
+
+- PR number: 3248
+- Source review ID: 6307402018
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894566466
+- Concern: The F11 Solution said the binary was built at 20:48:29 UTC, but the evidence records 20:48:29 as the time of the announce run and says only that the binary was built before it.
+- Solution: The F11 Solution now says the binary was built before the announce run of 20:48:29 UTC. The evidence file already makes that distinction ("The binary was built before the 20:48:29 run") and is unchanged.
+- Current-tree verification: Read the R2 Date and Code under test lines of `manual-verification-evidence.md` and the F11 entry of this record.
+- Resolution reference: docs(pr-reviews): [PR 3248] add findings F13 to F16 and correct the R2 build time
+- Follow-up PR URL: NA
+- Reply URL: pending
+
+### F16 - The crate notice and step 10 describe the query check as "well formed"
+
+- PR number: 3248
+- Source review ID: 6307402018
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894566476
+- Concern: A later `ip=%GG` passes the query parser, which only checks that each pair has exactly one `=`; the crate notice of `packages/axum-http-server/src/lib.rs` and step 10 of `packages/configuration/docs/migrate-v2-to-v3.md` said the query as a whole must still be well formed.
+- Solution: Both places now say that later values of a repeated `ip` are not decoded or validated, and that every parameter must still be a name and a value separated by exactly one `=`, the same statement as the ADR (F13).
+- Current-tree verification: Same check as F13; read the changed notice and step 10.
+- Resolution reference: docs(adrs): [#3175] state the pair check of the query for a repeated ip
+- Follow-up PR URL: NA
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-11 20:58 UTC - Started audit before the first reply. Review 6306384142 by `claude[bot]` is not from a listed reviewer account and was not processed; the maintainer is told. The CodeRabbit issue comment 7634546568 is its walkthrough and holds no finding.
@@ -239,6 +298,7 @@ after the rebase onto `develop`). Its body summarizes the checks and repeats the
 - 2026-12-11 21:51 UTC - Round 3: added F7 to F12 (da2ce7, review 6307144534) before the replies. The branch had been rebased onto `develop` and force-pushed by the session that owns the PR; the commit subjects cited above are unchanged by the rebase.
 - 2026-12-11 21:58 UTC - The fixes and the F7 to F12 rows were pushed (head after `docs(adrs): [#3175] say whose records the 2026-12-03 history rows cite`); replied to F7 to F12 between 21:58:19 and 21:58:29 UTC and recorded the reply URLs. F10 was fixed outside the tree by the description edit of the session that owns the PR, so its reply is its resolution reference. The threads are resolved after the validator runs.
 - 2026-12-11 21:59 UTC - The validator exited 0 (12 rows, 0 failures); `josecelano-bot` resolved the six threads of F7 to F12, and a GraphQL refresh shows no unresolved review thread on the pull request.
+- 2026-12-11 22:11 UTC - Round 4: added F13 to F16 (CodeRabbit, review 6307402018) before the replies. Correction (F15): the F11 Solution, written in round 3, said the R2 binary was built at 20:48:29 UTC; that is the time of the announce run, and the binary was built before it. The F11 Solution was edited for this only.
 
 ## Completion Rules
 
