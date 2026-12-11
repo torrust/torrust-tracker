@@ -1,0 +1,4 @@
+$ sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml
+1.98
+$ git diff --exit-code torrust/develop -- Cargo.lock; echo $?
+0
