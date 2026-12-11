@@ -46,7 +46,7 @@ Review 6305273038 (`da2ce7`, an approval submitted 2026-12-11 19:40 UTC on the h
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3244-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3244-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3244-f2 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F3 | review-finding:pr-3244-f3 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
@@ -63,7 +63,7 @@ Review 6305273038 (`da2ce7`, an approval submitted 2026-12-11 19:40 UTC on the h
 - Current-tree verification: Read the `Acceptance Verification` table and the last progress-log entry in `docs/issues/closed/3219-key-validate-on-deserialize/ISSUE.md`.
 - Resolution reference: chore(issues): [#3219] credit the review that saw the final code in the archived spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3244#discussion_r4893012482
 
 ### F2 - The title carries the issue reference
 
@@ -74,9 +74,9 @@ Review 6305273038 (`da2ce7`, an approval submitted 2026-12-11 19:40 UTC on the h
 - Concern: The title carries `[#3219]`, but the `open-pull-request` skill keeps `[#N]` for the issue a pull request implements or closes; the `cleanup-completed-issues` skill template differs, so the two skills disagree.
 - Solution: Edited the pull request title to `chore(issues): archive the spec of issue 3219 to docs/issues/closed`, which the merge commit subject will carry. The commit subject keeps `[#3219]`, because rewriting the branch was not worth it for a subject that follows the `commit-changes` scope convention. The disagreement between the two skills is for the maintainer to resolve.
 - Current-tree verification: Read the title returned by the `PATCH repos/torrust/torrust-tracker/pulls/3244` call that set it. The title is not in the tree.
-- Resolution reference: pending
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3244#issuecomment-7632571913
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3244#issuecomment-7632571913
 
 ### F3 - The description names a field the file does not have
 
@@ -87,13 +87,14 @@ Review 6305273038 (`da2ce7`, an approval submitted 2026-12-11 19:40 UTC on the h
 - Concern: The description says the `spec-path` references of `manual-verification-evidence.md` were updated, but that file has no `spec-path`: the fields that changed are `issue-spec` and `related-artifacts`. The description becomes the merge commit body.
 - Solution: Edited the description: it now names `issue-spec` and `related-artifacts`, and mentions this review round.
 - Current-tree verification: Read the body returned by the same `PATCH` call, against the diff of `manual-verification-evidence.md`. The description is not in the tree.
-- Resolution reference: pending
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3244#issuecomment-7632571913
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3244#issuecomment-7632571913
 
 ## Processing Log
 
 - 2026-12-11 19:42 UTC - Started audit. Review 6305273038 (`da2ce7`, submitted 2026-12-11 19:40 UTC) triaged into F1 to F3. F1 fixed in a local commit; the title (F2) and the description (F3) were edited. Nothing pushed or replied to yet.
+- 2026-12-11 19:46 UTC - Round 1: pushed the fix of F1 with the commit `docs(pr-reviews): [#3219] start the review audit of PR 3244` as head, replied on its thread and resolved it (`resolveReviewThread` returned `isResolved: true`). F2 and F3: the title and the description were edited before the push, and a consolidated response was posted on the pull request.
 
 ## Completion Rules
 
