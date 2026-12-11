@@ -8,12 +8,17 @@
 //! A `Key` is a 32-character alphanumeric token, while a `PeerKey` couples a
 //! `Key` with an optional expiration timestamp. If the expiration is set (via
 //! `valid_until`), the key will become invalid after that time.
+//!
+//! Every way to build a `Key` validates it: [`Key::new`], [`FromStr`] and
+//! `Deserialize` accept exactly the same inputs, so a `Key` that exists is always
+//! a valid one.
 use std::fmt;
 use std::str::FromStr;
 
 use derive_more::Display;
 use rand::distr::Alphanumeric;
 use rand::{RngExt, rng};
+use serde::de::{self, Deserializer, Visitor};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -104,13 +109,24 @@ impl PeerKey {
 /// let random_key = Key::random();
 /// ```
 ///
+/// # Validation
+///
+/// A `Key` is valid by construction. [`Key::new`], [`FromStr`] and `Deserialize` accept exactly
+/// the same inputs and reject the rest with the same [`ParseKeyError`]. A value that is not a
+/// string (a number, a boolean) is rejected by `Deserialize` with the fixed message
+/// `a key must be a string`; a byte string is read as text when it is UTF-8 and rejected with the
+/// same message when it is not. `Deserialize` needs a self-describing format such as JSON or TOML.
+///
 /// # Secrecy
 ///
 /// A key is a secret. `Debug` redacts it (`Key([REDACTED])`), so a type that derives `Debug` and
 /// holds a `Key` cannot print one by accident. `Display` and `Serialize` print the key and stay
 /// only where it is deliberately handed to its owner or persisted: the REST reply that returns a
 /// generated or added key, the database store, and the REST client building a key delete URL.
-#[derive(Serialize, Deserialize, Eq, PartialEq, Clone, Display, Hash)]
+///
+/// No error that `Deserialize` builds holds the rejected input. A format may still quote its own
+/// source when it renders the error, as the `toml` crate does.
+#[derive(Serialize, Eq, PartialEq, Clone, Display, Hash)]
 pub struct Key(String);
 
 impl fmt::Debug for Key {
@@ -199,6 +215,99 @@ pub enum ParseKeyError {
     /// characters are allowed.
     #[error("only the characters 0-9, a-z and A-Z are allowed")]
     InvalidChars,
+}
+
+impl<'de> Deserialize<'de> for Key {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        // `deserialize_any`, not `deserialize_str`: with `deserialize_str` a self-describing format
+        // such as JSON raises its own type error for a number before the visitor runs, and that
+        // error prints the number, which can be a secret.
+        deserializer.deserialize_any(KeyVisitor)
+    }
+}
+
+/// Builds a [`Key`] through [`Key::new`], so deserialization accepts and rejects the same inputs
+/// as [`Key::new`] and [`FromStr`], with the same [`ParseKeyError`].
+///
+/// A key is a secret, so no error holds the rejected input: a string is rejected with the
+/// [`ParseKeyError`] text, which holds no character of it, and every other scalar with a fixed
+/// message.
+struct KeyVisitor;
+
+impl KeyVisitor {
+    const NOT_A_STRING: &'static str = "a key must be a string";
+}
+
+impl Visitor<'_> for KeyVisitor {
+    type Value = Key;
+
+    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("a string of 32 ASCII alphanumeric characters")
+    }
+
+    fn visit_str<E>(self, value: &str) -> Result<Self::Value, E>
+    where
+        E: de::Error,
+    {
+        Key::new(value).map_err(E::custom)
+    }
+
+    // A format that hands a string over as bytes (bencode does) reaches `visit_bytes`; the derived
+    // `Deserialize` accepted it through `String`'s visitor, so a key serialized to such a format
+    // still reads back. Bytes that are not UTF-8 cannot be a key and get the fixed message.
+    fn visit_bytes<E>(self, value: &[u8]) -> Result<Self::Value, E>
+    where
+        E: de::Error,
+    {
+        std::str::from_utf8(value).map_or_else(|_| Err(E::custom(Self::NOT_A_STRING)), |string| self.visit_str(string))
+    }
+
+    // The default of each of these scalars is a serde type error that prints the value.
+
+    fn visit_bool<E>(self, _value: bool) -> Result<Self::Value, E>
+    where
+        E: de::Error,
+    {
+        Err(E::custom(Self::NOT_A_STRING))
+    }
+
+    fn visit_i64<E>(self, _value: i64) -> Result<Self::Value, E>
+    where
+        E: de::Error,
+    {
+        Err(E::custom(Self::NOT_A_STRING))
+    }
+
+    fn visit_i128<E>(self, _value: i128) -> Result<Self::Value, E>
+    where
+        E: de::Error,
+    {
+        Err(E::custom(Self::NOT_A_STRING))
+    }
+
+    fn visit_u64<E>(self, _value: u64) -> Result<Self::Value, E>
+    where
+        E: de::Error,
+    {
+        Err(E::custom(Self::NOT_A_STRING))
+    }
+
+    fn visit_u128<E>(self, _value: u128) -> Result<Self::Value, E>
+    where
+        E: de::Error,
+    {
+        Err(E::custom(Self::NOT_A_STRING))
+    }
+
+    fn visit_f64<E>(self, _value: f64) -> Result<Self::Value, E>
+    where
+        E: de::Error,
+    {
+        Err(E::custom(Self::NOT_A_STRING))
+    }
 }
 
 impl FromStr for Key {
@@ -512,6 +621,219 @@ mod tests {
                 // Assert
                 assert!(Key::new(key.value()).is_ok(), "a random key should be valid: {}", key.value());
             }
+        }
+    }
+
+    mod key_deserialization {
+        use rstest::rstest;
+
+        use crate::authentication::{Key, PeerKey};
+        use crate::test_helpers::tests::key_expiry;
+
+        const KEY: &str = "YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ";
+
+        // A 32-character value with one invalid character (the hyphen). Every character of it is
+        // absent from the fixed error texts, so finding it in an error proves the error holds the
+        // rejected value. A short value such as `x` would match a letter of the error text.
+        const REJECTED_SECRET: &str = "SecretRejectedKey-0000000000042Z";
+
+        #[rstest]
+        #[case::one_character_short("YZSl4lMZupRuOpSRC3krIKR5BPB14nr", "expected 32 characters, got 31")]
+        #[case::one_character_long("YZSl4lMZupRuOpSRC3krIKR5BPB14nrJx", "expected 32 characters, got 33")]
+        #[case::empty("", "expected 32 characters, got 0")]
+        #[case::a_hyphen("YZSl4lMZupRuOpSRC3krIKR5BPB14n-J", "only the characters 0-9, a-z and A-Z are allowed")]
+        #[case::a_32_character_value_with_a_multi_byte_character(
+            "TestPeerKeyWithAccent0000000000\u{e9}",
+            "only the characters 0-9, a-z and A-Z are allowed"
+        )]
+        fn it_should_reject_a_string_that_key_new_rejects(#[case] input: &str, #[case] expected_reason: &str) {
+            // Arrange
+            let json = serde_json::to_string(input).unwrap();
+
+            // Act
+            let error = serde_json::from_str::<Key>(&json).unwrap_err();
+
+            // Assert
+            assert!(
+                error.to_string().starts_with(expected_reason),
+                "the error should start with {expected_reason:?}, got {error}"
+            );
+        }
+
+        #[test]
+        fn it_should_accept_a_valid_key() {
+            // Arrange
+            let json = format!(r#""{KEY}""#);
+
+            // Act
+            let key = serde_json::from_str::<Key>(&json).unwrap();
+
+            // Assert
+            assert_eq!(key, Key::new(KEY).unwrap());
+        }
+
+        #[test]
+        fn it_should_keep_the_serialized_form_of_a_key_as_a_plain_string() {
+            // Arrange
+            let key = Key::new(KEY).unwrap();
+
+            // Act
+            let json = serde_json::to_string(&key).unwrap();
+
+            // Assert
+            assert_eq!(json, format!(r#""{KEY}""#));
+            assert_eq!(serde_json::from_str::<Key>(&json).unwrap(), key);
+        }
+
+        #[test]
+        fn it_should_reject_a_peer_key_whose_key_is_invalid() {
+            // Arrange
+            let json = r#"{"key":"x","valid_until":null}"#;
+
+            // Act
+            let result = serde_json::from_str::<PeerKey>(json);
+
+            // Assert
+            assert!(result.is_err(), "got {result:?}");
+        }
+
+        #[test]
+        fn it_should_accept_a_peer_key_whose_key_is_valid() {
+            // Arrange
+            let peer_key = PeerKey {
+                key: Key::new(KEY).unwrap(),
+                valid_until: Some(key_expiry(100)),
+            };
+            let json = serde_json::to_string(&peer_key).unwrap();
+
+            // Act
+            let deserialized = serde_json::from_str::<PeerKey>(&json).unwrap();
+
+            // Assert
+            assert_eq!(deserialized, peer_key);
+        }
+
+        #[test]
+        fn it_should_not_put_the_rejected_string_in_the_error() {
+            // Arrange
+            let json = serde_json::to_string(REJECTED_SECRET).unwrap();
+
+            // Act
+            let error = serde_json::from_str::<Key>(&json).unwrap_err().to_string();
+
+            // Assert
+            assert!(
+                !error.contains(REJECTED_SECRET),
+                "the error holds the rejected value: {error}"
+            );
+            assert!(
+                !error.contains("Secret"),
+                "the error holds part of the rejected value: {error}"
+            );
+        }
+
+        #[rstest]
+        #[case::an_unsigned_integer("1234567890123456789", "1234567890123456789")]
+        #[case::a_negative_integer("-1234567890123456789", "1234567890123456789")]
+        #[case::an_integer_above_u64_read_as_a_float("123456789012345678901234567890", "123456789012345678901234567890")]
+        #[case::a_float("1234.5678", "1234.5678")]
+        #[case::a_boolean("true", "true")]
+        fn it_should_reject_a_scalar_that_is_not_a_string_without_putting_it_in_the_error(
+            #[case] json: &str,
+            #[case] secret: &str,
+        ) {
+            // Act
+            let error = serde_json::from_str::<Key>(json).unwrap_err().to_string();
+
+            // Assert
+            assert!(!error.contains(secret), "the error holds the rejected value: {error}");
+            assert!(error.starts_with("a key must be a string"), "got {error}");
+        }
+    }
+
+    mod key_deserialization_from_other_kinds_of_values {
+        use serde::Deserialize;
+        use serde::de::IntoDeserializer;
+        use serde::de::value::{BytesDeserializer, Error};
+
+        use crate::authentication::Key;
+
+        const KEY: &str = "YZSl4lMZupRuOpSRC3krIKR5BPB14nrJ";
+
+        // serde_json reads an integer above `u64::MAX` as a float (it has no `arbitrary_precision`
+        // feature here), so these values come from serde's own deserializers to reach the 128-bit
+        // paths of the visitor.
+        #[test]
+        fn it_should_reject_an_unsigned_128_bit_integer_without_putting_it_in_the_error() {
+            // Arrange
+            let secret: u128 = 123_456_789_012_345_678_901_234_567_890;
+
+            // Act
+            let error = Key::deserialize(IntoDeserializer::<Error>::into_deserializer(secret))
+                .unwrap_err()
+                .to_string();
+
+            // Assert
+            assert!(
+                !error.contains(&secret.to_string()),
+                "the error holds the rejected value: {error}"
+            );
+            assert_eq!(error, "a key must be a string");
+        }
+
+        #[test]
+        fn it_should_reject_a_signed_128_bit_integer_without_putting_it_in_the_error() {
+            // Arrange
+            let secret: i128 = -123_456_789_012_345_678_901_234_567_890;
+
+            // Act
+            let error = Key::deserialize(IntoDeserializer::<Error>::into_deserializer(secret))
+                .unwrap_err()
+                .to_string();
+
+            // Assert
+            assert!(
+                !error.contains(&secret.to_string()),
+                "the error holds the rejected value: {error}"
+            );
+            assert_eq!(error, "a key must be a string");
+        }
+
+        #[test]
+        fn it_should_accept_a_valid_key_handed_over_as_bytes() {
+            // Arrange: a format such as bencode hands a string over as bytes
+            let deserializer = BytesDeserializer::<Error>::new(KEY.as_bytes());
+
+            // Act
+            let key = Key::deserialize(deserializer).unwrap();
+
+            // Assert
+            assert_eq!(key, Key::new(KEY).unwrap());
+        }
+
+        #[test]
+        fn it_should_reject_bytes_of_the_wrong_length_with_the_length_error() {
+            // Arrange
+            let deserializer = BytesDeserializer::<Error>::new(b"short");
+
+            // Act
+            let error = Key::deserialize(deserializer).unwrap_err().to_string();
+
+            // Assert
+            assert_eq!(error, "expected 32 characters, got 5");
+        }
+
+        #[test]
+        fn it_should_reject_bytes_that_are_not_utf_8_with_the_fixed_message() {
+            // Arrange: 32 bytes that are not UTF-8
+            let bytes = [0xff_u8; 32];
+            let deserializer = BytesDeserializer::<Error>::new(&bytes);
+
+            // Act
+            let error = Key::deserialize(deserializer).unwrap_err().to_string();
+
+            // Assert
+            assert_eq!(error, "a key must be a string");
         }
     }
 
