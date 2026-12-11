@@ -47,9 +47,9 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 | F9 | review-finding:pr-3223-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3223-f10 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3223-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
-| F12 | review-finding:pr-3223-f12 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | OPEN |
-| F13 | review-finding:pr-3223-f13 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | OPEN |
-| F14 | review-finding:pr-3223-f14 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | OPEN |
+| F12 | review-finding:pr-3223-f12 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3223-f13 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3223-f14 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -207,7 +207,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Current-tree verification: `awk 'length($0)>=399' docs/issues/open/3173-num-want-parity/evidence/red-tests-before-the-fix.txt` reports line 36 with 506 characters ending in `event: Started }]`; the mutation record has no line cut at 300 (its two longer lines are headers).
 - Resolution reference: docs(issues): recapture the red runs with no line shortened (#3173)
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889802280
 
 ### F13 - Document how a repeated numwant param is handled
 
@@ -220,7 +220,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Current-tree verification: `cargo test -p torrust-tracker-http-protocol numwant` passes with the three new tests; `sed -n 55p packages/axum-http-server/src/lib.rs` ends with the repeated-parameter sentence; `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps -p torrust-tracker-axum-http-server` exits 0.
 - Resolution reference: docs(axum-http-server): say that a repeated numwant param uses its first value (#3173)
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889802759
 
 ### F14 - Describe the UDP input of the parity test accurately
 
@@ -233,7 +233,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Current-tree verification: `git grep -n "wire text" -- tests docs/issues/open/3173-num-want-parity packages` lists only the HTTP-specific uses (`tests/num_want_parity.rs` doc of the HTTP verdict); `sed -n 52,60p tests/AGENTS.md` shows the new wording.
 - Resolution reference: docs(tests): say where each protocol path of the parity test starts (#3173)
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4889803201
 
 ## Processing Log
 
@@ -249,6 +249,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - 2026-12-11 15:08 UTC - The round-3 commits were pushed in one push; replied on both threads, resolved both, ran `validate-audit-record.py` (`failures: 0`, 11 rows). A fresh GraphQL fetch shows every thread resolved. The head moved again, so any earlier `ACK` no longer names it.
 - 2026-12-11 15:17 UTC - Review 6301219447 arrived (CodeRabbit, three inline findings F12 to F14).
 - 2026-12-11 15:22 UTC - F12 to F14 checked against the current tree and fixed in four commits; audit rows added before the push; replies follow the push.
+- 2026-12-11 15:25 UTC - The round-4 commits were pushed in one push (head moved to the audit commit); replied on the three threads (15:25:36 to 15:25:41 UTC). A GraphQL fetch before resolving showed the three threads already resolved by the reviewer (`viewerCanResolve` false), so no resolve call was made. `validate-audit-record.py` ran after this entry was written.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
