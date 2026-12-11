@@ -165,7 +165,8 @@ No ADR amendment is proposed for this. The counter issue should list `info_hash`
 ### Parity (ADR rule 7)
 
 Percent encoding is HTTP-only: UDP carries the 20 bytes raw, so a malformed escape cannot be
-expressed on UDP and rule 7 needs no parity row. The test notes that.
+expressed on UDP and rule 7 needs no parity row. This section is the record of that decision; no test
+mentions it.
 
 ## Architectural Decisions
 
