@@ -3,7 +3,7 @@ name: create-adr
 description: "Create an Architectural Decision Record: where it goes, its timestamp name and its index entry. Use when recording an architectural or design decision."
 metadata:
   author: torrust
-  version: "1.0"
+  version: "1.1"
   semantic-links:
     related-artifacts:
       - docs/templates/ADR.md
@@ -100,10 +100,15 @@ Optional sections to add when relevant:
 Do **not** add a `- Status:` header by default. An ADR merged into `develop` or `main` is
 implicitly accepted — the PR review process is the acceptance gate.
 
-Only add a `- Status:` header for special terminal states:
+Only add a `- Status:` header for special terminal states, placed directly under the title, before
+any other text, so no reader takes a replaced ADR for valid:
 
 - `- Status: Superseded by [ADR link]` — this decision has been replaced by a newer ADR.
+- `- Status: Partly superseded by [ADR link]` — name the replaced part.
 - Additional states (e.g. `Deprecated`) may be introduced as needed.
+
+An amended ADR is not a terminal state; it carries a banner and an `Amendments` section instead
+(see [Maintaining an ADR](#maintaining-an-adr)).
 
 ## Step-by-Step Process
 
@@ -160,6 +165,59 @@ git push {your-fork-remote} {branch}
 
 If code comments were added to establish ADR links, include those files in the
 same commit when practical.
+
+## Maintaining an ADR
+
+The rule is recorded in
+[Maintain ADRs by Amending in Place or Superseding](../../../docs/adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md).
+It applies to root and package-local collections and to ADRs merged after 2026-12-11; existing ADRs
+are left as history until they are next patched.
+
+### Patch or supersede
+
+- **Patch in place** when the core decision still stands and only a clause, a fact or a scope
+  detail changes. The patch PR states in its description why the decision still stands.
+- **Write a new ADR** when the decision is reversed or replaced, or when the change needs its own
+  Alternatives Considered section. Add the `Status` line to the old ADR (see
+  [ADR Status](#adr-status)) and register the new one in the index.
+
+### Logging a patch
+
+1. Add a one-line banner directly under the title: `> Amended: see [Amendments](#amendments).`
+2. Add an entry to `## Amendments`, oldest first, immediately before `## References`, or as the last
+   section when the ADR has no `## References`. Create the section on the first patch.
+3. Each entry has the UTC date (`YYYY-MM-DD`), the issue or PR, what changed, and why. Name the
+   statement and the change in a sentence or two. Do not include a secret, credential or personal
+   data, the full replaced text (git holds the diff) or review discussion.
+
+```markdown
+## Amendments
+
+- 2026-12-11, [issue #0000](https://github.com/torrust/torrust-tracker/issues/0000): the
+  Agreement no longer names the removed `foo` option. The option was deleted in the same issue;
+  the decision to validate input at the boundary is unchanged.
+```
+
+### What may change
+
+The original date, the Alternatives Considered, the Evidence and the core decision never change.
+A clause, a stale fact, a scope detail, a link and the tense of a statement that described a plan
+may change, and each change is logged.
+
+### Optional decision history
+
+An ADR whose decision was answered several times may have a `## Decision history` section,
+immediately before `## Amendments`. It is an append-only table, one row per answer, with the
+columns date, where it was decided, the answer, why it was given and why it replaced the earlier
+one. Keep each `Amendments` entry short and link it to the table. A change to the decision is
+still logged in `Amendments`.
+
+### Patch PR checklist
+
+- [ ] The description says why the decision still stands.
+- [ ] The banner and the `Amendments` entry are present and follow the format above.
+- [ ] Only mutable parts changed.
+- [ ] `linter markdown` and `linter cspell` pass.
 
 ## Drafting an ADR Before the Design Is Validated
 
