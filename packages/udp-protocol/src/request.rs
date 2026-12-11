@@ -89,20 +89,16 @@ impl Request {
                     .map_err(|_| RequestParseError::unsendable_text("invalid data"))?
                     .0;
 
-                if request.port.0.get() == 0 {
-                    Err(RequestParseError::sendable_text(
-                        "Port can't be 0",
-                        request.connection_id,
-                        request.transaction_id,
-                    ))
-                } else if !matches!(request.event.0.get(), 0..=3) {
+                // BEP 15 allows any port, 0 included; the tracker refuses port 0
+                // when it converts the request into a peer (`udp-core`).
+                if matches!(request.event.0.get(), 0..=3) {
+                    Ok(Self::Announce(request))
+                } else {
                     Err(RequestParseError::sendable_text(
                         "Invalid announce event",
                         request.connection_id,
                         request.transaction_id,
                     ))
-                } else {
-                    Ok(Self::Announce(request))
                 }
             }
             2 => {
@@ -222,7 +218,7 @@ impl RequestParseError {
 mod tests {
     use quickcheck::TestResult;
     use quickcheck_macros::quickcheck;
-    use zerocopy::network_endian::{I32, I64};
+    use zerocopy::network_endian::{I32, I64, U16};
 
     use super::*;
     use crate::announce::{AnnounceActionPlaceholder, AnnounceEvent};
@@ -267,7 +263,7 @@ mod tests {
                 ip_address: Ipv4AddrBytes::arbitrary(g),
                 key: PeerKey::new(i32::arbitrary(g)),
                 peers_wanted: NumberOfPeers(I32::new(i32::arbitrary(g))),
-                port: Port::new(quickcheck::Arbitrary::arbitrary(g)),
+                port: Port(U16::new(u16::arbitrary(g))),
             }
         }
     }
@@ -369,6 +365,38 @@ mod tests {
 
         // Assert
         TestResult::from_bool(request == parsed_request)
+    }
+
+    /// BEP 15 sends the port as any 16-bit value, so the wire parser keeps an
+    /// announce with port 0. Refusing it is the tracker's decision, taken in
+    /// the conversion into the domain peer (`udp-core`), per rule 6 of
+    /// `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`.
+    #[test]
+    fn it_should_accept_an_announce_request_with_port_zero() {
+        // Arrange
+        let request = Request::from(AnnounceRequest {
+            connection_id: ConnectionId(I64::new(1)),
+            action_placeholder: AnnounceActionPlaceholder::default(),
+            transaction_id: TransactionId(I32::new(2)),
+            info_hash: InfoHash([0x11; 20]),
+            peer_id: PeerId([0x2d; 20]),
+            bytes_downloaded: NumberOfBytes(I64::new(0)),
+            bytes_uploaded: NumberOfBytes(I64::new(0)),
+            bytes_left: NumberOfBytes(I64::new(0)),
+            event: AnnounceEvent::Started.into(),
+            ip_address: Ipv4AddrBytes([0; 4]),
+            key: PeerKey::new(0),
+            peers_wanted: NumberOfPeers(I32::new(1)),
+            port: Port(U16::new(0)),
+        });
+        let mut bytes = Vec::new();
+        request.write_bytes(&mut bytes).unwrap();
+
+        // Act
+        let parsed_request = Request::parse_bytes(&bytes, usize::MAX);
+
+        // Assert
+        ::pretty_assertions::assert_eq!(parsed_request.unwrap(), request);
     }
 
     #[test]

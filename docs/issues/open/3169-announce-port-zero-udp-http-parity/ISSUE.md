@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: in-progress
 priority: p2
 epic: null
 github-issue: 3169
 spec-path: docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md
-branch: "3169-announce-port-zero-udp-http-parity-spec"
+branch: "3169-announce-port-zero-udp-http-parity"
 related-pr: null
-last-updated-utc: "2026-12-03 18:02"
+last-updated-utc: "2026-12-11 21:17"
 semantic-links:
   skill-links:
     - create-issue
@@ -93,7 +93,7 @@ announced `port` field, which describes where the peer listens.
 
 ### Evidence on real clients
 
-No client is known to need `port = 0`. Under ADR rule 3, "might break some client" is not evidence,
+No client is known to need `port = 0`; one report of a client sending it was found (below). Under ADR rule 3, "might break some client" is not evidence,
 so the default (reject) applies. What was found:
 
 - A [libtorrent bug report](https://bugs.launchpad.net/bugs/1801164) (Deluge 1.3.15) says libtorrent
@@ -208,11 +208,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
-| T1  | TODO   | Failing parity test | The root `tests/` parity test exists; on `develop` it fails for HTTP (port 0 accepted). The red run is recorded in the evidence file. Depends on nothing. |
-| T2  | TODO   | Refuse at the UDP conversion | New `FromRequestError` variant with a unit test; the parser check is removed and a `udp-protocol` unit test shows the parser accepts port 0. UDP still refuses port 0, now with an `Invalid announce request:` message. Depends on T1. |
-| T3  | TODO   | Refuse at the HTTP conversion | `peer_from_request` is fallible and refuses port 0 with a `failure reason` that names `port`; unit test in `http-core`. The parity test passes. Depends on T1. |
-| T4  | TODO   | Update the ADR inventory row | The `port` row of the inventory states that both protocols refuse at the first project-owned conversion and links this issue. Depends on T2 and T3. |
-| T5  | TODO   | Recheck on a real tracker | V1 and V2 of the evidence file repeated after the fix (see the manual scenarios). Depends on T4. |
+| T1  | DONE   | Failing parity test | The root `tests/` parity test exists; on `develop` it fails for HTTP (port 0 accepted). The red run is recorded in the evidence file. Depends on nothing. |
+| T2  | DONE   | Refuse at the UDP conversion | New `FromRequestError` variant with a unit test; the parser check is removed and a `udp-protocol` unit test shows the parser accepts port 0. UDP still refuses port 0, now with an `Invalid announce request:` message. Depends on T1. |
+| T3  | DONE   | Refuse at the HTTP conversion | `peer_from_request` is fallible and refuses port 0 with a `failure reason` that names `port`; unit test in `http-core`. The parity test passes. Depends on T1. |
+| T4  | DONE   | Update the ADR inventory row | The `port` row of the inventory states that both protocols refuse at the first project-owned conversion and links this issue. Depends on T2 and T3. |
+| T5  | DONE   | Recheck on a real tracker | V1 and V2 of the evidence file repeated after the fix (see the manual scenarios). Depends on T4. |
 
 ## Commit Points
 
@@ -245,12 +245,12 @@ before T4, final verification and the pull request.
 - [x] Spec reviewed and approved by user/maintainer (PR #3144, ACK of the maintainer and of da2ce7 on `cb2ec03c0`)
 - [x] GitHub issue created, issue number added to this spec, and the folder moved to `docs/issues/open/3169-announce-port-zero-udp-http-parity/` with `spec-path`, `related-artifacts` and the evidence file's `issue-spec` updated (#3169)
 - [x] Spec-only PR merged into `develop` before implementation (PR #3144, merge commit `a7fdeb6db`)
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded
+- [x] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
@@ -262,19 +262,32 @@ before T4, final verification and the pull request.
 - 2026-12-03 16:38 UTC - Claude Code (Claude Opus 5.5) - On the maintainer's instruction (relayed by the EPIC #1347 coordinator session), rewrote the Decisions section: the decisions were given in the session chat between 13:27 and 13:30 UTC, not in a PR review, and are now a dated decision log; this replaces the sentence of the previous entry about the `ACK` confirming them
 - 2026-12-03 17:18 UTC - Claude Code (Claude Opus 5.5) - Addressed the third `da2ce7` review of PR #3144: named the `num_want` parity specification (PR #3146) among the siblings, in Out of Scope and References
 - 2026-12-03 18:02 UTC - Claude Code (Claude Opus 5.5) - PR #3144 merged (`a7fdeb6db`); created GitHub issue #3169 and moved the spec from `docs/issues/drafts/` to `docs/issues/open/3169-announce-port-zero-udp-http-parity/`; updated `status` (planned), `github-issue`, `spec-path`, `branch`, `related-artifacts`, the evidence file's `issue-spec` and the checkpoints. The Type field of #3169 could not be set by the bot account and is left to the maintainer.
+- 2026-12-11 13:05 UTC - Claude Code (Claude Opus 5.5) - Started the implementation on branch `3169-announce-port-zero-udp-http-parity`. T1: added the root parity test `tests/protocol/announce_port_parity.rs` (target `protocol-announce-port-parity`, with `serde_bencode` as a root dev-dependency to read the HTTP `failure reason`); it is red on `develop` for HTTP port 0. Red run and design review in [manual-verification-evidence.md](manual-verification-evidence.md).
+- 2026-12-11 13:06 UTC - Claude Code (Claude Opus 5.5) - T2: `peer_builder::from_request` refuses port 0 with the new `FromRequestError::ZeroPort`, and the `port == 0` check is removed from the UDP wire parser; unit tests in `udp-core` and `udp-protocol`, red runs and design review in the evidence file.
+- 2026-12-11 13:13 UTC - Claude Code (Claude Opus 5.5) - T3: `peer_from_request` in `http-core` is fallible and refuses port 0 with `HttpAnnounceError::PortZero` (`failure reason` `The announce port must not be 0`); unit tests in `http-core`; the T1 parity test passes. Stopping for the maintainer's review before T4, as the plan says.
+- 2026-12-11 17:21 UTC - Claude Code (Claude Fable 5.2) - The maintainer reviewed T1 to T3 in the session chat and said to continue with T4. He also agreed that the wire port and the domain port should be two types (a domain port that cannot be 0, and a plain 16-bit `Port::new` on the wire type); that goes in its own specification, not in this issue.
+- 2026-12-11 17:21 UTC - Claude Code (Claude Fable 5.2) - T4: the ADR inventory row for `port` states the outcome and links this issue; an amendment entry records it.
+- 2026-12-11 17:26 UTC - Claude Code (Claude Fable 5.2) - T5: V1 and V2 repeated on a tracker built from this branch. HTTP refuses `port=0` with `The announce port must not be 0` and no longer returns the peer; UDP refuses it with ``Invalid announce request: `port` must not be 0`` after a valid connect. Evidence in the "Recheck After the Fix" section.
+- 2026-12-11 17:29 UTC - Claude Code (Claude Fable 5.2) - Correction: the T4 and T5 commits ticked AC1 to AC5 and the manual-verification box. The `implement-task` skill says the implementer does not tick acceptance criteria; the task reviewer does. They are unticked again here and left for the task review.
+- 2026-12-11 17:29 UTC - Claude Code (Claude Fable 5.2) - Implementation completion review: no retrospective is needed. The work followed the plan (T1 to T5) with no design change and no deviation; the one design point raised in review, a domain port type that cannot be 0, was moved to its own specification by the maintainer.
+- 2026-12-11 17:39 UTC - Task Reviewer (claude-fable-5-2) - Pre-PR task review of T1 to T5, round 1: REVIEW PASSED. AC1 to AC5 and the generic criteria verified and ticked; `linter all` exits 0 and the focused tests pass. The "Automatic verification completed" checkpoint stays open because the pre-push checks were not run in the review. Findings in `agent-replies/task-reviewer-t5-r1.json`.
+- 2026-12-11 17:44 UTC - Claude Code (Claude Fable 5.2) - Task review findings addressed. Finding 1 (minor): a `udp-server` test, `it_should_name_the_port_when_an_announce_has_port_zero`, pins the text a UDP client receives; it passes at once because it describes the behavior T2 already added. Finding 3 (nit): the `# Errors` doc of `handle_announce` names the port-zero refusal. Finding 2 (nit, optional) is not applied: the parity helper keeps the two announces and their two assertions (HTTP and UDP) together for each of the three ports, as the T1 design review records. Finding 4 (nit): the branch is rebased onto the current `develop` before the pull request. Finding 5 (nit): the pre-push checks passed on this branch before the task review, and the pre-push hook runs them again on the rebased branch when it is pushed.
+- 2026-12-11 18:39 UTC - Claude Code (Claude Fable 5.2) - PR #3236, review round 1 (`da2ce7`, four findings, all applied): the ADR row, its amendment and the Risks line now name the libtorrent report instead of saying no client is known to send port 0; the UDP `handle_announce` doc names the port-zero refusal; the review-findings entry above now counts two assertions per port; the parity test reuses the shared UDP handshake of `tests/common/udp_requests.rs`. Audit in `docs/pr-reviews/pr-3236-review/PR-REVIEW.md`.
+- 2026-12-11 19:31 UTC - Claude Code (Claude Fable 5.2) - PR #3236, review round 2 (`da2ce7`, approved, two non-blocking findings, both applied): the three dated banners under the ADR's title become the one-line banner that the ADR maintenance rule (merged on `develop` after this branch's base) asks for, since the `Amendments` section already holds the three notes; the PR description says why the decision still stands; and the reply to the hardening observation no longer calls it an audit finding.
+- 2026-12-11 21:17 UTC - Claude Code (Claude Fable 5.2) - Rebased the branch on `develop` after the `num_want` fix (issue #3173) merged and conflicted with it in `udp-core`, `http-core` and the inbound tolerance ADR. Every conflict was resolved by keeping both sides; the focused tests, the parity test and the pre-commit gate pass on the rebased branch.
 
 ## Acceptance Criteria
 
-- [ ] AC1: An HTTP announce with `port=0` is refused with a bencoded `failure reason` that names the `port` parameter, and the peer is not stored.
-- [ ] AC2: A UDP announce with `port = 0` is refused with a BEP 15 error packet whose message names the port, raised by `peer_builder::from_request`, not by the wire parser.
-- [ ] AC3: The UDP wire parser accepts an announce with port 0 (BEP 15 shape), shown by a `udp-protocol` unit test.
-- [ ] AC4: A parity test in the root `tests/` sends announces with port `0`, `1` and `65535` over both protocols to a running tracker, so it covers the wire-to-domain conversion, and asserts the same verdict on both: refused for `0`, accepted for the others.
-- [ ] AC5: The ADR inventory row for `port` states the outcome and links this issue.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] AC1: An HTTP announce with `port=0` is refused with a bencoded `failure reason` that names the `port` parameter, and the peer is not stored.
+- [x] AC2: A UDP announce with `port = 0` is refused with a BEP 15 error packet whose message names the port, raised by `peer_builder::from_request`, not by the wire parser.
+- [x] AC3: The UDP wire parser accepts an announce with port 0 (BEP 15 shape), shown by a `udp-protocol` unit test.
+- [x] AC4: A parity test in the root `tests/` sends announces with port `0`, `1` and `65535` over both protocols to a running tracker, so it covers the wire-to-domain conversion, and asserts the same verdict on both: refused for `0`, accepted for the others.
+- [x] AC5: The ADR inventory row for `port` states the outcome and links this issue.
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -289,8 +302,8 @@ before T4, final verification and the pull request.
 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1  | HTTP refuses `port=0` | Start the tracker. `curl` an HTTP announce with `port=0`, then a second announce for the same info hash with another peer id, `port=6881` and `compact=0` (the exact requests are in V1 of the evidence file) | Before the fix (recorded): the first is accepted and the second response lists the first peer with `port 0`. After: the first gets a `failure reason` naming `port`, and the second response does not list it | Before: DONE; after: TODO | `manual-verification-evidence.md` section V1 |
-| M2  | UDP refuses `port = 0` | A raw BEP 15 announce packet with `port = 0` (V2 of the evidence file). `torrust-tracker-client` cannot send it: it refuses `--port 0` itself. Before the fix no connect request is needed; after it, send a connect request first and use the returned connection id, because the refusal moves after `authenticate` | Before the fix (recorded): error packet `Invalid request: Port can't be 0`. After: an error packet whose `Invalid announce request:` message names the port | Before: DONE; after: TODO | `manual-verification-evidence.md` section V2 |
+| M1  | HTTP refuses `port=0` | Start the tracker. `curl` an HTTP announce with `port=0`, then a second announce for the same info hash with another peer id, `port=6881` and `compact=0` (the exact requests are in V1 of the evidence file) | Before the fix (recorded): the first is accepted and the second response lists the first peer with `port 0`. After: the first gets a `failure reason` naming `port`, and the second response does not list it | Before: DONE; after: DONE | `manual-verification-evidence.md` sections V1 and "Recheck After the Fix" |
+| M2  | UDP refuses `port = 0` | A raw BEP 15 announce packet with `port = 0` (V2 of the evidence file). `torrust-tracker-client` cannot send it: it refuses `--port 0` itself. Before the fix no connect request is needed; after it, send a connect request first and use the returned connection id, because the refusal moves after `authenticate` | Before the fix (recorded): error packet `Invalid request: Port can't be 0`. After: an error packet whose `Invalid announce request:` message names the port | Before: DONE; after: DONE | `manual-verification-evidence.md` sections V2 and "Recheck After the Fix" |
 
 Manual verification is mandatory even when automated tests pass. Record the toolchain for each
 validation command (for example `cargo +nightly fmt --all -- --check` as `nightly Rust toolchain`).
@@ -304,16 +317,19 @@ script file.
 
 | AC ID | Status | Evidence |
 | ----- | ------ | -------- |
-| AC1   | TODO   | `http-core` unit test, parity test, M1 |
-| AC2   | TODO   | `udp-core` unit test, parity test, M2 |
-| AC3   | TODO   | `udp-protocol` unit test |
-| AC4   | TODO   | Parity test |
-| AC5   | TODO   | ADR diff |
+| AC1   | PASS   | `http-core` unit test, parity test, M1 |
+| AC2   | PASS   | `udp-core` unit test, parity test, M2 |
+| AC3   | PASS   | `udp-protocol` unit test |
+| AC4   | PASS   | Parity test |
+| AC5   | PASS   | ADR diff |
 
 ## Risks and Trade-offs
 
 - **Breaking change for a real client.** An HTTP client that sends `port=0` today gets a normal
-  response. After the change it gets a failure. No such client is known (see the evidence above);
+  response. After the change it gets a failure. One report of such a client was found: libtorrent
+  through Deluge 1.3.15 sent `port=0` on IPv6 announces, a client bug in an old version (see the
+  evidence above). Those announces now get a failure reason on HTTP; UDP already refused them. No
+  client is known to need port 0;
   if one appears, the rejection counter shows it and a tolerance can be registered in the ADR.
 - **UDP behavior changes too**, as recorded under the decisions: the error text changes, and a bad
   connection id is reported before the port. No client is expected to depend on the text.
@@ -324,7 +340,7 @@ script file.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: `Not needed` (see the progress log entry of 2026-12-11)
 - If needed, create `implementation-retrospective.md` from
   `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this directory; otherwise add a progress-log
   entry explaining why the work had no material discovery.

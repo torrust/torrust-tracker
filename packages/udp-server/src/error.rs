@@ -413,6 +413,18 @@ mod tests {
         }
 
         #[test]
+        fn it_should_name_the_port_when_an_announce_has_port_zero() {
+            let error = Error::from(UdpAnnounceError::InvalidAnnounceRequest {
+                source: FromRequestError::ZeroPort,
+            });
+
+            assert_eq!(
+                error.client_message(request_id()),
+                "Invalid announce request: `port` must not be 0"
+            );
+        }
+
+        #[test]
         fn it_should_refuse_a_torrent_that_is_not_whitelisted_in_one_sentence_for_announce_and_scrape() {
             let announce = Error::from(UdpAnnounceError::TrackerCoreWhitelistError {
                 source: not_whitelisted(),

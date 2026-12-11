@@ -71,6 +71,10 @@ name = "persistence-scrape-after-restart"
 path = "tests/persistence/scrape_after_restart.rs"
 
 [[test]]
+name = "protocol-announce-port-parity"
+path = "tests/protocol/announce_port_parity.rs"
+
+[[test]]
 name = "cli-configuration"
 path = "tests/configuration/cli_configuration.rs"
 
@@ -130,6 +134,7 @@ tracing-subscriber = { version = "0", features = [ "json" ] }
 
 [dev-dependencies]
 log = "0.4"
+serde_bencode = "0"
 tokio = { version = "1", features = [ "test-util" ] }
 torrust-info-hash = "=0.3.0"
 torrust-net-primitives = "0.1.0"

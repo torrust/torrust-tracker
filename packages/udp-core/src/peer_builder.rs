@@ -14,7 +14,8 @@ use crate::CurrentClock;
 /// This is the conversion from the BEP 15 wire request into the domain peer,
 /// the first type the project owns. BEP 15 sends the byte counts as signed
 /// 64-bit integers, so the wire type can hold a negative count; the domain
-/// cannot, and the count is refused here.
+/// cannot, and the count is refused here. BEP 15 can also send port 0, where
+/// no peer can be reached; it is refused here too, as the HTTP tracker does.
 ///
 /// # Arguments
 ///
@@ -23,7 +24,8 @@ use crate::CurrentClock;
 /// # Errors
 ///
 /// It returns [`FromRequestError::NegativeNumberOfBytes`] if `left`,
-/// `uploaded` or `downloaded` is negative.
+/// `uploaded` or `downloaded` is negative, and [`FromRequestError::ZeroPort`]
+/// if the port is 0.
 // adr: docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md
 pub fn from_request(
     announce_request: &torrust_tracker_udp_protocol::AnnounceRequest,
@@ -31,9 +33,14 @@ pub fn from_request(
 ) -> Result<peer::Peer, FromRequestError> {
     let wire_event = torrust_tracker_udp_protocol::AnnounceEvent::from(announce_request.event);
 
+    let port = announce_request.port.0.get();
+    if port == 0 {
+        return Err(FromRequestError::ZeroPort);
+    }
+
     Ok(peer::Peer {
         peer_id: torrust_tracker_primitives::PeerId(announce_request.peer_id.0),
-        peer_addr: SocketAddr::new(*peer_ip, announce_request.port.0.into()),
+        peer_addr: SocketAddr::new(*peer_ip, port),
         updated: CurrentClock::now(),
         uploaded: number_of_bytes(ByteCountField::Uploaded, announce_request.bytes_uploaded)?,
         downloaded: number_of_bytes(ByteCountField::Downloaded, announce_request.bytes_downloaded)?,
@@ -101,6 +108,11 @@ pub enum FromRequestError {
     /// default; a value below it has no meaning.
     #[error("`num_want` must be -1 (the default) or not negative, got {value}")]
     PeersWantedBelowDefault { value: i32 },
+
+    /// The announced port is 0. BEP 15 can send it, but no peer can be
+    /// reached at port 0.
+    #[error("`port` must not be 0")]
+    ZeroPort,
 }
 
 /// The byte-count fields of an announce request.
@@ -259,6 +271,34 @@ mod tests {
 
         // Assert
         assert_eq!(result, Err(FromRequestError::NegativeNumberOfBytes { field, value }));
+    }
+
+    #[test]
+    fn it_should_reject_port_zero() {
+        // Arrange
+        let mut request = announce_request();
+        request.port = Port(0u16.into());
+
+        // Act
+        let result = from_request(&request, &peer_ip());
+
+        // Assert
+        assert_eq!(result, Err(FromRequestError::ZeroPort));
+    }
+
+    #[rstest]
+    #[case::lowest(1)]
+    #[case::highest(65535)]
+    fn it_should_keep_a_non_zero_port(#[case] port: u16) {
+        // Arrange
+        let mut request = announce_request();
+        request.port = Port(port.into());
+
+        // Act
+        let peer = from_request(&request, &peer_ip()).unwrap();
+
+        // Assert
+        assert_eq!(peer.peer_addr.port(), port);
     }
 
     #[rstest]
