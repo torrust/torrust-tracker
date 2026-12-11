@@ -116,7 +116,8 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
     counter `http_tracker_core_scrapes_truncated_total` is not implemented (issue #3163, task T7). The response is unchanged, so
     the first negative consequence still holds: the client is not told. Why: the limit of 100 is
     the tracker's own policy, and without a count nobody can tell whether real clients reach it.
-    UDP stays unrecorded because most of a longer datagram is never read.
+    UDP stays unrecorded because on Linux most of a longer datagram is never read (other platforms
+    are not verified).
   - The Context presents the 1496-byte buffer as the reason for 74. The history in this
     repository is the other way round: the literal 74 of BEP 15 came first (2021) and the buffer
     was sized to 1496 bytes later (2022). No source records where the 74 of BEP 15 comes from;
