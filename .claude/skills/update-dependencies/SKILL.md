@@ -3,7 +3,7 @@ name: update-dependencies
 description: Update Cargo dependencies with cargo update, telling Cargo.lock-only updates from breaking ones, then check, commit and push. Use when updating or bumping dependencies.
 metadata:
   author: torrust
-  version: "1.4"
+  version: "1.5"
 semantic-links:
   skill-links:
     - update-github-workflow-actions
@@ -65,6 +65,8 @@ mkdir -p .tmp
 cargo update 2>&1 | tee "$UPDATE_OUTPUT"
 
 # If Cargo.lock has no changes and the floor was not raised, nothing to do — stop here.
+# If Cargo.lock has no changes but the floor was raised (Step 2): skip the dependency
+# commit below, push the raise, and title the PR `chore: raise the MSRV from <old> to <new>`.
 
 # List what the MSRV floor still holds back, for the PR description (Step 2).
 cargo update --dry-run --ignore-rust-version 2>&1 | tee ".tmp/${TIMESTAMP}-held-by-msrv.txt"
