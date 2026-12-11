@@ -9,7 +9,7 @@ github-issue: 3219
 spec-path: docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md
 branch: "3219-key-validate-on-deserialize-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 13:38"
+last-updated-utc: "2026-12-11 14:30"
 semantic-links:
   skill-links:
     - create-issue
