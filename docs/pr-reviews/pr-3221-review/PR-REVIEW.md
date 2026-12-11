@@ -51,8 +51,8 @@ Review 6298818747 (`claude[bot]`) only says that automated review is disabled fo
 | F3 | review-finding:pr-3221-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3221-f4 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3221-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F6 | review-finding:pr-3221-f6 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3221-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F6 | review-finding:pr-3221-f6 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3221-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -132,7 +132,7 @@ Review 6298818747 (`claude[bot]`) only says that automated review is disabled fo
 - Current-tree verification: Read the last bullet of `Bug-Fix Process` and the M2 row in `docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md`.
 - Resolution reference: docs(issues): [#3219] use a distinctive value for the secrecy check of the final recheck
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3221#discussion_r4888675863
 
 ### F7 - Use a distinct input for the secrecy check (evidence file)
 
@@ -145,7 +145,7 @@ Review 6298818747 (`claude[bot]`) only says that automated review is disabled fo
 - Current-tree verification: Read `Final recheck` in `docs/issues/open/3219-key-validate-on-deserialize/manual-verification-evidence.md`.
 - Resolution reference: docs(issues): [#3219] use a distinctive value for the secrecy check of the final recheck
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3221#discussion_r4888676197
 
 ## Processing Log
 
@@ -155,6 +155,7 @@ Review 6298818747 (`claude[bot]`) only says that automated review is disabled fo
 - 2026-12-11 13:47 UTC - Round 2: review 6299403467 (`da2ce7`, submitted 2026-12-11 13:25 UTC) triaged into F2 to F5. F2, F3 and F4 fixed in local commits; nothing pushed or replied to yet for this round.
 - 2026-12-11 13:50 UTC - Round 2: pushed the fixes of F2, F3 and F4 with the commit `docs(pr-reviews): [#3219] record review round 2 in the PR 3221 audit` as head, replied on their three threads and resolved them (`resolveReviewThread` returned `isResolved: true` for each). F5: edited the pull request description and posted the consolidated response.
 - 2026-12-11 13:55 UTC - Round 3: review 6299729071 (`coderabbitai[bot]`, submitted 2026-12-11 13:48 UTC, found when the threads were listed after the round 2 push) triaged into F6 and F7. Both fixed in one local commit; nothing pushed or replied to yet for this round.
+- 2026-12-11 13:58 UTC - Round 3: pushed the fix of F6 and F7 with the commit `docs(pr-reviews): [#3219] record review round 3 in the PR 3221 audit` as head, replied on both threads and resolved them (`resolveReviewThread` returned `isResolved: true` for each).
 
 ## Completion Rules
 
