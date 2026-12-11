@@ -51,10 +51,10 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 | F13 | review-finding:pr-3223-f13 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3223-f14 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3223-f15 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
-| F16 | review-finding:pr-3223-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F16 | review-finding:pr-3223-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3223-f17 | da2ce7 | Minor (inferred) | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F18 | review-finding:pr-3223-f18 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F19 | review-finding:pr-3223-f19 | da2ce7 | Nit | documentation | ORIGINAL | NO_ACTION | OPEN |
+| F18 | review-finding:pr-3223-f18 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3223-f19 | da2ce7 | Nit | documentation | ORIGINAL | NO_ACTION | RESOLVED |
 
 ## Finding Details
 
@@ -264,7 +264,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Current-tree verification: `sed -n 170,175p packages/http-protocol/src/v1/query.rs` shows the two-part check; `cargo test -p torrust-tracker-http-protocol numwant` passes (17 tests, the two new cases among them).
 - Resolution reference: fix(http-protocol): document and pin that a repeated numwant query must stay well formed (#3173)
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4891393388
 
 ### F17 - The description lost text and contradicts itself
 
@@ -275,9 +275,9 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Concern: the pull request description lost text where two paragraphs were joined (`closed/`.xes the `num_want`), and its last paragraph said a later pull request closes the issue while its first line closes it on merge.
 - Solution: valid, my own defect: I computed the paragraph offsets before replacing `Related to` with `Closes`, so the cut was four characters off. Rewrote the description with the paragraphs separate and the last paragraph saying that this pull request closes the issue and a close-up pull request only moves the spec. The fix is outside the repository tree, so the resolution reference is the PR conversation comment that states it.
 - Current-tree verification: the description read back through the API starts with `Closes #3173`, has no `xes the`, and the paragraph on the close-up pull request no longer says it closes the issue.
-- Resolution reference: PR conversation comment (URL recorded below)
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3223#issuecomment-7628989834
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#issuecomment-7628989834
 
 ### F18 - The V3 conclusion claims more than the real-socket tests hold
 
@@ -290,7 +290,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Current-tree verification: `grep -n "every boundary" -r docs/issues/open/3173-num-want-parity` finds nothing; `packages/udp-server/tests/server/contract.rs` sends 0, -1, -2 and `i32::MIN`.
 - Resolution reference: fix(http-protocol): document and pin that a repeated numwant query must stay well formed (#3173)
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4891393819
 
 ### F19 - The decision record names a private session as its source
 
@@ -301,9 +301,9 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Concern: the spec's progress log says the M3 decision was given in chat in the implementation session, which no later reader can open; the maintainer's ACK on this head does not state it.
 - Solution: correct as a description, and no change of mine can supply a forge source: the decision was given in the session chat and nothing the maintainer wrote on the forge states it. I will not cite a comment that does not exist. The entry already says plainly that the source is the chat; the maintainer can confirm the decision in a comment on this pull request or on the issue, and a later commit would then cite its URL. Left the entry as written.
 - Current-tree verification: `sed -n 421p docs/issues/open/3173-num-want-parity/ISSUE.md` shows the entry and its stated source; no maintainer comment on the pull request or the issue states the decision.
-- Resolution reference: reply URL (recorded below)
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4891394181
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4891394181
 
 ## Processing Log
 
@@ -325,6 +325,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - 2026-12-11 15:40 UTC - The round-5 commits were pushed in one push; replied on the thread (15:39:54 UTC) and resolved it; `validate-audit-record.py` reports `failures: 0` (15 rows). A fresh GraphQL fetch shows every thread resolved.
 - 2026-12-11 17:06 UTC - Review 6302956243 arrived (da2ce7; the inline comments of review 6302288226 had no reply).
 - 2026-12-11 17:25 UTC - Round 6 started at the maintainer's word after the five-round stop: F16 to F19 checked against the current tree; F16, F18 fixed in one commit, F17 (description) repaired, F19 declined with a reason; audit rows added before the push.
+- 2026-12-11 17:31 UTC - The round-6 commits were pushed in one push; replied on the three threads and with one PR comment (the description fix); the threads are resolved after `validate-audit-record.py` reported `failures: 0`.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
