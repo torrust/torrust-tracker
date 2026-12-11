@@ -63,6 +63,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F17 | review-finding:pr-3226-f17 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3226-f18 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3226-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F20 | review-finding:pr-3226-f20 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F21 | review-finding:pr-3226-f21 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F22 | review-finding:pr-3226-f22 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F23 | review-finding:pr-3226-f23 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -313,6 +317,58 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7627259140
 
+### F20 - A failed held-list command passes through `tee`
+
+- PR number: 3226
+- Source review ID: 6302563465
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4890768105
+- Concern: If Cargo fails, for example because the registry is unreachable, `tee` still succeeds and the error text would be reported as the held list.
+- Solution: The Quick Reference and Step 2 set `pipefail` before the command and say to stop when it fails.
+- Current-tree verification: `grep -c '^set -o pipefail$' .claude/skills/update-dependencies/SKILL.md` prints `2`.
+- Resolution reference: docs: [#2183] stop on a failed held-list command and list manifest-pinned deferrals
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4890855231
+
+### F21 - What a raise involves is recorded only in the skill
+
+- PR number: 3226
+- Source review ID: 6302563465
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4890768123
+- Concern: The Clippy step and the documents that repeat the number were only in the `update-dependencies` skill; ADR `20260821172000` says a skill must not be the sole record of a workflow or validation requirement.
+- Solution: The Enforcement section of the MSRV policy ADR records them, and the skill step points to that section.
+- Current-tree verification: `grep -c 'A raise is more than the manifest edit' docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md` prints `1`.
+- Resolution reference: docs(adrs): [#2183] record in the ADR what a raise of the pin involves
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4890855661
+
+### F22 - A manifest-pinned deferral is invisible in the held list
+
+- PR number: 3226
+- Source review ID: 6302563465
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4890768139
+- Concern: Step 3 asks for a manifest pin to defer a breaking release durably; that pin removes the release from the dry run, so the output cannot show it as a deferral.
+- Solution: Step 3 says to list every deferral by crate and deferred version in the PR description.
+- Current-tree verification: `grep -c 'list every deferral by crate and deferred' .claude/skills/update-dependencies/SKILL.md` prints `1`.
+- Resolution reference: docs: [#2183] stop on a failed held-list command and list manifest-pinned deferrals
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4890856084
+
+### F23 - The changelog check blocks a package without a changelog
+
+- PR number: 3226
+- Source review ID: 6302563465
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4890768150
+- Concern: The gate said to publish only a commit whose listing matches its changelog entry, while a changelog is optional for a package.
+- Solution: The check applies only to a package that keeps a changelog.
+- Current-tree verification: `grep -c 'applies only to a package that keeps a changelog' docs/release-process/workspace-packages.md` prints `1`.
+- Resolution reference: docs: [#2183] limit the changelog check of a package release to packages with a changelog
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4890856531
+
 ## Processing Log
 
 - 2026-12-11 14:45 UTC - Started audit. Review 6300299109 (`claude[bot]`, `COMMENTED`) has no inline comment, and its body only says that automated review is disabled for a pull request from a fork; it holds no request and no row. Review 6300433696 (`coderabbitai[bot]`, `COMMENTED`) has six inline findings and two more in its body; recorded as F1 to F8. Its body also lists a failed "Linked Issues check", explained in the reviewer's summary comment; recorded as F9. Pushed five fix commits in one push, then replied on the six threads and posted one conversation comment for F7 to F9 (14:45 UTC, GitHub `created_at`). A GraphQL refresh after the replies showed all six threads resolved; this account did not resolve them.
@@ -320,6 +376,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-11 15:36 UTC - Round 3. Review 6301479836 (`coderabbitai[bot]`, `COMMENTED`, on the head of round 2) has four inline findings and no finding in its body; recorded as F14 to F17. Pushed two fix commits in one push, replied on the four threads, and pushed this record in a push of its own right after the replies.
 - 2026-12-11 15:39 UTC - Correction to the F14 entry: its verification said the first `grep` prints `2`; it prints `1`, because the sentence wraps in the Quick Reference. The entry now gives one command for each place.
 - 2026-12-11 16:30 UTC - Round 4. Review 6302336547 (`da2ce7`, `APPROVED`, on the head of round 3) has one inline finding and one more in its body, both Nits it calls non-blocking; recorded as F18 and F19. Its other body items are checks with no request. Pushed the one-line fix of this record, edited the description, replied on the thread, posted one conversation comment for F19, and pushed these rows in a push of their own. The reviewer's `ACK` comment names the head of round 3; the two pushes of this round moved the head after it.
+- 2026-12-11 16:47 UTC - Round 5. Review 6302563465 (`coderabbitai[bot]`, `COMMENTED`, on the head of round 4) has four inline findings and no finding in its body; recorded as F20 to F23. Pushed three fix commits in one push, replied on the four threads, and pushed this record in a push of its own. This is the fifth round of review fixes; the review loop stops here and a further round is the contributor's decision.
 
 ## Completion Rules
 
