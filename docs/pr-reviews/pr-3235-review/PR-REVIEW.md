@@ -67,10 +67,10 @@ One row for each independent concern, from the inline comments of the review `da
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3235#discussion_r4892063331
 - Concern: The evidence names the V2 artifact by the commit id `715e3c41d`, which the rebase onto `develop` removed; `fix-bug` and `open-pull-request` require a commit that is not on `develop` to be named by its Conventional Commit subject.
 - Solution: The "Artifact under test" line of V2 now names the fix commit by its subject, `fix(http-protocol): [#3198] reject malformed percent escapes in info_hash and peer_id`. The V2 record was also rewritten for F4 and keeps the subject.
-- Current-tree verification: Searched `docs/` for `715e3c41d` and found no match. The remaining commit ids in the record (`eb9439295`, `dddfbd91e`, `2d9d60aee`) are on `develop`.
+- Current-tree verification: Searched `docs/` for `715e3c41d`: it occurs only in this audit record, which quotes the finding. The remaining commit ids in the record (`eb9439295`, `dddfbd91e`, `2d9d60aee`) are on `develop`.
 - Resolution reference: docs(issues): [#3198] [review] fix: name the fix commit by its subject in the spec and the evidence
 - Follow-up PR URL: N/A
-- Reply URL: TBD
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3235#discussion_r4892236469
 
 ### F2 - Name the green run by the fix commit subject, not by `715e3c41d`
 
@@ -83,7 +83,7 @@ One row for each independent concern, from the inline comments of the review `da
 - Current-tree verification: Read the "Green run" section of `manual-verification-evidence.md` on the pushed head: it names the subject and no id.
 - Resolution reference: docs(issues): [#3198] [review] fix: name the fix commit by its subject in the spec and the evidence
 - Follow-up PR URL: N/A
-- Reply URL: TBD
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3235#discussion_r4892236834
 
 ### F3 - Name the fix in the progress log by its subject, not by `715e3c41d`
 
@@ -96,7 +96,7 @@ One row for each independent concern, from the inline comments of the review `da
 - Current-tree verification: Read the Progress Log of `ISSUE.md` on the pushed head: the entry names the subject and no id.
 - Resolution reference: docs(issues): [#3198] [review] fix: name the fix commit by its subject in the spec and the evidence
 - Follow-up PR URL: N/A
-- Reply URL: TBD
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3235#discussion_r4892237212
 
 ### F4 - Record the time, status line, command and output of every V2 step
 
@@ -109,7 +109,7 @@ One row for each independent concern, from the inline comments of the review `da
 - Current-tree verification: Read the V2 section of `manual-verification-evidence.md` on the pushed head: it lists the time, the status line, the control command and its output, and the frontmatter reads `last-updated-utc: "2026-12-11 18:37"`.
 - Resolution reference: docs(issues): [#3198] [review] fix: record each step of V2 with its status line, command and time
 - Follow-up PR URL: N/A
-- Reply URL: TBD
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3235#discussion_r4892237598
 
 ### F5 - The parity section says a test notes UDP parity, but no test does
 
@@ -122,7 +122,7 @@ One row for each independent concern, from the inline comments of the review `da
 - Current-tree verification: Read the "Parity (ADR rule 7)" section of `ISSUE.md` on the pushed head: it makes no claim about a test.
 - Resolution reference: docs(issues): [#3198] [review] fix: say that the spec, not a test, records the UDP parity decision
 - Follow-up PR URL: N/A
-- Reply URL: TBD
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3235#discussion_r4892237952
 
 ### F6 - Keep fixture fragments out of the shared dictionary
 
@@ -135,11 +135,13 @@ One row for each independent concern, from the inline comments of the review `da
 - Current-tree verification: Ran `linter cspell` after the change: all files pass. `grep` of `project-words.txt` for the four words finds none.
 - Resolution reference: chore(http-protocol): [#3198] [review] fix: keep fixture fragments out of the shared dictionary
 - Follow-up PR URL: N/A
-- Reply URL: TBD
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3235#discussion_r4892238320
 
 ## Processing Log
 
 - 2026-12-11 18:37 UTC - Started audit before replying. Review 6304197924 of `da2ce7` (CHANGES_REQUESTED, six inline findings, reviewed head `7e134ee4a`) reported by the poller at 2026-12-11 18:27 UTC. The `claude[bot]` review 6303532076 is not from a listed reviewer and was not processed; the CodeRabbit issue comment 7629388729 is its review-limit notice with no finding. The maintainer's `ACK` of 2026-12-11 17:58 UTC names the reviewed head and becomes stale with the push of this round.
+
+- 2026-12-11 18:43 UTC - Pushed the review-fix commits and this audit (the push of this round), replied on the six threads (reply URLs above) and resolved them. Three of the replies were edited after posting to correct a claim: the removed id occurs in `docs/` only in this audit record, which quotes the finding (the first wording said no occurrence). GraphQL review threads show no unresolved thread.
 
 ## Completion Rules
 
