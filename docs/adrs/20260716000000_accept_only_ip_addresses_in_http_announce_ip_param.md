@@ -40,7 +40,8 @@ Non-IP values (including DNS names) are rejected with a client-visible failure r
 address: the connection IP, the right-most `X-Forwarded-For` address behind a reverse proxy, or
 `network.external_ip` when the connection is a loopback address and it is set. A valid IPv4 or IPv6
 literal is used only when the HTTP tracker sets `use_ip_from_query_string = true`, and is rejected
-(`PeerIpOverrideDisabled`) when it is off. The restriction is documented in the module doc-comments.
+(`PeerIpOverrideDisabled`) when it is off. When a request repeats the `ip` parameter, only its first
+value is read and validated as above. The restriction is documented in the module doc-comments.
 
 The rule that a malformed value is rejected unless recorded evidence shows that real clients need a
 tolerance is the
@@ -107,7 +108,8 @@ What would change the decision again, and where to record it:
 - 2026-12-11, [issue #3175](https://github.com/torrust/torrust-tracker/issues/3175): the Context, the
   Decision and the Consequences no longer say that a non-IP `ip` value is silently ignored; they say it
   is rejected with a client-visible failure reason, an empty `ip=` included, and they state what an
-  absent `ip` uses and when a valid literal is accepted. The failure mode of a non-IP value changed
+  absent `ip` uses, when a valid literal is accepted and that only the first of repeated `ip` values
+  is read. The failure mode of a non-IP value changed
   (commit `3820989e6` of 2026-08-19 made the code reject, the empty value followed in #3175); the
   decision to accept only IP addresses and never resolve DNS names is unchanged. See the
   [decision history](#decision-history).
