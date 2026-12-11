@@ -51,6 +51,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F5 | review-finding:pr-3218-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3218-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3218-f7 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3218-f8 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3218-f9 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3218-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3218-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3218-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3218-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -145,6 +151,84 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887887732
 
+### F8 - The audit cites a branch commit by its id
+
+- PR number: 3218
+- Source review ID: 6299331698
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4888241555
+- Concern: The entry of F7 cited the branch commit that added this record by its abbreviated id, which the commit-id check of `open-pull-request` reports and which a rebase would make wrong.
+- Solution: The entry of F7 now says "on the head that added this record" and cites no id.
+- Current-tree verification: The commit-id check of `open-pull-request`, run against `torrust/develop` before the push, printed no `PR-branch commit id` line.
+- Resolution reference: docs(pr-reviews): correct four statements in the audit record of PR 3218
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4888331304
+
+### F9 - A stated verification command prints 2, not 0
+
+- PR number: 3218
+- Source review ID: 6299331698
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4888241564
+- Concern: The verification of F7 stated an unanchored `grep -c` for the pending reply URL text that prints `2` at the reviewed head, because it matches the entry of F7 itself.
+- Solution: The verification of F7 now states the anchored pattern, and its Concern no longer contains the searched text.
+- Current-tree verification: `grep -c '^- Reply URL: pending' docs/pr-reviews/pr-3218-review/PR-REVIEW.md` prints `0`.
+- Resolution reference: docs(pr-reviews): correct four statements in the audit record of PR 3218
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4888331647
+
+### F10 - A count breakdown names the wrong lines
+
+- PR number: 3218
+- Source review ID: 6299331698
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4888241573
+- Concern: The verification of F5 gave the right count, `3`, with a wrong breakdown: the three matching lines are T5, the newest progress-log entry at that head, and AC7.
+- Solution: The breakdown now reads "(T5, the progress log and AC7)". The other breakdowns of this record were rechecked with `grep -n` against the spec and name the right lines.
+- Current-tree verification: `grep -n "since the previous release" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md | cut -d: -f1` prints `144`, `211` and `222`: T5, the round 2 progress-log entry and AC7.
+- Resolution reference: docs(pr-reviews): correct four statements in the audit record of PR 3218
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4888332236
+
+### F11 - The reason for leaving one review out departs from the skill
+
+- PR number: 3218
+- Source review ID: 6299331698
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4888241582
+- Concern: The 12:35 log entry said review 6298512959 was not processed because its author is not on a reviewer list. `process-pr-review` processes every author; the right reason is that the review body holds no request.
+- Solution: A correction entry was appended to the Processing Log, which is append-only, with the right reason.
+- Current-tree verification: `gh api repos/torrust/torrust-tracker/pulls/3218/reviews/6298512959/comments --jq length` prints `0`, and the review body only says that automated review is disabled for a pull request from a fork.
+- Resolution reference: docs(pr-reviews): correct four statements in the audit record of PR 3218
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4888332702
+
+### F12 - The Background names one of the two conditions for reconsidering the window
+
+- PR number: 3218
+- Source review ID: 6299331698
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4888241599
+- Concern: The Background gave one condition for reconsidering the window while the rule gives two.
+- Solution: The Background now names both conditions and points to the rule.
+- Current-tree verification: `grep -c "conditions for reconsidering the window" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `2` (the Background and the round 3 progress-log entry).
+- Resolution reference: docs(issues): [#2183] name both conditions for reconsidering the MSRV window in the Background
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4888333140
+
+### F13 - The description file list omits the audit record
+
+- PR number: 3218
+- Source review ID: 6299331698
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3218#pullrequestreview-6299331698
+- Concern: Finding in the review body, with no thread: the "Files touched" list of the description named only the spec.
+- Solution: The description was edited through the REST API: it lists the audit record and summarizes what the review rounds added.
+- Current-tree verification: `gh api repos/torrust/torrust-tracker/pulls/3218 --jq .body | grep -c "PR-REVIEW.md"` prints `1`.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3218#issuecomment-7621981888
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3218#issuecomment-7621981888
+
 ## Processing Log
 
 - 2026-12-11 12:30 UTC - Started audit. Review 6298580094 (`coderabbitai[bot]`, `COMMENTED`) has three inline findings and no finding in its body; recorded as F1 to F3.
@@ -152,6 +236,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-11 12:48 UTC - Round 2. Review 6298775531 (`coderabbitai[bot]`, `COMMENTED`, on the head of round 1) has three inline comments holding four findings and no finding in its body; recorded as F4 to F7. Pushed three fix commits and the round 1 record commit in one push, then replied on the three threads (12:48 UTC, GitHub `created_at`). A GraphQL refresh shows the threads of F4 and F7 resolved by `coderabbitai[bot]`. The thread of F5 and F6 is left open: F6 declines the requested check, and that choice is the maintainer's to confirm.
 - 2026-12-11 12:50 UTC - Review 6298904710 (`coderabbitai[bot]`, `COMMENTED`, 12:49 UTC) is one reply on the thread of F5 and F6 (https://github.com/torrust/torrust-tracker/pull/3218#discussion_r4887905647): it confirms F5 and withdraws the recheck recommendation of F6, and the reviewer resolved the thread. No new finding. A GraphQL refresh shows the six threads resolved.
 - 2026-12-11 13:24 UTC - Correction to the 12:35 entry: its reason for leaving review 6298512959 (`claude[bot]`) out was wrong. `process-pr-review` processes every author. The review has no inline comment, and its body only says that automated review is disabled for a pull request from a fork; it holds no request, so the normalization rule gives it no row. Review 6299331698 (`da2ce7`, `APPROVED`, 13:19 UTC) raised this with five other findings; in this record three statements of F5 and F7 were corrected in place in their detail entries, and the log is appended only.
+- 2026-12-11 13:28 UTC - Round 3. Review 6299331698 (`da2ce7`, `APPROVED`) has five inline findings and one more in its body; recorded as F8 to F13. Its other body items are a verdict and checks with no request. Pushed one spec fix commit and one commit correcting this record, edited the description, replied on the five threads (13:27 to 13:28 UTC, GitHub `created_at`) and posted the conversation response for F13. Resolved the five threads; a GraphQL refresh shows no unresolved thread. The `ACK` that `da2ce7` posted names the head before this round, so the new head needs a new one.
 
 ## Completion Rules
 
