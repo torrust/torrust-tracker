@@ -53,6 +53,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F7 | review-finding:pr-3226-f7 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F8 | review-finding:pr-3226-f8 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F9 | review-finding:pr-3226-f9 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
+| F10 | review-finding:pr-3226-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3226-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3226-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3226-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -173,9 +177,62 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7624091143
 
+### F10 - The audit record cited by the progress log is not at the reviewed head
+
+- PR number: 3226
+- Source review ID: 6301186936
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889665450
+- Concern: Every thread was answered and resolved, but the head the reviewer read had no `docs/pr-reviews/pr-3226-review/PR-REVIEW.md`, which the progress log of the specification cites.
+- Solution: The record is pushed with the rows F1 to F9. It was written before the first reply and committed locally after the replies, but the commit was held back for a later push; it should have been pushed at once.
+- Current-tree verification: `git ls-tree -r --name-only josecelano-bot/2183-adopt-calendar-msrv-policy -- docs/pr-reviews/pr-3226-review/` prints `docs/pr-reviews/pr-3226-review/PR-REVIEW.md`.
+- Resolution reference: docs(pr-reviews): [#2183] record review round 1 of PR 3226
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889732237
+
+### F11 - The Quick Reference does not name the raise-alone path
+
+- PR number: 3226
+- Source review ID: 6301186936
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889665459
+- Concern: After the early-exit line, the Quick Reference still runs `git add Cargo.lock` and the dependency commit, which has nothing to commit when only the floor was raised.
+- Solution: The Quick Reference says, for an unchanged lockfile with a raised floor, to skip the dependency commit, push the raise and use the title `chore: raise the MSRV from <old> to <new>`.
+- Current-tree verification: `grep -c 'skip the dependency' .claude/skills/update-dependencies/SKILL.md` prints `1`.
+- Resolution reference: docs: [#2183] name the raise-alone path in the Quick Reference of update-dependencies
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889732770
+
+### F12 - The MSRV sentence of the dev-environment skill carries a date
+
+- PR number: 3226
+- Source review ID: 6301186936
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889665476
+- Concern: The sentence said `since 2026-12-11`; the recomputation step asks only for the number to be updated, so the next raise would leave the date behind.
+- Solution: The date is removed; the sentence keeps the number.
+- Current-tree verification: `grep -c 'since 2026-12-11' .claude/skills/setup-dev-environment/SKILL.md` prints `0`.
+- Resolution reference: docs: [#2183] drop the date from the MSRV sentence of the dev-environment skill
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889733319
+
+### F13 - The description's file list omits `project-words.txt`
+
+- PR number: 3226
+- Source review ID: 6301186936
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#pullrequestreview-6301186936
+- Concern: Finding in the review body, with no thread.
+- Solution: The description was edited through the REST API: it lists `project-words.txt` and the audit record, and summarizes what the reviews changed.
+- Current-tree verification: `gh api repos/torrust/torrust-tracker/pulls/3226 --jq .body | grep -c 'project-words.txt'` prints `1`.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7625126407
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7625126407
+
 ## Processing Log
 
 - 2026-12-11 14:45 UTC - Started audit. Review 6300299109 (`claude[bot]`, `COMMENTED`) has no inline comment, and its body only says that automated review is disabled for a pull request from a fork; it holds no request and no row. Review 6300433696 (`coderabbitai[bot]`, `COMMENTED`) has six inline findings and two more in its body; recorded as F1 to F8. Its body also lists a failed "Linked Issues check", explained in the reviewer's summary comment; recorded as F9. Pushed five fix commits in one push, then replied on the six threads and posted one conversation comment for F7 to F9 (14:45 UTC, GitHub `created_at`). A GraphQL refresh after the replies showed all six threads resolved; this account did not resolve them.
+- 2026-12-11 15:20 UTC - Round 2. Review 6301186936 (`da2ce7`, `COMMENTED`) has three inline findings and one more in its body; recorded as F10 to F13. Its other body items are checks with no request. F10 is about this record: it was written to disk before the first reply of round 1 and committed locally after those replies, but not pushed until this round, so the head the reviewer read cited a file it did not have. Pushed two fix commits and the round 1 record commit in one push, edited the description, then replied on the three threads and posted one conversation comment for F13.
 
 ## Completion Rules
 
