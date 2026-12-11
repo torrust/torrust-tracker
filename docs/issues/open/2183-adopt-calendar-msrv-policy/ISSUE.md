@@ -90,7 +90,7 @@ The ADR states the rule, shows the computation as a dated table, restates the al
 
 The workspace `rust-version` is the newest stable Rust release that was published at least three months before the day the pin is computed.
 
-A release here is a minor release, `1.N`, and its publication date is the date of `1.N.0`. Point releases do not enter the computation, and the pin is written without a patch component. Three months are calendar months: a release published on day D of a month qualifies from day D of the third month after it.
+A release here is a minor release, `1.N`, and its publication date is the date of `1.N.0`. Point releases do not enter the computation, and the pin is written without a patch component. Three months are calendar months: a release published on day D of a month qualifies from day D of the third month after it. When that month has no day D, the release qualifies from the last day of that month: a release published on 30 November qualifies from the last day of February.
 
 - The floor is computed, not negotiated: a function of the calendar and the Rust release history alone. No dependency requirement, no feature wish and no reviewer preference enters it.
 - The floor only ever rises. A recomputation can yield a value lower than the current pin only after a security raise (see below); the pin then stays as it is until the calendar value reaches or passes it.
