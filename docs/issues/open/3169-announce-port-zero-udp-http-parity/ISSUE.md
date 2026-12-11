@@ -9,7 +9,7 @@ github-issue: 3169
 spec-path: docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md
 branch: "3169-announce-port-zero-udp-http-parity"
 related-pr: null
-last-updated-utc: "2026-12-11 17:44"
+last-updated-utc: "2026-12-11 18:39"
 semantic-links:
   skill-links:
     - create-issue
@@ -93,7 +93,7 @@ announced `port` field, which describes where the peer listens.
 
 ### Evidence on real clients
 
-No client is known to need `port = 0`. Under ADR rule 3, "might break some client" is not evidence,
+No client is known to need `port = 0`; one report of a client sending it was found (below). Under ADR rule 3, "might break some client" is not evidence,
 so the default (reject) applies. What was found:
 
 - A [libtorrent bug report](https://bugs.launchpad.net/bugs/1801164) (Deluge 1.3.15) says libtorrent
@@ -271,7 +271,8 @@ before T4, final verification and the pull request.
 - 2026-12-11 17:29 UTC - Claude Code (Claude Fable 5.2) - Correction: the T4 and T5 commits ticked AC1 to AC5 and the manual-verification box. The `implement-task` skill says the implementer does not tick acceptance criteria; the task reviewer does. They are unticked again here and left for the task review.
 - 2026-12-11 17:29 UTC - Claude Code (Claude Fable 5.2) - Implementation completion review: no retrospective is needed. The work followed the plan (T1 to T5) with no design change and no deviation; the one design point raised in review, a domain port type that cannot be 0, was moved to its own specification by the maintainer.
 - 2026-12-11 17:39 UTC - Task Reviewer (claude-fable-5-2) - Pre-PR task review of T1 to T5, round 1: REVIEW PASSED. AC1 to AC5 and the generic criteria verified and ticked; `linter all` exits 0 and the focused tests pass. The "Automatic verification completed" checkpoint stays open because the pre-push checks were not run in the review. Findings in `agent-replies/task-reviewer-t5-r1.json`.
-- 2026-12-11 17:44 UTC - Claude Code (Claude Fable 5.2) - Task review findings addressed. Finding 1 (minor): a `udp-server` test, `it_should_name_the_port_when_an_announce_has_port_zero`, pins the text a UDP client receives; it passes at once because it describes the behavior T2 already added. Finding 3 (nit): the `# Errors` doc of `handle_announce` names the port-zero refusal. Finding 2 (nit, optional) is not applied: the parity helper keeps the two announces and their three assertions together for each port, as the T1 design review records. Finding 4 (nit): the branch is rebased onto the current `develop` before the pull request. Finding 5 (nit): the pre-push checks passed on this branch before the task review, and the pre-push hook runs them again on the rebased branch when it is pushed.
+- 2026-12-11 17:44 UTC - Claude Code (Claude Fable 5.2) - Task review findings addressed. Finding 1 (minor): a `udp-server` test, `it_should_name_the_port_when_an_announce_has_port_zero`, pins the text a UDP client receives; it passes at once because it describes the behavior T2 already added. Finding 3 (nit): the `# Errors` doc of `handle_announce` names the port-zero refusal. Finding 2 (nit, optional) is not applied: the parity helper keeps the two announces and their two assertions (HTTP and UDP) together for each of the three ports, as the T1 design review records. Finding 4 (nit): the branch is rebased onto the current `develop` before the pull request. Finding 5 (nit): the pre-push checks passed on this branch before the task review, and the pre-push hook runs them again on the rebased branch when it is pushed.
+- 2026-12-11 18:39 UTC - Claude Code (Claude Fable 5.2) - PR #3236, review round 1 (`da2ce7`, four findings, all applied): the ADR row, its amendment and the Risks line now name the libtorrent report instead of saying no client is known to send port 0; the UDP `handle_announce` doc names the port-zero refusal; the review-findings entry above now counts two assertions per port; the parity test reuses the shared UDP handshake of `tests/common/udp_requests.rs`. Audit in `docs/pr-reviews/pr-3236-review/PR-REVIEW.md`.
 
 ## Acceptance Criteria
 
@@ -323,7 +324,10 @@ script file.
 ## Risks and Trade-offs
 
 - **Breaking change for a real client.** An HTTP client that sends `port=0` today gets a normal
-  response. After the change it gets a failure. No such client is known (see the evidence above);
+  response. After the change it gets a failure. One report of such a client was found: libtorrent
+  through Deluge 1.3.15 sent `port=0` on IPv6 announces, a client bug in an old version (see the
+  evidence above). Those announces now get a failure reason on HTTP; UDP already refused them. No
+  client is known to need port 0;
   if one appears, the rejection counter shows it and a tolerance can be registered in the ADR.
 - **UDP behavior changes too**, as recorded under the decisions: the error text changes, and a bad
   connection id is reported before the port. No client is expected to depend on the text.
