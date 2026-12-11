@@ -9,7 +9,7 @@ github-issue: 3219
 spec-path: docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md
 branch: "3219-key-validate-on-deserialize-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 14:30"
+last-updated-utc: "2026-12-11 14:31"
 semantic-links:
   skill-links:
     - create-issue
@@ -129,7 +129,9 @@ of the spec-only pull request that carries it (PR 3221) is the confirmation on t
 - **Q3: no. The REST types keep the key as a `String`, and no follow-up issue is filed.** This is a layering
   decision, not a deferral: syntactic validation belongs to the delivery layer and semantic validation to the domain
   layer. The key format is a rule of the tracker that may change, so it is semantic and stays in `tracker-core`; the
-  delivery layer checks only that the field is a string. A domain type in the REST contract would couple the
+  REST API, the delivery layer this question is about, checks only that the field is a string. (The HTTP tracker's
+  extractor in `axum-http-server` does parse the key of the announce URL into a `Key` and answers a bad length or
+  character itself; the rule it applies still lives in `tracker-core`.) A domain type in the REST contract would couple the
   contract to the domain. Types with a format fixed outside the domain (an email address, for example) are the case
   where the delivery layer validates.
 - **Q4: `task`**, with the bug-fix sections in the light form. The GitHub issue type is set by the maintainer.
