@@ -71,8 +71,8 @@
 //! > not an IP literal are always rejected. When the parameter is absent the
 //! > tracker uses the IP address of the peer that sent the request or the
 //! > right-most-ip in the `X-Forwarded-For` header if the tracker is behind a
-//! > reverse proxy, and replaces a loopback address with the listener's
-//! > `network.external_ip` when it is set.
+//! > reverse proxy; when that resolved address is a loopback address and the
+//! > listener sets `network.external_ip`, it uses `network.external_ip` instead.
 //!
 //! > **NOTICE**: the maximum number of peers that the tracker can return per
 //! > announce response is controlled by the `max_peers_per_announce` field in
