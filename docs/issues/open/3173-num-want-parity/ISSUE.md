@@ -350,7 +350,7 @@ every row above, whether the test is added, already exists, or is not needed, an
 
 - `i32::MIN` and `i32::MAX` (sign and overflow boundaries); `-1` (the sentinel) next to `-2` (the first refused value);
   `0` (zero peers) next to `1`.
-- A value above `max_peers_per_announce`: capped, never refused (both protocols).
+- A value above `max_peers_per_announce` that the wire can carry (any positive `i32` over UDP, any `u32` over HTTP): capped, never refused. A value the wire type cannot hold is refused by the parser (HTTP above `u32::MAX`).
 - A `stopped` announce with `0`: the peer is removed and the response is empty, over both protocols.
 - The error text for a refused value holds no source path.
 
@@ -422,7 +422,7 @@ Written for the decisions D1 to D5 as the maintainer took them on 2026-12-03.
 - [ ] AC1: A UDP announce with `num_want = 0` returns an empty peer list and the correct swarm counts; an HTTP announce with `numwant=0` does the same.
 - [ ] AC2: A UDP announce with `num_want = -1` returns the default number of peers, equal to an HTTP announce without `numwant`.
 - [ ] AC3: A UDP announce with `num_want` below `-1` (including `i32::MIN`) gets a BEP 15 error packet with the bad-request text (`Invalid announce request: ...`) that names the field and the value and holds no source path; the request is recorded as a bad request, not an internal failure, and the peer is not registered.
-- [ ] AC4: A positive `num_want` or `numwant` above `max_peers_per_announce` is capped, never rejected, on both protocols.
+- [ ] AC4: A positive `num_want` or `numwant` above `max_peers_per_announce`, up to what the wire type holds (`i32::MAX` over UDP, `u32::MAX` over HTTP), is capped, never rejected, on both protocols.
 - [ ] AC5: `PeersWanted::from_client_request` no longer exists; the UDP conversion is fallible and lives in `udp-core`.
 - [ ] AC6: A parity test sends one value table through both protocols up to the accept-or-refuse point from wire text (HTTP through the public `http-protocol` parser, then each service's public `handle_announce`) against the same swarm and compares the number of peers returned, or the refusal, asserting the D4 difference for `-1` and the shared refusal of `-2`; the cases only one protocol can express are listed with the reason.
 - [ ] AC7: The `udp-server` notice about `num_want` being ignored is gone, the `axum-http-server` crate docs no longer say `numwant` is not implemented or default to `50`, the `PeersWanted` doc comments match the behavior, and DEC-10 notes the removal of `from_client_request`.

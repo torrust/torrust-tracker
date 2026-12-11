@@ -223,7 +223,7 @@ fn table() -> [Row; 8] {
         // Zero means zero peers on both protocols (D1); the announce is still processed.
         row(0, Verdict::Peers(0), Verdict::Peers(0)),
         row(1, Verdict::Peers(1), Verdict::Peers(1)),
-        // The cap is a policy, not a malformed value: a larger request is capped, never refused, on both.
+        // The cap is a policy, not a malformed value: a larger request the wire can carry is capped, never refused, on both.
         row(74, Verdict::Peers(DEFAULT_CAP), Verdict::Peers(DEFAULT_CAP)),
         row(75, Verdict::Peers(DEFAULT_CAP), Verdict::Peers(DEFAULT_CAP)),
         row(i32::MAX, Verdict::Peers(DEFAULT_CAP), Verdict::Peers(DEFAULT_CAP)),
