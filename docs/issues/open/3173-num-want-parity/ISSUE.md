@@ -208,7 +208,7 @@ The root `tests/` crate holds the cross-protocol check. Each layer keeps its own
 other.
 
 How the root test observes the verdict: `http-core`'s `AnnounceService::peers_wanted` is private, so the root test does not
-compare `PeersWanted` values. For each value it builds the request from wire text on both sides and goes up to the point where
+compare `PeersWanted` values. For each value it builds the request from the wire value on both sides (the `i32` field over UDP, the query text over HTTP) and goes up to the point where
 the request is accepted or refused (ADR rule 7). Over HTTP that point is the parser for a negative value, so the test parses the
 query text with the public `Query` (`FromStr`) and `Announce` (`TryFrom<Query>`) of `http-protocol`, then calls the public
 `handle_announce` of `http-core`. Over UDP it calls the public `handle_announce` of `udp-core` with the request. Both run against
@@ -428,7 +428,7 @@ Written for the decisions D1 to D5 as the maintainer took them on 2026-12-03.
 - [ ] AC3: A UDP announce with `num_want` below `-1` (including `i32::MIN`) gets a BEP 15 error packet with the bad-request text (`Invalid announce request: ...`) that names the field and the value and holds no source path; the request is recorded as a bad request, not an internal failure, and the peer is not registered.
 - [ ] AC4: A positive `num_want` or `numwant` above `max_peers_per_announce`, up to what the wire type holds (`i32::MAX` over UDP, `u32::MAX` over HTTP), is capped, never rejected, on both protocols.
 - [ ] AC5: `PeersWanted::from_client_request` no longer exists; the UDP conversion is fallible and lives in `udp-core`.
-- [ ] AC6: A parity test sends one value table through both protocols up to the accept-or-refuse point from wire text (HTTP through the public `http-protocol` parser, then each service's public `handle_announce`) against the same swarm and compares the number of peers returned, or the refusal, asserting the D4 difference for `-1` and the shared refusal of `-2`; the cases only one protocol can express are listed with the reason.
+- [ ] AC6: A parity test sends one value table through both protocols up to the accept-or-refuse point from the wire value (HTTP from the query text through the public `http-protocol` parser; UDP from an `AnnounceRequest` built from the `i32`, whose byte parsing the `udp-protocol` tests pin; then each service's public `handle_announce`) against the same swarm and compares the number of peers returned, or the refusal, asserting the D4 difference for `-1` and the shared refusal of `-2`; the cases only one protocol can express are listed with the reason.
 - [ ] AC7: The `udp-server` notice about `num_want` being ignored is gone, the `axum-http-server` crate docs no longer say `numwant` is not implemented or default to `50`, the `PeersWanted` doc comments match the behavior, and DEC-10 notes the removal of `from_client_request`.
 - [ ] AC8: The ADR inventory row for `num_want` records the result; a register row exists if and only if a tolerance was chosen.
 - [ ] AC9: Every row of the layer table in Regression Test Strategy has its test or a recorded reason for none, the edge-case list is covered, and each test whose value is accepted in one layer and refused in the next names its counterpart in a doc comment.

@@ -52,7 +52,9 @@ integration tests of the package that owns the binary. Such a test runs the tool
 **Exception — cross-protocol parity tests**: `tests/num_want_parity.rs` compares the UDP and HTTP answers to
 one value table. It starts no application and does not use `TrackerApplicationFixture`: it composes the
 `udp-core` and `http-core` services on one `tracker-core` container and drives each through its public
-`handle_announce`, from the wire text. It therefore holds several `#[tokio::test]` functions instead of the
+`handle_announce`. The HTTP path starts at the `numwant` query text, parsed by the public `http-protocol` types; the UDP
+path starts at an `AnnounceRequest` built from an `i32` (the BEP 15 byte parsing of every `i32` is pinned in
+`packages/udp-protocol`, not here). It therefore holds several `#[tokio::test]` functions instead of the
 single runner described under Execution Model, and it needs no port or workspace. Add a test of that kind here
 only when the contract is the *comparison* of two protocols; a single-protocol contract belongs in that
 protocol's package.

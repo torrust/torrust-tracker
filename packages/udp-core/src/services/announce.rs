@@ -651,7 +651,7 @@ mod tests {
     //   limits the response of `PeersWanted::only(0)` to zero peers;
     // - the HTTP application layer, `packages/http-core`, has the same expectations for `numwant`
     //   (`it_should_translate_numwant_into_the_number_of_peers_wanted`);
-    // - the parity test of the root crate, `tests/num_want_parity.rs`, compares both protocols from the wire text.
+    // - the parity test of the root crate, `tests/num_want_parity.rs`, compares both protocols from the wire value of each.
 
     #[tokio::test]
     async fn it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers() {

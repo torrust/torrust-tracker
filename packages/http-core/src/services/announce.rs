@@ -1363,7 +1363,7 @@ mod tests {
     /// `it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm` in
     /// `packages/udp-core/src/services/announce.rs`: the same count has to give the same `PeersWanted` there.
     /// Zero means zero peers on both protocols; the parity test of the root crate, `tests/num_want_parity.rs`,
-    /// compares them from the wire text.
+    /// compares them from the wire value of each (the `i32` over UDP, the query text over HTTP).
     #[rstest]
     #[case::absent(None, PeersWanted::AsManyAsPossible)]
     #[case::zero(Some(0), PeersWanted::only(0))]
