@@ -52,6 +52,10 @@ F6 is the one finding of the review of CodeRabbit 6306685120 (COMMENTED, on the 
 commit `docs(pr-reviews): [PR 3248] name who resolved each thread`). It is in the review body under
 "Outside the diff", with no inline thread, so it has no thread to reply to or resolve.
 
+F7 to F12 are the six inline findings of the review of da2ce7 6307144534 (CHANGES_REQUESTED, on
+the head with the commit `docs(axum-http-server): [#3175] say that only the first of repeated ip values is read`,
+after the rebase onto `develop`). Its body summarizes the checks and repeats the six findings.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3248-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -60,6 +64,12 @@ commit `docs(pr-reviews): [PR 3248] name who resolved each thread`). It is in th
 | F4 | review-finding:pr-3248-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3248-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3248-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F7 | review-finding:pr-3248-f7 | da2ce7 | Major | correctness | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3248-f8 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F9 | review-finding:pr-3248-f9 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F10 | review-finding:pr-3248-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F11 | review-finding:pr-3248-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F12 | review-finding:pr-3248-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -141,6 +151,84 @@ commit `docs(pr-reviews): [PR 3248] name who resolved each thread`). It is in th
 - Follow-up PR URL: NA
 - Reply URL: NA
 
+### F7 - First-value reading of a repeated `ip` reads as the decided policy
+
+- PR number: 3248
+- Source review ID: 6307144534
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894358068
+- Concern: The Decision and the Amendments entry record that only the first value of a repeated `ip` is read, while the open spec of #3234 decided (option A, 2026-12-09) to reject any repeated scalar announce parameter, `ip` included, and rejected keeping first-wins (option B). The F1 check looked only at open pull requests.
+- Solution: The ADR Decision, this PR's own 2026-12-11 Amendments entry, the crate notice of `packages/axum-http-server/src/lib.rs` and step 10 of `packages/configuration/docs/migrate-v2-to-v3.md` say that today only the first value of a repeated `ip` is read, and that issue #3234 decided to reject a repeated scalar parameter, `ip` included. The #3234 spec is not edited. The index row and the inventory row say nothing about repeats and stay true.
+- Current-tree verification: Read the Decision History row of 2026-12-09 and the `ip` row of the scope of `docs/issues/open/3234-http-announce-duplicate-params/ISSUE.md`; read the changed sentences in the four files.
+- Resolution reference: docs(adrs): [#3175] state first-value reading of a repeated ip as today's behavior
+- Follow-up PR URL: NA
+- Reply URL: pending
+
+### F8 - "the others are not read" misses a later malformed pair
+
+- PR number: 3248
+- Source review ID: 6307144534
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894358073
+- Concern: `Query::from_str` parses every pair before `extract_ip` runs, so a later `ip` with no `=` or with two makes the whole query malformed and the announce is refused; the crate notice and step 10 said the later values are not read.
+- Solution: The crate notice, step 10 and the ADR sentence of F7 say that later values of a repeated `ip` are not read, but the query as a whole must still be well formed, as the `numwant` row of the crate docs says.
+- Current-tree verification: Read `Query::from_str` and `NameValuePair::from_str` in `packages/http-protocol/src/v1/query.rs` (a pair that does not split into exactly two parts is an error) and `it_should_refuse_a_query_with_a_malformed_later_numwant_pair` in `packages/http-protocol/src/v1/requests/announce.rs`.
+- Resolution reference: docs(adrs): [#3175] state first-value reading of a repeated ip as today's behavior
+- Follow-up PR URL: NA
+- Reply URL: pending
+
+### F9 - The implementer's completion review is not recorded
+
+- PR number: 3248
+- Source review ID: 6307144534
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894358081
+- Concern: Merging closes the issue, but step 6 of `implement-task` (record the completion review: a retrospective or a progress-log entry saying why none is needed) was not done; the checkpoint was unticked and the section still read `Not yet assessed`.
+- Solution: A progress-log entry records the completion review and why no `implementation-retrospective.md` is needed; the `Retrospective:` line of the Implementation Completion Review section points to it. The checkpoint "Evidence-based implementation completion review recorded" stays unticked, because the issue template does not say the implementer ticks it, and the T2 row names it as left for the task reviewer.
+- Current-tree verification: Read step 6 of `.claude/skills/implement-task/SKILL.md`, the Implementation Completion Review section and the checkpoint of `docs/templates/ISSUE.md`, and the changed section, log entry and T2 row of the spec.
+- Resolution reference: docs(issues): [#3175] record the implementer's completion review
+- Follow-up PR URL: NA
+- Reply URL: pending
+
+### F10 - The PR description's file list omits three changed files
+
+- PR number: 3248
+- Source review ID: 6307144534
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894358088
+- Concern: The Changes list of the PR description did not name `packages/configuration/docs/migrate-v2-to-v3.md`, `packages/axum-http-server/src/lib.rs` or the audit record, and its summary said the wording outside the ADR was fixed earlier.
+- Solution: The session that owns the pull request edited the description (GitHub `updatedAt` 2026-12-11T21:49:25Z): the Changes list names the two files and the audit record, and the summary says this PR corrects the two statements outside the ADR. The fix is outside the repository tree, so the reply on the thread is the resolution reference.
+- Current-tree verification: `gh-bot pr view 3248 --json body,updatedAt` shows the edited Changes list and summary.
+- Resolution reference: pending
+- Follow-up PR URL: NA
+- Reply URL: pending
+
+### F11 - R2 names no code state
+
+- PR number: 3248
+- Source review ID: 6307144534
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894358095
+- Concern: R2 named no code state for its binary, and its stamp (20:48:29 UTC) precedes the author time of the amendment commit and the rebase onto `develop`.
+- Solution: R2's artifact line names the code under test: a binary built at 20:48:29 UTC, before the amendment commit and the rebase, from the branch whose last commit was the merge of PR #3232 into `develop`; between that merge and the rebased head, the production code of the HTTP announce path differs only in doc comments and in the removal of a function only UDP called. R2's raw output is unchanged.
+- Current-tree verification: `git diff --stat 41edc6d49 HEAD` over the announce packages and `git diff` of the non-test hunks of `packages/http-core`, `packages/http-protocol`, `packages/tracker-core/src/announce_handler.rs` and `packages/primitives/src/announce.rs`; `git grep from_client_request 41edc6d49` finds its only caller in `udp-core`.
+- Resolution reference: docs(issues): [#3175] name the code under test of R2
+- Follow-up PR URL: NA
+- Reply URL: pending
+
+### F12 - The 2026-12-03 history rows cite the author's records
+
+- PR number: 3248
+- Source review ID: 6307144534
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894358114
+- Concern: The Where cells of the three 2026-12-03 rows cite PR comments 7385042131 and 7387631554, which are the bot account's records of decisions the maintainer gave outside GitHub, not the maintainer's own comments.
+- Solution: Each Where cell says the maintainer gave the decision outside GitHub, in the agent session that owns PR #3142, that the cited comment is that session's record posted by the bot account, and that the maintainer's `ACK` of the PR #3142 head that cites it (comment 7404365671, head `7288cc260`) and his merge of PR #3142 on 2026-12-04 confirm it. The same cells of the spec's Decision History are edited the same way, so the two tables stay equal.
+- Current-tree verification: `gh-bot api` on comments 7385042131 (16:33 UTC) and 7387631554 (18:06 UTC), both by `josecelano-bot`, and on the `ACK` comments of PR #3142: 7383261175 and 7383669330 came before both records, and 7404365671 (`josecelano`, 2026-12-04 07:11 UTC) acks head `7288cc260`, whose spec cites both comments (`git grep` at `7288cc260`); PR #3142 was merged by `josecelano` at 2026-12-04 07:17 UTC.
+- Resolution reference: docs(adrs): [#3175] say whose records the 2026-12-03 history rows cite
+- Follow-up PR URL: NA
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-11 20:58 UTC - Started audit before the first reply. Review 6306384142 by `claude[bot]` is not from a listed reviewer account and was not processed; the maintainer is told. The CodeRabbit issue comment 7634546568 is its walkthrough and holds no finding.
@@ -148,6 +236,7 @@ commit `docs(pr-reviews): [PR 3248] name who resolved each thread`). It is in th
 - 2026-12-11 21:06 UTC - The validator exited 0 (5 rows, 0 failures). All five threads are resolved: the bot resolved two, and three were already resolved when it ran (no other account was asked to). A GraphQL refresh shows no unresolved review thread on the pull request.
 - 2026-12-11 21:08 UTC - Correction to the entry above: GraphQL `resolvedBy` shows that `coderabbitai[bot]` resolved the threads of F2, F3 and F5 after the replies, and `josecelano-bot` resolved those of F1 and F4; the words "no other account was asked to" add nothing the data shows.
 - 2026-12-11 21:16 UTC - Round 2: added F6 (CodeRabbit, review 6306685120, a review-body finding outside the diff). It has no thread; the skill asks for a reply only on resolvable threads, so no PR comment is posted for it.
+- 2026-12-11 21:51 UTC - Round 3: added F7 to F12 (da2ce7, review 6307144534) before the replies. The branch had been rebased onto `develop` and force-pushed by the session that owns the PR; the commit subjects cited above are unchanged by the rebase.
 
 ## Completion Rules
 
