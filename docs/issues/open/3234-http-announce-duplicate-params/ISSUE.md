@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: draft
+status: planned
 priority: p3
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/http-announce-duplicate-params/ISSUE.md
-branch: "http-announce-duplicate-params-spec"
+github-issue: 3234
+spec-path: docs/issues/open/3234-http-announce-duplicate-params/ISSUE.md
+branch: "3234-http-announce-duplicate-params-spec"
 related-pr: null
-last-updated-utc: "2026-12-08 19:04"
+last-updated-utc: "2026-12-11 17:44"
 semantic-links:
   skill-links:
     - create-issue
@@ -24,13 +24,13 @@ semantic-links:
     - packages/http-protocol/src/v1/requests/announce.rs
     - packages/http-protocol/src/v1/requests/scrape.rs
     - packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs
-    - docs/issues/drafts/http-announce-duplicate-params/manual-verification-evidence.md
-    - docs/issues/drafts/http-announce-duplicate-params/external-evidence.md
+    - docs/issues/open/3234-http-announce-duplicate-params/manual-verification-evidence.md
+    - docs/issues/open/3234-http-announce-duplicate-params/external-evidence.md
 ---
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Decide what the HTTP announce does with a repeated scalar parameter and pin it with tests
+# Issue #3234 - Reject an HTTP announce that repeats a scalar parameter
 
 ## Goal
 
@@ -381,10 +381,10 @@ keys in real traffic.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/http-announce-duplicate-params/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Folder-style spec drafted in `docs/issues/drafts/http-announce-duplicate-params/ISSUE.md` (moved to `docs/issues/open/3234-http-announce-duplicate-params/ISSUE.md`)
+- [x] Spec reviewed and approved by user/maintainer (PR #3182, merged 2026-12-09)
+- [x] GitHub issue created and issue number added to this spec (#3234)
+- [x] Spec-only PR merged into `develop` before implementation (PR #3182: the draft and its decision; the move to `open/` is this change)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -402,6 +402,7 @@ keys in real traffic.
 - 2026-12-09 18:29 UTC - Claude Code (Sonnet 5.5) - Maintainer answered Q2 (refuse identical repeats), Q3 (`get_param` fallible, stays public) and Q4 (cover announce `info_hash`). Recorded in the Decision History and the design; all four questions closed.
 - 2026-12-09 18:50 UTC - Claude Code (Sonnet 5.5) - Maintainer asked that every edge case, the ones behind Q2 to Q4 included, has its own unit test. Rewrote the Regression Test Strategy as a case matrix (Q-1 to Q-13, 20 per-parameter tests, P-1 to P-10, S-1 to S-4, C-1 to C-6); AC2, AC3 and T2 follow it. Cases Q-9, Q-10 and S-2 pin behavior of `develop` that was not re-checked while writing the spec; the tests record what it is.
 - 2026-12-09 19:30 UTC - Claude Code (Fable 5.2) - Review round 4 (CodeRabbit): the design names one authoritative parameter set that the parser and the completeness test share, and says what the test does not catch; P-4 and P-5 are no longer left open; P-11 added; T2 starts with API scaffolding so the red tests compile and fail on behavior.
+- 2026-12-11 17:44 UTC - Claude Code (Sonnet 5.5) - The maintainer said to proceed after PR #3182 merged. Created issue #3234 as `josecelano-bot`; it has no Type yet because the bot cannot set one (the maintainer sets Bug). Moved the spec from `drafts/` to `open/3234-...`, filled the frontmatter, retitled it for the decision (the draft title asked the question) and updated the checkpoints and paths. No code yet.
 
 ## Acceptance Criteria
 
