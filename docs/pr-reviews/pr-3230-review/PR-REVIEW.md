@@ -36,14 +36,14 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3230-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3230-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3230-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3230-f4 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3230-f5 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3230-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3230-f7 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
-| F8 | review-finding:pr-3230-f8 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3230-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3230-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3230-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3230-f4 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3230-f5 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3230-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3230-f7 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3230-f8 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -58,7 +58,7 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - Current-tree verification: Read `packages/udp-protocol/src/common.rs` and the UDP row of the register in the tolerance ADR.
 - Resolution reference: docs(issues): [#3163] apply the review findings of PR 3230
 - Follow-up PR URL: N/A
-- Reply URL: pending (replies follow the push)
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4891777105
 
 ### F2 - The amendment calls a counter that does not exist yet "not exposed"
 
@@ -71,7 +71,7 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - Current-tree verification: Read `labels_and_request_kind` in `packages/http-core/src/statistics/event/handler.rs` (matches `Event::TcpScrape { connection, .. }` and does not read `truncated`); `grep -rn scrapes_truncated packages src` finds nothing.
 - Resolution reference: docs(issues): [#3163] apply the review findings of PR 3230
 - Follow-up PR URL: N/A
-- Reply URL: pending (replies follow the push)
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4891777532
 
 ### F3 - The completion review of T4 to T6 is not recorded
 
@@ -84,7 +84,7 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - Current-tree verification: Read the progress log and "Implementation Completion Review" of the spec.
 - Resolution reference: docs(issues): [#3163] apply the review findings of PR 3230
 - Follow-up PR URL: N/A
-- Reply URL: pending (replies follow the push)
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4891778013
 
 ### F4 - V1 does not show the commands behind its output, and its byte count is not the body length
 
@@ -97,7 +97,7 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - Current-tree verification: Re-ran the two requests against a local tracker; `wc -c` of each body file gives 7011 and `cmp` reports no difference.
 - Resolution reference: docs(issues): [#3163] apply the review findings of PR 3230
 - Follow-up PR URL: N/A
-- Reply URL: pending (replies follow the push)
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4891778429
 
 ### F5 - V3 states as a fact what the run did not observe
 
@@ -110,7 +110,7 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - Current-tree verification: Read `send_event` in `packages/http-core/src/services/scrape.rs`; the two lines were read from the tracker log of the second run.
 - Resolution reference: docs(issues): [#3163] apply the review findings of PR 3230
 - Follow-up PR URL: N/A
-- Reply URL: pending (replies follow the push)
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4891778830
 
 ### F6 - The decisions recorded for 2026-12-11 cite no source a later reader can check
 
@@ -123,7 +123,7 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - Current-tree verification: Read the new section of the spec against the session conversation.
 - Resolution reference: docs(issues): [#3163] apply the review findings of PR 3230
 - Follow-up PR URL: N/A
-- Reply URL: pending (replies follow the push)
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4891779167
 
 ### F7 - The length assertions on the HTTP result cannot fail
 
@@ -136,7 +136,7 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - Current-tree verification: Read `http_scrape` in `tests/common/http_requests.rs` and `udp_scrape` in `tests/common/udp_requests.rs` (it maps `response.torrent_stats`, so its length is the tracker's); `cargo test --test scrape-protocol-parity` passes.
 - Resolution reference: docs(issues): [#3163] apply the review findings of PR 3230
 - Follow-up PR URL: N/A
-- Reply URL: pending (replies follow the push)
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4891779518
 
 ### F8 - Scope the mandatory register so the tree meets it when it lands
 
@@ -149,11 +149,12 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - Current-tree verification: Read `packages/tracker-core/src/announce_handler.rs` (the cap on the peers returned) and the two register rows, which both limit what a request carries.
 - Resolution reference: docs(issues): [#3163] apply the review findings of PR 3230
 - Follow-up PR URL: N/A
-- Reply URL: pending (replies follow the push)
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4891779898
 
 ## Processing Log
 
 - 2026-12-11 17:58 UTC - Created this record before the first reply. The eight findings were checked against the tree and fixed in one signed commit; replies and thread resolution follow the push. The check "Test (Docker) (release)" failed on the first head in the step "Run Persistence Transition Regression": the tracker logged "Torrust tracker successfully shutdown." and `run_tracker` then reported exit status 137. The step sends no scrape, and the same workflow passed on other branches the same day; the next head runs it again.
+- 2026-12-11 18:04 UTC - Pushed the fix commit and this record; `git ls-remote` showed the pushed head, the commit `docs(pr-reviews): record the review round of PR 3230`. Replied on the eight threads and resolved them; a GraphQL refresh shows 8 threads and 0 unresolved. This update stays local and goes up with the next push of the branch.
 
 ## Completion Rules
 
