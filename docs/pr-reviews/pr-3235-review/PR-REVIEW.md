@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-One row for each independent concern, from the inline comments of the review `da2ce7` submitted at 2026-12-11 18:27 UTC (state `CHANGES_REQUESTED`, six findings: three Major, three Nit).
+One row for each independent concern, from the inline comments of the review `da2ce7` submitted at 2026-12-11 18:27 UTC (state `CHANGES_REQUESTED`, six findings F1 to F6: three Major, three Nit) and of the review `da2ce7` submitted at 2026-12-11 19:23 UTC (state `APPROVED`, one Minor finding F7).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -56,6 +56,7 @@ One row for each independent concern, from the inline comments of the review `da
 | F4 | review-finding:pr-3235-f4 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3235-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3235-f6 | da2ce7 | Nit | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3235-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -137,11 +138,26 @@ One row for each independent concern, from the inline comments of the review `da
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3235#discussion_r4892238320
 
+### F7 - The processing log names the reviewed head by a branch commit id
+
+- PR number: 3235
+- Source review ID: 6305051996
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3235#discussion_r4892757378
+- Concern: The first processing-log entry names the reviewed head by the branch commit id of that head; review audits must name a branch commit by its subject, and the log is append-only, so the repair is an appended correction.
+- Solution: A correction entry is appended to the processing log. It names the head that review 6304197924 and the maintainer's earlier `ACK` refer to by its subject, `docs(issues): [#3198] record the green run and the recheck`, and later entries name heads the same way. The first entry is not rewritten.
+- Current-tree verification: Read the Processing Log in this audit on the pushed head: the correction entry names that head by subject, and the entries after the first name no commit id.
+- Resolution reference: docs(pr-reviews): correct the head named in the PR 3235 audit
+- Follow-up PR URL: N/A
+- Reply URL: TBD
+
 ## Processing Log
 
 - 2026-12-11 18:37 UTC - Started audit before replying. Review 6304197924 of `da2ce7` (CHANGES_REQUESTED, six inline findings, reviewed head `7e134ee4a`) reported by the poller at 2026-12-11 18:27 UTC. The `claude[bot]` review 6303532076 is not from a listed reviewer and was not processed; the CodeRabbit issue comment 7629388729 is its review-limit notice with no finding. The maintainer's `ACK` of 2026-12-11 17:58 UTC names the reviewed head and becomes stale with the push of this round.
 
 - 2026-12-11 18:43 UTC - Pushed the review-fix commits and this audit (the push of this round), replied on the six threads (reply URLs above) and resolved them. Three of the replies were edited after posting to correct a claim: the removed id occurs in `docs/` only in this audit record, which quotes the finding (the first wording said no occurrence). GraphQL review threads show no unresolved thread.
+
+- 2026-12-11 19:25 UTC - Review 6305051996 of `da2ce7` (APPROVED, one inline Minor finding F7, on the head whose commit has the subject `docs(pr-reviews): record the replies of the PR 3235 audit`) reported by the poller at 2026-12-11 19:23 UTC. The audit row F7 was added before replying. Correction of the first entry: it names the head reviewed by review 6304197924 by a branch commit id; that head is the commit with the subject `docs(issues): [#3198] record the green run and the recheck`, and the maintainer's `ACK` of 2026-12-11 17:58 UTC names the same head. The entry itself is not rewritten.
 
 ## Completion Rules
 
