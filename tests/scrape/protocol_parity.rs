@@ -85,7 +85,9 @@ async fn it_should_return_the_same_stats_over_http_and_udp_for_1_info_hash(
     let udp_scrape = common::udp_scrape(udp_tracker_addr, info_hashes).await;
 
     // Assert
-    assert_eq!(http_scrape.len(), 1, "HTTP scrape of 1 info hash should return 1 entry");
+    // `http_scrape` panics when a requested info hash is missing, so only the
+    // UDP answer needs a count.
+    assert_eq!(udp_scrape.len(), 1, "UDP scrape of 1 info hash should return 1 entry");
     assert_ne!(http_scrape[0], SwarmMetadata::zeroed(), "the torrent has a peer");
     assert_eq!(
         http_scrape, udp_scrape,
@@ -103,11 +105,9 @@ async fn it_should_return_the_same_stats_over_http_and_udp_for_74_info_hashes(
     let udp_scrape = common::udp_scrape(udp_tracker_addr, info_hashes).await;
 
     // Assert
-    assert_eq!(
-        http_scrape.len(),
-        74,
-        "HTTP scrape of 74 info hashes should return 74 entries"
-    );
+    // `http_scrape` panics when a requested info hash is missing, so only the
+    // UDP answer needs a count.
+    assert_eq!(udp_scrape.len(), 74, "UDP scrape of 74 info hashes should return 74 entries");
     assert_ne!(http_scrape[0], SwarmMetadata::zeroed(), "the first torrent has a peer");
     assert_ne!(http_scrape[73], SwarmMetadata::zeroed(), "the last torrent has a peer");
     assert_eq!(

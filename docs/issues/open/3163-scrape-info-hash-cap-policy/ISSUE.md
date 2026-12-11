@@ -9,7 +9,7 @@ github-issue: 3163
 spec-path: docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md
 branch: "3163-scrape-info-hash-cap-policy"
 related-pr: null
-last-updated-utc: "2026-12-11 17:15"
+last-updated-utc: "2026-12-11 17:57"
 semantic-links:
   skill-links:
     - create-issue
@@ -127,6 +127,22 @@ own, the event does not.
 - **`UdpScrape` does not change** (answer 4).
 
 Where this spec says "scrape truncated event", read: a `TcpScrape` event with `truncated: true`.
+
+### Where these decisions were given
+
+The answers of 2026-12-09, the review of the T1 evidence, and the T3 agreement were given by the
+maintainer in the conversation of the implementing agent session, not in a GitHub comment. So this
+spec is their only record and there is no comment URL to cite. The quotes below are the
+maintainer's replies that the 2026-12-11 entries rest on, typing corrected:
+
+- On the T1 evidence, to "keep option A and decision 4, with the 74 worded as an implementation
+  policy based on the conventional reading of BEP 15": "Yes, keep both".
+- On the event: "Remember events have to be agnostic. They should not be designed on purpose for
+  consumers. We have to carefully define the granularity."
+- On the flag and the breaking change: "Yes, keep the flag for the operator's counter. Breaking
+  change is not a problem".
+
+An `ACK` on a pull request accepts its head. It is not a statement of these decisions.
 
 ## Background
 
@@ -403,6 +419,7 @@ final increment, before final verification, commit, or pull request.
 - 2026-12-11 17:03 UTC - Claude Code (Claude Fable 5.2) - T3 agreed with the maintainer. He rejected a separate `TcpScrapeTruncated` event: events are agnostic facts and are not designed for one consumer, and many small events make a listener of several facts harder. Agreed: a `truncated` field on the existing `TcpScrape` event and on the parsed `Scrape` request; its own counter `http_tracker_core_scrapes_truncated_total`, exposed in T7; no change to the HTTP response (the flag is for the operator); the breaking change of `Scrape` is accepted. Recorded in "T3 agreement (2026-12-11)".
 - 2026-12-11 17:12 UTC - Claude Code (Claude Fable 5.2) - T4, T5 and T6 done. T4: `Scrape::truncated` in `http-protocol` (the parser compares the number of `info_hash` parameters with the limit and decodes nothing past it) and `truncated` on `Event::TcpScrape` in `http-core`; comments at both limits link to the register. T5: the parser, service and extractor tests of the flag at 100 and 101 failed before the change and pass after it; the `info_hash=a=b` extractor test and the new main-application test `scrape-protocol-parity` (1 and 74 info hashes over HTTP and UDP) pin existing behavior, and each was run once against a deliberately wrong expectation and failed. `should_return_only_the_first_74_torrent_stats_when_the_request_has_75_info_hashes` still passes unchanged, so no UDP test was added. T6: both ADRs amended, HTTP and UDP protocol docs updated. T7 stays blocked. The acceptance criteria are left for the task reviewer.
 - 2026-12-11 17:15 UTC - Claude Code (Claude Fable 5.2) - Manual verification M1 and M2 done against a local tracker; see `manual-verification-evidence.md`. HTTP: 101 and 100 `info_hash` parameters both return 100 entries and no error. UDP: 75 info hashes return 74 entries and no error. M3 stays blocked on T7.
+- 2026-12-11 17:57 UTC - Claude Code (Claude Fable 5.2) - Completion review of T1 and T3 to T6, and round 1 of PR #3230 (da2ce7 review 6303666200, eight findings, all applied; see `docs/pr-reviews/pr-3230-review/PR-REVIEW.md`). No `implementation-retrospective.md` is written now. The one deviation from the first plan is the event: a field on `TcpScrape` and not a separate event. It was agreed in T3 before any code, and "T3 agreement (2026-12-11)" records it with its reason, so a retrospective would repeat that section. The issue is not complete: T7 is blocked. The retrospective is assessed when T7 is done or moved. Also in this round: the counter is worded as not implemented (not as "not exposed"); the register rule is scoped to what one inbound request may carry; the manual evidence V1 was run again with its commands and configuration recorded, and V3 quotes the debug log lines of the two events.
 
 ## Acceptance Criteria
 
@@ -496,7 +513,7 @@ decisions". One point is open and is not this issue's to decide:
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: `Deferred to the completion of T7`. See the progress-log entry of 2026-12-11 17:57 UTC.
 - If needed, create `implementation-retrospective.md` from
   `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md`; otherwise record in the progress log why none
   was needed.

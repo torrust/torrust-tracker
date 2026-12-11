@@ -1,36 +1,77 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md
-last-updated-utc: "2026-12-11 17:15"
+last-updated-utc: "2026-12-11 17:57"
 ---
 
 # Manual Verification Evidence
 
 ## Environment and Prerequisites
 
-- Date and time (UTC): 2026-12-11 17:15
-- Artifact under test: the branch `3163-scrape-info-hash-cap-policy` at the commit `docs(adrs): [#3163] register the scrape limits as policy limits (T6)`
-- Operating system / environment: Linux, `rustc 1.100.1`, debug build of the `torrust-tracker` binary, no containers
-- Setup: one tracker started by hand with `--config-toml-path` and a temporary workspace under `.tmp/`: public mode, SQLite, one HTTP tracker on `127.0.0.1:27070`, one UDP tracker on `127.0.0.1:26969`, log level `info`. No torrent was announced, so every scrape entry is zero. The tracker was stopped with `SIGINT` afterwards and its log had no `ERROR` record.
+- Date and time (UTC): V1 and V3 on 2026-12-11 at 17:56 (a second run, after the review of PR #3230 asked for reproducible commands); V2 on 2026-12-11 at 17:15
+- Artifact under test: the branch `3163-scrape-info-hash-cap-policy`. V2 ran at the commit `docs(adrs): [#3163] register the scrape limits as policy limits (T6)`; V1 and V3 ran after the rebase on `develop`, with the same production code
+- Operating system / environment: Linux, `rustc 1.100.1`, debug build of the `torrust-tracker` binary (`cargo build --bin torrust-tracker`), no containers
+- Setup: one tracker started by hand from the repository root with `./target/debug/torrust-tracker --config-toml-path <workspace>/tracker.toml`, where `<workspace>` is a temporary folder under `.tmp/`. No torrent was announced, so every scrape entry is zero. The tracker was stopped with `SIGINT` afterwards and its log had no `ERROR` record.
+
+The configuration file of the V1 and V3 run. The V2 run used the same file with `trace_filter = "info"`:
+
+```toml
+[metadata]
+app = "torrust-tracker"
+purpose = "configuration"
+schema_version = "3.0.0"
+
+[logging]
+trace_filter = "debug"
+
+[core]
+listed = false
+private = false
+
+[core.database]
+driver = "sqlite3"
+path = "<workspace>/storage/sqlite3.db"
+
+[[http_trackers]]
+bind_address = "127.0.0.1:27070"
+
+[[udp_trackers]]
+bind_address = "127.0.0.1:26969"
+
+[health_check_api]
+bind_address = "127.0.0.1:21313"
+```
 
 ## Verification Processes
 
 ### V1 - HTTP scrape with 101 and with 100 info hashes (M1)
 
-Each request was sent with `curl -s "http://127.0.0.1:27070/scrape?<query>"`. The query repeats `info_hash=<20 percent-encoded bytes>` with a different info hash each time (a 2-byte index followed by eighteen `0x5a` bytes). The entries were counted as the occurrences of `d8:completei` in the body.
+The query is built by a one-line helper, `query.py`. It repeats `info_hash=<20 percent-encoded bytes>` with a different info hash each time: a 2-byte index followed by eighteen `0x5a` bytes.
 
-```text
-params=101 http_body_bytes=6910 entries=100 failure=0
-params=100 http_body_bytes=6910 entries=100 failure=0
+```python
+import sys
+print("&".join("info_hash=" + "".join("%%%02x" % b for b in (i.to_bytes(2, "big") + bytes([0x5A] * 18))) for i in range(int(sys.argv[1]))))
 ```
 
-The start of the body of the 100-parameter request (`cat -v`):
+The commands, run for `n` = 101 and `n` = 100. The body goes to a file, so its NUL bytes are kept and counted:
 
-```text
-d5:filesd20:^@^@ZZZZZZZZZZZZZZZZZZd8:completei0e10:downloadedi0e10:incompletei0ee
+```bash
+curl -s -o body-$n.bin "http://127.0.0.1:27070/scrape?$(python3 query.py $n)"
+echo "params=$n body_bytes=$(wc -c < body-$n.bin) entries=$(grep -a -o 'd8:completei' body-$n.bin | wc -l) failure_reason=$(grep -a -c 'failure reason' body-$n.bin)"
+cmp body-101.bin body-100.bin && echo identical
 ```
 
-Both requests return 100 entries and no `failure reason`. The two bodies have the same length, so the response to the 101-parameter request says nothing about the truncation. Status: DONE.
+Output:
+
+```text
+params=101 body_bytes=7011 entries=100 failure_reason=0
+params=100 body_bytes=7011 entries=100 failure_reason=0
+identical
+```
+
+Both requests return 100 entries and no `failure reason`. The two bodies are identical byte for byte, so the response to the 101-parameter request says nothing about the truncation. Status: DONE.
+
+The first run of V1 recorded 6910 bytes. That number was wrong: the body was held in a shell variable, which drops the 101 NUL bytes of these info hashes (7011 - 101 = 6910).
 
 ### V2 - UDP scrape with 75 info hashes (M2)
 
@@ -48,4 +89,13 @@ The tracker served the first 74 info hashes and returned no error. The client se
 
 ### V3 - The truncation of a manual request is visible (M3)
 
-BLOCKED on T7. The `TcpScrape` event of the 101-parameter request of V1 carries `truncated: true`, but nothing exposes it yet: the counter `http_tracker_core_scrapes_truncated_total` waits for Open Question 10 of the rejection-counter spec. The automated tests of T5 cover the event; they are not evidence for a request sent by hand.
+BLOCKED on T7 for the counter. M3 asks for the exposed counter, and nothing counts the truncation yet: `http_tracker_core_scrapes_truncated_total` is not implemented and waits for Open Question 10 of the rejection-counter spec.
+
+What this run did observe: at log level `debug`, `ScrapeService::send_event` logs the event it sends. The two requests of V1 produced these two lines, in order (101 parameters, then 100), found with `grep -a "Sending TcpScrape event" tracker.log`. Only the end of each `message` is quoted; the rest is the connection context:
+
+```text
+"message":"Sending TcpScrape event: TcpScrape { connection: ConnectionContext { ... }, truncated: true }"
+"message":"Sending TcpScrape event: TcpScrape { connection: ConnectionContext { ... }, truncated: false }"
+```
+
+So the event of a request sent by hand carries the fact. A debug log line is not the operator-facing signal that M3 asks for, so M3 stays BLOCKED.
