@@ -80,6 +80,7 @@ Then list every change of the pin since the previous release of the package, als
 recomputation was a no-op:
 
 ```sh
+git fetch torrust
 git log --oneline --remerge-diff -G'^rust-version = ' pkg/<crate-name>/v<previous semver>..torrust/develop -- Cargo.toml
 ```
 
@@ -89,7 +90,9 @@ also find a change made while resolving a merge conflict, which a plain `git log
 Another raise can be merged between this listing and the merge of the version-bump pull request.
 Before publishing, run the command again with the commit to be published in place of
 `torrust/develop`. If it lists a raise the changelog entry does not have, add it through a pull
-request and publish the merged commit that carries it.
+request. The merged commit of that pull request is then the commit to be published, and it can
+carry yet another raise: run the command against it too, and publish only a commit whose listing
+matches its changelog entry.
 
 A package gets no GitHub release, so record each raise (old floor, new floor, the policy as the
 reason, and the advisory identifier for a security raise) in the changelog entry of this release
