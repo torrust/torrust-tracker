@@ -217,9 +217,8 @@ in this repository, and the personal line only matters for sessions in other Tor
 - The amendment is logged in the ADR itself: an `## Amendments` section just before
   `## References` (or as the last section if the ADR has none) with one entry (UTC date, issue or
   PR, what changed, why), and a one-line banner under the title that links to it. This is the form
-  the maintainer settled in the draft spec
-  `docs/issues/drafts/maintain-adrs-by-amending-or-superseding/ISSUE.md` on `develop` (decisions 1
-  to 3; a path, not a link, because this branch was cut before that spec merged). That policy is
+  the maintainer settled in the
+  [spec](../../open/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md) (decisions 1 to 3). That policy is
   not implemented yet; if it lands first, T4 follows the `create-adr` skill instead of this
   paragraph.
 - The ADR defines the tier and `AGENTS.md` policy 9 states the rule and the live-state list; the
