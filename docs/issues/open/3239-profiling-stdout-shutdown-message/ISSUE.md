@@ -9,7 +9,7 @@ github-issue: 3239
 spec-path: docs/issues/open/3239-profiling-stdout-shutdown-message/ISSUE.md
 branch: "3239-profiling-stdout-shutdown-message-spec"
 related-pr: 3225
-last-updated-utc: "2026-12-11 19:24"
+last-updated-utc: "2026-12-11 20:25"
 semantic-links:
   skill-links:
     - create-issue
@@ -200,6 +200,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-11 17:53 UTC - Claude Code (Claude Sonnet 5.5) - Spec PR 3225 merged; GitHub issue 3239 created; moved the spec from drafts to open and filled in the number
 - 2026-12-11 19:24 UTC - Claude Code (Claude Sonnet 5.5) - Implemented: executable tests seen red, the fix, the docs and the final recheck - [manual-verification-evidence.md](manual-verification-evidence.md) V2 and V3
 - 2026-12-11 19:25 UTC - Claude Code (Claude Sonnet 5.5) - Implementation completion review: no retrospective needed; the work matched the spec with no invalidated assumption or design change. `linter all` exits 0; the two new tests and the 84 `console` unit tests of the tracker library pass; the pre-push hook runs when the branch is pushed
+- 2026-12-11 20:25 UTC - Claude Code (Claude Sonnet 5.5) - Test placement (recorded as the spec asks): the tests live in `packages/e2e-tools/tests/profiling_output.rs` with their own small spawn code because `CARGO_BIN_EXE_profiling` exists only for tests of the `torrust-tracker-e2e-tools` package, and the root crate's `tests/common/native_tracker` module is not reachable from another package; it also owns a tracker workspace, a health probe and shutdown by signal, none of which a one-second self-terminating run needs
 
 ## Acceptance Criteria
 
@@ -236,7 +237,7 @@ Run the final recheck after the last production change, including changes made f
 | AC1 | DONE | `manual-verification-evidence.md` V2, V3; `packages/e2e-tools/tests/profiling_output.rs` |
 | AC2 | DONE | `manual-verification-evidence.md` V2, V3; `packages/e2e-tools/tests/profiling_output.rs` |
 | AC3 | DONE | `manual-verification-evidence.md` V2, V3; `packages/e2e-tools/tests/profiling_output.rs` |
-| AC4 | DONE | `manual-verification-evidence.md` V2, V3; `packages/e2e-tools/tests/profiling_output.rs` |
+| AC4 | DONE | The commits `docs(profiling): [#3239] show the profiling output as it is written now` (the rustdoc of `src/console/profiling.rs` and `docs/profiling.md:62`) and `docs(profiling): [#3239] fix the reference to output that does not follow the paragraph`; `grep -rn "Torrust successfully shutdown" docs/profiling.md src/console/profiling.rs` matches only the sentence about the hidden `info` record and the `tracing::info!` call |
 | AC5 | DONE | `manual-verification-evidence.md` V2, V3; `packages/e2e-tools/tests/profiling_output.rs` |
 
 ## Risks and Trade-offs

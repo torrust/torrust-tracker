@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3239-profiling-stdout-shutdown-message/ISSUE.md
-last-updated-utc: "2026-12-11 19:24"
+last-updated-utc: "2026-12-11 20:25"
 ---
 
 # Manual Verification Evidence
@@ -86,3 +86,7 @@ Run after the last production change, on the build of the commit `fix(profiling)
 The last record of the run is the third one: `Torrust successfully shutdown.` is an `INFO` `log` record with the default module target, on stderr.
 
 Green test run (same command as V2, after the fix): `test result: ok. 2 passed; 0 failed`.
+
+### V4 - Test placement
+
+The regression tests are in `packages/e2e-tools/tests/profiling_output.rs`, not under the root crate's `tests/`. `CARGO_BIN_EXE_profiling` is defined only for tests of the package that owns the binary (`torrust-tracker-e2e-tools`), and the `tests/common/native_tracker` helpers of the root crate are not reachable from another package. Reusing them would also bring a tracker workspace, a health-check probe and signal-based shutdown that a one-second self-terminating run does not need, so the test has its own spawn code with a 60 s deadline.
