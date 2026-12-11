@@ -3,7 +3,7 @@ name: update-dependencies
 description: Update Cargo dependencies with cargo update, telling Cargo.lock-only updates from breaking ones, then check, commit and push. Use when updating or bumping dependencies.
 metadata:
   author: torrust
-  version: "1.6"
+  version: "1.7"
 semantic-links:
   skill-links:
     - update-github-workflow-actions
@@ -65,7 +65,9 @@ mkdir -p .tmp
 cargo update 2>&1 | tee "$UPDATE_OUTPUT"
 
 # List what the MSRV floor still holds back (Step 2). Run it again after any
-# deferral of Step 3, and report the last output.
+# deferral of Step 3, and report the last output. `pipefail` makes a Cargo failure
+# visible through `tee`: if the command fails, stop; its output is not a held list.
+set -o pipefail
 cargo update --dry-run --ignore-rust-version 2>&1 | tee ".tmp/${TIMESTAMP}-held-by-msrv.txt"
 
 # If Cargo.lock has no changes and the floor was not raised, there is no PR: report the
@@ -137,7 +139,8 @@ month end counts. Then:
 
 - **Not higher than the pin**: nothing to do, and nothing to record. The computed value is lower
   than the pin only after a security raise; the pin stays.
-- **Higher than the pin**: raise `rust-version` in the root `Cargo.toml`, in its own commit, before
+- **Higher than the pin** (the facts behind this step are also in the Enforcement section of the
+  ADR): raise `rust-version` in the root `Cargo.toml`, in its own commit, before
   the dependency update. Name the old floor, the new floor and the policy in the commit message,
   for example `chore: raise the MSRV from 1.98 to 1.99`. Clippy reads `rust-version`, so a raise
   can enable lints that were silent on the old floor: run `linter clippy` and fix what it reports
@@ -162,8 +165,12 @@ updates this command still reports are the ones `rust-version` blocks, plus any 
 `cargo update --precise`:
 
 ```bash
+set -o pipefail
 cargo update --dry-run --ignore-rust-version 2>&1 | tee ".tmp/${TIMESTAMP}-held-by-msrv.txt"
 ```
+
+`pipefail` makes a Cargo failure visible through `tee`. If the command fails (for example, the
+registry is unreachable), stop: its output is an error, not a held list.
 
 Report that output in the PR description, also when it lists nothing: the list is the evidence
 for judging the length of the window.
@@ -209,7 +216,9 @@ range and must not be described as outside it. State which case applies.
 
 A deferral changes `Cargo.lock` after the held list of Step 2 was captured. If you deferred or
 reworked anything in this step, run the held-list command of Step 2 again and report that output,
-saying which of its entries are your deferrals and not held by the floor.
+saying which of its entries are your deferrals and not held by the floor. A deferral pinned in a
+manifest no longer appears in that output, so also list every deferral by crate and deferred
+version in the PR description.
 
 ### Step 4: Verify
 
