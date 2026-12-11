@@ -484,6 +484,8 @@
 //! > [`MAX_SCRAPE_INFO_HASHES`](torrust_tracker_udp_protocol::MAX_SCRAPE_INFO_HASHES);
 //! > see the [ADR](https://github.com/torrust/torrust-tracker/blob/develop/docs/adrs/20261005124222_cap_scrape_info_hashes_per_protocol.md)
 //! > and [issue 262](https://github.com/torrust/torrust-tracker/issues/262).
+//! > The tracker reads at most 1496 bytes of a datagram, so it does not see
+//! > or record the info hashes past the 74th.
 //!
 //! #### Scrape Request
 //!

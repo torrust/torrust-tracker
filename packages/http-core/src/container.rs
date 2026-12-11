@@ -301,6 +301,7 @@ mod tests {
                 .handle_scrape(
                     &Scrape {
                         info_hashes: vec![sample_info_hash()],
+                        truncated: false,
                     },
                     &direct_connection_from(ip("192.0.2.10")),
                     &server_binding(),
@@ -468,6 +469,7 @@ mod tests {
                 .expect("the services should always publish events");
             let event = Event::TcpScrape {
                 connection: a_connection(),
+                truncated: false,
             };
 
             // Act
@@ -487,6 +489,7 @@ mod tests {
             let mut second_receiver = second.event_bus.receiver();
             let event = Event::TcpScrape {
                 connection: a_connection(),
+                truncated: false,
             };
 
             // Act
@@ -611,6 +614,7 @@ mod tests {
             // Assert
             let expected_event = Event::TcpScrape {
                 connection: expected_connection(ResolvedIp::FromSocketAddr(ip("192.0.2.10")), Some(public_url)),
+                truncated: false,
             };
             assert_eq!(fixture.sender.events(), vec![expected_event]);
         }
@@ -684,6 +688,7 @@ mod tests {
                 .handle_scrape(
                     &Scrape {
                         info_hashes: vec![sample_info_hash()],
+                        truncated: false,
                     },
                     &client_ip_sources,
                     &server_binding(),
@@ -695,6 +700,7 @@ mod tests {
             assert!(result.is_ok(), "the scrape should succeed: {result:?}");
             let expected_event = Event::TcpScrape {
                 connection: expected_connection(expected_client, None),
+                truncated: false,
             };
             assert_eq!(fixture.sender.events(), vec![expected_event]);
         }
@@ -858,6 +864,7 @@ mod tests {
                 .handle_scrape(
                     &Scrape {
                         info_hashes: vec![sample_info_hash()],
+                        truncated: false,
                     },
                     &direct_connection_from(ip("192.0.2.10")),
                     &server_binding(),
@@ -915,6 +922,7 @@ mod tests {
                 .handle_scrape(
                     &Scrape {
                         info_hashes: vec![sample_info_hash()],
+                        truncated: false,
                     },
                     &direct_connection_from(connection_ip),
                     &server_binding(),
@@ -936,7 +944,13 @@ mod tests {
                     expected_announcement(connection_ip, now)
                 ))
             );
-            assert_eq!(receiver.try_recv(), Ok(Event::TcpScrape { connection }));
+            assert_eq!(
+                receiver.try_recv(),
+                Ok(Event::TcpScrape {
+                    connection,
+                    truncated: false,
+                })
+            );
             assert_eq!(receiver.try_recv(), Err(TryRecvError::Empty));
         }
     }

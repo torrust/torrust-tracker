@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: in-progress
 priority: p3
 epic: null
 github-issue: 3163
 spec-path: docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md
 branch: "3163-scrape-info-hash-cap-policy"
 related-pr: null
-last-updated-utc: "2026-12-09 16:16"
+last-updated-utc: "2026-12-11 17:57"
 semantic-links:
   skill-links:
     - create-issue
@@ -35,7 +35,8 @@ the per-protocol cap, and make the outcome observable where that is worth its co
 
 The maintainer decided on 2026-12-09 (see "Maintainer decisions"): the tracker keeps serving the
 first hashes up to the cap on both protocols (option A). The HTTP cap of 100 is a **policy
-limit**; each truncated HTTP scrape is reported by its own "scrape truncated" event and counter.
+limit**; each truncated HTTP scrape is reported by a `truncated` fact on the `TcpScrape` event and
+counted by its own "scrape truncated" counter (see "T3 agreement").
 The UDP cap of 74 is a **transport limit**; it is recorded and not counted. Both limits are
 registered in a new "Register of policy limits" in the tolerance ADR. The decision is subject to
 the client evidence of T1.
@@ -67,7 +68,7 @@ before the decision are kept under "Options considered".
 | 1 | Is A acceptable as the starting position? | Yes: A, "keep, with counter", subject to the T1 evidence. The counter has no storage or exposure mechanism of its own: where it is exposed follows Open Question 10 of the [rejection-counter draft spec](../../drafts/inbound-rejection-counter/ISSUE.md), which is not decided yet. The maintainer's view is that such metrics serve developers, not end users. The event is the contract and can be implemented and tested before that question is decided. |
 | 2 | Is an over-cap scrape malformed, or outside a policy limit? | The two are distinguished (see "Terms"). The HTTP scrape above 100 is outside a policy limit: BEP 48 sets no maximum. The limit is hardcoded, so registering it is mandatory, in an inventory separate from the register of tolerances: a new "Register of policy limits" in the tolerance ADR. |
 | 3 | Its own counter, or an instance of the rejection counter? | Its own "scrape truncated" event and counter. A truncated scrape is served, not rejected, so it does not belong in a rejection counter. It follows the rejection-counter spec for naming style and exposure, and does not wait for that counter. |
-| 4 | UDP: accept the blind spot, or change the receive buffer? | No receiver change and no UDP counter. BEP 15 states the limit ("up to about 74 torrents"; exact text to be quoted in T1) and clients are expected to follow it. If clients in practice do not, they will report it and the tracker will adapt. The case is recorded as a transport limit in the register of policy limits, with metric "none". The register of tolerances stays empty. The counter is therefore HTTP only. |
+| 4 | UDP: accept the blind spot, or change the receive buffer? | No receiver change and no UDP counter. The 74 is an implementation policy based on the conventional reading of BEP 15, not a MUST of the specification: the BEP says "Up to about 74 torrents can be scraped at once" and records no derivation (confirmed by the maintainer on 2026-12-11, after T1). No client checked in T1 sends more than 74 over UDP, and the only one that batches, Transmission, stops at 60. If clients in practice send more, they will report it and the tracker will adapt. The case is recorded as a transport limit in the register of policy limits, with metric "none". The register of tolerances stays empty. The counter is therefore HTTP only. |
 | 5 | Does rule 7 of the tolerance ADR cover the difference between the protocols? | Yes, with no exception and no amendment to rule 7. Both protocols give the same verdict (the request is served with the first hashes up to the limit). 75 to 100 hashes is a range only HTTP can express, which is the case the rule names. Rule 7 is about accept or refuse, not about metrics, so the HTTP-only counter does not touch it. |
 | 6 | What does the HTTP parser do with parameters past the 100th? | Detect only. The scrape parser reports whether a 101st `info_hash` parameter exists ("truncated: yes or no"). It still does not decode or validate the info-hash value of any parameter past the cap (decision 4 of the scrape cap ADR stays). The event carries no count of the excess. The generic query-syntax check is a different step and is not changed; see "Validation boundary on HTTP". |
 
@@ -97,6 +98,51 @@ before the decision are kept under "Options considered".
 - **If T1 contradicts a premise** (for example BEP 15 does not state a clear limit, or a major
   client sends more than 100 hashes over HTTP and depends on the full answer), the finding goes
   back to the maintainer before T4 starts.
+
+### T3 agreement (2026-12-11)
+
+The maintainer agreed the event contract before T4. It refines answer 3: the counter stays its
+own, the event does not.
+
+- **No new event variant.** The truncation is not a second thing that happens. It is a property of
+  the one scrape request, known at the same moment and in the same place. Events are objective
+  facts and are not shaped for one consumer (see
+  [the events ADR](../../../adrs/20260727000000_events_are_objective_facts.md) and the header of
+  `packages/http-core/src/event.rs`, which asks not to add one-off variants only to support a
+  metric). So the existing event gains a field: `Event::TcpScrape { connection, truncated }`. A
+  listener that wants both facts reads one event; a listener that wants only truncations filters
+  on the field.
+- **The parser reports the fact.** The parsed request type becomes
+  `Scrape { info_hashes, truncated }` in `http-protocol`. `truncated` is true when the query has
+  more `info_hash` parameters than `MAX_SCRAPE_INFO_HASHES`. This is a breaking change of a public
+  Rust type; the maintainer accepted it.
+- **`ScrapeService::handle_scrape` in `http-core` sends the event**, as it does today, and copies
+  the flag from the request.
+- **The HTTP response does not change.** The flag is for the operator. BEP 48 has no warning field
+  for a scrape response, and a client can already see the truncation: the response has fewer
+  entries than it asked for.
+- **Counter name, for T7:** `http_tracker_core_scrapes_truncated_total`, with the labels of
+  `http_tracker_core_requests_received_total`. Until T7 the statistics handler adds no counter, so
+  nothing new appears in `GET /api/v1/metrics`.
+- **`UdpScrape` does not change** (answer 4).
+
+Where this spec says "scrape truncated event", read: a `TcpScrape` event with `truncated: true`.
+
+### Where these decisions were given
+
+The answers of 2026-12-09, the review of the T1 evidence, and the T3 agreement were given by the
+maintainer in the conversation of the implementing agent session, not in a GitHub comment. So this
+spec is their only record and there is no comment URL to cite. The quotes below are the
+maintainer's replies that the 2026-12-11 entries rest on, typing corrected:
+
+- On the T1 evidence, to "keep option A and decision 4, with the 74 worded as an implementation
+  policy based on the conventional reading of BEP 15": "Yes, keep both".
+- On the event: "Remember events have to be agnostic. They should not be designed on purpose for
+  consumers. We have to carefully define the granularity."
+- On the flag and the breaking change: "Yes, keep the flag for the operator's counter. Breaking
+  change is not a problem".
+
+An `ACK` on a pull request accepts its head. It is not a statement of these decisions.
 
 ## Background
 
@@ -253,7 +299,7 @@ conclusion is not itself evidence.
 
   | Limit | Protocols | Value | Where defined | Behavior above the limit | Metric | Reconsider when |
   | ----- | --------- | ----- | ------------- | ------------------------ | ------ | --------------- |
-  | Info hashes per scrape | HTTP | 100 | `MAX_SCRAPE_INFO_HASHES` in `packages/http-protocol/src/v1/requests/scrape.rs` | The first 100 `info_hash` parameters are served; the rest are not decoded or validated | "scrape truncated" counter (name settled in T3) | The counter shows real clients exceed it (raise the value or make it a setting). A counter at zero is not by itself a reason to reject: it only says no truncation was recorded where and while the counter was collected. Rejecting needs a stated observation period, instances that have the metric enabled and exposed (the statistics listener does not count events of a metrics-disabled instance), and the client evidence of T1 |
+  | Info hashes per scrape | HTTP | 100 | `MAX_SCRAPE_INFO_HASHES` in `packages/http-protocol/src/v1/requests/scrape.rs` | The first 100 `info_hash` parameters are served; the rest are not decoded or validated | `http_tracker_core_scrapes_truncated_total` (exposed in T7) | The counter shows real clients exceed it (raise the value or make it a setting). A counter at zero is not by itself a reason to reject: it only says no truncation was recorded where and while the counter was collected. Rejecting needs a stated observation period, instances that have the metric enabled and exposed (the statistics listener does not count events of a metrics-disabled instance), and the client evidence of T1 |
   | Bytes read per datagram | UDP | 1496 (74 info hashes per scrape) | `MAX_PACKET_SIZE` in `packages/udp-protocol/src/common.rs` | The rest of the datagram is not read, for any request type; a scrape is served with its first 74 hashes | None: not observable without a change to the receive path | Clients report missing scrape results, or the receive loop is reworked |
 
   The final wording of the rows is settled in the ADR amendment (T6), with the T1 evidence.
@@ -284,12 +330,12 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output | Depends on | Verified by |
 | -- | ------ | ---- | ----------------------- | ---------- | ----------- |
-| T1 | TODO | Research real client behavior above the cap, and the BEP texts | Evidence file in the issue folder: per client, how many hashes per scrape, source links, and what it does on a failure or a short response; the exact text of BEP 15 and BEP 48 on the number of info hashes. Confirms or contradicts the premises of the decision. | None | Maintainer review of the evidence file |
+| T1 | DONE | Research real client behavior above the cap, and the BEP texts | Evidence in [`client-evidence.md`](client-evidence.md); reviewed by the maintainer on 2026-12-11, who kept option A and decision 4. Evidence file in the issue folder: per client, how many hashes per scrape, source links, and what it does on a failure or a short response; the exact text of BEP 15 and BEP 48 on the number of info hashes. Confirms or contradicts the premises of the decision. | None | Maintainer review of the evidence file |
 | T2 | DONE | Maintainer decision A, B or C | A, with the shape in "Maintainer decisions" (2026-12-09). | None | Progress-log entry of 2026-12-09 |
-| T3 | TODO | Settle the event contract and where the truncation is reported | The name of the event and of the counter, in the naming style of the rejection-counter spec. Where the HTTP truncation is reported: `Scrape` holds only `info_hashes` and `extract_info_hashes` has already dropped the rest, so `http-core`, which sends the `TcpScrape` event, cannot tell 101 hashes from 100; the parser passes a "truncated" flag on, which changes the public `Scrape` type or the service call. Which layer sends the event. No client-family label and no protocol label (the counter is HTTP only). | T1 | Maintainer agreement recorded in the progress log; spec text updated |
-| T4 | TODO | Implement the "truncated" fact and the "scrape truncated" event on HTTP | The parser detects a 101st `info_hash` parameter without decoding it (decision 6); the event is emitted once per truncated scrape as an objective event; a code comment at each limit (HTTP constant, UDP `MAX_PACKET_SIZE`) links to the register of policy limits. | T3 | Focused tests of the changed packages and `linter all` |
-| T5 | TODO | Tests | The literal-count tests already exist and assert truncation (see below); keep them unchanged. Add: a parser test that 101 parameters set the flag and exactly 100 do not; a test that a well-formed parameter with an invalid info hash past the cap still does not fail the request and still sets the flag; an extractor test that 100 valid hashes followed by `info_hash=a=b` are refused with the malformed-query-parameter error (existing behavior, not pinned today); a test that fails when a truncated HTTP scrape does not emit the event, and one showing that exactly 100 hashes emit none; a parity test that sends the same counts, up to 74, through both protocols and gets the same result (rule 7). UDP: no new production code, so no new UDP test is required; check that `should_return_only_the_first_74_torrent_stats_when_the_request_has_75_info_hashes` still pins the socket-level result and add nothing if it does. | T4 | The tests of the new behavior (the flag and the event at 100 and 101) fail before T4's change and pass after it. The parity test up to 74 hashes and the `info_hash=a=b` extractor test pin behavior that already exists, so they pass before and after T4; each is checked once against a deliberately wrong expectation to show it can fail. The full test command below passes |
-| T6 | TODO | Amend the two ADRs and update the docs | Tolerance ADR: terms, "Register of policy limits" with its two rows, inventory row resolved. Scrape cap ADR: decision 1 amended. HTTP and UDP protocol docs state the limits and what happens above them. | T1, T4 | `linter all`; maintainer review of the amendments |
+| T3 | DONE | Settle the event contract and where the truncation is reported | The name of the event and of the counter, in the naming style of the rejection-counter spec. Where the HTTP truncation is reported: `Scrape` holds only `info_hashes` and `extract_info_hashes` has already dropped the rest, so `http-core`, which sends the `TcpScrape` event, cannot tell 101 hashes from 100; the parser passes a "truncated" flag on, which changes the public `Scrape` type or the service call. Which layer sends the event. No client-family label and no protocol label (the counter is HTTP only). | T1 | "T3 agreement (2026-12-11)" and the progress-log entry of the same day |
+| T4 | DONE | Implement the "truncated" fact and the "scrape truncated" event on HTTP | The parser detects a 101st `info_hash` parameter without decoding it (decision 6); the event is emitted once per truncated scrape as an objective event; a code comment at each limit (HTTP constant, UDP `MAX_PACKET_SIZE`) links to the register of policy limits. | T3 | Focused tests of the changed packages and `linter all` |
+| T5 | DONE | Tests | The literal-count tests already exist and assert truncation (see below); keep them unchanged. Add: a parser test that 101 parameters set the flag and exactly 100 do not; a test that a well-formed parameter with an invalid info hash past the cap still does not fail the request and still sets the flag; an extractor test that 100 valid hashes followed by `info_hash=a=b` are refused with the malformed-query-parameter error (existing behavior, not pinned today); a test that fails when a truncated HTTP scrape does not emit the event, and one showing that exactly 100 hashes emit none; a parity test that sends the same counts, up to 74, through both protocols and gets the same result (rule 7). UDP: no new production code, so no new UDP test is required; check that `should_return_only_the_first_74_torrent_stats_when_the_request_has_75_info_hashes` still pins the socket-level result and add nothing if it does. | T4 | The tests of the new behavior (the flag and the event at 100 and 101) fail before T4's change and pass after it. The parity test up to 74 hashes and the `info_hash=a=b` extractor test pin behavior that already exists, so they pass before and after T4; each is checked once against a deliberately wrong expectation to show it can fail. The full test command below passes |
+| T6 | DONE | Amend the two ADRs and update the docs | Tolerance ADR: terms, "Register of policy limits" with its two rows, inventory row resolved. Scrape cap ADR: decision 1 amended, and its context corrected with the T1 history: in this repository the literal 74 of BEP 15 came first and the 1496-byte buffer was sized to it later, so the buffer is not the origin of 74. HTTP and UDP protocol docs state the limits and what happens above them. | T1, T4 | `linter all`; maintainer review of the amendments |
 | T7 | BLOCKED | Expose the counter | The counter fed by the event is exposed where Open Question 10 of the rejection-counter spec decides (same `GET /api/v1/metrics` always on, same endpoint behind a switch, or a separate internal endpoint). Blocked until that question is decided. If it is still open when T1 to T6 are done, the maintainer decides whether this issue waits or T7 moves to the rejection-counter issue. | T4; Open Question 10 of `docs/issues/drafts/inbound-rejection-counter/ISSUE.md` | A test that reads the exposed value after a truncated scrape; manual scenario M1 |
 
 Existing boundary tests (on `develop` at `7db78c6a5`), which pass today and would stay green if
@@ -368,11 +414,17 @@ final increment, before final verification, commit, or pull request.
 - 2026-12-09 16:04 UTC - Claude Code (Claude Fable 5.2) - The maintainer answered the six open questions, one at a time, and asked for the spec to be updated before implementation. Recorded in "Maintainer decisions": option A; malformed, policy limit and transport limit are distinguished; the HTTP cap of 100 is a policy limit with its own "scrape truncated" event and counter (HTTP only, detect only, exposure follows Open Question 10 of the rejection-counter spec); the UDP cap of 74 is a transport limit with no counter and no receiver change; both go in a new "Register of policy limits" in the tolerance ADR; rule 7 covers the difference with no exception. Aligned the scope, the ADR section, the plan (T2 done, T7 added and blocked), the acceptance criteria, the manual scenarios and the risks. The maintainer also decided that #3163 stays a standalone issue (`epic: null`).
 
 - 2026-12-09 16:16 UTC - Claude Code (Claude Fable 5.2) - Applied the four findings of PR #3191 review 6264371802 (coderabbitai[bot]), each checked against the tree: a counter at zero is not by itself a reason to reject (register row); the validation boundary on HTTP is stated (the `Query` syntax check covers the whole query, the cap applies to info-hash decoding and validation) with a test for `info_hash=a=b` past the cap; T5 separates the tests that must fail before T4 from the ones that pin existing behavior; the event of a manual request gets its own scenario M3, blocked on T7.
+- 2026-12-09 18:58 UTC - Claude Code (Claude Fable 5.2) - PR #3191 merged. T1: gathered the BEP texts and the client evidence in `client-evidence.md`. Nothing contradicts the decision: BEP 48 states no maximum; libtorrent (qBittorrent, Deluge) and rTorrent send one hash per scrape; Transmission sends at most 60 on both protocols. Two points for the maintainer: BEP 15 says "Up to about 74 torrents can be scraped at once", a capacity and not a rule; and Transmission treats a truncated successful response as a success with unknown counts.
+- 2026-12-11 13:12 UTC - Claude Code (Claude Fable 5.2) - The maintainer reviewed the T1 evidence and asked where the 74 of BEP 15 comes from. Researched the history of the XBT Tracker document and code, of the BEP, of opentracker and of this repository: no source records the reason; the original tracker's 2048-byte buffer does not explain it; a 1500-byte packet budget is consistent and unconfirmed; here the literal 74 came first (2021) and the 1496-byte buffer later (2022). Recorded in `client-evidence.md`. The maintainer kept option A and decision 4, with the 74 worded as an implementation policy based on the conventional reading of BEP 15. T1 is done.
+- 2026-12-11 17:03 UTC - Claude Code (Claude Fable 5.2) - T3 agreed with the maintainer. He rejected a separate `TcpScrapeTruncated` event: events are agnostic facts and are not designed for one consumer, and many small events make a listener of several facts harder. Agreed: a `truncated` field on the existing `TcpScrape` event and on the parsed `Scrape` request; its own counter `http_tracker_core_scrapes_truncated_total`, exposed in T7; no change to the HTTP response (the flag is for the operator); the breaking change of `Scrape` is accepted. Recorded in "T3 agreement (2026-12-11)".
+- 2026-12-11 17:12 UTC - Claude Code (Claude Fable 5.2) - T4, T5 and T6 done. T4: `Scrape::truncated` in `http-protocol` (the parser compares the number of `info_hash` parameters with the limit and decodes nothing past it) and `truncated` on `Event::TcpScrape` in `http-core`; comments at both limits link to the register. T5: the parser, service and extractor tests of the flag at 100 and 101 failed before the change and pass after it; the `info_hash=a=b` extractor test and the new main-application test `scrape-protocol-parity` (1 and 74 info hashes over HTTP and UDP) pin existing behavior, and each was run once against a deliberately wrong expectation and failed. `should_return_only_the_first_74_torrent_stats_when_the_request_has_75_info_hashes` still passes unchanged, so no UDP test was added. T6: both ADRs amended, HTTP and UDP protocol docs updated. T7 stays blocked. The acceptance criteria are left for the task reviewer.
+- 2026-12-11 17:15 UTC - Claude Code (Claude Fable 5.2) - Manual verification M1 and M2 done against a local tracker; see `manual-verification-evidence.md`. HTTP: 101 and 100 `info_hash` parameters both return 100 entries and no error. UDP: 75 info hashes return 74 entries and no error. M3 stays blocked on T7.
+- 2026-12-11 17:57 UTC - Claude Code (Claude Fable 5.2) - Completion review of T1 and T3 to T6, and round 1 of PR #3230 (da2ce7 review 6303666200, eight findings, all applied; see `docs/pr-reviews/pr-3230-review/PR-REVIEW.md`). No `implementation-retrospective.md` is written now. The one deviation from the first plan is the event: a field on `TcpScrape` and not a separate event. It was agreed in T3 before any code, and "T3 agreement (2026-12-11)" records it with its reason, so a retrospective would repeat that section. The issue is not complete: T7 is blocked. The retrospective is assessed when T7 is done or moved. Also in this round: the counter is worded as not implemented (not as "not exposed"); the register rule is scoped to what one inbound request may carry; the manual evidence V1 was run again with its commands and configuration recorded, and V3 quotes the debug log lines of the two events.
 
 ## Acceptance Criteria
 
 - [ ] AC1: The over-cap scrape policy is decided by the maintainer (done, 2026-12-09) and the T1 evidence is recorded and does not contradict it, or the contradiction was taken back to the maintainer.
-- [ ] AC2: A truncated HTTP scrape emits one "scrape truncated" event, as an objective event, and a scrape with exactly 100 `info_hash` parameters emits none. The parser reports the truncation without decoding or validating any parameter past the cap.
+- [ ] AC2: A truncated HTTP scrape emits its `TcpScrape` event with `truncated: true`, and a scrape with exactly 100 `info_hash` parameters emits it with `truncated: false` (see "T3 agreement"). The parser reports the truncation without decoding or validating any parameter past the cap.
 - [ ] AC3: The tolerance ADR defines "policy limit" and "transport limit" and has a "Register of policy limits" with the HTTP scrape row and the UDP datagram row; its register of tolerances is unchanged; its inventory row for the scrape cap points to this issue. The scrape cap ADR's "no log or metric" decision is amended. The code at each limit carries a comment that links to the register.
 - [ ] AC4: Tests pin the behavior with literal counts. The existing truncation tests listed under "Implementation Plan" already pass on `develop`, so this criterion is met only by T5's additions: the flag at 100 and 101 parameters, the event at 100 and 101, the invalid info hash past the cap, the malformed query parameter past the cap, and the parity test up to 74 hashes.
 - [ ] AC5: Documentation that states the scrape limits matches the final behavior, including that an over-cap UDP scrape is neither counted nor rejected.
@@ -400,8 +452,8 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1 | HTTP scrape with 101 info hashes against a local tracker | `curl` with 101 `info_hash` parameters, then with exactly 100 | 101: 100 entries. 100: 100 entries. Neither is an error | TODO | `manual-verification-evidence.md` section V1 |
-| M2 | UDP scrape with 75 info hashes | `torrust-tracker-client` UDP scrape with 75 hashes, checking the transmitted count | 74 entries and no error | TODO | `manual-verification-evidence.md` section V2 |
+| M1 | HTTP scrape with 101 info hashes against a local tracker | `curl` with 101 `info_hash` parameters, then with exactly 100 | 101: 100 entries. 100: 100 entries. Neither is an error | DONE | `manual-verification-evidence.md` section V1 |
+| M2 | UDP scrape with 75 info hashes | `torrust-tracker-client` UDP scrape with 75 hashes, checking the transmitted count | 74 entries and no error | DONE | `manual-verification-evidence.md` section V2 |
 | M3 | The "scrape truncated" event of a human-sent request is visible | The two `curl` requests of M1, reading the exposed counter before and after each | The counter grows by 1 after the 101-hash request and does not change after the 100-hash request | BLOCKED | `manual-verification-evidence.md` section V3 |
 
 M3 is blocked on T7: until the counter is exposed, nothing shows a person that their own request
@@ -428,10 +480,10 @@ None planned.
 
 ## Risks and Trade-offs
 
-- **The decision rests on premises T1 has not checked yet.** That BEP 15 states a limit of 74 and
-  BEP 48 states none was written from memory and from the scrape cap ADR, not re-read for this
-  decision. Mitigation: T1 quotes both texts first, and a contradiction goes back to the
-  maintainer before T4.
+- **BEP 15 gives a capacity, not a rule.** T1 found that the sentence about 74 torrents has no
+  "must" and no recorded derivation, so a scrape with 75 hashes is not clearly malformed. The UDP
+  case is therefore recorded as the tracker's own transport limit and is worded that way in the
+  register. T1 found nothing against BEP 48 having no maximum.
 - **An over-cap UDP scrape stays invisible.** The tracker serves 74 results and records nothing.
   Accepted by the maintainer: a client that follows BEP 15 never sends one, a client that does
   can see the short answer, and detecting it costs a check on the UDP hot path.
@@ -441,7 +493,8 @@ None planned.
   waits.
 - **A public type changes.** Passing the "truncated" fact out of the parser changes `Scrape` or
   the service call in `http-protocol`, a package meant for extraction. Accepted for
-  `3.0.0-develop`; T3 chooses the smallest change.
+  `3.0.0-develop`; T3 chose a `truncated` field on `Scrape`, and the maintainer accepted the
+  breaking change.
 - **Two registers in one ADR.** The tolerance ADR now also holds limits that are not tolerances.
   The maintainer chose a separate table so the register of tolerances keeps its meaning.
 - **Naming drift.** The counter name must follow the rejection-counter spec to avoid two
@@ -460,7 +513,7 @@ decisions". One point is open and is not this issue's to decide:
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: `Deferred to the completion of T7`. See the progress-log entry of 2026-12-11 17:57 UTC.
 - If needed, create `implementation-retrospective.md` from
   `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md`; otherwise record in the progress log why none
   was needed.

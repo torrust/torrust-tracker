@@ -29,7 +29,7 @@ pub async fn handle_event(event: Event, stats_repository: &Arc<Repository>, now:
 fn labels_and_request_kind(event: Event) -> (LabelSet, RequestKind) {
     match event {
         Event::TcpAnnounce { connection, .. } => (LabelSet::from(connection), RequestKind::Announce),
-        Event::TcpScrape { connection } => (LabelSet::from(connection), RequestKind::Scrape),
+        Event::TcpScrape { connection, .. } => (LabelSet::from(connection), RequestKind::Scrape),
     }
 }
 
@@ -115,7 +115,10 @@ mod tests {
     }
 
     fn scrape_event(connection: ConnectionContext) -> Event {
-        Event::TcpScrape { connection }
+        Event::TcpScrape {
+            connection,
+            truncated: false,
+        }
     }
 
     fn labels(pairs: &[(&str, &str)]) -> LabelSet {

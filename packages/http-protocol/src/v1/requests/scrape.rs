@@ -14,17 +14,34 @@ const INFO_HASH: &str = "info_hash";
 
 /// The maximum number of `info_hash` params kept from an HTTP scrape request.
 ///
-/// An abuse-mitigation policy value that bounds the work of one request. Unlike
-/// UDP, HTTP has no transport reason for a limit. Params past the limit,
-/// duplicates included, are ignored without being decoded. A per-request cap
+/// An abuse-mitigation policy value that bounds the decoding and the lookup
+/// work of one request. It does not bound the parsing of the query: every
+/// param of the query is parsed before this limit applies. What bounds that is
+/// the default limit of the HTTP library on the size of the request head; the
+/// tracker sets none of its own. Unlike UDP, HTTP
+/// has no transport reason for a limit. Params past the limit,
+/// duplicates included, are ignored without being decoded; the request is
+/// still served and [`Scrape::truncated`] reports the fact. A per-request cap
 /// does not replace rate limiting: parallel requests bypass it.
 ///
-/// See `docs/adrs/20261005124222_cap_scrape_info_hashes_per_protocol.md`.
+/// This is a policy limit: BEP 48 allows more. It is registered, with the
+/// behaviour above it and when to reconsider it, in the "Register of policy
+/// limits" of
+/// `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`.
+/// See also `docs/adrs/20261005124222_cap_scrape_info_hashes_per_protocol.md`.
 pub const MAX_SCRAPE_INFO_HASHES: usize = 100;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Scrape {
+    /// The info hashes to scrape: at most the first [`MAX_SCRAPE_INFO_HASHES`]
+    /// of the request, in request order.
     pub info_hashes: Vec<InfoHash>,
+    /// Whether the request had more `info_hash` params than
+    /// [`MAX_SCRAPE_INFO_HASHES`], so `info_hashes` is not all of them.
+    ///
+    /// The response does not say so; the flag lets the layer above report the
+    /// fact to the operator.
+    pub truncated: bool,
 }
 
 /// Errors that can occur while parsing a scrape request.
@@ -71,34 +88,32 @@ impl TryFrom<Query> for Scrape {
     type Error = ParseScrapeQueryError;
 
     fn try_from(query: Query) -> Result<Self, Self::Error> {
-        Ok(Self {
-            info_hashes: extract_info_hashes(&query)?,
-        })
+        let Some(raw_params) = query.get_param_vec(INFO_HASH) else {
+            return Err(ParseScrapeQueryError::MissingParam {
+                param_name: INFO_HASH.to_owned(),
+            });
+        };
+
+        // Only the number of params past the limit is looked at: their values
+        // are neither decoded nor validated.
+        let truncated = raw_params.len() > MAX_SCRAPE_INFO_HASHES;
+
+        let info_hashes = raw_params
+            .into_iter()
+            .take(MAX_SCRAPE_INFO_HASHES)
+            .map(decode_info_hash)
+            .collect::<Result<Vec<InfoHash>, ParseScrapeQueryError>>()?;
+
+        Ok(Self { info_hashes, truncated })
     }
 }
 
-fn extract_info_hashes(query: &Query) -> Result<Vec<InfoHash>, ParseScrapeQueryError> {
-    match query.get_param_vec(INFO_HASH) {
-        Some(raw_params) => {
-            let mut info_hashes = vec![];
-
-            for raw_param in raw_params.into_iter().take(MAX_SCRAPE_INFO_HASHES) {
-                let info_hash =
-                    percent_decode_info_hash(&raw_param).map_err(|err| ParseScrapeQueryError::InvalidInfoHashParam {
-                        param_name: INFO_HASH.to_owned(),
-                        param_value: raw_param.clone(),
-                        source: err,
-                    })?;
-
-                info_hashes.push(info_hash);
-            }
-
-            Ok(info_hashes)
-        }
-        None => Err(ParseScrapeQueryError::MissingParam {
-            param_name: INFO_HASH.to_owned(),
-        }),
-    }
+fn decode_info_hash(raw_param: String) -> Result<InfoHash, ParseScrapeQueryError> {
+    percent_decode_info_hash(&raw_param).map_err(|err| ParseScrapeQueryError::InvalidInfoHashParam {
+        param_name: INFO_HASH.to_owned(),
+        param_value: raw_param,
+        source: err,
+    })
 }
 
 #[cfg(test)]
@@ -123,6 +138,7 @@ mod tests {
                 scrape_request,
                 Scrape {
                     info_hashes: vec!["3b245504cf5f11bbdbe1201cea6a6bf45aee1bc0".parse::<InfoHash>().unwrap()],
+                    truncated: false,
                 }
             );
         }
@@ -248,6 +264,45 @@ mod tests {
 
                 // Assert
                 assert_eq!(scrape_request.info_hashes, info_hashes);
+            }
+
+            #[test]
+            fn it_should_not_report_a_truncation_when_the_request_has_exactly_100_info_hashes() {
+                // Arrange
+                let raw_query = raw_query_for(&distinct_info_hashes(100));
+
+                // Act
+                let scrape_request = parse_scrape(&raw_query).unwrap();
+
+                // Assert
+                assert!(!scrape_request.truncated);
+            }
+
+            #[test]
+            fn it_should_report_a_truncation_when_the_request_has_101_info_hashes() {
+                // Arrange
+                let raw_query = raw_query_for(&distinct_info_hashes(101));
+
+                // Act
+                let scrape_request = parse_scrape(&raw_query).unwrap();
+
+                // Assert
+                assert!(scrape_request.truncated);
+            }
+
+            #[test]
+            fn it_should_report_a_truncation_when_the_101st_info_hash_is_invalid() {
+                // Arrange
+                let raw_query = format!(
+                    "{}&info_hash=INVALID_INFO_HASH_VALUE",
+                    raw_query_for(&distinct_info_hashes(100))
+                );
+
+                // Act
+                let scrape_request = parse_scrape(&raw_query).unwrap();
+
+                // Assert
+                assert!(scrape_request.truncated);
             }
 
             #[test]
