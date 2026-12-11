@@ -44,9 +44,9 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 | F6 | review-finding:pr-3230-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3230-f7 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3230-f8 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
-| F9 | review-finding:pr-3230-f9 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | OPEN |
-| F10 | review-finding:pr-3230-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F11 | review-finding:pr-3230-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F9 | review-finding:pr-3230-f9 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3230-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3230-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3230-f12 | da2ce7 | Nit | maintainability | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
@@ -166,7 +166,7 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - Current-tree verification: Read the table and the eight "Reply URL" lines of this record; a GraphQL refresh showed 8 threads and 0 unresolved at that time.
 - Resolution reference: docs(pr-reviews): record the replies of round 1 of PR 3230
 - Follow-up PR URL: N/A
-- Reply URL: pending (replies follow the push)
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4892185927
 
 ### F10 - The ADR patches do not follow the amendment form `develop` now holds
 
@@ -179,7 +179,7 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - Current-tree verification: Read decisions 1, 2 and 7 of that ADR with `git show torrust/develop:<path>`; read the head and the end of both patched ADRs. The new ADR is named by its path and not linked, because the file is not on this branch.
 - Resolution reference: docs(adrs): [#3163] put the two ADR patches in the amendment form of develop
 - Follow-up PR URL: N/A
-- Reply URL: pending (replies follow the push)
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4892186245
 
 ### F11 - V1 and V3 name their artifact by an event, not by a commit
 
@@ -192,7 +192,7 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - Current-tree verification: Read "Environment and Prerequisites" of `manual-verification-evidence.md` against the commit times of the branch.
 - Resolution reference: docs(issues): [#3163] name the tree of the second manual verification run
 - Follow-up PR URL: N/A
-- Reply URL: pending (replies follow the push)
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4892186642
 
 ### F12 - One commit carried eight fixes of different kinds
 
@@ -212,6 +212,7 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - 2026-12-11 17:58 UTC - Created this record before the first reply. The eight findings were checked against the tree and fixed in one signed commit; replies and thread resolution follow the push. The check "Test (Docker) (release)" failed on the first head in the step "Run Persistence Transition Regression": the tracker logged "Torrust tracker successfully shutdown." and `run_tracker` then reported exit status 137. The step sends no scrape, and the same workflow passed on other branches the same day; the next head runs it again.
 - 2026-12-11 18:04 UTC - Pushed the fix commit and this record; `git ls-remote` showed the pushed head, the commit `docs(pr-reviews): record the review round of PR 3230`. Replied on the eight threads and resolved them; a GraphQL refresh shows 8 threads and 0 unresolved. This update stays local and goes up with the next push of the branch.
 - 2026-12-11 18:32 UTC - Round 2: review 6304245748 (da2ce7), F9 to F12. Each fix is its own commit. The da2ce7 comment 7629912820 has two observations that this pull request did not introduce. The first, about the UDP receive loop, is outside issue #3163 and was handed to the maintainer. The second, that the HTTP limit bounds decoding and lookup and not the parsing of the query, led to the commit `docs(http-protocol): [#3163] say what the scrape limits bound and where`. The check "Test (Docker) (release)" has not finished on the second head.
+- 2026-12-11 18:38 UTC - Pushed round 2; `git ls-remote` showed the pushed head, the commit `docs(pr-reviews): record round 2 of the review of PR 3230`. Replied on the three threads of F9 to F11 and resolved them; a GraphQL refresh shows 11 threads and 0 unresolved. F12 has no thread. This entry is pushed by itself, because the reviewer waits for the reply URLs in this record.
 
 ## Completion Rules
 
