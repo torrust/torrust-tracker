@@ -132,7 +132,7 @@ impl TestEnv {
         {
             self.load_persisted_metrics(now).await;
         }
-        self.run_jobs().await;
+        self.run_jobs();
     }
 
     async fn load_persisted_metrics(&self, now: DurationSinceUnixEpoch) {
@@ -150,7 +150,7 @@ impl TestEnv {
         .unwrap();
     }
 
-    async fn run_jobs(&mut self) {
+    fn run_jobs(&mut self) {
         let swarm_statistics_listener =
             torrust_tracker_swarm_coordination_registry::statistics::event::listener::run_event_listener(
                 self.swarm_coordination_registry_container.event_bus.receiver(),
@@ -191,9 +191,11 @@ impl TestEnv {
                 .add("persistent completed statistics", persistent_statistics_listener);
         }
 
-        // Give the event listeners some time to start
-        // todo: they should notify when they are ready
-        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        // No wait is needed for the listeners to be ready. Each one took its receiver from the
+        // event bus above, before its task was spawned, and a broadcast receiver buffers every
+        // event sent after it was created (up to the 65,536-event channel capacity). An event
+        // published after this function returns reaches the listeners even if their tasks have
+        // not been polled yet.
     }
 
     /// Cancels the event listeners and waits for all of them to finish.
@@ -298,6 +300,24 @@ impl TestEnv {
         })
         .await
         .expect("Timed out waiting for global downloads to be persisted to the database and the in-memory counter");
+    }
+
+    /// Waits until the in-memory `tracker_core_in_session_torrents_downloads_total` counter
+    /// reaches `expected`, with a 5-second timeout.
+    ///
+    /// Unlike [`Self::wait_for_global_downloads_persisted`] it needs no persistence: it serves
+    /// environments without a database, where only the in-memory statistics listener counts
+    /// completed downloads.
+    pub async fn wait_for_in_session_downloads(&self, expected: u64) {
+        let stats_repository = &self.tracker_core_container.stats_repository;
+
+        tokio::time::timeout(std::time::Duration::from_secs(5), async {
+            while stats_repository.get_torrents_downloads_in_session_total().await < expected {
+                tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+            }
+        })
+        .await
+        .expect("Timed out waiting for the in-session downloads counter to reach the expected value");
     }
 
     /// Writes the global downloads count straight into the database, without

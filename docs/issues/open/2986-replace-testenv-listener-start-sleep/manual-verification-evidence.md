@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/2986-replace-testenv-listener-start-sleep/ISSUE.md
-last-updated-utc: "2026-12-11 12:28"
+last-updated-utc: "2026-12-11 12:31"
 ---
 
 # Manual Verification Evidence
@@ -32,6 +32,18 @@ Prose-first Arrange-Act-Assert comparison (`write-unit-test` skill):
 - Review result: one behavior per test, names say the behavior, no private state read, the only
   waits are bounded and wait for an effect. No change needed. The 5 s deadline is per assertion;
   a late subscription is also caught at once by the receiver count.
+
+## Fixture Design Review (T2)
+
+- The sleep and the `todo` are removed from `TestEnv::run_jobs`; a comment states the reason: each
+  listener takes its receiver before its task is spawned, and a broadcast receiver buffers events
+  sent after its creation (65,536 events). No unused constant or import remains.
+- The restart test without persistence had no bounded wait on the in-session total. The helper
+  `wait_for_in_session_downloads(expected)` polls that one counter every 50 ms within a 5 s
+  timeout and needs no persistence, unlike `wait_for_global_downloads_persisted`, which would
+  panic with `database = None`. The test calls it between the announces and the restart.
+- After the change: `cargo test -p torrust-tracker-core --test integration` passed three runs in
+  a row (16 tests each).
 
 ## Verification Processes
 

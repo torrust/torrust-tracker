@@ -296,6 +296,7 @@ async fn it_should_reset_in_session_completed_downloads_after_a_persistence_free
     test_env
         .increase_number_of_downloads(sample_peer(), &remote_client_ip(), &sample_info_hash())
         .await;
+    test_env.wait_for_in_session_downloads(1).await;
 
     // Act
     let restarted_test_env = TestEnv::started(core_config).await;

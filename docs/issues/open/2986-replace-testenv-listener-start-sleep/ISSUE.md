@@ -9,7 +9,7 @@ github-issue: 2986
 spec-path: docs/issues/open/2986-replace-testenv-listener-start-sleep/ISSUE.md
 branch: "2986-replace-testenv-listener-start-sleep"
 related-pr: null
-last-updated-utc: "2026-12-11 12:28"
+last-updated-utc: "2026-12-11 12:31"
 semantic-links:
   skill-links:
     - create-issue
@@ -183,7 +183,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | -- | ------ | ---- | ----------------------- |
 | T1 | DONE | Prove the hypothesis with a test | Add a test in `packages/tracker-core/tests/integration.rs` that starts a `TestEnv` and, right after `started()` returns, publishes a `PeerDownloadCompleted` event on the swarm bus sender, with no announce and no yield (as `number_of_swarm_bus_listeners` does), then waits with a bounded timeout for the effect of each of the three listeners, which all handle that event: the environment has persistence enabled, and the test asserts the swarm statistics listener's effect, the in-memory downloads counter and the persisted global downloads (database and counter, with `wait_for_global_downloads_persisted`). A late subscription in any one of them then fails the test. A swarm publishes that event only for a peer already in the swarm, and `announce_peer_started` ends with a `yield_now()` that lets the listener tasks run, so an announce-based test would stay green for a listener that subscribes late; publishing directly avoids that. The two existing tests that count three receivers right after `started()` show that the listeners are subscribed; this test adds that a listener handles an event published at that moment. It passes with and without the sleep (it guards the contract, it is not a red test). The probe needs two temporary changes together, both reverted: move the subscription inside the spawned task and remove the sleep. With only one of them the 100 ms or the yield hides the late subscription. Record the probe in `manual-verification-evidence.md`. |
-| T2 | TODO | Remove the sleep (Option A) | Delete the sleep and the `todo`; add a comment with the reason (subscription before spawn, 65,536-event buffer). Give `it_should_reset_in_session_completed_downloads_after_a_persistence_free_restart` a bounded wait for the first environment's in-session downloads total before it asserts it (extend the wait helper so its polling loop can wait on one counter: `wait_for_global_downloads_persisted` cannot be reused, because it needs persistence and a persisted total, and that test runs with `database = None` and no persistent listener, so it would panic). If T1 shows the contract is false, stop and update this spec to Option B or C before changing more. |
+| T2 | DONE | Remove the sleep (Option A) | Delete the sleep and the `todo`; add a comment with the reason (subscription before spawn, 65,536-event buffer). Give `it_should_reset_in_session_completed_downloads_after_a_persistence_free_restart` a bounded wait for the first environment's in-session downloads total before it asserts it (extend the wait helper so its polling loop can wait on one counter: `wait_for_global_downloads_persisted` cannot be reused, because it needs persistence and a persisted total, and that test runs with `database = None` and no persistent listener, so it would panic). If T1 shows the contract is false, stop and update this spec to Option B or C before changing more. |
 | T3 | TODO | Repeated-run evidence | After the design review and the maintainer's review of T1 and T2: 300 runs of a listener-dependent test and 100 runs of the whole tracker-core integration binary, as in #2953, each idle and under CPU load. Record the commands and results. |
 | T4 | TODO | Completion review | Re-review the acceptance criteria against the evidence; record the review in the progress log. |
 
@@ -235,6 +235,10 @@ scope.
 - 2026-12-11 12:28 UTC - Claude Code (Claude Opus 5.5) - Implementation started from `develop`. T1 done: the
   test passes with the sleep and fails 3 of 3 times under the two-change probe (V1). The spec's
   `epic` is now 2392, after the maintainer linked #2986 as its subissue.
+- 2026-12-11 12:31 UTC - Claude Code (Claude Opus 5.5) - T2 done: the 100 ms sleep and its `todo` are gone from
+  `TestEnv::run_jobs`, replaced by a comment with the reason, and the persistence-free restart test
+  waits for the in-session total with the new `wait_for_in_session_downloads`. The whole binary
+  passed three times. Stopped here for the maintainer's review before T3.
 
 ## Acceptance Criteria
 
@@ -276,11 +280,11 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | AC ID | Status | Evidence |
 | ----- | ------ | -------- |
-| AC1 | TODO | Diff of `test_env.rs` |
-| AC2 | TODO | Diff of `test_env.rs` |
+| AC1 | DONE | Diff of `test_env.rs`: no `tokio::time::sleep(100ms)` or `todo` left in `run_jobs` |
+| AC2 | DONE | Comment in `run_jobs` (subscription before spawn, 65,536-event buffer) |
 | AC3 | DONE | `it_should_make_every_listener_handle_an_event_published_right_after_the_environment_is_started` (V1) |
 | AC4 | TODO | V2, V3 |
-| AC5 | TODO | Diff stat |
+| AC5 | DONE | Diff stat: only `tests/` files of tracker-core and docs changed |
 
 ## Risks and Trade-offs
 
