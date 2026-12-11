@@ -1,0 +1,197 @@
+---
+semantic-links:
+  skill-links:
+    - process-pr-review
+  related-artifacts:
+    - .claude/skills/process-pr-review/SKILL.md
+---
+
+<!-- skill-link: process-pr-review -->
+
+# PR #3226 Review Audit
+
+Source: pull-request reviews and inline review threads for https://github.com/torrust/torrust-tracker/pull/3226.
+
+## Ownership
+
+The PR author owns this tracked audit record. Reviewers, including repository review agents,
+deliver findings through GitHub and have no repository-artifact obligation.
+
+- Post-merge workflow approval: N/A
+
+## Status Values
+
+- Relationship: `ORIGINAL`, `RE_RAISE_OF:<FindingId>`
+- Disposition: `FIXED`, `NO_ACTION`, `SUPERSEDED`, `FOLLOW_UP`
+- Thread state: `OPEN`, `RESOLVED`, `NON_RESOLVABLE`, `SUPERSEDED`. `OPEN` applies prospectively
+  to audits created or updated for approved follow-up work; historical audits remain valid without
+  bulk migration.
+- Severity: `Blocker`, `Major`, `Minor`, `Nit`, `Suggestion`; append `(inferred)` when derived
+  from free prose.
+- Reviewer: the author's GitHub login, for example `da2ce7` or `coderabbitai[bot]`; `unknown`
+  when GitHub shows no author
+- Category: `link-integrity`, `formatting`, `metadata`, `testing`, `correctness`,
+  `documentation`, `maintainability`, `security`, `other`
+- An outdated thread whose concern was fixed is `FIXED`/`RESOLVED`, even when GitHub marks the
+  original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
+  for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work.
+- When the current identity cannot resolve a thread (`viewerCanResolve` is `false`), keep the
+  disposition established from the current tree and record `Thread state=OPEN`. The reviewer or PR
+  author resolves it; permission says nothing about whether the concern was fixed.
+
+## Findings
+
+| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
+| ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
+| F1 | review-finding:pr-3226-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3226-f2 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3226-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3226-f4 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3226-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3226-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3226-f7 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F8 | review-finding:pr-3226-f8 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F9 | review-finding:pr-3226-f9 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
+
+## Finding Details
+
+### F1 - A floor raise is lost when the lockfile does not change
+
+- PR number: 3226
+- Source review ID: 6300433696
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889098687
+- Concern: Step 1b of the `update-dependencies` skill commits a raise locally, and Step 2 then says to exit early when `Cargo.lock` has no changes, so the raise would never be pushed.
+- Solution: Step 2 exits early only when the lockfile is unchanged and the floor was not raised. With a raise and no dependency change, the skill sends the raise alone through Step 4, the push and the PR step.
+- Current-tree verification: `grep -c 'and Step 1b did not raise the floor' .claude/skills/update-dependencies/SKILL.md` prints `1`.
+- Resolution reference: docs: [#2183] deliver an MSRV raise when the lockfile does not change
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889267903
+
+### F2 - The testing workflow lacks the `# adr:` marker for the new ADR
+
+- PR number: 3226
+- Source review ID: 6300433696
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889098702
+- Concern: The job comment names the ADR by timestamp only; workflow-to-ADR links use an `# adr:` comment with the repository path near the `name:` line.
+- Solution: `testing.yaml` has a second `# adr:` line with the path of the MSRV policy ADR, below the existing one.
+- Current-tree verification: `grep -c '^# adr: docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md' .github/workflows/testing.yaml` prints `1`; `grep -c '^# adr:' .github/workflows/testing.yaml` prints `2`.
+- Resolution reference: ci: [#2183] link the MSRV policy ADR from the testing workflow
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889268295
+
+### F3 - AC4 is marked done before the `msrv` job ran on GitHub
+
+- PR number: 3226
+- Source review ID: 6300433696
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889098721
+- Concern: The verification plan requires the `msrv` job to be green on the pull request. The AC4 checkbox was ticked and its row said `DONE` on the evidence of a local check, while the row itself said the GitHub run was pending.
+- Solution: The AC4 checkbox is unticked and its row is `TODO`, stating that the job must still pass on the pull request. They change back only with the result of the GitHub run as evidence.
+- Current-tree verification: `grep -c '^- \[ \] AC4:' docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `1`; `grep -c '^| AC4   | TODO ' docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `1`.
+- Resolution reference: docs(issues): [#2183] reopen AC4 until the msrv job passes on the pull request
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889268835
+
+### F4 - The release can be staged from a local `develop` without the floor raise
+
+- PR number: 3226
+- Source review ID: 6300433696
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889098734
+- Concern: Step 2 of the tracker release process pushes the local `develop`. If the pull request of the raise is merged after the local branch was last updated, the staged release omits it.
+- Solution: Step 1 now says to fetch and fast-forward local `develop` after that pull request is merged and before listing the pin changes, and the listing reads local `develop`, the branch Step 2 pushes.
+- Current-tree verification: `grep -c 'git merge --ff-only torrust/develop' docs/release-process/tracker.md` prints `1`.
+- Resolution reference: docs: [#2183] make the list of MSRV pin changes complete at release time
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889269237
+
+### F5 - `git log -G` skips a pin change made in a merge commit
+
+- PR number: 3226
+- Source review ID: 6300433696
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889098739
+- Concern: A change of `rust-version` made while resolving a merge conflict is not listed by `git log -G`, in the tracker release process and in the package release process.
+- Solution: Both commands use `--remerge-diff`. In a throwaway repository with one pin change in a conflict resolution and one in a branch merged with `--no-ff`, plain `-G` listed only the branch commit, `-m` listed four lines (the two merges, one of them twice, and the branch commit), and `--remerge-diff` listed exactly the two commits that changed the pin.
+- Current-tree verification: `grep -c -- "--remerge-diff -G" docs/release-process/tracker.md docs/release-process/workspace-packages.md` prints `1` for each file.
+- Resolution reference: docs: [#2183] make the list of MSRV pin changes complete at release time
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889269678
+
+### F6 - A raise merged after the listing can be missing from the package changelog
+
+- PR number: 3226
+- Source review ID: 6300433696
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889098749
+- Concern: Another floor raise can be merged between the listing and the merge of the version-bump pull request; the published commit then carries a raise its changelog entry omits.
+- Solution: The MSRV Floor section says to repeat the listing against the commit to be published, and to add a missing raise through a pull request and publish the merged commit that carries it.
+- Current-tree verification: `grep -c 'with the commit to be published in place of' docs/release-process/workspace-packages.md` prints `1`.
+- Resolution reference: docs: [#2183] make the list of MSRV pin changes complete at release time
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889270064
+
+### F7 - The Quick Reference of the skill omits the new steps
+
+- PR number: 3226
+- Source review ID: 6300433696
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#pullrequestreview-6300433696
+- Concern: Finding in the review body ("Outside the diff"): the Quick Reference of the `update-dependencies` skill runs `cargo update` without the recomputation step and without the held list.
+- Solution: The Quick Reference names the recomputation step before `cargo update` and runs the held-list command after it.
+- Current-tree verification: `sed -n '/^## Quick Reference/,/^## Complete Workflow/p' .claude/skills/update-dependencies/SKILL.md | grep -c -e 'Recompute the MSRV floor' -e 'held-by-msrv'` prints `2`.
+- Resolution reference: docs: [#2183] deliver an MSRV raise when the lockfile does not change
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7624091143
+
+### F8 - The ADR repeats the issue reference of its frontmatter
+
+- PR number: 3226
+- Source review ID: 6300433696
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#pullrequestreview-6300433696
+- Concern: Finding in the review body ("Additional findings"): `## References` listed issue #2183, which `semantic-links.related-artifacts` already records; `docs/skills/semantic-skill-link-convention.md` says not to duplicate `related-artifacts` in a body section.
+- Solution: The entry is removed from `## References`; the other entries are not in the frontmatter and stay.
+- Current-tree verification: `sed -n '/^## References/,$p' docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md | grep -c '2183'` prints `0`.
+- Resolution reference: docs(adrs): [#2183] drop the issue reference the ADR frontmatter already holds
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7624091143
+
+### F9 - The pull request does not match the text of the GitHub issue
+
+- PR number: 3226
+- Source review ID: 6300433696
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#pullrequestreview-6300433696
+- Concern: The review body lists a failed "Linked Issues check"; its explanation is in the reviewer's summary comment (https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7623503117). The description of GitHub issue #2183 still states a one-year window and calls a raise a breaking change, while this pull request implements a three-month window and says a raise is not breaking.
+- Solution: No change. The Git-tracked specification is the source of truth (`AGENTS.md`, "Repository records over GitHub"). It was amended to three months by maintainer decision and merged in PR #3218, and it states that a raise is not a semver-breaking change. The issue description predates that amendment; the contributor account cannot edit it, and the maintainer was told that it is out of date.
+- Current-tree verification: `grep -c 'at least three months before the day the pin is com' docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `2`, and `grep -c 'not a semver-breaking change'` on the same file prints `1`; the progress-log entry of 2026-12-11 12:16 UTC in that file records the change of the window.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7624091143
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7624091143
+
+## Processing Log
+
+- 2026-12-11 14:45 UTC - Started audit. Review 6300299109 (`claude[bot]`, `COMMENTED`) has no inline comment, and its body only says that automated review is disabled for a pull request from a fork; it holds no request and no row. Review 6300433696 (`coderabbitai[bot]`, `COMMENTED`) has six inline findings and two more in its body; recorded as F1 to F8. Its body also lists a failed "Linked Issues check", explained in the reviewer's summary comment; recorded as F9. Pushed five fix commits in one push, then replied on the six threads and posted one conversation comment for F7 to F9 (14:45 UTC, GitHub `created_at`). A GraphQL refresh after the replies showed all six threads resolved; this account did not resolve them.
+
+## Completion Rules
+
+- Re-derive the reply claim against the current tree before replying or resolving a thread.
+- Reply on every resolvable thread before resolving it.
+- For an outdated thread whose concern was fixed, record `Disposition=FIXED` and
+  `Thread state=RESOLVED`, even if GitHub marks the thread outdated after the push. For a
+  duplicate, superseded, or no-change in-PR thread, reply exactly
+  `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
+  `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work. When the current identity cannot resolve a thread
+  (`viewerCanResolve` is `false`), still reply, keep the disposition established from the current
+  tree, and record `Thread state=OPEN`; the reviewer or PR author resolves it.
+- A consolidated PR conversation response may cover multiple review rounds only when it names
+  every review ID and every finding ID with its disposition and resolution reference. Record its
+  durable URL in each related row.
+- Cite a fix by its unique Conventional Commit subject or durable reply URL, never by a branch SHA
+  that can change after a rebase.
+- Refresh review threads using GraphQL and confirm that no unresolved actionable thread remains.
