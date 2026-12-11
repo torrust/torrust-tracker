@@ -1,10 +1,10 @@
 ---
-issue-spec: docs/issues/drafts/key-validate-on-deserialize/ISSUE.md
+issue-spec: docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md
 semantic-links:
   skill-links:
     - fix-bug
   related-artifacts:
-    - docs/issues/drafts/key-validate-on-deserialize/ISSUE.md
+    - docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md
 ---
 
 # Manual verification evidence: validate `Key` on deserialization

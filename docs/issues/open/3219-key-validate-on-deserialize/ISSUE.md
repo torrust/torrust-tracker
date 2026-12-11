@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: planned
 priority: p3
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/key-validate-on-deserialize/ISSUE.md
-branch: "key-validate-on-deserialize-spec"
+github-issue: 3219
+spec-path: docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md
+branch: "3219-key-validate-on-deserialize-spec"
 related-pr: null
-last-updated-utc: "2026-12-09 19:55"
+last-updated-utc: "2026-12-11 12:40"
 semantic-links:
   skill-links:
     - create-issue
@@ -23,7 +23,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Make `Key` validate its value when it is deserialized
+# Issue #3219 - Make `Key` validate its value when it is deserialized
 
 ## Goal
 
@@ -96,7 +96,10 @@ any implemented option must meet AC4.
 
 Asked to the maintainer one at a time, in this order. Each has a recommendation.
 
-- **Q1. Which option?** Recommendation: B (see Options). A is ruled out by the secrecy rule (it leaks a numeric secret in its error); the choice is B or C.
+**Status (2026-12-11):** Q1 is decided by the maintainer: option B. Q2, Q3 and Q4 adopt their recommendation as
+the working decision; the maintainer confirms or changes them in the review of this spec-only PR.
+
+- **Q1. Which option?** Decided: B. Recommendation: B (see Options). A is ruled out by the secrecy rule (it leaks a numeric secret in its error); the choice is B or C.
 - **Q2. Which message does a rejected key give?** For a string input, serde reports the `ParseKeyError` text
   (`expected 32 characters, got 5`, or the allowed-characters rule) inside its own message, which can add the
   position (`at line 1 column 7`). Recommendation: keep `ParseKeyError` as it is; it never holds the key, so a
@@ -162,9 +165,9 @@ increment. Use a Conventional Commit message with the narrow scope, signed with 
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/key-validate-on-deserialize/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec (only on the maintainer's go)
+- [x] Folder-style spec drafted in `docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md`
+- [x] Draft spec reviewed and merged (PR 3211); the maintainer chose option B
+- [x] GitHub issue created (#3219) and issue number added to this spec
 - [ ] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
@@ -179,6 +182,9 @@ increment. Use a Conventional Commit message with the narrow scope, signed with 
 
 - 2026-12-09 19:55 UTC - Claude Code (Sonnet 5.5) - Drafted the spec from F3 of #2902 and Q5 of #3095; the code was
   read on `develop` at `dddfbd91e`: no production code deserializes a `Key` (latent hazard).
+- 2026-12-11 12:40 UTC - Claude Code (Sonnet 5.5) - Created issue #3219 as the contributor account and moved the spec
+  from `drafts/` to `open/3219-key-validate-on-deserialize/` (frontmatter and paths updated). The maintainer chose option
+  B; Q2 to Q4 adopt their recommendations pending confirmation in this PR's review.
 
 ## Acceptance Criteria
 
