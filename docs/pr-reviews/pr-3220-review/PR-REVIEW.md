@@ -64,4 +64,4 @@ listed reviewer and was not processed.
 - Current-tree verification: Read `condition_holds_within_deadline` in `packages/tracker-core/tests/integration.rs` after the change; `cargo clippy -p torrust-tracker-core --tests` is clean and `cargo test -p torrust-tracker-core --test integration` passed 16 tests twice.
 - Resolution reference: test(tracker-core): [#2986] bound the whole listener wait of the new test by one deadline
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3220#discussion_r4887948657
