@@ -19,6 +19,8 @@ Buildah
 Buildx
 CALLSITE
 CDLA
+CISA
+CNSA
 Celano
 Cinstrument
 Cockburn
@@ -29,6 +31,7 @@ DGRAM
 DNSSEC
 DOUBLEHASH
 Deque
+Diffie
 Dihc
 Dijke
 Dmqcd
@@ -39,6 +42,7 @@ ESRCH
 ETIMEDOUT
 Eray
 Errno
+FIPS
 Falkenstein
 Freebox
 Frigyes
@@ -66,12 +70,14 @@ Joakim
 JobManager
 JoinSet
 Karatay
+Kerkour
 Kibibytes
 LOGNAME
 LVJDMDAwMDAwMDAwMDAwMDAwMDE
 Laravel
 LoadTest
 Lphant
+MLKEM
 MSRV
 Mbps
 Mebibytes
@@ -112,14 +118,17 @@ SETPORT
 SHLVL
 SIEM
 SIGUSR
+SLSA
 SUBSESSIONS
 Seedable
 Shareaza
+Shor
 Signedness
 Spek
 Subissues
 Swatinem
 Swiftbit
+Sylvain
 Symfony
 TSIG
 Tebibytes
@@ -131,6 +140,7 @@ UNCONN
 Unamed
 Unparker
 Unsendable
+VALR
 VARCHAR
 Vagaa
 Vitaly
@@ -271,6 +281,7 @@ esac
 evente
 eventfd
 exploitability
+factsheet
 fastrand
 fdbased
 fdget
@@ -579,6 +590,8 @@ sqllite
 sqlx
 srcset
 sscanf
+sslmode
+sslrootcert
 stabilised
 stackoverflow
 startswith
