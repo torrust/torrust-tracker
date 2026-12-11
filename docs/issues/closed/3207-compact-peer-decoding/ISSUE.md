@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: done
 priority: p3
 epic: null
 github-issue: 3207
-spec-path: docs/issues/open/3207-compact-peer-decoding/ISSUE.md
-branch: "3207-compact-peer-decoding-spec"
-related-pr: null
-last-updated-utc: "2026-12-09 19:36"
+spec-path: docs/issues/closed/3207-compact-peer-decoding/ISSUE.md
+branch: "3207-compact-peer-decoding"
+related-pr: 3238
+last-updated-utc: "2026-12-11 21:10"
 semantic-links:
   skill-links:
     - create-issue
@@ -37,7 +37,7 @@ IPv4 and IPv6 peer the tracker sent.
 ## Background
 
 This is a follow-up of the [`http-protocol` package tests
-spec](../3192-1347-add-tests-http-protocol/ISSUE.md) (issue #3192, EPIC #1347, first drafted in [PR #3161](https://github.com/torrust/torrust-tracker/pull/3161)), which recorded two findings, F2 and
+spec](../../open/3192-1347-add-tests-http-protocol/ISSUE.md) (issue #3192, EPIC #1347, first drafted in [PR #3161](https://github.com/torrust/torrust-tracker/pull/3161)), which recorded two findings, F2 and
 F3, in its Findings Register. The maintainer decided on 2026-12-08 that they become one low-priority
 issue, filed after the F1 bug (a separate session). The tests issue tests the response encoders and
 deserializers in its slice S3 and leaves these two behaviors untested until this issue decides them.
@@ -238,7 +238,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T4  | DONE   | Fix F3 in `deserialization.rs` and update the caller | `TryFrom` with a typed error, `peers6` decoded, the remaining unit tests of the Regression Test Strategy added and the T2 test added to the tree, moved to `try_from`; read accessor on `CompactPeerList`; `assert_compact_announce_response` updated. Depends on T3. |
 | T5  | DONE   | Print decoded peers in `tracker-client` (Q5) | DTO with `peers` as address strings, error path for a partial entry, unit tests, README example updated. Depends on T4. |
 | T6  | DONE   | Mutation check, green run, final like-for-like recheck and CLI scenario | The two mutate-then-restore red runs of the Regression Test Strategy recorded in V2; tests green; V1 repeated after the last production change, naming the commit subject (V3); M3 run against a local tracker (V4). Depends on T5. |
-| T7  | IN_PROGRESS | Documentation and close-out | Rustdoc of the new items; spec moved per `create-issue`; tell the tests issue (#3192) that F2 and F3 are decided so its S3 tests can cover the new behavior. |
+| T7  | DONE | Documentation and close-out | Rustdoc of the new items; spec moved per `create-issue`; tell the tests issue (#3192) that F2 and F3 are decided so its S3 tests can cover the new behavior. |
 
 ## Commit Points
 
@@ -271,7 +271,7 @@ Every commit is signed (GPG) with a Conventional Commit message scoped to the pa
 - [ ] Evidence-based implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -285,6 +285,7 @@ Every commit is signed (GPG) with a Conventional Commit message scoped to the pa
 - 2026-12-09 19:36 UTC - Claude Code (Fable 5.2) - PR #3183 merged; issue #3207 created on the maintainer's word; spec moved from `drafts/` to `open/3207-compact-peer-decoding/` - [issue](https://github.com/torrust/torrust-tracker/issues/3207)
 - 2026-12-11 17:50 UTC - Claude Code (Sonnet 5.5) - Implemented T2 to T6: constructors (F2), `TryFrom` with `peers6` and partial-entry error (F3), `tracker-client` compact output (Q5); red runs, green run and CLI scenario recorded in `manual-verification-evidence.md`
 - 2026-12-11 18:45 UTC - Claude Code (Sonnet 5.5) - PR #3238 review round 1 (da2ce7, seven findings): added tests, the README breaking-change bullet, the third mutation run, the probe code, and unticked the acceptance criteria pending task review - [audit](../../../pr-reviews/pr-3238-review/PR-REVIEW.md)
+- 2026-12-11 20:37 UTC - Claude Code (Sonnet 5.5) - PR #3238 merged (`e0395e1d9`, 2026-12-11 20:35 UTC) with `Closes #3207`; issue closed; spec archived from `open/` to `closed/`. The acceptance-criteria checkboxes stay unticked: their task review is not recorded, as da2ce7 noted in [review 6305104200](https://github.com/torrust/torrust-tracker/pull/3238#pullrequestreview-6305104200) (his approval of the final head, recorded in the PR #3238 audit record); the tests issue #3192 now points its F2 and F3 rows at #3207 and PR #3238
 
 ## Acceptance Criteria
 
@@ -335,12 +336,12 @@ above. Every recorded command names its toolchain (stable Rust unless stated).
 
 | AC ID | Status | Evidence |
 | ----- | ------ | -------- |
-| AC1   | TODO   | Implemented, awaiting task review: `CompactPeer` tests in `encoding.rs`; evidence V3 |
-| AC2   | TODO   | Implemented, awaiting task review: `deserialization.rs` tests; evidence V2a, V3 |
-| AC3   | TODO   | Implemented, awaiting task review: `it_should_reject_*` tests; evidence V2b, V3 |
-| AC4   | TODO   | Implemented, awaiting task review: evidence V2a (pre-fix red) and V2b (three mutations red) |
-| AC5   | TODO   | Implemented, awaiting task review: axum-http-server contract tests; evidence V3 |
-| AC6   | TODO   | Implemented, awaiting task review: `output_contract.rs` tests; evidence V4 |
+| AC1   | TODO   | Merged in PR #3238, awaiting task review: `CompactPeer` tests in `encoding.rs`; evidence V3 |
+| AC2   | TODO   | Merged in PR #3238, awaiting task review: `deserialization.rs` tests; evidence V2a, V3 |
+| AC3   | TODO   | Merged in PR #3238, awaiting task review: `it_should_reject_*` tests; evidence V2b, V3 |
+| AC4   | TODO   | Merged in PR #3238, awaiting task review: evidence V2a (pre-fix red) and V2b (three mutations red) |
+| AC5   | TODO   | Merged in PR #3238, awaiting task review: axum-http-server contract tests; evidence V3 |
+| AC6   | TODO   | Merged in PR #3238, awaiting task review: `output_contract.rs` tests; evidence V4 |
 
 ## Risks and Trade-offs
 
@@ -362,13 +363,13 @@ above. Every recorded command names its toolchain (stable Rust unless stated).
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: not needed. The implementation found nothing beyond the spec: the three review rounds only added tests and evidence, recorded in the PR #3238 audit record.
 - If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md`
   in this directory; otherwise add a progress-log entry explaining why none is needed.
 
 ## References
 
 - Related issues: #3192 (the tests issue that recorded F2 and F3); #3198 (the F1 bug)
-- Related PRs: [#3161](https://github.com/torrust/torrust-tracker/pull/3161) (tests spec with the Findings Register)
+- Related PRs: [#3238](https://github.com/torrust/torrust-tracker/pull/3238) (the implementation), [#3161](https://github.com/torrust/torrust-tracker/pull/3161) (tests spec with the Findings Register)
 - Related ADRs: `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
 - BEPs: [BEP 7](https://www.bittorrent.org/beps/bep_0007.html), [BEP 23](https://www.bittorrent.org/beps/bep_0023.html)
