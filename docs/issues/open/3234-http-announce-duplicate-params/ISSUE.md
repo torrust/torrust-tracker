@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: draft
+status: planned
 priority: p3
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/http-announce-duplicate-params/ISSUE.md
-branch: "http-announce-duplicate-params-spec"
+github-issue: 3234
+spec-path: docs/issues/open/3234-http-announce-duplicate-params/ISSUE.md
+branch: "3234-http-announce-duplicate-params-spec"
 related-pr: null
-last-updated-utc: "2026-12-08 19:04"
+last-updated-utc: "2026-12-11 17:44"
 semantic-links:
   skill-links:
     - create-issue
@@ -24,13 +24,13 @@ semantic-links:
     - packages/http-protocol/src/v1/requests/announce.rs
     - packages/http-protocol/src/v1/requests/scrape.rs
     - packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs
-    - docs/issues/drafts/http-announce-duplicate-params/manual-verification-evidence.md
-    - docs/issues/drafts/http-announce-duplicate-params/external-evidence.md
+    - docs/issues/open/3234-http-announce-duplicate-params/manual-verification-evidence.md
+    - docs/issues/open/3234-http-announce-duplicate-params/external-evidence.md
 ---
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Decide what the HTTP announce does with a repeated scalar parameter and pin it with tests
+# Issue #3234 - Reject an HTTP announce that repeats a scalar parameter
 
 ## Goal
 
@@ -339,7 +339,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Notes / Expected Output | Depends on | Verified by |
 | --- | ------ | ---- | ----------------------- | ---------- | ----------- |
-| T1  | IN_PROGRESS | Maintainer decision A, B or C (Q1 to Q4 answered) | A row in the Decision History with the option and the reasons; answers to Q1 to Q4. | None | The row exists |
+| T1  | DONE | Maintainer decision A, B or C (Q1 to Q4 answered) | A row in the Decision History with the option and the reasons; answers to Q1 to Q4. | None | The row exists |
 | T2  | TODO | Scaffolding, then tests, red | First the API scaffolding with no behavior change: `get_param` returns a `Result` that is always `Ok` (still the first value), the new error type and `ParseAnnounceQueryError` variant exist, the authoritative set exists, callers compile; the existing tests stay green. Then every test of the matrix above, each as its own test. The repeat tests compile and fail on behavior (they get `Ok` with the first value); the baseline and unchanged-behavior tests pass. | T1 | `cargo test -p torrust-tracker-http-protocol` compiles; the repeat tests fail for the stated reason |
 | T3  | TODO | `Query` accessor and announce change (A) | `get_param` returns the error on a repeated key, the parser checks the authoritative set before any extractor, all ten extractors (announce `info_hash` included) propagate the error. | T2 | `cargo test -p torrust-tracker-http-protocol` |
 | T4  | TODO | Contract test | Green against a running HTTP tracker. | T3 | `cargo test -p torrust-tracker-axum-http-server` |
@@ -381,10 +381,10 @@ keys in real traffic.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/http-announce-duplicate-params/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Folder-style spec drafted in `docs/issues/drafts/http-announce-duplicate-params/ISSUE.md` (moved to `docs/issues/open/3234-http-announce-duplicate-params/ISSUE.md`)
+- [x] Spec reviewed and approved by user/maintainer (PR #3182, merged 2026-12-09)
+- [x] GitHub issue created and issue number added to this spec (#3234)
+- [x] Spec-only PR merged into `develop` before implementation (PR #3182: the draft and its decision; the move to `open/` is this change)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -402,10 +402,12 @@ keys in real traffic.
 - 2026-12-09 18:29 UTC - Claude Code (Sonnet 5.5) - Maintainer answered Q2 (refuse identical repeats), Q3 (`get_param` fallible, stays public) and Q4 (cover announce `info_hash`). Recorded in the Decision History and the design; all four questions closed.
 - 2026-12-09 18:50 UTC - Claude Code (Sonnet 5.5) - Maintainer asked that every edge case, the ones behind Q2 to Q4 included, has its own unit test. Rewrote the Regression Test Strategy as a case matrix (Q-1 to Q-13, 20 per-parameter tests, P-1 to P-10, S-1 to S-4, C-1 to C-6); AC2, AC3 and T2 follow it. Cases Q-9, Q-10 and S-2 pin behavior of `develop` that was not re-checked while writing the spec; the tests record what it is.
 - 2026-12-09 19:30 UTC - Claude Code (Fable 5.2) - Review round 4 (CodeRabbit): the design names one authoritative parameter set that the parser and the completeness test share, and says what the test does not catch; P-4 and P-5 are no longer left open; P-11 added; T2 starts with API scaffolding so the red tests compile and fail on behavior.
+- 2026-12-11 17:44 UTC - Claude Code (Sonnet 5.5) - The maintainer said to proceed after PR #3182 merged. Created issue #3234 as `josecelano-bot`; it has no Type yet because the bot cannot set one (the maintainer sets Bug). Moved the spec from `drafts/` to `open/3234-...`, filled the frontmatter, retitled it for the decision (the draft title asked the question) and updated the checkpoints and paths. No code yet.
+- 2026-12-11 18:26 UTC - Claude Code (Sonnet 5.5) - Review of PR #3237 (da2ce7, nit): T1 set to `DONE` and AC1 ticked with its evidence, because the Decision History row of 2026-12-09 records option A and Q1 to Q4 are answered.
 
 ## Acceptance Criteria
 
-- [ ] AC1: The Decision History has a row with the maintainer's choice (A, B or C) and the reasons.
+- [x] AC1: The Decision History has a row with the maintainer's choice (A, B or C) and the reasons.
 - [ ] AC2: Every case of the Regression Test Strategy matrix (Q-1 to Q-13, the 20 per-parameter tests, P-1 to P-11, S-1 to S-4, C-1 to C-6) has its own named test; each of the ten parameters is covered with different and with identical values; the refusal names the parameter and no value.
 - [ ] AC3: The contract tests C-1 to C-6 pass, including the refusal of identical repeats (Q2) and of a repeated `info_hash` (Q4).
 - [ ] AC4: A scrape with a repeated `info_hash` still reports every hash (unchanged).
@@ -445,7 +447,7 @@ None planned. The V1 script is in the evidence file as a table of requests.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO                   |          |
+| AC1   | DONE                   | Decision History row of 2026-12-09 (option A; Q2 to Q4 answered) |
 | AC2   | TODO                   |          |
 | AC3   | TODO                   |          |
 | AC4   | TODO                   |          |

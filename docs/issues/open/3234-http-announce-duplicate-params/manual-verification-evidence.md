@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/drafts/http-announce-duplicate-params/ISSUE.md
-last-updated-utc: "2026-12-08 19:04"
+issue-spec: docs/issues/open/3234-http-announce-duplicate-params/ISSUE.md
+last-updated-utc: "2026-12-11 17:44"
 ---
 
 # Manual Verification Evidence
