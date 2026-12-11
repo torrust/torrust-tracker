@@ -42,11 +42,15 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Review 6298818747 (`claude[bot]`) only says that automated review is disabled for fork pull requests: it holds no request, so it has no row. Review 6298889215 (`coderabbitai[bot]`) holds one inline finding.
+Review 6298818747 (`claude[bot]`) only says that automated review is disabled for fork pull requests: it holds no request, so it has no row. Review 6298889215 (`coderabbitai[bot]`) holds one inline finding. Review 6299403467 (`da2ce7`, submitted on head `0cdd9cc51`, later dismissed by a push) holds three inline findings (F2 to F4) and one finding in its body (F5).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3221-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3221-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F3 | review-finding:pr-3221-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F4 | review-finding:pr-3221-f4 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
+| F5 | review-finding:pr-3221-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -63,11 +67,64 @@ Review 6298818747 (`claude[bot]`) only says that automated review is disabled fo
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3221#discussion_r4887978859
 
+### F2 - The Processing Log edits an entry in place and cites a branch commit id
+
+- PR number: 3221
+- Source review ID: 6299403467
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3221#discussion_r4888299280
+- Concern: The round 1 audit commit rewrote the 12:53 log entry in place, although the log is append-only, and the 12:56 entry names the pushed head by a branch commit id instead of a commit subject.
+- Solution: Restored the 12:53 entry to its first text and appended a correction that names the rewritten content and the commit subject the 12:56 entry means. The 12:56 entry itself is not edited, because that would rewrite the log again.
+- Current-tree verification: Compared the 12:53 entry with `git show ba2aac7cf:docs/pr-reviews/pr-3221-review/PR-REVIEW.md`: the same text. Read the appended correction entry.
+- Resolution reference: docs(pr-reviews): [#3219] restore the rewritten log entry of the PR 3221 audit
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F3 - The recorded decisions name no durable source
+
+- PR number: 3221
+- Source review ID: 6299403467
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3221#discussion_r4888299300
+- Concern: Q1 was recorded as decided without saying where, and Q2 to Q4 were left to be confirmed in the review, so the merged spec would keep saying they are pending.
+- Solution: The maintainer answered Q2, Q3 and Q4 in the implementation session after this review was submitted; the commit `docs(issues): [#3219] record the maintainer's decisions for Q2, Q3 and Q4` adds a `Decisions` section and removes the pending wording. The fix commit adds the provenance: no decision was made on GitHub, so there is no comment URL; Q1 came in the session brief, Q2 to Q4 in the session, and the maintainer's `ACK` of a head carrying the section is the confirmation on the forge.
+- Current-tree verification: Read `Open Questions` and its `Decisions` subsection in `docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md`; `grep -n "working decision" ISSUE.md` finds nothing.
+- Resolution reference: docs(issues): [#3219] record where the maintainer's decisions were made
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F4 - T2 says all its tests fail on the derive; two pass there
+
+- PR number: 3221
+- Source review ID: 6299403467
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3221#discussion_r4888299310
+- Concern: The derived `Deserialize` already accepts a valid key and round-trips it, so those two tests are green before T3.
+- Solution: The T2 row and its Commit Points row now name the red tests (every rejection test, the `PeerKey` test and the no-value test) and the two that are already green and kept as guards.
+- Current-tree verification: Read the T2 row of `Implementation Plan` and of `Commit Points` in the spec. The claim about the derive follows from the evidence file: its V2 run shows the derive accepting any string.
+- Resolution reference: docs(issues): [#3219] name which T2 tests are red on the current derive
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F5 - The description covers only the first commit
+
+- PR number: 3221
+- Source review ID: 6299403467
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3221#pullrequestreview-6299403467
+- Concern: The pull request description does not mention the final-recheck change or the audit record.
+- Solution: PENDING
+- Current-tree verification: PENDING
+- Resolution reference: PENDING
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-11 12:53 UTC - Started audit (review 6298889215 arrived at 12:48 UTC). F1 fixed in a local commit, not yet pushed or replied to.
 - 2026-12-11 12:56 UTC - Pushed the fix (head `ba2aac7cf`) and replied on the F1 thread. The thread was already resolved by `coderabbitai[bot]` when read (the bot account cannot resolve: `viewerCanResolve` is `false`).
 - 2026-12-11 13:46 UTC - Correction (F2): the commit `docs(pr-reviews): [#3219] record the reply and resolution of PR 3221 round 1` rewrote the 12:53 entry in place, dropping `, not yet pushed or replied to`; the entry is restored above. The 12:56 entry names the pushed head by a branch commit id; the commit it means is `docs(pr-reviews): [#3219] start the review audit of PR 3221`. That entry is left as written, because the log is append-only.
+- 2026-12-11 13:47 UTC - Round 2: review 6299403467 (`da2ce7`, submitted 2026-12-11 13:25 UTC) triaged into F2 to F5. F2, F3 and F4 fixed in local commits; nothing pushed or replied to yet for this round.
 
 ## Completion Rules
 
