@@ -153,7 +153,7 @@ F1 to F7 come from review 6304199935 of da2ce7 (state `APPROVED` when posted). S
 - Current-tree verification: The ADR has the one-line banner under its title and no other banner paragraph; the 2026-12-02 and 2026-12-03 notes keep their entries in the Amendments section.
 - Resolution reference: docs(adrs): [#3187] collect the ADR banners into one line
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3233#issuecomment-7636648793
 
 ### F9 - The banner paragraphs follow the older per-amendment form and omit the #3173 amendment
 
@@ -166,7 +166,7 @@ F1 to F7 come from review 6304199935 of da2ce7 (state `APPROVED` when posted). S
 - Current-tree verification: `sed -n 24,30p` of the ADR shows the one-line banner; the Amendments section lists the entries of 2026-12-02, 2026-12-03 and the two of 2026-12-11.
 - Resolution reference: docs(adrs): [#3187] collect the ADR banners into one line
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3233#discussion_r4894627271
 
 ### F10 - The pull-request description does not say why the decision still stands
 
@@ -177,9 +177,9 @@ F1 to F7 come from review 6304199935 of da2ce7 (state `APPROVED` when posted). S
 - Concern: The ADR maintenance rule's patch checklist asks the PR description to say why the decision still stands; the Amendments entry says so but the description did not.
 - Solution: Added a paragraph to the PR description: the amendment names the event set in an inventory row and adds the Amendments entry; the rule to reject what the specification does not allow is unchanged, because the empty value is read as allowed by BEP 3, so no tolerance and no register row. The PR body is outside the tree, so the resolution reference is the conversation response that states the edit.
 - Current-tree verification: `gh api repos/torrust/torrust-tracker/pulls/3233 --jq .body` contains the paragraph that starts `Why the decision of the ADR stands`.
-- Resolution reference: pending
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3233#issuecomment-7636648793
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3233#discussion_r4894627271
 
 ### F11 - V3 does not name the code state of its runs and its panic line numbers drifted after the merges
 
@@ -192,7 +192,7 @@ F1 to F7 come from review 6304199935 of da2ce7 (state `APPROVED` when posted). S
 - Current-tree verification: `grep -n 'Code state' docs/issues/open/3187-http-announce-empty-event/manual-verification-evidence.md` finds the line; `grep -n 'assert_eq!(peers.len(), 1' packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs` gives line 577 and the parser test's `try_from` line is 817 at this head.
 - Resolution reference: docs(issues): [#3187] name the code state of the V3 regression runs
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3233#discussion_r4894627553
 
 ### F12 - Review 6305350063 has no audit row or reply
 
@@ -205,7 +205,7 @@ F1 to F7 come from review 6304199935 of da2ce7 (state `APPROVED` when posted). S
 - Current-tree verification: `grep -n '^### F8' docs/pr-reviews/pr-3233-review/PR-REVIEW.md` finds the entry; the validator passes.
 - Resolution reference: docs(pr-reviews): [#3187] add round 2 of the review audit of PR 3233
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3233#issuecomment-7636648793
 
 ## Processing Log
 
@@ -215,6 +215,8 @@ F1 to F7 come from review 6304199935 of da2ce7 (state `APPROVED` when posted). S
 - 2026-12-11 19:11 UTC - Replied on the six threads (F1 to F6), resolved them, and posted the conversation response for F7 (`https://github.com/torrust/torrust-tracker/pull/3233#issuecomment-7631718551`). Refreshed the GraphQL thread data: no unresolved thread. The new head needs new `ACK`s from the maintainer and da2ce7.
 
 - 2026-12-11 21:52 UTC - Round 2: review 6307175085 of da2ce7 (two inline threads and body points) and the unrecorded body point of review 6305350063 added as F8 to F12. The audit row of review 6305350063 was missing until now (late; see F12). Fixes committed locally; replies follow the push.
+
+- 2026-12-11 22:15 UTC - Pushed the round 2 commits, replied on the two threads, posted the conversation response for F8, F10 and F12 (`https://github.com/torrust/torrust-tracker/pull/3233#issuecomment-7636648793`) and resolved both threads. Refreshed the GraphQL thread data: no unresolved thread. The new head needs new `ACK`s.
 
 ## Completion Rules
 
