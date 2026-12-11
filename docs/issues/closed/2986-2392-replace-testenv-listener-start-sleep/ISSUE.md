@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-progress
+status: done
 priority: p3
 epic: 2392
 github-issue: 2986
-spec-path: docs/issues/open/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md
-branch: "2986-verify-testenv-listener-start"
-related-pr: 3220
-last-updated-utc: "2026-12-11 17:23"
+spec-path: docs/issues/closed/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md
+branch: "2986-close-out"
+related-pr: 3229
+last-updated-utc: "2026-12-11 18:19"
 semantic-links:
   skill-links:
     - create-issue
@@ -214,10 +214,10 @@ scope.
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification (none so far)
 - [x] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -259,23 +259,28 @@ scope.
   status table keeps the evidence for the reviewer. V4 now also times the default parallel run
   (no saving, as the spec expected), the evidence file records the loop script and how a pass is
   counted, and its time range was corrected (audit: `docs/pr-reviews/pr-3229-review/PR-REVIEW.md`).
+- 2026-12-11 18:19 UTC - Claude Code (Claude Sonnet 5.5) - Close-out after the merge of PR 3229 (which closes #2986) and of
+  PRs 3150 and 3220: the maintainer reviewed the evidence of both and ACKed them, so the acceptance
+  criteria and the reviewer checkpoint are ticked here, as the close-out of sub-issue 3201 did; the status is
+  `done` and the folder moved to `docs/issues/closed/`. The independent-reply checkpoint is left
+  unchecked because no reviewer received this folder-style specification as a reply file.
 
 ## Acceptance Criteria
 
-- [ ] AC1: The fixed `tokio::time::sleep` in `TestEnv::run_jobs` and its `todo` are gone.
-- [ ] AC2: A comment in `run_jobs` records why the listeners are ready when it returns (or, with
+- [x] AC1: The fixed `tokio::time::sleep` in `TestEnv::run_jobs` and its `todo` are gone.
+- [x] AC2: A comment in `run_jobs` records why the listeners are ready when it returns (or, with
       Options B or C, the readiness wait is bounded by one absolute deadline and fails, not hangs,
       when a listener dies before it is ready).
-- [ ] AC3: A maintained test shows that an event sent right after the environment started is
+- [x] AC3: A maintained test shows that an event sent right after the environment started is
       handled by the listeners.
-- [ ] AC4: 300 runs of a listener-dependent test and 100 runs of the whole tracker-core
+- [x] AC4: 300 runs of a listener-dependent test and 100 runs of the whole tracker-core
       integration binary pass, also under CPU load, with the commands recorded.
-- [ ] AC5: No production code changes, or, if Option C was needed, this spec was updated and
+- [x] AC5: No production code changes, or, if Option C was needed, this spec was updated and
       approved before the production change.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 

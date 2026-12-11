@@ -4,7 +4,7 @@ semantic-links:
     - process-pr-review
   related-artifacts:
     - .claude/skills/process-pr-review/SKILL.md
-    - docs/issues/open/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md
+    - docs/issues/closed/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md
 ---
 
 <!-- skill-link: process-pr-review -->

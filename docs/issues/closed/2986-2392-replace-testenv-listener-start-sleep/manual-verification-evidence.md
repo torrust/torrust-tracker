@@ -1,6 +1,6 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md
+issue-spec: docs/issues/closed/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md
 last-updated-utc: "2026-12-11 17:23"
 ---
 
