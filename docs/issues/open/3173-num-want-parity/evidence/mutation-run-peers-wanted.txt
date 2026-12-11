@@ -1,0 +1,31 @@
+# Mutate-then-restore run of the udp-core conversion table (issue #3173, finding F4 of PR 3223)
+# Mutation: the body of peer_builder::peers_wanted replaced by the old mapping of PeersWanted::from_client_request (a value <= 0 means as many as possible, a positive value is a count), everything else as committed.
+# Command: cargo test -p torrust-tracker-udp-core peer_builder::tests
+# Toolchain: rustc 1.100.1 (20ddd0171 2026-11-25)
+# Captured: 2026-12-11 14:21 UTC. Lines kept as in red-tests-before-the-fix.txt.
+test peer_builder::tests::it_should_accept_a_non_negative_number_of_bytes_left::case_1_zero ... ok
+test peer_builder::tests::it_should_accept_a_non_negative_number_of_bytes_left::case_2_unknown_size_of_libtorrent ... ok
+test peer_builder::tests::it_should_accept_a_non_negative_number_of_bytes_left::case_3_unknown_size_of_transmission ... ok
+test peer_builder::tests::it_should_convert_the_wire_number_of_peers_wanted_into_the_domain_value::case_1_the_default_sentinel ... ok
+test peer_builder::tests::it_should_convert_the_wire_number_of_peers_wanted_into_the_domain_value::case_3_one_peer ... ok
+test peer_builder::tests::it_should_convert_the_wire_number_of_peers_wanted_into_the_domain_value::case_2_zero_peers ... FAILED
+test peer_builder::tests::it_should_convert_the_wire_number_of_peers_wanted_into_the_domain_value::case_4_the_default_cap ... ok
+test peer_builder::tests::it_should_convert_the_wire_number_of_peers_wanted_into_the_domain_value::case_5_above_the_default_cap ... ok
+test peer_builder::tests::it_should_convert_the_wire_number_of_peers_wanted_into_the_domain_value::case_6_the_largest_value ... ok
+test peer_builder::tests::it_should_name_the_field_and_the_value_when_it_refuses_a_number_of_peers_wanted_and_hold_no_source_path ... ok
+test peer_builder::tests::it_should_refuse_a_wire_number_of_peers_wanted_below_the_default_sentinel::case_2_minus_one_hundred ... FAILED
+test peer_builder::tests::it_should_refuse_a_wire_number_of_peers_wanted_below_the_default_sentinel::case_1_just_below_the_default_sentinel ... FAILED
+test peer_builder::tests::it_should_refuse_a_wire_number_of_peers_wanted_below_the_default_sentinel::case_3_the_smallest_value ... FAILED
+thread 'peer_builder::tests::it_should_convert_the_wire_number_of_peers_wanted_into_the_domain_value::case_2_zero_peers' (858158) panicked at packages/udp-core/src/peer_builder.rs:296:9:
+  left: Ok(AsManyAsPossible)
+ right: Ok(Only { amount: 0 })
+thread 'peer_builder::tests::it_should_refuse_a_wire_number_of_peers_wanted_below_the_default_sentinel::case_2_minus_one_hundred' (858170) panicked at packages/udp-core/src/peer_builder.rs:308:9:
+  left: Ok(AsManyAsPossible)
+ right: Err(PeersWantedBelowDefault { value: -100 })
+thread 'peer_builder::tests::it_should_refuse_a_wire_number_of_peers_wanted_below_the_default_sentinel::case_1_just_below_the_default_sentinel' (858169) panicked at packages/udp-core/src/peer_builder.rs:308:9:
+  left: Ok(AsManyAsPossible)
+ right: Err(PeersWantedBelowDefault { value: -2 })
+thread 'peer_builder::tests::it_should_refuse_a_wire_number_of_peers_wanted_below_the_default_sentinel::case_3_the_smallest_value' (858171) panicked at packages/udp-core/src/peer_builder.rs:308:9:
+  left: Ok(AsManyAsPossible)
+ right: Err(PeersWantedBelowDefault { value: -2147483648 })
+test result: FAILED. 21 passed; 4 failed; 0 ignored; 0 measured; 108 filtered out; finished in 0.00s
