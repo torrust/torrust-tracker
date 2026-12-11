@@ -30,7 +30,7 @@ pub const WAIT_TIMEOUT: Duration = Duration::from_secs(5);
 /// to hold at or before the deadline of `timeout`.
 ///
 /// One absolute deadline bounds the whole wait: the awaited reads of `condition` and the sleeps
-/// between polls. `tokio::time::timeout_at` polls the wrapped future before its deadline, so a
+/// between polls. `tokio::time::timeout_at` polls the wrapped future before it checks its deadline, so a
 /// task woken late can see the condition hold after the deadline; the final comparison counts
 /// that as not held.
 pub async fn wait_until<F, Fut>(timeout: Duration, poll_interval: Duration, mut condition: F) -> bool
@@ -509,9 +509,15 @@ mod tests {
     #[tokio::test]
     async fn it_should_not_report_a_condition_that_never_holds() {
         // Arrange and Act
-        let held = wait_until(Duration::from_millis(100), Duration::from_millis(10), || async { false }).await;
+        // The outer timeout turns a poller that lost its deadline into a failed test instead of a hang.
+        let wait = timeout(
+            FINISHES_WITHIN,
+            wait_until(Duration::from_millis(100), Duration::from_millis(10), || async { false }),
+        )
+        .await;
 
         // Assert
+        let held = wait.expect("the wait should give up at its own deadline, not run on");
         assert!(!held, "a condition that never holds should not be reported as held");
     }
 
