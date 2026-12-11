@@ -1,7 +1,7 @@
 mod common;
 
 use common::fixtures::{ephemeral_configuration, remote_client_ip, sample_info_hash, sample_peer};
-use common::test_env::TestEnv;
+use common::test_env::{TestEnv, WAIT_TIMEOUT, wait_until};
 use tokio::time::{Duration, Instant, sleep};
 use tokio_util::sync::CancellationToken;
 use torrust_metrics::label::{LabelName, LabelSet, LabelValue};
@@ -389,25 +389,6 @@ async fn it_should_cancel_every_listener_when_the_environment_is_dropped_without
     );
 }
 
-/// Waits, within one deadline of five seconds, until `condition` holds, and returns whether it
-/// held before the deadline.
-///
-/// The deadline bounds the whole wait, the awaited reads of `condition` included: a condition that
-/// becomes true only after the deadline counts as not held.
-async fn condition_holds_within_deadline<F, Fut>(mut condition: F) -> bool
-where
-    F: FnMut() -> Fut,
-    Fut: std::future::Future<Output = bool>,
-{
-    tokio::time::timeout(Duration::from_secs(5), async {
-        while !condition().await {
-            sleep(Duration::from_millis(10)).await;
-        }
-    })
-    .await
-    .is_ok()
-}
-
 #[tokio::test]
 async fn it_should_make_every_listener_handle_an_event_published_right_after_the_environment_is_started() {
     // Arrange
@@ -442,7 +423,7 @@ async fn it_should_make_every_listener_handle_an_event_published_right_after_the
 
     let swarm_counter_name = MetricName::new("swarm_coordination_registry_torrents_downloads_total");
     let seeder_labels: LabelSet = (LabelName::new("peer_role"), LabelValue::new("seeder")).into();
-    let swarm_statistics_handled = condition_holds_within_deadline(|| async {
+    let swarm_statistics_handled = wait_until(WAIT_TIMEOUT, Duration::from_millis(10), || async {
         test_env
             .swarm_coordination_registry_container
             .stats_repository
@@ -460,7 +441,7 @@ async fn it_should_make_every_listener_handle_an_event_published_right_after_the
         "the swarm statistics listener must count the event published right after the start"
     );
 
-    let in_memory_statistics_handled = condition_holds_within_deadline(|| async {
+    let in_memory_statistics_handled = wait_until(WAIT_TIMEOUT, Duration::from_millis(10), || async {
         test_env
             .tracker_core_container
             .stats_repository
