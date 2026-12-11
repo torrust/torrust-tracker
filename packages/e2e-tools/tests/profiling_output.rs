@@ -4,7 +4,6 @@
 //! (issue #3239), whatever the `trace_filter` of the configuration is.
 
 use std::fs;
-use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -34,7 +33,7 @@ impl ProfilingRun {
 fn run_profiling(trace_filter: &str) -> ProfilingRun {
     let workspace = tempfile::tempdir().expect("a temporary directory for the profiling run");
     let configuration_path = workspace.path().join("tracker.toml");
-    fs::write(&configuration_path, configuration(trace_filter, workspace.path())).expect("write the tracker configuration");
+    fs::write(&configuration_path, configuration(trace_filter)).expect("write the tracker configuration");
 
     let stdout_path = workspace.path().join("stdout.txt");
     let stderr_path = workspace.path().join("stderr.txt");
@@ -84,10 +83,9 @@ fn run_profiling(trace_filter: &str) -> ProfilingRun {
     run
 }
 
-/// A UDP-only tracker on free ports with its database in `directory`.
-fn configuration(trace_filter: &str, directory: &Path) -> String {
-    let database_path = directory.join("sqlite3.db");
-
+/// A UDP-only tracker on free ports. The database path is relative: the child runs in the run's
+/// temporary directory, so the database lands there and the path needs no escaping in TOML.
+fn configuration(trace_filter: &str) -> String {
     format!(
         r#"[metadata]
 app = "torrust-tracker"
@@ -104,15 +102,14 @@ tracker_usage_statistics = false
 
 [core.database]
 driver = "sqlite3"
-path = "{database_path}"
+path = "./sqlite3.db"
 
 [health_check_api]
 bind_address = "127.0.0.1:0"
 
 [[udp_trackers]]
 bind_address = "127.0.0.1:0"
-"#,
-        database_path = database_path.display()
+"#
     )
 }
 
