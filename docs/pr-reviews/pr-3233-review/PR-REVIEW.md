@@ -36,12 +36,12 @@ All findings come from review 6304199935 of da2ce7 (state `APPROVED`, on the hea
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3233-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3233-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3233-f3 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3233-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3233-f5 | da2ce7 | Nit | maintainability | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3233-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3233-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3233-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3233-f3 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3233-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3233-f5 | da2ce7 | Nit | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3233-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3233-f7 | da2ce7 | Nit | formatting | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
 
 ## Finding Details
@@ -57,7 +57,7 @@ All findings come from review 6304199935 of da2ce7 (state `APPROVED`, on the hea
 - Current-tree verification: `grep -n '%s' docs/issues/open/3187-http-announce-empty-event/ISSUE.md` finds only the quoted word inside the correction entry; the 17:32 entry now starts with its date and time.
 - Resolution reference: docs(issues): [#3187] record red and green runs and correct the spec after review
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3233#discussion_r4892605924
 
 ### F2 - "no deviation" does not match the two-commit branch and the completion-review section disagrees with the log
 
@@ -70,7 +70,7 @@ All findings come from review 6304199935 of da2ce7 (state `APPROVED`, on the hea
 - Current-tree verification: `grep -n 'Retrospective:' docs/issues/open/3187-http-announce-empty-event/ISSUE.md` shows `Not needed` with the deviation named; the checkpoint line reads `- [x] Evidence-based implementation completion review recorded`; the correction entry of 19:02 UTC names the wrong statement.
 - Resolution reference: docs(issues): [#3187] record red and green runs and correct the spec after review
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3233#discussion_r4892606268
 
 ### F3 - No red or green regression-test run is recorded in the evidence file
 
@@ -83,7 +83,7 @@ All findings come from review 6304199935 of da2ce7 (state `APPROVED`, on the hea
 - Current-tree verification: `grep -n '^### V3' docs/issues/open/3187-http-announce-empty-event/manual-verification-evidence.md` finds the section; it holds both failing runs (`InvalidParam` for the parser test; `left: 0, right: 1` on the stored peers for the contract test) and both passing runs.
 - Resolution reference: docs(issues): [#3187] record red and green runs and correct the spec after review
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3233#discussion_r4892606672
 
 ### F4 - Frontmatter still describes the spec stage
 
@@ -96,7 +96,7 @@ All findings come from review 6304199935 of da2ce7 (state `APPROVED`, on the hea
 - Current-tree verification: Lines 5, 10 and 11 of `docs/issues/open/3187-http-announce-empty-event/ISSUE.md` read `in-review`, the implementation branch and `3233`.
 - Resolution reference: docs(issues): [#3187] record red and green runs and correct the spec after review
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3233#discussion_r4892607029
 
 ### F5 - Test name says "as no event" but asserts `Some(Event::Empty)`
 
@@ -109,7 +109,7 @@ All findings come from review 6304199935 of da2ce7 (state `APPROVED`, on the hea
 - Current-tree verification: `grep -n 'fn it_should_read_an_empty' packages/http-protocol/src/v1/requests/announce.rs` shows the new name; `cargo test -p torrust-tracker-http-protocol it_should_read_an_empty_event_value` passes (green run recorded in V3 of the evidence file).
 - Resolution reference: test(http-protocol): [#3187] name the event test after the asserted Event::Empty
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3233#discussion_r4892607382
 
 ### F6 - The ADR banner announces the earlier amendments but not this one
 
@@ -122,7 +122,7 @@ All findings come from review 6304199935 of da2ce7 (state `APPROVED`, on the hea
 - Current-tree verification: `grep -n 'Amended on 2026-12-11' docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md` finds it at line 37.
 - Resolution reference: docs(adrs): [#3187] announce the event-row amendment in the ADR banner
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3233#discussion_r4892607695
 
 ### F7 - The body of the fix commit closes a `"` quotation with a backtick
 
@@ -133,13 +133,16 @@ All findings come from review 6304199935 of da2ce7 (state `APPROVED`, on the hea
 - Concern: In the review body: the body of the first commit of the PR (subject: fix(http-protocol), accept the empty event as no event) quotes BEP 3 with a double quote that is closed by a backtick.
 - Solution: No change. The repository keeps intermediate commits and does not rewrite history to correct a commit message (`AGENTS.md`, "Commit history"). The error is in a message and has no effect on the tree.
 - Current-tree verification: `git log --format=%b --grep="accept .event=. as no event"` shows the mismatched quote; no file of the tree is affected.
-- Resolution reference: pending
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3233#issuecomment-7631718551
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3233#issuecomment-7631718551
 
 ## Processing Log
 
 - 2026-12-11 19:00 UTC - Started audit after the maintainer asked about Cameron's review and the inline comments were found: they were first missed because the command that listed them printed nothing, and the PR was reported as ready to merge before this record existed (late start; no reply had been posted yet).
+
+- 2026-12-11 19:07 UTC - Pushed the four commits of round 1 (six fixes and this record) to the fork branch; the pushed head moved from the head that held both `ACK`s.
+- 2026-12-11 19:11 UTC - Replied on the six threads (F1 to F6), resolved them, and posted the conversation response for F7 (`https://github.com/torrust/torrust-tracker/pull/3233#issuecomment-7631718551`). Refreshed the GraphQL thread data: no unresolved thread. The new head needs new `ACK`s from the maintainer and da2ce7.
 
 ## Completion Rules
 
