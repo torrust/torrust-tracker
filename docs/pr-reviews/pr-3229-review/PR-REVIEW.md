@@ -119,7 +119,7 @@ F1 to F4 come from the CodeRabbit review 6303199643 on the first head of the PR,
 - Current-tree verification: Read V2 of the evidence file; the traps and the note are there.
 - Resolution reference: docs(issues): [#2986] answer the second CodeRabbit review of the evidence PR
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3229#discussion_r4891652243
 
 ### F6 - The reply URLs are N/A in the audit
 
@@ -132,7 +132,7 @@ F1 to F4 come from the CodeRabbit review 6303199643 on the first head of the PR,
 - Current-tree verification: Read F1 to F4: each cites its one reply URL; the validator passes (6 rows, 0 failures) at this head.
 - Resolution reference: docs(pr-reviews): [#3229] record the reply URLs of the first review round
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3229#discussion_r4891652673
 
 ## Processing Log
 
@@ -140,6 +140,7 @@ F1 to F4 come from the CodeRabbit review 6303199643 on the first head of the PR,
 
 - 2026-12-11 17:39 UTC - Fixes committed and pushed. Note: I posted the four replies before this commit existed, because the first two commit attempts failed the pre-commit gate (spell check, then markdown lint) and I did not check `git log` before replying; the replies became true when the commit was pushed. Resolved the four threads and recorded the reply URLs.
 - 2026-12-11 17:47 UTC - The push of the reply-URL commit was rejected by GitHub (`remote rejected`), and CodeRabbit's second review (6303545290) arrived against the head before it. Recorded F5 and F6; F6 is the stale point the pending push fixes. Replies and resolution follow the push.
+- 2026-12-11 17:53 UTC - Pushed (the remote head matched before replying), replied on the two comments, resolved the threads and recorded the reply URLs.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
