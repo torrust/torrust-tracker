@@ -9,7 +9,7 @@ github-issue: 3186
 spec-path: docs/issues/closed/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md
 branch: "3186-maintain-adrs-by-amending-or-superseding"
 related-pr: 3228
-last-updated-utc: "2026-12-11 18:38"
+last-updated-utc: "2026-12-11 19:27"
 semantic-links:
   skill-links:
     - create-issue
@@ -189,12 +189,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-11 13:14 UTC - Claude Code (Claude Sonnet 5.5) - The maintainer confirmed decisions 7 and 8 as written and asked for decision 9 (optional `Decision history` section, needed by issue #3175); scope, T1, T2, T3 and AC7 updated.
 - 2026-12-11 13:51 UTC - Claude Code (Claude Sonnet 5.5) - Review of PR #3222 (da2ce7): T1 and T2 carry decision 9 and AC7, the template scope names the `Decision history` placement, `branch:` is the `-spec` branch of PR #3222, and the maintainer's confirmation cites its record comment; see the [audit](../../../pr-reviews/pr-3222-review/PR-REVIEW.md).
 - 2026-12-11 16:21 UTC - Claude Code (Claude Sonnet 5.5) - Implemented T1 to T3 (ADR `20261211161701`, `create-adr` skill 1.1, README, index pointer, template); M1 and M2 recorded in `manual-verification-evidence.md`; `linter all` passes.
-
 - 2026-12-11 17:26 UTC - Claude Code (Claude Sonnet 5.5) - Round 1 (da2ce7, CodeRabbit): the banner goes after the `Status` line, the skill carries the collection of older notes and the start date of the ADR, V1 is redone against the text of ADR `20260716000000`, the acceptance rows return to `TODO` for the task reviewer, the completion review is recorded in `implementation-retrospective.md`; see the [audit](../../../pr-reviews/pr-3228-review/PR-REVIEW.md).
-
 - 2026-12-11 18:09 UTC - Claude Code (Claude Sonnet 5.5) - PR #3228 merged on 2026-12-11 and issue #3186 closed; the spec moved from `docs/issues/open/` to `docs/issues/closed/`. The acceptance verification rows and the two reviewer checkpoints stay open for the task reviewer.
-
-- 2026-12-11 18:38 UTC - Claude Code (Claude Sonnet 5.5) - At the maintainer's request in chat, re-checked AC1 to AC7 against the merged tree (ADR `20261211161701` Agreements 1 to 7, the "Maintaining an ADR" section of `create-adr`, the README, the index and the template) and ticked the acceptance criteria and the two reviewer checkpoints; `linter all` passed in the pre-commit hook of PR 3228 (head `2b93aa4ff`).
+- 2026-12-11 18:38 UTC - Claude Code (Claude Sonnet 5.5) - Re-checked AC1 to AC7 against the merged tree (ADR `20261211161701` Agreements 1 to 7, the "Maintaining an ADR" section of `create-adr`, the README, the index and the template) and ticked the acceptance criteria and the two reviewer checkpoints; `linter all` passed in the pre-commit hook of PR 3228 (head `2b93aa4ff`). This was the implementing agent's check, made after the maintainer asked for it in chat; the records that others can open are the maintainer's [ACK of the merged head of PR 3228](https://github.com/torrust/torrust-tracker/pull/3228#issuecomment-7629640833) and the independent recomputation of AC1 to AC7 by da2ce7 in [review 6305006673 of PR 3243](https://github.com/torrust/torrust-tracker/pull/3243#pullrequestreview-6305006673).
+- 2026-12-11 19:27 UTC - Claude Code (Claude Sonnet 5.5) - Review of PR 3243 (da2ce7): the 18:38 entry now cites the records others can open and says who verified, the blank lines between log entries are removed; see the [audit](../../../pr-reviews/pr-3243-review/PR-REVIEW.md).
 
 ## Acceptance Criteria
 
