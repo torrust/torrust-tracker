@@ -30,6 +30,7 @@ There are currently three console clients available:
 - `check` output: `tracker_client check` now writes one JSON object, `{"results": [...]}`, in both `--format` values. It wrote a top-level array before. `--format text` still means pretty-printed JSON. Read the array from `results`.
 - Terminal: running `tracker_client` with stdout on a terminal is refused. `--help` and `--version` print their text as a JSON record on stderr, not as plain text on stdout.
 - Unrecognized response: when a tracker answers an `http announce` or `http scrape` with a response the client cannot decode, the body is written as an `unrecognized_response` record on stderr and stdout stays empty. It was printed on stdout before. The exit code stays `1`.
+- Compact announce response (issue #3207): `http announce` with a compact response prints `peers` as a list of `ip:port` strings (IPv4 first, then IPv6 in bracket form) and no `peers6` key. It printed `peers` and `peers6` as arrays of byte values before. A response whose `peers` or `peers6` ends with a partial entry now writes an `invalid_compact_peers` record on stderr, leaves stdout empty and exits `1`; it printed the bytes and exited `0` before.
 
 > **Breaking change**: The separate `udp_tracker_client`, `http_tracker_client` and `tracker_checker` binaries were removed (issue #2765). Use the unified `tracker_client` binary with the `udp`, `http` and `check` subcommands instead.
 
@@ -97,6 +98,20 @@ cargo run --bin tracker_client -- http announce http://127.0.0.1:7070 9c38422213
   "peers": []
 }
 ```
+
+A compact announce response (`--compact 1`) prints the decoded peers as `ip:port` strings, IPv4 peers first, then IPv6 peers in bracket form (there is no `peers6` key):
+
+```json
+{
+  "complete": 2,
+  "incomplete": 0,
+  "interval": 120,
+  "min interval": 120,
+  "peers": ["126.0.0.1:8081", "[2001:db8::1]:8082"]
+}
+```
+
+If a peer list ends with a partial entry, the command writes an `invalid_compact_peers` record on stderr, leaves stdout empty and exits with `1`.
 
 `Scrape` request:
 

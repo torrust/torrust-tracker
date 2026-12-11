@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 use torrust_info_hash::InfoHash;
 use torrust_net_primitives::service_binding::ServiceBinding;
-use torrust_tracker_core::announce_handler::{AnnounceHandler, PeersWanted};
+use torrust_tracker_core::announce_handler::AnnounceHandler;
 use torrust_tracker_core::error::{AnnounceError, WhitelistError};
 use torrust_tracker_core::whitelist;
 use torrust_tracker_primitives::peer::PeerAnnouncement;
@@ -87,6 +87,7 @@ impl AnnounceService {
     ///
     /// - Cookie validation fails and `validate_cookie` is `true`.
     /// - `left`, `uploaded` or `downloaded` is negative.
+    /// - `num_want` is negative and is not `-1`.
     /// - The tracker is running in listed mode and the torrent is not in the
     ///   whitelist.
     ///
@@ -107,13 +108,14 @@ impl AnnounceService {
 
         let remote_client_ip = client_socket_addr.ip();
 
+        // Refuse a malformed `num_want` before the whitelist check, so that a bad value is not answered
+        // with whether the torrent is whitelisted (the cookie and the byte counts are checked first).
         let mut peer = peer_builder::from_request(request, &remote_client_ip)?;
+        let peers_wanted = peer_builder::peers_wanted(request.peers_wanted)?;
 
         let info_hash = InfoHash::from(request.info_hash.0);
 
         self.authorize(&info_hash).await?;
-
-        let peers_wanted = PeersWanted::from_client_request(i32::from(request.peers_wanted.0));
 
         let announce_data = self
             .announce_handler
@@ -241,6 +243,7 @@ mod tests {
     use std::sync::Arc;
 
     use mockall::predicate::eq;
+    use rstest::rstest;
     use torrust_clock::clock::Time;
     use torrust_info_hash::InfoHash;
     use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
@@ -254,7 +257,9 @@ mod tests {
     use torrust_tracker_core::whitelist::authorization::WhitelistAuthorization;
     use torrust_tracker_core::whitelist::repository::in_memory::InMemoryWhitelist;
     use torrust_tracker_primitives::peer::Peer;
-    use torrust_tracker_primitives::{AnnounceEvent, ConfigurationInstanceId, Driver, NumberOfBytes, PeerId, ServiceRole};
+    use torrust_tracker_primitives::{
+        AnnounceData, AnnounceEvent, ConfigurationInstanceId, Driver, NumberOfBytes, PeerId, ServiceRole,
+    };
     use torrust_tracker_test_helpers::logging::capture_logs_in_scope;
     use torrust_tracker_udp_protocol::{
         AnnounceActionPlaceholder, AnnounceRequest, ConnectionId, NumberOfPeers, PeerKey, Port, TransactionId,
@@ -595,6 +600,138 @@ mod tests {
                 }
             })
         ));
+    }
+
+    /// Announces `count` other peers, each with its own address and peer id, so that a later announce has a swarm to list.
+    async fn announce_other_peers(fixture: &AnnounceServiceFixture, count: u8) {
+        for n in 0..count {
+            let client = SocketAddr::new(IpAddr::V4(Ipv4Addr::new(203, 0, 113, 100 + n)), 51_000);
+            let mut request = announce_request(valid_connection_id_for(client));
+            request.peer_id = PeerId([n; 20]);
+
+            fixture
+                .service
+                .handle_announce(
+                    client,
+                    server_service_binding(),
+                    &request,
+                    cookie_valid_range(),
+                    VALIDATE_COOKIE,
+                )
+                .await
+                .unwrap();
+        }
+    }
+
+    /// Announces the requesting peer, asking for `num_want` peers on the wire.
+    async fn announce_asking_for(fixture: &AnnounceServiceFixture, num_want: i32) -> Result<AnnounceData, UdpAnnounceError> {
+        let mut request = announce_request(valid_connection_id_for(client_socket_addr()));
+        request.peers_wanted = NumberOfPeers::new(num_want);
+
+        fixture
+            .service
+            .handle_announce(
+                client_socket_addr(),
+                server_service_binding(),
+                &request,
+                cookie_valid_range(),
+                VALIDATE_COOKIE,
+            )
+            .await
+    }
+
+    // Number of peers wanted (`num_want`), issue #3173.
+    //
+    // This is the application layer of the UDP tracker: it turns the wire value into the domain `PeersWanted`
+    // (D3) and refuses what the domain cannot represent. Its counterparts:
+    //
+    // - the wire layer, `packages/udp-protocol`, parses every `i32` and does not narrow it (it follows BEP 15), so the
+    //   negative values are refused here and not there;
+    // - the domain layer, `packages/tracker-core` (`announce_handler`), never receives a negative value and
+    //   limits the response of `PeersWanted::only(0)` to zero peers;
+    // - the HTTP application layer, `packages/http-core`, has the same expectations for `numwant`
+    //   (`it_should_translate_numwant_into_the_number_of_peers_wanted`);
+    // - the parity test of the root crate, `tests/num_want_parity.rs`, compares both protocols from the wire value of each.
+
+    #[tokio::test]
+    async fn it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers() {
+        // Arrange
+        let fixture = AnnounceServiceFixture::public_tracker();
+        announce_other_peers(&fixture, 2).await;
+
+        // Act
+        let announce_data = announce_asking_for(&fixture, 0).await.unwrap();
+
+        // Assert
+        assert_eq!(announce_data.peers, []);
+        assert_eq!(announce_data.stats.complete, 3);
+        assert_eq!(announce_data.stats.incomplete, 0);
+        assert!(
+            fixture
+                .announced_peer_addresses()
+                .await
+                .contains(&SocketAddr::new(client_socket_addr().ip(), PEER_PORT)),
+            "an announce that wants zero peers still registers the peer"
+        );
+    }
+
+    #[rstest]
+    #[case::the_default_sentinel(-1, 2)]
+    #[case::one_peer(1, 1)]
+    #[case::exactly_the_peers_in_the_swarm(2, 2)]
+    #[case::more_than_the_swarm_holds(3, 2)]
+    #[case::the_largest_value(i32::MAX, 2)]
+    #[tokio::test]
+    async fn it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm(
+        #[case] num_want: i32,
+        #[case] expected_peers: usize,
+    ) {
+        // Arrange
+        let fixture = AnnounceServiceFixture::public_tracker();
+        announce_other_peers(&fixture, 2).await;
+
+        // Act
+        let announce_data = announce_asking_for(&fixture, num_want).await.unwrap();
+
+        // Assert
+        assert_eq!(announce_data.peers.len(), expected_peers);
+    }
+
+    #[rstest]
+    #[case::just_below_the_default_sentinel(-2)]
+    #[case::the_smallest_value(i32::MIN)]
+    #[tokio::test]
+    async fn it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_and_not_register_the_peer(
+        #[case] num_want: i32,
+    ) {
+        // Arrange
+        let fixture = AnnounceServiceFixture::public_tracker();
+
+        // Act
+        let result = announce_asking_for(&fixture, num_want).await;
+
+        // Assert
+        assert!(
+            matches!(result, Err(UdpAnnounceError::InvalidAnnounceRequest { .. })),
+            "expected a bad announce request for num_want {num_want}, got {result:?}"
+        );
+        assert!(
+            fixture.announced_peer_addresses().await.is_empty(),
+            "a rejected announce must not register a peer"
+        );
+    }
+
+    #[tokio::test]
+    async fn it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_before_revealing_whether_the_torrent_is_whitelisted()
+     {
+        // Arrange
+        let fixture = AnnounceServiceFixture::listed_tracker_without_whitelisted_torrents();
+
+        // Act
+        let result = announce_asking_for(&fixture, -2).await;
+
+        // Assert
+        assert!(matches!(result, Err(UdpAnnounceError::InvalidAnnounceRequest { .. })));
     }
 
     #[tokio::test]

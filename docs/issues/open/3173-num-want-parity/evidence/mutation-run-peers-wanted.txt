@@ -1,0 +1,49 @@
+# Mutate-then-restore run of the udp-core conversion table (issue #3173, finding F4 of PR 3223)
+# Code state: the tree at the commit "docs(pr-reviews): record the replies and resolutions of PR 3223 round 2 (#3173)", with only the body of peer_builder::peers_wanted replaced by the old mapping of PeersWanted::from_client_request (a value <= 0 means as many as possible, a positive value is a count). The file was restored afterwards (git diff is empty).
+# Command: cargo test -p torrust-tracker-udp-core peer_builder::tests
+# Toolchain: rustc 1.100.1 (20ddd0171 2026-11-25)
+# Captured: 2026-12-11 15:02 UTC. Same filter as red-tests-before-the-fix.txt: the lines of cargo's output that start with the word test, or that hold a panic, an assertion, an expected/got line, a left/right line or the result line; nothing is paraphrased or dropped inside those. The run has 25 tests, 21 passed and 4 failed; the 4 failures are the four lines that end in FAILED (the result line also holds the word).
+
+test peer_builder::tests::it_should_accept_a_non_negative_number_of_bytes_left::case_1_zero ... ok
+test peer_builder::tests::it_should_accept_a_non_negative_number_of_bytes_left::case_2_unknown_size_of_libtorrent ... ok
+test peer_builder::tests::it_should_accept_a_non_negative_number_of_bytes_left::case_3_unknown_size_of_transmission ... ok
+test peer_builder::tests::it_should_convert_the_wire_number_of_peers_wanted_into_the_domain_value::case_1_the_default_sentinel ... ok
+test peer_builder::tests::it_should_carry_the_request_peer_id ... ok
+test peer_builder::tests::it_should_convert_the_wire_number_of_peers_wanted_into_the_domain_value::case_3_one_peer ... ok
+test peer_builder::tests::it_should_convert_the_wire_number_of_peers_wanted_into_the_domain_value::case_4_the_default_cap ... ok
+test peer_builder::tests::it_should_convert_the_wire_number_of_peers_wanted_into_the_domain_value::case_2_zero_peers ... FAILED
+test peer_builder::tests::it_should_convert_the_wire_number_of_peers_wanted_into_the_domain_value::case_5_above_the_default_cap ... ok
+test peer_builder::tests::it_should_convert_the_wire_number_of_peers_wanted_into_the_domain_value::case_6_the_largest_value ... ok
+test peer_builder::tests::it_should_map_each_transfer_counter_to_the_matching_peer_field ... ok
+test peer_builder::tests::it_should_map_each_wire_announce_event_to_the_matching_domain_event::case_1_started ... ok
+test peer_builder::tests::it_should_map_each_wire_announce_event_to_the_matching_domain_event::case_2_stopped ... ok
+test peer_builder::tests::it_should_map_each_wire_announce_event_to_the_matching_domain_event::case_3_completed ... ok
+test peer_builder::tests::it_should_map_each_wire_announce_event_to_the_matching_domain_event::case_4_none ... ok
+test peer_builder::tests::it_should_name_the_field_and_the_value_when_it_refuses_a_number_of_peers_wanted_and_hold_no_source_path ... ok
+test peer_builder::tests::it_should_refuse_a_wire_number_of_peers_wanted_below_the_default_sentinel::case_2_minus_one_hundred ... FAILED
+test peer_builder::tests::it_should_refuse_a_wire_number_of_peers_wanted_below_the_default_sentinel::case_1_just_below_the_default_sentinel ... FAILED
+test peer_builder::tests::it_should_refuse_a_wire_number_of_peers_wanted_below_the_default_sentinel::case_3_the_smallest_value ... FAILED
+test peer_builder::tests::it_should_reject_a_negative_number_of_bytes::case_1_left ... ok
+test peer_builder::tests::it_should_reject_a_negative_number_of_bytes::case_2_left_min ... ok
+test peer_builder::tests::it_should_reject_a_negative_number_of_bytes::case_3_uploaded ... ok
+test peer_builder::tests::it_should_reject_a_negative_number_of_bytes::case_4_downloaded ... ok
+test peer_builder::tests::it_should_stamp_the_peer_with_the_current_time ... ok
+test peer_builder::tests::it_should_use_the_supplied_ip_and_the_request_port_instead_of_the_ip_in_the_request ... ok
+thread 'peer_builder::tests::it_should_convert_the_wire_number_of_peers_wanted_into_the_domain_value::case_2_zero_peers' (1139534) panicked at packages/udp-core/src/peer_builder.rs:296:9:
+assertion `left == right` failed
+  left: Ok(AsManyAsPossible)
+ right: Ok(Only { amount: 0 })
+thread 'peer_builder::tests::it_should_refuse_a_wire_number_of_peers_wanted_below_the_default_sentinel::case_2_minus_one_hundred' (1139546) panicked at packages/udp-core/src/peer_builder.rs:308:9:
+assertion `left == right` failed
+  left: Ok(AsManyAsPossible)
+ right: Err(PeersWantedBelowDefault { value: -100 })
+thread 'peer_builder::tests::it_should_refuse_a_wire_number_of_peers_wanted_below_the_default_sentinel::case_1_just_below_the_default_sentinel' (1139545) panicked at packages/udp-core/src/peer_builder.rs:308:9:
+assertion `left == right` failed
+  left: Ok(AsManyAsPossible)
+ right: Err(PeersWantedBelowDefault { value: -2 })
+thread 'peer_builder::tests::it_should_refuse_a_wire_number_of_peers_wanted_below_the_default_sentinel::case_3_the_smallest_value' (1139547) panicked at packages/udp-core/src/peer_builder.rs:308:9:
+assertion `left == right` failed
+  left: Ok(AsManyAsPossible)
+ right: Err(PeersWantedBelowDefault { value: -2147483648 })
+test result: FAILED. 21 passed; 4 failed; 0 ignored; 0 measured; 108 filtered out; finished in 0.00s
+error: test failed, to rerun pass `-p torrust-tracker-udp-core --lib`

@@ -71,14 +71,20 @@ supersession rules.
 | [20261125175726](20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md) | 2026-11-25 | Tell clients what they can act on and keep failure detail on the server | Client error text of the HTTP tracker, UDP tracker, REST API and health-check API follows three classes (bad request, refused, internal failure): one sentence, no driver text, error tree, type name or server clock, client input echoed only within limits; an internal failure sends a fixed text with the request id and logs the detail; texts are not a contract; amends rule 4 of the errors ADR. |
 | [20261127063102](20261127063102_write_the_daemon_logs_as_json_on_stderr_by_default.md) | 2026-11-27 | Write the daemon logs as JSON on stderr by default | The daemon logs JSON on stderr, with a `kind` on every record; `trace_style` stays, defaulting to `json`, with the text styles as an opt-in; the failure and panic records ignore `trace_filter`. |
 | [20261201093816](20261201093816_use_claude_code_as_the_ai_harness_and_prefer_open_agent_standards.md) | 2026-12-01 | Use Claude Code as the AI harness and prefer open agent standards | Claude Code is the one AI harness and `.github/agents/` is removed; open standards (`AGENTS.md`, Agent Skills) come first, `.claude/agents/` is the one harness-specific place, and harness-specific files only point to the source of truth. |
+| [20261211161701](20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md) | 2026-12-11 | Maintain ADRs by amending in place or superseding | Patch an ADR in place when the decision still stands, logging each patch in an `Amendments` section; write a new ADR when the decision is replaced and mark the old one `Superseded by`. |
 
 ## ADR Lifecycle
 
 An ADR merged into `develop` or `main` is **accepted**. The PR review process is the acceptance
 gate — no explicit `- Status: Accepted` or `- Status: Proposed` header is needed or written.
 
-A `- Status:` header appears in an ADR file only for special terminal states, for example:
+A `- Status:` header appears in an ADR file only for special states, for example:
 
 - `- Status: Superseded by [ADR link]` — this decision has been replaced by a newer ADR.
+- `- Status: Partly superseded by [ADR link]` — a named part has been replaced; the rest stands and
+  can be amended.
 
 Additional states (e.g. `Deprecated`) may be introduced as needed.
+
+To patch or supersede an ADR, see
+[Maintain ADRs by Amending in Place or Superseding](20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md).

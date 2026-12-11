@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-progress
+status: done
 priority: p3
 epic: 2392
 github-issue: 2986
-spec-path: docs/issues/open/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md
-branch: "2986-replace-testenv-listener-start-sleep"
-related-pr: 3220
-last-updated-utc: "2026-12-11 13:28"
+spec-path: docs/issues/closed/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md
+branch: "2986-close-out"
+related-pr: 3229
+last-updated-utc: "2026-12-11 18:19"
 semantic-links:
   skill-links:
     - create-issue
@@ -187,8 +187,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | -- | ------ | ---- | ----------------------- |
 | T1 | DONE | Prove the hypothesis with a test | Add a test in `packages/tracker-core/tests/integration.rs` that starts a `TestEnv` and, right after `started()` returns, publishes a `PeerDownloadCompleted` event on the swarm bus sender, with no announce and no yield (as `number_of_swarm_bus_listeners` does), then waits with a bounded timeout for the effect of each of the three listeners, which all handle that event: the environment has persistence enabled, and the test asserts the swarm statistics listener's effect, the in-memory downloads counter and the persisted global downloads (database and counter, with `wait_for_global_downloads_persisted`). A late subscription in any one of them then fails the test. A swarm publishes that event only for a peer already in the swarm, and `announce_peer_started` ends with a `yield_now()` that lets the listener tasks run, so an announce-based test would stay green for a listener that subscribes late; publishing directly avoids that. The two existing tests that count three receivers right after `started()` show that the listeners are subscribed; this test adds that a listener handles an event published at that moment. It passes with and without the sleep (it guards the contract, it is not a red test). The probe needs two temporary changes together, both reverted: move the subscription inside the spawned task and remove the sleep. With only one of them the 100 ms or the yield hides the late subscription. Record the probe in `manual-verification-evidence.md`. |
 | T2 | DONE | Remove the sleep (Option A) | Delete the sleep and the `todo`; add a comment with the reason (subscription before spawn, 65,536-event buffer). Give `it_should_reset_in_session_completed_downloads_after_a_persistence_free_restart` a bounded wait for the first environment's in-session downloads total before it asserts it (extend the wait helper so its polling loop can wait on one counter: `wait_for_global_downloads_persisted` cannot be reused, because it needs persistence and a persisted total, and that test runs with `database = None` and no persistent listener, so it would panic). If T1 shows the contract is false, stop and update this spec to Option B or C before changing more. |
-| T3 | TODO | Repeated-run evidence | After the design review and the maintainer's review of T1 and T2: 300 runs of a listener-dependent test and 100 runs of the whole tracker-core integration binary, as in #2953, each idle and under CPU load. Record the commands and results. |
-| T4 | TODO | Completion review | Re-review the acceptance criteria against the evidence; record the review in the progress log. |
+| T3 | DONE | Repeated-run evidence | After the design review and the maintainer's review of T1 and T2: 300 runs of a listener-dependent test and 100 runs of the whole tracker-core integration binary, as in #2953, each idle and under CPU load. Record the commands and results. |
+| T4 | DONE | Completion review | Re-review the acceptance criteria against the evidence; record the review in the progress log. |
 
 ## Commit Points
 
@@ -206,18 +206,18 @@ scope.
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted
-- [ ] Spec reviewed and approved by user/maintainer
+- [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created (#2986) and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Spec-only PR merged into `develop` before implementation
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded
+- [x] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification (none so far)
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -247,23 +247,40 @@ scope.
   success after the deadline; the folder was renamed to the subissue convention
   (`2986-2392-...`); `status` and `related-pr` were updated; M4 counts 14 environments (audit:
   `docs/pr-reviews/pr-3220-review/PR-REVIEW.md`).
+- 2026-12-11 17:12 UTC - Claude Code (Claude Sonnet 5.5) - T3 done after the merge of PR 3220: 300 of 300 passes of the
+  listener-dependent test and 100 of 100 of the whole binary, each idle and under 32 busy loops
+  (V2, V3); the single-threaded run fell from 2.83 s to 1.42 s (V4). The loop commands and results
+  are in `manual-verification-evidence.md`.
+- 2026-12-11 17:13 UTC - Claude Code (Claude Sonnet 5.5) - T4 done: acceptance criteria and checkpoints reviewed against the
+  evidence, Q2 answered (no issue for the `yield_now()` calls), no retrospective needed. This PR
+  closes #2986; the spec moves to `closed/` in a close-out PR after the merge.
+- 2026-12-11 17:23 UTC - Claude Code (Claude Sonnet 5.5) - Review round on PR 3229: the acceptance-criteria checkboxes are
+  unticked again, because the author does not tick them (`implement-task`, Boundaries); the
+  status table keeps the evidence for the reviewer. V4 now also times the default parallel run
+  (no saving, as the spec expected), the evidence file records the loop script and how a pass is
+  counted, and its time range was corrected (audit: `docs/pr-reviews/pr-3229-review/PR-REVIEW.md`).
+- 2026-12-11 18:19 UTC - Claude Code (Claude Sonnet 5.5) - Close-out after the merge of PR 3229 (which closes #2986) and of
+  PRs 3150 and 3220: the maintainer reviewed the evidence of both and ACKed them, so the acceptance
+  criteria and the reviewer checkpoint are ticked here, as the close-out of sub-issue 3201 did; the status is
+  `done` and the folder moved to `docs/issues/closed/`. The independent-reply checkpoint is left
+  unchecked because no reviewer received this folder-style specification as a reply file.
 
 ## Acceptance Criteria
 
-- [ ] AC1: The fixed `tokio::time::sleep` in `TestEnv::run_jobs` and its `todo` are gone.
-- [ ] AC2: A comment in `run_jobs` records why the listeners are ready when it returns (or, with
+- [x] AC1: The fixed `tokio::time::sleep` in `TestEnv::run_jobs` and its `todo` are gone.
+- [x] AC2: A comment in `run_jobs` records why the listeners are ready when it returns (or, with
       Options B or C, the readiness wait is bounded by one absolute deadline and fails, not hangs,
       when a listener dies before it is ready).
-- [ ] AC3: A maintained test shows that an event sent right after the environment started is
+- [x] AC3: A maintained test shows that an event sent right after the environment started is
       handled by the listeners.
-- [ ] AC4: 300 runs of a listener-dependent test and 100 runs of the whole tracker-core
+- [x] AC4: 300 runs of a listener-dependent test and 100 runs of the whole tracker-core
       integration binary pass, also under CPU load, with the commands recorded.
-- [ ] AC5: No production code changes, or, if Option C was needed, this spec was updated and
+- [x] AC5: No production code changes, or, if Option C was needed, this spec was updated and
       approved before the production change.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
@@ -280,9 +297,9 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1 | Probe that the new test can fail | Temporarily make both changes of the T1 probe: subscribe inside the spawned task in `run_jobs` and remove the 100 ms sleep (with only the first, the task subscribes during the sleep and the test can pass); run the new test; revert both | The test fails; after the revert it passes | DONE | `manual-verification-evidence.md` section V1 |
-| M2 | Repeated runs of one listener-dependent test, idle and under CPU load | Loop `cargo test -p torrust-tracker-core --test integration <test>` 300 times, once idle and once with a CPU stress process | 300 passes each | TODO | `manual-verification-evidence.md` section V2 |
-| M3 | Repeated runs of the whole binary, idle and under CPU load | Loop the binary 100 times, once idle and once with a CPU stress process | 100 passes each | TODO | `manual-verification-evidence.md` section V3 |
-| M4 | Time saved | Time one full binary run before and after, with `-- --test-threads=1` (the default runs tests in parallel threads, so the saving does not add up, and the two 500 ms `STILL_PENDING_AFTER` tests in `test_env.rs` bound the default time from below) | The single-threaded run is shorter by about 100 ms per started environment (14 environments with the new test of T1, about 1.4 s; measure both runs on the tree that has the new test); a default run shows little or no difference | TODO | `manual-verification-evidence.md` section V4 |
+| M2 | Repeated runs of one listener-dependent test, idle and under CPU load | Loop `cargo test -p torrust-tracker-core --test integration <test>` 300 times, once idle and once with a CPU stress process | 300 passes each | DONE | `manual-verification-evidence.md` section V2 |
+| M3 | Repeated runs of the whole binary, idle and under CPU load | Loop the binary 100 times, once idle and once with a CPU stress process | 100 passes each | DONE | `manual-verification-evidence.md` section V3 |
+| M4 | Time saved | Time one full binary run before and after, with `-- --test-threads=1` (the default runs tests in parallel threads, so the saving does not add up, and the two 500 ms `STILL_PENDING_AFTER` tests in `test_env.rs` bound the default time from below) | The single-threaded run is shorter by about 100 ms per started environment (14 environments with the new test of T1, about 1.4 s; measure both runs on the tree that has the new test); a default run shows little or no difference | DONE | `manual-verification-evidence.md` section V4 |
 
 ### Acceptance Verification
 
@@ -291,7 +308,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | AC1 | DONE | Diff of `test_env.rs`: no `tokio::time::sleep(100ms)` or `todo` left in `run_jobs` |
 | AC2 | DONE | Comment in `run_jobs` (subscription before spawn, 65,536-event buffer) |
 | AC3 | DONE | `it_should_make_every_listener_handle_an_event_published_right_after_the_environment_is_started` (V1) |
-| AC4 | TODO | V2, V3 |
+| AC4 | DONE | V2 (300 of 300 idle, 300 of 300 loaded), V3 (100 of 100 idle, 100 of 100 loaded) |
 | AC5 | DONE | Diff stat: only `tests/` files of tracker-core and docs changed |
 
 ## Risks and Trade-offs
@@ -319,14 +336,21 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
   follow-ups filed and handled outside that EPIC. `epic` stays `null` until the maintainer
   decides; the bot cannot link sub-issues.
 - **Q2.** Should the `yield_now()` calls in the announce helpers get their own issue if the
-  repeated runs show them fragile? Decide from the T3 evidence.
+  repeated runs show them fragile? Decide from the T3 evidence. Answer (2026-12-11 17:13 UTC): no issue.
+  The 800 runs of V2 and V3 (idle and under full CPU load) had no failure, and the tests that
+  announce through those helpers are among the 19 of V3, so the evidence shows no fragility.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: `Not needed`
 - If needed, create `implementation-retrospective.md` from
   `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this directory; otherwise add a progress-log
   entry explaining why none was needed.
+- Review (2026-12-11 17:13 UTC): all five acceptance criteria are met with evidence (the sleep and its `todo` are gone,
+  `run_jobs` records the reason, the T1 test guards the contract and failed 3 of 3 times under the
+  probe, 800 repeated runs passed, only `tests/` files and docs changed). No retrospective was
+  needed: the work matched the spec, the review rounds changed the helper design (one shared
+  deadline-checked poller) but not the approach, and the lessons are in the PR audit records.
 
 ## References
 

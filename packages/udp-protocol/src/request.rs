@@ -312,6 +312,47 @@ mod tests {
         ::pretty_assertions::assert_eq!(request, parsed_request);
     }
 
+    /// Number of peers wanted (`num_want`), issue #3173.
+    ///
+    /// This is the UDP wire layer. BEP 15 gives `num_want` as a signed 32-bit integer and lists only `-1` (the
+    /// default), so the parser does not narrow the type: every `i32` comes out as it went in, the values below `-1`
+    /// included. Refusing them is the job of the application layer, not of this one; see
+    /// `it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_and_not_register_the_peer` in
+    /// `packages/udp-core/src/services/announce.rs`. The HTTP counterpart, which cannot carry a sign at all, is
+    /// `it_should_fail_if_the_numwant_param_is_not_an_unsigned_32_bit_integer` in `packages/http-protocol`.
+    #[test]
+    fn it_should_parse_every_value_of_the_peers_wanted_field_unchanged() {
+        for num_want in [i32::MIN, -2, -1, 0, 1, 74, 75, i32::MAX] {
+            // Arrange
+            let request = Request::from(AnnounceRequest {
+                connection_id: ConnectionId(I64::new(0)),
+                action_placeholder: AnnounceActionPlaceholder::default(),
+                transaction_id: TransactionId(I32::new(0)),
+                info_hash: InfoHash([0x11; 20]),
+                peer_id: PeerId([0x2d; 20]),
+                bytes_downloaded: NumberOfBytes(I64::new(0)),
+                bytes_uploaded: NumberOfBytes(I64::new(0)),
+                bytes_left: NumberOfBytes(I64::new(0)),
+                event: AnnounceEvent::Started.into(),
+                ip_address: std::net::Ipv4Addr::UNSPECIFIED.into(),
+                key: PeerKey::new(0),
+                peers_wanted: NumberOfPeers(I32::new(num_want)),
+                port: Port::new(std::num::NonZeroU16::new(6881).unwrap()),
+            });
+            let mut bytes = Vec::new();
+            request.write_bytes(&mut bytes).unwrap();
+
+            // Act
+            let parsed_request = Request::parse_bytes(&bytes, usize::MAX).unwrap();
+
+            // Assert
+            let Request::Announce(announce) = parsed_request else {
+                panic!("expected an announce request, got {parsed_request:?}");
+            };
+            assert_eq!(i32::from(announce.peers_wanted.0), num_want);
+        }
+    }
+
     #[quickcheck]
     fn it_should_preserve_scrape_request_when_encoded_and_parsed(request: ScrapeRequest) -> TestResult {
         // Arrange

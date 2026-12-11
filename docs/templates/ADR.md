@@ -36,6 +36,19 @@ Optional sub-sections:
 
 YYYY-MM-DD
 
+## Decision history
+
+Optional. Add it only when the decision was answered several times: an append-only table with one
+row per answer (date, where it was decided, the answer, why it was given, why it replaced the
+earlier one). Place it immediately before `## Amendments`.
+
+## Amendments
+
+Optional. Add it the first time the ADR is patched in place, with a banner under the title:
+`> Amended: see [Amendments](#amendments).` (after the `Status` line when there is one). One entry per patch, oldest first: UTC date, issue or
+PR, what changed, why. Place it immediately before `## References`, or last when the ADR has no
+`## References`. See the [`create-adr` skill](../../.claude/skills/create-adr/SKILL.md#maintaining-an-adr).
+
 ## References
 
 Links to related issues, PRs, ADRs, and external documentation.

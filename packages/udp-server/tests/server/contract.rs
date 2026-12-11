@@ -165,7 +165,7 @@ mod receiving_an_announce_request {
     use torrust_tracker_test_helpers::{configuration, logging};
     use torrust_tracker_udp_protocol::{
         AnnounceActionPlaceholder, AnnounceEvent, AnnounceRequest, ConnectionId, InfoHash, NumberOfBytes, NumberOfPeers, PeerKey,
-        Port, TransactionId,
+        Port, Response, TransactionId,
     };
     use torrust_tracker_udp_server::statistics::metrics::Metrics;
 
@@ -210,6 +210,16 @@ mod receiving_an_announce_request {
         port: u16,
         info_hash: torrust_info_hash::InfoHash,
     ) -> AnnounceRequest {
+        build_announce_request_wanting(tx_id, c_id, port, info_hash, 1)
+    }
+
+    fn build_announce_request_wanting(
+        tx_id: TransactionId,
+        c_id: ConnectionId,
+        port: u16,
+        info_hash: torrust_info_hash::InfoHash,
+        num_want: i32,
+    ) -> AnnounceRequest {
         AnnounceRequest {
             connection_id: ConnectionId(c_id.0),
             action_placeholder: AnnounceActionPlaceholder::default(),
@@ -222,7 +232,7 @@ mod receiving_an_announce_request {
             event: AnnounceEvent::Started.into(),
             ip_address: Ipv4Addr::UNSPECIFIED.into(),
             key: PeerKey::new(0i32),
-            peers_wanted: NumberOfPeers(1i32.into()),
+            peers_wanted: NumberOfPeers(num_want.into()),
             port: Port(port.into()),
         }
     }
@@ -248,6 +258,123 @@ mod receiving_an_announce_request {
         let info_hash = random_info_hash();
 
         assert_send_and_get_announce(tx_id, c_id, info_hash, &client).await;
+
+        env.stop().await;
+    }
+
+    async fn send_and_get_announce_wanting(
+        tx_id: TransactionId,
+        c_id: ConnectionId,
+        info_hash: torrust_info_hash::InfoHash,
+        client: &UdpTrackerClient,
+        num_want: i32,
+    ) -> Response {
+        let announce_request = build_announce_request_wanting(
+            tx_id,
+            c_id,
+            client.client.socket.local_addr().unwrap().port(),
+            info_hash,
+            num_want,
+        );
+
+        client.send(announce_request.into()).await.unwrap();
+        client.receive().await.unwrap()
+    }
+
+    // Number of peers wanted (`num_want`), issue #3173. The HTTP counterparts, in
+    // `packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs`,
+    // are `should_return_no_peers_but_the_swarm_counts_when_numwant_is_zero` and
+    // `should_fail_when_the_numwant_param_is_invalid`.
+
+    #[tokio::test]
+    async fn it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers() {
+        logging::setup();
+
+        // Arrange
+        let cfg = configuration::ephemeral();
+        let core_config = Arc::new(cfg.core.clone());
+        let udp_tracker_config = Arc::new(cfg.udp_trackers.unwrap()[0].clone());
+        let env = torrust_tracker_udp_server::testing::environment::Started::new(&core_config, &udp_tracker_config).await;
+        let first_client = UdpTrackerClient::new(env.bind_address(), DEFAULT_UDP_TIMEOUT).await.unwrap();
+        let second_client = UdpTrackerClient::new(env.bind_address(), DEFAULT_UDP_TIMEOUT).await.unwrap();
+        let tx_id = TransactionId::new(123);
+        let first_connection_id = send_connection_request(tx_id, &first_client).await;
+        let second_connection_id = send_connection_request(tx_id, &second_client).await;
+        let info_hash = random_info_hash();
+        assert_send_and_get_announce(tx_id, first_connection_id, info_hash, &first_client).await;
+
+        // Act
+        let response = send_and_get_announce_wanting(tx_id, second_connection_id, info_hash, &second_client, 0).await;
+
+        // Assert
+        let Response::AnnounceIpv4(announce_response) = response else {
+            panic!("expected an IPv4 announce response, got {response:?}");
+        };
+        assert_eq!(announce_response.peers, []);
+        assert_eq!(announce_response.fixed.seeders.0.get(), 2);
+        assert_eq!(announce_response.fixed.leechers.0.get(), 0);
+
+        env.stop().await;
+    }
+
+    #[tokio::test]
+    async fn it_should_return_the_other_peers_when_the_client_wants_the_default_number_of_peers() {
+        logging::setup();
+
+        // Arrange
+        let cfg = configuration::ephemeral();
+        let core_config = Arc::new(cfg.core.clone());
+        let udp_tracker_config = Arc::new(cfg.udp_trackers.unwrap()[0].clone());
+        let env = torrust_tracker_udp_server::testing::environment::Started::new(&core_config, &udp_tracker_config).await;
+        let first_client = UdpTrackerClient::new(env.bind_address(), DEFAULT_UDP_TIMEOUT).await.unwrap();
+        let second_client = UdpTrackerClient::new(env.bind_address(), DEFAULT_UDP_TIMEOUT).await.unwrap();
+        let tx_id = TransactionId::new(123);
+        let first_connection_id = send_connection_request(tx_id, &first_client).await;
+        let second_connection_id = send_connection_request(tx_id, &second_client).await;
+        let info_hash = random_info_hash();
+        assert_send_and_get_announce(tx_id, first_connection_id, info_hash, &first_client).await;
+
+        // Act: -1 is the BEP 15 default
+        let response = send_and_get_announce_wanting(tx_id, second_connection_id, info_hash, &second_client, -1).await;
+
+        // Assert
+        let Response::AnnounceIpv4(announce_response) = response else {
+            panic!("expected an IPv4 announce response, got {response:?}");
+        };
+        assert_eq!(announce_response.peers.len(), 1);
+
+        env.stop().await;
+    }
+
+    #[tokio::test]
+    async fn it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_with_a_message_that_names_the_field_and_holds_no_source_path()
+     {
+        logging::setup();
+
+        // Arrange
+        let cfg = configuration::ephemeral();
+        let core_config = Arc::new(cfg.core.clone());
+        let udp_tracker_config = Arc::new(cfg.udp_trackers.unwrap()[0].clone());
+        let env = torrust_tracker_udp_server::testing::environment::Started::new(&core_config, &udp_tracker_config).await;
+        let client = UdpTrackerClient::new(env.bind_address(), DEFAULT_UDP_TIMEOUT).await.unwrap();
+        let tx_id = TransactionId::new(123);
+        let connection_id = send_connection_request(tx_id, &client).await;
+
+        for num_want in [-2, i32::MIN] {
+            // Act
+            let response = send_and_get_announce_wanting(tx_id, connection_id, random_info_hash(), &client, num_want).await;
+
+            // Assert
+            let message = get_error_response_message(&response)
+                .unwrap_or_else(|| panic!("expected an error response for num_want {num_want}, got {response:?}"));
+            assert_names_no_source_path(&message);
+            assert!(
+                message.starts_with("Invalid announce request:")
+                    && message.contains("num_want")
+                    && message.contains(&num_want.to_string()),
+                "{message:?}"
+            );
+        }
 
         env.stop().await;
     }

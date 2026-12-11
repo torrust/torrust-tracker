@@ -234,13 +234,21 @@ impl AnnounceHandler {
 }
 
 /// Specifies how many peers a client wants in the announce response.
+///
+/// The type holds only values the tracker understands, so it has no case for a malformed request. The delivery
+/// layers build it from the wire value and refuse what does not fit: `udp-core` refuses a `num_want` below `-1`
+/// (`peer_builder::peers_wanted`), and `http-protocol` parses `numwant` as an unsigned integer. A request for
+/// zero peers is valid on both protocols: the announce is processed (the peer is registered, or removed on
+/// `stopped`) and the response holds no peers, only the swarm counts.
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub enum PeersWanted {
-    /// Request as many peers as possible (default behavior).
+    /// Request as many peers as possible: as many as the tracker allows per announce, which is
+    /// `max_peers_per_announce` (default behavior).
     #[default]
     AsManyAsPossible,
 
-    /// Request a specific number of peers.
+    /// Request a specific number of peers. `Only { amount: 0 }` requests no peers. An amount above
+    /// `max_peers_per_announce` is capped when the response is built, never refused.
     Only { amount: usize },
 }
 
@@ -251,20 +259,6 @@ impl PeersWanted {
     #[must_use]
     pub const fn only(amount: u32) -> Self {
         Self::Only { amount: amount as usize }
-    }
-
-    /// Constructs a `PeersWanted` from a raw client-supplied value.
-    ///
-    /// A value of `0` or negative means "as many as possible";
-    /// any positive value is stored as-is and capped at the tracker limit
-    /// when the crate-private `limit` method is called.
-    #[must_use]
-    pub const fn from_client_request(value: i32) -> Self {
-        if value <= 0 {
-            Self::AsManyAsPossible
-        } else {
-            Self::only(value.unsigned_abs())
-        }
     }
 
     /// Returns the effective number of peers to return, capped at `max_peers`.
@@ -634,6 +628,90 @@ mod tests {
                     );
                 }
 
+                // Number of peers wanted, issue #3173.
+                //
+                // This is the domain layer. `PeersWanted` can only hold what the domain understands (as many as
+                // possible, or a count, `0` included), so there is no negative case to test here: a negative wire
+                // value is refused by the delivery layer before it gets here. Its counterparts are the conversion
+                // tests in `packages/udp-core/src/services/announce.rs` (UDP refuses the values below `-1` there) and
+                // the translation test in `packages/http-core/src/services/announce.rs` (`numwant` to `PeersWanted`).
+
+                #[tokio::test]
+                async fn it_should_return_no_peers_but_register_the_peer_and_count_the_swarm_when_zero_peers_are_wanted() {
+                    let ephemeral = public_tracker_configuration();
+                    let (announce_handler, _scrape_handler) = initialize_handlers(&ephemeral.config).await;
+
+                    for mut previously_announced_peer in [sample_peer_1(), sample_peer_2()] {
+                        announce_handler
+                            .handle_announcement(
+                                &sample_info_hash(),
+                                &mut previously_announced_peer,
+                                &peer_ip(),
+                                None,
+                                &PeersWanted::AsManyAsPossible,
+                            )
+                            .await
+                            .unwrap();
+                    }
+
+                    // `sample_peer_2` and `sample_peer_3` share a port, and the announce handler gives both the same
+                    // source IP, so they would be one peer. Use another port for the third.
+                    let mut peer = sample_peer_3();
+                    peer.peer_addr.set_port(8083);
+                    let announce_data = announce_handler
+                        .handle_announcement(&sample_info_hash(), &mut peer, &peer_ip(), None, &PeersWanted::only(0))
+                        .await
+                        .unwrap();
+
+                    assert_eq!(announce_data.peers, []);
+                    assert_eq!(announce_data.stats.complete + announce_data.stats.incomplete, 3);
+                }
+
+                #[tokio::test]
+                async fn it_should_remove_the_peer_and_return_no_peers_when_a_stopped_announce_wants_zero_peers() {
+                    let ephemeral = public_tracker_configuration();
+                    let (announce_handler, _scrape_handler) = initialize_handlers(&ephemeral.config).await;
+
+                    let mut previously_announced_peer = sample_peer_1();
+                    announce_handler
+                        .handle_announcement(
+                            &sample_info_hash(),
+                            &mut previously_announced_peer,
+                            &peer_ip(),
+                            None,
+                            &PeersWanted::AsManyAsPossible,
+                        )
+                        .await
+                        .unwrap();
+
+                    let mut leaving_peer = sample_peer_3();
+                    announce_handler
+                        .handle_announcement(
+                            &sample_info_hash(),
+                            &mut leaving_peer,
+                            &peer_ip(),
+                            None,
+                            &PeersWanted::AsManyAsPossible,
+                        )
+                        .await
+                        .unwrap();
+
+                    leaving_peer.event = torrust_tracker_primitives::AnnounceEvent::Stopped;
+                    let announce_data = announce_handler
+                        .handle_announcement(
+                            &sample_info_hash(),
+                            &mut leaving_peer,
+                            &peer_ip(),
+                            None,
+                            &PeersWanted::only(0),
+                        )
+                        .await
+                        .unwrap();
+
+                    assert_eq!(announce_data.peers, []);
+                    assert_eq!(announce_data.stats.complete + announce_data.stats.incomplete, 1);
+                }
+
                 mod it_should_update_the_swarm_stats_for_the_torrent {
 
                     use crate::announce_handler::PeersWanted;
@@ -768,29 +846,6 @@ mod tests {
             }
 
             #[test]
-            fn it_should_convert_the_peers_wanted_number_from_i32_via_from_client_request() {
-                // Negative. It should return the maximum (AsManyAsPossible)
-                let peers_wanted = PeersWanted::from_client_request(-1i32);
-                assert_eq!(peers_wanted.limit(MAX_PEERS), MAX_PEERS);
-
-                // Zero. It should return the maximum (AsManyAsPossible)
-                let peers_wanted = PeersWanted::from_client_request(0i32);
-                assert_eq!(peers_wanted.limit(MAX_PEERS), MAX_PEERS);
-
-                // Greater than the maximum. It should be capped at limit time
-                let peers_wanted = PeersWanted::from_client_request(maximum_as_i32() + 1);
-                assert_eq!(peers_wanted.limit(MAX_PEERS), MAX_PEERS);
-
-                // The maximum
-                let peers_wanted = PeersWanted::from_client_request(maximum_as_i32());
-                assert_eq!(peers_wanted.limit(MAX_PEERS), MAX_PEERS);
-
-                // Smaller than the maximum
-                let peers_wanted = PeersWanted::from_client_request(maximum_as_i32() - 1);
-                assert_eq!(i32::try_from(peers_wanted.limit(MAX_PEERS)).unwrap(), maximum_as_i32() - 1);
-            }
-
-            #[test]
             fn it_should_cap_only_peers_wanted_at_limit_time() {
                 // Zero — returns 0 (explicit request for zero peers)
                 let peers_wanted = PeersWanted::only(0u32);
@@ -807,11 +862,6 @@ mod tests {
                 // Smaller than the maximum
                 let peers_wanted = PeersWanted::only(maximum_as_u32() - 1);
                 assert_eq!(i32::try_from(peers_wanted.limit(MAX_PEERS)).unwrap(), maximum_as_i32() - 1);
-            }
-
-            #[test]
-            fn it_should_want_only_one_peer_when_the_client_asks_for_one() {
-                assert_eq!(PeersWanted::from_client_request(1), PeersWanted::only(1));
             }
         }
 

@@ -233,12 +233,12 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | ---- | ----------------------- |
 | T0  | DONE   | Analyse and reproduce F2 and F3 | `manual-verification-evidence.md` V1, outcome Reproduced. |
 | T1  | DONE   | Maintainer answers Q1 to Q5 | Answered 2026-12-09; recorded in Design Decisions. |
-| T2  | TODO   | Write the pre-fix regression test and record the red run | The one test the old API can express (IPv4 and IPv6 entries through `DeserializedCompactParsed::from`, both peers expected), run against the old code; its code, verbatim, and its failing output in V2. The failing test itself is not committed here: it enters the tree in T4, where it passes. Depends on T1. |
-| T3  | TODO   | Fix F2 in `encoding.rs` | `from_ipv4_bytes(&[u8; 6])` and `from_ipv6_bytes(&[u8; 18])` added with their unit tests, `new_from_bytes` removed (Q1), and its one caller in `deserialization.rs` moved to `from_ipv4_bytes` so the workspace compiles at this commit (the conversion is still `From` and still ignores `peers6` until T4); doc comments updated. Depends on T2. |
-| T4  | TODO   | Fix F3 in `deserialization.rs` and update the caller | `TryFrom` with a typed error, `peers6` decoded, the remaining unit tests of the Regression Test Strategy added and the T2 test added to the tree, moved to `try_from`; read accessor on `CompactPeerList`; `assert_compact_announce_response` updated. Depends on T3. |
-| T5  | TODO   | Print decoded peers in `tracker-client` (Q5) | DTO with `peers` as address strings, error path for a partial entry, unit tests, README example updated. Depends on T4. |
-| T6  | TODO   | Mutation check, green run, final like-for-like recheck and CLI scenario | The two mutate-then-restore red runs of the Regression Test Strategy recorded in V2; tests green; V1 repeated after the last production change, naming the commit subject (V3); M3 run against a local tracker (V4). Depends on T5. |
-| T7  | TODO   | Documentation and close-out | Rustdoc of the new items; spec moved per `create-issue`; tell the tests issue (#3192) that F2 and F3 are decided so its S3 tests can cover the new behavior. |
+| T2  | DONE   | Write the pre-fix regression test and record the red run | The one test the old API can express (IPv4 and IPv6 entries through `DeserializedCompactParsed::from`, both peers expected), run against the old code; its code, verbatim, and its failing output in V2. The failing test itself is not committed here: it enters the tree in T4, where it passes. Depends on T1. |
+| T3  | DONE   | Fix F2 in `encoding.rs` | `from_ipv4_bytes(&[u8; 6])` and `from_ipv6_bytes(&[u8; 18])` added with their unit tests, `new_from_bytes` removed (Q1), and its one caller in `deserialization.rs` moved to `from_ipv4_bytes` so the workspace compiles at this commit (the conversion is still `From` and still ignores `peers6` until T4); doc comments updated. Depends on T2. |
+| T4  | DONE   | Fix F3 in `deserialization.rs` and update the caller | `TryFrom` with a typed error, `peers6` decoded, the remaining unit tests of the Regression Test Strategy added and the T2 test added to the tree, moved to `try_from`; read accessor on `CompactPeerList`; `assert_compact_announce_response` updated. Depends on T3. |
+| T5  | DONE   | Print decoded peers in `tracker-client` (Q5) | DTO with `peers` as address strings, error path for a partial entry, unit tests, README example updated. Depends on T4. |
+| T6  | DONE   | Mutation check, green run, final like-for-like recheck and CLI scenario | The two mutate-then-restore red runs of the Regression Test Strategy recorded in V2; tests green; V1 repeated after the last production change, naming the commit subject (V3); M3 run against a local tracker (V4). Depends on T5. |
+| T7  | IN_PROGRESS | Documentation and close-out | Rustdoc of the new items; spec moved per `create-issue`; tell the tests issue (#3192) that F2 and F3 are decided so its S3 tests can cover the new behavior. |
 
 ## Commit Points
 
@@ -263,14 +263,14 @@ Every commit is signed (GPG) with a Conventional Commit message scoped to the pa
 - [x] Folder-style spec drafted in `docs/issues/drafts/compact-peer-decoding/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer (PR #3183, ACK on `d3e5b5328`, merged 2026-12-09)
 - [x] GitHub issue created and issue number added to this spec (#3207)
-- [ ] Spec moved to `docs/issues/open/` and merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Spec moved to `docs/issues/open/` and merged into `develop` before implementation
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Spec progress is up to date before each commit
+- [x] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
@@ -283,6 +283,8 @@ Every commit is signed (GPG) with a Conventional Commit message scoped to the pa
 - 2026-12-09 18:57 UTC - Claude Code (Fable 5.2) - Review round 4 (CodeRabbit, one finding): M3 creates `.tmp` first - [audit](../../../pr-reviews/pr-3183-review/PR-REVIEW.md)
 - 2026-12-09 19:17 UTC - Claude Code (Fable 5.2) - Review round 5 (CodeRabbit, one finding): the commit points state the test state of T2, T3 and T4; no commit holds a failing test - [audit](../../../pr-reviews/pr-3183-review/PR-REVIEW.md)
 - 2026-12-09 19:36 UTC - Claude Code (Fable 5.2) - PR #3183 merged; issue #3207 created on the maintainer's word; spec moved from `drafts/` to `open/3207-compact-peer-decoding/` - [issue](https://github.com/torrust/torrust-tracker/issues/3207)
+- 2026-12-11 17:50 UTC - Claude Code (Sonnet 5.5) - Implemented T2 to T6: constructors (F2), `TryFrom` with `peers6` and partial-entry error (F3), `tracker-client` compact output (Q5); red runs, green run and CLI scenario recorded in `manual-verification-evidence.md`
+- 2026-12-11 18:45 UTC - Claude Code (Sonnet 5.5) - PR #3238 review round 1 (da2ce7, seven findings): added tests, the README breaking-change bullet, the third mutation run, the probe code, and unticked the acceptance criteria pending task review - [audit](../../../pr-reviews/pr-3238-review/PR-REVIEW.md)
 
 ## Acceptance Criteria
 
@@ -301,11 +303,11 @@ Every commit is signed (GPG) with a Conventional Commit message scoped to the pa
 - [ ] AC6 (Q5): `tracker_client http announce` with a compact response prints `peers` as a list of
       socket-address strings (IPv4 then IPv6) and no `peers6` key; with a trailing partial entry it
       writes a diagnostic to stderr and exits non-zero. The non-compact output is unchanged.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated (rustdoc of the new public items; `console/tracker-client/README.md`
+- [x] Documentation is updated (rustdoc of the new public items; `console/tracker-client/README.md`
       compact example)
 
 ## Verification Plan
@@ -323,8 +325,8 @@ Every commit is signed (GPG) with a Conventional Commit message scoped to the pa
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1 | Reproduce F2 and F3 before the fix | Throwaway test at the public API, run with `cargo test -p torrust-tracker-http-protocol --test probe_tmp -- --nocapture` | Panic at lengths 0 and 5; IPv6 peer and stray bytes lost | DONE | `manual-verification-evidence.md` section V1 |
-| M2 | Like-for-like recheck after the last production change | Same test adapted to the new API, run with two inputs: (1) valid entries, one IPv4 in `peers` and one IPv6 in `peers6`; (2) the V1 input, with 3 stray bytes after the IPv4 entry | (1) no panic, both peers returned; (2) no panic, the typed error that names `peers`, its length and the entry size (Q4) | TODO | `manual-verification-evidence.md` section V3 |
-| M3 | `tracker-client` prints decoded compact peers | Run the tracker locally. Create the output folder with `mkdir -p .tmp` (it is git-ignored and may not exist). Announce a first peer on its own port: `cargo run -p torrust-tracker-client --bin tracker_client -- http announce http://127.0.0.1:7070 <info-hash> --port 8081 > .tmp/announce-first.json`. Then announce with the default port (17548) and ask for a compact response: the same command with `--compact 1`, no `--port`, and stdout redirected to `.tmp/announce-compact.json`. Stdout must be redirected: the client refuses to run when stdout is a terminal. The ports must differ, because the tracker leaves the requesting address out of the list. Copy both JSON results into the evidence file | `.tmp/announce-compact.json` holds JSON whose `peers` list contains the first peer as an address string ending in `:8081`, and no `peers6` key. An empty `peers` list is a failed scenario, not a pass | TODO | `manual-verification-evidence.md` section V4 |
+| M2 | Like-for-like recheck after the last production change | Same test adapted to the new API, run with two inputs: (1) valid entries, one IPv4 in `peers` and one IPv6 in `peers6`; (2) the V1 input, with 3 stray bytes after the IPv4 entry | (1) no panic, both peers returned; (2) no panic, the typed error that names `peers`, its length and the entry size (Q4) | DONE | `manual-verification-evidence.md` section V3 |
+| M3 | `tracker-client` prints decoded compact peers | Run the tracker locally. Create the output folder with `mkdir -p .tmp` (it is git-ignored and may not exist). Announce a first peer on its own port: `cargo run -p torrust-tracker-client --bin tracker_client -- http announce http://127.0.0.1:7070 <info-hash> --port 8081 > .tmp/announce-first.json`. Then announce with the default port (17548) and ask for a compact response: the same command with `--compact 1`, no `--port`, and stdout redirected to `.tmp/announce-compact.json`. Stdout must be redirected: the client refuses to run when stdout is a terminal. The ports must differ, because the tracker leaves the requesting address out of the list. Copy both JSON results into the evidence file | `.tmp/announce-compact.json` holds JSON whose `peers` list contains the first peer as an address string ending in `:8081`, and no `peers6` key. An empty `peers` list is a failed scenario, not a pass | DONE | `manual-verification-evidence.md` section V4 |
 
 Notes: the probe is a temporary test, not a maintained one; the maintained tests are the unit tests
 above. Every recorded command names its toolchain (stable Rust unless stated).
@@ -333,12 +335,12 @@ above. Every recorded command names its toolchain (stable Rust unless stated).
 
 | AC ID | Status | Evidence |
 | ----- | ------ | -------- |
-| AC1   | TODO   | {test/log/PR link} |
-| AC2   | TODO   | {test/log/PR link} |
-| AC3   | TODO   | {test/log/PR link} |
-| AC4   | TODO   | {test/log/PR link} |
-| AC5   | TODO   | {test/log/PR link} |
-| AC6   | TODO   | {test/log/PR link} |
+| AC1   | TODO   | Implemented, awaiting task review: `CompactPeer` tests in `encoding.rs`; evidence V3 |
+| AC2   | TODO   | Implemented, awaiting task review: `deserialization.rs` tests; evidence V2a, V3 |
+| AC3   | TODO   | Implemented, awaiting task review: `it_should_reject_*` tests; evidence V2b, V3 |
+| AC4   | TODO   | Implemented, awaiting task review: evidence V2a (pre-fix red) and V2b (three mutations red) |
+| AC5   | TODO   | Implemented, awaiting task review: axum-http-server contract tests; evidence V3 |
+| AC6   | TODO   | Implemented, awaiting task review: `output_contract.rs` tests; evidence V4 |
 
 ## Risks and Trade-offs
 

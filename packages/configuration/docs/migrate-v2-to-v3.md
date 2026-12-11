@@ -353,10 +353,18 @@ empty password: loading rejects missing and empty network database passwords.
 **Subissue**: #1987 — Use peer IP from the HTTP announce `ip` parameter
 
 V3 adds `use_ip_from_query_string` to each `[[http_trackers]]` entry. It
-defaults to `false`. With the default, absent or empty `ip` parameters use the
-normal address-resolution path and a non-empty `ip` value is rejected. When
-enabled, a non-empty `ip` must be an IPv4 or IPv6 literal and becomes the peer
-address; DNS names and invalid values are always rejected.
+defaults to `false`. With the default, an absent `ip` parameter uses the
+normal address-resolution path and any `ip` value is rejected, a valid IPv4 or
+IPv6 literal included. When enabled, an `ip` value must be an IPv4 or IPv6
+literal and becomes the peer address. Under either setting an empty `ip=`, a
+DNS name and any other value that is not an IP literal are rejected with a
+failure reason.
+
+**Change against the released `v3.0.0`**: the released `v3.0.0` reads no `ip`
+parameter, so a client that sends one is accepted there. This version rejects
+a non-empty `ip` with the default setting, and always rejects an empty `ip=`.
+A client that sends `ip` to a tracker that has `use_ip_from_query_string`
+disabled must stop sending it.
 
 ```toml
 [[http_trackers]]
@@ -369,15 +377,17 @@ client to register an arbitrary IP in the peer list. Leave it disabled for
 public or untrusted deployments; use it only in a controlled deployment that
 requires this BEP 3 compatibility behaviour.
 
-For an accepted non-empty query IP, the precedence is:
+For an announce that is accepted, the peer address is:
 
-1. The query `ip` literal when the setting is enabled.
-2. The listener `network.external_ip` for a loopback connection.
-3. The rightmost `X-Forwarded-For` address when
-   `network.on_reverse_proxy = true`.
-4. The direct connection address.
+1. The query `ip` literal, when the setting is enabled and the parameter is
+   present.
+2. Otherwise the resolved client address: the rightmost `X-Forwarded-For`
+   address when `network.on_reverse_proxy = true`, else the direct connection
+   address.
+3. When that resolved address is a loopback address and the listener sets
+   `network.external_ip`, `network.external_ip` replaces it.
 
-An absent or empty `ip` preserves steps 2–4.
+An absent `ip` uses steps 2 and 3.
 
 ## Step 11: Keep announce intervals within `2147483647` seconds
 

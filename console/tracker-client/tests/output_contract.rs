@@ -264,3 +264,38 @@ fn it_should_report_an_unrecognized_http_response_on_stderr_and_leave_stdout_emp
         assert_eq!(records[1]["error"]["kind"], "runtime_failure", "command {command:?}");
     }
 }
+
+#[test]
+fn it_should_print_the_decoded_peers_of_a_compact_http_announce_response() {
+    let body = b"d8:completei1e10:incompletei0e8:intervali120e12:min intervali60e5:peers6:\x7f\x00\x00\x01\x1f\x90e";
+    let (url, server) = serve_once(body);
+
+    let output = tracker_client(&["http", "announce", &url, "9c38422213e30bff212b30c360d26f9a02136422"])
+        .output()
+        .expect("tracker_client should run");
+    server.join().expect("fake tracker should finish");
+
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(
+        stdout_text(&output).trim(),
+        r#"{"complete":1,"incomplete":0,"interval":120,"min interval":60,"peers":["127.0.0.1:8080"]}"#
+    );
+}
+
+#[test]
+fn it_should_report_a_compact_http_announce_response_with_a_partial_peer_entry_and_leave_stdout_empty() {
+    let body = b"d8:completei1e10:incompletei0e8:intervali120e12:min intervali60e5:peers9:\x7f\x00\x00\x01\x1f\x90\x01\x02\x03e";
+    let (url, server) = serve_once(body);
+
+    let output = tracker_client(&["http", "announce", &url, "9c38422213e30bff212b30c360d26f9a02136422"])
+        .output()
+        .expect("tracker_client should run");
+    server.join().expect("fake tracker should finish");
+
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(stdout_text(&output), "");
+    let records = stderr_records(&output);
+    assert_eq!(records.len(), 2, "{records:?}");
+    assert_eq!(records[0]["kind"], "invalid_compact_peers");
+    assert_eq!(records[1]["error"]["kind"], "runtime_failure");
+}
