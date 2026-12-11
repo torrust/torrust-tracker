@@ -50,6 +50,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F4 | review-finding:pr-3225-f4 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3225-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3225-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F7 | review-finding:pr-3225-f7 | da2ce7 | Nit | documentation | RE_RAISE_OF:F3 | FIXED | RESOLVED |
+| F8 | review-finding:pr-3225-f8 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3225-f9 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3225-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -61,7 +65,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3225#discussion_r4889195738
 - Concern: Both output-contract ADRs exclude the `profiling` binary by name, and the contract's spec lists this `println!` as out of scope; the logging ADR classifies only the daemon as `no-stdout-result`. The spec's claims that the line violates the ADR, that (b) needs an amendment, and the bug classification do not hold; the PR and commit bodies repeat the premise.
 - Solution: The spec now cites both exclusions and the contract spec, restates the motive as consistency (the binary already installs the shared JSON logger), re-weighs (b) as allowed without amendment, keeps (a) on consistency grounds, and is reclassified `issue-type: task` with the bug sections marked not applicable. The PR body is corrected; the first commit's body keeps the old premise (history is not rewritten) and the fix commit's body says so.
-- Current-tree verification: `grep -n "excluded from the" docs/adrs/20260519000000_define_global_cli_output_contract.md` matches line 121; `grep -n "issue-type" docs/issues/drafts/profiling-stdout-shutdown-message/ISSUE.md` prints `task`; `grep -c "violates the ADR" docs/issues/drafts/profiling-stdout-shutdown-message/ISSUE.md` prints `0`.
+- Current-tree verification: `grep -n "excluded from the" docs/adrs/20260519000000_define_global_cli_output_contract.md` matches line 120 (the sentence spans lines 120-121); `grep -n "issue-type" docs/issues/drafts/profiling-stdout-shutdown-message/ISSUE.md` prints `task`; `grep -c "violates the ADR" docs/issues/drafts/profiling-stdout-shutdown-message/ISSUE.md` prints `0`.
 - Resolution reference: docs(issues): rework the profiling stdout spec after review round 1
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3225#discussion_r4890928537
@@ -131,10 +135,63 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3225#issuecomment-7627853908
 
+### F7 - A bare `main.rs` reference remains
+
+- PR number: 3225
+- Source review ID: 6303143301
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3225#discussion_r4891233653
+- Concern: The sentence on the level still says "as in `main.rs`"; the F3 check `grep -c "src/main.rs"` did not match the bare name.
+- Solution: The sentence now reads "as in `report_shutdown` (`src/app.rs:196`)".
+- Current-tree verification: `grep -n "main.rs" docs/issues/drafts/profiling-stdout-shutdown-message/ISSUE.md` matches only the round-2 progress-log entry.
+- Resolution reference: docs(issues): apply the review round 2 nits to the profiling stdout spec
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F8 - valgrind and flamegraph do not share stdout
+
+- PR number: 3225
+- Source review ID: 6303143301
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3225#discussion_r4891233664
+- Concern: The Decision says `valgrind` and `flamegraph` share stdout with the tracker; valgrind writes on stderr (`docs/profiling.md:119-121`).
+- Solution: Dropped the clause: the sentence now says only that stdout carries nothing from the tracker.
+- Current-tree verification: `grep -c "share with their own" docs/issues/drafts/profiling-stdout-shutdown-message/ISSUE.md` prints `0`.
+- Resolution reference: docs(issues): apply the review round 2 nits to the profiling stdout spec
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F9 - Follow-up issues should be limited to programs the contract covers
+
+- PR number: 3225
+- Source review ID: 6303143301
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3225#discussion_r4891233669
+- Concern: The out-of-scope item asks the implementer to file issues for any tracker process writing on stdout, a leftover of the earlier premise; the contract exempts `profiling`, benchmarks, examples and tests.
+- Solution: The item now limits a follow-up issue to a program the output contract covers whose stdout breaks its contract class, citing the amendment lines 41-48, and says exempt programs get no issue.
+- Current-tree verification: Inspection of the Out of Scope section of the spec.
+- Resolution reference: docs(issues): apply the review round 2 nits to the profiling stdout spec
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F10 - The audit cites line 121 instead of 120
+
+- PR number: 3225
+- Source review ID: 6303143301
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3225#discussion_r4891233676
+- Concern: The F1 verification says the grep matches line 121; it matches line 120.
+- Solution: The F1 verification now says line 120 (the sentence spans lines 120-121).
+- Current-tree verification: `grep -n "excluded from the" docs/adrs/20260519000000_define_global_cli_output_contract.md` prints line 120.
+- Resolution reference: docs(pr-reviews): [#3225] record the review round 2 audit
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-11 16:48 UTC - Started audit for review 6300567283 (da2ce7, CHANGES_REQUESTED). Review 6300125146 (`claude[bot]`) is not from a listed reviewer and is not processed; the CodeRabbit comment 7623193210 is a rate-limit notice with no findings.
 - 2026-12-11 16:53 UTC - Pushed the fix and audit commits, edited the PR title and body (F6), replied on and resolved the five threads (F1-F5), and posted the consolidated response for review 6300567283.
+- 2026-12-11 17:18 UTC - Started round 2: review 6303143301 (da2ce7, APPROVED) with four nits F7-F10. F7 re-raises F3, whose check had missed the bare `main.rs`. The maintainer posted `ACK 3080fe0b49dd79509013e06d3499afc83b717906` before this round; the round-2 commits make that ACK stale.
 
 ## Completion Rules
 
