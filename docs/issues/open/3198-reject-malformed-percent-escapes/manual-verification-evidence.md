@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3198-reject-malformed-percent-escapes/ISSUE.md
-last-updated-utc: "2026-12-08 19:30"
+last-updated-utc: "2026-12-11 18:37"
 ---
 
 <!-- cspell:ignore digitse -->
@@ -252,49 +252,65 @@ maintainer's review of these tests.
 ### V2 - Final like-for-like recheck (after the fix)
 
 - Goal: repeat the five steps of V1 unchanged against the fixed build.
-- Date and time (UTC): 2026-12-11 17:37.
-- Artifact under test: the `torrust-tracker` binary built from the fix commit `fix(http-protocol): [#3198] reject malformed percent escapes in info_hash and peer_id` of branch
-  `3198-reject-malformed-percent-escapes` (the last production change), dev profile, `rustc 1.100.1 (20ddd0171 2026-11-25)`.
-  The same loopback configuration and addresses as V1 (`127.0.0.1:17070`), the tracker stopped with `SIGINT` after the run.
+- Date and time (UTC): 2026-12-11 18:35:37 for all six requests (one script, one request after the other, each
+  step started after the previous one had finished; the clock of the record has a resolution of one second, so the
+  order is the order of the list below). An earlier run of the same steps at 17:37 on the build before the rebase onto
+  `develop` gave the same answers; this is the run recorded here, made on the build that the pull request carries.
+- Artifact under test: the `torrust-tracker` binary built from the branch `3198-reject-malformed-percent-escapes` at
+  the head that includes the fix commit `fix(http-protocol): [#3198] reject malformed percent escapes in info_hash and peer_id` and no later production change, dev profile,
+  `rustc 1.100.1 (20ddd0171 2026-11-25)`. The same loopback configuration and addresses as V1 (`127.0.0.1:17070`), the
+  tracker stopped with `SIGINT` after the run.
 - Status: `DONE`. Outcome: **Fixed** (the expected refusals were observed, like for like).
 
 #### Observed Result
 
-`$B` is `http://127.0.0.1:17070` and `$PA` is `-qB00000000000000001`; the commands are those of V1.
+`$B` is `http://127.0.0.1:17070` and `$PA` is `-qB00000000000000001`. The commands are those of V1, with `-i` added to
+every one so that the status line is part of the evidence. Every answer has the status line `HTTP/1.1 200 OK`; the
+body follows.
 
-- Step 1 (announce, `info_hash=%zzaaaaaaaaaaaaaaaaa`): status `200` and a bencoded refusal, no peer stored:
+- Step 1, announce with `info_hash=%zzaaaaaaaaaaaaaaaaa` (the command of V1 step 1): the body is a refusal, no peer
+  stored:
 
   ```text
   d14:failure reason130:Invalid announce request: invalid param value %zzaaaaaaaaaaaaaaaaa for info_hash: a '%' must be followed by two hexadecimal digitse
   ```
 
-- Step 2 (scrape of the correctly escaped `%25zzaaaaaaaaaaaaaaaaa`): an entry for that info-hash with `complete` `0`, so
-  the earlier step 1 did not file a peer under it (in V1 it answered `complete` `1`):
+- Step 2, scrape of the correctly escaped `%25zzaaaaaaaaaaaaaaaaa` (the command of V1 step 2), run after step 1: an entry
+  for that info-hash with `complete` `0`, so step 1 did not file a peer under it (in V1 it answered `complete` `1`):
 
   ```text
   d5:filesd20:%zzaaaaaaaaaaaaaaaaad8:completei0e10:downloadedi0e10:incompletei0eeee
   ```
 
-- Step 3 (announce, `peer_id=aaaaaaaaaaaaaaaaaaa%`):
+- Step 3, announce with `peer_id=aaaaaaaaaaaaaaaaaaa%` (the command of V1 step 3):
 
   ```text
   d14:failure reason128:Invalid announce request: invalid param value aaaaaaaaaaaaaaaaaaa% for peer_id: a '%' must be followed by two hexadecimal digitse
   ```
 
-- Step 4 (control, `ip=%zz`): unchanged from V1:
+- Step 4, the control with `ip=%zz` (the command of V1 step 4), unchanged from V1:
 
   ```text
   d14:failure reason76:Invalid announce request: malformed percent encoding or invalid UTF-8 for ipe
   ```
 
-- Step 5 (scrape, `info_hash=%zzaaaaaaaaaaaaaaaaa`):
+- Step 5, scrape with `info_hash=%zzaaaaaaaaaaaaaaaaa` (the command of V1 step 5):
 
   ```text
   d14:failure reason128:Invalid scrape request: invalid param value %zzaaaaaaaaaaaaaaaaa for info_hash: a '%' must be followed by two hexadecimal digitse
   ```
 
-- Added control: a valid announce with the escaped info-hash of the examples is still answered as a success
-  (`complete` `1`, `interval` `120`), so well-formed requests are unaffected.
+- Added control, a valid announce with the escaped info-hash of the examples of the rustdoc, run last:
+
+  ```bash
+  curl -s -i "$B/announce?info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&peer_id=$PA&port=6881&uploaded=0&downloaded=0&left=0&compact=0"
+  ```
+
+  ```text
+  d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peerslee
+  ```
+
+  It is still answered as a success (`complete` `1`, `interval` `120`), so well-formed requests are unaffected.
 
 #### Conclusion
 
