@@ -214,7 +214,7 @@ started_at 2026-12-11T18:39:14Z, completed_at 2026-12-11T18:42:28Z
 ```
 
 The job ran on the merge that GitHub builds of the head with `develop` as it was then, as its
-first log line shows. An earlier run of the same job, on the previous head `b72fde873`
+first log line shows. An earlier run of the same job, on the head the pull request had before it was rebased onto `develop`
 (<https://github.com/torrust/torrust-tracker/actions/runs/48829660424/job/150152599954>), also
 concluded `success`; that was the first run of the job on GitHub. The run on `develop` for the
 merge commit of the pull request had not started when this was written (job 150319716198, queued).

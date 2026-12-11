@@ -147,8 +147,8 @@ semantic-links:
 ### 2026-12-11 21:42 UTC - task-reviewer (close-out review: AC4 and the skill fix)
 
 - Invocation scope: only what changed since the entry of 14:17 UTC: the hosted result of the `msrv`
-  job (AC4), the post-merge claim in section V5, and the commit `b1c654391` (`docs: [#2183] stop the
-  update-dependencies workflow when the first cargo update fails`). Other criteria were not re-reviewed.
+  job (AC4), the post-merge claim in section V5, and the commit `docs: [#2183] stop the
+  update-dependencies workflow when the first cargo update fails`. Other criteria were not re-reviewed.
 - Inputs: section V5 of `manual-verification-evidence.md`, `evidence/ci-msrv-job-pr-3226.txt`,
   the `msrv` job of `.github/workflows/testing.yaml`, the "Job shape" section of `ISSUE.md`, and
   read-only GitHub API output (GET only) for runs 48845110602, 48829660424 and 48880285416 and jobs
@@ -163,7 +163,7 @@ semantic-links:
     "1.98-x86_64-unknown-linux-gnu installed - rustc 1.98.1 (48a229cea 2026-09-01)"; line 393 runs
     `cargo check --locked --workspace --all-targets --all-features`; line 1373 "Finished `dev`
     profile ... in 2m 52s"; 493 lines are Compiling or Checking. Matches.
-  - Run 48829660424: head `b72fde873`, attempt 2, `MSRV` job 150152599954 conclusion `success`
+  - Run 48829660424: the head of the pull request before its rebase onto `develop`, attempt 2, `MSRV` job 150152599954 conclusion `success`
     (17:18:15Z to 17:21:45Z). Matches. That it was "the first run of the job on GitHub" was not
     checked beyond this run.
   - `msrv` job against Job shape: no `needs`; key read by the anchored `sed` and `head -1`; toolchain
@@ -176,7 +176,7 @@ semantic-links:
     status `queued`, conclusion null. At the time of this read (about 21:40 UTC) it was still queued.
     The statement in V5 is what GitHub shows; the run has no result yet, so no claim about it can be
     made. State: PENDING for that run only; it is not a condition of AC4.
-  - Commit `b1c654391`: `set -o pipefail` now stands before the first `cargo update` in the Quick
+  - The commit `docs: [#2183] stop the update-dependencies workflow when the first cargo update fails`: `set -o pipefail` now stands before the first `cargo update` in the Quick
     Reference code block (SKILL.md line 61 area) and before it in Step 2 (line 161 area), and was
     removed from before the dry run; the added text says to stop if the update fails; the metadata
     version is 1.8 (was 1.7). The only other `cargo update` of the workflow code blocks is the dry
