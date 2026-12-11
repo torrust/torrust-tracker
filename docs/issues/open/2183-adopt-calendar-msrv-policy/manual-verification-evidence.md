@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md
-last-updated-utc: "2026-12-11 14:12"
+last-updated-utc: "2026-12-11 14:19"
 ---
 
 # Manual Verification Evidence
@@ -159,7 +159,7 @@ results of M3 and M4 are met.
 
 #### Observed Result
 
-220 hits when the sweep ran, before this document and the retrospective were added. By kind:
+219 hits when the sweep ran, before this document and the retrospective were added. By kind:
 
 - The root manifest pin and the `rust-version.workspace = true` inheritance line of each of the
   37 manifests.
@@ -172,7 +172,8 @@ results of M3 and M4 are met.
   ("MSRV 1.88"), which say what the floor was when they were written.
 - The `derive_more::Constructor` comments and `#[allow]` reasons that call the locked
   `derive_more` release "MSRV-compatible", in `primitives`, `http-protocol`, `axum-http-server`,
-  `axum-rest-api-server` and `udp-server`: 26 lines, the category the specification expects.
+  `axum-rest-api-server` and `udp-server`: 24 lines (the specification counted 26 when it was last
+  verified), the category the specification expects.
 - The `MSRV` entry in `project-words.txt` and the evidence path in `cspell.json`.
 
 #### Conclusion

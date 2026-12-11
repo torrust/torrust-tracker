@@ -39,7 +39,7 @@ it. The workspace compiles on 1.98 with the unchanged `Cargo.lock`
    commit.
 4. **Evidence text files fail the spell check.** Captured Cargo output holds crate names the
    dictionary does not know. The issue's `evidence/*.txt` path was added to the ignore list in
-   `cspell.json`, as five other issue folders do.
+   `cspell.json`, as seven other issue folders do.
 
 ## Root Cause
 

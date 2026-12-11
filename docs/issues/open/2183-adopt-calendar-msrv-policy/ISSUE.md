@@ -9,7 +9,7 @@ github-issue: 2183
 spec-path: docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md
 branch: "2183-adopt-calendar-msrv-policy"
 related-pr: null
-last-updated-utc: "2026-12-11 14:12"
+last-updated-utc: "2026-12-11 14:19"
 semantic-links:
   skill-links:
     - create-issue
@@ -195,8 +195,8 @@ Record a justified no-change decision in the task's evidence without creating an
 - [x] Manual verification scenarios executed and recorded (status + evidence)
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer reports recorded in issue-local `agent-review-reports.md` when reviewers received this folder-style specification
+- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Independent reviewer reports recorded in issue-local `agent-review-reports.md` when reviewers received this folder-style specification
 - [ ] Committer verified spec progress is up to date before commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
@@ -214,22 +214,23 @@ Record a justified no-change decision in the task's evidence without creating an
 - 2026-12-11 14:00 UTC - Implementer - T2 done. Recomputed on 2026-12-11 from the GitHub releases API for `rust-lang/rust` ([`evidence/rust-release-dates.txt`](evidence/rust-release-dates.txt)): three calendar months before today is 2026-09-11; 1.98.0 (2026-08-20) is the newest `1.N.0` on or before it, and 1.99.0 (2026-10-01) is not, so the pin is `1.98`. Set `rust-version = "1.98"` in the root `Cargo.toml`. `git grep -c 'rust-version.workspace = true' -- '*/Cargo.toml' 'Cargo.toml'` lists 37 manifests, which is the 37 packages of `cargo metadata --no-deps`, and only the root manifest declares a literal. `git diff --exit-code Cargo.lock` exits `0` after `cargo metadata --locked`. `cargo update --dry-run` with the old floor ([`evidence/cargo-update-dry-run-floor-1.88.txt`](evidence/cargo-update-dry-run-floor-1.88.txt)) and the new one ([`evidence/cargo-update-dry-run-floor-1.98.txt`](evidence/cargo-update-dry-run-floor-1.98.txt)): the raise frees `uuid` 1.26.1 to 1.29.3 and adds `parking_lot` 0.13.0 with `lock_api` 0.5.0 and `parking_lot_core` 0.10.0. With the new floor the output equals that of `cargo update --dry-run --ignore-rust-version` ([`evidence/cargo-update-dry-run-ignore-rust-version.txt`](evidence/cargo-update-dry-run-ignore-rust-version.txt)) except for its `Locking` line, so the floor holds nothing back. No dependency is updated by this issue.
 - 2026-12-11 14:03 UTC - Implementer - Discovery in T2, not anticipated by this plan: Clippy reads `rust-version` and enables the lints whose suggested replacement needs a newer Rust. With the pin at `1.98` the pedantic lints `duration_suboptimal_units` and `map_unwrap_or` needed changes at 19 sites in 10 source files (`Duration::from_secs(900)` to `Duration::from_mins(15)`, `.map(..).unwrap_or_default()` to `.map_or_default(..)`), so `linter all` failed on the one-line raise. The fixes are in the same commit as the raise, because with the pin at `1.88` the new forms would trip `incompatible_msrv`. `linter clippy` passes on stable and `cargo +nightly clippy` with the same flags exits `0`. The evidence text files are excluded from the spell check in `cspell.json`, as other issue folders do.
 - 2026-12-11 14:12 UTC - Implementer - T3 to T6 done: the `msrv` job is in `testing.yaml`; the prose statements are aligned (the PGO draft also moved to the v1 frontmatter, which the frontmatter check required); the recomputation step is in the `update-dependencies` skill, with the held list reported through the dependency-update PR template, and both release processes link to it; the five manual scenarios are `DONE` in [`manual-verification-evidence.md`](manual-verification-evidence.md); the completion review is in [`implementation-retrospective.md`](implementation-retrospective.md). The acceptance criteria are left for the reviewer to tick.
+- 2026-12-11 14:19 UTC - Implementer - Independent task review recorded in [`agent-review-reports.md`](agent-review-reports.md): every criterion passes. Its findings are addressed: the recomputation step of the `update-dependencies` skill now names the two documents that repeat the number (`AGENTS.md` and the `setup-dev-environment` skill), so a later raise does not leave them stale; the ADR says that each published package version carries its floor on crates.io; two counts in the evidence and the retrospective are corrected. The reviewer also noted that the `cargo machete` baseline in the Out of Scope list is out of date on `develop`; this change adds no dependency, so it is left as found.
 
 ## Acceptance Criteria
 
-- [ ] AC1: A repository-wide ADR in `docs/adrs/` states the calendar rule with its three-month window, its dated computation, alternatives A to G, the recomputation moments, the security exception, the condition for reconsidering the window, and the consequences, and is registered with a row in `docs/adrs/index.md`.
-- [ ] AC2: `[workspace.package] rust-version` equals the value the rule computes on the day the change lands, recomputed rather than copied from this specification, and the computation is recorded in the progress log.
-- [ ] AC3: Every workspace member still inherits the floor through `rust-version.workspace = true`, and no member declares a floor of its own.
-- [ ] AC4: `.github/workflows/testing.yaml` contains an MSRV job that derives the toolchain from `Cargo.toml` rather than from a duplicated literal, introduces no `uses:` reference this repository does not already pin, and passes on the floor toolchain.
-- [ ] AC5: No live prose reference to the MSRV disagrees with the manifest, evidenced by a `git grep -n -i -e msrv -e rust-version` sweep excluding `docs/issues/closed/`, whose remaining hits are manifest inheritance lines, historical records, statements that now agree with the pin, the `derive_more::Constructor` comments and `#[allow]` reasons that call the locked `derive_more` release "MSRV-compatible", and the `MSRV` entry in `project-words.txt`.
-- [ ] AC6: The deferred split-policy note is gone from `AGENTS.md`, replaced by the rule and a link to the ADR, and the ADR records that it supersedes the follow-up #1787 deferred.
-- [ ] AC7: The recomputation procedure is documented at the moments the policy names, in the `update-dependencies` skill, in the tracker release process and in the workspace package release process, each stating what to do when the recomputed value is not higher than the pin and when it is higher, and both release processes carry every raise made since the previous release into their record, also when the recomputation is a no-op; the `update-dependencies` skill also lists the dependencies the floor is holding back and states the security exception.
-- [ ] AC8: `Cargo.lock` is unchanged by the raise, or changed only as the resolver requires, with the diff recorded as evidence.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented (status + evidence)
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] AC1: A repository-wide ADR in `docs/adrs/` states the calendar rule with its three-month window, its dated computation, alternatives A to G, the recomputation moments, the security exception, the condition for reconsidering the window, and the consequences, and is registered with a row in `docs/adrs/index.md`.
+- [x] AC2: `[workspace.package] rust-version` equals the value the rule computes on the day the change lands, recomputed rather than copied from this specification, and the computation is recorded in the progress log.
+- [x] AC3: Every workspace member still inherits the floor through `rust-version.workspace = true`, and no member declares a floor of its own.
+- [x] AC4: `.github/workflows/testing.yaml` contains an MSRV job that derives the toolchain from `Cargo.toml` rather than from a duplicated literal, introduces no `uses:` reference this repository does not already pin, and passes on the floor toolchain.
+- [x] AC5: No live prose reference to the MSRV disagrees with the manifest, evidenced by a `git grep -n -i -e msrv -e rust-version` sweep excluding `docs/issues/closed/`, whose remaining hits are manifest inheritance lines, historical records, statements that now agree with the pin, the `derive_more::Constructor` comments and `#[allow]` reasons that call the locked `derive_more` release "MSRV-compatible", and the `MSRV` entry in `project-words.txt`.
+- [x] AC6: The deferred split-policy note is gone from `AGENTS.md`, replaced by the rule and a link to the ADR, and the ADR records that it supersedes the follow-up #1787 deferred.
+- [x] AC7: The recomputation procedure is documented at the moments the policy names, in the `update-dependencies` skill, in the tracker release process and in the workspace package release process, each stating what to do when the recomputed value is not higher than the pin and when it is higher, and both release processes carry every raise made since the previous release into their record, also when the recomputation is a no-op; the `update-dependencies` skill also lists the dependencies the floor is holding back and states the security exception.
+- [x] AC8: `Cargo.lock` is unchanged by the raise, or changed only as the resolver requires, with the diff recorded as evidence.
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented (status + evidence)
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -267,14 +268,14 @@ Notes:
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence           |
 | ----- | ---------------------- | ------------------ |
-| AC1   | TODO                   | {test/log/PR link} |
-| AC2   | TODO                   | {test/log/PR link} |
-| AC3   | TODO                   | {test/log/PR link} |
-| AC4   | TODO                   | {test/log/PR link} |
-| AC5   | TODO                   | {test/log/PR link} |
-| AC6   | TODO                   | {test/log/PR link} |
-| AC7   | TODO                   | {test/log/PR link} |
-| AC8   | TODO                   | {test/log/PR link} |
+| AC1   | DONE                   | ADR `docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md` read against T1; row in `docs/adrs/index.md`; [review report](agent-review-reports.md) |
+| AC2   | DONE                   | `Cargo.toml` line 90 is `1.98`; reviewer recomputed 1.98 from `evidence/rust-release-dates.txt` for 2026-12-11; progress log entry of 14:00 UTC; [review report](agent-review-reports.md) |
+| AC3   | DONE                   | `cargo metadata --no-deps --locked`: 37 of 37 packages with `rust_version` 1.98; one literal in the tree; [review report](agent-review-reports.md) |
+| AC4   | DONE                   | `msrv` job read; no new `uses:` value against `torrust/develop`; `cargo +1.98 check --locked --workspace --all-targets --all-features` exit `0` (reviewer run). Run on GitHub pending the pull request; [review report](agent-review-reports.md) |
+| AC5   | DONE                   | Sweep rerun and read: 167 hits outside this folder, equal to `evidence/m5-msrv-sweep.txt`; none states another current floor; [review report](agent-review-reports.md) |
+| AC6   | DONE                   | `AGENTS.md` lines 11 to 13; last consequence of the ADR; [review report](agent-review-reports.md) |
+| AC7   | DONE                   | Step 1b and step 2 of the `update-dependencies` skill; `docs/release-process/tracker.md` steps 1 and 7; "MSRV Floor" in `docs/release-process/workspace-packages.md`; both release skills; [review report](agent-review-reports.md) |
+| AC8   | DONE                   | `git diff --exit-code torrust/develop -- Cargo.lock` exit `0` (reviewer run); [review report](agent-review-reports.md) |
 
 Re-review every acceptance criterion against observed behavior before closing the issue, and update each row with the evidence that establishes it.
 
