@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3187-http-announce-empty-event/ISSUE.md
-last-updated-utc: "2026-12-03 16:31"
+last-updated-utc: "2026-12-11 17:32"
 ---
 
 # Manual Verification Evidence
@@ -115,6 +115,32 @@ UDP was not run. From the code (`packages/udp-protocol/src/request.rs`,
 `packages/udp-protocol/src/announce.rs`): event 0 is accepted and means none, 1 to 3 are the
 three events, and any other value is refused with "Invalid announce event".
 
+### V2 - Final recheck on the final build
+
+- Goal: repeat the V1 loop after the change; `event=` must get the reply of the request without the key.
+- Date and time (UTC): 2026-12-11 17:32
+- Artifact: `torrust-tracker` (`dev` profile) built from `develop` at `84799a430` plus the uncommitted change of this issue
+  (the `""` arm of `impl FromStr for Event`). Toolchain: `rustc 1.100.1 (20ddd0171 2026-11-25)`. Same configuration
+  and ports as V1 (database under `.tmp/event-repro/`), same loop, fresh empty database, tracker stopped with `kill <pid>`.
+- Status: `DONE`
+
+```text
+[]                 -> d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e  (HTTP 200)
+[&event=]          -> d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e  (HTTP 200)
+[&event=empty]     -> d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e  (HTTP 200)
+[&event=started]   -> d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e  (HTTP 200)
+[&event=completed] -> d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e  (HTTP 200)
+[&event=stopped]   -> d8:completei0e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e  (HTTP 200)
+[&event=paused]    -> d14:failure reason62:Invalid announce request: invalid param value paused for evente  (HTTP 200)
+[&event=Started]   -> d14:failure reason63:Invalid announce request: invalid param value Started for evente  (HTTP 200)
+[&event]           -> d14:failure reason44:Invalid request: malformed query param evente  (HTTP 200)
+```
+
+#### Conclusion
+
+`[]`, `[&event=]` and `[&event=empty]` give the identical reply, byte for byte. `started`, `completed` and `stopped`
+are unchanged. `paused`, `Started` and a key with no `=` are still refused. Only `event=` changed against V1.
+
 ## Failures and Follow-up
 
-None. The final recheck after the implementation repeats V1 and is recorded as a new section.
+None.

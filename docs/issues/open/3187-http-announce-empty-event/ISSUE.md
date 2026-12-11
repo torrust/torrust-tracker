@@ -9,7 +9,7 @@ github-issue: 3187
 spec-path: docs/issues/open/3187-http-announce-empty-event/ISSUE.md
 branch: "3187-http-announce-empty-event-spec"
 related-pr: null
-last-updated-utc: "2026-12-09 13:56"
+last-updated-utc: "2026-12-11 17:32"
 semantic-links:
   skill-links:
     - create-issue
@@ -281,12 +281,12 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID  | Status | Task | Notes / Expected Output | Depends on | Verified by |
 | --- | ------ | ---- | ----------------------- | ---------- | ----------- |
 | T1  | DONE | Maintainer decision A, B or C | A row in the Decision History with the option and the reasons. Decided: B (2026-12-09). | None | The row exists and names the maintainer's reasons |
-| T2  | TODO | Parser tests for the event set | Unit tests in `announce.rs`: `event=empty` parses to the "no event" outcome; `event=` parses to the same outcome (B, C) or fails with `InvalidParam` (A). | T1 | B, C: the `event=` test fails before T3 and passes after it. A: both pass at once |
-| T3  | TODO | Parser change (B or C only) | An empty `event` value gives the same result as an absent key. C also adds the code comment that links to the ADR (rule 4). | T2 | `cargo test -p torrust-tracker-http-protocol` |
-| T4  | TODO | Contract test | One test in `receiving_an_announce_request.rs` sends `event=` and `event=empty` to a running HTTP tracker and asserts the chosen replies. | T3 (B, C) or T2 (A) | `cargo test -p torrust-tracker-axum-http-server` |
-| T5  | TODO | Documentation | The rustdoc of `Event` and `Announce::event` names the accepted values and says which reading of BEP 3 the tracker takes. | T1 | `cargo doc` for the package builds; review |
-| T6  | TODO | Amend the #2842 ADR | Inventory row as in "Effect on the #2842 ADR"; register row only under C. | T1 | `linter all`; maintainer review |
-| T7  | TODO | Final recheck | Repeat V1 on the final build and record it. | T3, T4 | New section in `manual-verification-evidence.md` |
+| T2  | DONE | Parser tests for the event set | Unit tests in `announce.rs`: `event=empty` parses to the "no event" outcome; `event=` parses to the same outcome (B, C) or fails with `InvalidParam` (A). | T1 | B, C: the `event=` test fails before T3 and passes after it. A: both pass at once |
+| T3  | DONE | Parser change (B or C only) | An empty `event` value gives the same result as an absent key. C also adds the code comment that links to the ADR (rule 4). | T2 | `cargo test -p torrust-tracker-http-protocol` |
+| T4  | DONE | Contract test | One test in `receiving_an_announce_request.rs` sends `event=` and `event=empty` to a running HTTP tracker and asserts the chosen replies. | T3 (B, C) or T2 (A) | `cargo test -p torrust-tracker-axum-http-server` |
+| T5  | DONE | Documentation | The rustdoc of `Event` and `Announce::event` names the accepted values and says which reading of BEP 3 the tracker takes. | T1 | `cargo doc` for the package builds; review |
+| T6  | DONE | Amend the #2842 ADR | Inventory row as in "Effect on the #2842 ADR"; register row only under C. | T1 | `linter all`; maintainer review |
+| T7  | DONE | Final recheck | Repeat V1 on the final build and record it. | T3, T4 | New section in `manual-verification-evidence.md` |
 
 ## Commit Points
 
@@ -311,9 +311,9 @@ for maintainer review after the final increment, before final verification or a 
 - [x] Spec reviewed and approved by user/maintainer (PR #3167, ACK of the maintainer and of da2ce7 on `e099e8f10`)
 - [x] GitHub issue created and issue number added to this spec (#3187)
 - [x] Spec-only PR merged into `develop` before implementation (PR #3167, merge commit `86a5bff4e`)
-- [ ] Implementation completed
+- [x] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -326,6 +326,7 @@ for maintainer review after the final increment, before final verification or a 
 - 2026-12-03 16:31 UTC - Claude Code (Claude Fable 5.2) - Drafted the spec. Verified the finding on `develop` at `3ba958773` by reading the parser and by running a local tracker (`manual-verification-evidence.md`, V1). Read the specifications, nine other trackers and nine clients (`external-evidence.md`). Searched the issues and the specs of this repository for a duplicate and found none; #1309 (closed) is where the word `empty` came from.
 - 2026-12-03 17:01 UTC - Claude Code (Claude Fable 5.2) - Applied the four findings of da2ce7 review 6174467474 on PR #3167, each checked against the tree: six other trackers accept `event=empty`, not five (also in `external-evidence.md`); the rustdoc of `Announce::event` does not mention `empty`; the word `empty` is in no release tag (`v3.0.0` refuses both forms), recorded in the Decision History, option A and open question 4.
 - 2026-12-09 13:56 UTC - Claude Code (Claude Fable 5.2) - PR #3167 merged (merge commit `86a5bff4e`). Created GitHub issue #3187 and moved the spec to `docs/issues/open/3187-http-announce-empty-event/`. Recorded the maintainer's decision of 2026-12-09 (option B) in the Decision History, "Decision to make", T1, AC1 and the open questions. The bot account could not set the issue Type field; the maintainer has to set it to Bug.
+- %s UTC - Claude Code (Claude Sonnet 5.5) - Implemented T2 to T7 on branch `3187-http-announce-empty-event`: parser tests first (red: `event=` refused), then the `""` arm in `impl FromStr for Event` (`event=` parses to `Event::Empty`, as the word does; the domain maps it to `AnnounceEvent::None`); contract test; rustdoc; ADR inventory row and an Amendments entry; V2 recorded. The contract test announces without `ip` because the default test config refuses client-supplied IPs. Acceptance rows are left for the reviewer. Completion review: no retrospective needed; the implementation followed the plan with no deviation.
 
 ## Acceptance Criteria
 
@@ -356,7 +357,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M0  | Baseline before any change | The `curl` loop of V1 against a local tracker | `event=` refused, `event=empty` accepted | DONE | `manual-verification-evidence.md` section V1 |
-| M1  | Final recheck on the final build | The same loop | B, C: `event=` gets the same reply as no key. A: the same replies as V1. `event=empty` accepted in every case | TODO | `manual-verification-evidence.md` section V2 |
+| M1  | Final recheck on the final build | The same loop | B, C: `event=` gets the same reply as no key. A: the same replies as V1. `event=empty` accepted in every case | DONE | `manual-verification-evidence.md` section V2 |
 
 Record the toolchain for every validation command result.
 
@@ -369,11 +370,11 @@ None planned.
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
 | AC1   | DONE                   | Decision History, row of 2026-12-09 |
-| AC2   | TODO                   |          |
-| AC3   | TODO                   |          |
-| AC4   | TODO                   |          |
-| AC5   | TODO                   |          |
-| AC6   | TODO                   |          |
+| AC2   | TODO                   | Parser test `it_should_read_an_empty_event_value_and_the_word_empty_as_no_event`; contract test `should_treat_an_empty_event_value_and_the_word_empty_as_an_announce_without_the_event_key` (red without the fix, green with it) (awaiting reviewer) |
+| AC3   | TODO                   | Same two tests (`event=empty` case) (awaiting reviewer) |
+| AC4   | TODO                   | The contract test compares the replies byte for byte and asserts the stored peer has `AnnounceEvent::None`; manual V2 (awaiting reviewer) |
+| AC5   | TODO                   | Rustdoc of `Event` and `Announce::event` in `announce.rs` (awaiting reviewer) |
+| AC6   | TODO                   | Inventory row and Amendments entry of 2026-12-11 in the #2842 ADR; no register row (awaiting reviewer) |
 
 ## Risks and Trade-offs
 
