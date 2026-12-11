@@ -39,7 +39,16 @@ fn run_profiling(trace_filter: &str) -> ProfilingRun {
     let stdout_path = workspace.path().join("stdout.txt");
     let stderr_path = workspace.path().join("stderr.txt");
 
-    let mut child = Command::new(PROFILING_BINARY)
+    let mut command = Command::new(PROFILING_BINARY);
+    // An inherited inline configuration or per-value override would take priority over the file.
+    command.env_remove("TORRUST_TRACKER_CONFIG_TOML");
+    for (name, _) in std::env::vars_os() {
+        if name.to_string_lossy().starts_with("TORRUST_TRACKER_CONFIG_OVERRIDE_") {
+            command.env_remove(name);
+        }
+    }
+
+    let mut child = command
         .arg(RUN_DURATION_SECONDS)
         .env("TORRUST_TRACKER_CONFIG_TOML_PATH", &configuration_path)
         .current_dir(workspace.path())
