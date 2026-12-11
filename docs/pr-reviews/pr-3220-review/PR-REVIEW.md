@@ -83,13 +83,13 @@ read the follow-up comment from its start and end only and took it for an acknow
 - PR number: 3220
 - Source review ID: 6298983639
 - Reviewer finding ID: N/A
-- Source URL: https://github.com/torrust/torrust-tracker/pull/3220#discussion_r4887966159
-- Concern: CodeRabbit's follow-up in the deadline thread says `tokio::time::timeout` polls the wrapped future before its deadline, so a task woken late can see the condition hold after the five seconds; it asks to compare `Instant::now()` with the deadline once the condition holds, and for a test of a success after the deadline.
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3220#pullrequestreview-6298983639
+- Concern: CodeRabbit's follow-up comment 4887966159 in the deadline thread (a review of its own, whose URL is the source) says `tokio::time::timeout` polls the wrapped future before its deadline, so a task woken late can see the condition hold after the five seconds; it asks to compare `Instant::now()` with the deadline once the condition holds, and for a test of a success after the deadline.
 - Solution: Moved the loop into `tests/common/test_env.rs` as `wait_until`: it runs under `timeout_at` of one absolute deadline and returns `finished_in_time && Instant::now() <= deadline`. A test whose condition blocks the thread past the deadline and then holds covers the case; with the final comparison removed it fails.
 - Current-tree verification: Read `wait_until` and its three tests; ran the post-deadline test with the comparison removed (it failed) and restored (it passed). `cargo clippy -p torrust-tracker-core --tests` is clean and `cargo test -p torrust-tracker-core --test integration` passes (19 tests).
 - Resolution reference: test(tracker-core): [#2986] share one deadline-checked poller between the TestEnv waits
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F2
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3220#discussion_r4888427730
 
 ### F3 - The comment promises more than `tokio::time::timeout` gives
 
@@ -102,7 +102,7 @@ read the follow-up comment from its start and end only and took it for an acknow
 - Current-tree verification: Read the doc comment of `wait_until` against its body and the post-deadline test. `cargo clippy -p torrust-tracker-core --tests` is clean and `cargo test -p torrust-tracker-core --test integration` passes (19 tests).
 - Resolution reference: test(tracker-core): [#2986] share one deadline-checked poller between the TestEnv waits
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F3
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3220#discussion_r4888428077
 
 ### F4 - The re-raise in the deadline thread has no reply and no row
 
@@ -115,7 +115,7 @@ read the follow-up comment from its start and end only and took it for an acknow
 - Current-tree verification: Read the thread in GraphQL: comment 4887966159 has a reply and the table has the row.
 - Resolution reference: docs(pr-reviews): [#3220] record the second review round and add the Processing Log
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F4
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3220#discussion_r4888428372
 
 ### F5 - The record omits the template's Processing Log and Completion Rules
 
@@ -128,7 +128,7 @@ read the follow-up comment from its start and end only and took it for an acknow
 - Current-tree verification: Compared the end of this record with the end of the template.
 - Resolution reference: docs(pr-reviews): [#3220] record the second review round and add the Processing Log
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F5
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3220#discussion_r4888428763
 
 ### F6 - The EPIC link is recorded in two of the places its siblings use
 
@@ -141,7 +141,7 @@ read the follow-up comment from its start and end only and took it for an acknow
 - Current-tree verification: `grep -rn 2986-replace-testenv docs` finds no old path; the frontmatter validator passed on the staged change.
 - Resolution reference: docs(issues): [#2986] follow the subissue naming and record the parent EPIC link
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F6
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3220#discussion_r4888429092
 
 ### F7 - `status` and `related-pr` predate the implementation, and M4 counts 13 environments
 
@@ -154,7 +154,7 @@ read the follow-up comment from its start and end only and took it for an acknow
 - Current-tree verification: Read the spec frontmatter and the M4 row; `grep -c 'TestEnv::started' packages/tracker-core/tests/integration.rs` gives 14; read the PR body after the update.
 - Resolution reference: docs(issues): [#2986] follow the subissue naming and record the parent EPIC link
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F7
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3220#discussion_r4888429454
 
 ### F8 - The elided subject fits three commits
 
@@ -167,7 +167,7 @@ read the follow-up comment from its start and end only and took it for an acknow
 - Current-tree verification: Read the Environment section of `manual-verification-evidence.md`.
 - Resolution reference: docs(issues): [#2986] follow the subissue naming and record the parent EPIC link
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F8
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3220#discussion_r4888429833
 
 ### F9 - The cited subject overstates the change, and the record rode in the same commit
 
@@ -180,7 +180,7 @@ read the follow-up comment from its start and end only and took it for an acknow
 - Current-tree verification: `git log --stat` of the round: the code commit holds only `packages/` files and the audit commit only the record.
 - Resolution reference: test(tracker-core): [#2986] share one deadline-checked poller between the TestEnv waits
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F9
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3220#discussion_r4888430212
 
 ### F10 - One poller instead of three copies of the loop
 
@@ -193,13 +193,15 @@ read the follow-up comment from its start and end only and took it for an acknow
 - Current-tree verification: `grep -n 'timeout(' packages/tracker-core/tests/common/test_env.rs packages/tracker-core/tests/integration.rs` shows `wait_until` as the only poller; `cargo clippy -p torrust-tracker-core --tests` is clean and `cargo test -p torrust-tracker-core --test integration` passes (19 tests).
 - Resolution reference: test(tracker-core): [#2986] share one deadline-checked poller between the TestEnv waits
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F10
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3220#discussion_r4888430554
 
 ## Processing Log
 
 - 2026-12-11 12:50 UTC - Started audit. F1 recorded from CodeRabbit review 6298877393; `claude[bot]` review 6298805363 not processed.
 - 2026-12-11 12:54 UTC - F1 fixed with a `timeout` around the polling loop, replied and resolved; reply URL recorded.
 - 2026-12-11 13:31 UTC - Recorded F2 (CodeRabbit follow-up 4887966159, which I first took for an acknowledgement) and F3 to F10 (da2ce7 review 6299401781). The F1 entry above overstated what the first fix did: it bounded the awaited reads but still accepted a success seen after the deadline. Added the Processing Log and Completion Rules (F5).
+
+- 2026-12-11 13:40 UTC - Pushed the fixes of this round, replied on the nine comments, resolved the threads and recorded the reply URLs.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
