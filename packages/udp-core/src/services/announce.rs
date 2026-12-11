@@ -108,8 +108,8 @@ impl AnnounceService {
 
         let remote_client_ip = client_socket_addr.ip();
 
-        // Refuse a malformed value before anything else is looked at, so that a bad `num_want` is not
-        // answered with whether the torrent is whitelisted.
+        // Refuse a malformed `num_want` before the whitelist check, so that a bad value is not answered
+        // with whether the torrent is whitelisted (the cookie and the byte counts are checked first).
         let mut peer = peer_builder::from_request(request, &remote_client_ip)?;
         let peers_wanted = peer_builder::peers_wanted(request.peers_wanted)?;
 
