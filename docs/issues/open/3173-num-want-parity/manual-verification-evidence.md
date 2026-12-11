@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3173-num-want-parity/ISSUE.md
-last-updated-utc: "2026-12-11 13:18"
+last-updated-utc: "2026-12-11 13:34"
 ---
 
 <!-- cspell:ignore peerslee numwante -->
@@ -154,8 +154,8 @@ D1 and D2 hold on a running tracker: zero means zero peers on both protocols, va
 
 - Goal: show what a real client sends when it leaves, and that the tracker handles it.
 - Environment: same build as V2; `aria2 1.37.0` (the only real client installed). aria2 has no UDP tracker support (its log says "udp is not supported yet"), so this run is over HTTP; the UDP `stopped` case is covered by the UDP step of V2 and by the tests. Magnet link with `tr=http://127.0.0.1:17079/announce`, DHT, peer exchange and local discovery off, listen port 6891.
-- Status: `DONE`
-- Outcome: **Verified** (no regression; HTTP code did not change).
+- Status: `DONE` for the HTTP half; the UDP half of M3 is `BLOCKED` (see the conclusion).
+- Outcome: **Verified over HTTP** (no regression; HTTP code did not change). **Not verified with a real client over UDP.**
 
 #### Steps Performed and Observed Result
 
@@ -169,7 +169,7 @@ The commands and outputs are in [`evidence/recheck-aria2-stopped.txt`](evidence/
 
 #### Conclusion
 
-A real client's `stopped` announce with zero wanted peers is accepted and removes the peer. The UDP half of M3 could not be run with a real client here; it rests on the `tracker_client` step in V2 and on the udp-core and udp-server tests.
+A real client's `stopped` announce with zero wanted peers is accepted and removes the peer. M3 as specified asks for a real client over UDP, and that run does not exist: no UDP-capable client is installed on this machine (aria2 has no UDP tracker support). The `tracker_client` step in V2 and the udp-core and udp-server tests exercise the same code path but are not a real client, so M3 stays `BLOCKED` until Transmission, qBittorrent or another UDP-capable client announces and stops against the local tracker.
 
 ## Failures and Follow-up
 
