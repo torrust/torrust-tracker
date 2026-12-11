@@ -1,0 +1,175 @@
+# PR #3230 Review Audit
+
+Source: pull-request reviews and inline review threads for https://github.com/torrust/torrust-tracker/pull/3230.
+
+## Ownership
+
+The PR author owns this tracked audit record. Reviewers, including repository review agents,
+deliver findings through GitHub and have no repository-artifact obligation.
+
+- Post-merge workflow approval: N/A
+
+## Status Values
+
+- Relationship: `ORIGINAL`, `RE_RAISE_OF:<FindingId>`
+- Disposition: `FIXED`, `NO_ACTION`, `SUPERSEDED`, `FOLLOW_UP`
+- Thread state: `OPEN`, `RESOLVED`, `NON_RESOLVABLE`, `SUPERSEDED`. `OPEN` applies prospectively
+  to audits created or updated for approved follow-up work; historical audits remain valid without
+  bulk migration.
+- Severity: `Blocker`, `Major`, `Minor`, `Nit`, `Suggestion`; append `(inferred)` when derived
+  from free prose.
+- Reviewer: the author's GitHub login, for example `da2ce7` or `coderabbitai[bot]`; `unknown`
+  when GitHub shows no author
+- Category: `link-integrity`, `formatting`, `metadata`, `testing`, `correctness`,
+  `documentation`, `maintainability`, `security`, `other`
+- An outdated thread whose concern was fixed is `FIXED`/`RESOLVED`, even when GitHub marks the
+  original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
+  for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work.
+- When the current identity cannot resolve a thread (`viewerCanResolve` is `false`), keep the
+  disposition established from the current tree and record `Thread state=OPEN`. The reviewer or PR
+  author resolves it; permission says nothing about whether the concern was fixed.
+
+## Findings
+
+Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[bot]` review 6303214310 is from an account that is not a listed reviewer and was not processed; the maintainer was told. CodeRabbit's comment 7628736004 is a rate-limit notice with no finding. The `josecelano` comment 7628772678 is an `ACK` of the first head.
+
+| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
+| ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
+| F1 | review-finding:pr-3230-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F2 | review-finding:pr-3230-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F3 | review-finding:pr-3230-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F4 | review-finding:pr-3230-f4 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F5 | review-finding:pr-3230-f5 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
+| F6 | review-finding:pr-3230-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3230-f7 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3230-f8 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
+
+## Finding Details
+
+### F1 - The comment at `MAX_PACKET_SIZE` does not link to the register of policy limits
+
+- PR number: 3230
+- Source review ID: 6303666200
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4891658269
+- Concern: The UDP row of the register names `MAX_PACKET_SIZE` as where the transport limit is defined, and the rule above the register, T4 and AC3 ask the code that defines a limit to link to the register. The comment only pointed to `MAX_SCRAPE_INFO_HASHES`.
+- Solution: The doc comment of `MAX_PACKET_SIZE` now says it is a transport limit and names the "Register of policy limits" of the tolerance ADR.
+- Current-tree verification: Read `packages/udp-protocol/src/common.rs` and the UDP row of the register in the tolerance ADR.
+- Resolution reference: docs(issues): [#3163] apply the review findings of PR 3230
+- Follow-up PR URL: N/A
+- Reply URL: pending (replies follow the push)
+
+### F2 - The amendment calls a counter that does not exist yet "not exposed"
+
+- PR number: 3230
+- Source review ID: 6303666200
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4891658289
+- Concern: Both ADRs said the counter `http_tracker_core_scrapes_truncated_total` "is not exposed yet", which reads as if truncations were already counted. Nothing counts them.
+- Solution: The scrape cap ADR amendment says "Nothing counts it yet: the counter ... is not implemented (issue #3163, task T7)". The Metric cell of the HTTP register row says "None yet ... not implemented yet".
+- Current-tree verification: Read `labels_and_request_kind` in `packages/http-core/src/statistics/event/handler.rs` (matches `Event::TcpScrape { connection, .. }` and does not read `truncated`); `grep -rn scrapes_truncated packages src` finds nothing.
+- Resolution reference: docs(issues): [#3163] apply the review findings of PR 3230
+- Follow-up PR URL: N/A
+- Reply URL: pending (replies follow the push)
+
+### F3 - The completion review of T4 to T6 is not recorded
+
+- PR number: 3230
+- Source review ID: 6303666200
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4891658306
+- Concern: `implement-task` asks for a retrospective, or a progress-log entry saying why none is needed. The spec still said "Retrospective: Not yet assessed" although T3 replaced the planned separate event with a field.
+- Solution: A progress-log entry records the completion review: no retrospective file now, because the one deviation was agreed in T3 before any code and "T3 agreement" records it; the retrospective is assessed when T7 is done or moved. "Implementation Completion Review" points to that entry.
+- Current-tree verification: Read the progress log and "Implementation Completion Review" of the spec.
+- Resolution reference: docs(issues): [#3163] apply the review findings of PR 3230
+- Follow-up PR URL: N/A
+- Reply URL: pending (replies follow the push)
+
+### F4 - V1 does not show the commands behind its output, and its byte count is not the body length
+
+- PR number: 3230
+- Source review ID: 6303666200
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4891658319
+- Concern: The evidence had a `<query>` placeholder, did not show how the entries and bytes were counted, did not embed the configuration, and recorded 6910 bytes where the body is 7011 (a shell variable dropped 101 NUL bytes).
+- Solution: V1 was run again. The evidence embeds the configuration and the query helper, shows the exact commands, writes each body to a file, and records 7011 bytes for both requests and that the two bodies are identical. It also says why the first number was wrong.
+- Current-tree verification: Re-ran the two requests against a local tracker; `wc -c` of each body file gives 7011 and `cmp` reports no difference.
+- Resolution reference: docs(issues): [#3163] apply the review findings of PR 3230
+- Follow-up PR URL: N/A
+- Reply URL: pending (replies follow the push)
+
+### F5 - V3 states as a fact what the run did not observe
+
+- PR number: 3230
+- Source review ID: 6303666200
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4891658327
+- Concern: V3 said the event of the 101-parameter request carries `truncated: true`, which the `info`-level run could not see, and said nothing shows the event although `send_event` logs it at `debug`.
+- Solution: The second run used log level `debug`. V3 quotes the two `Sending TcpScrape event` lines (`truncated: true`, then `truncated: false`) and says that a debug line is not the counter M3 asks for, so M3 stays BLOCKED.
+- Current-tree verification: Read `send_event` in `packages/http-core/src/services/scrape.rs`; the two lines were read from the tracker log of the second run.
+- Resolution reference: docs(issues): [#3163] apply the review findings of PR 3230
+- Follow-up PR URL: N/A
+- Reply URL: pending (replies follow the push)
+
+### F6 - The decisions recorded for 2026-12-11 cite no source a later reader can check
+
+- PR number: 3230
+- Source review ID: 6303666200
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4891658338
+- Concern: The T3 agreement, the review of the T1 evidence and "confirmed by the maintainer" are in the implementing session's words, with no link to anything the maintainer wrote.
+- Solution: A new section "Where these decisions were given" says they were given in the conversation of the implementing agent session, not in a GitHub comment, so there is no URL to cite, and quotes the maintainer's replies. It also says an `ACK` accepts a head and does not state the decisions. The maintainer was told that only a comment of his own can add an independent source.
+- Current-tree verification: Read the new section of the spec against the session conversation.
+- Resolution reference: docs(issues): [#3163] apply the review findings of PR 3230
+- Follow-up PR URL: N/A
+- Reply URL: pending (replies follow the push)
+
+### F7 - The length assertions on the HTTP result cannot fail
+
+- PR number: 3230
+- Source review ID: 6303666200
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4891658352
+- Concern: `common::http_scrape` builds its vector from the requested info hashes and panics when one is missing, so `http_scrape.len()` always equals the request.
+- Solution: Both scenarios now assert the length of the UDP answer, which the helper does not fix, with a comment that `http_scrape` enforces the HTTP count.
+- Current-tree verification: Read `http_scrape` in `tests/common/http_requests.rs` and `udp_scrape` in `tests/common/udp_requests.rs` (it maps `response.torrent_stats`, so its length is the tracker's); `cargo test --test scrape-protocol-parity` passes.
+- Resolution reference: docs(issues): [#3163] apply the review findings of PR 3230
+- Follow-up PR URL: N/A
+- Reply URL: pending (replies follow the push)
+
+### F8 - Scope the mandatory register so the tree meets it when it lands
+
+- PR number: 3230
+- Source review ID: 6303666200
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4891658360
+- Concern: The rule "every policy limit and every transport limit on inbound requests must have a row" also read on the announce peer cap (`max_peers_per_announce`), which has no row, and the definition said the value "is hardcoded today", which a configured cap is not.
+- Solution: The rule is scoped to limits on what one inbound request may carry (a number of items or of bytes) and says a limit on what the tracker returns, such as `max_peers_per_announce`, is not in scope. The definition says the value is a constant or a configuration setting.
+- Current-tree verification: Read `packages/tracker-core/src/announce_handler.rs` (the cap on the peers returned) and the two register rows, which both limit what a request carries.
+- Resolution reference: docs(issues): [#3163] apply the review findings of PR 3230
+- Follow-up PR URL: N/A
+- Reply URL: pending (replies follow the push)
+
+## Processing Log
+
+- 2026-12-11 17:58 UTC - Created this record before the first reply. The eight findings were checked against the tree and fixed in one signed commit; replies and thread resolution follow the push. The check "Test (Docker) (release)" failed on the first head in the step "Run Persistence Transition Regression": the tracker logged "Torrust tracker successfully shutdown." and `run_tracker` then reported exit status 137. The step sends no scrape, and the same workflow passed on other branches the same day; the next head runs it again.
+
+## Completion Rules
+
+- Re-derive the reply claim against the current tree before replying or resolving a thread.
+- Reply on every resolvable thread before resolving it.
+- For an outdated thread whose concern was fixed, record `Disposition=FIXED` and
+  `Thread state=RESOLVED`, even if GitHub marks the thread outdated after the push. For a
+  duplicate, superseded, or no-change in-PR thread, reply exactly
+  `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
+  `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work. When the current identity cannot resolve a thread
+  (`viewerCanResolve` is `false`), still reply, keep the disposition established from the current
+  tree, and record `Thread state=OPEN`; the reviewer or PR author resolves it.
+- A consolidated PR conversation response may cover multiple review rounds only when it names
+  every review ID and every finding ID with its disposition and resolution reference. Record its
+  durable URL in each related row.
+- Cite a fix by its unique Conventional Commit subject or durable reply URL, never by a branch SHA
+  that can change after a rebase.
+- Refresh review threads using GraphQL and confirm that no unresolved actionable thread remains.
