@@ -9,7 +9,7 @@ github-issue: 3175
 spec-path: docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "3175-align-ip-adr-with-rejecting-code-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 18:31"
+last-updated-utc: "2026-12-11 18:32"
 semantic-links:
   skill-links:
     - create-issue
@@ -465,6 +465,7 @@ final verification and commit.
 - 2026-12-11 18:28 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of PR #3232 (da2ce7, review 6303953217, F2): the `ip` row of `docs/adrs/index.md` is back to its text at the merge base, because it summarized a decision that the linked ADR does not contain until T2. The row moves from T4 to T2 (Scope, T2, T4), which amends the ADR and the row together; until then the T4 search still finds the row, the `ip` ADR and the inventory row of the #2842 ADR.
 - 2026-12-11 18:31 UTC - Claude Code (Claude Opus 5.5) - Correction, review round 1 of PR #3232 (da2ce7, review 6303953217, F3): the entry of 2026-12-11 13:30 UTC first said that T3 waited for the maintainer's review (commit `test(axum-http-server): reject an empty ip with the override enabled`), and the commit `docs(issues): [#3175] mark T3 done after the maintainer's review of the added test` rewrote it in place to say the review was given "(2026-12-11, in the session)". The order was: the contract test was committed and R1 ran, then the maintainer reviewed the test and accepted it. That entry now says so and cites PR comment https://github.com/torrust/torrust-tracker/pull/3232#issuecomment-7630522732, the record of the review; it was edited in place for this citation only.
 - 2026-12-11 18:31 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of PR #3232 (da2ce7, review 6303953217, F4): frontmatter `status: in-progress`. T6 no longer states that the qBittorrent E2E jobs pass, which its commit cannot show; AC6, the Verification Plan and the Decision bullet name the `Test (Docker)` job of `.github/workflows/container.yaml`, where these runs happen for a pull request into `develop` (checked: `grep -n qbittorrent .github/workflows/container.yaml` lists the three steps in that job, and the `if:` of the `docker-e2e` job of `testing.yaml` skips it for pull requests into `develop` or `main`).
+- 2026-12-11 18:32 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of PR #3232 (da2ce7, review 6303953217, F1): `manual-verification-evidence.md` gets the section RT1 with the red run (only the production change of `select_peer_ip_with_policy` reverted, then restored with `git diff` empty) and the green run of the unit test and the `peer_ip` contract tests, each with its printed output and the toolchain, and the prose-first Arrange-Act-Assert review of the two added tests (no change needed). R1 now holds the raw output of its run of 13:16:09 UTC and says that it did not record its toolchain.
 
 ## Acceptance Criteria
 
