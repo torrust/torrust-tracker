@@ -199,7 +199,7 @@ mod tests {
     fn config() -> Config {
         Config {
             reviewers: Reviewers::Only(vec!["da2ce7".to_owned()]),
-            timeout: Duration::from_secs(900),
+            timeout: Duration::from_mins(15),
             poll_interval: Duration::from_secs(120),
             since_head_sha: None,
             since_moment: None,
@@ -237,7 +237,7 @@ mod tests {
                 head_sha: "a".to_owned()
             }
         );
-        assert_eq!(clock.elapsed(), Duration::from_secs(900));
+        assert_eq!(clock.elapsed(), Duration::from_mins(15));
     }
 
     #[test]

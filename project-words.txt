@@ -517,6 +517,7 @@ recvspace
 referer
 reflog
 relitigating
+remerge
 reorganisation
 reorganising
 replacen

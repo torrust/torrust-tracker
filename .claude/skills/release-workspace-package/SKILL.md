@@ -3,7 +3,7 @@ name: release-workspace-package
 description: Release one workspace package, or a crate in its own Torrust repository, to crates.io. Use when asked to publish a crate or tag a package release.
 metadata:
   author: torrust
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Release a Workspace Package
@@ -24,6 +24,8 @@ tracker binary instead, use [`release-new-version`](../release-new-version/SKILL
 
 - [ ] Identify the crate, the variant and the new version; confirm the package has its own
       explicit `version`.
+- [ ] For a workspace package, recompute the MSRV floor and list the pin changes since the
+      previous release of the package, as the "MSRV Floor" section of the document says.
 - [ ] Prepare the version-bump PR (version, changelog entry) and the preconditions from the
       document, including the dry run.
 - [ ] Do the agent steps of "Who Does What" in the document only. Publish only if cargo is

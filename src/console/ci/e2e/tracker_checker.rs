@@ -5,12 +5,12 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 /// Absolute deadline for building `tracker_client`.
-const BUILD_DEADLINE: Duration = Duration::from_secs(15 * 60);
+const BUILD_DEADLINE: Duration = Duration::from_mins(15);
 
 /// Absolute deadline for the checker run itself (the network timeout of the
 /// checker is shorter; this only guarantees that a hung child cannot hang the
 /// runner). The binary is built before, so this does not include the build.
-const CHECKER_DEADLINE: Duration = Duration::from_secs(5 * 60);
+const CHECKER_DEADLINE: Duration = Duration::from_mins(5);
 
 /// How long the output readers may keep running after the child has exited or
 /// was killed. It bounds the drain when something else keeps a pipe open.

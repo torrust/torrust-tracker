@@ -3,7 +3,7 @@ name: update-dependencies
 description: Update Cargo dependencies with cargo update, telling Cargo.lock-only updates from breaking ones, then check, commit and push. Use when updating or bumping dependencies.
 metadata:
   author: torrust
-  version: "1.2"
+  version: "1.7"
 semantic-links:
   skill-links:
     - update-github-workflow-actions
@@ -11,6 +11,8 @@ semantic-links:
     - .github/dependabot.yaml
     - .claude/skills/update-github-workflow-actions/SKILL.md
     - docs/templates/CARGO-DEPENDENCY-UPDATE-PR.md
+    - docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md
+    - Cargo.toml
 ---
 
 # Updating Dependencies
@@ -56,10 +58,22 @@ git checkout -b "$UPDATE_BRANCH"
 # Ensure the workspace-local ignored log directory exists.
 mkdir -p .tmp
 
+# Recompute the MSRV floor first (Step 1b of the complete workflow). If it is
+# higher than the pin, raise `rust-version` in its own commit before the update.
+
 # Update dependencies
 cargo update 2>&1 | tee "$UPDATE_OUTPUT"
 
-# If Cargo.lock has no changes, nothing to do — stop here.
+# List what the MSRV floor still holds back (Step 2). Run it again after any
+# deferral of Step 3, and report the last output. `pipefail` makes a Cargo failure
+# visible through `tee`: if the command fails, stop; its output is not a held list.
+set -o pipefail
+cargo update --dry-run --ignore-rust-version 2>&1 | tee ".tmp/${TIMESTAMP}-held-by-msrv.txt"
+
+# If Cargo.lock has no changes and the floor was not raised, there is no PR: report the
+# held list in the result of the pass and stop here.
+# If Cargo.lock has no changes but the floor was raised (Step 2): skip the dependency
+# commit below, push the raise, and title the PR `chore: raise the MSRV from <old> to <new>`.
 
 # Verify
 ./contrib/dev-tools/git/hooks/pre-commit.sh --format=json
@@ -104,6 +118,41 @@ UPDATE_BRANCH="${TIMESTAMP}-{issue-number}-update-dependencies"
 git checkout -b "$UPDATE_BRANCH"
 ```
 
+### Step 1b: Recompute the MSRV Floor
+
+The workspace `rust-version` is the newest stable Rust release published at least three months
+ago ([calendar-based MSRV policy](../../../docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md)).
+Recompute it before the update, because the floor decides which versions `cargo update` selects.
+This step is the procedure the release processes link to.
+
+```bash
+# The 1.N.0 releases with their publication dates, newest first.
+gh api 'repos/rust-lang/rust/releases?per_page=30' \
+  --jq '.[] | select(.tag_name | test("^1\\.[0-9]+\\.0$")) | "\(.tag_name) \(.published_at[0:10])"'
+
+# The current pin.
+sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml
+```
+
+Take the newest release that is at least three calendar months old today; the ADR says how a
+month end counts. Then:
+
+- **Not higher than the pin**: nothing to do, and nothing to record. The computed value is lower
+  than the pin only after a security raise; the pin stays.
+- **Higher than the pin** (the facts behind this step are also in the Enforcement section of the
+  ADR): raise `rust-version` in the root `Cargo.toml`, in its own commit, before
+  the dependency update. Name the old floor, the new floor and the policy in the commit message,
+  for example `chore: raise the MSRV from 1.98 to 1.99`. Clippy reads `rust-version`, so a raise
+  can enable lints that were silent on the old floor: run `linter clippy` and fix what it reports
+  in the same commit. Two documents repeat the number: update it in the Project Overview of
+  `AGENTS.md` and in Step 2 of `.claude/skills/setup-dev-environment/SKILL.md`, also in that
+  commit. Say in the PR description that the floor was raised.
+
+A dependency that needs a newer Rust than the floor is not a reason to raise it. The one
+exception is a published security advisory with no fixed release compatible with the floor: then
+raise the pin to the lowest release that admits the fix, and put the advisory identifier in the
+commit message and the PR description.
+
 ### Step 2: Run Cargo Update
 
 ```bash
@@ -111,7 +160,25 @@ mkdir -p .tmp
 cargo update 2>&1 | tee "$UPDATE_OUTPUT"
 ```
 
-If `Cargo.lock` has no changes, there is nothing to update — exit early.
+After the update, list what the floor still holds back. With `Cargo.lock` up to date, the
+updates this command still reports are the ones `rust-version` blocks, plus any you deferred with
+`cargo update --precise`:
+
+```bash
+set -o pipefail
+cargo update --dry-run --ignore-rust-version 2>&1 | tee ".tmp/${TIMESTAMP}-held-by-msrv.txt"
+```
+
+`pipefail` makes a Cargo failure visible through `tee`. If the command fails (for example, the
+registry is unreachable), stop: its output is an error, not a held list.
+
+Report that output in the PR description, also when it lists nothing: the list is the evidence
+for judging the length of the window.
+
+If `Cargo.lock` has no changes and Step 1b did not raise the floor, there is nothing to update —
+exit early, and report the held list in the result of the pass, because no PR will carry it. If Step 1b raised the floor, do not stop here: the commit of the raise must still
+reach `develop`. Skip the dependency commit of Step 5, and run Step 4, the push of Step 5 and
+Step 6 for the raise alone, with the PR title `chore: raise the MSRV from <old> to <new>`.
 
 Review `"$UPDATE_OUTPUT"` to identify any major version bumps that may be breaking.
 
@@ -146,6 +213,12 @@ description. Only some edits also cross the compatibility boundary of the old re
 such as `"0.27.0"` to `"0.28.0"` excludes versions the old requirement allowed, so it is outside the
 old compatible range. A bump such as `"0.28.0"` to `"0.28.1"` only raises the minimum within the old
 range and must not be described as outside it. State which case applies.
+
+A deferral changes `Cargo.lock` after the held list of Step 2 was captured. If you deferred or
+reworked anything in this step, run the held-list command of Step 2 again and report that output,
+saying which of its entries are your deferrals and not held by the floor. A deferral pinned in a
+manifest no longer appears in that output, so also list every deferral by crate and deferred
+version in the PR description.
 
 ### Step 4: Verify
 

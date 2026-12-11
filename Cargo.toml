@@ -71,6 +71,10 @@ name = "persistence-scrape-after-restart"
 path = "tests/persistence/scrape_after_restart.rs"
 
 [[test]]
+name = "protocol-announce-port-parity"
+path = "tests/protocol/announce_port_parity.rs"
+
+[[test]]
 name = "cli-configuration"
 path = "tests/configuration/cli_configuration.rs"
 
@@ -87,7 +91,7 @@ keywords = [ "bittorrent", "file-sharing", "peer-to-peer", "torrent", "tracker" 
 license = "AGPL-3.0-only"
 publish = true
 repository = "https://github.com/torrust/torrust-tracker"
-rust-version = "1.88"
+rust-version = "1.98"
 
 [dependencies]
 anyhow = "1"
@@ -130,6 +134,7 @@ tracing-subscriber = { version = "0", features = [ "json" ] }
 
 [dev-dependencies]
 log = "0.4"
+serde_bencode = "0"
 tokio = { version = "1", features = [ "test-util" ] }
 torrust-info-hash = "=0.3.0"
 torrust-net-primitives = "0.1.0"

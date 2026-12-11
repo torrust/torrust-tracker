@@ -7,6 +7,8 @@ semantic-links:
     - docs/release_process.md
     - .github/workflows/deployment.yaml
     - Cargo.toml
+    - docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md
+    - .claude/skills/update-dependencies/SKILL.md
 ---
 
 # Torrust Tracker Release Process
@@ -29,6 +31,33 @@ git remote show torrust
 ### 1. The `develop` branch is ready for a release
 
 The `develop` branch should have the version `[semantic version]-develop` that is ready to be released.
+
+Before staging, recompute the MSRV floor: `rust-version` is the newest stable Rust release
+published at least three months ago ([ADR](../adrs/20261211135832_adopt_calendar_based_msrv_policy.md)).
+Follow [the recomputation step](../../.claude/skills/update-dependencies/SKILL.md#step-1b-recompute-the-msrv-floor)
+of the `update-dependencies` skill. If the computed value is not higher than the pin, do nothing.
+If it is higher, raise the pin on `develop` through a pull request before staging.
+
+Step 2 pushes your local `develop`, so bring it up to date after that pull request is merged, and
+in any case before listing the changes below:
+
+```sh
+git fetch torrust
+git switch develop
+git merge --ff-only torrust/develop
+```
+
+Then list every change of the pin since the previous release, also when the recomputation was a
+no-op, because a maintenance pass or a security raise may have moved it in between:
+
+```sh
+git log --oneline --remerge-diff -G'^rust-version = ' v[previous semantic version]..develop -- Cargo.toml
+```
+
+The command prints each commit that changed the pin, with the change. `--remerge-diff` makes it
+also find a change made while resolving a merge conflict, which a plain `git log -G` skips.
+
+Keep the list for the release notes of step 7.
 
 ### 2. Stage `develop` HEAD for merging into the `main` branch
 
@@ -99,6 +128,10 @@ they should already be on crates.io by this point.
 ### 7. Create Release on Github from Tag
 
 This is for those who wish to download the source code.
+
+In the release notes, record every MSRV raise listed in step 1: the old floor, the new floor and
+the calendar-based MSRV policy as the reason, and the advisory identifier for a security raise.
+A raise is not a breaking change.
 
 ### 8. Stage `main` HEAD for merging into the `develop` branch
 

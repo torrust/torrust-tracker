@@ -209,6 +209,8 @@ tests/
 ├── num_want_parity.rs                # UDP `num_want` and HTTP `numwant` give the same verdicts (issue #3173)
 ├── persistence/
 │   └── scrape_after_restart.rs       # Persisted scrape downloads after a restart
+├── protocol/
+│   └── announce_port_parity.rs       # Same announce port verdict on HTTP and UDP
 └── scaffold.rs                       # Scaffolding demo — pattern reference for new binaries
 ```
 

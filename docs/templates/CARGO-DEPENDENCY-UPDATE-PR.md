@@ -32,3 +32,11 @@ semantic-links:
 ```text
 {Replace this placeholder with the complete, unedited contents of .tmp/<timestamp>-cargo-update.txt.}
 ```
+
+## Dependencies held back by the MSRV floor
+
+{State whether the MSRV floor was recomputed as unchanged or raised, with the old and the new value.}
+
+```text
+{Replace this placeholder with the complete, unedited contents of .tmp/<timestamp>-held-by-msrv.txt.}
+```

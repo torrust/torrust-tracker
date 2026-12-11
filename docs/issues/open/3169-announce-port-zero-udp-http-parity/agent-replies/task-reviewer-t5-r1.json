@@ -1,0 +1,56 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-fable-5-2",
+  "subject": "t5",
+  "round": 1,
+  "created-utc": "2026-12-11 17:39",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. Scope reviewed: the commit range torrust/develop...HEAD (6 commits, tasks T1 to T5, 10 files). AC1 to AC5 and the generic criteria hold: both conversions refuse port 0, the UDP wire parser accepts it, the root parity test passes for ports 0, 1 and 65535, the ADR row and amendment state the outcome, `linter all` exits 0, the focused tests pass, and the manual recheck of M1 and M2 is recorded. The change set matches the claimed scope with no scope creep. No blocker. One Minor finding (the UDP client-facing text for port 0 has no automated test) and four Nits. The completion review is recorded as a progress-log rationale (no retrospective needed), which is acceptable.",
+  "findings": [
+    {
+      "severity": "Minor",
+      "location": "packages/udp-server/src/error.rs (tests, next to it_should_keep_the_negative_byte_count_text); tests/protocol/announce_port_parity.rs (Verdict::Refused { reason })",
+      "description": "AC2 asks for an error packet whose message names the port. No automated test checks the text the UDP client receives for `FromRequestError::ZeroPort`: the `udp-core` test checks only the variant, the parity test reads `reason` but uses it only for display, and `udp-server` has a text test only for the negative byte count. The text is shown today by the `#[error]` attribute and by the manual recheck M2. Remediation: add a `udp-server` error test for ``Invalid announce request: `port` must not be 0``, as exists for the byte count; HTTP already has the equivalent test. Not blocking: the criterion is met and manually evidenced."
+    },
+    {
+      "severity": "Nit",
+      "location": "tests/protocol/announce_port_parity.rs:95-119 and 127-145",
+      "description": "Test design: the test body calls `an_announce_with_port_should_get_the_same_verdict_on_both_protocols` three times, and that helper holds both the Act and the assertions, so neither is visible in the test body (review-task Test Design items 'production Act remains visible' and 'assertions remain visible'). The expected verdict is visible at the call site, which keeps the intent readable. Remediation, optional: loop over a table of (port, expected) in the test body and keep the two verdict calls and the two asserts there."
+    },
+    {
+      "severity": "Nit",
+      "location": "packages/http-core/src/services/announce.rs:197-202 (handle_announce `# Errors`)",
+      "description": "The `# Errors` list of the public `handle_announce` does not mention the new refusal of port 0 (it did not list the `ip` refusals either). Remediation: add one line for the port-zero error."
+    },
+    {
+      "severity": "Nit",
+      "location": "branch 3169-announce-port-zero-udp-http-parity (merge base f7a20180c)",
+      "description": "The branch is 55 commits behind torrust/develop (84799a430). `git merge-tree` reports no conflict, but the tests and the linter were run on the branch as it is, not on the merged result. Remediation: bring the branch up to date as the open-pull-request skill says and rerun the focused tests before opening the pull request."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md, Workflow Checkpoints",
+      "description": "The checkpoint 'Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)' is left unticked: the review ran `linter all` and the focused tests but not the pre-push checks. Remediation: the implementer runs the pre-push checks and ticks it. The frontmatter `related-pr` is still null, which is correct until the pull request exists."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "`git diff --stat torrust/develop...HEAD`: 10 files, +682 -36: Cargo.toml, Cargo.lock, the ADR, ISSUE.md, manual-verification-evidence.md, http-core services/announce.rs, udp-core peer_builder.rs, udp-protocol request.rs, tests/AGENTS.md, tests/protocol/announce_port_parity.rs. All within the In Scope list.",
+    "`cargo test -p torrust-tracker-udp-protocol -p torrust-tracker-udp-core -p torrust-tracker-http-core -p torrust-tracker-udp-server -p torrust-tracker-axum-http-server` (rustc 1.100.1, test profile): all results ok, 0 failed; http-core 204 passed, udp-core 117 passed, udp-protocol 13 passed, udp-server 239 passed. The new tests it_should_reject_port_zero (both crates), it_should_keep_a_non_zero_port (cases 1 and 65535, both crates), it_should_report_port_zero_with_a_failure_reason_that_names_the_port and it_should_accept_an_announce_request_with_port_zero are listed as ok.",
+    "`cargo test --test protocol-announce-port-parity`: 1 passed, 0 failed.",
+    "`linter all`: exit code 0, 'All linters passed' (markdown, yaml, toml, cspell, clippy, rustfmt, shellcheck).",
+    "`cargo machete`: no unused dependency reported; the new root dev-dependency `serde_bencode` is used by the parity test.",
+    "`grep -rn \"Port can't be 0\"` outside the issue folder: only the audit record of PR #3144, which describes the behavior before the fix. No code or user document quotes the old text.",
+    "Function length and nesting: the longest changed function is `udp_announce_verdict` (49 lines); none exceeds 50 lines or 3 nesting levels.",
+    "AC1 PASS: `peer_from_request` returns `HttpAnnounceError::PortZero` before `handle_announcement` is called in `handle_announce`, so the peer is not stored; the error maps to the failure reason 'The announce port must not be 0' (unit tests in http-core, green); the parity test refuses port 0 on HTTP; M1 recheck in the evidence file shows the failure reason and an empty peer list for the second peer.",
+    "AC2 PASS: `peer_builder::from_request` returns `FromRequestError::ZeroPort` (`#[error(\"`port` must not be 0\")]`), called after `authenticate` in udp-core services/announce.rs:105-110 and mapped by udp-server error.rs:64 to 'Invalid announce request: ...'; the parser check is removed from udp-protocol request.rs; unit test in udp-core green; the M2 recheck shows action 3 with ``Invalid announce request: `port` must not be 0`` and the log line 'tracker announce error'. See the Minor finding on the missing automated text test.",
+    "AC3 PASS: `request::tests::it_should_accept_an_announce_request_with_port_zero` in udp-protocol is green, and the quickcheck generator now draws any 16-bit port.",
+    "AC4 PASS: tests/protocol/announce_port_parity.rs (Cargo target protocol-announce-port-parity) starts one HTTP and one UDP tracker and asserts refused for 0, accepted for 1 and 65535 on both; green here, and the red run on develop is recorded in the evidence file.",
+    "AC5 PASS: the ADR inventory row for announce `port` = 0 states that both protocols refuse at the conversion and links issue #3169; an amendment entry dated 2026-12-11 records it.",
+    "Generic criteria PASS: `linter all` exits 0; relevant tests pass; manual scenarios M1 and M2 are recorded before and after the fix with commands, output, log line and conclusions, run against a tracker built from the branch after the last code commit; documentation updated (ADR, tests/AGENTS.md, doc comments).",
+    "Test design: the evidence file records a prose-first Arrange-Act-Assert review for T1, T2 and T3; the unit tests change only the port, keep the production Act and literal expected values visible. See the Nit on the parity test helper.",
+    "Completion review: the progress log entry of 2026-12-11 17:29 UTC explains why no retrospective was needed (no design change, no deviation; the domain port type goes to its own specification). Accepted.",
+    "Specification updates made: ticked AC1 to AC5 and the five generic acceptance criteria; set AC1 to AC5 to PASS in the Acceptance Verification table; ticked the checkpoints 'Implementation completed', 'Manual verification scenarios executed and recorded', 'Acceptance criteria reviewed after implementation', 'Evidence-based implementation completion review recorded' and 'Reviewer validated acceptance criteria'; added one progress-log entry and updated `last-updated-utc`."
+  ]
+}

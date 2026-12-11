@@ -3,7 +3,7 @@ name: setup-dev-environment
 description: "Set up a development environment from scratch: system packages, Rust toolchain, storage folders, linter, git hooks, smoke tests. Use when onboarding or on a fresh machine or clone."
 metadata:
   author: torrust
-  version: "1.1"
+  version: "1.3"
 ---
 
 # Set Up the Development Environment
@@ -53,7 +53,9 @@ rustup update                      # Update to latest stable
 rustup toolchain install nightly   # Required for docs generation
 ```
 
-The project MSRV is **1.88**. The nightly toolchain is needed only for
+The project MSRV is the `rust-version` of the root `Cargo.toml` (**1.98**). It follows
+the [calendar-based MSRV policy](../../../docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md), so read the
+manifest for the current value. The nightly toolchain is needed only for
 `cargo +nightly doc` and certain pre-commit hook checks.
 
 ## Step 3: Build

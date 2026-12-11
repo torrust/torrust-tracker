@@ -544,7 +544,9 @@ Verified with `cargo metadata --no-deps` on 2026-10-05. The root `torrust-tracke
 - Persistence layer redesign (tracked under
   [#1525](https://github.com/torrust/torrust-tracker/issues/1525)).
 - MSRV changes (tracked under
-  [#1787](https://github.com/torrust/torrust-tracker/issues/1787)).
+  [#2183](https://github.com/torrust/torrust-tracker/issues/2183) and decided in the
+  [calendar-based MSRV policy ADR](../../../adrs/20261211135832_adopt_calendar_based_msrv_policy.md),
+  which supersedes the follow-up that #1787 deferred).
 
 ## Active Subissues
 

@@ -272,7 +272,7 @@ mod tests {
     fn it_should_return_the_interruption_of_the_identity_lookup_to_the_caller() {
         let interrupted = Arc::new(AtomicBool::new(true));
 
-        let result = report_identity("yes", &interrupted, Instant::now(), Duration::from_secs(900));
+        let result = report_identity("yes", &interrupted, Instant::now(), Duration::from_mins(15));
 
         assert!(matches!(result, Err(wait_for_pr_review::Error::Interrupted)));
     }
@@ -286,7 +286,7 @@ mod tests {
     #[test]
     fn it_should_cap_the_lookup_bound_at_ten_seconds_for_a_long_timeout() {
         assert_eq!(lookup_bound(Duration::from_secs(40)), Duration::from_secs(10));
-        assert_eq!(lookup_bound(Duration::from_secs(900)), Duration::from_secs(10));
+        assert_eq!(lookup_bound(Duration::from_mins(15)), Duration::from_secs(10));
         assert_eq!(
             lookup_bound(Duration::from_secs(MAX_TIMEOUT_SECONDS)),
             Duration::from_secs(10)

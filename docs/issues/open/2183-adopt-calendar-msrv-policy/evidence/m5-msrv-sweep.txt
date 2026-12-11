@@ -1,0 +1,220 @@
+$ git grep -n -i -e msrv -e rust-version -- . ':!docs/issues/closed'
+.claude/skills/release-new-version/SKILL.md:45:- [ ] MSRV floor recomputed, and the pin changes since the previous release listed for the
+.claude/skills/release-new-version/SKILL.md:112:MSRV raise since the previous release, as step 7 of the primary reference says.
+.claude/skills/release-workspace-package/SKILL.md:27:- [ ] For a workspace package, recompute the MSRV floor and list the pin changes since the
+.claude/skills/release-workspace-package/SKILL.md:28:      previous release of the package, as the "MSRV Floor" section of the document says.
+.claude/skills/setup-dev-environment/SKILL.md:56:The project MSRV is the `rust-version` of the root `Cargo.toml` (**1.98** since 2026-12-11). It follows
+.claude/skills/setup-dev-environment/SKILL.md:57:the [calendar-based MSRV policy](../../../docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md), so read the
+.claude/skills/update-dependencies/SKILL.md:14:    - docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md
+.claude/skills/update-dependencies/SKILL.md:109:### Step 1b: Recompute the MSRV Floor
+.claude/skills/update-dependencies/SKILL.md:111:The workspace `rust-version` is the newest stable Rust release published at least three months
+.claude/skills/update-dependencies/SKILL.md:112:ago ([calendar-based MSRV policy](../../../docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md)).
+.claude/skills/update-dependencies/SKILL.md:122:sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml
+.claude/skills/update-dependencies/SKILL.md:130:- **Higher than the pin**: raise `rust-version` in the root `Cargo.toml`, in its own commit, before
+.claude/skills/update-dependencies/SKILL.md:132:  for example `chore: raise the MSRV from 1.98 to 1.99`. Clippy reads `rust-version`, so a raise
+.claude/skills/update-dependencies/SKILL.md:149:updates this command still reports are the ones `rust-version` blocks, plus any you deferred with
+.claude/skills/update-dependencies/SKILL.md:153:cargo update --dry-run --ignore-rust-version 2>&1 | tee ".tmp/${TIMESTAMP}-held-by-msrv.txt"
+.claude/skills/wait-for-pr-review/tool/Cargo.toml:8:rust-version.workspace = true
+.github/workflows/testing.yaml:115:  # dependency versions of the committed `Cargo.lock`. The toolchain is read from `rust-version`
+.github/workflows/testing.yaml:117:  # pattern cannot match the members' `rust-version.workspace = true` lines.
+.github/workflows/testing.yaml:118:  msrv:
+.github/workflows/testing.yaml:119:    name: MSRV
+.github/workflows/testing.yaml:128:      - id: msrv
+.github/workflows/testing.yaml:129:        name: Read MSRV from Cargo.toml
+.github/workflows/testing.yaml:131:          version="$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+.github/workflows/testing.yaml:139:          toolchain: ${{ steps.msrv.outputs.version }}
+.github/workflows/testing.yaml:150:        name: Check Workspace on MSRV
+AGENTS.md:7:**Torrust Tracker** is a production-grade BitTorrent tracker written in Rust (edition 2024, MSRV 1.98;
+AGENTS.md:11:**MSRV policy**: `rust-version` in the root `Cargo.toml` is the newest stable Rust release published
+AGENTS.md:13:`msrv` CI job enforces it. See the [ADR](docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md).
+Cargo.toml:15:rust-version.workspace = true
+Cargo.toml:90:rust-version = "1.98"
+console/tracker-client/Cargo.toml:14:rust-version.workspace = true
+contrib/dev-tools/analysis/workspace-coupling/Cargo.toml:9:rust-version.workspace = true
+contrib/dev-tools/checks/agent-reply-validator/Cargo.toml:8:rust-version.workspace = true
+contrib/dev-tools/checks/agent-review-report-contract/Cargo.toml:8:rust-version.workspace = true
+contrib/dev-tools/checks/ci-gate/Cargo.toml:8:rust-version.workspace = true
+contrib/dev-tools/checks/clippy-allow-reasons/Cargo.toml:8:rust-version.workspace = true
+contrib/dev-tools/checks/frontmatter-validator/Cargo.toml:8:rust-version.workspace = true
+contrib/dev-tools/checks/package-coverage-check/Cargo.toml:8:rust-version.workspace = true
+contrib/dev-tools/checks/shipped-features-check/Cargo.toml:8:rust-version.workspace = true
+contrib/dev-tools/checks/source-location-check/Cargo.toml:8:rust-version.workspace = true
+contrib/dev-tools/github/github-review-threads/Cargo.toml:8:rust-version.workspace = true
+cspell.json:32:        "docs/issues/*/2183-adopt-calendar-msrv-policy/evidence/*.txt",
+docs/adrs/20261021190318_share_workspace_test_support_through_testing_features.md:133:stable (cargo 1.99.1) and on the workspace MSRV (cargo 1.88.0). The commands, manifests and output
+docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md:22:# Adopt a Calendar-Based MSRV Policy
+docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md:26:Repository-level. The decision sets the one `rust-version` value in `[workspace.package]` that the
+docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md:34:The Minimum Supported Rust Version (MSRV) of this workspace was set by its dependency tree. The
+docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md:35:edition-2024 migration moved `rust-version` from `1.72` to `1.85` because edition 2024 needs 1.85
+docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md:38:([issue #1787](../issues/closed/1787-evaluate-msrv-bump/ISSUE.md)). In both cases the workspace
+docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md:46:- Between raises the MSRV-aware resolver (resolver 3, the default of edition 2024) silently holds
+docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md:53:The floor was also not enforced: no workflow built the workspace on the declared `rust-version`.
+docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md:64:The workspace `rust-version` is the newest stable Rust release that was published at least three
+docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md:82:   lower floor is still a floor the workspace builds on, which the MSRV job verifies, and the next
+docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md:85:   the reason, in every place that applies: the message of the commit that changes `rust-version`
+docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md:98:   the floor holds back, with `cargo update --dry-run --ignore-rust-version`, and reports the list.
+docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md:119:least three calendar months before today, and compare it with `rust-version` in the root
+docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md:124:The `msrv` job in `.github/workflows/testing.yaml` reads `rust-version` from the root `Cargo.toml`,
+docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md:145:- `rust-version` rises from `1.88` to `1.98`, and from now on it moves at about every Rust
+docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md:168:- Issue specification: [#2183](../issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md)
+docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md:170:  [#1787](../issues/closed/1787-evaluate-msrv-bump/ISSUE.md)
+docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md:173:- [Cargo: the `rust-version` field](https://doc.rust-lang.org/cargo/reference/rust-version.html)
+docs/adrs/index.md:74:| [20261211135832](20261211135832_adopt_calendar_based_msrv_policy.md) | 2026-12-11 | Adopt a calendar-based MSRV policy | `rust-version` is the newest stable Rust release published at least three months ago, recomputed at releases and de
+docs/discussions/2491-i2p-peer-support/20261008-i2p-peer-support-design/manual-test-evidence.md:36:- Rust toolchain installed (MSRV 1.88)
+docs/issues/drafts/1840-workflow-performance-pgo-optimization/ISSUE.md:72:| T1  | TODO   | Install and configure `cargo-pgo` in the development environment                            | `cargo pgo` command available; verify `rustc` supports instrumentation PGO 
+docs/issues/open/1669-overhaul-packages/EPIC.md:546:- MSRV changes (tracked under
+docs/issues/open/1669-overhaul-packages/EPIC.md:548:  [calendar-based MSRV policy ADR](../../../adrs/20261211135832_adopt_calendar_based_msrv_policy.md),
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:9:spec-path: docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:10:branch: "2183-adopt-calendar-msrv-policy"
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:27:    - docs/issues/closed/1787-evaluate-msrv-bump/ISSUE.md
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:33:# Issue #2183 - Adopt a calendar-based MSRV policy
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:37:Replace the workspace's dependency-driven Minimum Supported Rust Version with a computed one: `rust-version` becomes the newest stable Rust release published at least three months before the day the 
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:41:The workspace has raised its floor twice in recorded history, and neither number was chosen. The edition-2024 migration moved `rust-version` from `1.72` to `1.85` because edition 2024 was stabilised 
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:51:The dependency-driven floor also conflates two questions that have separate answers. "Which toolchains do we promise to support?" is a compatibility commitment to whoever builds this software. "Which
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:53:There is a second reason to settle this now. Issue #1787 deferred a split policy to be applied after the `bittorrent-*` crates are extracted ([#1669](https://github.com/torrust/torrust-tracker/issues
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:55:The length of the window follows from who builds this software today. The users the maintainers know of are operators who run the whole tracker, from the container image this repository publishes or 
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:57:Finally, the promise is currently unenforced. No workflow builds this workspace on the declared floor: every job in `.github/workflows/` installs `stable` or `nightly` through `dtolnay/rust-toolchain
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:64:- Raise `[workspace.package] rust-version` in the root `Cargo.toml` to the value the rule computes on the day the change lands, and record the lockfile evidence for that raise.
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:65:- Add an MSRV job to `.github/workflows/testing.yaml` that reads `rust-version` from `Cargo.toml`, installs exactly that toolchain, and runs the workspace build checks on it.
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:66:- Update every live prose statement of the MSRV so none disagrees with the manifest, and replace the deferred split-policy note in `AGENTS.md` with the rule and a pointer to the ADR.
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:72:- Extracting `bittorrent-*` crates or any other package. This issue makes the extraction's MSRV question answerable in advance; it does not perform the extraction, and it does not introduce per-packa
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:77:- Upgrading `derive_more` or removing the `clippy::redundant_field_names` allowances whose comments and reasons call its locked release "MSRV-compatible". After the raise that release may become upgr
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:82:- Related records that are not ADRs: the edition-2024 migration and the two floor raises are recorded as issue specifications, not decision records, so this issue's ADR is the first ADR the workspace
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:83:- ADRs to create: one root ADR, `docs/adrs/{YYYYMMDDHHMMSS}_adopt_calendar_based_msrv_policy.md`.
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:91:The workspace `rust-version` is the newest stable Rust release that was published at least three months before the day the pin is computed.
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:97:- It is recomputed at every release of the tracker, at every release of a workspace package, and in any maintenance pass that touches dependencies or the toolchain. A recomputation that yields the cu
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:98:- A recomputation that raises the pin is recorded, naming the old and the new floor and the policy as the reason, in every place that applies: the message of the commit that changes `rust-version`, w
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:99:- A dependency requiring more than the computed floor is not a reason to raise it. The response is to hold that dependency at its newest floor-compatible release, which the MSRV-aware resolver alread
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:101:- Held dependencies are made visible. Every maintenance pass that touches dependencies lists the dependencies the floor is holding back, with `cargo update --dry-run --ignore-rust-version`, and repo
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:140:| T1  | DONE   | Write the ADR and register it                 | `docs/adrs/{YYYYMMDDHHMMSS}_adopt_calendar_based_msrv_policy.md` created from `docs/templates/ADR.md`, stating the scope as repositor
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:141:| T2  | DONE   | Recompute the pin and raise `rust-version`    | Recompute the floor on the implementation date against the Rust release history, record the computation in the progress log, and set 
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:142:| T3  | DONE   | Add the MSRV job to `testing.yaml`            | A new independent job `msrv` reads the pin from `Cargo.toml` into a step output with the extraction command given under Job shape, in
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:143:| T4  | DONE   | Align every live prose MSRV statement         | In `AGENTS.md`, the MSRV figure in the **Project Overview** paragraph carries the recomputed value, and the separate **MSRV policy** 
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:144:| T5  | DONE   | Document the recomputation procedure          | A short recomputation step is added to `.claude/skills/update-dependencies/SKILL.md` before the dependency update, to the tracker rel
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:154:sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml | head -1
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:157:The pattern is anchored at the start of the line, so the members' `rust-version.workspace = true` declarations cannot match it and only the literal `[workspace.package]` value is read.
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:161:Caching follows the sccache ADR, not the sibling's `Swatinem/rust-cache`. That ADR replaced the cache action with `mozilla-actions/sccache-action` for bare CI builds in this workflow specifically, a
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:169:The MSRV is a compile promise: it says that a consumer on that toolchain can build this software. `cargo check --locked --workspace --all-targets --all-features` answers exactly that question for th
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:178:| T2   | The `rust-version` raise and its recorded lockfile evidence.                            | Commit after the ADR, on its own, so the manifest change is a one-line reviewable diff. `chore: ...
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:179:| T3   | The MSRV job in `testing.yaml`.                                                         | Commit separately; it is independently reviewable and independently revertible. `ci: ...`          
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:189:- [x] Folder-style spec drafted and moved to `docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md`
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:205:- 2026-09-09 09:08 UTC - Spec author - Draft created after verifying the manifest pin `1.88` at `Cargo.toml` line 67 and its inheritance by all 25 members, the absence of any MSRV job or floor-toolc
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:206:- 2026-09-09 09:30 UTC - Spec author - GitHub issue #2183 created from the reviewed draft; specification moved to docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md - https://github.com/torru
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:207:- 2026-10-09 10:28 UTC - Spec author - Rebased onto current `develop`; repointed the two closed-specification links and `related-artifacts` entries to the folder-style `docs/issues/closed/1778-migra
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:208:- 2026-10-09 10:30 UTC - Spec author - Re-verified the implementation values against current `develop`: the root package and all 30 workspace members inherit `rust-version.workspace = true`, and onl
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:213:- 2026-12-11 14:00 UTC - Implementer - T1 done: ADR `docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md` written and registered in `docs/adrs/index.md`.
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:214:- 2026-12-11 14:00 UTC - Implementer - T2 done. Recomputed on 2026-12-11 from the GitHub releases API for `rust-lang/rust` ([`evidence/rust-release-dates.txt`](evidence/rust-release-dates.txt)): thr
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:215:- 2026-12-11 14:03 UTC - Implementer - Discovery in T2, not anticipated by this plan: Clippy reads `rust-version` and enables the lints whose suggested replacement needs a newer Rust. With the pin a
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:220:- [ ] AC2: `[workspace.package] rust-version` equals the value the rule computes on the day the change lands, recomputed rather than copied from this specification, and the computation is recorded i
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:221:- [ ] AC3: Every workspace member still inherits the floor through `rust-version.workspace = true`, and no member declares a floor of its own.
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:222:- [ ] AC4: `.github/workflows/testing.yaml` contains an MSRV job that derives the toolchain from `Cargo.toml` rather than from a duplicated literal, introduces no `uses:` reference this repository d
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:223:- [ ] AC5: No live prose reference to the MSRV disagrees with the manifest, evidenced by a `git grep -n -i -e msrv -e rust-version` sweep excluding `docs/issues/closed/`, whose remaining hits are ma
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:240:- The new MSRV job in `.github/workflows/testing.yaml`, green on the pull request.
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:255:| M3  | The raise moves no dependency                | After editing `rust-version`, run `git diff --exit-code Cargo.lock`, then `cargo update --dry-run`.                                            
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:256:| M4  | The job reads exactly one value              | Run `sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml` against the edited manifest.                                                         
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:257:| M5  | The prose and the manifest agree             | Run `git grep -n -i -e msrv -e rust-version -- . ':!docs/issues/closed'` and read every hit.                                                   
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:304:- Related issues: [#1787](https://github.com/torrust/torrust-tracker/issues/1787), whose deferred split policy this supersedes; [#1669](https://github.com/torrust/torrust-tracker/issues/1669), the p
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:305:- Related specifications: [`docs/issues/closed/1787-evaluate-msrv-bump/ISSUE.md`](../../closed/1787-evaluate-msrv-bump/ISSUE.md), [`docs/issues/closed/1778-migrate-to-rust-edition-2024/ISSUE.md`](..
+docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md:307:- Prior art: the sibling repository `torrust/torrust-index` adopted a calendar policy with a one-year window as its ADR-T-011 and already runs the manifest-reading MSRV job in its `testing.yaml`.
+docs/pr-reviews/pr-2187-review/PR-REVIEW.md:68:- Current-tree verification: A search for `||` in `docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` finds no match.
+docs/pr-reviews/pr-2187-review/PR-REVIEW.md:81:- Current-tree verification: `### Job shape` carries `sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml | head -1` in a fenced block, T3 reads "the extraction command given under Job shape", the spec contains no
+docs/pr-reviews/pr-2187-review/PR-REVIEW.md:82:- Resolution reference: `docs(issues): make the MSRV pin extraction command copyable`
+docs/pr-reviews/pr-2187-review/PR-REVIEW.md:86:### F9 - Links to the closed MSRV specs are broken against current develop
+docs/pr-reviews/pr-2187-review/PR-REVIEW.md:93:- Solution: Rebased onto `develop` and repointed the two `## Background` links, the two `## References` links, and both `related-artifacts` entries to `docs/issues/closed/1778-migrate-to-rust-edition-2024/ISSUE.md
+docs/pr-reviews/pr-2187-review/PR-REVIEW.md:94:- Current-tree verification: The spec no longer contains `1778-migrate-to-rust-edition-2024.md` or `1787-evaluate-msrv-bump.md`; every relative link target in the spec and every `related-artifacts` entry resolves 
+docs/pr-reviews/pr-2187-review/PR-REVIEW.md:95:- Resolution reference: `docs(issues): [#2183] repoint the closed MSRV spec links and migrate the frontmatter to v1`
+docs/pr-reviews/pr-2187-review/PR-REVIEW.md:108:- Resolution reference: `docs(issues): [#2183] repoint the closed MSRV spec links and migrate the frontmatter to v1`
+docs/pr-reviews/pr-2187-review/PR-REVIEW.md:132:- Solution: `### Job shape` and T3 now reuse "the exact `uses:` forms of the sibling jobs in `testing.yaml` at implementation time" instead of pins copied into the spec, and the sccache and rust-cache mentions dr
+docs/pr-reviews/pr-2187-review/PR-REVIEW.md:133:- Current-tree verification: On `develop`, the workspace `members` list has 30 entries, the root and all 30 member manifests declare `rust-version.workspace = true`, and only the root `Cargo.toml` declares the li
+docs/pr-reviews/pr-2187-review/PR-REVIEW.md:138:### F5 - T4 misses the MSRV pointer in EPIC #1669
+docs/pr-reviews/pr-2187-review/PR-REVIEW.md:144:- Concern: `docs/issues/open/1669-overhaul-packages/EPIC.md` lists "MSRV changes (tracked under #1787)" as out of scope; this policy supersedes the follow-up #1787 deferred, so that pointer goes stale when it lan
+docs/pr-reviews/pr-2187-review/PR-REVIEW.md:146:- Current-tree verification: The `### Out of Scope` list of the EPIC still reads "MSRV changes (tracked under #1787)" on `develop`, and the T4 row of the spec's `## Implementation Plan` names that item.
+docs/pr-reviews/pr-2187-review/PR-REVIEW.md:157:- Concern: `git grep -n -i -e msrv -e rust-version` also matches the `derive_more::Constructor ... MSRV-compatible version` comments and `#[allow]` reasons in five packages, which fit none of the three categories
+docs/pr-reviews/pr-2187-review/PR-REVIEW.md:158:- Solution: AC5 and M5 name those comments and reasons as an expected category, M5 with the five packages and the count, together with the `MSRV` entry in `project-words.txt`, which the same sweep returns. `### O
+docs/pr-reviews/pr-2187-review/PR-REVIEW.md:164:### F7 - The MSRV job should check with `--locked`
+docs/pr-reviews/pr-2187-review/PR-REVIEW.md:192:- 2026-09-09 14:35 UTC - Started processing suggestions (two unresolved threads, both on `docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md`).
+docs/pr-reviews/pr-2187-review/PR-REVIEW.md:194:- 2026-09-09 14:39 UTC - Accepted F2 and moved the pin extraction command out of the implementation-plan table into a fenced block under Job shape, in `docs(issues): make the MSRV pin extraction command copyable`
+docs/pr-reviews/pr-2605-review/pr-2610-audit-record.md:412:### F22 - Option::is_none_or can raise the MSRV
+docs/pr-reviews/pr-2605-review/pr-2610-audit-record.md:418:- Concern: `Option::is_none_or` is relatively new and can inadvertently raise the crate's MSRV, so rewrite the condition with an explicit `match` or `if let`.
+docs/pr-reviews/pr-2605-review/pr-2610-audit-record.md:419:- Solution: no change. `Option::is_none_or` is stable since Rust 1.82.0 and the workspace `rust-version` is 1.88, so it cannot raise the MSRV.
+docs/pr-reviews/pr-2680-review/PR-REVIEW.md:65:  survive MSRV and dependency updates, with no benefit because the value is computed at runtime.
+docs/pr-reviews/pr-2680-review/PR-REVIEW.md:70:  lint, and the function became `const` to fix it. If a later dependency or MSRV change makes the
+docs/pr-reviews/pr-3218-review/PR-REVIEW.md:70:- Solution: The rule and task T5 in `docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` now name the places: the message of the commit that changes `rust-version` (every raise has it), the notes of the Git
+docs/pr-reviews/pr-3218-review/PR-REVIEW.md:71:- Current-tree verification: `grep -n "No GitHub release is created for a package" docs/release-process/workspace-packages.md` matches line 40, which confirms the concern. `grep -c "the message of the commit that 
+docs/pr-reviews/pr-3218-review/PR-REVIEW.md:72:- Resolution reference: docs(issues): [#2183] name where an MSRV raise is recorded for a package
+docs/pr-reviews/pr-3218-review/PR-REVIEW.md:84:- Current-tree verification: `grep -c "reaches or passes it" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `2` (the "only ever rises" bullet and the security bullet); `grep -c "not higher than 
+docs/pr-reviews/pr-3218-review/PR-REVIEW.md:97:- Current-tree verification: `grep -c "workspace-packages.md" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `2` (the `related-artifacts` list and T5); `ls docs/release-process/workspace-package
+docs/pr-reviews/pr-3218-review/PR-REVIEW.md:98:- Resolution reference: docs(issues): [#2183] recompute the MSRV floor in the package release process too
+docs/pr-reviews/pr-3218-review/PR-REVIEW.md:110:- Current-tree verification: `grep -c "has no day D" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `1`.
+docs/pr-reviews/pr-3218-review/PR-REVIEW.md:111:- Resolution reference: docs(issues): [#2183] define the month-end boundary of the MSRV window
+docs/pr-reviews/pr-3218-review/PR-REVIEW.md:123:- Current-tree verification: `grep -c "since the previous release" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `3` (T5, the progress log and AC7).
+docs/pr-reviews/pr-3218-review/PR-REVIEW.md:124:- Resolution reference: docs(issues): [#2183] carry MSRV raises made between releases into the release record
+docs/pr-reviews/pr-3218-review/PR-REVIEW.md:136:- Current-tree verification: `grep -c "never published with a floor" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `0`; `grep -c "lag behind the calendar value\|lagging behind the calendar val
+docs/pr-reviews/pr-3218-review/PR-REVIEW.md:137:- Resolution reference: docs(issues): [#2183] state that the MSRV pin may lag between recomputation moments
+docs/pr-reviews/pr-3218-review/PR-REVIEW.md:188:- Current-tree verification: `grep -n "since the previous release" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md | cut -d: -f1` prints `144`, `211` and `222`: T5, the round 2 progress-log entry and AC
+docs/pr-reviews/pr-3218-review/PR-REVIEW.md:214:- Current-tree verification: `grep -c "conditions for reconsidering the window" docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `2` (the Background and the round 3 progress-log entry).
+docs/pr-reviews/pr-3218-review/PR-REVIEW.md:215:- Resolution reference: docs(issues): [#2183] name both conditions for reconsidering the MSRV window in the Background
+docs/release-process/tracker.md:10:    - docs/adrs/20261211135832_adopt_calendar_based_msrv_policy.md
+docs/release-process/tracker.md:35:Before staging, recompute the MSRV floor: `rust-version` is the newest stable Rust release
+docs/release-process/tracker.md:36:published at least three months ago ([ADR](../adrs/20261211135832_adopt_calendar_based_msrv_policy.md)).
+docs/release-process/tracker.md:37:Follow [the recomputation step](../../.claude/skills/update-dependencies/SKILL.md#step-1b-recompute-the-msrv-floor)
+docs/release-process/tracker.md:45:git log --oneline -G'^rust-version = ' v[previous semantic version]..torrust/develop -- Cargo.toml
+docs/release-process/tracker.md:120:In the release notes, record every MSRV raise listed in step 1: the old floor, the new floor and
+docs/release-process/tracker.md:121:the calendar-based MSRV policy as the reason, and the advisory identifier for a security raise.
+docs/release-process/workspace-packages.md:67:### MSRV Floor (workspace package)
+docs/release-process/workspace-packages.md:69:Before preparing the version-bump pull request, recompute the MSRV floor: `rust-version` is the
+docs/release-process/workspace-packages.md:71:([ADR](../adrs/20261211135832_adopt_calendar_based_msrv_policy.md)). Follow
+docs/release-process/workspace-packages.md:72:[the recomputation step](../../.claude/skills/update-dependencies/SKILL.md#step-1b-recompute-the-msrv-floor)
+docs/release-process/workspace-packages.md:83:git log --oneline -G'^rust-version = ' pkg/<crate-name>/v<previous semver>..torrust/develop -- Cargo.toml
+docs/templates/CARGO-DEPENDENCY-UPDATE-PR.md:36:## Dependencies held back by the MSRV floor
+docs/templates/CARGO-DEPENDENCY-UPDATE-PR.md:38:{State whether the MSRV floor was recomputed as unchanged or raised, with the old and the new value.}
+docs/templates/CARGO-DEPENDENCY-UPDATE-PR.md:41:{Replace this placeholder with the complete, unedited contents of .tmp/<timestamp>-held-by-msrv.txt.}
+packages/axum-health-check-api-server/Cargo.toml:13:rust-version.workspace = true
+packages/axum-http-server/Cargo.toml:13:rust-version.workspace = true
+packages/axum-http-server/src/server.rs:44:// `derive_more::Constructor` generates `field: field` initializers on this MSRV-compatible version.
+packages/axum-http-server/src/server.rs:49:    reason = "derive_more::Constructor emits field initializers on this MSRV-compatible version"
+packages/axum-rest-api-server/Cargo.toml:13:rust-version.workspace = true
+packages/axum-rest-api-server/src/server.rs:290:// `derive_more::Constructor` generates `field: field` initializers on this MSRV-compatible version.
+packages/axum-rest-api-server/src/server.rs:295:    reason = "derive_more::Constructor emits field initializers on this MSRV-compatible version"
+packages/axum-server/Cargo.toml:13:rust-version.workspace = true
+packages/configuration/Cargo.toml:14:rust-version.workspace = true
+packages/e2e-tools/Cargo.toml:13:rust-version.workspace = true
+packages/events/Cargo.toml:14:rust-version.workspace = true
+packages/http-core/Cargo.toml:13:rust-version.workspace = true
+packages/http-protocol/Cargo.toml:14:rust-version.workspace = true
+packages/http-protocol/src/v1/responses/announce/data.rs:14:// `derive_more::Constructor` generates `field: field` initializers on this MSRV-compatible version.
+packages/http-protocol/src/v1/responses/announce/data.rs:19:    reason = "derive_more::Constructor emits field initializers on this MSRV-compatible version"
+packages/http-protocol/src/v1/responses/announce/data.rs:28:// `derive_more::Constructor` generates `field: field` initializers on this MSRV-compatible version.
+packages/http-protocol/src/v1/responses/announce/data.rs:33:    reason = "derive_more::Constructor emits field initializers on this MSRV-compatible version"
+packages/http-protocol/src/v1/responses/announce/encoding.rs:29:// `derive_more::Constructor` generates `field: field` initializers on this MSRV-compatible version.
+packages/http-protocol/src/v1/responses/announce/encoding.rs:34:    reason = "derive_more::Constructor emits field initializers on this MSRV-compatible version"
+packages/hung-component-tracker/Cargo.toml:13:rust-version.workspace = true
+packages/persistence-benchmark/Cargo.toml:13:rust-version.workspace = true
+packages/primitives/Cargo.toml:14:rust-version.workspace = true
+packages/primitives/src/announce.rs:13:// `derive_more::Constructor` generates `field: field` initializers on this MSRV-compatible version.
+packages/primitives/src/announce.rs:18:    reason = "derive_more::Constructor emits field initializers on this MSRV-compatible version"
+packages/primitives/src/announce.rs:88:// `derive_more::Constructor` generates `field: field` initializers on this MSRV-compatible version.
+packages/primitives/src/announce.rs:93:    reason = "derive_more::Constructor emits field initializers on this MSRV-compatible version"
+packages/primitives/src/mode.rs:9:// `derive_more::Constructor` generates `field: field` initializers on this MSRV-compatible version.
+packages/primitives/src/mode.rs:14:    reason = "derive_more::Constructor emits field initializers on this MSRV-compatible version"
+packages/primitives/src/pagination.rs:5:// `derive_more::Constructor` generates `field: field` initializers on this MSRV-compatible version.
+packages/primitives/src/pagination.rs:10:    reason = "derive_more::Constructor emits field initializers on this MSRV-compatible version"
+packages/primitives/src/policy.rs:9:// `derive_more::Constructor` generates `field: field` initializers on this MSRV-compatible version.
+packages/primitives/src/policy.rs:14:    reason = "derive_more::Constructor emits field initializers on this MSRV-compatible version"
+packages/primitives/src/swarm_metadata.rs:10:// `derive_more::Constructor` generates `field: field` initializers on this MSRV-compatible version.
+packages/primitives/src/swarm_metadata.rs:15:    reason = "derive_more::Constructor emits field initializers on this MSRV-compatible version"
+packages/rest-api-application/Cargo.toml:13:rust-version.workspace = true
+packages/rest-api-client/Cargo.toml:14:rust-version.workspace = true
+packages/rest-api-protocol/Cargo.toml:13:rust-version.workspace = true
+packages/rest-api-runtime-adapter/Cargo.toml:13:rust-version.workspace = true
+packages/swarm-coordination-registry/Cargo.toml:14:rust-version.workspace = true
+packages/test-helpers/Cargo.toml:14:rust-version.workspace = true
+packages/torrent-repository-benchmarking/Cargo.toml:14:rust-version.workspace = true
+packages/tracker-client/Cargo.toml:14:rust-version.workspace = true
+packages/tracker-core/Cargo.toml:13:rust-version.workspace = true
+packages/udp-core/Cargo.toml:13:rust-version.workspace = true
+packages/udp-protocol/Cargo.toml:14:rust-version.workspace = true
+packages/udp-server/Cargo.toml:13:rust-version.workspace = true
+packages/udp-server/src/server/spawner.rs:6:// `derive_more::Constructor` generates `field: field` initializers on this MSRV-compatible version.
+packages/udp-server/src/server/spawner.rs:11:    reason = "derive_more::Constructor emits field initializers on this MSRV-compatible version"
+project-words.txt:81:MSRV

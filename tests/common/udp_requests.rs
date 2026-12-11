@@ -155,7 +155,9 @@ fn announce_request(
         ip_address: std::net::Ipv4Addr::UNSPECIFIED.into(),
         key: PeerKey::new(0),
         peers_wanted: NumberOfPeers::new(1),
-        port: Port::new(NonZeroU16::new(port).expect("port must be non-zero")),
+        // The wire type holds any 16-bit port; `Port::new` takes only a
+        // non-zero one, and a test may need to announce port 0.
+        port: Port(port.into()),
     }
 }
 
