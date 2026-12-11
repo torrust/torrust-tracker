@@ -163,18 +163,20 @@ A limit is not a tolerance, and it is not registered as one. Three terms keep th
   specifications leave undefined or ambiguous. Where a specification states a limit, clients are
   expected to follow it.
 - **Policy limit**: the protocol specification allows the request, and the tracker serves only part
-  of it because of a limit the tracker itself sets. The value is hardcoded today and could become a
-  configuration setting.
+  of it because of a limit the tracker itself sets. The value is a constant or a configuration
+  setting.
 - **Transport limit**: a policy limit that follows from how the tracker reads the transport, not
   from a choice about one request type. Bytes past it are never read, so the tracker makes no
   decision to accept or reject them.
 
-Every policy limit and every transport limit on inbound requests must have a row here. The code
-that defines the limit links to this register.
+Every limit on what one inbound request may carry (a number of items or a number of bytes) must
+have a row here, whether it is a policy limit or a transport limit. The code that defines the limit
+links to this register. A limit on what the tracker returns is not in scope, for example the number
+of peers in an announce response (`max_peers_per_announce`).
 
 | Limit | Protocols | Value | Where defined | Behavior above the limit | Metric | Reconsider when |
 | ----- | --------- | ----- | ------------- | ------------------------ | ------ | --------------- |
-| Info hashes per scrape (policy limit) | HTTP | 100 | `MAX_SCRAPE_INFO_HASHES` in [`packages/http-protocol/src/v1/requests/scrape.rs`](../../packages/http-protocol/src/v1/requests/scrape.rs) | The first 100 `info_hash` parameters are served and the response does not say that some were left out. The info hashes past the limit are not decoded or validated; the syntax of the whole query is still checked. The `TcpScrape` event carries `truncated: true` | `http_tracker_core_scrapes_truncated_total`. The event exists; the counter is not exposed yet (issue #3163, task T7) | The counter shows that real clients exceed the limit: raise the value or make it a setting. A counter at zero is not by itself a reason to reject: it only says that no truncation was recorded where and while the counter was collected. Rejecting needs a stated observation period, instances that have the metric enabled and exposed, and client evidence |
+| Info hashes per scrape (policy limit) | HTTP | 100 | `MAX_SCRAPE_INFO_HASHES` in [`packages/http-protocol/src/v1/requests/scrape.rs`](../../packages/http-protocol/src/v1/requests/scrape.rs) | The first 100 `info_hash` parameters are served and the response does not say that some were left out. The info hashes past the limit are not decoded or validated; the syntax of the whole query is still checked. The `TcpScrape` event carries `truncated: true` | None yet. The event carries the fact; the counter `http_tracker_core_scrapes_truncated_total` is not implemented yet (issue #3163, task T7) | The counter shows that real clients exceed the limit: raise the value or make it a setting. A counter at zero is not by itself a reason to reject: it only says that no truncation was recorded where and while the counter was collected. Rejecting needs a stated observation period, instances that have the metric enabled and exposed, and client evidence |
 | Bytes read per datagram (transport limit) | UDP | 1496, which is 74 info hashes per scrape | `MAX_PACKET_SIZE` in [`packages/udp-protocol/src/common.rs`](../../packages/udp-protocol/src/common.rs); `MAX_SCRAPE_INFO_HASHES` in [`packages/udp-protocol/src/request.rs`](../../packages/udp-protocol/src/request.rs) | The rest of the datagram is not read, for any request type. A scrape is served with its first 74 info hashes | None. A longer datagram cannot be told from a full one without a change to the receive path | Clients report missing scrape results, or the receive path is reworked |
 
 BEP 48 states no maximum for an HTTP scrape, so the 100 is the tracker's own choice. BEP 15 says

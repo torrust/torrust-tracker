@@ -18,8 +18,12 @@ pub trait Ip: Clone + Copy + Debug + PartialEq + Eq + std::hash::Hash + IntoByte
 /// The maximum number of bytes in a UDP packet.
 ///
 /// The UDP server receives into a buffer of this size, so a longer datagram
-/// is cut to it. That is what bounds a scrape request; see
-/// `MAX_SCRAPE_INFO_HASHES` in `request.rs`.
+/// is cut to it, for any request type. That is what bounds a scrape request;
+/// see `MAX_SCRAPE_INFO_HASHES` in `request.rs`.
+///
+/// This is a transport limit. It is registered in the "Register of policy
+/// limits" of
+/// `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`.
 pub const MAX_PACKET_SIZE: usize = 1496;
 
 #[derive(PartialEq, Eq, Hash, Clone, Copy, Debug, IntoBytes, FromBytes, Immutable)]

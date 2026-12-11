@@ -107,8 +107,8 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
 - **2026-12-11, issue #3163.** Two changes.
   - Decision 1 said "No log or metric records the truncation". That now holds only for UDP. On
     HTTP the parser reports whether the request had more than 100 `info_hash` parameters
-    (`Scrape::truncated`), and the `TcpScrape` event carries the fact. The counter fed by it,
-    `http_tracker_core_scrapes_truncated_total`, is not exposed yet. The response is unchanged, so
+    (`Scrape::truncated`), and the `TcpScrape` event carries the fact. Nothing counts it yet: the
+    counter `http_tracker_core_scrapes_truncated_total` is not implemented (issue #3163, task T7). The response is unchanged, so
     the first negative consequence still holds: the client is not told. Why: the limit of 100 is
     the tracker's own policy, and without a count nobody can tell whether real clients reach it.
     UDP stays unrecorded because most of a longer datagram is never read.
