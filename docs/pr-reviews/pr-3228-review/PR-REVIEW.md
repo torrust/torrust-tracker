@@ -80,7 +80,7 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 - Current-tree verification: Read the `description` line of `.claude/skills/create-adr/SKILL.md` and its row in `.claude/skills/README.md`; `python3 -c` length check printed 191.
 - Resolution reference: docs(adrs): [#3186] order the banner after the Status line and complete the rule in the skill
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3228#discussion_r4891501755
 
 ### F2 - The skill puts the banner and a partly superseded ADR's Status line in the same place
 
@@ -93,7 +93,7 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 - Current-tree verification: Read steps 1 and 2 of "Logging a patch" and the "ADR Status" section of the skill.
 - Resolution reference: docs(adrs): [#3186] order the banner after the Status line and complete the rule in the skill
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3228#discussion_r4891502194
 
 ### F3 - The skill does not collect older amendment notes into the new section
 
@@ -106,7 +106,7 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 - Current-tree verification: Read step 2 of "Logging a patch" in the skill.
 - Resolution reference: docs(adrs): [#3186] order the banner after the Status line and complete the rule in the skill
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3228#discussion_r4891502585
 
 ### F4 - The ADR frontmatter links the spec by its open/ path
 
@@ -119,7 +119,7 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 - Current-tree verification: Read the frontmatter of the ADR: no `docs/issues/` path remains (`grep -n "docs/issues" docs/adrs/20261211161701*.md` prints nothing).
 - Resolution reference: docs(adrs): [#3186] order the banner after the Status line and complete the rule in the skill
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3228#discussion_r4891502948
 
 ### F5 - The ADR requires the banner and the Status line in the same position
 
@@ -132,7 +132,7 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 - Current-tree verification: Read Agreements 2 and 4 of the ADR.
 - Resolution reference: docs(adrs): [#3186] order the banner after the Status line and complete the rule in the skill
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3228#discussion_r4891503333
 
 ### F6 - The ADR References repeat the frontmatter artifacts
 
@@ -145,7 +145,7 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 - Current-tree verification: Read `## References` and the frontmatter of the ADR.
 - Resolution reference: docs(adrs): [#3186] order the banner after the Status line and complete the rule in the skill
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3228#discussion_r4891503647
 
 ### F7 - V1 describes an empty-ip change that the ADR does not have
 
@@ -158,7 +158,7 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 - Current-tree verification: Read V1 in `manual-verification-evidence.md`; `grep -n "PeerIp::" packages/http-core/src/services/announce.rs` shows the match arms.
 - Resolution reference: docs(adrs): [#3186] order the banner after the Status line and complete the rule in the skill
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3228#discussion_r4891504073
 
 ### F8 - The banner and the Status line both claim the first line under the title
 
@@ -171,7 +171,7 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 - Current-tree verification: Read Agreements 2 and 4, the skill steps, `docs/adrs/README.md` "Maintaining an ADR" and `docs/templates/ADR.md`.
 - Resolution reference: docs(adrs): [#3186] order the banner after the Status line and complete the rule in the skill
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3228#discussion_r4891504424
 
 ### F9 - The skill gives a different start date for the rule than the ADR
 
@@ -184,7 +184,7 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 - Current-tree verification: Read the first paragraph of "Maintaining an ADR" in the skill and Agreement 7 of the ADR.
 - Resolution reference: docs(adrs): [#3186] order the banner after the Status line and complete the rule in the skill
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3228#discussion_r4891504762
 
 ### F10 - "Logging a patch" leaves out collecting older notes and the never-rewritten rule
 
@@ -197,7 +197,7 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 - Current-tree verification: Read step 2 of "Logging a patch" in the skill.
 - Resolution reference: docs(adrs): [#3186] order the banner after the Status line and complete the rule in the skill
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3228#discussion_r4891505179
 
 ### F11 - The account of existing practice misses the form the ADR adopts
 
@@ -210,7 +210,7 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 - Current-tree verification: Read the practice list in the ADR; `grep -n "^## Amendments" docs/adrs/20260821172000*.md docs/adrs/20261111170611*.md` prints one line each.
 - Resolution reference: docs(adrs): [#3186] order the banner after the Status line and complete the rule in the skill
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3228#discussion_r4891505541
 
 ### F12 - V1 describes a change neither the ip ADR nor the code matches
 
@@ -223,7 +223,7 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 - Current-tree verification: Read V1 in `manual-verification-evidence.md`.
 - Resolution reference: docs(adrs): [#3186] order the banner after the Status line and complete the rule in the skill
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3228#discussion_r4891505911
 
 ### F13 - The implementer sets the acceptance verification to DONE
 
@@ -236,7 +236,7 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 - Current-tree verification: Read the "Acceptance Verification" table and the Implementation Plan table in the spec.
 - Resolution reference: docs(adrs): [#3186] order the banner after the Status line and complete the rule in the skill
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3228#discussion_r4891506268
 
 ### F14 - The implementation completion review is not recorded
 
@@ -249,7 +249,7 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 - Current-tree verification: Read the "Implementation Completion Review" section and the checkpoints in the spec, and the new retrospective file.
 - Resolution reference: docs(adrs): [#3186] order the banner after the Status line and complete the rule in the skill
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3228#discussion_r4891506619
 
 ### F15 - The skill description still names only creating an ADR
 
@@ -262,7 +262,7 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 - Current-tree verification: Read the `description` line of the skill.
 - Resolution reference: docs(adrs): [#3186] order the banner after the Status line and complete the rule in the skill
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3228#discussion_r4891506995
 
 ### F16 - `Partly superseded by` is filed as a terminal state and missing from the summaries
 
@@ -275,7 +275,7 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 - Current-tree verification: Read "ADR Status" in the skill, `docs/adrs/README.md` "Maintaining an ADR" and "ADR Lifecycle" in `docs/adrs/index.md`.
 - Resolution reference: docs(adrs): [#3186] order the banner after the Status line and complete the rule in the skill
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3228#discussion_r4891507290
 
 ### F17 - The frontmatter links the spec by its open path
 
@@ -288,7 +288,7 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 - Current-tree verification: `grep -n "docs/issues" docs/adrs/20261211161701*.md` prints nothing.
 - Resolution reference: docs(adrs): [#3186] order the banner after the Status line and complete the rule in the skill
 - Follow-up PR URL: NA
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3228#discussion_r4891507616
 
 ### F18 - The commit subjects write [3186] where the title writes [#3186]
 
@@ -299,7 +299,7 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 - Concern: The review body notes that the earlier commit subjects use `[3186]` while the PR title and the history use `[#3186]`.
 - Solution: None for the pushed commits: the repository keeps intermediate commits and never rewrites a branch's history, so their subjects stay. The commits of this round and later use `[#3186]`.
 - Current-tree verification: `git log --format=%s torrust/develop..HEAD` lists five subjects with `[3186]` (pushed) and the round commits with `[#3186]`.
-- Resolution reference: PENDING
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3228#issuecomment-7629248842
 - Follow-up PR URL: NA
 - Reply URL: N/A
 
@@ -307,6 +307,8 @@ One row for each independent concern, from the reviews of coderabbitai[bot] (rev
 
 - 2026-12-11 17:37 UTC - Started the audit before the first reply. `claude[bot]` review 6302397378 is not from a listed reviewer and was not processed; the maintainer is told. CodeRabbit comment 7627231004 is a review-in-progress placeholder with no finding. The maintainer and da2ce7 had posted `ACK a7e6e5405` at the previous head; the fix push makes those ACKs stale and the maintainer is told.
 - 2026-12-11 17:37 UTC - All 18 rows were checked against the tree at the previous head before editing. All findings were valid. F18 is declined with the reason in its row.
+
+- 2026-12-11 17:41 UTC - Fixes and this audit were pushed (after "docs(pr-reviews): [PR 3228] add review audit record"); replied on F1 to F17 and posted the PR comment for F18; recorded the reply URLs. The threads are resolved after the validator runs.
 
 ## Completion Rules
 
