@@ -22,14 +22,10 @@ use std::net::SocketAddr;
 use std::time::Duration;
 
 use torrust_tracker_client::http::client::Client as HttpTrackerClient;
-use torrust_tracker_client::udp::client::UdpTrackerClient;
 use torrust_tracker_http_protocol::v1::requests::announce::{Announce, Compact, Event, PeerIp};
 use torrust_tracker_http_protocol::v1::responses::announce::DeserializedCompact;
 use torrust_tracker_http_protocol::v1::responses::error::Error as HttpErrorResponse;
-use torrust_tracker_udp_protocol::{
-    AnnounceActionPlaceholder, AnnounceEvent, AnnounceRequest, ConnectRequest, NumberOfBytes, NumberOfPeers, PeerKey, Port,
-    Response as UdpResponse, TransactionId,
-};
+use torrust_tracker_udp_protocol::Response as UdpResponse;
 use url::Url;
 
 /// Configuration: one HTTP and one UDP tracker on OS-assigned ports.
@@ -189,47 +185,7 @@ async fn http_announce_verdict(tracker_url: &Url, port: u16) -> Verdict {
 /// verdict from the announce response: a BEP 15 error packet is a refusal, an
 /// announce response is an acceptance.
 async fn udp_announce_verdict(tracker_addr: SocketAddr, port: u16) -> Verdict {
-    let client = UdpTrackerClient::new(tracker_addr, Duration::from_secs(5))
-        .await
-        .expect("failed to create UDP client");
-
-    client
-        .send(
-            ConnectRequest {
-                transaction_id: TransactionId::new(1),
-            }
-            .into(),
-        )
-        .await
-        .expect("failed to send UDP connect request");
-    let connection_id = match client.receive().await.expect("failed to receive UDP connect response") {
-        UdpResponse::Connect(response) => response.connection_id,
-        other => panic!("expected a UDP connect response, got: {other:?}"),
-    };
-
-    let request = AnnounceRequest {
-        connection_id,
-        action_placeholder: AnnounceActionPlaceholder::default(),
-        transaction_id: TransactionId::new(2),
-        info_hash: torrust_tracker_udp_protocol::common::InfoHash(INFO_HASH),
-        peer_id: torrust_peer_id::PeerId(PEER_ID),
-        bytes_downloaded: NumberOfBytes::new(0),
-        bytes_uploaded: NumberOfBytes::new(0),
-        bytes_left: NumberOfBytes::new(0),
-        event: AnnounceEvent::Started.into(),
-        ip_address: std::net::Ipv4Addr::UNSPECIFIED.into(),
-        key: PeerKey::new(0),
-        peers_wanted: NumberOfPeers::new(1),
-        // The wire type can hold port 0; `Port::new` takes a non-zero port.
-        port: Port(port.into()),
-    };
-
-    client
-        .send(request.into())
-        .await
-        .expect("failed to send UDP announce request");
-
-    match client.receive().await.expect("failed to receive UDP announce response") {
+    match common::udp_announce(tracker_addr, &INFO_HASH, &PEER_ID, port).await {
         UdpResponse::AnnounceIpv4(_) | UdpResponse::AnnounceIpv6(_) => Verdict::Accepted,
         UdpResponse::Error(error) => Verdict::Refused {
             reason: error.message.into_owned(),
