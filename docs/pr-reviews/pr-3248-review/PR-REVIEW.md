@@ -48,6 +48,10 @@ One row for each inline finding of the review of CodeRabbit (review 6306443860, 
 head with the commit `docs(adrs): [#3175] amend the announce ip ADR to the behavior of the code`).
 Its body only lists the same five findings.
 
+F6 is the one finding of the review of CodeRabbit 6306685120 (COMMENTED, on the head with the
+commit `docs(pr-reviews): [PR 3248] name who resolved each thread`). It is in the review body under
+"Outside the diff", with no inline thread, so it has no thread to reply to or resolve.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3248-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -55,6 +59,7 @@ Its body only lists the same five findings.
 | F3 | review-finding:pr-3248-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3248-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3248-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3248-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -123,12 +128,26 @@ Its body only lists the same five findings.
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4893902466
 
+### F6 - The crate notice says an empty `ip=` is always rejected, without the repeated-parameter case
+
+- PR number: 3248
+- Source review ID: 6306685120
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3248#pullrequestreview-6306685120
+- Concern: With the override on, `ip=192.0.2.1&ip=` uses the first value and does not read the empty one, while the crate notice of `packages/axum-http-server/src/lib.rs` (lines 70-71) says an empty value is always rejected, which conflicts with the amended ADR.
+- Solution: The crate notice says these values are rejected under either setting and that only the first value of a repeated `ip` is read and validated. Step 10 of `packages/configuration/docs/migrate-v2-to-v3.md` made the same unqualified claim ("Under either setting an empty `ip=` ... rejected", "always rejects an empty `ip=`") and now says the same. The index row and the inventory row of the #2842 ADR say which values are rejected, without "always", and are unchanged. In the same commit, the Evidence cell of the M1a and M1b rows of the spec names R1 and R2.
+- Current-tree verification: `extract_ip` reads `query.get_param(IP)`, and `Query::get_param` returns the first value of a repeated parameter; read the changed notice, step 10, the index row and the inventory row.
+- Resolution reference: docs(axum-http-server): [#3175] say that only the first of repeated ip values is read
+- Follow-up PR URL: NA
+- Reply URL: NA
+
 ## Processing Log
 
 - 2026-12-11 20:58 UTC - Started audit before the first reply. Review 6306384142 by `claude[bot]` is not from a listed reviewer account and was not processed; the maintainer is told. The CodeRabbit issue comment 7634546568 is its walkthrough and holds no finding.
 - 2026-12-11 21:06 UTC - The fixes and this audit were pushed (head after `docs(issues): [#3175] state the steps left after T2 and restore the 18:50 log entry`); replied to F1 to F5 between 21:06:00 and 21:06:08 UTC and recorded the reply URLs. Correction: the pushed record named the function `parse_peer_ip` in F1; the function is `extract_ip`, fixed in this update. The threads are resolved after the validator runs.
 - 2026-12-11 21:06 UTC - The validator exited 0 (5 rows, 0 failures). All five threads are resolved: the bot resolved two, and three were already resolved when it ran (no other account was asked to). A GraphQL refresh shows no unresolved review thread on the pull request.
 - 2026-12-11 21:08 UTC - Correction to the entry above: GraphQL `resolvedBy` shows that `coderabbitai[bot]` resolved the threads of F2, F3 and F5 after the replies, and `josecelano-bot` resolved those of F1 and F4; the words "no other account was asked to" add nothing the data shows.
+- 2026-12-11 21:16 UTC - Round 2: added F6 (CodeRabbit, review 6306685120, a review-body finding outside the diff). It has no thread; the skill asks for a reply only on resolvable threads, so no PR comment is posted for it.
 
 ## Completion Rules
 
