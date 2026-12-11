@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: done
 priority: p3
 epic: null
 github-issue: 3219
-spec-path: docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md
+spec-path: docs/issues/closed/3219-key-validate-on-deserialize/ISSUE.md
 branch: "3219-key-validate-on-deserialize"
-related-pr: null
-last-updated-utc: "2026-12-11 16:55"
+related-pr: 3227
+last-updated-utc: "2026-12-11 19:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -192,18 +192,18 @@ increment. Use a Conventional Commit message with the narrow scope, signed with 
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md`
+- [x] Folder-style spec drafted in `docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md` (now in `docs/issues/closed/`)
 - [x] Draft spec reviewed and merged (PR 3211); the maintainer chose option B
 - [x] GitHub issue created (#3219) and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation (PR 3221)
 - [x] Implementation completed
 - [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Implementation completion review recorded
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -216,21 +216,22 @@ increment. Use a Conventional Commit message with the narrow scope, signed with 
   time in the session): see `Decisions` under `Open Questions`.
 - 2026-12-11 16:14 UTC - Claude Code (Sonnet 5.5) - Implemented option B after PR 3221 was merged. T1: the code state of the Background still holds on `develop` (no deserialization of `Key` or `PeerKey` outside the unit tests of `peer_key.rs`). T2: 15 tests, 12 red on the derive (evidence V3). T3: hand-written `Deserialize` with a visitor through `deserialize_any` (evidence V4). T4: rustdoc of the module and of `Key` (new "Validation" section). T5: no change; the F3 row of #2902 records a decision (record only, not reachable), not a resolution, and that spec is closed. M1 and M2 recorded in `manual-verification-evidence.md`. No retrospective: no lesson and no deviation from the plan. The acceptance criteria stay unticked for the reviewer.
 - 2026-12-11 16:55 UTC - Claude Code (Sonnet 5.5) - Review round 1 of PR 3227 (`da2ce7`): `visit_bytes` added so a key handed over as bytes still reads back, tests added for the 128-bit and bytes paths (evidence V5), the Secrecy paragraph scoped, the completion-review checkpoint ticked. The final recheck was run again on the new code (same output).
+- 2026-12-11 19:13 UTC - Claude Code (Sonnet 5.5) - PR 3227 was merged and issue #3219 is closed. Archived the spec to `docs/issues/closed/` (status `done`, `spec-path`, `related-pr`). The acceptance criteria are ticked on the evidence above and on the approval of `da2ce7` (review 6302721901, reviewed at the code head, and the later approvals of the same PR); that review, not this entry, is the reviewer's validation.
 
 ## Acceptance Criteria
 
-- [ ] AC1 (option B; for option C see below): `serde_json::from_str::<Key>` rejects every input `Key::new` rejects, with the same error rules, and
+- [x] AC1 (option B; for option C see below): `serde_json::from_str::<Key>` rejects every input `Key::new` rejects, with the same error rules, and
   accepts every input `Key::new` accepts.
-- [ ] AC1-C (option C only, replaces AC1 to AC4 and T2 to T3): the hazard is documented in the `Key` rustdoc and in the
+- [ ] AC1-C (not applicable: option B was implemented; option C only, replaces AC1 to AC4 and T2 to T3): the hazard is documented in the `Key` rustdoc and in the
   F3 record, and the maintainer confirms no code change.
-- [ ] AC2: `serde_json::from_str::<PeerKey>` rejects a value whose `key` is invalid.
-- [ ] AC3: The serialized form of `Key` and `PeerKey` is unchanged.
-- [ ] AC4: A deserialization error never contains the rejected key, whether the input is a string, a number or another scalar. It holds for every implemented option; option A cannot meet it (see Options).
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] AC2: `serde_json::from_str::<PeerKey>` rejects a value whose `key` is invalid.
+- [x] AC3: The serialized form of `Key` and `PeerKey` is unchanged.
+- [x] AC4: A deserialization error never contains the rejected key, whether the input is a string, a number or another scalar. It holds for every implemented option; option A cannot meet it (see Options).
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -253,10 +254,10 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence           |
 | ----- | ---------------------- | ------------------ |
-| AC1   | TODO                   | {test/log/PR link} |
-| AC2   | TODO                   | {test/log/PR link} |
-| AC3   | TODO                   | {test/log/PR link} |
-| AC4   | TODO                   | {test/log/PR link} |
+| AC1   | DONE                   | The `key_deserialization` tests (rejection cases agree with `Key::new` in text; valid key accepted), 12 red on the derive in evidence V3 and green in V4; the bytes tests (V5). Reviewed by `da2ce7` in review 6302721901 of PR 3227. |
+| AC2   | DONE                   | `it_should_reject_a_peer_key_whose_key_is_invalid`; evidence V2 and the final recheck (M2). |
+| AC3   | DONE                   | `it_should_keep_the_serialized_form_of_a_key_as_a_plain_string` and the existing `PeerKey` serialization test. |
+| AC4   | DONE                   | `it_should_not_put_the_rejected_string_in_the_error`, the scalar tests and the 128-bit tests; final recheck check 1 (M2). Review 6302721901 confirmed it for JSON. |
 
 ## Risks and Trade-offs
 
