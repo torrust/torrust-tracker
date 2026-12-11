@@ -9,7 +9,7 @@ github-issue: 3219
 spec-path: docs/issues/open/3219-key-validate-on-deserialize/ISSUE.md
 branch: "3219-key-validate-on-deserialize-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 12:51"
+last-updated-utc: "2026-12-11 13:38"
 semantic-links:
   skill-links:
     - create-issue
@@ -71,7 +71,8 @@ why the type is the right place for it.
 ### Out of Scope
 
 - Changing `AddKeyForm::opt_key` or `AuthKey::key` from `String` to `Key`. That moves the validation point of the
-  REST API and changes its error replies; it is a separate decision (see Q3).
+  REST API and changes its error replies, and it would put a domain type in the REST contract; the maintainer
+  decided against it (see Q3 in `Decisions`).
 - The `Key` type of `tracker-client`.
 - The expiry of a key (done in #3095), the key length or the allowed character set.
 - Any change of the serialized form: a `Key` still serializes as a plain JSON string.
@@ -96,8 +97,8 @@ any implemented option must meet AC4.
 
 Asked to the maintainer one at a time, in this order. Each has a recommendation.
 
-**Status (2026-12-11):** Q1 is decided by the maintainer: option B. Q2, Q3 and Q4 adopt their recommendation as
-the working decision; the maintainer confirms or changes them in the review of this spec-only PR.
+**Status (2026-12-11):** all four questions are decided by the maintainer; see `Decisions` below. The questions stay
+here as asked.
 
 - **Q1. Which option?** Decided: B. Recommendation: B (see Options). A is ruled out by the secrecy rule (it leaks a numeric secret in its error); the choice is B or C.
 - **Q2. Which message does a rejected key give?** For a string input, serde reports the `ParseKeyError` text
@@ -110,6 +111,25 @@ the working decision; the maintainer confirms or changes them in the review of t
   value, which the `create-issue` skill treats as incorrect behavior, so the `fix-bug` sections below apply in a
   light form. If the
   maintainer finds a reachable path, it becomes a bug and the `Bug-Fix Process` sections apply.
+
+### Decisions
+
+Maintainer decisions of 2026-12-11.
+
+- **Q1: option B.**
+- **Q2: keep `ParseKeyError` as it is, and put nothing else in the error.** The maintainer's rule, in priority order:
+  (1) an error reveals nothing that the source code does not already reveal; (2) it tells a legitimate user enough to
+  know what happened; (3) it stays easy to maintain if the key format changes. The two messages meet it: they state
+  only the public rule (the length and the allowed characters) and the length of the caller's own input, never a
+  character or a position of the value; a non-string input gets the fixed message. The visitor calls `Key::new` and
+  reuses its error, so a format change touches one place.
+- **Q3: no. The REST types keep the key as a `String`, and no follow-up issue is filed.** This is a layering
+  decision, not a deferral: syntactic validation belongs to the delivery layer and semantic validation to the domain
+  layer. The key format is a rule of the tracker that may change, so it is semantic and stays in `tracker-core`; the
+  delivery layer checks only that the field is a string. A domain type in the REST contract would couple the
+  contract to the domain. Types with a format fixed outside the domain (an email address, for example) are the case
+  where the delivery layer validates.
+- **Q4: `task`**, with the bug-fix sections in the light form. The GitHub issue type is set by the maintainer.
 
 ## Architectural Decisions
 
@@ -187,6 +207,8 @@ increment. Use a Conventional Commit message with the narrow scope, signed with 
 - 2026-12-11 12:40 UTC - Claude Code (Sonnet 5.5) - Created issue #3219 as the contributor account and moved the spec
   from `drafts/` to `open/3219-key-validate-on-deserialize/` (frontmatter and paths updated). The maintainer chose option
   B; Q2 to Q4 adopt their recommendations pending confirmation in this PR's review.
+- 2026-12-11 13:38 UTC - Claude Code (Fable 5.2) - Recorded the maintainer's decisions for Q2, Q3 and Q4 (asked one at a
+  time in the session): see `Decisions` under `Open Questions`.
 
 ## Acceptance Criteria
 
