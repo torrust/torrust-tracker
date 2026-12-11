@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: planned
 priority: p3
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/profiling-stdout-shutdown-message/ISSUE.md
-branch: "{issue-number}-profiling-stdout-shutdown-message-spec"
-related-pr: null
-last-updated-utc: "2026-12-11 16:47"
+github-issue: 3239
+spec-path: docs/issues/open/3239-profiling-stdout-shutdown-message/ISSUE.md
+branch: "3239-profiling-stdout-shutdown-message-spec"
+related-pr: 3225
+last-updated-utc: "2026-12-11 17:53"
 semantic-links:
   skill-links:
     - create-issue
@@ -24,7 +24,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - The profiling binary writes its shutdown message on standard output, not in its logs
+# Issue #3239 - The profiling binary writes its shutdown message on standard output, not in its logs
 
 ## Goal
 
@@ -181,10 +181,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/profiling-stdout-shutdown-message/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Folder-style spec drafted in `docs/issues/drafts/profiling-stdout-shutdown-message/ISSUE.md` (now `docs/issues/open/3239-profiling-stdout-shutdown-message/ISSUE.md`)
+- [x] Spec reviewed and approved by user/maintainer (PR 3225, ACK by the maintainer and da2ce7)
+- [x] GitHub issue created and issue number added to this spec (#3239)
+- [x] Spec-only PR merged into `develop` before implementation (PR 3225)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in `manual-verification-evidence.md`
@@ -197,6 +197,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-11 14:07 UTC - Claude Code (Claude Sonnet 5.5) - Drafted the spec and recorded the baseline - [manual-verification-evidence.md](manual-verification-evidence.md)
 - 2026-12-11 16:47 UTC - Claude Code (Claude Opus 5.5) - Review round 1 (da2ce7): the output-contract ADRs exclude `profiling`, so reclassified as a task (consistency, not a violation), re-weighed (b), narrowed the docs scope to `docs/profiling.md:62` and the rustdoc, corrected the tracker line to `src/app.rs:196`, made the planned test cover AC2, quoted the `info` run verbatim
 - 2026-12-11 17:18 UTC - Claude Code (Claude Opus 5.5) - Review round 2 (da2ce7 nits): replaced the bare `main.rs` reference, dropped the wrong claim that valgrind and flamegraph share stdout, limited follow-up issues to programs the output contract covers
+- 2026-12-11 17:53 UTC - Claude Code (Claude Sonnet 5.5) - Spec PR 3225 merged; GitHub issue 3239 created; moved the spec from drafts to open and filled in the number
 
 ## Acceptance Criteria
 
