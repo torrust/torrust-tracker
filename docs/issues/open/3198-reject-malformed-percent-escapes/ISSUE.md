@@ -9,7 +9,7 @@ github-issue: 3198
 spec-path: docs/issues/open/3198-reject-malformed-percent-escapes/ISSUE.md
 branch: "3198-reject-malformed-percent-escapes-spec"
 related-pr: null
-last-updated-utc: "2026-12-09 17:21"
+last-updated-utc: "2026-12-11 17:37"
 semantic-links:
   skill-links:
     - create-issue
@@ -165,7 +165,8 @@ No ADR amendment is proposed for this. The counter issue should list `info_hash`
 ### Parity (ADR rule 7)
 
 Percent encoding is HTTP-only: UDP carries the 20 bytes raw, so a malformed escape cannot be
-expressed on UDP and rule 7 needs no parity row. The test notes that.
+expressed on UDP and rule 7 needs no parity row. This section is the record of that decision; no test
+mentions it.
 
 ## Architectural Decisions
 
@@ -228,10 +229,10 @@ specification is merged. The maintainer answered D1 to D5 on 2026-12-09.
 | -- | ------ | ---- | ----------------------- |
 | T0 | DONE   | Reproduce on the real tracker | V1 recorded in `manual-verification-evidence.md`, outcome Reproduced |
 | T1 | DONE   | Spec PR reviewed and merged; issue created; spec moved to `docs/issues/open/` | D1 to D5 answered 2026-12-09; #3181 merged; issue #3198 created; spec moved |
-| T2 | TODO   | Regression tests, seen red, in small increments | One increment per test group (decoder cases, query-level reasons, contract test). For each: smallest behavior-focused test with the `write-unit-test` skill, a prose-first Arrange-Act-Assert design review recorded in the task evidence, a commit, then the next. Failing output recorded. Stop for maintainer review after the last increment, before final verification and the fix |
-| T3 | TODO   | Fix: shared strict decoder, typed errors, failure reasons, `ip` decoder moved (D2) | A separate `fix` commit; no test edited in it except to adapt the error type |
-| T4 | TODO   | Green run and V2 recheck | Tests pass; V1 repeated on the fixed build with the refusal text |
-| T5 | TODO   | Documentation and review | Rustdoc of the decoders (`# Errors`), the test-package table row if any, `linter all`, the Implementation Completion Review |
+| T2 | DONE   | Regression tests, seen red, in small increments | One increment per test group (decoder cases, query-level reasons, contract test). For each: smallest behavior-focused test with the `write-unit-test` skill, a prose-first Arrange-Act-Assert design review recorded in the task evidence, a commit, then the next. Failing output recorded. Stop for maintainer review after the last increment, before final verification and the fix |
+| T3 | DONE   | Fix: shared strict decoder, typed errors, failure reasons, `ip` decoder moved (D2) | A separate `fix` commit; no test edited in it except to adapt the error type |
+| T4 | DONE   | Green run and V2 recheck | Tests pass; V1 repeated on the fixed build with the refusal text |
+| T5 | DONE   | Documentation and review | Rustdoc of the decoders (`# Errors`), the test-package table row if any, `linter all`, the Implementation Completion Review |
 
 ## Commit Points
 
@@ -249,13 +250,13 @@ specification is merged. The maintainer answered D1 to D5 on 2026-12-09.
 - [x] Spec reviewed and approved by user/maintainer (ACK on PR #3181 at `2d9d60aee`; open questions answered 2026-12-09)
 - [x] GitHub issue created and issue number added to this spec (#3198)
 - [x] Spec-only PR merged into `develop` before implementation (#3181)
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Implementation completion review recorded
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Spec progress is up to date before each commit
+- [x] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
@@ -265,6 +266,10 @@ specification is merged. The maintainer answered D1 to D5 on 2026-12-09.
 - 2026-12-08 19:45 UTC - Claude Code (Sonnet 5.5) - Review round 2 (CodeRabbit, 2 minor findings): focused validation for the red T2 increments defined as the recorded red run
 - 2026-12-09 16:51 UTC - Claude Code (Opus 5.5) - Maintainer answered the open questions: D1 to D5 as recommended, standalone issue (not a child of EPIC #1347)
 - 2026-12-09 17:21 UTC - Claude Code (Sonnet 5.5) - PR #3181 merged; issue #3198 created (the bot cannot set the Type field, so the maintainer sets Type Bug); spec moved to `docs/issues/open/3198-reject-malformed-percent-escapes/`
+- 2026-12-09 19:50 UTC - Claude Code (Sonnet 5.5) - T2 done in three increments (decoder, announce and scrape query level, axum contract), each seen red with its design review recorded in `manual-verification-evidence.md`; waiting for the maintainer review before the fix (T3)
+- 2026-12-11 17:37 UTC - Claude Code (Sonnet 5.5) - Fix `fix(http-protocol): [#3198] reject malformed percent escapes in info_hash and peer_id` (T3): one shared `check_percent_escapes`, `InfoHashDecodeError`, `PeerIdConversionError::MalformedPercentEncoding`, query variants that echo the value; the `ip` decoder uses the shared check. Green run and V2 recheck recorded (T4): steps 1, 3, 5 refused, step 2 zero-count entry, step 4 unchanged
+- 2026-12-11 17:37 UTC - Claude Code (Sonnet 5.5) - Implementation completion review: no `implementation-retrospective.md` is needed. The implementation followed the plan; the only deviations are small and recorded here: the red tests of T2 assert `is_err()` (the typed error did not exist yet) and the fix commit adapts them to the typed errors, and two green guards (lower and upper case hexadecimal escapes decode alike, a well-formed escape at the very end is accepted) were added with the fix. No design change, no reusable lesson beyond what `write-unit-test` already says
+- 2026-12-11 20:42 UTC - Claude Code (Sonnet 5.5) - Review round 3 (CodeRabbit, 1 minor finding): the acceptance criteria were ticked by the author; they are unticked again, because only the reviewer ticks them (`commit-changes`, `implement-task`). The reviewer-validation checkpoint stays open
 
 ## Acceptance Criteria
 
@@ -291,13 +296,13 @@ specification is merged. The maintainer answered D1 to D5 on 2026-12-09.
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1 | Before the fix, a malformed escape is accepted | The five `curl` steps of V1 against the tracker built from `develop` | Accepted, wrong swarm | DONE | `manual-verification-evidence.md` section V1 |
-| M2 | After the fix, the same steps | The same steps on the fixed build | A `failure reason` for steps 1, 3 and 5; step 2 answers an entry with `complete` `0` for that info-hash; step 4 unchanged | TODO | `manual-verification-evidence.md` section V2 |
+| M2 | After the fix, the same steps | The same steps on the fixed build | A `failure reason` for steps 1, 3 and 5; step 2 answers an entry with `complete` `0` for that info-hash; step 4 unchanged | DONE | `manual-verification-evidence.md` section V2 |
 
 ### Acceptance Verification
 
 | AC ID | Status | Evidence |
 | ----- | ------ | -------- |
-| AC1 to AC6 | TODO | Tests, V2 |
+| AC1 to AC6 | DONE | Tests (green run), V2 in `manual-verification-evidence.md` |
 
 ## Risks and Trade-offs
 

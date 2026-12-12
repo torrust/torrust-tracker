@@ -33,8 +33,8 @@ use torrust_tracker_test_helpers::{configuration, logging};
 use crate::common::fixtures::invalid_info_hashes;
 use crate::server::asserts::{
     assert_announce_response, assert_bad_announce_request_error_response, assert_cannot_parse_query_param_error_response,
-    assert_compact_announce_response, assert_invalid_request_error_response, assert_is_announce_response,
-    assert_missing_query_params_for_announce_request_error_response,
+    assert_compact_announce_response, assert_failure_reason_contains, assert_invalid_request_error_response,
+    assert_is_announce_response, assert_missing_query_params_for_announce_request_error_response,
 };
 
 #[tokio::test]
@@ -321,6 +321,42 @@ async fn it_should_return_distinct_failure_reasons_for_non_literal_peer_ip_param
 
         let response_body = String::from_utf8(response.bytes().await.unwrap().to_vec()).unwrap();
         assert!(response_body.contains(expected_failure_reason), "ip={ip}");
+    }
+
+    env.stop().await;
+}
+
+/// A malformed percent escape is refused, as the `ip` parameter already does, instead of being passed through as
+/// literal bytes that file the peer under a different info-hash (see the spec of issue #3198).
+#[tokio::test]
+async fn it_should_refuse_a_malformed_percent_escape_in_the_info_hash_or_the_peer_id() {
+    // Arrange
+    logging::setup();
+    let cfg = configuration::ephemeral_public();
+    let core_config = Arc::new(cfg.core.clone());
+    let http_tracker_config = Arc::new(cfg.http_trackers.unwrap()[0].clone());
+    let env = Started::new(&core_config, &http_tracker_config).await;
+    let valid_info_hash = percent_encode_byte_array(&AnnounceBuilder::default().query().info_hash.bytes());
+    let valid_peer_id = percent_encode_byte_array(&AnnounceBuilder::default().query().peer_id.0);
+
+    // Act / Assert
+    for (raw_query, expected_failure_reason) in [
+        (
+            format!("info_hash=%zzaaaaaaaaaaaaaaaaa&peer_id={valid_peer_id}&port=17548"),
+            "Invalid announce request: invalid param value %zzaaaaaaaaaaaaaaaaa for info_hash: a '%' must be followed by two hexadecimal digits",
+        ),
+        (
+            format!("info_hash={valid_info_hash}&peer_id=aaaaaaaaaaaaaaaaaaa%&port=17548"),
+            "Invalid announce request: invalid param value aaaaaaaaaaaaaaaaaaa% for peer_id: a '%' must be followed by two hexadecimal digits",
+        ),
+    ] {
+        let response = Client::new(env.base_url(), Duration::from_secs(5))
+            .unwrap()
+            .get(&format!("announce?{raw_query}"))
+            .await
+            .unwrap();
+
+        assert_failure_reason_contains(response, expected_failure_reason).await;
     }
 
     env.stop().await;

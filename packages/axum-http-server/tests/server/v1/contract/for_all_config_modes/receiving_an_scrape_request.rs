@@ -24,7 +24,8 @@ use torrust_tracker_test_helpers::{configuration, logging};
 
 use crate::common::fixtures::invalid_info_hashes;
 use crate::server::asserts::{
-    assert_invalid_request_error_response, assert_missing_query_params_for_scrape_request_error_response, assert_scrape_response,
+    assert_failure_reason_contains, assert_invalid_request_error_response,
+    assert_missing_query_params_for_scrape_request_error_response, assert_scrape_response,
 };
 
 #[tokio::test]
@@ -67,6 +68,34 @@ async fn should_fail_when_the_info_hash_param_is_invalid() {
 
         assert_invalid_request_error_response(response).await;
     }
+
+    env.stop().await;
+}
+
+/// A malformed percent escape is refused instead of being answered for a different info-hash (see the spec of
+/// issue #3198).
+#[tokio::test]
+async fn it_should_refuse_a_malformed_percent_escape_in_the_info_hash() {
+    // Arrange
+    logging::setup();
+    let cfg = configuration::ephemeral_public();
+    let core_config = Arc::new(cfg.core.clone());
+    let http_tracker_config = Arc::new(cfg.http_trackers.unwrap()[0].clone());
+    let env = Started::new(&core_config, &http_tracker_config).await;
+
+    // Act
+    let response = Client::new(env.base_url(), Duration::from_secs(5))
+        .unwrap()
+        .get("scrape?info_hash=%zzaaaaaaaaaaaaaaaaa")
+        .await
+        .unwrap();
+
+    // Assert
+    assert_failure_reason_contains(
+        response,
+        "Invalid scrape request: invalid param value %zzaaaaaaaaaaaaaaaaa for info_hash: a '%' must be followed by two hexadecimal digits",
+    )
+    .await;
 
     env.stop().await;
 }
