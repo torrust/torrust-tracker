@@ -57,9 +57,9 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 | F4 | review-finding:pr-3250-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3250-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3250-f6 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F7 | review-finding:pr-3250-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F8 | review-finding:pr-3250-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F9 | review-finding:pr-3250-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3250-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3250-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3250-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -152,7 +152,7 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 - Current-tree verification: `rg -n "RE_RAISE_OF" docs/pr-reviews/pr-3250-review/PR-REVIEW.md` shows one row, F3, as a re-raise of F5.
 - Resolution reference: docs(pr-reviews): fix the re-raise direction and the finder ids in the audit of PR #3250
 - Follow-up PR URL: NA
-- Reply URL: NA until the reply is posted
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895556188
 
 ### F8 - The log of the draft spec still says one finding
 
@@ -165,7 +165,7 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 - Current-tree verification: `rg -n "Correction to the entry above: review 6308026937" docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md` prints one line.
 - Resolution reference: docs(issues): correct the review count in the log of the non-zero port spec
 - Follow-up PR URL: NA
-- Reply URL: NA until the reply is posted
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895556506
 
 ### F9 - The Reviewer finding ID field repeats the Source URL
 
@@ -178,7 +178,7 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 - Current-tree verification: `rg -n "^- Reviewer finding ID: https" docs/pr-reviews/pr-3250-review/PR-REVIEW.md` prints nothing (exit code 1); the pattern is anchored at the start of the line so that this line does not match itself.
 - Resolution reference: docs(pr-reviews): fix the re-raise direction and the finder ids in the audit of PR #3250
 - Follow-up PR URL: NA
-- Reply URL: NA until the reply is posted
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895556739
 
 ## Processing Log
 
@@ -191,6 +191,7 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 - 2026-12-11 23:37 UTC - I had read only the first of the three inline comments of review 6308026937 from the poller event; the other two threads (F4 and F5) and the body finding F6 were found when I listed the review threads. Correction: all four findings of the review are now recorded here and handled.
 - 2026-12-11 23:41 UTC - Pushed the F4 fix, edited the description (F6), replied on the F4 and F5 threads (https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895372516, https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895372743) and on the conversation (https://github.com/torrust/torrust-tracker/pull/3250#issuecomment-7638994511), and resolved both threads.
 - 2026-12-12 00:04 UTC - Review 6308658645 (`da2ce7`, APPROVED, three inline findings F7 to F9, none blocking) applied: the re-raise direction and the finder ids in this record, and a correction entry in the log of the draft spec. `da2ce7` had ACKed the head `03926a4a7`; the push makes that ACK stale.
+- 2026-12-12 00:09 UTC - Pushed the F7 to F9 fixes, replied on the three threads (https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895556188, https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895556506, https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895556739) and resolved them. This is review round 4 of at most 5.
 
 ## Completion Rules
 
