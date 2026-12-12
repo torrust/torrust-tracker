@@ -175,7 +175,7 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895509686
 - Concern: `Reviewer finding ID` held the comment URL in F2, F3, F4 and F5, repeating `Source URL`; the field is for an ID the reviewer gave and then reassigned, and none of these comments gave one.
 - Solution: The field is `NA` in all four rows. The file's other rows write `NA`, not `N/A`, and the validator accepts it, so the file's spelling is kept.
-- Current-tree verification: `rg -n "Reviewer finding ID: https" docs/pr-reviews/pr-3250-review/PR-REVIEW.md` prints nothing (exit code 1).
+- Current-tree verification: `rg -n "^- Reviewer finding ID: https" docs/pr-reviews/pr-3250-review/PR-REVIEW.md` prints nothing (exit code 1); the pattern is anchored at the start of the line so that this line does not match itself.
 - Resolution reference: docs(pr-reviews): fix the re-raise direction and the finder ids in the audit of PR #3250
 - Follow-up PR URL: NA
 - Reply URL: NA until the reply is posted
