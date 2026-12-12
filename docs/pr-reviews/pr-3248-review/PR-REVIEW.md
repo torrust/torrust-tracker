@@ -63,6 +63,10 @@ F17 is the one inline finding of the review of da2ce7 6308037439 (APPROVED, on t
 commit `docs(pr-reviews): [PR 3248] record the round 4 reply URLs and resolved threads`, after the
 branch was rebased onto `develop` at the merge of #3236).
 
+F18 and F19 are the two inline findings of the review of CodeRabbit 6308194773 (COMMENTED, on the
+head with the commit `docs(pr-reviews): [PR 3248] record the round 5 reply URL and resolved thread`).
+The maintainer approved this sixth round of fixes in the session that owns the PR on 2026-12-12.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3248-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -82,6 +86,8 @@ branch was rebased onto `develop` at the merge of #3236).
 | F15 | review-finding:pr-3248-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3248-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3248-f17 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3248-f18 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F19 | review-finding:pr-3248-f19 | coderabbitai[bot] | Minor | other | ORIGINAL | NO_ACTION | OPEN |
 
 ## Finding Details
 
@@ -222,8 +228,8 @@ branch was rebased onto `develop` at the merge of #3236).
 - Reviewer finding ID: NA
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894358095
 - Concern: R2 named no code state for its binary, and its stamp (20:48:29 UTC) precedes the author time of the amendment commit and the rebase onto `develop`.
-- Solution: R2's artifact line names the code under test: a binary built before the announce run of 20:48:29 UTC, so before the amendment commit and the rebase, from the branch whose last commit was the merge of PR #3232 into `develop`; between that merge and the rebased head, the production code of the HTTP announce path differs only in doc comments and in the removal of a function only UDP called. R2's raw output is unchanged.
-- Current-tree verification: `git diff --stat 41edc6d49 HEAD` over the announce packages and `git diff` of the non-test hunks of `packages/http-core`, `packages/http-protocol`, `packages/tracker-core/src/announce_handler.rs` and `packages/primitives/src/announce.rs`; `git grep from_client_request 41edc6d49` finds its only caller in `udp-core`.
+- Solution: R2's artifact line names the code under test: a binary built before the announce run of 20:48:29 UTC, so before the amendment commit and the rebase, from the branch whose last commit was the merge of PR #3232 into `develop`; between that merge and the head of review round 3 (the branch then rebased onto `develop` at `d5d037a98`, the merge of #3223), the production code of the HTTP announce path differs only in doc comments and in the removal of a function only UDP called. That comparison does not hold for the current head: a later rebase onto `develop` at `6d001485d` brought the refusal of port 0 on that path (see F17). R2's raw output is unchanged.
+- Current-tree verification: during review round 3, `git diff --stat 41edc6d49 HEAD` with `HEAD` the round 3 head rebased onto `d5d037a98` (not the current head), over the announce packages and `git diff` of the non-test hunks of `packages/http-core`, `packages/http-protocol`, `packages/tracker-core/src/announce_handler.rs` and `packages/primitives/src/announce.rs`; `git grep from_client_request 41edc6d49` finds its only caller in `udp-core`.
 - Resolution reference: docs(issues): [#3175] name the code under test of R2
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4894456599
@@ -306,6 +312,32 @@ branch was rebased onto `develop` at the merge of #3236).
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4895107241
 
+### F18 - F11's comparison with `HEAD` no longer holds after the later rebase
+
+- PR number: 3248
+- Source review ID: 6308194773
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4895172754
+- Concern: F11's Solution and verification cite a `git diff ... HEAD` from the merge of #3232; after the later rebase that brought the refusal of port 0 (F17), that comparison with the current head no longer supports the claim that only doc comments and UDP-only code changed.
+- Solution: F11 now names the comparison it made: from `41edc6d49` to the head of review round 3, rebased onto `develop` at `d5d037a98`, and says it does not hold for the current head, pointing to F17. The Processing Log records the correction.
+- Current-tree verification: Read F11 and F17 of this record and the R2 "Code under test" line of `manual-verification-evidence.md`, which names the same base.
+- Resolution reference: docs(pr-reviews): [PR 3248] add findings F18 and F19 and name the base of the F11 comparison
+- Follow-up PR URL: NA
+- Reply URL: pending
+
+### F19 - The audit leaves out a review by an unlisted account
+
+- PR number: 3248
+- Source review ID: 6308194773
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4895172764
+- Concern: The Processing Log says review 6306384142 by `claude[bot]` was not processed because its account is not a listed reviewer; the `process-pr-review` skill says to process all authors.
+- Solution: Not applied. Which accounts' reviews are processed in this session is set by the maintainer's own instructions outside the repository: a review from an account other than the listed reviewers is not processed and is reported to him, which the Processing Log of 2026-12-11 20:58 UTC records. The conflict between that rule and the skill sentence "Process all authors through this workflow" is reported to the maintainer for a decision; the audit is not changed to process the review.
+- Current-tree verification: Read `.claude/skills/process-pr-review/SKILL.md` ("Process all authors through this workflow; author classification adds context but never changes the audit or resolution requirements.") and the Processing Log entry of 2026-12-11 20:58 UTC.
+- Resolution reference: pending
+- Follow-up PR URL: NA
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-11 20:58 UTC - Started audit before the first reply. Review 6306384142 by `claude[bot]` is not from a listed reviewer account and was not processed; the maintainer is told. The CodeRabbit issue comment 7634546568 is its walkthrough and holds no finding.
@@ -323,6 +355,7 @@ branch was rebased onto `develop` at the merge of #3236).
 - 2026-12-11 23:05 UTC - Round 5: added F17 (da2ce7, review 6308037439) before the reply.
 - 2026-12-11 23:09 UTC - The fix and the F17 row were pushed (head after `docs(issues): [#3175] name the base of the R2 code diff and the later port-0 refusal`); replied to F17 at 23:09:51 UTC and recorded the reply URL. The thread is resolved after the validator runs. The F11 Solution (round 3) also says "the rebased head"; it states what that round read against `d5d037a98`, and F17 records the later rebase.
 - 2026-12-11 23:10 UTC - The validator exited 0 (17 rows, 0 failures); `josecelano-bot` resolved the F17 thread, and a GraphQL refresh shows no unresolved review thread on the pull request.
+- 2026-12-12 05:52 UTC - Round 6, approved by the maintainer: added F18 and F19 (CodeRabbit, review 6308194773) before the replies. Correction (F18): the F11 Solution and verification, written in review round 3 on 2026-12-11, compared the merge of #3232 with `HEAD`, which then was the round 3 head rebased onto `d5d037a98`; they now say so and that the comparison does not hold for the current head (F17). The round 5 entry of 23:09 UTC said the same in short.
 
 ## Completion Rules
 
