@@ -9,7 +9,7 @@ github-issue: 3205
 spec-path: docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md
 branch: "3205-announce-event-paused-bep-21-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 18:09"
+last-updated-utc: "2026-12-11 22:22"
 semantic-links:
   skill-links:
     - create-issue
@@ -272,7 +272,7 @@ Design constraints under B or C:
 - UDP, place of the check (open question 5): the proposal is to move it out of the wire parser
   into the fallible conversion in `udp-core` (`peer_builder::from_request`), as the maintainer
   decided for `port = 0` on 2026-12-03
-  ([announce-port-zero-udp-http-parity](../../open/3169-announce-port-zero-udp-http-parity/ISSUE.md), decision
+  ([announce-port-zero-udp-http-parity](../../closed/3169-announce-port-zero-udp-http-parity/ISSUE.md), decision
   2). `udp-protocol` then holds no tolerance for a number no BEP defines, and the tolerance and
   the refusal of other numbers sit in one project-owned place.
 - The number 5 and any other value outside the accepted set stay refused with today's reply.

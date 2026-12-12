@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md
 branch: "port-nonzero-domain-type-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 20:10"
+last-updated-utc: "2026-12-12 00:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -17,7 +17,7 @@ semantic-links:
     - .claude/skills/create-issue/SKILL.md
     - docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md
     - docs/adrs/20260527175600_keep_protocol_and_domain_types_decoupled.md
-    - docs/issues/open/3169-announce-port-zero-udp-http-parity/ISSUE.md
+    - docs/issues/closed/3169-announce-port-zero-udp-http-parity/ISSUE.md
     - docs/issues/open/1669-overhaul-packages/EPIC.md
 ---
 
@@ -33,7 +33,7 @@ plain `u16`.
 
 ## Background
 
-Issue [#3169](../../open/3169-announce-port-zero-udp-http-parity/ISSUE.md) makes UDP and HTTP agree:
+Issue [#3169](../../closed/3169-announce-port-zero-udp-http-parity/ISSUE.md) makes UDP and HTTP agree:
 both refuse an announce with `port = 0`, at the first conversion into a project-owned type, as rule 6
 of the
 [inbound tolerance ADR](../../../adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md)
@@ -69,12 +69,14 @@ the fallible conversion into the new domain type. It must not block #3169.
 
 ### The problem today
 
-Verified on `torrust/develop` at `84799a430` (fetched 2026-12-11), and on the unmerged local branch `3169-announce-port-zero-udp-http-parity` for the #3169 changes.
+Verified on `torrust/develop` at `84799a430` (fetched 2026-12-11), and on the local branch `3169-announce-port-zero-udp-http-parity` for the #3169 changes, which merged afterwards (PR #3236, `6d001485d`).
 
 The names from that branch (the errors `FromRequestError::ZeroPort` and `HttpAnnounceError::PortZero`,
-the test file `tests/protocol/announce_port_parity.rs`, and the post-fix "V2 recheck" in its
-manual-verification evidence) are **provisional**: they are not on `develop` or in the #3169
-specification yet, and can change before #3169 merges. Task T0 re-checks them.
+the test file `tests/protocol/announce_port_parity.rs`, and the post-fix "Recheck After the Fix" in its
+manual-verification evidence) were taken from the #3169 branch before it merged. They are now on
+`develop` (at `6d001485d`: `packages/udp-core/src/peer_builder.rs`, `packages/http-core/src/services/announce.rs`,
+`tests/protocol/announce_port_parity.rs`) and in the archived #3169 spec, but this spec's text was not re-read
+against them. Task T0 re-checks them against `develop`.
 
 **1. The UDP wire type carries a domain rule.** `packages/udp-protocol/src/common.rs`:
 
@@ -280,8 +282,8 @@ the rule into a type.
 
 ## Regression Test Strategy
 
-Not applicable (not a bug). The #3169 parity test (`tests/protocol/announce_port_parity.rs` on the
-branch of issue #3169) must keep passing unchanged: it is the behavioral guard of this refactor.
+Not applicable (not a bug). The #3169 parity test (`tests/protocol/announce_port_parity.rs`, merged
+with issue #3169) must keep passing unchanged: it is the behavioral guard of this refactor.
 
 ## Implementation Plan
 
@@ -291,7 +293,7 @@ One issue, implemented as a series of steps (decision 9).
 
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
-| T0  | BLOCKED | Wait for #3169 to merge | Blocked on #3169. This work starts from its conversions; re-check the provisional names from its branch and update this spec |
+| T0  | TODO   | Re-check the provisional names against the merged #3169 | #3169 merged on 2026-12-11 (PR #3236). This work starts from its conversions (`peer_builder::from_request` and `peer_from_request`); re-check the provisional names on `develop` and update this spec before any code |
 | T1  | TODO   | `Port::new(u16)` on the UDP wire type (D1) | Signature changed; 11 call sites drop `NonZeroU16`; `Arbitrary` can generate 0; a unit test shows `Port::new(0)` is valid on the wire |
 | T2  | TODO   | Add the domain port type (D2, D3) | Private field, fallible constructor, unit tests for 0 (refused), 1 and 65535 (accepted) |
 | T3  | TODO   | Use it in `Peer` | `Peer.peer_addr` (or its replacement) uses the new type; all crates that read or write it compile; UDP and HTTP responses, the REST `peer_addr` and `Peer`'s JSON unchanged; a REST adapter test pins literal IPv4 and IPv6 `peer_addr` strings (AC7) |
@@ -322,7 +324,7 @@ the narrow affected scope, and sign every commit with GPG.
 - [ ] Spec reviewed and approved by user/maintainer (D2 to D4 and Q1 to Q4 answered on 2026-12-11)
 - [ ] GitHub issue created and issue number added to this spec
 - [ ] Spec-only PR merged into `develop` before implementation
-- [ ] #3169 merged
+- [x] #3169 merged (PR #3236, 2026-12-11)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -350,6 +352,9 @@ the narrow affected scope, and sign every commit with GPG.
   construction to change, and three sentences follow the decisions - this file
 - 2026-12-11 20:10 UTC - Claude Code (Claude Opus 5.5) - PR #3231 review round 4 (CodeRabbit): AC7 and T3 add
   a REST adapter test with literal IPv4 and IPv6 `peer_addr` strings - this file
+- 2026-12-11 22:32 UTC - Claude Code (Claude Sonnet 5.5) - PR #3250 review (CodeRabbit): #3169 merged (PR #3236), so T0 is TODO instead of BLOCKED, the risk line and the checkpoint say so, and the provisional names are still to be re-checked by T0 against `develop`.
+- 2026-12-11 23:04 UTC - Claude Code (Claude Sonnet 5.5) - PR #3250 review (da2ce7, approved, one minor finding): the background paragraph, the regression-test note and the M1 row no longer call the #3169 names provisional or unmerged; they say the names are on `develop` and that T0 re-checks this spec against them.
+- 2026-12-12 00:03 UTC - Claude Code (Claude Sonnet 5.5) - Correction to the entry above: review 6308026937 had four findings, not one, and one of the other three (the sentence on the provisional names, line 77) was about this file; the entry describes that one. The other three were about the scrape-cap spec, the audit record and the PR description. Per PR #3250 review 6308658645.
 
 ## Acceptance Criteria
 
@@ -393,7 +398,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1  | UDP announce with port 0 on a running tracker | Run the tracker locally. With a packet tool (the tracker client cannot be used: `parse_non_zero_port` in `console/tracker-client/src/console/clients/unified/udp.rs` refuses port 0 before sending), send a BEP 15 connect request, take the connection id from the reply, then send an announce with that connection id and `port = 0`. The check runs after authentication since #3169, so a valid connection id is needed. #3169's evidence (V2 recheck, provisional) does this with Python's standard library (`struct`, `socket`) | BEP 15 error packet whose message names `port`, same text as after #3169 | TODO | `manual-verification-evidence.md` section V1 |
+| M1  | UDP announce with port 0 on a running tracker | Run the tracker locally. With a packet tool (the tracker client cannot be used: `parse_non_zero_port` in `console/tracker-client/src/console/clients/unified/udp.rs` refuses port 0 before sending), send a BEP 15 connect request, take the connection id from the reply, then send an announce with that connection id and `port = 0`. The check runs after authentication since #3169, so a valid connection id is needed. #3169's evidence ("Recheck After the Fix", V2) does this with Python's standard library (`struct`, `socket`) | BEP 15 error packet whose message names `port`, same text as after #3169 | TODO | `manual-verification-evidence.md` section V1 |
 | M2  | HTTP announce with port 0 on a running tracker | `curl` an announce URL with `port=0` | Bencoded `failure reason` naming the port, same text as after #3169 | TODO | `manual-verification-evidence.md` section V2 |
 | M3  | Normal announces still work | Announce with ports 1 and 65535 over both protocols, then a second peer announces | The second peer receives the first with the announced port | TODO | `manual-verification-evidence.md` section V3 |
 
@@ -423,7 +428,7 @@ None planned.
   in steps (decision 9).
 - **Public API breaks** in `udp-protocol` and `primitives`. Accepted (decision 7): a major tracker
   release is coming and some packages were never published.
-- **Merge conflicts with #3169.** Mitigation: T0; no code starts before #3169 merges.
+- **Merge conflicts with #3169.** #3169 merged on 2026-12-11. Mitigation: T0 re-checks the provisional names on `develop` before any code starts.
 - **Performance.** `Peer` is stored per swarm entry and copied often. A `NonZeroU16` has the same size
   as a `u16`, and `Option<PeerPort>` gets the niche for free, so no size increase is expected; check
   with the swarm registry benchmarks if `Peer`'s layout changes.
