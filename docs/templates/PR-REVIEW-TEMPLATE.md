@@ -93,7 +93,7 @@ readable as prose; this section carries the source metadata and verification evi
 
 - PR number: <PR_NUMBER>
 - Source review ID: <REVIEW_ID>
-- Reviewer finding ID: <OPTIONAL_ORIGINAL_FINDING_ID_WHEN_REASSIGNED>
+- Reviewer finding ID: <ORIGINAL_FINDING_ID_WHEN_REASSIGNED_OR_NA>
 - Source URL: <SOURCE_URL>
 - Concern: <WHAT_THE_REVIEWER_REPORTED>
 - Solution: <WHAT_WAS_DONE_AND_WHY_OR_WHY_NOT>
@@ -104,9 +104,12 @@ readable as prose; this section carries the source metadata and verification evi
 
 Use a unique Conventional Commit subject as the `Resolution reference` for `FIXED`; for a fix outside
 the repository tree (for example a PR or issue body edit), use the durable URL of the PR
-conversation response that states it. Use a durable
-reply URL for `NO_ACTION`, `SUPERSEDED`, or `FOLLOW_UP`; record a follow-up pull request only in
-the separate Follow-up PR URL field.
+conversation response that states it. Use a durable reply URL for `NO_ACTION`, `SUPERSEDED`, or
+`FOLLOW_UP`; record a follow-up pull request only in the separate Follow-up PR URL field. The
+`Resolution reference` holds references only: separate several with semicolons and put any
+explanation in `Solution`. `Source review ID` is the ID of the submitted review the finding comes
+from (for an inline comment, the comment's `pull_request_review_id`), not a comment ID; every entry
+writes it in full, including entries from the same review.
 
 <!-- Guidance omitted from an audit record; append only audit events below. -->
 
@@ -114,8 +117,9 @@ the separate Follow-up PR URL field.
 
 - <YYYY-MM-DD HH:MM UTC> - Started audit.
 
-Append entries only. If an entry was rewritten in place, restore the prior entries, then append a
-correction that names the rewritten content; do not rewrite the record again.
+Append entries only, each at the end of this section, above `## Completion Rules`. If an entry was
+rewritten in place, restore the prior entries, then append a correction that names the rewritten
+content; do not rewrite the record again.
 
 <!-- Copied verbatim into each audit record. -->
 

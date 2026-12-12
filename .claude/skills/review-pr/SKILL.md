@@ -13,6 +13,12 @@ Use this skill only when a pull request exists (PR number or URL is available).
 If there is no PR yet and you need to validate task completion on a local branch, use:
 `.claude/skills/review-task/SKILL.md`.
 
+For a discussion round that opens or adds to `docs/discussions/`, the
+[Merge Gate for a Round](../../../docs/discussions/AGENTS.md#merge-gate-for-a-round) lists the only
+reasons a reviewer may block an opening or contribution round. A reviewer who disagrees with a
+position replies in their own round. Only a decision round may be blocked for disagreeing with the
+decision (see [Decision Round](../../../docs/discussions/AGENTS.md#decision-round)).
+
 ## Quick Overview Approach
 
 1. Confirm that the pull request exists: a number or a URL is required.
@@ -28,8 +34,14 @@ If there is no PR yet and you need to validate task completion on a local branch
 ### PR Metadata
 
 - [ ] Title follows Conventional Commits format
-- [ ] Description clearly explains what changes were made and why
-- [ ] Issue is linked (`Closes #<number>` or `Refs #<number>`)
+- [ ] Description clearly explains what changes were made and why, and has the content that the
+      [Title and Description Convention](../open-pull-request/SKILL.md#title-and-description-convention)
+      of `open-pull-request` requires
+- [ ] Issue linked with the keyword that the
+      [Issue Linking Rules](../open-pull-request/SKILL.md#issue-linking-rules) of `open-pull-request`
+      give for the PR type: `Related to #<number>` for a spec-only PR or one that informs the issue
+      or delivers part of it, and a closing keyword such as `Closes #<number>` only when the PR
+      fully resolves the issue
 - [ ] Target branch is `develop` (not `main`)
 
 ### Code Quality
@@ -37,7 +49,8 @@ If there is no PR yet and you need to validate task completion on a local branch
 - [ ] Code follows existing patterns in affected packages
 - [ ] No unused imports, variables, or functions
 - [ ] No `#[allow(...)]` suppressions unless clearly justified with a comment
-- [ ] Errors handled properly (use `thiserror` for structured errors, avoid `.unwrap()`)
+- [ ] Errors handled as the `handle-errors-in-code` skill sets out (`thiserror` for structured
+      errors; no `.unwrap()` in production code, while tests and doc examples may use it)
 - [ ] No security vulnerabilities (OWASP Top 10 awareness)
 
 ### Tests
@@ -155,16 +168,29 @@ its first line with:
 review bodies to the round verdict or summary; do not repeat detailed inline findings there. See
 `docs/templates/REVIEW-FINDINGS.md` for the advisory format.
 
+When a finding concerns the Processing Log of a review audit, suggest the correction as an
+appended entry, not a rewording of earlier entries: the
+[audit template](../../../docs/templates/PR-REVIEW-TEMPLATE.md) allows appended entries only, and a
+log rewritten in place is restored and corrected by an appended entry (see "Decide against the
+current tree" in [`process-pr-review`](../process-pr-review/SKILL.md)).
+
 ## Re-pushed Heads and Checklists
 
 After a re-push, scope the next review round to the current PR head. Do not re-raise an earlier
 finding unless the current tree still has the concern or the re-push regressed it; retain its
 original finding ID when you do re-raise it.
 
+An `ACK <hash>` counts only on the commit it names. After a push that moves the head, a rebase
+included, an earlier `ACK` is stale whatever GitHub still shows for an earlier approval, and the
+new `ACK` names the new head. When the new commits sit on top of the acknowledged one,
+[An ACK Names One Commit](../merge-pull-request/SKILL.md#an-ack-names-one-commit) gives the command
+that lists what they changed.
+
 Mark checklist items `N/A` only after determining that they do not apply to the PR. Leave an item
 unchecked when it was not assessed; do not use `N/A` to represent an unreviewed item.
 
 ## Standards Reference
 
-All code quality standards are defined in the root `AGENTS.md`. When pointing to a
-standard, reference the relevant section of `AGENTS.md`.
+Code quality standards are defined in the root `AGENTS.md` and in the repository's skills, such
+as `handle-errors-in-code` for error handling. When pointing to a standard, reference the relevant
+section of `AGENTS.md` or of the skill that states it.

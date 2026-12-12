@@ -41,6 +41,10 @@ not individual blame.
 
 ## Improvements for Future Work
 
+For each improvement, name the document that owns the rule it changes and every
+other skill, guide, template, or agent file that governs the same work: the
+change lands in the owner, and the others link to it rather than restate it.
+
 1. {Specific, reusable specification, skill, agent, template, or process improvement.}
 2. {Specific, reusable specification, skill, agent, template, or process improvement.}
 

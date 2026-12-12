@@ -151,7 +151,8 @@ the evidence file, revert it, and plan to turn it into the maintained regression
 ### Plan the Regression Test Explicitly
 
 The implementation plan must contain a regression-test task whose expected output is the recorded
-red run before the fix, followed by separate fix and green-plus-recheck tasks.
+red run before the fix, or, when the fix already exists, the red run of the mutate-then-restore
+method in step 4 of the Required Sequence, followed by separate fix and green-plus-recheck tasks.
 
 ### Pre-Review Self-Check
 
@@ -159,7 +160,8 @@ Before presenting a bug spec for review, confirm:
 
 - [ ] the background contains the plain-language explanation;
 - [ ] the reproduction outcome is classified and recorded in `manual-verification-evidence.md`;
-- [ ] the plan has a regression-test task that is proven red before the fix;
+- [ ] the plan has a regression-test task that is proven red before the fix, or by
+      mutate-then-restore when the fix already exists;
 - [ ] the acceptance criteria match the planned tests (same cases and inputs);
 - [ ] every verification row marked `DONE` describes what was actually run, not an intended
       procedure; and
