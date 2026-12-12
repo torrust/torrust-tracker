@@ -44,6 +44,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 Review 6307661417 (`coderabbitai[bot]`, COMMENTED) has no inline comment; its body lists one finding
 outside the diff, F1.
+Review 6308658645 (`da2ce7`, APPROVED) has three inline comments, F7, F8 and F9; its findings are recorded below F6.
 Review 6308026937 (`da2ce7`, APPROVED) has three inline comments, F2, F4 and F5, and one finding in its body
 with no thread, F6.
 Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
@@ -52,10 +53,13 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3250-f1 | coderabbitai[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F2 | review-finding:pr-3250-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
-| F3 | review-finding:pr-3250-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3250-f3 | coderabbitai[bot] | Minor | correctness | RE_RAISE_OF:F5 | FIXED | RESOLVED |
 | F4 | review-finding:pr-3250-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
-| F5 | review-finding:pr-3250-f5 | da2ce7 | Minor | correctness | RE_RAISE_OF:F3 | FIXED | RESOLVED |
+| F5 | review-finding:pr-3250-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3250-f6 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F7 | review-finding:pr-3250-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3250-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F9 | review-finding:pr-3250-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -76,7 +80,7 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 
 - PR number: 3250
 - Source review ID: 6308026937
-- Reviewer finding ID: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895047066
+- Reviewer finding ID: NA
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895047066
 - Concern: After the F1 edit the background paragraph of the draft spec still said the names are not on `develop` or in the #3169 specification, which contradicted the T0 row; the regression-test note said "on the branch of issue #3169"; the M1 row said "V2 recheck, provisional".
 - Solution: The paragraph now says the names were taken from the branch before it merged, are on `develop` at `6d001485d` and in the archived spec, and that T0 re-checks this spec against them; the verified-on sentence says the branch merged afterwards; the regression-test note says the test merged with #3169; the M1 row cites "Recheck After the Fix", V2.
@@ -89,9 +93,9 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 
 - PR number: 3250
 - Source review ID: 6308151595
-- Reviewer finding ID: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895142487
+- Reviewer finding ID: NA
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895142487
-- Concern: The "Current-tree verification" lines of F1 and F2 said the commands print nothing. I wrote them without running the commands, and both patterns match: the F1 pattern prints three lines (two status legends and a progress-log entry) and the F2 pattern prints the progress-log entry that names the word `unmerged`.
+- Concern: The "Current-tree verification" lines of F1 and F2 said the commands print nothing. I wrote them without running the commands, and both patterns match: the F1 pattern prints three lines (two status legends and a progress-log entry) and the F2 pattern prints the progress-log entry that names the word `unmerged`. This re-raises F5, which da2ce7 posted first (comment 4895047092, 23:02:25Z, against the F1 line only); this comment (23:14:16Z) also asked for the F2 line to be rerun, which was new.
 - Solution: I ran both commands. The F1 and F2 lines now use narrower patterns, give the exit code of each (1, nothing printed) and say what the original patterns printed and why. The checks are now run before they are recorded.
 - Current-tree verification: `rg -n "Blocked on #3169|before #3169 merges|Wait for #3169|\| T0  \| BLOCKED" docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md` and `rg -n "V2 recheck|provisional\)|on the branch of issue #3169|not on .develop." docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md` both print nothing (exit code 1), run at this commit.
 - Resolution reference: docs(pr-reviews): record the real output of the verification checks of PR #3250
@@ -102,7 +106,7 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 
 - PR number: 3250
 - Source review ID: 6308026937
-- Reviewer finding ID: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895047083
+- Reviewer finding ID: NA
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895047083
 - Concern: The sentence under the sibling table of `docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md` still said the `ip`, `port = 0` and `num_want` specs are under `docs/issues/open/`, while the row for #3169 now points under `docs/issues/closed/`. The old-path search of the archive skill cannot find it, because the sentence names no folder of the spec.
 - Solution: The sentence now says the `ip` and `num_want` specs are under `docs/issues/open/` and that issue #3169 is closed and its spec archived under `docs/issues/closed/`.
@@ -115,9 +119,9 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 
 - PR number: 3250
 - Source review ID: 6308026937
-- Reviewer finding ID: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895047092
+- Reviewer finding ID: NA
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895047092
-- Concern: The same concern as F3, raised on the head before the F3 correction: the original F1 pattern matches the two `Status values:` lines and the progress-log entry, so "prints nothing" was wrong.
+- Concern: The original F1 pattern matches the two `Status values:` lines and the progress-log entry, so "prints nothing" was wrong. This is the first report of it; F3 re-raises it later and adds the F2 line.
 - Solution: Fixed by the F3 correction, which replaces the pattern with one anchored on the T0 row and the two phrases, records that it prints nothing (exit code 1), and names the three lines the original pattern prints and why they are not a regression.
 - Current-tree verification: see F3 and F1; the anchored pattern prints nothing at this commit.
 - Resolution reference: docs(pr-reviews): record the real output of the verification checks of PR #3250
@@ -137,6 +141,45 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3250#issuecomment-7638994511
 
+### F7 - The audit marks the earlier comment as the re-raise
+
+- PR number: 3250
+- Source review ID: 6308658645
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895509668
+- Concern: Row F5 (comment 4895047092, 23:02:25Z) was marked as a re-raise of F3 (comment 4895142487, 23:14:16Z), but F3 is the later comment, so the first report showed as a repeat.
+- Solution: F5 is now `ORIGINAL` and F3 is `RE_RAISE_OF:F5`; the F3 detail says it also asked for the F2 line to be rerun, which was new, and the F5 detail says F3 re-raises it.
+- Current-tree verification: `rg -n "RE_RAISE_OF" docs/pr-reviews/pr-3250-review/PR-REVIEW.md` shows one row, F3, as a re-raise of F5.
+- Resolution reference: docs(pr-reviews): fix the re-raise direction and the finder ids in the audit of PR #3250
+- Follow-up PR URL: NA
+- Reply URL: NA until the reply is posted
+
+### F8 - The log of the draft spec still says one finding
+
+- PR number: 3250
+- Source review ID: 6308658645
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895509679
+- Concern: The progress-log entry for review 6308026937 in `docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md` says "approved, one minor finding", but that review had four findings.
+- Solution: A dated correction entry is appended to the log (the log is append-only); the entry above it is unchanged.
+- Current-tree verification: `rg -n "Correction to the entry above: review 6308026937" docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md` prints one line.
+- Resolution reference: docs(issues): correct the review count in the log of the non-zero port spec
+- Follow-up PR URL: NA
+- Reply URL: NA until the reply is posted
+
+### F9 - The Reviewer finding ID field repeats the Source URL
+
+- PR number: 3250
+- Source review ID: 6308658645
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895509686
+- Concern: `Reviewer finding ID` held the comment URL in F2, F3, F4 and F5, repeating `Source URL`; the field is for an ID the reviewer gave and then reassigned, and none of these comments gave one.
+- Solution: The field is `NA` in all four rows. The file's other rows write `NA`, not `N/A`, and the validator accepts it, so the file's spelling is kept.
+- Current-tree verification: `rg -n "Reviewer finding ID: https" docs/pr-reviews/pr-3250-review/PR-REVIEW.md` prints nothing (exit code 1).
+- Resolution reference: docs(pr-reviews): fix the re-raise direction and the finder ids in the audit of PR #3250
+- Follow-up PR URL: NA
+- Reply URL: NA until the reply is posted
+
 ## Processing Log
 
 - 2026-12-11 22:32 UTC - Started audit for review 6307661417. Applied F1 to the draft spec this PR already touches for a link. The finding says to revise the names to the merged ones; T0 does that, because the maintainer's decisions of that spec are still open.
@@ -147,6 +190,7 @@ Review 6308151595 (`coderabbitai[bot]`, COMMENTED) has one inline comment, F3.
 - 2026-12-11 23:19 UTC - Pushed the F3 correction, replied on the thread (https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895180546) and resolved it.
 - 2026-12-11 23:37 UTC - I had read only the first of the three inline comments of review 6308026937 from the poller event; the other two threads (F4 and F5) and the body finding F6 were found when I listed the review threads. Correction: all four findings of the review are now recorded here and handled.
 - 2026-12-11 23:41 UTC - Pushed the F4 fix, edited the description (F6), replied on the F4 and F5 threads (https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895372516, https://github.com/torrust/torrust-tracker/pull/3250#discussion_r4895372743) and on the conversation (https://github.com/torrust/torrust-tracker/pull/3250#issuecomment-7638994511), and resolved both threads.
+- 2026-12-12 00:04 UTC - Review 6308658645 (`da2ce7`, APPROVED, three inline findings F7 to F9, none blocking) applied: the re-raise direction and the finder ids in this record, and a correction entry in the log of the draft spec. `da2ce7` had ACKed the head `03926a4a7`; the push makes that ACK stale.
 
 ## Completion Rules
 
