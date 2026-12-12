@@ -86,8 +86,8 @@ The maintainer approved this sixth round of fixes in the session that owns the P
 | F15 | review-finding:pr-3248-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3248-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3248-f17 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F18 | review-finding:pr-3248-f18 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F19 | review-finding:pr-3248-f19 | coderabbitai[bot] | Minor | other | ORIGINAL | NO_ACTION | OPEN |
+| F18 | review-finding:pr-3248-f18 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3248-f19 | coderabbitai[bot] | Minor | other | ORIGINAL | NO_ACTION | SUPERSEDED |
 
 ## Finding Details
 
@@ -323,7 +323,7 @@ The maintainer approved this sixth round of fixes in the session that owns the P
 - Current-tree verification: Read F11 and F17 of this record and the R2 "Code under test" line of `manual-verification-evidence.md`, which names the same base.
 - Resolution reference: docs(pr-reviews): [PR 3248] add findings F18 and F19 and name the base of the F11 comparison
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4897179288
 
 ### F19 - The audit leaves out a review by an unlisted account
 
@@ -334,9 +334,9 @@ The maintainer approved this sixth round of fixes in the session that owns the P
 - Concern: The Processing Log says review 6306384142 by `claude[bot]` was not processed because its account is not a listed reviewer; the `process-pr-review` skill says to process all authors.
 - Solution: Not applied. Which accounts' reviews are processed in this session is set by the maintainer's own instructions outside the repository: a review from an account other than the listed reviewers is not processed and is reported to him, which the Processing Log of 2026-12-11 20:58 UTC records. The conflict between that rule and the skill sentence "Process all authors through this workflow" is reported to the maintainer for a decision; the audit is not changed to process the review.
 - Current-tree verification: Read `.claude/skills/process-pr-review/SKILL.md` ("Process all authors through this workflow; author classification adds context but never changes the audit or resolution requirements.") and the Processing Log entry of 2026-12-11 20:58 UTC.
-- Resolution reference: pending
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4897179478
 - Follow-up PR URL: NA
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3248#discussion_r4897179478
 
 ## Processing Log
 
@@ -356,6 +356,8 @@ The maintainer approved this sixth round of fixes in the session that owns the P
 - 2026-12-11 23:09 UTC - The fix and the F17 row were pushed (head after `docs(issues): [#3175] name the base of the R2 code diff and the later port-0 refusal`); replied to F17 at 23:09:51 UTC and recorded the reply URL. The thread is resolved after the validator runs. The F11 Solution (round 3) also says "the rebased head"; it states what that round read against `d5d037a98`, and F17 records the later rebase.
 - 2026-12-11 23:10 UTC - The validator exited 0 (17 rows, 0 failures); `josecelano-bot` resolved the F17 thread, and a GraphQL refresh shows no unresolved review thread on the pull request.
 - 2026-12-12 05:52 UTC - Round 6, approved by the maintainer: added F18 and F19 (CodeRabbit, review 6308194773) before the replies. Correction (F18): the F11 Solution and verification, written in review round 3 on 2026-12-11, compared the merge of #3232 with `HEAD`, which then was the round 3 head rebased onto `d5d037a98`; they now say so and that the comparison does not hold for the current head (F17). The round 5 entry of 23:09 UTC said the same in short.
+- 2026-12-12 05:55 UTC - The F18 fix and the F18 and F19 rows were pushed (head after `docs(pr-reviews): [PR 3248] add findings F18 and F19 and name the base of the F11 comparison`); replied to F18 at 05:55:26 UTC and to F19, with the prescribed `Superseded by` reply, at 05:55:28 UTC, and recorded the URLs. The threads are resolved after the validator runs.
+- 2026-12-12 05:56 UTC - The validator exited 0 (19 rows, 0 failures); `josecelano-bot` resolved the threads of F18 and F19, and a GraphQL refresh shows no unresolved review thread on the pull request.
 
 ## Completion Rules
 
