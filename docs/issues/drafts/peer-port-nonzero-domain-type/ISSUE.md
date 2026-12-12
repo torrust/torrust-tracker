@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md
 branch: "port-nonzero-domain-type-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 23:04"
+last-updated-utc: "2026-12-12 00:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -354,6 +354,7 @@ the narrow affected scope, and sign every commit with GPG.
   a REST adapter test with literal IPv4 and IPv6 `peer_addr` strings - this file
 - 2026-12-11 22:32 UTC - Claude Code (Claude Sonnet 5.5) - PR #3250 review (CodeRabbit): #3169 merged (PR #3236), so T0 is TODO instead of BLOCKED, the risk line and the checkpoint say so, and the provisional names are still to be re-checked by T0 against `develop`.
 - 2026-12-11 23:04 UTC - Claude Code (Claude Sonnet 5.5) - PR #3250 review (da2ce7, approved, one minor finding): the background paragraph, the regression-test note and the M1 row no longer call the #3169 names provisional or unmerged; they say the names are on `develop` and that T0 re-checks this spec against them.
+- 2026-12-12 00:03 UTC - Claude Code (Claude Sonnet 5.5) - Correction to the entry above: review 6308026937 had four findings, not one, and one of the other three (the sentence on the provisional names, line 77) was about this file; the entry describes that one. The other three were about the scrape-cap spec, the audit record and the PR description. Per PR #3250 review 6308658645.
 
 ## Acceptance Criteria
 
