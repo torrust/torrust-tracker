@@ -68,11 +68,17 @@
 //! > IPv4 or IPv6 literal, and the tracker uses it only when the HTTP tracker
 //! > sets `use_ip_from_query_string = true`; with the default (`false`) a valid
 //! > literal is rejected. An empty `ip=`, a DNS name and any other value that is
-//! > not an IP literal are always rejected. When the parameter is absent the
+//! > not an IP literal are rejected under either setting. Today, when a request
+//! > repeats the parameter, only its first value is read and validated; later
+//! > values are not decoded or validated, but every parameter must still be a
+//! > name and a value separated by exactly one `=`.
+//! > Issue [#3234](https://github.com/torrust/torrust-tracker/issues/3234) decided
+//! > to reject a repeated scalar announce parameter, `ip` included. When the
+//! > parameter is absent the
 //! > tracker uses the IP address of the peer that sent the request or the
 //! > right-most-ip in the `X-Forwarded-For` header if the tracker is behind a
-//! > reverse proxy, and replaces a loopback address with the listener's
-//! > `network.external_ip` when it is set.
+//! > reverse proxy; when that resolved address is a loopback address and the
+//! > listener sets `network.external_ip`, it uses `network.external_ip` instead.
 //!
 //! > **NOTICE**: the maximum number of peers that the tracker can return per
 //! > announce response is controlled by the `max_peers_per_announce` field in

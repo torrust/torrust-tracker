@@ -358,11 +358,15 @@ normal address-resolution path and any `ip` value is rejected, a valid IPv4 or
 IPv6 literal included. When enabled, an `ip` value must be an IPv4 or IPv6
 literal and becomes the peer address. Under either setting an empty `ip=`, a
 DNS name and any other value that is not an IP literal are rejected with a
-failure reason.
+failure reason. Today, when a request repeats `ip`, only its first value is read
+and validated; later values are not decoded or validated, but every parameter
+must still be a name and a value separated by exactly one `=`. Issue [#3234](https://github.com/torrust/torrust-tracker/issues/3234) decided to reject a repeated scalar announce
+parameter, `ip` included.
 
 **Change against the released `v3.0.0`**: the released `v3.0.0` reads no `ip`
 parameter, so a client that sends one is accepted there. This version rejects
-a non-empty `ip` with the default setting, and always rejects an empty `ip=`.
+a non-empty `ip` with the default setting, and rejects an empty first `ip=`
+under either setting.
 A client that sends `ip` to a tracker that has `use_ip_from_query_string`
 disabled must stop sending it.
 

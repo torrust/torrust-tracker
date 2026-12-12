@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md
-last-updated-utc: "2026-12-11 18:50"
+last-updated-utc: "2026-12-11 23:07"
 ---
 
 <!-- cspell:ignore badpercent hexbyte ipquery peerslee parametere literale disablede -->
@@ -632,6 +632,186 @@ changed by it.
   extracting it would change tests outside this issue, so it stays. The test
   does not check the stored peers; that check is in R1 (M1b, case 2).
   Result: no change needed.
+
+### R2 - M1a and M1b after the ADR amendment
+
+- Goal: the final recheck of M1a and M1b that the spec asks for after the code
+  change and the amendment, run against the artifact that carries both.
+- Date and time (UTC): 2026-12-11, one tracker process, announces at about
+  20:48:29, tracker stopped with `SIGINT` right after.
+- Artifact under test: the `torrust-tracker` binary built with
+  `cargo build --bin torrust-tracker` (exit 0) from the branch of the pull
+  request of T2, which holds the merge of pull request 3232 (the code change)
+  and the amendment of the `ip` ADR. The amendment changes documents only.
+- Code under test: the production code of the announce path is that of the
+  merge of pull request 3232 into `develop`
+  (`Merge torrust/torrust-tracker#3232: fix(http-core): [#3175] reject an empty ip parameter in the HTTP announce`).
+  The binary was built before the 20:48:29 run, so before the amendment commit
+  and before the branch was rebased onto `develop`, from the branch whose last
+  commit was that merge. Between that merge and the branch rebased onto
+  `develop` at the merge of #3223 (`d5d037a98`), the
+  production code of the HTTP announce path (`http-protocol`, `http-core`,
+  `axum-http-server`, `tracker-core`, `primitives`) differs only in doc
+  comments and in the removal of `PeersWanted::from_client_request`, which only
+  `udp-core` called; the other changes are tests and UDP code (`git diff` from
+  that merge to that rebased branch, read on 2026-12-11 after the run). A later
+  rebase onto `develop` at the merge of #3236 (`6d001485d`) brought production
+  changes on that path: `AnnounceService::peer_from_request` in `http-core`
+  refuses port 0 (`HttpAnnounceError::PortZero`), and the MSRV change of #3226
+  rewrote two header reads in `axum-http-server/src/v1/routes.rs` with
+  `map_or_default`. The port-0 refusal runs after the `ip` selection
+  (`select_peer_ip` before `peer_from_request` in `handle_announce`), and every
+  R2 announce sends `port=17000`, so R2's announces do not reach it. The raw
+  output below is unchanged.
+- Environment: Linux 7.0.0-44-generic, `rustc 1.100.1 (20ddd0171 2026-11-25)`,
+  `cargo 1.100.1 (3acc79c0c 2026-11-05)`; a fresh SQLite database, deleted
+  before the run.
+- Status: `DONE`
+
+#### Steps Performed
+
+1. Configuration, the same as R1 apart from the database path:
+
+   ```toml
+   [metadata]
+   app = "torrust-tracker"
+   purpose = "configuration"
+   schema_version = "3.0.0"
+
+   [logging]
+   trace_filter = "info"
+
+   [core]
+   listed = false
+   private = false
+
+   [core.database]
+   driver = "sqlite3"
+   path = "./.tmp/r2/sqlite3.db"
+
+   # Default policy: use_ip_from_query_string = false
+   [[http_trackers]]
+   bind_address = "127.0.0.1:17070"
+
+   # Override enabled
+   [[http_trackers]]
+   bind_address = "127.0.0.1:17071"
+   use_ip_from_query_string = true
+
+   [http_api]
+   bind_address = "127.0.0.1:11212"
+
+   [http_api.access_tokens]
+   admin = "MyAccessToken"
+   ```
+
+2. Started `./target/debug/torrust-tracker --config-toml-path
+   "$PWD/.tmp/r2/tracker.toml"`; the log reported four `Started on` lines (the
+   HTTP trackers on `17070` and `17071`, the API on `11212` and the health check).
+3. Ran the script of R1 unchanged, with the same twelve `info_hash` values
+   (`c1` to `c6`, `d1` to `d6`), against the new process. The raw output:
+
+   ```text
+   ### M1a absent
+   start: 20:48:29.747
+   $ curl -s 'http://127.0.0.1:17070/announce?info_hash=%c1%c1%c1%c1%c1%c1%c1%c1%c1%c1%c1%c1%c1%c1%c1%c1%c1%c1%c1%c1&peer_id=-qB00000000000000001&port=17000&uploaded=0&downloaded=0&left=0&compact=0'
+   d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peerslee
+   $ curl -s 'http://127.0.0.1:11212/api/v1/torrent/c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1?token=***'
+   {"info_hash":"c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1","seeders":1,"completed":0,"leechers":0,"peers":[{"peer_id":{"id":"0x2d71423030303030303030303030303030303031","client":null},"peer_addr":"127.0.0.1:17000","updated":1797022109754,"updated_milliseconds_ago":1797022109754,"updated_at_ms":1797022109754,"uploaded":0,"downloaded":0,"left":0,"event":"None"}]}
+   end:   20:48:29.760
+   ### M1a empty
+   start: 20:48:29.767
+   $ curl -s 'http://127.0.0.1:17070/announce?info_hash=%c2%c2%c2%c2%c2%c2%c2%c2%c2%c2%c2%c2%c2%c2%c2%c2%c2%c2%c2%c2&peer_id=-qB00000000000000001&port=17000&uploaded=0&downloaded=0&left=0&compact=0&ip='
+   d14:failure reason57:The announce ip parameter must be an IPv4 or IPv6 literale
+   $ curl -s 'http://127.0.0.1:11212/api/v1/torrent/c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2?token=***'
+   "torrent not known"
+   end:   20:48:29.777
+   ### M1a localhost
+   start: 20:48:29.784
+   $ curl -s 'http://127.0.0.1:17070/announce?info_hash=%c3%c3%c3%c3%c3%c3%c3%c3%c3%c3%c3%c3%c3%c3%c3%c3%c3%c3%c3%c3&peer_id=-qB00000000000000001&port=17000&uploaded=0&downloaded=0&left=0&compact=0&ip=localhost'
+   d14:failure reason57:DNS names are not supported for the announce ip parametere
+   $ curl -s 'http://127.0.0.1:11212/api/v1/torrent/c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3?token=***'
+   "torrent not known"
+   end:   20:48:29.794
+   ### M1a invalid
+   start: 20:48:29.801
+   $ curl -s 'http://127.0.0.1:17070/announce?info_hash=%c4%c4%c4%c4%c4%c4%c4%c4%c4%c4%c4%c4%c4%c4%c4%c4%c4%c4%c4%c4&peer_id=-qB00000000000000001&port=17000&uploaded=0&downloaded=0&left=0&compact=0&ip=999.999.999.999'
+   d14:failure reason57:The announce ip parameter must be an IPv4 or IPv6 literale
+   $ curl -s 'http://127.0.0.1:11212/api/v1/torrent/c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4?token=***'
+   "torrent not known"
+   end:   20:48:29.811
+   ### M1a badpercent
+   start: 20:48:29.818
+   $ curl -s 'http://127.0.0.1:17070/announce?info_hash=%c5%c5%c5%c5%c5%c5%c5%c5%c5%c5%c5%c5%c5%c5%c5%c5%c5%c5%c5%c5&peer_id=-qB00000000000000001&port=17000&uploaded=0&downloaded=0&left=0&compact=0&ip=%ZZ'
+   d14:failure reason76:Invalid announce request: malformed percent encoding or invalid UTF-8 for ipe
+   $ curl -s 'http://127.0.0.1:11212/api/v1/torrent/c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5?token=***'
+   "torrent not known"
+   end:   20:48:29.827
+   ### M1a literal
+   start: 20:48:29.833
+   $ curl -s 'http://127.0.0.1:17070/announce?info_hash=%c6%c6%c6%c6%c6%c6%c6%c6%c6%c6%c6%c6%c6%c6%c6%c6%c6%c6%c6%c6&peer_id=-qB00000000000000001&port=17000&uploaded=0&downloaded=0&left=0&compact=0&ip=192.0.2.1'
+   d14:failure reason37:Client-supplied peer IPs are disablede
+   $ curl -s 'http://127.0.0.1:11212/api/v1/torrent/c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6?token=***'
+   "torrent not known"
+   end:   20:48:29.843
+   ### M1b absent
+   start: 20:48:29.851
+   $ curl -s 'http://127.0.0.1:17071/announce?info_hash=%d1%d1%d1%d1%d1%d1%d1%d1%d1%d1%d1%d1%d1%d1%d1%d1%d1%d1%d1%d1&peer_id=-qB00000000000000001&port=17000&uploaded=0&downloaded=0&left=0&compact=0'
+   d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peerslee
+   $ curl -s 'http://127.0.0.1:11212/api/v1/torrent/d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1?token=***'
+   {"info_hash":"d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1","seeders":1,"completed":0,"leechers":0,"peers":[{"peer_id":{"id":"0x2d71423030303030303030303030303030303031","client":null},"peer_addr":"127.0.0.1:17000","updated":1797022109855,"updated_milliseconds_ago":1797022109855,"updated_at_ms":1797022109855,"uploaded":0,"downloaded":0,"left":0,"event":"None"}]}
+   end:   20:48:29.861
+   ### M1b empty
+   start: 20:48:29.867
+   $ curl -s 'http://127.0.0.1:17071/announce?info_hash=%d2%d2%d2%d2%d2%d2%d2%d2%d2%d2%d2%d2%d2%d2%d2%d2%d2%d2%d2%d2&peer_id=-qB00000000000000001&port=17000&uploaded=0&downloaded=0&left=0&compact=0&ip='
+   d14:failure reason57:The announce ip parameter must be an IPv4 or IPv6 literale
+   $ curl -s 'http://127.0.0.1:11212/api/v1/torrent/d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2?token=***'
+   "torrent not known"
+   end:   20:48:29.876
+   ### M1b localhost
+   start: 20:48:29.882
+   $ curl -s 'http://127.0.0.1:17071/announce?info_hash=%d3%d3%d3%d3%d3%d3%d3%d3%d3%d3%d3%d3%d3%d3%d3%d3%d3%d3%d3%d3&peer_id=-qB00000000000000001&port=17000&uploaded=0&downloaded=0&left=0&compact=0&ip=localhost'
+   d14:failure reason57:DNS names are not supported for the announce ip parametere
+   $ curl -s 'http://127.0.0.1:11212/api/v1/torrent/d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3?token=***'
+   "torrent not known"
+   end:   20:48:29.893
+   ### M1b invalid
+   start: 20:48:29.899
+   $ curl -s 'http://127.0.0.1:17071/announce?info_hash=%d4%d4%d4%d4%d4%d4%d4%d4%d4%d4%d4%d4%d4%d4%d4%d4%d4%d4%d4%d4&peer_id=-qB00000000000000001&port=17000&uploaded=0&downloaded=0&left=0&compact=0&ip=999.999.999.999'
+   d14:failure reason57:The announce ip parameter must be an IPv4 or IPv6 literale
+   $ curl -s 'http://127.0.0.1:11212/api/v1/torrent/d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4?token=***'
+   "torrent not known"
+   end:   20:48:29.909
+   ### M1b badpercent
+   start: 20:48:29.916
+   $ curl -s 'http://127.0.0.1:17071/announce?info_hash=%d5%d5%d5%d5%d5%d5%d5%d5%d5%d5%d5%d5%d5%d5%d5%d5%d5%d5%d5%d5&peer_id=-qB00000000000000001&port=17000&uploaded=0&downloaded=0&left=0&compact=0&ip=%ZZ'
+   d14:failure reason76:Invalid announce request: malformed percent encoding or invalid UTF-8 for ipe
+   $ curl -s 'http://127.0.0.1:11212/api/v1/torrent/d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5?token=***'
+   "torrent not known"
+   end:   20:48:29.926
+   ### M1b literal
+   start: 20:48:29.933
+   $ curl -s 'http://127.0.0.1:17071/announce?info_hash=%d6%d6%d6%d6%d6%d6%d6%d6%d6%d6%d6%d6%d6%d6%d6%d6%d6%d6%d6%d6&peer_id=-qB00000000000000001&port=17000&uploaded=0&downloaded=0&left=0&compact=0&ip=192.0.2.1'
+   d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peerslee
+   $ curl -s 'http://127.0.0.1:11212/api/v1/torrent/d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6?token=***'
+   {"info_hash":"d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6","seeders":1,"completed":0,"leechers":0,"peers":[{"peer_id":{"id":"0x2d71423030303030303030303030303030303031","client":null},"peer_addr":"192.0.2.1:17000","updated":1797022109936,"updated_milliseconds_ago":1797022109936,"updated_at_ms":1797022109936,"uploaded":0,"downloaded":0,"left":0,"event":"None"}]}
+   end:   20:48:29.942
+   ```
+
+#### Observed Result
+
+Identical to R1, case by case: the absent `ip` is accepted and stores
+`127.0.0.1:17000` under both policies; the empty `ip=`, `localhost`,
+`999.999.999.999` and `%ZZ` are rejected under both policies with the failure
+reasons of the spec, and their torrents answer `"torrent not known"`; the
+literal `192.0.2.1` is rejected with `Client-supplied peer IPs are disabled`
+under the default policy and accepted, storing `192.0.2.1:17000`, with the
+option on.
+
+#### Conclusion
+
+**Matches the expected results of M1a and M1b.** Nothing changed between R1 and
+R2 in the code the scenarios exercise, as expected for a documents-only amendment.
 
 ## Failures and Follow-up
 
