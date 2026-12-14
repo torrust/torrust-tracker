@@ -6,7 +6,7 @@ epic: null
 github-issue: 2003
 spec-path: docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-14 12:56"
+last-updated-utc: "2026-12-14 18:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -27,6 +27,7 @@ semantic-links:
     - docs/issues/open/1843-migrate-git-hooks-scripts-from-bash-to-rust/ISSUE.md
     - docs/issues/open/1774-automate-cleanup-completed-issues-skill-script/ISSUE.md
     - docs/issues/open/1768-refactor-update-dependencies-skill-automation/ISSUE.md
+    - docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
     - docs/issues/open/2003-overhaul-guardrails-and-automation/initial-inventory.md
     - docs/issues/open/2003-overhaul-guardrails-and-automation/previous-single-runner-proposal.md
     - docs/issues/closed/2233-2003-tune-unified-pr-review-process/ISSUE.md
@@ -259,6 +260,7 @@ The Subissues table lists only created issues. These draft specifications on `de
 - **`docs/issues/drafts/2003-mine-ai-agent-memories/ISSUE.md`** (PR #2388) mines the 110 GitHub Copilot repository memories and 50 local Copilot Chat memories for missing, hard-to-find or contradictory guidance. It falls under the Scope exception: it is evidence and documentation (snapshots, a classification ledger, a report, small approved guidance changes and memory cleanup), it implements no new check, and it selects no architecture. It takes the next order when its issue is created. Its report is input for Proposed Subissue 1 (what agents had to remember instead of finding) and Proposed Subissue 2 (the deterministic checks it proposes become candidates there). Its frontmatter and issue-metadata findings go to #2264. It overlaps the draft `docs/issues/drafts/mine-pr-review-audit-records/ISSUE.md` (PR #2371, parent not yet decided), because Copilot code review writes the memories while reviewing the PRs those audit records cover; shared findings are cross-referenced, not proposed twice.
 - **`docs/issues/drafts/2003-separate-ai-harness-cargo-workspace/ISSUE.md`** (PR #2385, from #2298) moves the six AI-harness crates under `contrib/dev-tools/` into their own Cargo workspace. It is not a Scope exception: it changes hook and CI invocations, and its first task waits for five decisions this EPIC owns (workspace location, what counts as harness, binary shape, scripts versus Rust, ownership and versioning). Those decisions are inputs to Proposed Subissues 6 and 7, and they are recorded under Decisions Recorded on This EPIC before the issue is created. Until the separation lands, each harness crate needs one line in the interim allow-list block of `.dockerignore` and stays out of `default-members` in `Cargo.toml`, as `docs/adrs/20260929183441_build_container_from_positive_lists_with_external_only_dependency_cache.md` records.
 - **`docs/issues/drafts/2003-adopt-prose-tests-as-executable-specification/ISSUE.md`** (PR #2437) drafts the ADR that records prose-style tests as the executable specification of behavior, this EPIC's first design principle (maximize determinism) applied, and it settles where a product decision lives (Specifications and rationale, under Decisions Recorded on This EPIC); the EPIC owner accepted its placement under this EPIC in that pull request. It falls under the Scope exception: it is documentation and a convention (a root ADR and updates to the `write-unit-test` and `create-adr` skills and `docs/testing.md`), it implements no new check, and it selects no automation architecture. It becomes a subissue row when its issue is created.
+- **`docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md`** adds a deterministic check that fails when a specification is archived to `docs/issues/closed/` with unticked acceptance criteria or workflow checkpoints, and skill text that names who ticks them and at which step. The maintainer asked for a guard on 2026-12-14, after the specification of #3175 was archived with its 12 acceptance criteria and 3 workflow checkpoints unticked. It is not a Scope exception: it implements a new check and changes hook and CI invocations. Its first task waits for seven maintainer decisions (D1 to D7). It becomes a row when its issue is created.
 
 ## Undecided Improvement Candidates
 
@@ -508,6 +510,7 @@ For each completed subissue in this EPIC, the default completion policy is:
 - 2026-12-01 19:29 UTC - AI assistant (Claude Code, Claude Sonnet 5.5, issue #2904 session) - Marked row 23 (#2904) DONE and pointed it at `docs/issues/closed/2904-2003-migrate-custom-agents-to-claude-code/ISSUE.md`: the Copilot profiles in `.github/agents/` are replaced by six Claude Code agents led by an `orchestrator`, T5 to T12 merged or in the close-out pull request, the measurement of M6 is recorded and the retrospective is in the issue folder.
 - 2026-12-03 13:35 UTC - AI assistant (Claude Code, Claude Fable 5.2, EPIC #2003 coordinator session) - Brought this file in step with GitHub, at the maintainer's request and by his decision of 2026-12-02 that the specifications are the source of truth: added rows 27 to 36 with their new open specifications (#2969, #2972 to #2974, #2976 to #2981) and noted #2982 under #2278; named #2972 as the owner of `clippy-allow-reasons-cli-test-flake`; recorded five decisions (source of truth, child EPIC bodies, #2360 stays, the former Committer checkpoint, the placed follow-ups); linked the research findings of PR #3155. Late entry: row 25's subissue #3037 was closed out by PR #3077 on 2026-11-26, and GitHub issue #2904 is closed and linked as a sub-issue since 2026-12-02.
 - 2026-12-14 12:56 UTC - AI assistant (Claude Code, Claude Fable 5.2, issue #3263 session) - Added row 37 for #3263 (process pull-request reviews only from listed reviewers), `TODO`. The maintainer decided on 2026-12-14 that it is a subissue of this EPIC and linked it on GitHub; its specification was merged in PR #3253.
+- 2026-12-14 18:50 UTC - AI assistant (Claude Code, Claude Fable 5.2, EPIC #2003 coordinator session) - Listed the draft `docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md` under Drafts Awaiting Issues, at the maintainer's request of 2026-12-14: a guard against archiving a specification with unticked acceptance criteria, as happened with #3175.
 
 ## Acceptance Criteria
 
