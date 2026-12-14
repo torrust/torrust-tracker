@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md
-last-updated-utc: "2026-12-14 21:46"
+last-updated-utc: "2026-12-14 22:04"
 ---
 
 # Manual Verification Evidence
@@ -129,9 +129,9 @@ run A: 6 failing runs in 254 (5 of the release test, 1 of the logging test below
        every release-test failure
 run B: 5 failing runs in 215 (4 of the release test, 1 of the logging test below); never held by
        this process; the address was free at the first to third poll (0.3 ms to 30 ms); at every
-       release-test failure the children were tracker_checker's:
-       `sh -c ...`, `sleep 60`, and processes caught between fork and exec (`sh` with an empty
-       command line, and one still named after the forking test thread, `console::ci::e2`)
+       release-test failure the children were tracker_checker's: `sh -c ...`, `sleep 60`, `sh`
+       with an empty command line (its state was not recorded) and, once, a process still named
+       after the forking test thread (`console::ci::e2`)
 run C: release-test failures=0, other failures=0, runs=500   (tracker_checker tests skipped)
 ```
 
@@ -153,9 +153,11 @@ What supports it:
   the `clone` that `posix_spawn` uses) and keeps it until `exec`, which closes the close-on-exec
   descriptors. A socket open at that moment stays bound after its owner closes its own descriptor,
   until the child reaches `exec`. Under load that can take milliseconds.
-- At every release-test failure of run B, children of the test process were alive, some caught
-  between `fork` and `exec` (the `sh` with an empty command line, and one still named after the
-  forking test thread).
+- At every release-test failure of run B, children of the test process were alive. At one of the
+  four, a child still carried the name of the forking test thread (`console::ci::e2`), which a
+  process keeps only until its `exec`. The recorded empty command lines of other `sh` children
+  are not evidence of that state: the diagnostic did not record the process state, and an exited
+  child that was not yet reaped also has an empty command line.
 - The address was never held by this process itself in the scans of runs A and B, and was free
   again within 0.3 ms to 120 ms.
 - Run C: 0 failures in 500 runs of the same binary with the 20 `tracker_checker` tests skipped,
