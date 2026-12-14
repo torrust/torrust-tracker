@@ -386,7 +386,7 @@ keys in real traffic.
 - [x] GitHub issue created and issue number added to this spec (#3234)
 - [x] Spec-only PR merged into `develop` before implementation (PR #3182: the draft and its decision; the move to `open/` is this change)
 - [x] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
@@ -405,6 +405,7 @@ keys in real traffic.
 - 2026-12-11 17:44 UTC - Claude Code (Sonnet 5.5) - The maintainer said to proceed after PR #3182 merged. Created issue #3234 as `josecelano-bot`; it has no Type yet because the bot cannot set one (the maintainer sets Bug). Moved the spec from `drafts/` to `open/3234-...`, filled the frontmatter, retitled it for the decision (the draft title asked the question) and updated the checkpoints and paths. No code yet.
 - 2026-12-11 18:26 UTC - Claude Code (Sonnet 5.5) - Review of PR #3237 (da2ce7, nit): T1 set to `DONE` and AC1 ticked with its evidence, because the Decision History row of 2026-12-09 records option A and Q1 to Q4 are answered.
 - 2026-12-14 11:15 UTC - Claude Code (Sonnet 5.5) - Implemented after the maintainer approved the tests: scaffolding, the refusal with all matrix tests, the contract tests, the crate docs, the ADR row and amendment, and V2 on a real tracker (all five probes refused or unchanged as expected). Rebased onto `develop` first: it had moved by 248 commits, and two tests added by the numwant spec (first value of a repeated `numwant`) pinned the rule this issue removes, so they became refusal tests. Q-10 pinned that `Query` compares names as written, without percent-decoding. M1 found that the log shows the request `uri` and a `200 OK` response, not the failure reason.
+- 2026-12-14 11:17 UTC - Claude Code (Sonnet 5.5) - `linter all` exits 0 and `cargo machete` is clean on the branch; the pull request is next.
 
 ## Acceptance Criteria
 
@@ -415,7 +416,7 @@ keys in real traffic.
 - [x] AC5: An announce that repeats an unread parameter is accepted (unchanged).
 - [x] AC6: Under A, no public `Query` method returns one of several values silently; the first-wins rustdoc, doctest and unit test are gone or rewritten. Under B, the rustdoc says it is deliberate and why.
 - [x] AC7: The ADR inventory has a row for the repeated scalar parameter that links this issue.
-- [ ] `linter all` exits with code `0`
+- [x] `linter all` exits with code `0` (stable toolchain run of the `linter` binary on 2026-12-14, exit 0; `cargo machete` reports no unused dependency)
 - [x] Relevant tests pass
 - [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
