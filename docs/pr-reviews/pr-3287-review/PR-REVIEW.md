@@ -47,6 +47,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F1 | review-finding:pr-3287-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3287-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3287-f3 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3287-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3287-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -89,6 +91,32 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4919742665
 
+### F4 - The verification of F2 names a check but not its result
+
+- PR number: 3287
+- Source review ID: 6339094656
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4919819977
+- Concern: The verification field of F2 said which entry was read but not what it showed.
+- Solution: The field now states what the F1 entry contains after the change.
+- Current-tree verification: The F2 verification field now states the result of reading the F1 entry: the `subIssues` result of #2993 and the EPIC wording about finding 07.
+- Resolution reference: docs(pr-reviews): record the result of the F2 verification in the PR #3287 audit
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4919885581
+
+### F5 - The F3 verification cites a search that this record matches
+
+- PR number: 3287
+- Source review ID: 6339094656
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4919819994
+- Concern: The F3 verification said a text search for the placeholder prints 0, but the field quoted the placeholder, so the search matched it.
+- Solution: Already corrected in the commit that followed the one this review read: the field records the F1 `Reply URL` and the validation script's result instead of a text search.
+- Current-tree verification: The F3 verification field holds no text search; it states that the F1 `Reply URL` field is the discussion URL of the reply on the F1 thread, and the validation result.
+- Resolution reference: docs(pr-reviews): correct the verification of F3 in the PR #3287 audit
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4919885963
+
 ## Processing Log
 
 - 2026-12-14 20:18 UTC - Started audit. Review 6338789073 by `coderabbitai[bot]` holds one finding, F1.
@@ -100,6 +128,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-14 20:32 UTC - Correction: the `Current-tree verification` field of F3 was rewritten in place. It
   cited a text search for the placeholder that this record itself matches, since the field
   quoted the placeholder.
+- 2026-12-14 20:39 UTC - Third round: review 6339094656 by `coderabbitai[bot]` holds two findings, F4 and
+  F5. Correction: the `Current-tree verification` field of F2 was rewritten in place for F4. F5
+  was already fixed by the correction entry above. Review 6339079845 withdrew F3's concern.
 
 ## Completion Rules
 
