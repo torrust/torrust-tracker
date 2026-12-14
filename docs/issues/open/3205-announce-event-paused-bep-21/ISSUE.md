@@ -300,7 +300,16 @@ Design constraints under B or C:
   does not make `udp-protocol` free of leniency: its lossy conversion above still turns any
   unknown number into `None`. This issue does not change that conversion; it only stops relying
   on it by checking the raw value first.
-- The number 5 and any other value outside the accepted set stay refused with today's reply.
+- The number 5 and any other value outside the accepted set stay refused. The reply text
+  changes, as it did for `port = 0`: the refusal now comes from `udp-core` as a new
+  `FromRequestError` variant, which the server answers through the existing
+  `UdpAnnounceError::InvalidAnnounceRequest` path (`Error::client_message` in
+  `packages/udp-server/src/error.rs`) as `Invalid announce request: <the variant's text>`. Today's
+  text, `Invalid request: Invalid announce event`, belongs to the parser's error and goes away
+  with the parser's check. No server-side mapping is added to keep the old text: the `port = 0`
+  issue made the same change, and the client error text ADR lets a reply text change. The
+  variant's text names the field and the refused number, as `NegativeNumberOfBytes` does for a
+  byte count.
 - The error that refuses a UDP event carries the refused number. The log line
   `packages/udp-server/src/handlers/error.rs` already writes for it then shows the number, and so
   does the `UdpError` event. No new log line and no level change: a client can already cause one
@@ -346,7 +355,8 @@ decides the verdict:
 | `http-protocol` (unit) | an unknown word (`x`) | still fails with `InvalidParam` (exists today) | same |
 | `http-core` (unit) | the `rstest` table of `it_should_map_the_announce_event_to_the_announcement_event` | new case `paused` maps to `AnnounceEvent::None` | not needed |
 | `udp-protocol` (unit) | `Request::parse_bytes` with event 4, and with event 5 | gives an announce request for both, because the parser no longer checks the event; red before the fix | gives the sendable error "Invalid announce event" |
-| `udp-protocol` or `udp-core` (unit), by open question 5 | event 5 and event -1 | refused, and the client reply is "Invalid announce event" (in the parser the test passes today) | same |
+| `udp-core` (unit) | `peer_builder::from_request` with wire event 5 and with -1 | refused with the new `FromRequestError` variant, which carries the number | under A the check stays in the parser and the reply stays "Invalid announce event" |
+| `udp-server` (unit) | `Error::client_message` for the new variant | `Invalid announce request:` followed by the variant's text | not needed |
 | `udp-core` (unit) | `peer_builder::from_request` with wire event 4 | domain event `None` | not needed |
 | `axum-http-server` and `udp-server` (contract) | one announce with `paused` / 4 against a running server | accepted; the peer is in the next peer list | refused with today's text |
 | Parity (rule 7) | the same event values through both protocols up to accept or refuse | `paused` / 4 accepted on both, unknown / 5 refused on both | all refused on both |
@@ -368,7 +378,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2  | TODO | Capture from a real client | Scenario M3: a libtorrent-based client and Transmission, each with a finished torrent that has deselected files, announce to a local tracker over HTTP and UDP; the request lines and event numbers are recorded in `manual-verification-evidence.md` V3. Run in containers; record the image and its digest and the client version so the capture can be repeated. | The implementing session asks the maintainer for permission to pull and run the images | V3 is `DONE` with the captured requests, the images and the versions |
 | T3  | TODO | Parser and conversion tests | The unit rows of the Regression Test Strategy. Under B or C the `paused` and 4 tests are recorded failing. | T1 | The red run is in the evidence file |
 | T4  | TODO | HTTP change (B, C) | `Event::Paused`, its `Display`, the `http-core` mapping to `None`. | T3 | `cargo test -p torrust-tracker-http-protocol -p torrust-tracker-http-core` |
-| T5  | TODO | UDP change (B, C) | The event check moves to `udp-core` (`peer_builder::from_request`) and reads the raw wire value before the `udp-protocol` conversion to `AnnounceEvent`, which maps every unknown number to `None`. Event 4 is accepted and becomes `None`; the comment links to the ADR. The error for any other number carries the refused number. | T3 | `cargo test -p torrust-tracker-udp-protocol -p torrust-tracker-udp-core` |
+| T5  | TODO | UDP change (B, C) | The event check moves to `udp-core` (`peer_builder::from_request`) and reads the raw wire value before the `udp-protocol` conversion to `AnnounceEvent`, which maps every unknown number to `None`. Event 4 is accepted and becomes `None`; the comment links to the ADR. The error for any other number is a new `FromRequestError` variant that carries the refused number; the server answers it through the existing `InvalidAnnounceRequest` path, so the reply becomes `Invalid announce request: <the variant's text>` and no client-message mapping is added. | T3 | `cargo test -p torrust-tracker-udp-protocol -p torrust-tracker-udp-core` |
 | T6  | TODO | Contract and parity tests | The contract and parity rows of the Regression Test Strategy. | T4, T5 (B, C) or T3 (A) | `cargo test -p torrust-tracker-axum-http-server -p torrust-tracker-udp-server` |
 | T7  | TODO | Tolerance counter (B, C) | The counter rule 5 asks for each register row. If the rejection counter issue is not implemented yet, record the dependency in the register row and add the counter in that issue. | T5, the rejection counter issue | The metric is visible in the metrics endpoint, or the dependency is recorded |
 | T8  | TODO | Documentation | Rustdoc of both event types; the `event` row in the `axum-http-server` crate docs (it says "positive integer" and lists three words today). | T1 | `cargo doc` builds for the packages; review |
@@ -422,7 +432,7 @@ for maintainer review after the final increment, before final verification or a 
 - [ ] AC1: The Decision History has a row with the maintainer's choice among A, B, C and D and the reasons.
 - [ ] AC2: An HTTP announce with `event=paused` gets the chosen verdict: under B or C it is accepted, the peer is stored with the domain event `None`, and it appears in another peer's list; under A it gets `invalid param value paused for event`.
 - [ ] AC3: A UDP announce with event 4 gets the same verdict as AC2 for the same peer state: under B or C accepted and stored with the domain event `None`; under A the error packet `Invalid announce event`.
-- [ ] AC4: An HTTP announce with an unknown event word (`x`) and a UDP announce with event 5 or -1 are refused with today's replies, whatever the option.
+- [ ] AC4: An HTTP announce with an unknown event word (`x`) is refused with today's reply. A UDP announce with event 5 or -1 is refused; under B its reply is `Invalid announce request:` followed by the text of the new `FromRequestError` variant, which replaces today's `Invalid request: Invalid announce event`.
 - [ ] AC5: Each row of the Regression Test Strategy table is a test that exists and passes, or is recorded as not needed with the reason.
 - [ ] AC6: Under B or C the code that accepts UDP event 4 (and, under C, HTTP `paused`) has a comment that links to the ADR, and the register has the row, with its counter or the recorded dependency on the rejection counter issue.
 - [ ] AC7: The ADR inventory row names the accepted event set per protocol and links to this issue.
@@ -529,6 +539,11 @@ All eight were answered by the maintainer on 2026-12-14. None is open.
    decision under rule 6; the `udp-protocol` package, which is to be extracted as a library,
    carries no tolerance for a number no BEP defines; the tolerance and the refusal of the other
    numbers sit in one project-owned place.
+   **Correction (2026-12-14, CodeRabbit review of PR #3260):** the question above says "the reply
+   text stays". That is wrong. Moving the check changes the reply for a refused number from
+   `Invalid request: Invalid announce event` to `Invalid announce request: <text>`, and a packet
+   with a bad connection id is now answered about the connection id first. Both are what the
+   `port = 0` move did. See "Design constraints".
 6. Should a feature issue for full BEP 21 (scrape `downloaders`) be drafted now, or only if someone
    asks for it?
    **Answer (2026-12-14):** now. It is drafted in its own session and specification.
