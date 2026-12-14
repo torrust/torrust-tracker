@@ -5,9 +5,9 @@ name: Upload Coverage Report (PR)
 
 on:
   # This workflow is triggered after every successful execution
-  # of `Generate Coverage Report` workflow.
+  # of the `Generate Coverage Reports (PR)` workflow.
   workflow_run:
-    workflows: ["Generate Coverage Report (PR)"]
+    workflows: ["Generate Coverage Reports (PR)"]
     types:
       - completed
 
