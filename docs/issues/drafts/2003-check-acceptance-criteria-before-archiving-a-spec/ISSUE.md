@@ -188,8 +188,12 @@ A legacy issue that is already done is a second case (`create-issue`, "Legacy Is
 specification is added to `docs/issues/closed/` with `status: done` in a spec-only pull request
 that says `Closes #N`, and no task review exists for it. The recommendation to start from: the
 check reads it like any other `done` specification, because whoever writes it states that the
-work is done. Its author ticks what the copied issue shows as done and marks the rest with the
-marker of D3; no task review is required for it (D6 (a), and the exemption of D6 (b)).
+work is done. But the copy is not reviewed against the code, so its author ticks nothing: a tick
+keeps the meaning "verified" (D3 (a)). Each box stays unticked and its line ends with a second
+marker, `(not verified: <reason>)`, for example `(not verified: legacy issue, closed as done
+before this specification was written)`. The check accepts that marker like the one of D3, and
+only in a specification that says it is a legacy copy; T1 fixes how the check recognizes one. No
+task review is required for it (D6 (a), and the exemption of D6 (b)).
 
 ## Architectural Decisions
 
