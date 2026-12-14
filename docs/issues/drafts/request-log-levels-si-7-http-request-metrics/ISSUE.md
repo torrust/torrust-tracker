@@ -1,0 +1,210 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: feature
+status: draft
+priority: p3
+epic: null
+github-issue: null
+spec-path: docs/issues/drafts/request-log-levels-si-7-http-request-metrics/ISSUE.md
+branch: "{issue-number}-request-log-levels-si-7-http-request-metrics-spec"
+related-pr: null
+last-updated-utc: "2026-12-14 18:03"
+semantic-links:
+  skill-links:
+    - create-issue
+  related-artifacts:
+    - docs/issues/drafts/request-log-levels/EPIC.md
+    - docs/issues/open/1166-review-tracing-levels/ISSUE.md
+    - .claude/skills/create-issue/SKILL.md
+    - packages/axum-http-server/src/v1/routes.rs
+    - packages/axum-rest-api-server/src/routes.rs
+    - packages/axum-health-check-api-server/src/server.rs
+    - packages/http-core/src/event.rs
+    - docs/adrs/20261105132341_define_the_stats_and_metrics_endpoints_and_require_help_and_type_in_prometheus_output.md
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #[To be assigned] - Count requests by status and measure latency in the three HTTP services
+
+**Parent EPIC:** not created yet. Draft [`request-log-levels`](../request-log-levels/EPIC.md) - Log refused requests at DEBUG and count them. Sub-issue SI-7 of 8. `epic:` is `null` until that EPIC has a GitHub issue.
+
+**Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
+
+- Implements: decision 5 and the principle; three rows of "Metrics that are missing today". The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
+- Depends on: Open Question 3 of the EPIC (the kind of latency metric).
+- Working order and rules common to all sub-issues: [EPIC.md](../request-log-levels/EPIC.md), section Delivery Strategy.
+- Evidence of today's behavior: the [runtime check of #1166](../../open/1166-review-tracing-levels/manual-verification-evidence.md). Line numbers are those of `develop` at `8d788161f`.
+
+## Goal
+
+The status and the latency of the requests of the HTTP tracker, the REST API and the health check API are in the metrics, so an operator does not need the access lines for them.
+
+## Background
+
+The access lines carry the status code and `latency_ms` of every request. After SI-4 and SI-5 they are at `DEBUG` (the REST API keeps `INFO` for authenticated requests). The metrics do not have this data:
+
+| Service | Metric today |
+| --- | --- |
+| HTTP tracker | `http_tracker_core_requests_received_total`: a count of requests, with no status |
+| REST API | None |
+| Health check API | None |
+
+UDP has a model for latency: `udp_tracker_server_performance_avg_processing_time_ns`, a moving average per request kind.
+
+The HTTP tracker answers `200` to a refused request, so its status label says little; the refusals are SI-6. The status matters for `408` (the 5 s handler timeout, row H5 of the inventory, a sign of load) and for `5xx`.
+
+## Scope
+
+### In Scope
+
+- For each of the three services: a counter of responses with a closed status label. The specification decides between the code and the class (`2xx`, `4xx`, `5xx`), and how an unknown code is bounded.
+- For each of the three services: latency, in the metric kind chosen under Open Question 3.
+- Where the measurement is taken (the request layer or the handlers) and how it reaches the counters. The REST API and the health check API have no event bus and no metrics repository today; the specification proposes one design for both.
+- Whether the probes of the health check API are counted as requests of the probed services (row C5), and with which label if they are.
+- A cardinality review before any code.
+- Documentation of each metric; the entries of "Changes in 4.0.0" of SI-4 and SI-5 updated to name it.
+
+### Out of Scope
+
+- Refusals by reason (SI-6).
+- Labels per route with client-controlled values, per client or per token.
+- Histogram support in `torrust-metrics`, if the answer to Open Question 3 needs it: that is work in another repository, proposed to the maintainer and not done here.
+- UDP metrics.
+
+## Architectural Decisions
+
+- Related decisions: the [maintainer's decisions of 2026-12-14](../../open/1166-review-tracing-levels/ISSUE.md#maintainer-decisions-2026-12-14). After the ADR of issue #1166 is merged, that ADR governs this work.
+- ADRs to create: none known.
+
+During implementation, stop and create an ADR when a decision affects project architecture or design patterns, selects an approach among meaningful alternatives, or has consequences future contributors need to understand. If a decision of the EPIC does not hold in the code, stop, record the finding and ask the maintainer.
+
+## Design and Ownership Review
+
+Not applicable at draft time. The session that completes this draft fills it in if the design it proposes adds asynchronous work, a shared resource or a reusable test fixture.
+
+## Bug-Fix Process
+
+Not applicable.
+
+## Regression Test Strategy
+
+Not applicable.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+| ID | Status | Task | Notes / Expected Output |
+| --- | --- | --- | --- |
+| T1 | TODO | Read what `torrust-metrics` supports and propose the latency metric | Open Question 3 answered by the maintainer |
+| T2 | TODO | Design where the three services publish and store these metrics | The design in the specification |
+| T3 | TODO | Cardinality review | Approved by the maintainer before code |
+| T4 | TODO | Implement one service at a time | One pull request per service |
+| T5 | TODO | Document | Metrics documentation; "Changes in 4.0.0" |
+
+## Commit Points
+
+| Task | Coherent change set | Commit policy |
+| --- | --- | --- |
+| T1 | Read what `torrust-metrics` supports and propose the latency metric | Commit after focused validation and review. |
+| T2 | Design where the three services publish and store these metrics | Commit after focused validation and review. |
+| T3 | Cardinality review | Commit after focused validation and review. |
+| T4 | Implement one service at a time | Commit after focused validation and review. |
+| T5 | Document | Commit after focused validation and review. |
+
+For test-producing work, use the `write-unit-test` skill and complete the design review it requires after each passing test increment. Use a Conventional Commit message with the narrow affected scope, and sign every commit with GPG.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted in `docs/issues/drafts/request-log-levels-si-7-http-request-metrics/ISSUE.md`
+- [ ] Draft completed by the sub-issue session and approved by the maintainer
+- [ ] GitHub issue created and issue number added to this spec
+- [ ] Spec-only PR merged into `develop` before implementation
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+Append one line per meaningful update. When an AI agent did the work, name its model after the agent.
+
+- 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
+
+## Acceptance Criteria
+
+- [ ] AC1: After one request to each service, its response counter increases with the right status label.
+- [ ] AC2: A request that hits the handler timeout of the HTTP tracker is counted with its own status value.
+- [ ] AC3: Latency is readable for each service from `GET /api/v1/metrics`.
+- [ ] AC4: Every label has a closed value set, and the worst-case series count is recorded.
+- [ ] AC5: The three rows of "Metrics that are missing today" name the new metrics.
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] Documentation is updated when behavior/workflow changes
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+- Relevant tests for changed components, including tests that assert log output
+- Pre-push checks
+
+### Manual Verification Scenarios
+
+Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M1 | One request per service | Send an announce, an API request and a health check poll; read `GET /api/v1/metrics` before and after | Each counter increases by one with the status of the reply; latency has a value | TODO | `manual-verification-evidence.md` section V1 |
+
+Notes:
+
+- Manual verification is mandatory even when automated tests pass. Record the actual commands, output and relevant tracker logs in `manual-verification-evidence.md`, created from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`.
+- Every recorded command result names the toolchain or runtime that produced it when one can affect behavior.
+
+### Disposable Verification Scripts
+
+None planned. If one is needed, record its path, purpose and removal owner here before creating it.
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence |
+| --- | --- | --- |
+| AC1 | TODO | Not yet verified |
+| AC2 | TODO | Not yet verified |
+| AC3 | TODO | Not yet verified |
+| AC4 | TODO | Not yet verified |
+| AC5 | TODO | Not yet verified |
+
+## Risks and Trade-offs
+
+- The REST API would count its own metrics requests, and the health check probes would count on the probed services. The specification says what is counted.
+- The design may need an event bus for the REST API and the health check API, which is larger than a counter. The specification sizes it before the maintainer approves.
+- A status label by code grows with every code a layer can return. Mitigation: a closed list plus `other`.
+
+## Implementation Completion Review
+
+After implementation, compare the result with this specification. Record invalidated assumptions, material design changes, unexpected validation findings, and reusable lessons.
+
+- Retrospective: `Not yet assessed`
+- If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this issue specification's directory.
+- If no retrospective is needed, add a concise progress-log entry explaining why the work had no material discovery.
+- Send a short final report to the EPIC coordinator: the pull request links and anything that affects another sub-issue.
+
+## References
+
+- Parent EPIC (draft): [EPIC.md](../request-log-levels/EPIC.md)
+- Decisions and inventory: [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md)
+- Runtime check: [manual-verification-evidence.md](../../open/1166-review-tracing-levels/manual-verification-evidence.md)

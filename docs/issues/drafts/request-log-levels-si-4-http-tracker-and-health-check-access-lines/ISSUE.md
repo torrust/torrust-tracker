@@ -1,0 +1,204 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: task
+status: draft
+priority: p2
+epic: null
+github-issue: null
+spec-path: docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md
+branch: "{issue-number}-request-log-levels-si-4-http-tracker-and-health-check-access-lines-spec"
+related-pr: null
+last-updated-utc: "2026-12-14 18:03"
+semantic-links:
+  skill-links:
+    - create-issue
+  related-artifacts:
+    - docs/issues/drafts/request-log-levels/EPIC.md
+    - docs/issues/open/1166-review-tracing-levels/ISSUE.md
+    - .claude/skills/create-issue/SKILL.md
+    - packages/axum-http-server/src/v1/routes.rs
+    - packages/axum-health-check-api-server/src/server.rs
+    - packages/axum-health-check-api-server/src/handlers.rs
+    - docs/issues/drafts/2387-si-19-request-log-latency-field/ISSUE.md
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #[To be assigned] - Move the access lines of the HTTP tracker and the health check API to `DEBUG`
+
+**Parent EPIC:** not created yet. Draft [`request-log-levels`](../request-log-levels/EPIC.md) - Log refused requests at DEBUG and count them. Sub-issue SI-4 of 8. `epic:` is `null` until that EPIC has a GitHub issue.
+
+**Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
+
+- Implements: decision 5; inventory rows H1, H4, H5, C1, C2 and C5. The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
+- Depends on: SI-1 (the absence assertion).
+- Working order and rules common to all sub-issues: [EPIC.md](../request-log-levels/EPIC.md), section Delivery Strategy.
+- Evidence of today's behavior: the [runtime check of #1166](../../open/1166-review-tracing-levels/manual-verification-evidence.md). Line numbers are those of `develop` at `8d788161f`.
+
+## Goal
+
+At the default threshold the HTTP tracker and the health check API write no line per request, a shutdown poll writes no `ERROR`, and a `5xx` writes one `ERROR` line and not two.
+
+## Background
+
+Both servers use a `TraceLayer` whose callbacks pick the level from the status code:
+
+- HTTP tracker, `packages/axum-http-server/src/v1/routes.rs`: `request` at `INFO` (line 97), `response` at `INFO` (128) or `ERROR` for a `5xx` (117), and `response failed` at `ERROR` (144). Every request writes two `INFO` lines (row H1). A refused request answers `200`, so its lines are those of a good request. A `5xx` would write two `ERROR` lines (row H4); no handler builds one today.
+- Health check API, `packages/axum-health-check-api-server/src/server.rs`: the same shape (lines 166, 183, 179, 192). It answers `503` while the tracker shuts down (`handlers.rs:30`), which is an expected state, and each poll then writes one `INFO` and two `ERROR` records (row C2; the runtime check of #1166 saw it three times before the port closed).
+
+The runtime check also found row C5: the health check API probes the HTTP tracker and the REST API over HTTP, so one poll writes six `INFO` records. An orchestrator that polls every few seconds fills the default log with them.
+
+## Scope
+
+### In Scope
+
+- HTTP tracker: the `request` and `response` lines at `DEBUG` for every status the server classifies (`200`, `404`, the `408` of the timeout layer).
+- Health check API: the `request` and `response` lines at `DEBUG`, including the `503` of a tracker that is shutting down.
+- A `5xx` the server did not classify writes one `ERROR` line, not two: decide which of `response` and `response failed` stays, the same way in both servers.
+- If the maintainer answers yes to Open Question 7 of the EPIC: the `DEBUG` response line of the HTTP tracker says that the request was refused and why (a closed reason, not the client's text).
+- Find the tests that match an access line of these two servers (the specification of #1166 did not count them) and change them.
+- The entries in "Changes in 4.0.0".
+
+### Out of Scope
+
+- The REST API (SI-5).
+- Counters for requests by status and latency (SI-7). Until SI-7, this data is at `DEBUG` only (decision 3).
+- The `latency_ms` field name (SI-19 of EPIC #2387, same blocks: the second one to land rebases).
+- The `ERROR` lines of rule 7 (rows H3 and C3) and the probe warnings (row C4): unchanged.
+- The `503` status itself (issue #2697).
+
+## Architectural Decisions
+
+- Related decisions: the [maintainer's decisions of 2026-12-14](../../open/1166-review-tracing-levels/ISSUE.md#maintainer-decisions-2026-12-14). After the ADR of issue #1166 is merged, that ADR governs this work.
+- ADRs to create: none known.
+
+During implementation, stop and create an ADR when a decision affects project architecture or design patterns, selects an approach among meaningful alternatives, or has consequences future contributors need to understand. If a decision of the EPIC does not hold in the code, stop, record the finding and ask the maintainer.
+
+## Design and Ownership Review
+
+Not applicable at draft time. The session that completes this draft fills it in if the design it proposes adds asynchronous work, a shared resource or a reusable test fixture.
+
+## Bug-Fix Process
+
+Not applicable.
+
+## Regression Test Strategy
+
+Not applicable.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+| ID | Status | Task | Notes / Expected Output |
+| --- | --- | --- | --- |
+| T1 | TODO | Find the tests that match these lines | The list in the specification |
+| T2 | TODO | HTTP tracker: levels of the request layer | Tests: no record at `INFO` for a good and for a refused announce |
+| T3 | TODO | Health check API: levels of the request layer | Tests: no `ERROR` for a `503` during shutdown |
+| T4 | TODO | One `ERROR` line for an unclassified `5xx` | A test that forces a `5xx` in each server |
+| T5 | TODO | Document | The entries in "Changes in 4.0.0" |
+
+## Commit Points
+
+| Task | Coherent change set | Commit policy |
+| --- | --- | --- |
+| T1 | Find the tests that match these lines | Commit after focused validation and review. |
+| T2 | HTTP tracker: levels of the request layer | Commit after focused validation and review. |
+| T3 | Health check API: levels of the request layer | Commit after focused validation and review. |
+| T4 | One `ERROR` line for an unclassified `5xx` | Commit after focused validation and review. |
+| T5 | Document | Commit after focused validation and review. |
+
+For test-producing work, use the `write-unit-test` skill and complete the design review it requires after each passing test increment. Use a Conventional Commit message with the narrow affected scope, and sign every commit with GPG.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted in `docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md`
+- [ ] Draft completed by the sub-issue session and approved by the maintainer
+- [ ] GitHub issue created and issue number added to this spec
+- [ ] Spec-only PR merged into `develop` before implementation
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+Append one line per meaningful update. When an AI agent did the work, name its model after the agent.
+
+- 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
+
+## Acceptance Criteria
+
+- [ ] AC1: At the default threshold, an announce, a scrape and a health check poll write no record, on the server and on the servers the health check probes that are in scope here.
+- [ ] AC2: A health check poll during shutdown writes no `ERROR` record.
+- [ ] AC3: A `5xx` that no handler classified writes exactly one `ERROR` record.
+- [ ] AC4: At `debug`, the request and response lines have the fields they have today.
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] Documentation is updated when behavior/workflow changes
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+- Relevant tests for changed components, including tests that assert log output
+- Pre-push checks
+
+### Manual Verification Scenarios
+
+Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M1 | One poll, default threshold | Start the tracker; `curl` the health check once; read the log | No record from the health check API or the HTTP tracker (two from the REST API remain until SI-5) | TODO | `manual-verification-evidence.md` section V1 |
+| M2 | Poll during shutdown | Send `SIGTERM` and poll the health check until the port closes | `503` replies and no `ERROR` record | TODO | `manual-verification-evidence.md` section V2 |
+
+Notes:
+
+- Manual verification is mandatory even when automated tests pass. Record the actual commands, output and relevant tracker logs in `manual-verification-evidence.md`, created from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`.
+- Every recorded command result names the toolchain or runtime that produced it when one can affect behavior.
+
+### Disposable Verification Scripts
+
+None planned. If one is needed, record its path, purpose and removal owner here before creating it.
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence |
+| --- | --- | --- |
+| AC1 | TODO | Not yet verified |
+| AC2 | TODO | Not yet verified |
+| AC3 | TODO | Not yet verified |
+| AC4 | TODO | Not yet verified |
+
+## Risks and Trade-offs
+
+- Operators who read the access lines for traffic data lose them before SI-7 adds the metric. Accepted by decision 3; the entry in "Changes in 4.0.0" says how to get them back.
+- Lowering `response failed` could hide a real failure of a connection. Mitigation: only classified statuses go down; the rest stays `ERROR`.
+- The same blocks are edited by EPIC #2387 (SI-19) and were hardened by #2999 (`RedactedMakeSpan`). The redaction is not touched.
+
+## Implementation Completion Review
+
+After implementation, compare the result with this specification. Record invalidated assumptions, material design changes, unexpected validation findings, and reusable lessons.
+
+- Retrospective: `Not yet assessed`
+- If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this issue specification's directory.
+- If no retrospective is needed, add a concise progress-log entry explaining why the work had no material discovery.
+- Send a short final report to the EPIC coordinator: the pull request links and anything that affects another sub-issue.
+
+## References
+
+- Parent EPIC (draft): [EPIC.md](../request-log-levels/EPIC.md)
+- Decisions and inventory: [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md)
+- Runtime check: [manual-verification-evidence.md](../../open/1166-review-tracing-levels/manual-verification-evidence.md)

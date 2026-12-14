@@ -1,0 +1,193 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: task
+status: draft
+priority: p2
+epic: null
+github-issue: null
+spec-path: docs/issues/drafts/request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md
+branch: "{issue-number}-request-log-levels-si-1-whitelist-refusal-without-error-line-spec"
+related-pr: null
+last-updated-utc: "2026-12-14 18:03"
+semantic-links:
+  skill-links:
+    - create-issue
+  related-artifacts:
+    - docs/issues/drafts/request-log-levels/EPIC.md
+    - docs/issues/open/1166-review-tracing-levels/ISSUE.md
+    - .claude/skills/create-issue/SKILL.md
+    - packages/tracker-core/src/whitelist/authorization.rs
+    - packages/test-helpers/src/logging.rs
+    - packages/axum-http-server/tests/server/v1/contract/configured_as_whitelisted.rs
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #[To be assigned] - Do not log a whitelist refusal as an error in `tracker-core`
+
+**Parent EPIC:** not created yet. Draft [`request-log-levels`](../request-log-levels/EPIC.md) - Log refused requests at DEBUG and count them. Sub-issue SI-1 of 8. `epic:` is `null` until that EPIC has a GitHub issue.
+
+**Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
+
+- Implements: decisions 1 and 4; inventory rows U4 and H2. The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
+- Depends on: the ADR of issue #1166.
+- Working order and rules common to all sub-issues: [EPIC.md](../request-log-levels/EPIC.md), section Delivery Strategy.
+- Evidence of today's behavior: the [runtime check of #1166](../../open/1166-review-tracing-levels/manual-verification-evidence.md). Line numbers are those of `develop` at `8d788161f`.
+
+## Goal
+
+An announce or scrape for a torrent that is not whitelisted writes no `ERROR` line from `tracker-core`, and tests can assert that a request wrote no line at a given level.
+
+## Background
+
+`WhitelistAuthorization::authorize` carries `#[instrument(skip(self, info_hash), err)]` (`packages/tracker-core/src/whitelist/authorization.rs:48`). `tracing` logs the `Err` of such a function at `ERROR`. The `Err` here is `TorrentNotWhitelisted`: a refusal by policy, not a failure. So a refused HTTP announce writes one `ERROR` line (row H2), and a refused UDP announce writes two, this one and the line of the UDP error handler (rows U4 and U2). The runtime check of #1166 confirmed both.
+
+The workspace has one other `#[instrument(err)]`: `connection_cookie::make` (`packages/udp-core/src/connection_cookie.rs:132`). Its `Err` is a clock value that is not a normal number, which is a fault of the host and not a refusal, so it stays.
+
+This sub-issue is first because it is small and because the next ones need a new kind of test assertion: "this request wrote **no** line at `ERROR`". The helper (`packages/test-helpers/src/logging.rs`) only answers "is there a line with these words", over a bounded shared buffer.
+
+## Scope
+
+### In Scope
+
+- Remove `err` from the `#[instrument]` of `authorize`. The span stays.
+- Search the workspace again for `#[instrument(... err ...)]` on a function whose `Err` is a refusal, and list what is found in the specification pull request before changing it.
+- Design and add the test assertion "no line at level L (or above) for this identifier" in `packages/test-helpers`. It must not pass because the line left the buffer or because the test subscriber's threshold hid it. One way: assert first a line of the same request that is known to be written, then the absence.
+- Change `configured_as_whitelisted.rs:42` and `:132`: they assert the `ERROR` line today; they assert its absence after.
+- The entry in "Changes in 4.0.0" of `docs/logging.md`.
+
+### Out of Scope
+
+- The line of the UDP error handler for the same refusal (SI-2).
+- A `DEBUG` line that says an HTTP request was refused (SI-4, Open Question 7 of the EPIC).
+- A counter for whitelist refusals (SI-6).
+
+## Architectural Decisions
+
+- Related decisions: the [maintainer's decisions of 2026-12-14](../../open/1166-review-tracing-levels/ISSUE.md#maintainer-decisions-2026-12-14). After the ADR of issue #1166 is merged, that ADR governs this work.
+- ADRs to create: none known.
+
+During implementation, stop and create an ADR when a decision affects project architecture or design patterns, selects an approach among meaningful alternatives, or has consequences future contributors need to understand. If a decision of the EPIC does not hold in the code, stop, record the finding and ask the maintainer.
+
+## Design and Ownership Review
+
+Not applicable at draft time. The session that completes this draft fills it in if the design it proposes adds asynchronous work, a shared resource or a reusable test fixture.
+
+## Bug-Fix Process
+
+Not applicable.
+
+## Regression Test Strategy
+
+Not applicable.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+| ID | Status | Task | Notes / Expected Output |
+| --- | --- | --- | --- |
+| T1 | TODO | Search `instrument` attributes with `err` | The list, with the kind of `Err` of each |
+| T2 | TODO | Design the absence assertion | The helper, with a test of the helper that fails when the line exists |
+| T3 | TODO | Remove `err` from `authorize` and change the two HTTP tests | The two tests pass with the absence assertion |
+| T4 | TODO | Document | The entry in "Changes in 4.0.0" |
+
+## Commit Points
+
+| Task | Coherent change set | Commit policy |
+| --- | --- | --- |
+| T1 | Search `instrument` attributes with `err` | Commit after focused validation and review. |
+| T2 | Design the absence assertion | Commit after focused validation and review. |
+| T3 | Remove `err` from `authorize` and change the two HTTP tests | Commit after focused validation and review. |
+| T4 | Document | Commit after focused validation and review. |
+
+For test-producing work, use the `write-unit-test` skill and complete the design review it requires after each passing test increment. Use a Conventional Commit message with the narrow affected scope, and sign every commit with GPG.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted in `docs/issues/drafts/request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md`
+- [ ] Draft completed by the sub-issue session and approved by the maintainer
+- [ ] GitHub issue created and issue number added to this spec
+- [ ] Spec-only PR merged into `develop` before implementation
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+Append one line per meaningful update. When an AI agent did the work, name its model after the agent.
+
+- 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
+
+## Acceptance Criteria
+
+- [ ] AC1: A refused HTTP announce (torrent not whitelisted) writes no `ERROR` record; a test asserts it with the info hash it chose.
+- [ ] AC2: The absence assertion fails when the line is present, shown by a test of the helper.
+- [ ] AC3: No `#[instrument(err)]` is left on a function whose `Err` is a refusal.
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] Documentation is updated when behavior/workflow changes
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+- Relevant tests for changed components, including tests that assert log output
+- Pre-push checks
+
+### Manual Verification Scenarios
+
+Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Refused HTTP announce | Start the tracker with `listed = true`; send an announce for a torrent that is not whitelisted; read the log | No `ERROR` record. The bencoded `failure reason` is unchanged | TODO | `manual-verification-evidence.md` section V1 |
+
+Notes:
+
+- Manual verification is mandatory even when automated tests pass. Record the actual commands, output and relevant tracker logs in `manual-verification-evidence.md`, created from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`.
+- Every recorded command result names the toolchain or runtime that produced it when one can affect behavior.
+
+### Disposable Verification Scripts
+
+None planned. If one is needed, record its path, purpose and removal owner here before creating it.
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence |
+| --- | --- | --- |
+| AC1 | TODO | Not yet verified |
+| AC2 | TODO | Not yet verified |
+| AC3 | TODO | Not yet verified |
+
+## Risks and Trade-offs
+
+- `authorize` has one `Err` today, the refusal (it reads the in-memory whitelist). If it later gains an `Err` that is a failure, that case needs its own `ERROR` event; the specification says so in a comment on the function.
+- The absence assertion is shared by four sub-issues. A weak design here weakens their tests, so it is reviewed on its own.
+
+## Implementation Completion Review
+
+After implementation, compare the result with this specification. Record invalidated assumptions, material design changes, unexpected validation findings, and reusable lessons.
+
+- Retrospective: `Not yet assessed`
+- If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this issue specification's directory.
+- If no retrospective is needed, add a concise progress-log entry explaining why the work had no material discovery.
+- Send a short final report to the EPIC coordinator: the pull request links and anything that affects another sub-issue.
+
+## References
+
+- Parent EPIC (draft): [EPIC.md](../request-log-levels/EPIC.md)
+- Decisions and inventory: [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md)
+- Runtime check: [manual-verification-evidence.md](../../open/1166-review-tracing-levels/manual-verification-evidence.md)
