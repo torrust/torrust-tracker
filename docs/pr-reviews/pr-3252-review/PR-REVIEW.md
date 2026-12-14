@@ -46,11 +46,11 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3252-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3252-f2 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3252-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3252-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3252-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3252-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3252-f2 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3252-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3252-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3252-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -65,7 +65,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: The evidence file exists in `docs/issues/drafts/bounded-http-response-read/` with V1 DONE; the M1 row in the spec cites it.
 - Resolution reference: docs(issues): record the reproduction and fix the review findings of the bounded HTTP read spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3252#discussion_r4912134014
 
 ### F2 - The red test, the fix and the green recheck were one task
 
@@ -78,7 +78,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: The Implementation Plan and Commit Points tables of the spec list T1 to T6 with those roles.
 - Resolution reference: docs(issues): record the reproduction and fix the review findings of the bounded HTTP read spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3252#discussion_r4912134627
 
 ### F3 - The decoder test did not observe allocation
 
@@ -91,7 +91,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: The Regression Test Strategy, AC3, finding 4 and Risks sections of the spec describe the allocation-observing test.
 - Resolution reference: docs(issues): record the reproduction and fix the review findings of the bounded HTTP read spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3252#discussion_r4912135181
 
 ### F4 - An oversized non-success response never reaches the body read
 
@@ -104,7 +104,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: Out of Scope and AC1 in the spec; `Client::announce` returns `unsuccessful_response` before the caller reads the body (read at the current tree).
 - Resolution reference: docs(issues): record the reproduction and fix the review findings of the bounded HTTP read spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3252#discussion_r4912135750
 
 ### F5 - AC1 could be read as rejecting a body of exactly the limit
 
@@ -117,4 +117,4 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: AC1 in the spec has that wording.
 - Resolution reference: docs(issues): record the reproduction and fix the review findings of the bounded HTTP read spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3252#discussion_r4912136313
