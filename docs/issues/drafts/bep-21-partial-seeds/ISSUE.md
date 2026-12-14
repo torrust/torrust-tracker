@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/bep-21-partial-seeds/ISSUE.md
 branch: "bep-21-partial-seeds-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 14:19"
+last-updated-utc: "2026-12-14 14:23"
 semantic-links:
   skill-links:
     - create-issue
@@ -80,9 +80,13 @@ pull request that records the decision is #3260):
 | Bug | #3205 | Stops the refusal. HTTP `event=paused` is accepted as specification-allowed and UDP event 4 as a registered tolerance. Both become the domain event `None`: a regular announce. The UDP event check moves to `udp-core`. |
 | Feature | this issue | The tracker acts on the state: the domain knows a partial seed, and the scrape reply gains `downloaders`. |
 
-This issue changes one thing #3205 adds: the last conversion to the domain, which says `None` for
-`paused`. The wire-level values #3205 adds (`Event::Paused` in `http-protocol`, UDP event 4
-accepted in `udp-core`) stay.
+This issue changes what #3205 does with the value after it is accepted. Over HTTP that is one
+place: the conversion in `http-core`, which says `None` for `paused`. Over UDP it is two places,
+because `paused` becomes "no event" twice (design question 9): the conversion
+`From<AnnounceEventBytes> for AnnounceEvent` in `udp-protocol` maps every number other than 1, 2
+and 3 to `None`, and `peer_builder::from_request` in `udp-core` then maps that `None` to the
+domain. The wire-level values #3205 accepts (`Event::Paused` in `http-protocol`, the number 4 in
+`udp-core`) stay.
 
 ### What BEP 21 says
 
@@ -271,8 +275,8 @@ selection for upload-only peers, in which the partial seed is one case. Effort i
 ### 6. Order relative to issue #3205, and one issue or an EPIC
 
 - **Dependency:** this issue starts after the implementation of #3205 is merged. It needs the wire
-  values #3205 adds. It then changes the two conversions (`http-core` `services/announce.rs` and
-  `udp-core` `peer_builder::from_request`) from `None` to the partial-seed event.
+  values #3205 adds. It then changes the conversions (`http-core` `services/announce.rs` and
+  `udp-core` `peer_builder::from_request`, see question 9) from `None` to the partial-seed event.
 - **Size:** the plan below has thirteen tasks in four groups that depend on each other in a line:
   the domain, the scrape reply, the REST API and metrics, the documents and the capture.
 
@@ -288,7 +292,7 @@ because each of those is a change of its own size.
 
 **Recommendation: one new root ADR**, written in the first implementation pull request, for
 example "Support BEP 21 partial seeds from the last announce and report `downloaders` on HTTP
-scrape only". It records the answers to questions 1 to 5. It is a root ADR because it spans
+scrape only". It records the answers to questions 1 to 5 and 9. It is a root ADR because it spans
 `primitives`, the swarm registry, both protocol packages and the REST API. The reasons to have
 one: each question chooses among real alternatives, and the tracker would be the first tracker of
 those read to implement the field, so there is no convention to point to.
@@ -321,13 +325,33 @@ Issue #3205 amends it first; this issue amends what #3205 leaves:
    keep the capture manual in this issue; if it proves stable, propose a partial-seed scenario for
    the runner as a follow-up.
 
+### 9. How the UDP side carries `paused` to the domain
+
+Over HTTP the protocol crate will have `Event::Paused` after #3205, so `http-core` only changes
+one arm. Over UDP there is nothing to match on. The wire field is `AnnounceEventBytes(I32)`. The
+`udp-protocol` enum `AnnounceEvent` has `Started`, `Stopped`, `Completed` and `None`, and its
+conversion from the wire sends 0, 4 and 5 alike to `None`
+(`packages/udp-protocol/src/announce.rs`). `peer_builder::from_request` calls that conversion on
+its first line, so after it a partial seed cannot be told from a regular announce. Issue #3205
+checks the raw number in `udp-core` before the conversion and adds no variant to `udp-protocol`;
+it leaves the representation to this issue.
+
+| Option | What | Pros | Cons |
+| ------ | ---- | ---- | ---- |
+| 9A | `udp-core` reads the raw number. `peer_builder::from_request` maps the wire value 4 to the domain partial-seed event before, or instead of, the lossy conversion. The number has one named constant in `udp-core`, with the comment that links to the tolerance register row. `udp-protocol` does not change | Keeps the maintainer's decision for #3205 (answer 5, 2026-12-14): `udp-protocol`, which is to be extracted as a library, carries no value that no BEP defines. The tolerance, the refusal of other numbers and the mapping sit in one project-owned place | `udp-core` handles a raw integer next to an enum. The `udp-protocol` conversion still says `None` for 4, which is misleading for another user of that crate, so its rustdoc must say so |
+| 9B | `udp-protocol::AnnounceEvent` gains `Paused`, mapped from and to 4 | Symmetric with HTTP; `udp-core` matches on an enum; `torrust-tracker-client` could send it | The protocol crate then states that 4 means `paused`, which no BEP says. It reverses the reason given for moving the check out of `udp-protocol` in #3205 |
+
+**Recommendation: 9A.** If a BEP ever gives `paused` a UDP number, the value becomes
+specification-allowed and moves into `udp-protocol` (9B) with that BEP as its source; the register
+row's "reconsider when" already says so.
+
 ## Decision History
 
 | When (UTC) | Where | Decision | Why | Why it replaced the one before |
 | ---------- | ----- | -------- | --- | ------------------------------ |
 | 2023-02-15 to 2026-12-09 | See the Decision History of issue #3205 | The tracker refused `paused` and event 4. Never a decision about BEP 21 | Not recorded | |
 | 2026-12-14 | The maintainer, in the session of issue #3205 (recorded by pull request #3260) | The tracker implements BEP 21. The refusal is fixed in #3205 (both values become a regular announce); the rest of BEP 21 is a separate feature issue | He judges BEP 21 important. The bug goes first; the feature has design questions of its own | First decision about BEP 21 |
-| 2026-12-14 | This specification | Proposed, not decided: 1A, 2A, 3A, 4B, 5A, 6A, one new ADR | See "Design questions for the maintainer" | Waits for the maintainer |
+| 2026-12-14 | This specification | Proposed, not decided: 1A, 2A, 3A, 4B, 5A, 6A, one new ADR, 9A | See "Design questions for the maintainer" | Waits for the maintainer |
 
 What would change these decisions later, and where to record it:
 
@@ -383,7 +407,10 @@ Design constraints, under the recommended options:
 
 - The wire types do not change in this issue. `http-protocol` keeps `Event::Paused` and
   `udp-core` keeps accepting 4, as #3205 leaves them.
-- Only the two conversions to the domain change, and they must agree (rule 7 of the #2842 ADR).
+- Only the conversions to the domain change, and the two protocols must agree (rule 7 of the #2842
+  ADR). Over HTTP it is the arm for `Event::Paused` in `http-core`. Over UDP, under option 9A, it
+  is `peer_builder::from_request`, which must decide from the raw number before the `udp-protocol`
+  conversion loses it.
 - `is_seeder()` does not change. A partial seed is never a seeder and a seeder is never a partial
   seed.
 - The coordinator moves `downloaders` in the same three places where it moves `complete` and
@@ -432,10 +459,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID  | Status | Task | Notes / Expected Output | Depends on | Verified by |
 | --- | ------ | ---- | ----------------------- | ---------- | ----------- |
 | T1  | TODO | Record the maintainer's answers | A row per question in the Decision History; the plan, the scope and the acceptance criteria adjusted to them. | Review of this spec | The rows exist; no criterion still says "as question N is answered" |
-| T2  | TODO | Write the BEP 21 ADR | `docs/adrs/<timestamp>_...md` from `docs/templates/ADR.md`, with the alternatives of questions 1 to 5, and its row in the ADR index. | T1, #3205 merged | `linter all`; maintainer review |
+| T2  | TODO | Write the BEP 21 ADR | `docs/adrs/<timestamp>_...md` from `docs/templates/ADR.md`, with the alternatives of questions 1 to 5 and 9, and its row in the ADR index. | T1, #3205 merged | `linter all`; maintainer review |
 | T3  | TODO | Domain: the partial-seed state | `AnnounceEvent::Paused`, `Peer::is_partial_seed()`, the serializer of the event. The same commit adds the arm to every exhaustive match on the event outside `primitives`, so the workspace builds: `Coordinator::handle_announcement` (`Paused` inserts or updates the peer, like `None`) and the benchmark helper `packages/http-core/benches/helpers/util.rs`; the compiler names any other. Unit tests for the three kinds of peer, including `paused` with `left = 0`. | T1 | `cargo test -p torrust-tracker-primitives`, and `cargo check --workspace --all-targets` (stable Rust toolchain), because the package test does not build the other packages or the benchmarks |
 | T4  | TODO | Domain: the `downloaders` counter | `SwarmMetadata.downloaders`, `partial_seeds()`, the aggregate type; the coordinator moves the counter on insert, update and removal. Unit tests for every transition between the three kinds, for removal by `stopped` and by inactivity, and for the invariant. | T3 | `cargo test -p torrust-tracker-primitives -p torrust-tracker-swarm-coordination-registry` |
-| T5  | TODO | Map the wire values to the state | `http-core` maps `Event::Paused` and `udp-core` maps event 4 to the partial-seed event. The mapping tables of both gain the case. A parity test: the same peer state over both protocols gives the same swarm counters. | T4, #3205 merged | `cargo test -p torrust-tracker-http-core -p torrust-tracker-udp-core`, and the parity test |
+| T5  | TODO | Map the wire values to the state | `http-core` maps `Event::Paused` and `udp-core` maps event 4 to the partial-seed event. Over UDP the raw number is read before the `udp-protocol` conversion, which sends 4 to `None` (question 9); the rustdoc of that conversion says so. The mapping tables of both gain the case; the UDP table gains 0 next to 4, so that the two stay apart. A parity test: the same peer state over both protocols gives the same swarm counters. | T4, #3205 merged | `cargo test -p torrust-tracker-http-core -p torrust-tracker-udp-core`, and the parity test |
 | T6  | TODO | HTTP scrape reply | `downloaders` in the reply type and in the bencoded body (key order: `complete`, `downloaded`, `downloaders`, `incomplete`); optional `downloaders` in `File`. Unit tests of the encoding and of reading a reply with and without the key; a contract test against a running server. | T5 | `cargo test -p torrust-tracker-http-protocol -p torrust-tracker-http-core -p torrust-tracker-axum-http-server` |
 | T7  | TODO | UDP scrape reply stays as it is | A contract test: with a partial seed in the swarm, the UDP reply is 12 bytes per torrent and `leechers` counts the partial seed. `tests/scrape/protocol_parity.rs` gains a partial seed and still compares the three shared numbers. | T5 | `cargo test -p torrust-tracker-udp-server`; `cargo test --test scrape-protocol-parity` |
 | T8  | TODO | REST API | `partial_seeds` in the torrent resource, the torrent list and the global stats (JSON and Prometheus forms). The peer `event` documents the value `Paused`. | T4 | `cargo test -p torrust-tracker-rest-api-protocol -p torrust-tracker-axum-rest-api-server` and the REST API contract tests |
@@ -495,6 +522,7 @@ pull request is opened.
 
 - 2026-12-14 14:03 UTC - Claude Code (Claude Fable 5.2) - Drafted the spec. Verified the domain event, the peer, the coordinator, `SwarmMetadata`, both scrape replies, the REST resources, the metric labels and the persisted tables on `develop` at `a28fcedd8`; issue #3205 is not implemented there yet. Reused the client and tracker evidence of issue #3205. Read libtorrent, Transmission, qBittorrent and Deluge from source for what they do with `downloaders`, and re-read BEP 21. No client was run. - [external-evidence.md](external-evidence.md)
 - 2026-12-14 14:19 UTC - Claude Code (Claude Fable 5.2) - Review round 1 of the spec pull request (CodeRabbit, four findings): T3 names the exhaustive matches it must update and checks the whole workspace; the capture setup says how the announces are observed (debug level and a packet capture); the commit points say where the maintainer review comes; the possible stale gauge after a swarm removal is recorded as a constraint, a risk and an unverified point, and T9 tests it first. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
+- 2026-12-14 14:23 UTC - Claude Code (Claude Fable 5.2) - Added design question 9 after a note from the session of issue #3205: over UDP `paused` becomes no event in two places, the `udp-protocol` conversion and `peer_builder::from_request`. Checked against `packages/udp-protocol/src/announce.rs` and `packages/udp-core/src/peer_builder.rs` on `develop` at `a28fcedd8`. The background, the design constraints and T5 now say so.
 
 ## Acceptance Criteria
 
@@ -639,7 +667,7 @@ specification says.
 
 ## Open Questions for the Maintainer
 
-The eight design questions above, with these recommendations:
+The nine design questions above, with these recommendations:
 
 1. Domain: **1A**, a new `AnnounceEvent::Paused`; the state is the last event with `left > 0`.
 2. Scrape and `SwarmMetadata`: **2A**, `incomplete` keeps counting partial seeds and
@@ -651,6 +679,7 @@ The eight design questions above, with these recommendations:
 7. ADR: one new root ADR, and the #2842 ADR amended in place.
 8. Smaller ones: no setting; announce reply unchanged; README lists BEP 21 as a Draft; priority
    `p2`; the capture stays manual.
+9. UDP representation: **9A**, `udp-core` reads the raw number 4; `udp-protocol` does not change.
 
 ## What could not be verified
 
