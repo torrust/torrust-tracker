@@ -20,7 +20,9 @@
 //! - `packages/udp-protocol/src/request.rs`: `it_should_parse_every_value_of_the_peers_wanted_field_unchanged`;
 //! - `packages/http-protocol/src/v1/requests/announce.rs`:
 //!   `it_should_fail_if_the_numwant_param_is_not_an_unsigned_32_bit_integer`;
-//! - `packages/udp-core/src/services/announce.rs`: the `num_want` conversion tests (the UDP refusal lives there);
+//! - `packages/udp-core/src/peer_builder.rs`: `it_should_convert_the_wire_number_of_peers_wanted_into_the_domain_value`
+//!   and `it_should_refuse_a_wire_number_of_peers_wanted_below_the_default_sentinel` (the UDP conversion and refusal);
+//!   `packages/udp-core/src/services/announce.rs`: the refusal before the peer is registered or the whitelist is checked;
 //! - `packages/http-core/src/services/announce.rs`: `it_should_translate_numwant_into_the_number_of_peers_wanted`;
 //! - `packages/tracker-core/src/announce_handler.rs`: the zero-peers tests of the domain;
 //! - `packages/udp-server/tests/server/contract.rs` and
@@ -35,12 +37,13 @@ use torrust_net_primitives::service_binding::{Protocol, ServiceBinding};
 use torrust_tracker_core::container::TrackerCoreContainer;
 use torrust_tracker_http_core::container::HttpTrackerCoreContainer;
 use torrust_tracker_http_protocol::v1::query::Query;
-use torrust_tracker_http_protocol::v1::requests::announce::Announce;
+use torrust_tracker_http_protocol::v1::requests::announce::{Announce, ParseAnnounceQueryError};
 use torrust_tracker_http_protocol::v1::services::peer_ip_resolver::ClientIpSources;
 use torrust_tracker_primitives::{ConfigurationInstanceId, PeerId, ServiceRole};
 use torrust_tracker_swarm_coordination_registry::container::SwarmCoordinationRegistryContainer;
 use torrust_tracker_test_helpers::configuration;
 use torrust_tracker_udp_core::container::UdpTrackerCoreContainer;
+use torrust_tracker_udp_core::peer_builder::FromRequestError;
 use torrust_tracker_udp_core::services::announce::UdpAnnounceError;
 use torrust_tracker_udp_protocol::{
     AnnounceActionPlaceholder, AnnounceEvent, AnnounceRequest, ConnectionId, InfoHash, NumberOfBytes, NumberOfPeers, PeerKey,
@@ -153,7 +156,9 @@ impl SharedSwarm {
 
         match result {
             Ok(announce_data) => Verdict::Peers(announce_data.peers.len()),
-            Err(UdpAnnounceError::InvalidAnnounceRequest { .. }) => Verdict::Refused,
+            Err(UdpAnnounceError::InvalidAnnounceRequest {
+                source: FromRequestError::PeersWantedBelowDefault { .. },
+            }) => Verdict::Refused,
             Err(error) => panic!("unexpected UDP announce error for num_want {num_want}: {error}"),
         }
     }
@@ -172,7 +177,10 @@ impl SharedSwarm {
         // The accept-or-refuse point of HTTP for a malformed value is the parser of `http-protocol`.
         let announce = match raw_query.parse::<Query>().map(Announce::try_from) {
             Ok(Ok(announce)) => announce,
-            Ok(Err(_)) => return Verdict::Refused,
+            Ok(Err(ParseAnnounceQueryError::InvalidParam { param_name, .. })) if param_name == "numwant" => {
+                return Verdict::Refused;
+            }
+            Ok(Err(error)) => panic!("the query should only be refused for its numwant param: {error}"),
             Err(error) => panic!("the query text should parse: {error}"),
         };
 
