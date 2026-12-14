@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/bep-21-partial-seeds/ISSUE.md
 branch: "bep-21-partial-seeds-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 14:23"
+last-updated-utc: "2026-12-14 14:29"
 semantic-links:
   skill-links:
     - create-issue
@@ -496,9 +496,10 @@ T9 (REST API and metric), T10 to T13 (documents, ADR amendment, capture, close-o
 For test-producing work, use the `write-unit-test` skill, complete the prose-first
 Arrange-Act-Assert review after each passing test increment, and sign every commit with GPG. The
 commits of T3 to T9 are local commits on the implementation branch: each one follows its own test
-design review, and none is pushed on its own. After the final increment of each pull request the
-session stops for maintainer review, before the final verification, before the push and before the
-pull request is opened.
+design review, and none is pushed on its own. The final increment of each pull request is
+different: after it passes its focused validation and its test design review, the session stops
+for maintainer review **before it commits that increment**, and so before the final verification,
+the push and the pull request. The earlier local commits stay as they are.
 
 ## Progress Tracking
 
@@ -523,6 +524,7 @@ pull request is opened.
 - 2026-12-14 14:03 UTC - Claude Code (Claude Fable 5.2) - Drafted the spec. Verified the domain event, the peer, the coordinator, `SwarmMetadata`, both scrape replies, the REST resources, the metric labels and the persisted tables on `develop` at `a28fcedd8`; issue #3205 is not implemented there yet. Reused the client and tracker evidence of issue #3205. Read libtorrent, Transmission, qBittorrent and Deluge from source for what they do with `downloaders`, and re-read BEP 21. No client was run. - [external-evidence.md](external-evidence.md)
 - 2026-12-14 14:19 UTC - Claude Code (Claude Fable 5.2) - Review round 1 of the spec pull request (CodeRabbit, four findings): T3 names the exhaustive matches it must update and checks the whole workspace; the capture setup says how the announces are observed (debug level and a packet capture); the commit points say where the maintainer review comes; the possible stale gauge after a swarm removal is recorded as a constraint, a risk and an unverified point, and T9 tests it first. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 - 2026-12-14 14:23 UTC - Claude Code (Claude Fable 5.2) - Added design question 9 after a note from the session of issue #3205: over UDP `paused` becomes no event in two places, the `udp-protocol` conversion and `peer_builder::from_request`. Checked against `packages/udp-protocol/src/announce.rs` and `packages/udp-core/src/peer_builder.rs` on `develop` at `a28fcedd8`. The background, the design constraints and T5 now say so.
+- 2026-12-14 14:29 UTC - Claude Code (Claude Fable 5.2) - Review round 2 (CodeRabbit, one re-raised finding): the final increment of each pull request is committed only after the maintainer review. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 
 ## Acceptance Criteria
 
