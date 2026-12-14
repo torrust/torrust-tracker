@@ -1,12 +1,12 @@
 ---
 schema-version: 1
 doc-type: epic
-status: draft
+status: in-progress
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/cryptography-audit-and-post-quantum-readiness/EPIC.md
+github-issue: 3286
+spec-path: docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-11 07:54"
+last-updated-utc: "2026-12-14 20:06"
 semantic-links:
   skill-links:
     - create-issue
@@ -16,15 +16,15 @@ semantic-links:
     - .claude/skills/create-issue/SKILL.md
     - .claude/skills/add-rust-dependency/SKILL.md
     - .claude/skills/handle-secrets/SKILL.md
-    - docs/issues/drafts/cryptography-audit-and-post-quantum-readiness/cryptography-inventory.md
+    - docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/cryptography-inventory.md
     - docs/security/README.md
 ---
 
 <!-- skill-link: create-issue -->
 
-# EPIC #[To be assigned] - Audit the tracker's cryptography and prepare it for post-quantum migration
+# EPIC #3286 - Audit the tracker's cryptography and prepare it for post-quantum migration
 
-> **Stage: preliminary inventory.** This draft lists the problems found and some ideas to solve
+> **Stage: preliminary inventory.** This EPIC lists the problems found and some ideas to solve
 > them. It does not plan the work yet. It deviates from the EPIC template on purpose: there are
 > no subissues, phases or detailed acceptance criteria. Each finding becomes an issue with its
 > own spec when work on it starts.
@@ -151,12 +151,14 @@ are handled in public.
 
 ## Subissues
 
-None yet. A subissue, with its GitHub issue and its spec, is created when work on a finding
-starts. The finding file is the input for that spec.
+None filed yet. A subissue, with its GitHub issue and its spec, is created when work on a
+finding starts. The finding file is the input for that spec. On 2026-12-14 the specs for finding
+01, finding 03, the installer pin of finding 10 and the security section in the documentation
+are being drafted; the API change of finding 07 is a subissue of EPIC #2993.
 
 Each subissue spec follows the issue template in full when it is written: automatic
 verification, manual verification, evidence tracking and an implementation completion review.
-This draft has none of them because it plans no implementation.
+This EPIC has none of them because it plans no implementation.
 
 ## Sources
 
@@ -228,9 +230,9 @@ answered:
 ### Workflow Checkpoints
 
 - [x] Preliminary inventory and findings drafted in `docs/issues/drafts/`
-- [ ] Findings reviewed by the maintainer, one at a time
-- [ ] Draft merged
-- [ ] GitHub epic issue created and issue number added to this spec
+- [x] Findings reviewed by the maintainer, one at a time
+- [x] Draft merged (pull request #3217)
+- [x] GitHub epic issue created and issue number added to this spec (#3286)
 - [ ] Subissues created as work starts on each finding
 
 ### Progress Log
@@ -287,6 +289,8 @@ the model that produced them.
   as those of its commit. - [Release Plan](#release-plan)
 - 2026-12-11 07:54 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's confirmation that all
   eleven findings are handled in public. - [Release Plan](#release-plan)
+- 2026-12-14 20:06 UTC - Claude Code (Opus 5.5) - Created the GitHub issue #3286 at the maintainer's request
+  and moved the spec from `docs/issues/drafts/` to `docs/issues/open/`. - [Subissues](#subissues)
 
 ## Acceptance Criteria
 
