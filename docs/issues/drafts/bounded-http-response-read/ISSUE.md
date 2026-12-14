@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/bounded-http-response-read/ISSUE.md
 branch: "bounded-http-response-read-spec"
 related-pr: 3252
-last-updated-utc: "2026-12-14 11:48"
+last-updated-utc: "2026-12-14 12:48"
 semantic-links:
   skill-links:
     - create-issue
@@ -85,9 +85,11 @@ client is a short-lived command. That is the reason for the priority, not for le
 - Changing the tracker (server) side; it does not read these responses.
 - The BitTorrent protocol decoders in `*-protocol` packages: they receive already-bounded input.
 - A recursion-depth limit for nested bencode (not part of da2ce7's note; not investigated here).
-- Responses with a non-success HTTP status: `Client::announce` and `scrape` in `packages/tracker-client/src/http/client/mod.rs`
-  return `UnsuccessfulResponse` before any caller reads the body, so no body is read and AC1 does not apply to them.
-  (If the maintainer wants the status-error path covered too, that is a new question, not part of this scope.)
+- Non-success HTTP statuses on the tracker-client paths: `Client::announce` and `scrape` in
+  `packages/tracker-client/src/http/client/mod.rs` return `UnsuccessfulResponse` before any caller reads the body, so no
+  body is read there and AC1 does not apply to those paths. This exclusion names only those paths: the REST client's
+  `.text()` calls do read non-success bodies, so Q4 can include them. (If the maintainer wants the tracker-client
+  status-error path covered too, that is a new question, not part of this scope.)
 - Anything not listed in Q4 until the maintainer decides it.
 
 ## Open Design Questions
@@ -203,6 +205,7 @@ Every commit is GPG-signed and follows Conventional Commits.
 - 2026-12-14 09:40 UTC - Claude Code (Sonnet 5.5) - Drafted from da2ce7's comment; verified the claims against `51397a838` and answered the decoder question from the `serde_bencode` 0.2.4 source; Q1 to Q5 left open for the maintainer.
 - 2026-12-14 11:08 UTC - Claude Code (Sonnet 5.5) - Review round 1 of PR 3252 (CodeRabbit, 5 findings): recorded the reproduction (V1; it also found the 72x failure-path allocation, now Q6), split T2 into red test, fix and green recheck, made the decoder test observe allocation, scoped AC1 to bodies the client reads and clarified that the limit applies to retained bytes - `docs/pr-reviews/pr-3252-review/PR-REVIEW.md`
 - 2026-12-14 11:48 UTC - Claude Code (Sonnet 5.5) - Review round 2 of PR 3252 (CodeRabbit follow-up on the AC1 thread): the Regression Test Strategy and T2 no longer say the helper must not read past the limit, matching AC1 - `docs/pr-reviews/pr-3252-review/PR-REVIEW.md`
+- 2026-12-14 12:48 UTC - Claude Code (Sonnet 5.5) - Review round 3 of PR 3252 (CodeRabbit, 4 findings): the non-success exclusion names only the tracker-client paths (Q4 can include the REST client), AC2 allows the diagnostic change Q6 may decide - `docs/pr-reviews/pr-3252-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 
@@ -210,7 +213,9 @@ Every commit is GPG-signed and follows Conventional Commits.
       that names the limit. The client retains at most `limit` body bytes, may read further data to detect the overflow,
       and fails at the first byte beyond the limit. A body of exactly `limit` bytes is accepted (AC2). stdout has no
       partial output.
-- [ ] AC2: A response at or under the limit is processed exactly as before.
+- [ ] AC2: A response at or under the limit is processed exactly as before, with one possible exception: the stderr
+      record of an in-limit malformed response changes only as far as the maintainer's answer to Q6 allows (for example
+      a truncated or omitted `raw_bytes`); if Q6 keeps the record, nothing changes.
 - [ ] AC3: A short body that declares a very long byte string fails with an end-of-stream error, and no single
       allocation made while decoding it is close to the declared length (pinned by a test that records allocation
       sizes).

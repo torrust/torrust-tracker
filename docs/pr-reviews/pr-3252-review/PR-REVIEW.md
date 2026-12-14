@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-One row for each independent concern, from the inline comments of CodeRabbit review 6328135522 (round 1, F1 to F5) and from CodeRabbit review 6329532374, a reply on the F5 thread (round 2, F6).
+One row for each independent concern, from the inline comments of CodeRabbit review 6328135522 (round 1, F1 to F5) and from CodeRabbit review 6329532374, a reply on the F5 thread (round 2, F6), and from CodeRabbit review 6330204891 (round 3, F7 to F10).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -52,6 +52,10 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 | F4 | review-finding:pr-3252-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3252-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3252-f6 | coderabbitai[bot] | Minor | documentation | RE_RAISE_OF:F5 | FIXED | RESOLVED |
+| F7 | review-finding:pr-3252-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3252-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F9 | review-finding:pr-3252-f9 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F10 | review-finding:pr-3252-f10 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -88,7 +92,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Reviewer finding ID: NA
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3252#discussion_r4911056240
 - Concern: The T3 decoder test only checked the end-of-stream error, which a decoder that allocated from the declared length would also return, so it would not protect AC3.
-- Solution: The test now runs under a counting global allocator and asserts the largest single allocation stays far below the declared length (own integration-test binary); AC3, finding 4, the test strategy and the risks say so.
+- Solution: The spec now plans a test (T4, still TODO) that runs under a counting global allocator and asserts the largest single allocation stays far below the declared length (own integration-test binary); AC3, finding 4, the test strategy and the risks say so.
 - Current-tree verification: The Regression Test Strategy, AC3, finding 4 and Risks sections of the spec describe the allocation-observing test.
 - Resolution reference: docs(issues): record the reproduction and fix the review findings of the bounded HTTP read spec
 - Follow-up PR URL: NA
@@ -132,3 +136,62 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Resolution reference: docs(issues): [#3207] align the bounded HTTP read test strategy with AC1
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3252#discussion_r4912543229
+
+### F7 - The status exclusion was too broad
+
+- PR number: 3252
+- Source review ID: 6330204891
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3252#discussion_r4912701045
+- Concern: The non-success exclusion was blanket, but the REST client's `.text()` calls read non-success bodies, so it removed exactly the reads Q4 may add.
+- Solution: The exclusion now names only the tracker-client paths (`Client::announce` and `scrape`) and says the REST client's `.text()` calls read non-success bodies, so Q4 can include them.
+- Current-tree verification: Out of Scope in the spec; `packages/rest-api-client/src/v1/client.rs` lines 215 and 225 read `response.text()` on the paths that handle non-success statuses (read at the current tree).
+- Resolution reference: docs(issues): [#3207] scope the status exclusion and the AC2 diagnostic change of the bounded HTTP read spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F8 - Q6 and AC2 disagreed on the diagnostic record
+
+- PR number: 3252
+- Source review ID: 6330204891
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3252#discussion_r4912701053
+- Concern: Q6 may truncate or remove the raw-byte diagnostic, which contradicts AC2 (in-limit responses processed exactly as before).
+- Solution: AC2 now allows the one exception, the stderr record of an in-limit malformed response, as far as the answer to Q6 permits; if Q6 keeps the record nothing changes.
+- Current-tree verification: AC2 and Q6 in the spec are consistent.
+- Resolution reference: docs(issues): [#3207] scope the status exclusion and the AC2 diagnostic change of the bounded HTTP read spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F9 - The audit said a planned test already runs
+
+- PR number: 3252
+- Source review ID: 6330204891
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3252#discussion_r4912701060
+- Concern: The F3 entry said the allocation-observing test "now runs", but the spec lists it as T4, TODO, and no such test exists in tracked source.
+- Solution: The F3 solution now says the spec plans the test (T4, still TODO).
+- Current-tree verification: The F3 detail entry of this record says "plans a test (T4, still TODO)"; the Implementation Plan row T4 reads TODO.
+- Resolution reference: docs(issues): [#3207] scope the status exclusion and the AC2 diagnostic change of the bounded HTTP read spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F10 - The audit had no Processing Log
+
+- PR number: 3252
+- Source review ID: 6330204891
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3252#discussion_r4912701066
+- Concern: The audit lacked the template's append-only Processing Log; it was derived from an earlier audit, not created from `docs/templates/PR-REVIEW-TEMPLATE.md`.
+- Solution: Added the Processing Log with the known events, from the commit times, and a line saying it was added late in round 3.
+- Current-tree verification: The record ends with a `## Processing Log` section; commit times were read with `git log --format='%cI %h %s'`.
+- Resolution reference: docs(issues): [#3207] scope the status exclusion and the AC2 diagnostic change of the bounded HTTP read spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+## Processing Log
+
+- 2026-12-14 11:12 UTC - Created the audit and recorded round 1 (F1 to F5), before the first reply, from an earlier audit rather than from the template.
+- 2026-12-14 11:17 UTC - Recorded the round 1 replies (commit bb378248e).
+- 2026-12-14 11:48 UTC - Fixed the round 2 finding F6 (commit b2595f3e1); the reply was recorded at 11:53 UTC and re-anchored at 11:57 UTC.
+- 2026-12-14 12:48 UTC - Round 3 (F7 to F10) recorded; added this Processing Log late, after CodeRabbit pointed out it was missing (F10).
