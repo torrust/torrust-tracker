@@ -45,6 +45,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3287-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3287-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3287-f3 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -61,12 +63,40 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4919661152
 
+### F2 - The verification of F1 reads as an instruction
+
+- PR number: 3287
+- Source review ID: 6338944024
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4919695357
+- Concern: The verification field of F1 said "Read the `Subissues` section", which tells the reader what to do instead of recording what was checked and found.
+- Solution: The field now records the `subIssues` result and what the section says after the fix.
+- Current-tree verification: Read the F1 entry of this record after the change.
+- Resolution reference: docs(pr-reviews): record the verification of F1 in the PR #3287 audit
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4919742189
+
+### F3 - The F1 reply URL is a placeholder
+
+- PR number: 3287
+- Source review ID: 6338944024
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4919695366
+- Concern: The F1 row was marked resolved while its reply URL was still a placeholder.
+- Solution: The review was posted on the commit that started the audit; the following commit had already replaced the placeholder with the reply URL.
+- Current-tree verification: The validation script reports one row and no failure before this round; `grep -c REPLY_URL` on this record prints 0.
+- Resolution reference: docs(pr-reviews): record the reply URL of the PR #3287 review
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4919742665
+
 ## Processing Log
 
 - 2026-12-14 20:18 UTC - Started audit. Review 6338789073 by `coderabbitai[bot]` holds one finding, F1.
   Its earlier comment 7712432828 only announces the review in progress.
 - 2026-12-14 20:22 UTC - Pushed the fix, replied on the thread, recorded the reply URL and resolved the
   thread.
+- 2026-12-14 20:28 UTC - Second round: review 6338944024 by `coderabbitai[bot]` holds two findings, F2 and
+  F3. Correction: the `Current-tree verification` field of F1 was rewritten in place for F2.
 
 ## Completion Rules
 
