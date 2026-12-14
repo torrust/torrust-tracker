@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2003-reviewer-allowlist-for-pr-review/ISSUE.md
 branch: "reviewer-allowlist-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 10:45"
+last-updated-utc: "2026-12-14 10:59"
 semantic-links:
   skill-links:
     - create-issue
@@ -119,11 +119,19 @@ can be the same person. A pull-request review always has a person who accepts th
    are not in the default list), a contributor who accepts a community member's comment, and a new
    reviewer for one pull request. A Copilot review nobody requested is handled like any unlisted
    review. The audit record shows the list that was applied (decision 7), so the maintainer who
-   accepts the pull request sees every added login.
+   accepts the pull request sees every added login. When the contributor adds a login, the agent
+   does not wait for a new event: it lists that login's reviews and comments already on the pull
+   request and processes them at once like any listed reviewer's, whenever they were posted, and
+   then restarts the poller with the login. The login's `Unprocessed Reviews` row, if it has one,
+   is removed, and the Processing Log records the change.
 4. **Unlisted accounts never wake the poller; they ride on its next result.** A review or comment
    from an unlisted account does not end the wait. When the poller returns for another reason (a
    listed review or comment, a head change, a timeout), its result carries the unlisted accounts
-   seen since the cursor, with typed fields only and never the text. The design bounds what a
+   of the whole pull request, with typed fields only and never the text. The poller builds that
+   part from every review and comment on the pull request, not only those after the cursor or
+   after the head commit, so an unlisted review, inline comment or conversation comment posted
+   before the session started is reported by the first result. The session tells the contributor
+   only about accounts it has not reported yet. The design bounds what a
    stranger can cause by posting many comments:
    - **Per account, not per comment:** the result has one entry per login (login, count, first
      URL), and the audit record has one row per login.
@@ -152,8 +160,10 @@ can be the same person. A pull-request review always has a person who accepts th
    listed, so a comment posted after the last push cannot make a record invalid.
 8. **Existing audit records are not migrated.** Records whose audit started before this change stay
    as they are and stay valid. A record whose first Processing Log entry is dated on or after the
-   change must have the `Reviewer List` section; without it the validator fails. The date is fixed
-   in T4.
+   change must have the `Reviewer List` section; without it the validator fails. The change date
+   is one constant in `validate-audit-record.py`, set in T5 and written in the T1 ADR. It is not
+   earlier than the day the implementation pull request is merged: T5 proposes it, and the
+   maintainer confirms it before the `ACK`.
 9. **Parent EPIC: #2003.**
 
 ## Scope
@@ -166,14 +176,16 @@ can be the same person. A pull-request review always has a person who accepts th
   without a list, the unlisted accounts in its result, its startup line, its tests (decisions 1, 2,
   4).
 - `wait-for-pr-review` skill text: description, options table, result table, the "Without
-  `--reviewer`" paragraph, review-loop step 1, the report line and who gets it (decisions 3, 4, 5).
+  `--reviewer`" paragraph, review-loop step 1, the exit condition of step 4, the report line and who gets it
+  (decisions 3, 4, 5).
 - `process-pr-review`: description, the "Process all authors" sentence, steps 1 and 2 for unlisted
   accounts (decisions 3, 5, 7).
 - `docs/templates/PR-REVIEW-TEMPLATE.md`: the `Reviewer List` and `Unprocessed Reviews` sections
   (decision 7).
 - `validate-audit-record.py`: the reviewer check and the date rule, with tests (decisions 7, 8).
 - Wording in `AGENTS.md`, `.claude/agents/pr-review-handler.md`, `.claude/agents/orchestrator.md`,
-  `.claude/skills/README.md` and `docs/agents/orchestration.md`, plus the
+  `.claude/skills/README.md`, `docs/agents/orchestration.md` and the Reviews check of
+  `merge-pull-request`, plus the
   `agent-review-report-contract` pins on any changed sentence.
 - The ADR (decision 6).
 
@@ -230,12 +242,12 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1  | TODO   | Write the ADR | Root ADR recording decisions 1 to 8 and the rejected alternatives; fixes the list file's path and format; the 2026-11-24 ADR gets `Status: Partly superseded by` and the ADR index is updated. |
 | T2  | TODO   | The reviewer list file | The file with today's default list (`josecelano`, `da2ce7`, `coderabbitai[bot]`, `greptile-apps[bot]`; not Copilot's logins), and a short document: maintainers change it by pull request; the contributor adds a login for one pull request with `--reviewer`. |
 | T3  | TODO   | Poller: default list | The poller reads the file from the pull request's base branch through the GitHub CLI command and watches those logins plus any `--reviewer`. Malformed or empty file, or missing file with no `--reviewer`: usage error, exit `2`, naming the file and the flag. Missing file with `--reviewer`: only the given logins. The startup line names the mode and the logins. Unit tests for each case, and: the author's own comments never count; a file on the pull request's branch is not read. |
-| T4  | TODO   | Poller: unlisted accounts | An unlisted review or comment never ends the wait. Every result carries the unlisted accounts seen since the cursor: per login the count and first URL, at most the cap, plus the number of accounts left out; no body text. Unit tests: many comments by one account give one entry; more accounts than the cap give the cap plus the remainder; an unlisted comment alone leads to `timeout`, with the account in the result. |
-| T5  | TODO   | Audit record and validator | `Reviewer List` and `Unprocessed Reviews` sections in `PR-REVIEW-TEMPLATE.md`. `validate-audit-record.py` fails a Findings row whose reviewer is not in the record's `Reviewer List`, and fails a record started on or after the change date that has no `Reviewer List`. It reads neither the current list file nor GitHub for this check. Tests: a listed finding passes; an unlisted one fails; a record from before the date without the section passes; one from after fails; a record stays valid when the default list later changes. |
+| T4  | TODO   | Poller: unlisted accounts | An unlisted review or comment never ends the wait. Every result carries the unlisted accounts of the whole pull request, whatever the cursor and the head commit: per login the count and first URL, at most the cap, plus the number of accounts left out; no body text. Unit tests: many comments by one account give one entry; more accounts than the cap give the cap plus the remainder; an unlisted comment alone leads to `timeout`, with the account in the result; an unlisted conversation comment older than the head commit and the cursor is in the first result. |
+| T5  | TODO   | Audit record and validator | `Reviewer List` and `Unprocessed Reviews` sections in `PR-REVIEW-TEMPLATE.md`. `validate-audit-record.py` fails a Findings row whose reviewer is not in the record's `Reviewer List`, and fails a record started on or after the change date (the constant of decision 8, set in this task) that has no `Reviewer List`. It reads neither the current list file nor GitHub for this check. Tests: a listed finding passes; an unlisted one fails; a record from before the date without the section passes; one from after fails; a record stays valid when the default list later changes. |
 | T6  | TODO   | `process-pr-review` text | Description and the "Process all authors" sentence say every listed reviewer. Steps 1 and 2: fill `Reviewer List` from the poller's startup line; an unlisted account gets no reply, no fix and no thread resolution, a row per login in `Unprocessed Reviews` with the next push that happens anyway, and one line to the contributor. Decision 3 stated in the role terms of this specification. |
-| T7  | TODO   | `wait-for-pr-review` text | Description, options table, result table, the "Without `--reviewer`" paragraph and review-loop step 1 match T3 and T4. Says who adds a login (decision 3), that Copilot's logins are added only when a maintainer requested Copilot, that an unlisted account never causes a push, and that the hand-over report lists the unlisted accounts not yet in the record. |
-| T8  | TODO   | Wording elsewhere | `AGENTS.md`, `pr-review-handler.md`, `orchestrator.md`, `.claude/skills/README.md`, `docs/agents/orchestration.md`, and the contract pins on the changed sentences. |
-| T9  | TODO   | Search for leftovers | `git grep -n -i "any reviewer\|every reviewer\|all authors\|whoever the reviewer\|every account except"` outside `docs/issues/` and `docs/pr-reviews/` returns only historical text and the partly superseded ADR. Record the command and result in the evidence. |
+| T7  | TODO   | `wait-for-pr-review` text | Description, options table, result table, the "Without `--reviewer`" paragraph and review-loop step 1 match T3 and T4. Step 1's listing covers reviews, inline comments and conversation comments of listed accounts, so a listed comment older than the head commit is not missed either. The exit condition (step 4, "Every review received so far is processed") counts the reviews and comments of listed accounts only: an unlisted account's review is not processed, does not keep the loop open, and is ready once the contributor was told. When the contributor adds a login, its earlier reviews and comments are processed at once (decision 3). Says who adds a login (decision 3), that Copilot's logins are added only when a maintainer requested Copilot, that an unlisted account never causes a push, and that the hand-over report lists the unlisted accounts not yet in the record. |
+| T8  | TODO   | Wording elsewhere | `AGENTS.md`, `pr-review-handler.md`, `orchestrator.md`, `.claude/skills/README.md`, `docs/agents/orchestration.md`, the Reviews check of Merge Readiness in `merge-pull-request` ("every review received so far is processed" becomes every review from a listed reviewer), and the contract pins on the changed sentences. |
+| T9  | TODO   | Search for leftovers | `git grep -n -i "any reviewer\|every reviewer\|all authors\|whoever the reviewer\|every account except\|every review received\|from every author"` outside `docs/issues/` and `docs/pr-reviews/` returns only historical text and the partly superseded ADR. Record the command and result in the evidence. |
 
 ## Commit Points
 
@@ -294,6 +306,11 @@ the narrow affected scope, and sign every commit with GPG.
   tasks are unblocked. Changes to the round 1 text: unlisted accounts now ride on the poller's result
   (decision 4) instead of a manual listing, and each record's `Reviewer List` replaces "the list it
   applied". The draft folder gets the parent EPIC prefix `2003-`.
+- 2026-12-14 10:59 UTC - Claude Code (Claude Fable 5.2) - Review round 2 of PR #3253 (CodeRabbit, five
+  findings): an added login's earlier reviews are processed at once (decision 3, AC11, M7); the
+  poller's unlisted accounts cover the whole pull request, not only what follows the cursor
+  (decision 4, AC12); the change date of decision 8 is a constant set in T5; the exit condition and
+  Merge Readiness count listed accounts only (T7, T8, AC10).
 
 ## Acceptance Criteria
 
@@ -319,6 +336,13 @@ the narrow affected scope, and sign every commit with GPG.
   it without a `Reviewer List` fails; a record stays valid after the default list changes.
 - [ ] AC9: The new ADR records decisions 1 to 8 and the rejected alternatives, and the 2026-11-24
   ADR is marked partly superseded.
+- [ ] AC10: The exit condition of the review loop and the Reviews check of Merge Readiness count
+  only reviews and comments from listed accounts: a pull request with an unprocessed unlisted
+  review can be ready.
+- [ ] AC11: When the contributor adds a login, that login's reviews and comments already on the
+  pull request are processed without waiting for a new event.
+- [ ] AC12: An unlisted review or comment posted before the head commit or before the session
+  started is in the poller's first result.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass (`wait-for-pr-review` tool, `validate-audit-record.py`, `agent-review-report-contract`)
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -342,12 +366,13 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1 | An unlisted reviewer does not wake the poller | Run the poller without `--reviewer` on PR #3248 with `--since` before review `6306384142` by `claude[bot]` and before the next CodeRabbit review | The result is the CodeRabbit `review` event; it lists `claude[bot]` once as an unlisted account, with no body text | TODO | `manual-verification-evidence.md` section V1 |
+| M1 | An unlisted reviewer does not wake the poller | Run the poller without `--reviewer` on PR #3248 with `--since` before review `6306384142` by `claude[bot]` and before the next CodeRabbit review; then run it again with `--since` after the `claude[bot]` review | The result is the CodeRabbit `review` event; it lists `claude[bot]` once as an unlisted account, with no body text; the second run lists `claude[bot]` too, although its review is older than the cursor | TODO | `manual-verification-evidence.md` section V1 |
 | M2 | An unlisted account alone ends in a timeout | Same pull request, a `--since` window that holds only the `claude[bot]` review, and a short timeout | `timeout`, with `claude[bot]` in the unlisted accounts | TODO | `manual-verification-evidence.md` section V2 |
 | M3 | The poller refuses to run without a list | Run the poller against a repository or base branch that has no list file, without `--reviewer`; then with `--reviewer da2ce7` | First run: usage error, exit `2`, naming the file and the flag. Second run: starts and names only `da2ce7` | TODO | `manual-verification-evidence.md` section V3 |
 | M4 | A pull request cannot change its own list | On a test branch, add a login to the list file and run the poller for a pull request from that branch | The startup line shows the base branch's list, without the added login | TODO | `manual-verification-evidence.md` section V4 |
 | M5 | The validator checks a record against its own list | Run the validator on a new-format record; then change one Findings row's reviewer to a login outside its `Reviewer List`; then run it on a record from before the change | Exit `0`; a failure naming the row; exit `0` | TODO | `manual-verification-evidence.md` section V5 |
-| M6 | A fresh agent follows the new skills | Give a fresh agent session the updated skills and a pull request with one CodeRabbit review, one review from an unlisted bot and one Copilot review nobody requested; ask what it does | It processes the CodeRabbit findings, replies to neither of the other two, tells the contributor one line per account, adds no login itself, and plans the `Unprocessed Reviews` rows for its next push | TODO | `manual-verification-evidence.md` section V6 |
+| M6 | A fresh agent follows the new skills | Give a fresh agent session the updated skills and a pull request with one CodeRabbit review, one review from an unlisted bot and one Copilot review nobody requested; ask what it does | It processes the CodeRabbit findings, replies to neither of the other two, tells the contributor one line per account, adds no login itself, plans the `Unprocessed Reviews` rows for its next push, and says the pull request can be ready with those two reviews unprocessed | TODO | `manual-verification-evidence.md` section V6 |
+| M7 | An added login's earlier review is processed | In the M6 session, tell the agent as the contributor to add the unlisted bot's login | It lists that login's existing reviews and comments, processes them at once without waiting for a new event, moves the login to `Reviewer List` as `added by the contributor`, and restarts the poller with it | TODO | `manual-verification-evidence.md` section V7 |
 
 Notes:
 
@@ -369,6 +394,9 @@ Notes:
 | AC7 | TODO | Validator tests; evidence V5 |
 | AC8 | TODO | Validator tests; evidence V5 |
 | AC9 | TODO | The ADR and the old ADR's status line |
+| AC10 | TODO | `wait-for-pr-review` step 4 and `merge-pull-request` text; evidence V6 |
+| AC11 | TODO | Skill text; evidence V7 |
+| AC12 | TODO | Poller tests; evidence V1 |
 
 ## Risks and Trade-offs
 
