@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
 branch: "2003-acceptance-criteria-guard-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 19:07"
+last-updated-utc: "2026-12-14 19:24"
 semantic-links:
   skill-links:
     - create-issue
@@ -289,8 +289,8 @@ Conventional Commit message with the narrow affected scope, and sign every commi
 - [ ] AC2: A change that adds to `docs/issues/closed/`, or renames into it, a `done` specification
       with an unsettled box in a checked section fails the check, and the output names the file,
       the line and how to settle it.
-- [ ] AC3: The same change passes when every box in the checked sections is ticked or carries the
-      not-applicable marker of D3 with a reason.
+- [ ] AC3: The same change passes when every box in the checked sections is ticked or carries a
+      valid marker with a reason (the not-applicable marker of D3, or the legacy marker of D7).
 - [ ] AC4: A change that only modifies a specification already under `docs/issues/closed/` is not
       checked (if D5 is answered (a)).
 - [ ] AC5: The check runs in the pre-commit gate and in the `Docs Lint` job, which runs on every
