@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: planned
 priority: p2
 epic: 2003
-github-issue: null
-spec-path: docs/issues/drafts/2003-reviewer-allowlist-for-pr-review/ISSUE.md
+github-issue: 3263
+spec-path: docs/issues/open/3263-2003-reviewer-allowlist-for-pr-review/ISSUE.md
 branch: "reviewer-allowlist-spec"
-related-pr: null
-last-updated-utc: "2026-12-14 10:59"
+related-pr: 3253
+last-updated-utc: "2026-12-14 12:08"
 semantic-links:
   skill-links:
     - create-issue
@@ -35,7 +35,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Process pull-request reviews only from listed reviewers
+# Issue #3263 - Process pull-request reviews only from listed reviewers
 
 Parent EPIC: #2003 - Overhaul: Automation Tools and AI Agent Guardrails
 
@@ -57,7 +57,7 @@ URL) and not processed. The reason is security: any GitHub account can comment o
 request, so without a list a stranger can steer an agent's review loop. The decision and its
 wording live in the maintainer's own agent-process documentation outside this repository, which
 also says a Tracker issue should follow to make the list the poller's default. This specification
-is that issue. No GitHub issue for it existed on 2026-12-12.
+is that issue; no GitHub issue for it existed before #3263.
 
 The repository text still says the opposite. Checked on `develop` at `42df2f82c` (2026-12-14):
 
@@ -278,8 +278,8 @@ the narrow affected scope, and sign every commit with GPG.
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/2003-reviewer-allowlist-for-pr-review/ISSUE.md`
 - [x] Open questions Q1 to Q8 answered by the maintainer and recorded in this specification (Decisions)
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
+- [x] Spec reviewed and approved by user/maintainer
+- [x] GitHub issue created and issue number added to this spec
 - [ ] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
@@ -311,6 +311,11 @@ the narrow affected scope, and sign every commit with GPG.
   poller's unlisted accounts cover the whole pull request, not only what follows the cursor
   (decision 4, AC12); the change date of decision 8 is a constant set in T5; the exit condition and
   Merge Readiness count listed accounts only (T7, T8, AC10).
+- 2026-12-14 12:08 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the specification (ACK on
+  PR #3253) and asked for the GitHub issue before the merge. `josecelano-bot` created issue #3263;
+  the specification moved from `docs/issues/drafts/2003-reviewer-allowlist-for-pr-review/` to
+  `docs/issues/open/3263-2003-reviewer-allowlist-for-pr-review/`. The bot's account could not set
+  the issue type or link the issue under #2003; both are left to the maintainer.
 
 ## Acceptance Criteria
 
