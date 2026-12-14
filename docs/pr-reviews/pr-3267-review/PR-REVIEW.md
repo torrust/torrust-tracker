@@ -48,6 +48,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F2 | review-finding:pr-3267-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3267-f3 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3267-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3267-f5 | coderabbitai[bot] | Minor (inferred) | maintainability | RE_RAISE_OF:F3 | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -103,10 +104,24 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r4914482342
 
+### F5 - The final increment's commit still has no maintainer review gate
+
+- PR number: 3267
+- Source review ID: 6332494747
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r4914506048
+- Concern: In its answer to the F3 reply the reviewer withdrew the request for a maintainer review before every T3 to T9 commit, and said the paragraph still lacks the gate the `create-issue` skill asks for: maintainer review before the commit of the final increment.
+- Solution: The paragraph under the Commit Points table now says the session stops for maintainer review before it commits the final increment of each pull request, and so before the final verification, the push and the pull request. The earlier local commits stay.
+- Current-tree verification: Read lines 223-224 of `.claude/skills/create-issue/SKILL.md` ("Stop for maintainer review after the final increment before final verification, commit, or pull request") and the paragraph under the Commit Points table in the spec.
+- Resolution reference: docs(issues): gate the final increment's commit on maintainer review in the BEP 21 draft spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
 ## Processing Log
 
 - 2026-12-14 14:19 UTC - Started audit. Recorded round 1 (F1 to F4) from CodeRabbit review 6332316471, before any reply. The threads are `OPEN` and the reply URLs are `NA` until the fix is pushed and the replies are posted. A review from `claude[bot]` (6332158916) is on the pull request; that login is not a listed reviewer, so it was not processed and the maintainer was told.
 - 2026-12-14 14:25 UTC - Pushed the round 1 fix and the audit, then replied on the four threads and resolved F1, F2 and F3. The F4 thread was already resolved when the threads were listed after the replies (not by this session). Recorded the reply URLs and the thread states.
+- 2026-12-14 14:29 UTC - Round 2: CodeRabbit review 6332494747 answered the F3 reply and re-raised the commit gate for the final increment (F5). Fixed in the spec. The F3 thread shows as resolved; the F5 reply goes on the same thread after the push, and its URL is `NA` until then.
 
 ## Completion Rules
 
