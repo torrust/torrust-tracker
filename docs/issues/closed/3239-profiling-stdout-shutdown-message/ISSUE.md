@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: done
 priority: p3
 epic: null
 github-issue: 3239
-spec-path: docs/issues/open/3239-profiling-stdout-shutdown-message/ISSUE.md
+spec-path: docs/issues/closed/3239-profiling-stdout-shutdown-message/ISSUE.md
 branch: "3239-profiling-stdout-shutdown-message-spec"
-related-pr: 3225
-last-updated-utc: "2026-12-11 20:25"
+related-pr: 3245
+last-updated-utc: "2026-12-14 09:30"
 semantic-links:
   skill-links:
     - create-issue
@@ -190,7 +190,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Manual verification scenarios executed and recorded in `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Implementation completion review recorded (retrospective or progress-log reason)
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -201,6 +201,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-11 19:24 UTC - Claude Code (Claude Sonnet 5.5) - Implemented: executable tests seen red, the fix, the docs and the final recheck - [manual-verification-evidence.md](manual-verification-evidence.md) V2 and V3
 - 2026-12-11 19:25 UTC - Claude Code (Claude Sonnet 5.5) - Implementation completion review: no retrospective needed; the work matched the spec with no invalidated assumption or design change. `linter all` exits 0; the two new tests and the 84 `console` unit tests of the tracker library pass; the pre-push hook runs when the branch is pushed
 - 2026-12-11 20:25 UTC - Claude Code (Claude Sonnet 5.5) - Test placement (recorded as the spec asks): the tests live in `packages/e2e-tools/tests/profiling_output.rs` with their own small spawn code because `CARGO_BIN_EXE_profiling` exists only for tests of the `torrust-tracker-e2e-tools` package, and the root crate's `tests/common/native_tracker` module is not reachable from another package; it also owns a tracker workspace, a health probe and shutdown by signal, none of which a one-second self-terminating run needs
+- 2026-12-14 09:30 UTC - Claude Code (Claude Sonnet 5.5) - Implementation PR 3245 merged and issue 3239 closed on 2026-12-14; moved the spec from open to closed and set `status: done` and `related-pr: 3245` (the specification PRs were 3225 and 3240)
 
 ## Acceptance Criteria
 
