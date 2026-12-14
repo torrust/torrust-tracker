@@ -105,7 +105,7 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 - Current-tree verification: `git grep -n -E "between (.fork. and .exec.|fork and exec)" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test` finds nothing in the spec or the evidence; V4 states the one recorded observation and why the empty command lines prove nothing.
 - Resolution reference: docs(issues): [#3171] report only the child states the diagnostic recorded
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_PENDING_F4
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4921030080
 
 ### F5 - Distinguish permission from the thread's resolved state
 
@@ -118,7 +118,7 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 - Current-tree verification: `grep -n "viewerCanResolve" docs/pr-reviews/pr-3289-review/PR-REVIEW.md` shows the template rule and the log entry that says this account did not resolve F1-F3; the Findings table records them as RESOLVED.
 - Resolution reference: N/A
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_PENDING_F5
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4921030455
 
 ### F6 - Record a verification that checks both runs
 
@@ -131,7 +131,7 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 - Current-tree verification: `awk '/^# T1 run/{r=$4} /DIAG3171/{n[r]++} END{for(k in n)print k,n[k]}' docs/issues/open/3171-2392-flaky-udp-listener-release-test/evidence/t1-holder-output.txt | sort` prints `A 5` and `B 4`.
 - Resolution reference: docs(pr-reviews): [#3171] record review round 2 of PR 3289
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_PENDING_F6
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4921030893
 
 ## Processing Log
 
