@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/repository-records-over-github-comments/ISSUE.md
 branch: "agents-md-source-of-truth-rule-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 18:09"
+last-updated-utc: "2026-12-14 19:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -276,7 +276,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Implementation completed
 - [x] Automatic verification completed (`linter all`)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Spec progress is up to date before each commit
@@ -293,26 +293,27 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-09 16:11 UTC - Claude Code (Claude Fable 5.2) - Maintainer decisions in the session, after the spec review: the rule stays item 9 (no change), and the ADR's "Authority and terminology" section is amended in place instead of stating a reading of "standard interfaces" here; added T4, AC7 and the amendment text - this file
 - 2026-12-09 16:34 UTC - Claude Code (Claude Fable 5.2) - Review round 6, approved by the maintainer beyond the five-round limit: T3 runs on the implementation branch, the proposed ADR text links to policy 9, and the M3 search finds a phrase wrapped across lines (three CodeRabbit findings) - `docs/pr-reviews/pr-3166-review/PR-REVIEW.md`
 - 2026-12-09 20:16 UTC - Claude Code (Claude Sonnet 5.5) - Implemented T1 (policy 9 in `AGENTS.md`), T2 (one sentence in `docs/agents/orchestration.md`) and T4 (amendment of the AI agent context ADR, with banner and `Amendments` entry) as three commits; ran T3 and manual scenarios M1 to M3 and recorded them in `manual-verification-evidence.md`. Deviations: M2 ran on the PR 3166 review comment that this work acted on, because no past EPIC comment with a decision was found; the spec stays in `docs/issues/drafts/` and the "spec move to `open/`" part of the T3 commit point is not done, because the move needs a GitHub issue number and none exists. No retrospective: the one design change (amend the ADR) was decided during the spec review and is already in the spec, and the two deviations are recorded here and in the evidence. Acceptance criteria are left unchecked for the task reviewer - `manual-verification-evidence.md`
+- 2026-12-14 19:20 UTC - Claude Code (Claude Sonnet 5.5) - Ticked AC1 to AC7 at the maintainer's request, after checking each against `torrust/develop`: policy 9 has the four points and the live-state list (AC1, AC2, V1); it links the ADR and repeats no table (AC3); `orchestration.md` limits GitHub interfaces to live state (AC4); the rule text appears only in `AGENTS.md`, apart from this spec and the later audit record of PR 3226 (AC5, V3 plus a rerun of the text search); the merge of PR 3213 changed five files, all in this repository, and `torrust-ai` has no commit or text for the rule (AC6); the ADR has the banner, the extended tier 1, the policy link and the `Amendments` entry, and its decision, date and alternatives are unchanged (AC7). The check was made by the implementing agent, not by an independent task reviewer, so "Reviewer validated acceptance criteria" and the completion-review checkpoint stay unticked. Policy 9 gained a sentence on session-given maintainer decisions after PR 3213; it does not affect these criteria - this file
 
 ## Acceptance Criteria
 
-- [ ] AC1: `AGENTS.md` "Engineering Policies" has a new item that states the four points: repository
+- [x] AC1: `AGENTS.md` "Engineering Policies" has a new item that states the four points: repository
   first and authoritative, missing decisions recorded in the repository first, live-state
   exception, query order.
-- [ ] AC2: The item names live state explicitly (assignment, labels, CI, review-thread state,
+- [x] AC2: The item names live state explicitly (assignment, labels, CI, review-thread state,
   `ACK` comments and `ACK` waivers, merge state), so it does not contradict `merge-pull-request`,
   `wait-for-pr-review` or `process-pr-review`.
-- [ ] AC3: The item links the AI agent context ADR and does not repeat its tables.
-- [ ] AC4: `docs/agents/orchestration.md` no longer lists "GitHub interfaces" as authoritative
+- [x] AC3: The item links the AI agent context ADR and does not repeat its tables.
+- [x] AC4: `docs/agents/orchestration.md` no longer lists "GitHub interfaces" as authoritative
   without the decisions versus live-state distinction.
-- [ ] AC5: Outside this spec, no skill, agent or doc repeats the rule text; a skill that needs it links to the policy. This spec keeps the proposed text under "Proposed rule" as the historical proposal and is exempt; it is not removed when the rule lands in `AGENTS.md`.
-- [ ] AC6: No file in `torrust-ai` or the maintainer's personal instructions is edited by this work.
-- [ ] AC7: The AI agent context ADR says, in "Authority and terminology", that "standard interfaces"
+- [x] AC5: Outside this spec, no skill, agent or doc repeats the rule text; a skill that needs it links to the policy. This spec keeps the proposed text under "Proposed rule" as the historical proposal and is exempt; it is not removed when the rule lands in `AGENTS.md`.
+- [x] AC6: No file in `torrust-ai` or the maintainer's personal instructions is edited by this work.
+- [x] AC7: The AI agent context ADR says, in "Authority and terminology", that "standard interfaces"
   means interface definitions and that content existing only on a hosting platform ranks below
   tracked repository knowledge; it links to policy 9 for live state without repeating the list, and
   it carries an `Amendments` entry and a banner. Its decision, date and alternatives are unchanged.
-- [ ] `linter all` exits with code `0`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] `linter all` exits with code `0`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
@@ -332,15 +333,15 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 ### Acceptance Verification
 
-| AC ID | Status (`TODO`/`DONE`) | Evidence |
-| ----- | ---------------------- | -------- |
-| AC1   | TODO                   | {PR}     |
-| AC2   | TODO                   | M1       |
-| AC3   | TODO                   | {PR}     |
-| AC4   | TODO                   | {PR}     |
-| AC5   | TODO                   | M3       |
-| AC6   | TODO                   | {PR}     |
-| AC7   | TODO                   | {PR}     |
+| AC ID | Status (`TODO`/`DONE`) | Evidence                                        |
+| ----- | ---------------------- | ----------------------------------------------- |
+| AC1   | DONE                   | PR 3213 (`AGENTS.md` policy 9)                  |
+| AC2   | DONE                   | M1                                              |
+| AC3   | DONE                   | PR 3213 (ADR link, no tables)                   |
+| AC4   | DONE                   | PR 3213 (`orchestration.md`)                    |
+| AC5   | DONE                   | M3                                              |
+| AC6   | DONE                   | PR 3213 (5 files, none outside this repository) |
+| AC7   | DONE                   | PR 3213 (ADR banner, tier 1, `Amendments`)      |
 
 ## Risks and Trade-offs
 
