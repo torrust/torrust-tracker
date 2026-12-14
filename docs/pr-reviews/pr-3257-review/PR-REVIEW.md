@@ -84,12 +84,13 @@ the commit `docs(issues): [#3175] say in the #3163 spec that the ip spec is arch
 - Current-tree verification: the two sections of this record equal the same sections of `docs/templates/PR-REVIEW-TEMPLATE.md`, compared by a script that extracts each section from both files.
 - Resolution reference: docs(pr-reviews): [PR 3257] add finding F2 and restore the template sections
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3257#discussion_r4912102246
 
 ## Processing Log
 
 - 2026-12-14 10:59 UTC - Started audit. Added F1 (CodeRabbit, review 6329224821, a review-body finding outside the diff). It has no thread; the skill asks for a reply only on resolvable threads, so no PR comment is posted for it. The CodeRabbit issue comment 7696259570 is its walkthrough and holds no finding.
 - 2026-12-14 11:10 UTC - Added F2 (CodeRabbit, review 6329415406) before the reply; the fix is in the same commit, because the fix is this record.
+- 2026-12-14 11:14 UTC - The F2 fix and row were pushed (head after `docs(pr-reviews): [PR 3257] add finding F2 and restore the template sections`); replied to F2, recorded the reply URL, and `josecelano-bot` resolved its thread. A GraphQL refresh shows no unresolved review thread on the pull request.
 
 ## Completion Rules
 
