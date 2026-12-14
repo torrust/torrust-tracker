@@ -93,6 +93,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 - 2026-12-14 09:56 UTC - Started audit before the first reply. Review 6328091038 by `claude[bot]` is not from a listed reviewer account and was not processed; the maintainer is told (the same exclusion this pull request's draft specifies, and the conflict it describes). The CodeRabbit issue comment 7694385869 is its walkthrough and holds no finding. Round 1: CodeRabbit review 6328171397, findings F1 to F3, all fixed in the draft spec.
 - 2026-12-14 10:00 UTC - Pushed the round 1 fixes (`c4ca80138`), replied to F1 to F3 and recorded the reply URLs; the threads are resolved after the validator runs.
+- 2026-12-14 10:45 UTC - The maintainer answered the draft's open questions; the spec now records them as Decisions, and its folder is renamed to `docs/issues/drafts/2003-reviewer-allowlist-for-pr-review/` (parent EPIC #2003). The F1 to F3 entries above name the path and the text as they were in round 1: the Copilot condition is now decision 3, the list each record applied is the `Reviewer List` of decision 7, and the late unlisted review is covered by decision 4 (the poller's result) instead of a manual listing. No finding is reopened.
 
 ## Completion Rules
 
