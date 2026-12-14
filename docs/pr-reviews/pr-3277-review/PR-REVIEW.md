@@ -51,10 +51,10 @@ F4 to F7 are the four findings of CodeRabbit's review 6337885853 (`COMMENTED`), 
 | F1 | review-finding:pr-3277-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3277-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3277-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
-| F4 | review-finding:pr-3277-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3277-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3277-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3277-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F4 | review-finding:pr-3277-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3277-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3277-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3277-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -108,7 +108,7 @@ F4 to F7 are the four findings of CodeRabbit's review 6337885853 (`COMMENTED`), 
 - Current-tree verification: The second paragraph of D7 and AC3 in `docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md`.
 - Resolution reference: docs(issues): [#2003] keep a tick as verified for legacy copies in the acceptance-criteria guard draft
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4918919600
 
 ### F5 - Send a specification closed without being done to the rule of D7
 
@@ -121,7 +121,7 @@ F4 to F7 are the four findings of CodeRabbit's review 6337885853 (`COMMENTED`), 
 - Current-tree verification: The T4 row of the Implementation Plan in the same file.
 - Resolution reference: docs(issues): [#2003] send non-done specs to the rule of d7 in the archive step of the guard draft
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4918920038
 
 ### F6 - Treat a marked criterion as settled in the archive step
 
@@ -134,7 +134,7 @@ F4 to F7 are the four findings of CodeRabbit's review 6337885853 (`COMMENTED`), 
 - Current-tree verification: The T4 row of the Implementation Plan in the same file.
 - Resolution reference: docs(issues): [#2003] treat marked criteria as settled in the archive step of the guard draft
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4918920038
 
 ### F7 - Remove the closed copy before the move of M1
 
@@ -147,10 +147,11 @@ F4 to F7 are the four findings of CodeRabbit's review 6337885853 (`COMMENTED`), 
 - Current-tree verification: The M1 row of Manual Verification Scenarios in the same file.
 - Resolution reference: docs(issues): [#2003] remove the closed copy first in the baseline of m1 of the guard draft
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4918920512
 
 ## Processing Log
 
 - 2026-12-14 19:07 UTC - Started audit. Review 6337619096 (coderabbitai[bot], `COMMENTED`, submitted 2026-12-14 19:03 UTC on the head commit `docs(issues): [#2003] draft the spec of a check for acceptance criteria before a spec is archived`) has three inline findings, recorded as F1 to F3. Each is fixed in its own commit, not yet pushed; the threads are open and have no reply yet, so the rows say `OPEN` and the reply URLs say `N/A`. Review 6337493313 by `claude[bot]` (18:56 UTC) carries no finding: its body only says that automated review is disabled for a pull request from a fork. Comment 7710360591 by `coderabbitai[bot]` (18:56 UTC) is its summary and carries no finding.
 - 2026-12-14 19:12 UTC - Round 1 pushed at 19:10 UTC (head `docs(pr-reviews): [#2003] record round 1 in the review audit of PR #3277`): the three fix commits, a timestamp commit and this record. Replied on the three threads of F1 to F3 after the push and resolved them; the rows now say `RESOLVED` and carry the reply URLs.
 - 2026-12-14 19:24 UTC - Round 2. Review 6337885853 (coderabbitai[bot], `COMMENTED`, submitted 19:19 UTC on the head commit `docs(pr-reviews): [#2003] record the replies of round 1 in the review audit of PR #3277`, pushed at 19:14 UTC) has four findings in three inline comments, recorded as F4 to F7. Each is fixed in its own commit, and AC3 is aligned with F4 in the timestamp commit; nothing is pushed yet, the threads are open and have no reply, so the rows say `OPEN` and the reply URLs say `N/A`. Reviews 6337761115, 6337761625 and 6337762189 by `josecelano-bot` are the round 1 replies.
+- 2026-12-14 19:28 UTC - Round 2 pushed (head `docs(pr-reviews): [#2003] record round 2 in the review audit of PR #3277`): the four fix commits, the AC3 commit and this record. Replied on the three threads after the push, one reply for F5 and F6, and resolved them; the rows now say `RESOLVED` and carry the reply URLs.
