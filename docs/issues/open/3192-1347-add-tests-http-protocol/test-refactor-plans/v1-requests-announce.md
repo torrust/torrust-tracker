@@ -3,15 +3,17 @@ doc-type: file-test-plan
 issue: 3192
 package: torrust-tracker-http-protocol
 target-file: packages/http-protocol/src/v1/requests/announce.rs
-status: proposed
-last-updated-utc: "2026-12-09 18:47"
+status: done
+last-updated-utc: "2026-12-14 19:12"
 ---
 
 # `v1/requests/announce.rs` File Test Plan
 
 Follow the shared [guidance](README.md). Ledger row 1. This record covers the parse side (slice S1); the
 client side (`AnnounceBuilder`, `Display for Announce`, `Display` of `Event` and `Compact`) is listed
-below and gets its own decision section when S2 starts. Status: **waiting for gate 1**.
+below and gets its own decision section when S2 starts. Status: **parse side done**: the maintainer approved this record on 2026-12-14
+(gate 1), with the renames, and the completed parse side on 2026-12-14 (gate 2); the sections up to the questions are the
+approved plan, and the deviations found after the rebase are in [Amendments](#amendments-after-the-rebase-2026-12-14).
 
 ## Current State
 
@@ -59,6 +61,89 @@ kept because it protects a state the examples miss: replacing `index + 2 >= byte
 1. Is renaming the 7 `should_*` tests (names only) in scope for this record, or should names wait?
 2. Is it right to leave `numwant=+1` to #3173 instead of testing it with the other integers?
 
-## Results
+## Amendments After The Rebase (2026-12-14)
 
-To be written after gate 1.
+The branch was rebased on `torrust/develop` `8d788161f` before any test was written; `develop` had moved 487
+commits. Three merged fixes changed what this file does:
+
+- **#3187 (`event=` as no event)** added a test for `event=` and `event=empty`, so line 288 of the plan is now
+  covered by its owner. The `Event` row keeps only `stopped` and `completed`, as planned.
+- **#3173 (`numwant`)** and **#3169 (`port=0`)** are closed. With #3173 merged, `numwant` has no other owner, so
+  the F5 cases `+5` and `005` were added to its existing `rstest` (this answers question 2 the other way: the
+  reason to wait was that #3173 was open).
+- **#3198 (percent escapes)** moved the escape check of `ip` into `percent_encoding::check_percent_escapes`, which
+  reads with `bytes.get(..)` and cannot panic. The mutant named in the property decision no longer exists, and the
+  parse path of this file has no indexing, `unwrap` or `panic!` left. **The never-panics property is therefore
+  not added here**: it would protect no state that the examples miss. The S1 property "parsers never panic" moves
+  to the files that parse arbitrary text, `query.rs` and `percent_encoding.rs` (ledger rows 2 and 3), and is
+  decided in their records.
+
+Re-measured on the rebased branch before the tests: `announce.rs` 524 / 597 lines, package 1,537 / 1,778 lines
+(86.45%).
+
+## Results (2026-12-14)
+
+Toolchains: stable Rust 1.100.1 for tests and coverage, `cargo-llvm-cov` 0.9.1, nightly rustfmt 1.12.0
+(2026-12-08).
+
+| Measure | Before | After |
+| --- | ---: | ---: |
+| Unit tests of the package (`--lib`) | 144 | 164 |
+| `announce.rs` lines | 524 / 597 | 502 / 562 (the merged failure tests are shorter) |
+| Package unit-only lines | 1,537 / 1,778 (86.45%) | 1,515 / 1,743 (86.92%) |
+| Package unit-only regions | 1,718 / 1,963 (87.52%) | 1,690 / 1,927 (87.70%) |
+| Package unit-only functions | 212 / 257 (82.49%) | 212 / 255 (83.14%) |
+
+Every parse-side line of the plan is covered. The uncovered lines left are the S2 groups (`NumberOfBytes::get`,
+the `Display` impls and the builder setters) and the unreachable `panic!` arm of the test helper.
+
+### Mutation Sample (11 mutants, each applied alone, the file restored and checked with `cmp`)
+
+| Mutant | Result | Killed by |
+| --- | --- | --- |
+| M1 `stopped` parses as `Completed` | killed | the event `rstest`, case `stopped` |
+| M2 `compact=1` parses as `NotAccepted` | killed | the compact `rstest`, case `1` |
+| M3 query `failure reason` prefix changed | killed | the malformed-query `failure reason` test |
+| M4 announce `failure reason` prefix changed | killed | the rejected-announce `failure reason` test |
+| M5 `port` refuses a leading `+` | killed | the port F5 `rstest`, case `+6881` |
+| M6 byte counts refuse leading zeros | killed | the three cases of `it_should_accept_leading_zeros` |
+| M7 a missing `info_hash` named `peer_id` | killed | the missing-param `rstest` and the existing message test |
+| M8 an invalid `event` named `compact` | killed | the optional-param `rstest` and the existing message test |
+| M9 an invalid `info_hash` echoes no value | killed | the `info_hash` test and the existing message test |
+| M10 a missing `port` named `peer_id` | killed | the missing-param `rstest`, case `port`; **survived the old tests** |
+| M11 an invalid `compact` named `event` | killed | the optional-param `rstest`, case `compact`; **survived the old tests** |
+
+M10 and M11 prove the refactor of the `is_err()` tests: the old tests passed whatever error was returned.
+
+## Prose-First AAA Review (every added or changed test)
+
+Temporary prose per test was written and compared with the code; the code expresses it. Every test builds its
+query inline, so the one causal param is visible in the Arrange, the Act is `Announce::try_from` (through
+`parse_announce`, a named action with no logic) or `Error::from`, and the expected value is a literal.
+
+| Test | Arrange (the one causal state) | Act | Assert (literal, independent) | Outcome |
+| --- | --- | --- | --- | --- |
+| `it_should_fail_naming_the_mandatory_param_that_is_missing` (3 cases) | a query without that one param | `parse_announce` | `MissingParam` with that name | clean |
+| `it_should_fail_if_the_info_hash_param_does_not_decode_to_20_bytes` | a 23-byte `info_hash` | `parse_announce` | `InvalidInfoHashParam` with the name and the raw value | clean |
+| `it_should_fail_if_the_peer_id_param_does_not_decode_to_20_bytes` | a 21-byte `peer_id` | `parse_announce` | `InvalidPeerIdParam` with the name and the raw value | clean |
+| `it_should_fail_if_the_port_param_is_not_a_16_bit_unsigned_integer` | `port=INVALID_PORT_VALUE` | `parse_announce` | `InvalidParam` for `port` with the value | clean |
+| `it_should_fail_naming_the_optional_param_and_the_value_that_is_invalid` (5 cases) | one invalid optional param | `parse_announce` | `InvalidParam` with that name and value | clean |
+| `it_should_parse_each_event_word_as_its_event` (3 cases) | `event=<word>` | `parse_announce` | `Some(Event::…)` | clean |
+| `it_should_parse_the_compact_param` (2 cases) | `compact=1` or `0` | `parse_announce` | `Some(Compact::…)` | clean |
+| `it_should_accept_a_port_with_a_leading_plus_sign_or_leading_zeros` (2 cases) | `port=+6881` or `06881` | `parse_announce` | port `6881` | clean |
+| `it_should_read_a_plus_sign_in_the_info_hash_param_as_the_byte_0x2b` | 19 `a` and a `+` | `parse_announce` | the info-hash `61…612b` | clean |
+| `it_should_accept_a_leading_plus_sign`, `it_should_accept_leading_zeros` (3 cases each) | `+16384`, `0016384` | `announce_with` (existing helper) | `NumberOfBytes::new(16_384)` | clean |
+| numwant `rstest`, new cases `a_leading_plus_sign`, `leading_zeros` | `+5`, `005` | existing test | `5` | clean |
+| `it_should_give_a_malformed_query_the_failure_reason_of_an_invalid_request` | the query `info_hash=a=b` | `Error::from` | the whole literal text | clean |
+| `it_should_give_a_rejected_announce_the_failure_reason_of_an_invalid_announce_request` | `MissingParams` | `Error::from` | the whole literal text | clean |
+| the 7 renamed `it_should_*` tests | unchanged | unchanged | unchanged | names only; each Act is one visible call, so no markers were needed |
+
+Test smells found and fixed while writing: a first draft of the `+` test used 19 `%2B` escapes and a `+`, which
+hid the one causal byte among escapes; it was rewritten with 19 `a`.
+
+## Validation
+
+`cargo test -p torrust-tracker-http-protocol` (164 unit tests and the 12 + 2 doctests passed);
+`cargo +nightly fmt --all -- --check`; `cargo clippy -p torrust-tracker-http-protocol --all-targets` (no
+warnings); `git diff --check`; the pre-commit gate at commit; unit-only coverage before and after in the table
+above.

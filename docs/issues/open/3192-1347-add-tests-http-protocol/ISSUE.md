@@ -9,7 +9,7 @@ github-issue: 3192
 spec-path: docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md
 branch: "3192-1347-add-tests-http-protocol-announce-parsing"
 related-pr: null
-last-updated-utc: "2026-12-11 21:10"
+last-updated-utc: "2026-12-14 19:12"
 semantic-links:
   skill-links:
     - create-issue
@@ -333,7 +333,7 @@ States: `PENDING`, `IN_PROGRESS`, `BLOCKED`, `DONE`. Unit-only lines are the bas
 
 | Order | Source module | Rank | Slice | Unit-only lines | Initial hypothesis | State |
 | ---: | --- | ---: | --- | ---: | --- | --- |
-| 1 | `v1/requests/announce.rs` (the whole file: the parse side in S1, `AnnounceBuilder` and `Display` in S2) | 1 | S1, S2 | 459 / 533 | Test candidate (74 lines); property candidate; findings F4, F5 | IN_PROGRESS (S1 record waiting for gate 1) |
+| 1 | `v1/requests/announce.rs` (the whole file: the parse side in S1, `AnnounceBuilder` and `Display` in S2) | 1 | S1, S2 | 459 / 533 | Test candidate (74 lines); property candidate; findings F4, F5 | IN_PROGRESS (S1 parse side done; S2 part pending) |
 | 2 | `v1/query.rs` | 1 | S1 | 155 / 155 | Review breadth (empty segments, `=` in a value, duplicates); property candidate (never panics); finding F5 | PENDING |
 | 3 | `percent_encoding.rs` | 1 | S1 | 49 / 49 | Review breadth; property candidate (round trip); finding F1 | PENDING |
 | 4 | `v1/requests/scrape.rs` | 1 | S2 | 98 / 103 | Test candidate (error conversion); breadth of the cap; owner of the over-cap policy is PR #3143 | PENDING |
@@ -377,6 +377,8 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 
 - 2026-12-09 16:11 UTC - Claude Code (Opus 5.5) - PR #3161 merged (`5a4e51ff0`) after review rounds 2 and 3 (CodeRabbit, F7 to F13, audit in `docs/pr-reviews/pr-3161-review/PR-REVIEW.md`) and the maintainer's ACK on `108497b6e`. Created GitHub issue #3192 and moved the spec from `docs/issues/drafts/1347-add-tests-http-protocol/` to `docs/issues/open/3192-1347-add-tests-http-protocol/`; updated `status` (planned), `github-issue`, `spec-path`, `branch`, the checkpoints, the slice table and the `<n>` placeholders. Added the EPIC row and the Remaining Package Needs note. The issue's Type (Task) and its sub-issue link under #1347 need the maintainer.
 - 2026-12-09 18:47 UTC - Claude Code (Opus 5.5) - PR #3193 merged (`789a8c815`); S0 is done. Slice S1 started on `3192-1347-add-tests-http-protocol-announce-parsing`. Re-measured unit-only coverage at `789a8c815`: unchanged (1,221 / 1,500 lines). Re-checked the owner specs: #3181 merged (issue #3198), #3167 merged (issue #3187, decision B), #3182 and #3183 still open as draft spec PRs. Wrote T2 (`test-refactor-plans/README.md`) and the decision record for ledger row 1 (`v1-requests-announce.md`); it now waits for the maintainer (gate 1).
+- 2026-12-14 11:47 UTC - Claude Code (Opus 5.5) - The maintainer approved the `v1-requests-announce.md` record (gate 1) with the seven renames. Rebased S1 on `torrust/develop` `8d788161f` (487 commits; #3187, #3198, #3173 and #3169 had merged). Applied the parse side: 20 tests added or tightened, every planned parse-side line covered, 11 mutants killed (two of them survive the old `is_err()` tests). Deviations, recorded in the record: `numwant` gets the F5 cases because #3173 is closed, and the never-panics property is not added to this file because #3198 left its parse path with no panic site; the property moves to the `query.rs` and `percent_encoding.rs` records. Waiting for the completed-file review (gate 2).
+- 2026-12-14 19:12 UTC - Claude Code (Opus 5.5) - The maintainer approved the completed parse side of `v1/requests/announce.rs` (gate 2); committed as its per-file commit. Next: the `query.rs` record (ledger row 2).
 
 ## Open Design Questions
 
