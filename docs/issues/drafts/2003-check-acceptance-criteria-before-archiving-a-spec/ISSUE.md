@@ -289,8 +289,10 @@ Conventional Commit message with the narrow affected scope, and sign every commi
       not-applicable marker of D3 with a reason.
 - [ ] AC4: A change that only modifies a specification already under `docs/issues/closed/` is not
       checked (if D5 is answered (a)).
-- [ ] AC5: The check runs in the pre-commit gate and in a CI job that is required for pull
-      requests, and a failure there fails the gate or the job.
+- [ ] AC5: The check runs in the pre-commit gate and in the `Docs Lint` job, which runs on every
+      pull request, and a failure there fails the gate or the job. No ruleset change is part of
+      this issue: by the decision of #2525 recorded in `docs/github-rulesets.md` no status check is
+      required, and a failing job is seen by the maintainer before the ACK.
 - [ ] AC6: `open-pull-request` and `cleanup-completed-issues` say who ticks the acceptance
       criteria, at which step, and what to do when they are found unticked; `implement-task` and
       `review-task` agree with them.
@@ -342,6 +344,9 @@ None planned.
 
 ## Risks and Trade-offs
 
+- **The CI job is advisory.** No status check is required in this repository (#2525), so a red
+  `Docs Lint` does not block a merge by itself. Mitigation: the pre-commit gate fails first on the
+  author's machine, and the maintainer's ACK follows the checks.
 - **Boxes ticked only to pass the check.** A check on boxes cannot see whether the evidence is
   real. Mitigation: T4 keeps the ticking with the task reviewer, not the implementer or the
   archiver, and D6 (b) is available if this happens.
