@@ -46,6 +46,8 @@ Round 1, on the head `docs(issues): [#3268] record the verification and the prog
 
 Round 2, on the head `docs(pr-reviews): [#3268] record the replies of review round 1 of PR 3275`: CodeRabbit review 6336694222 (two inline threads on this audit, both valid).
 
+Round 3, on the head `docs(pr-reviews): [#3268] correct the account reason and the verification command of the audit of PR 3275`: CodeRabbit review 6336837590 holds one pre-merge check about this audit file (no inline thread). The reviews 6336755886 and 6336807735 of CodeRabbit have an empty body and no finding.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3275-f1 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
@@ -54,6 +56,7 @@ Round 2, on the head `docs(pr-reviews): [#3268] record the replies of review rou
 | F4 | review-finding:pr-3275-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3275-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3275-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3275-f7 | coderabbitai[bot] | Suggestion | other | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -135,12 +138,26 @@ Round 2, on the head `docs(pr-reviews): [#3268] record the replies of review rou
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3275#discussion_r4917925308
 
+### F7 - The audit record is out of scope of the pull request
+
+- PR number: 3275
+- Source review ID: 6336837590
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3275#pullrequestreview-6336837590
+- Concern: The failed pre-merge check "Out of Scope Changes" asks to remove `docs/pr-reviews/pr-3275-review/PR-REVIEW.md` from the pull request, or to state in the description which requirement of #3268 or #2387 it implements.
+- Solution: The file stays: `process-pr-review` requires an audit record for every pull request, as for PR 3270. It implements no requirement of #3268 or #2387, and the pull request description now says so. The diff does not change.
+- Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/3275 --jq '.body|contains("review audit that")'` prints `true`.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3275#issuecomment-7709328874
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3275#issuecomment-7709328874
+
 ## Processing Log
 
 - 2026-12-14 17:58 UTC - Started audit before the first reply. Review 6336427463 by `coderabbitai[bot]` has four inline findings (F1 to F4), all valid. Review 6336307261 by `claude[bot]` is not from a listed reviewer account, holds no finding and has no row.
 - 2026-12-14 18:01 UTC - Pushed the round 1 fixes (`docs(issues): [#3268] correct the inventory, the verification evidence and the catalogue after review round 1`), replied to F1 to F4, recorded the reply URLs and resolved the four threads. F1: the marker points at `EPIC.md` instead of the suggested `issue: #3268`, with the reason in the reply.
 - 2026-12-14 18:11 UTC - Round 2: CodeRabbit review 6336694222 on `docs(pr-reviews): [#3268] record the replies of review round 1 of PR 3275`, findings F5 and F6, both valid. Correction of the first entry above: the account of `claude[bot]` is not a reason for leaving its review out; it has no row because its body holds no finding (F5). F6: the verification command of F2 is corrected in its detail entry.
 - 2026-12-14 18:14 UTC - Pushed the round 2 fixes (`docs(pr-reviews): [#3268] correct the account reason and the verification command of the audit of PR 3275`), replied to F5 and F6 and recorded the reply URLs; GitHub shows the six threads resolved.
+- 2026-12-14 18:19 UTC - Round 3: CodeRabbit review 6336837590 on `docs(pr-reviews): [#3268] correct the account reason and the verification command of the audit of PR 3275`, one pre-merge check, row F7. The description of the pull request was edited and the conversation response posted (the fix is outside the repository tree). The reviews 6336755886 and 6336807735 have an empty body.
 
 ## Completion Rules
 
