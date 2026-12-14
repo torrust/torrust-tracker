@@ -52,12 +52,12 @@ Round 1, on the head `docs(issues): [#1166] record the merged spec and the draft
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3276-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3276-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3276-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3276-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3276-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3276-f6 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3276-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3276-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3276-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3276-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3276-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3276-f6 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -72,7 +72,7 @@ Round 1, on the head `docs(issues): [#1166] record the merged spec and the draft
 - Current-tree verification: `grep -n 'Keep the refusal visible' docs/issues/drafts/request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md` finds the scope item; `grep -n 'AC2'` on the same file shows the `DEBUG` criterion.
 - Resolution reference: docs(issues): [#1166] fix the six findings of review round 1 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918081078
 
 ### F2 - SI-2 expects one DEBUG record per refused packet
 
@@ -85,7 +85,7 @@ Round 1, on the head `docs(issues): [#1166] record the merged spec and the draft
 - Current-tree verification: `grep -n 'exactly one refusal record' docs/issues/drafts/request-log-levels-si-2-udp-refusals-at-debug/ISSUE.md` finds AC2.
 - Resolution reference: docs(issues): [#1166] fix the six findings of review round 1 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918081495
 
 ### F3 - SI-3 AC3 ignores the payload of a successful send
 
@@ -98,7 +98,7 @@ Round 1, on the head `docs(issues): [#1166] record the merged spec and the draft
 - Current-tree verification: `grep -n 'With the threshold at' docs/issues/drafts/request-log-levels-si-3-udp-per-request-warnings/ISSUE.md` finds AC3; `grep -n 'payload of a successful send'` finds the Out of Scope item.
 - Resolution reference: docs(issues): [#1166] fix the six findings of review round 1 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918081885
 
 ### F4 - SI-7 M1 expects each counter to increase by one
 
@@ -111,7 +111,7 @@ Round 1, on the head `docs(issues): [#1166] record the merged spec and the draft
 - Current-tree verification: `grep -n '^| M1 ' docs/issues/drafts/request-log-levels-si-7-http-request-metrics/ISSUE.md` shows the new expected result.
 - Resolution reference: docs(issues): [#1166] fix the six findings of review round 1 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918082317
 
 ### F5 - The commands of section V1 of the #1166 evidence are not repeatable
 
@@ -124,7 +124,7 @@ Round 1, on the head `docs(issues): [#1166] record the merged spec and the draft
 - Current-tree verification: `grep -c 'send.py`)' docs/issues/open/1166-review-tracing-levels/manual-verification-evidence.md` prints 1 (the note); `grep -c '(20 times)'` prints 0; `grep -c 'curl \.\.\.'` prints 0.
 - Resolution reference: docs(issues): [#1166] fix the six findings of review round 1 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918082855
 
 ### F6 - SI-8 has no scenario that produces the ERROR record of its AC1
 
@@ -137,4 +137,4 @@ Round 1, on the head `docs(issues): [#1166] record the merged spec and the draft
 - Current-tree verification: `grep -n '^| M2 ' docs/issues/drafts/request-log-levels-si-8-close-out/ISSUE.md` shows the scenario.
 - Resolution reference: docs(issues): [#1166] fix the six findings of review round 1 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918082855
