@@ -128,7 +128,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3252#discussion_r4912152045
 - Concern: After the AC1 fix, line 149 (Regression Test Strategy) still said the helper must not read past the limit, and the T2 row said the read stops past the limit, both conflicting with AC1, which lets the client read one byte further to detect the overflow.
 - Solution: Both lines now say at most the limit's bytes are retained, the read stops at the first byte beyond the limit, and a body of exactly the limit is accepted.
-- Current-tree verification: `grep -n "past the limit" docs/issues/drafts/bounded-http-response-read/ISSUE.md` prints nothing at the current tree; the Regression Test Strategy and the T2 row carry the AC1 wording.
+- Current-tree verification: `grep -n "past the limit" docs/issues/drafts/bounded-http-response-read/ISSUE.md` prints only the progress-log entry that quotes the old wording; the Regression Test Strategy and the T2 row carry the AC1 wording.
 - Resolution reference: docs(issues): [#3207] align the bounded HTTP read test strategy with AC1
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3252#discussion_r4912543229
