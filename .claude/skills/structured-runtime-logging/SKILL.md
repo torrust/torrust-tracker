@@ -1,32 +1,52 @@
 ---
 name: structured-runtime-logging
-description: Write runtime logs with structured tracing fields, not Debug-formatted values. Use when adding or changing logs for service startup, listener bindings or tracing instrumentation.
+description: Write lifecycle logs with structured fields, named targets and the right level. Use when adding or changing logs for service startup or shutdown, listener bindings, jobs or tracing spans.
 metadata:
   author: torrust
-  version: "1.0"
+  version: "2.0"
+  semantic-links:
+    related-artifacts:
+      - docs/logging.md
+      - docs/adrs/20261214173840_define_the_lifecycle_logging_convention.md
+      - docs/adrs/20260826124959_use_explicit_identifiers_for_test_log_assertions.md
 ---
 
 # Structured Runtime Logging
 
-When logging runtime service identity, emit stable tracing fields instead of
-recording `RuntimeServiceMetadata`, `ConfigurationInstanceId`, or related
-structs through `Debug` formatting.
+The rules for the lines the tracker logs while it starts and stops are written once, and this skill
+does not repeat them:
 
-Use the canonical fields:
+- The decisions and their reasons: the ADR
+  [Define the lifecycle logging convention](../../../docs/adrs/20261214173840_define_the_lifecycle_logging_convention.md).
+- The reference (the four addresses, targets, canonical fields, value formats, spans, levels, the
+  allowed warnings and the catalogue of lifecycle lines): [`docs/logging.md`](../../../docs/logging.md).
+- Tests that match log text use explicit identifiers:
+  [the ADR](../../../docs/adrs/20260826124959_use_explicit_identifiers_for_test_log_assertions.md).
 
-- `service_role` — the canonical role identifier, such as `http_tracker`.
-- `instance_index` — the canonical zero-based configuration instance index.
-- `service_binding` — the final protocol and bound socket address, after the
-  listener has successfully bound.
+## Workflow for a new or changed lifecycle line
 
-## Correct Form
+1. Read the section "The lifecycle logging convention" of `docs/logging.md` and find the nearest
+   line in the catalogue.
+2. Choose, from that page and not from memory: the **target** (a named one, `target:` on the call),
+   the **level** (the level table: what does the operator have to do?), and the **fields** (the
+   canonical names; a value a tool may read is a field, never only words in the message).
+3. Write the line. When it concerns a bound listener, log `service_binding` with `service_role` and
+   `instance_index` as event fields. Write durations as numbers with the unit in the name.
+4. Update every reader of the old text in the same pull request: tests, the end-to-end runner,
+   skills and documents that show the line.
+5. **Update `docs/logging.md` in the same pull request**: the catalogue row for the line, and an
+   entry in the section "Changes in 4.0.0" when the change is visible to an operator (a target, a
+   field, a message or a level changed, or a line was added or removed).
+6. If the change contradicts a rule of the ADR, stop and ask the maintainer: the ADR is amended or
+   superseded (see the `create-adr` skill), not bypassed.
 
-Exclude metadata from automatic `#[instrument]` capture and add canonical
-fields explicitly:
+## Identity in code
+
+Exclude metadata from automatic `#[instrument]` capture and add only the canonical identity fields:
 
 ```rust
 #[instrument(
-    skip(metadata),
+    skip_all,
     fields(
         service_role = metadata.service_role().as_str(),
         instance_index = metadata.configuration_instance_id().instance_index(),
@@ -34,43 +54,17 @@ fields explicitly:
 )]
 ```
 
-When a listener binds, log its final `service_binding` as an explicit field.
+Log the identity on the event too, because the JSON record carries no span fields:
 
 ```rust
 tracing::info!(
-  service_binding = %service_binding.url(),
-  "Started HTTP tracker"
+    target: HTTP_TRACKER_LOG_TARGET,
+    service_role = metadata.service_role().as_str(),
+    instance_index = metadata.configuration_instance_id().instance_index(),
+    service_binding = %service_binding,
+    "Started HTTP tracker"
 );
 ```
 
-The resulting event has stable, queryable fields:
-
-```text
-INFO start_job{service_role="http_tracker" instance_index=1}: Started HTTP tracker service_binding=http://0.0.0.0:7171
-```
-
-## Incorrect Form
-
-Do not let `#[instrument]` capture the metadata parameter automatically, and
-do not log the metadata with `?` or `%` formatting:
-
-```rust
-#[instrument]
-async fn start(metadata: RuntimeServiceMetadata) {
-  tracing::info!(?metadata, "Started HTTP tracker");
-}
-```
-
-This creates log output coupled to the Rust struct's `Debug` representation,
-such as `metadata=RuntimeServiceMetadata { configuration_instance_id: ... }`.
-It is not a stable, queryable log contract.
-
-For example, automatic span capture and `?metadata` produce implementation
-detail in the log instead of canonical fields:
-
-```text
-INFO start_job{idx=1 metadata=RuntimeServiceMetadata { configuration_instance_id: ConfigurationInstanceId { service_role: HttpTracker, instance_index: 1 } }}: Started HTTP tracker metadata=RuntimeServiceMetadata { configuration_instance_id: ConfigurationInstanceId { service_role: HttpTracker, instance_index: 1 } }
-```
-
-Do not make Rust field names, struct nesting, or a `Debug` implementation an
-observability contract.
+Never record `RuntimeServiceMetadata`, `ConfigurationInstanceId` or a `Duration` with `?`: the output
+would depend on the `Debug` representation of a Rust struct, which is not a contract.
