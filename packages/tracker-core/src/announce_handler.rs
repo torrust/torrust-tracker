@@ -633,7 +633,7 @@ mod tests {
                 // This is the domain layer. `PeersWanted` can only hold what the domain understands (as many as
                 // possible, or a count, `0` included), so there is no negative case to test here: a negative wire
                 // value is refused by the delivery layer before it gets here. Its counterparts are the conversion
-                // tests in `packages/udp-core/src/services/announce.rs` (UDP refuses the values below `-1` there) and
+                // tests in `packages/udp-core/src/peer_builder.rs` (UDP refuses the values below `-1` there) and
                 // the translation test in `packages/http-core/src/services/announce.rs` (`numwant` to `PeersWanted`).
 
                 #[tokio::test]

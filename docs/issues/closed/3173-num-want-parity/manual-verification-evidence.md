@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3173-num-want-parity/ISSUE.md
-last-updated-utc: "2026-12-11 16:38"
+issue-spec: docs/issues/closed/3173-num-want-parity/ISSUE.md
+last-updated-utc: "2026-12-14 10:19"
 ---
 
 <!-- cspell:ignore peerslee numwante -->

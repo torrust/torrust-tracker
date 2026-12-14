@@ -7,7 +7,7 @@ Source: pull-request reviews and inline review threads for <https://github.com/t
 The PR author owns this tracked audit record. Reviewers, including repository review agents,
 deliver findings through GitHub and have no repository-artifact obligation.
 
-- Post-merge workflow approval: N/A
+- Post-merge workflow approval: for finding F20 only (review 6303976802, submitted before the merge and not processed when it merged), the disposition `NO_ACTION` (audit-only recording) was approved by the maintainer in the session chat on 2026-12-11, the time not recorded, in answer to the proposal to record the Nit after the merge: "Do it after the merge". Recorded here on 2026-12-14 10:27 UTC, before any push or reply of the close-up branch, as `process-pr-review` step 2 asks since version 1.12.
 
 ## Status Values
 
@@ -32,7 +32,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads; its review body holds no other actionable assertion). Round 2 is review 6300210257 by `da2ce7`, an approving review with seven inline findings (F3 to F9); its body repeats them and adds none. Round 3 is review 6300959668 by `da2ce7`, an approving review with two inline nits (F10, F11); its body repeats them and adds none. Round 4 is review 6301219447 by `coderabbitai[bot]` with three inline findings (F12 to F14); its body repeats them and adds none. Round 5 is review 6301506622 by `coderabbitai[bot]` with one inline finding (F15). Round 6 is the reviews 6302288226 and 6302956243 by `da2ce7`, with four findings (F16 to F19) after the five-round limit; the maintainer chose to go on.
+Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads; its review body holds no other actionable assertion). Round 2 is review 6300210257 by `da2ce7`, an approving review with seven inline findings (F3 to F9); its body repeats them and adds none. Round 3 is review 6300959668 by `da2ce7`, an approving review with two inline nits (F10, F11); its body repeats them and adds none. Round 4 is review 6301219447 by `coderabbitai[bot]` with three inline findings (F12 to F14); its body repeats them and adds none. Round 5 is review 6301506622 by `coderabbitai[bot]` with one inline finding (F15). Round 6 is the reviews 6302288226 and 6302956243 by `da2ce7`, with four findings (F16 to F19) after the five-round limit; the maintainer chose to go on. Review 6303976802 by `da2ce7` approved head `ffb9b117a` before the merge and holds one finding (F20), recorded here after the merge by the close-up pull request.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -55,6 +55,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 | F17 | review-finding:pr-3223-f17 | da2ce7 | Minor (inferred) | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F18 | review-finding:pr-3223-f18 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3223-f19 | da2ce7 | Nit | documentation | ORIGINAL | NO_ACTION | RESOLVED |
+| F20 | review-finding:pr-3223-f20 | da2ce7 | Nit | maintainability | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -305,6 +306,19 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#discussion_r4891394181
 
+### F20 - One commit carries two independent fixes under a fix subject
+
+- PR number: 3223
+- Source review ID: 6303976802
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3223#pullrequestreview-6303976802
+- Concern: the commit `fix(http-protocol): document and pin that a repeated numwant query must stay well formed (#3173)` carries two independent changes, the `numwant` row with its test and the V3 conclusion wording, under a `fix(http-protocol)` subject although no product bug is fixed and the evidence edit is not named; `commit-changes` asks for one logical change per commit, typed for what it is.
+- Solution: valid, and no change to the branch: the finding says the history stays as it is and the point is for later commits, and the repository's rule is to keep intermediate commits and never rewrite history. The follow-up for later commits is recorded in the implementation retrospective (`docs/issues/closed/3173-num-want-parity/implementation-retrospective.md`, Improvements for Future Work, item 5). The review was submitted before the merge and not processed when it merged; the maintainer approved recording it after the merge (see Ownership).
+- Current-tree verification: `git show --stat` of the commit lists `packages/axum-http-server/src/lib.rs`, `packages/http-protocol/src/v1/requests/announce.rs` and the evidence file, which confirms the mix; the retrospective names the improvement.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3223#issuecomment-7695643493
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#issuecomment-7695643493
+
 ## Processing Log
 
 - 2026-12-11 13:30 UTC - Review 6299486034 arrived (CodeRabbit, two inline threads); started this audit.
@@ -326,6 +340,9 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - 2026-12-11 17:06 UTC - Review 6302956243 arrived (da2ce7; the inline comments of review 6302288226 had no reply).
 - 2026-12-11 17:25 UTC - Round 6 started at the maintainer's word after the five-round stop: F16 to F19 checked against the current tree; F16, F18 fixed in one commit, F17 (description) repaired, F19 declined with a reason; audit rows added before the push.
 - 2026-12-11 17:31 UTC - The round-6 commits were pushed in one push; replied on the three threads and with one PR comment (the description fix); the threads are resolved after `validate-audit-record.py` reported `failures: 0`.
+- 2026-12-11 18:13 UTC - Review 6303976802 arrived (da2ce7, APPROVED on head `ffb9b117a`, one Nit, F20), before the merge; not processed when the pull request merged on 2026-12-11 at 21:12 UTC.
+- 2026-12-14 10:27 UTC - Close-up after the merge: F20 recorded as `NO_ACTION` after read-only triage, under the maintainer's approval recorded in Ownership; the reply on the merged pull request and its URL follow.
+- 2026-12-14 10:33 UTC - Replied on the merged pull request 3223 with the `NO_ACTION` disposition (review 6303976802 has no thread, so F20 stays `NON_RESOLVABLE`); `validate-audit-record.py` reports `failures: 0`.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
