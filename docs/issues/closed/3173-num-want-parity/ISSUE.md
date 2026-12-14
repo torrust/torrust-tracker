@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: done
 priority: p2
 epic: null
 github-issue: 3173
-spec-path: docs/issues/open/3173-num-want-parity/ISSUE.md
+spec-path: docs/issues/closed/3173-num-want-parity/ISSUE.md
 branch: "3173-num-want-parity"
-related-pr: null
-last-updated-utc: "2026-12-11 16:38"
+related-pr: 3223
+last-updated-utc: "2026-12-14 10:26"
 semantic-links:
   skill-links:
     - create-issue
@@ -340,7 +340,7 @@ For every row of the layer table: what was done, and the run before the fix. The
 | Parity | `tests/num_want_parity.rs`: the value table through both protocols, the absent-versus-default row, and the rows only HTTP can carry (`1.1`, `a`, `4294967296`) with the reason | **Red**: UDP accepts `i32::MIN` and `-2` and answers `0` with 74 peers; every other row agrees |
 
 Not added, with the reason: a `udp-server` handler-level test (the contract tests and the service tests already cover the
-same behavior at both sides of it), and a domain test with a negative value (the type cannot hold one).
+same behavior at both sides of it), and a domain test with a negative value (the type cannot hold one). The UDP refusal contract test checks the error text; that the refused peer is not registered is proved by the `udp-core` service test (`it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_before_registering_the_peer`) and by V2, not by that test.
 
 ### Boundary choice, as the bug-fix process requires
 
@@ -392,14 +392,14 @@ commit with GPG.
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded
+- [x] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -419,25 +419,31 @@ commit with GPG.
 - 2026-12-11 13:34 UTC - Claude Code (Sonnet 5.5) - Review of PR 3223: M3 reopened as BLOCKED, because it names a real client over UDP and aria2 (HTTP only) and `tracker_client` do not satisfy it; T6 is back to IN_PROGRESS until that run exists. The curl lines of the recheck evidence were quoted.
 - 2026-12-11 14:27 UTC - Claude Code (Sonnet 5.5) - Review of PR 3223 (da2ce7): the description of PR 3223 now says `Related to #3173` instead of `Closes #3173` and states that M3 is blocked, so merging it does not close the issue while M3 is open. The close-up pull request closes the issue once M3 has run or the maintainer accepts the gap in writing. This is the author's conservative choice, pending the maintainer's decision.
 - 2026-12-11 16:38 UTC - Claude Code (Sonnet 5.5) - Maintainer decision on M3, given in chat in this implementation session on 2026-12-11: M3 does not need a real UDP client, because it mixes a smoke test with a survey of what clients send, which are different goals; the fix is verified by the value-table tests and by V2, and the real-client observation (aria2 sends `numwant=0` on `stopped`) is client-inventory evidence. M3 is reworded and marked DONE, T6 is DONE, and PR 3223 says `Closes #3173` again. This supersedes the two progress-log entries above that kept M3 BLOCKED and the pull request at `Related to #3173`; they stay as the history. No real UDP client run exists.
+- 2026-12-14 10:19 UTC - Claude Code (Sonnet 5.5) - Close-up after the merge of PR 3223 (`d5d037a98`, issue closed): independent task review round 1 run by a fresh Opus 5.5 agent with the `task-reviewer` role (`agent-replies/task-reviewer-pr3223-r1.json`): AC1 to AC9 pass; the verdict was `REVIEW_FAILED` on one blocking item only, the completion review ("no retrospective needed"). Fixed here: `implementation-retrospective.md` added and the completion review points to it; the "for the task reviewer to confirm" markers now cite the review.
+- 2026-12-14 10:19 UTC - Claude Code (Sonnet 5.5) - On the review's remark that the M3 decision has no forge source (also finding F19 of the audit of PR 3223): the record of the decision is the entry above, in this spec in git; per repository policy 9 (Git is the source of truth, GitHub a mirror) no GitHub comment is required to make it valid, and none was written. This entry, not a comment, is what a later reader checks.
+- 2026-12-14 10:19 UTC - Claude Code (Sonnet 5.5) - Status after the review: not fixed here and left to the maintainer's decision, the review's code-level minor findings: three wrong counterpart references in code comments (the axum zero-peers test, the `tracker-core` comment, the header of `tests/num_want_parity.rs`; the `http-core` comment points to a test that does not assert `PeersWanted`), the parity test counting any refusal as `Refused` (it should match `PeersWantedBelowDefault` over UDP and `InvalidParam` for `numwant` over HTTP), and the UDP refusal contract test checking only the error text (non-registration is proved in the `udp-core` service test and in V2).
+- 2026-12-14 10:19 UTC - Claude Code (Sonnet 5.5) - The spec folder was moved from `docs/issues/open/` to `docs/issues/closed/` (issue #3173 closed by the merge of PR 3223); `status`, `spec-path`, `related-pr` and `last-updated-utc` updated, and the live references in the specs of #3163 and #3205 now point here.
+- 2026-12-14 10:26 UTC - Claude Code (Sonnet 5.5) - Catch-up entry for the review rounds, which the log did not follow: PR 3223 went through six review rounds (19 findings, F1 to F19, in the audit `docs/pr-reviews/pr-3223-review/PR-REVIEW.md`); da2ce7 approved head `ffb9b117a` (review 6303976802, with one Nit about the commit `8dbb326b1` carrying two independent fixes, which the history keeps), the maintainer and da2ce7 each posted `ACK ffb9b117a`, and the pull request merged on 2026-12-11 at 21:12 UTC as `d5d037a98`. The box "Spec progress is up to date before each commit" stays unticked: that commit changed the evidence file and neither file's `last-updated-utc` moved, and the log had no entry for round 6, so the claim cannot be shown.
+- 2026-12-14 10:26 UTC - Claude Code (Sonnet 5.5) - Independent task review round 2 (`agent-replies/task-reviewer-pr3223-r2.json`), run on the close-up tree before it was committed: it found `linter all` failing on a spelling in the retrospective and two progress-log entries with an unfilled time placeholder, both mine and fixed here, and asked for two statements of the retrospective to be reworded, also done. The code-level minor findings stay open as listed in the entry above.
 
 ## Acceptance Criteria
 
 Written for the decisions D1 to D5 as the maintainer took them on 2026-12-03.
 
-- [ ] AC1: A UDP announce with `num_want = 0` returns an empty peer list and the correct swarm counts; an HTTP announce with `numwant=0` does the same.
-- [ ] AC2: A UDP announce with `num_want = -1` returns the default number of peers, equal to an HTTP announce without `numwant`.
-- [ ] AC3: A UDP announce with `num_want` below `-1` (including `i32::MIN`) gets a BEP 15 error packet with the bad-request text (`Invalid announce request: ...`) that names the field and the value and holds no source path; the request is recorded as a bad request, not an internal failure, and the peer is not registered.
-- [ ] AC4: A positive `num_want` or `numwant` above `max_peers_per_announce`, up to what the wire type holds (`i32::MAX` over UDP, `u32::MAX` over HTTP), is capped, never rejected, on both protocols.
-- [ ] AC5: `PeersWanted::from_client_request` no longer exists; the UDP conversion is fallible and lives in `udp-core`.
-- [ ] AC6: A parity test sends one value table through both protocols up to the accept-or-refuse point from the wire value (HTTP from the query text through the public `http-protocol` parser; UDP from an `AnnounceRequest` built from the `i32`, whose byte parsing the `udp-protocol` tests pin; then each service's public `handle_announce`) against the same swarm and compares the number of peers returned, or the refusal, asserting the D4 difference for `-1` and the shared refusal of `-2`; the cases only one protocol can express are listed with the reason.
-- [ ] AC7: The `udp-server` notice about `num_want` being ignored is gone, the `axum-http-server` crate docs no longer say `numwant` is not implemented or default to `50`, the `PeersWanted` doc comments match the behavior, and DEC-10 notes the removal of `from_client_request`.
-- [ ] AC8: The ADR inventory row for `num_want` records the result; a register row exists if and only if a tolerance was chosen.
-- [ ] AC9: Every row of the layer table in Regression Test Strategy has its test or a recorded reason for none, the edge-case list is covered, and each test whose value is accepted in one layer and refused in the next names its counterpart in a doc comment.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior changes
+- [x] AC1: A UDP announce with `num_want = 0` returns an empty peer list and the correct swarm counts; an HTTP announce with `numwant=0` does the same.
+- [x] AC2: A UDP announce with `num_want = -1` returns the default number of peers, equal to an HTTP announce without `numwant`.
+- [x] AC3: A UDP announce with `num_want` below `-1` (including `i32::MIN`) gets a BEP 15 error packet with the bad-request text (`Invalid announce request: ...`) that names the field and the value and holds no source path; the request is recorded as a bad request, not an internal failure, and the peer is not registered.
+- [x] AC4: A positive `num_want` or `numwant` above `max_peers_per_announce`, up to what the wire type holds (`i32::MAX` over UDP, `u32::MAX` over HTTP), is capped, never rejected, on both protocols.
+- [x] AC5: `PeersWanted::from_client_request` no longer exists; the UDP conversion is fallible and lives in `udp-core`.
+- [x] AC6: A parity test sends one value table through both protocols up to the accept-or-refuse point from the wire value (HTTP from the query text through the public `http-protocol` parser; UDP from an `AnnounceRequest` built from the `i32`, whose byte parsing the `udp-protocol` tests pin; then each service's public `handle_announce`) against the same swarm and compares the number of peers returned, or the refusal, asserting the D4 difference for `-1` and the shared refusal of `-2`; the cases only one protocol can express are listed with the reason.
+- [x] AC7: The `udp-server` notice about `num_want` being ignored is gone, the `axum-http-server` crate docs no longer say `numwant` is not implemented or default to `50`, the `PeersWanted` doc comments match the behavior, and DEC-10 notes the removal of `from_client_request`.
+- [x] AC8: The ADR inventory row for `num_want` records the result; a register row exists if and only if a tolerance was chosen.
+- [x] AC9: Every row of the layer table in Regression Test Strategy has its test or a recorded reason for none, the edge-case list is covered, and each test whose value is accepted in one layer and refused in the next names its counterpart in a doc comment.
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior changes
 
 ## Verification Plan
 
@@ -473,15 +479,15 @@ None planned.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1 | TODO | `it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers` (udp-core, udp-server), `should_return_no_peers_but_the_swarm_counts_when_numwant_is_zero` (axum-http-server), `tests/num_want_parity.rs`; V2 (for the task reviewer to confirm) |
-| AC2 | TODO | `it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm`, `an_absent_numwant_over_http_gives_the_same_answer_as_the_default_num_want_over_udp`; V2 (for the task reviewer to confirm) |
-| AC3 | TODO | `it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_*` (udp-core), the udp-server contract test and the `error.rs` text test; V2 (for the task reviewer to confirm) |
-| AC4 | TODO | `tests/num_want_parity.rs` (80 other peers, the limit 74, so `75` and `i32::MAX` return 74 over UDP and HTTP); the udp-core service test caps by the swarm only (for the task reviewer to confirm) |
-| AC5 | TODO | `peer_builder::peers_wanted` in `packages/udp-core/src/peer_builder.rs`; `from_client_request` removed (`grep` finds none) (for the task reviewer to confirm) |
-| AC6 | TODO | `tests/num_want_parity.rs` (for the task reviewer to confirm) |
-| AC7 | TODO | commit "docs(announce): fix the stale num_want and numwant documentation (#3173)" (for the task reviewer to confirm) |
-| AC8 | TODO | same commit: ADR inventory row and Amendments entry; no register row (for the task reviewer to confirm) |
-| AC9 | TODO | red-test record `evidence/red-tests-before-the-fix.txt`, the record of the test plan in this spec, counterpart comments in each layer's tests (for the task reviewer to confirm) |
+| AC1 | DONE | `it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers` (udp-core, udp-server), `should_return_no_peers_but_the_swarm_counts_when_numwant_is_zero` (axum-http-server), `tests/num_want_parity.rs`; V2 (confirmed by the independent task review, `agent-replies/task-reviewer-pr3223-r1.json`) |
+| AC2 | DONE | `it_should_return_the_number_of_peers_the_client_wants_capped_by_the_swarm`, `an_absent_numwant_over_http_gives_the_same_answer_as_the_default_num_want_over_udp`; V2 (confirmed by the independent task review, `agent-replies/task-reviewer-pr3223-r1.json`) |
+| AC3 | DONE | `it_should_reject_a_number_of_peers_wanted_below_the_default_sentinel_*` (udp-core), the udp-server contract test and the `error.rs` text test; V2 (confirmed by the independent task review, `agent-replies/task-reviewer-pr3223-r1.json`) |
+| AC4 | DONE | `tests/num_want_parity.rs` (80 other peers, the limit 74, so `75` and `i32::MAX` return 74 over UDP and HTTP); the udp-core service test caps by the swarm only (confirmed by the independent task review, `agent-replies/task-reviewer-pr3223-r1.json`) |
+| AC5 | DONE | `peer_builder::peers_wanted` in `packages/udp-core/src/peer_builder.rs`; `from_client_request` removed (`grep` finds none) (confirmed by the independent task review, `agent-replies/task-reviewer-pr3223-r1.json`) |
+| AC6 | DONE | `tests/num_want_parity.rs` (confirmed by the independent task review, `agent-replies/task-reviewer-pr3223-r1.json`) |
+| AC7 | DONE | commit "docs(announce): fix the stale num_want and numwant documentation (#3173)" (confirmed by the independent task review, `agent-replies/task-reviewer-pr3223-r1.json`) |
+| AC8 | DONE | same commit: ADR inventory row and Amendments entry; no register row (confirmed by the independent task review, `agent-replies/task-reviewer-pr3223-r1.json`) |
+| AC9 | DONE | red-test record `evidence/red-tests-before-the-fix.txt`, the record of the test plan in this spec, counterpart comments in each layer's tests (confirmed by the independent task review, `agent-replies/task-reviewer-pr3223-r1.json`) |
 
 ## Risks and Trade-offs
 
@@ -513,7 +519,7 @@ None planned.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not needed`. M3 was reworded by the maintainer's decision of 2026-12-11 (see the progress log); no real UDP client was run. The implementation followed the spec's tasks T2 to T6 without a change of design or scope. Two small surprises were handled in the work itself and need no separate record: the clippy-pedantic `assert_is_empty` rule rejected the first commit of the red tests (rewritten as `assert_eq!(.., [])`), and two sample peers collided on the same address in a domain test (fixed by giving one a distinct port).
+- Retrospective: [`implementation-retrospective.md`](implementation-retrospective.md). The first rationale, "Not needed", written on 2026-12-11 at 13:20 UTC before the review rounds, is withdrawn: the independent task review (`agent-replies/task-reviewer-pr3223-r1.json`, finding "completion review") showed that M3 changed shape, that five of my own records over-claimed, and that the review ran six rounds, past the five-round limit. The retrospective records those, their causes and what to change; the progress log below says when it was added.
 - If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md`
   in this directory; otherwise record in the progress log why none was needed.
 
