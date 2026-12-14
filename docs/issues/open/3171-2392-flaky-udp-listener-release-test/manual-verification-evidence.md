@@ -124,16 +124,18 @@ succeeds within the first 100 ms retry. The address is random per run, so a sock
 Full output: [`evidence/t1-holder-output.txt`](evidence/t1-holder-output.txt).
 
 ```text
-run A: 6 failures in 254 runs; no process held the inode by the time of the scan (about 100 ms);
-       3 to 9 child processes alive at every failure
-run B: 5 failures in 215 runs; never held by this process; the address was free at the first
-       to third poll (0.3 ms to 30 ms); at every failure the children were tracker_checker's:
+run A: 6 failing runs in 254 (5 of the release test, 1 of the logging test below); no process
+       held the inode by the time of the scan (about 100 ms); 3 to 9 child processes alive at
+       every release-test failure
+run B: 5 failing runs in 215 (4 of the release test, 1 of the logging test below); never held by
+       this process; the address was free at the first to third poll (0.3 ms to 30 ms); at every
+       release-test failure the children were tracker_checker's:
        `sh -c ...`, `sleep 60`, and processes caught between fork and exec (`sh` with an empty
        command line, and one still named after the forking test thread, `console::ci::e2`)
 run C: release-test failures=0, other failures=0, runs=500   (tracker_checker tests skipped)
 ```
 
-Runs A and B each also had one failure of an unrelated test,
+The failing runs that are not release-test failures (one in each of runs A and B) failed in an unrelated test,
 `bootstrap::logging::tests::it_should_write_the_debug_records_when_the_configuration_asks_for_them`
 (`src/bootstrap/logging.rs:435`), which is not part of this issue.
 
