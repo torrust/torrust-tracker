@@ -36,8 +36,8 @@ Reviews processed: `coderabbitai[bot]` 6330331825 (COMMENTED; F1 and F2 inline, 
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3264-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3264-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3264-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3264-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3264-f3 | coderabbitai[bot] | Minor (inferred) | other | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
 
 ## Finding Details
@@ -53,7 +53,7 @@ Reviews processed: `coderabbitai[bot]` 6330331825 (COMMENTED; F1 and F2 inline, 
 - Current-tree verification: Read `send_event` in `packages/http-core/src/services/scrape.rs` (a `tracing::debug!` of the event) and section V3 of `manual-verification-evidence.md`.
 - Resolution reference: docs(adrs): [#3163] name the debug log line that shows a truncated HTTP scrape
 - Follow-up PR URL: N/A
-- Reply URL: pending (replies follow the push)
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3264#discussion_r4912917908
 
 ### F2 - The manual-verification criterion cannot be met with M3 deferred
 
@@ -66,7 +66,7 @@ Reviews processed: `coderabbitai[bot]` 6330331825 (COMMENTED; F1 and F2 inline, 
 - Current-tree verification: Read the acceptance criteria, the workflow checkpoints and the M3 row of the issue specification.
 - Resolution reference: docs(issues): [#3163] let a manual scenario be recorded as deferred
 - Follow-up PR URL: N/A
-- Reply URL: pending (replies follow the push)
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3264#discussion_r4912918411
 
 ### F3 - The linked issue still lists a counter in its acceptance criteria
 
@@ -84,6 +84,7 @@ Reviews processed: `coderabbitai[bot]` 6330331825 (COMMENTED; F1 and F2 inline, 
 ## Processing Log
 
 - 2026-12-14 12:19 UTC - Round 1: review 6330331825 of `coderabbitai[bot]` on the first head. Three findings, each checked against the tree. F1 and F2 are valid and each is fixed in its own commit. F3 needs no change in the pull request: see its details.
+- 2026-12-14 12:24 UTC - Pushed round 1; `git ls-remote` showed the pushed head, the commit `docs(pr-reviews): record round 1 of the review of PR 3264`. The first push was stopped by the pre-push hook: the test `it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails` of the `torrust-tracker` crate failed with "Address already in use". This pull request changes only Markdown files; the test passed three times when run alone, and the second push passed the hook. Replied on the two threads of F1 and F2; both were already resolved when the replies were posted (not by this session), and a GraphQL refresh shows 2 threads and 0 unresolved. F3 has no thread. This entry is pushed by itself, so the record on the branch is complete.
 
 ## Completion Rules
 
