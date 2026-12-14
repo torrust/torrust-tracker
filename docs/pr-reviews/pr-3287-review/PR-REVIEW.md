@@ -56,7 +56,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4919562829
 - Concern: The `Subissues` section said the API change of finding 07 is a subissue of EPIC #2993, but the subissues of #2993 are #2999, #3000 and #3116, and none of them is the token removal.
 - Solution: The section now says the change is planned as a subissue of #2993 and that it is not filed yet.
-- Current-tree verification: The GraphQL `subIssues` of #2993 list #2999, #3000 and #3116 only. Read the `Subissues` section of the EPIC.
+- Current-tree verification: The GraphQL `subIssues` query on #2993 returned #2999, #3000 and #3116, all closed, none about the token in the URL. After the fix, the `Subissues` section of the EPIC was read: it says the API change of finding 07 is planned as a subissue of EPIC #2993 and that the subissue is not filed yet.
 - Resolution reference: docs(issues): [#3286] say that the finding 07 subissue of EPIC 2993 is not filed yet
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4919661152
