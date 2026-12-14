@@ -28,7 +28,7 @@ below and gets its own decision section when S2 starts. Status: **waiting for ga
 | Tests | Verdict | Smells and planned change |
 | --- | --- | --- |
 | The 9 `it_should_fail_if_the_<param>_param_is_invalid` and the missing-param test | refactor | They assert only `is_err()`, so they pass when the query fails for any other reason. The missing-param test checks three cases in one test. Change: assert the variant and the param name (`MissingParam`, `InvalidParam`, `InvalidInfoHashParam`, `InvalidPeerIdParam`); split the missing-param test into an `rstest` with three cases. The `numwant` test is already precise. |
-| `should_*` names (8 tests) | refactor (names only) | Rename to `it_should_*`; add the AAA markers where the Act is hidden in a chain. Bodies unchanged. |
+| `should_*` names (7 tests, lines 671-746) | refactor (names only) | Rename to `it_should_*`; add the AAA markers where the Act is hidden in a chain. Bodies unchanged. |
 | `describing_a_rejected_query`, `when_a_number_of_bytes_param_is_parsed` | clean | Precise variant and literal text. |
 | `it_should_preserve_all_peer_ip_parameter_states`, the `ip` encoding tests | clean (kept) | Owned by #3175 for the policy, but they pin the parser's classification, which #3175 does not change. |
 
@@ -56,7 +56,7 @@ kept because it protects a state the examples miss: replacing `index + 2 >= byte
 
 ## Questions For The Maintainer
 
-1. Is renaming the 8 `should_*` tests (names only) in scope for this record, or should names wait?
+1. Is renaming the 7 `should_*` tests (names only) in scope for this record, or should names wait?
 2. Is it right to leave `numwant=+1` to #3173 instead of testing it with the other integers?
 
 ## Results
