@@ -9,7 +9,7 @@ github-issue: 3175
 spec-path: docs/issues/closed/3175-align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "3175-align-ip-adr-with-rejecting-code-spec"
 related-pr: 3248
-last-updated-utc: "2026-12-14 10:50"
+last-updated-utc: "2026-12-14 16:18"
 semantic-links:
   skill-links:
     - create-issue
@@ -434,9 +434,9 @@ final verification and commit.
 - [x] Implementation completed (PR #3232, merge commit `41edc6d49`, and PR #3248, merge commit `b42c68f80`)
 - [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks): the pre-commit and pre-push gates on every commit and push, and every CI check passing on the merged heads of PR #3232 and PR #3248
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded
+- [x] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Spec progress is up to date before each commit
 - [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
@@ -486,37 +486,38 @@ final verification and commit.
 - 2026-12-11 22:14 UTC - Claude Code (Claude Opus 5.5) - Correction to the entry above (F14): its commit changed only the bullet of the `ip` ADR; the same change to the first bullet here followed in the next commit. The two lists are not copies of each other (here the second bullet points to open question 5 and the first ends with "the history in the ADR"), so only the first bullet is changed in each.
 - 2026-12-11 23:07 UTC - Claude Code (Claude Opus 5.5) - Review round 5 of PR #3248 (da2ce7, review 6308037439, F17): R2's "Code under test" line names the base its `git diff` was read against, the branch rebased onto `develop` at the merge of #3223 (`d5d037a98`), and says that a later rebase onto `develop` at the merge of #3236 (`6d001485d`) brought the refusal of port 0 in `peer_from_request` (and, from #3226, a `map_or_default` rewrite in `routes.rs`). The port-0 refusal runs after the `ip` selection and every R2 announce sends `port=17000`, so R2's result stands. The entry of 21:54 UTC above states the round 3 wording that this extends. R2's raw output is unchanged.
 - 2026-12-14 10:50 UTC - Claude Code (Claude Opus 5.5) - PR #3248 merged on 2026-12-14 at 10:49 UTC (merge commit `b42c68f80`), which closed issue #3175 as completed; archived this spec to `docs/issues/closed/` with `status: done` and `related-pr: 3248`, repointed the live reference in the #3163 spec, and ticked the checkpoints that the record supports (implementation, automatic verification, spec progress, issue closed and spec moved). No task review (`review-task`) ran on this work, so the acceptance criteria, the acceptance-review and reviewer checkpoints and the completion-review checkpoint stay unticked for the task reviewer; the maintainer's ACKs and da2ce7's approvals of PR #3232 and PR #3248 are pull-request reviews, not that task review.
+- 2026-12-14 16:18 UTC - Claude Code (Claude Opus 5.5) - Post-merge acceptance review, asked for by the maintainer because the task review did not run before PRs #3232 and #3248 were opened (the guard against that gap was reported to the coordinator of EPIC #2003). The task reviewer (round 1, subject `pr3248`, run as a general-purpose Opus agent following `.claude/agents/task-reviewer.md`, because that agent is not registered in this session) returned `REVIEW_PASSED` and ticked AC1 to AC7, the general criteria and the three review checkpoints - `agent-replies/task-reviewer-pr3248-r1.json`. AC6 rests on the CI runs, checked on GitHub with the bot account: `Test (Docker) (release)` passed its three qBittorrent E2E steps on the PR #3232 head (https://github.com/torrust/torrust-tracker/actions/runs/48853063058/job/150224694962) and on the PR #3248 head (https://github.com/torrust/torrust-tracker/actions/runs/49257209648/job/151542739667). One minor finding is left as it is: the Decision of the `ip` ADR does not name malformed percent encoding on its own; "non-IP values are rejected" covers it.
 
 ## Acceptance Criteria
 
-- [ ] AC1: The `ip` ADR states the agreed behavior of the Decision section: an empty `ip=`, a DNS
+- [x] AC1: The `ip` ADR states the agreed behavior of the Decision section: an empty `ip=`, a DNS
   name, another value that is not an IP literal, and malformed percent encoding are rejected, each
   with a client-visible failure reason; an absent `ip` uses the resolved client address (the
   connection IP, the right-most `X-Forwarded-For` address behind a reverse proxy, or
   `network.external_ip` for a loopback address when it is set); a valid literal is used with
   `use_ip_from_query_string` on and rejected (`PeerIpOverrideDisabled`) with it off. The amendment
   is dated and names this issue.
-- [ ] AC2: No ADR, doc or code comment states, as the current behavior, that a non-IP `ip` value
+- [x] AC2: No ADR, doc or code comment states, as the current behavior, that a non-IP `ip` value
   is ignored or that an empty `ip=` is accepted. Historical statements stay: row A of the old ADR's Considered Alternatives (unchanged,
   with no amendment marker; see the Scope section), its closing paragraph rewritten in the past tense, and
   the archived specs of #1985 and #1987.
-- [ ] AC3: Tests pin every row of the agreed behavior in Decision.
-- [ ] AC4: The inventory row in the #2842 ADR no longer says the difference is unresolved, and says
+- [x] AC3: Tests pin every row of the agreed behavior in Decision.
+- [x] AC4: The inventory row in the #2842 ADR no longer says the difference is unresolved, and says
   that the `ip` field has no tolerance left, the empty value included (no register row).
-- [ ] AC7: The amended ADR holds the decision history of the `ip` behavior: one entry per change
+- [x] AC7: The amended ADR holds the decision history of the `ip` behavior: one entry per change
   (the release `v3.0.0` of 2024-10-02, 2026-07-16, 2026-08-18, 2026-12-03 three times), each with where it was decided, why, and why it
   replaced the earlier one, and it says what evidence would change the decision again.
-- [ ] AC5: An announce with an empty `ip=` gets a failure response with "The announce ip parameter
+- [x] AC5: An announce with an empty `ip=` gets a failure response with "The announce ip parameter
   must be an IPv4 or IPv6 literal" under both values of `use_ip_from_query_string`, and stores no
   peer.
-- [ ] AC6: The qBittorrent E2E steps of the `Test (Docker)` job in `.github/workflows/container.yaml`
+- [x] AC6: The qBittorrent E2E steps of the `Test (Docker)` job in `.github/workflows/container.yaml`
   pass on the implementation PR (the `docker-e2e` job of `.github/workflows/testing.yaml` runs the
   same steps but its `if:` skips it for pull requests into `develop`).
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -551,13 +552,13 @@ show that a rejected announce stored no peer, so that check of M1a and M1b has n
 
 | AC ID | Status | Evidence           |
 | ----- | ------ | ------------------ |
-| AC1   | TODO   | {ADR diff link}    |
-| AC2   | TODO   | {grep output}      |
-| AC3   | TODO   | {test names}       |
-| AC4   | TODO   | {ADR diff link}    |
-| AC5   | TODO   | {test names, M1}   |
-| AC6   | TODO   | {CI run link}      |
-| AC7   | TODO   | {ADR diff link}    |
+| AC1   | PASS   | `ip` ADR, Decision and Amendments (2026-12-11, issue #3175), PR #3248 (merge `b42c68f80`) |
+| AC2   | PASS   | `grep -rniE "silently\|ignored\|absent or empty"` over `docs/`, `packages/`, `src/` (archived specs and PR reviews left out) finds only the historical Context, row A, the Decision history and the Amendments entry of the `ip` ADR, the #2842 ADR's Amendments entry, and the UDP `ip` field |
+| AC3   | PASS   | `http-core`: `it_should_select_the_connection_address_for_an_absent_peer_ip`, `..._external_ip_for_an_absent_peer_ip`, `it_should_select_a_literal_peer_ip_when_the_policy_allows_the_override`, `it_should_reject_a_literal_peer_ip_when_the_policy_disables_the_override`, `it_should_reject_{a_dns_name,an_empty,an_invalid}_peer_ip_under_any_override_policy`; `http-protocol`: `it_should_reject_malformed_encoding_or_invalid_utf8_in_the_peer_ip_parameter`; contract: `it_should_return_distinct_failure_reasons_for_non_literal_peer_ip_parameters`, `it_should_return_a_failure_response_for_an_empty_peer_ip_when_overrides_are_enabled` |
+| AC4   | PASS   | Inventory row and Amendments entry of the #2842 ADR, PR #3248 |
+| AC5   | PASS   | `it_should_reject_an_empty_peer_ip_under_any_override_policy`, the two contract tests above; R1 and R2 case 2 (M1a and M1b: failure reason, `torrent not known`) |
+| AC6   | PASS   | Caller-supplied (GitHub, bot account): `Test (Docker) (release)` success with the three qBittorrent steps on PR #3232 head `194702abc` (run 48853063058) and PR #3248 head `3c6218c90` (run 49257209648) |
+| AC7   | PASS   | "Decision history" section of the `ip` ADR: seven rows (2024-10-02, 2026-07-16, 2026-08-18, 2026-11-14, 2026-12-03 three times) and "What would change the decision again" |
 
 ## Risks and Trade-offs
 
