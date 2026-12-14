@@ -315,9 +315,9 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - Concern: the commit `fix(http-protocol): document and pin that a repeated numwant query must stay well formed (#3173)` carries two independent changes, the `numwant` row with its test and the V3 conclusion wording, under a `fix(http-protocol)` subject although no product bug is fixed and the evidence edit is not named; `commit-changes` asks for one logical change per commit, typed for what it is.
 - Solution: valid, and no change to the branch: the finding says the history stays as it is and the point is for later commits, and the repository's rule is to keep intermediate commits and never rewrite history. The follow-up for later commits is recorded in the implementation retrospective (`docs/issues/closed/3173-num-want-parity/implementation-retrospective.md`, Improvements for Future Work, item 5). The review was submitted before the merge and not processed when it merged; the maintainer approved recording it after the merge (see Ownership).
 - Current-tree verification: `git show --stat` of the commit lists `packages/axum-http-server/src/lib.rs`, `packages/http-protocol/src/v1/requests/announce.rs` and the evidence file, which confirms the mix; the retrospective names the improvement.
-- Resolution reference: reply URL below
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3223#issuecomment-7695643493
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3223#issuecomment-7695643493
 
 ## Processing Log
 
@@ -342,6 +342,7 @@ Round 1 is review 6299486034 by `coderabbitai[bot]` (F1, F2, two inline threads;
 - 2026-12-11 17:31 UTC - The round-6 commits were pushed in one push; replied on the three threads and with one PR comment (the description fix); the threads are resolved after `validate-audit-record.py` reported `failures: 0`.
 - 2026-12-11 18:13 UTC - Review 6303976802 arrived (da2ce7, APPROVED on head `ffb9b117a`, one Nit, F20), before the merge; not processed when the pull request merged on 2026-12-11 at 21:12 UTC.
 - 2026-12-14 10:27 UTC - Close-up after the merge: F20 recorded as `NO_ACTION` after read-only triage, under the maintainer's approval recorded in Ownership; the reply on the merged pull request and its URL follow.
+- 2026-12-14 10:33 UTC - Replied on the merged pull request 3223 with the `NO_ACTION` disposition (review 6303976802 has no thread, so F20 stays `NON_RESOLVABLE`); `validate-audit-record.py` reports `failures: 0`.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
