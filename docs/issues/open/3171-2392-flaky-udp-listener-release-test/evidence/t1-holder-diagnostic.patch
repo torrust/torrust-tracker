@@ -1,0 +1,84 @@
+diff --git a/src/app.rs b/src/app.rs
+index 108c69e97..60b5fb02c 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -1259,7 +1259,10 @@ mod tests {
+ 
+         // Assert
+         assert!(result.is_err());
+-        UdpSocket::bind(udp_address).expect("UDP listener should be released before startup returns");
++        if UdpSocket::bind(udp_address).is_err() {
++            let report = diag_3171::holders(udp_address);
++            panic!("DIAG3171 {report}");
++        }
+     }
+ 
+     #[tokio::test]
+@@ -1554,6 +1557,67 @@ mod tests {
+     /// Selects a free address on a random loopback address, not 127.0.0.1, so a test that binds
+     /// `127.0.0.1:0` cannot take the port before the component binds it or before the test rebinds
+     /// it to prove the release (#2393).
++    mod diag_3171 {
++        use std::fmt::Write as _;
++        use std::net::{IpAddr, SocketAddr};
++
++        fn hex(addr: SocketAddr) -> String {
++            let IpAddr::V4(ip) = addr.ip() else { return String::new() };
++            let o = ip.octets();
++            format!("{:02X}{:02X}{:02X}{:02X}:{:04X}", o[3], o[2], o[1], o[0], addr.port())
++        }
++
++        fn fds_with(pid: &str, needle: &str) -> bool {
++            let Ok(dir) = std::fs::read_dir(format!("/proc/{pid}/fd")) else { return false };
++            dir.flatten().any(|e| std::fs::read_link(e.path()).is_ok_and(|l| l.to_string_lossy() == needle))
++        }
++
++        fn children() -> Vec<String> {
++            let mut pids = Vec::new();
++            if let Ok(tasks) = std::fs::read_dir("/proc/self/task") {
++                for t in tasks.flatten() {
++                    if let Ok(c) = std::fs::read_to_string(t.path().join("children")) {
++                        pids.extend(c.split_whitespace().map(str::to_string));
++                    }
++                }
++            }
++            pids
++        }
++
++        pub fn holders(addr: SocketAddr) -> String {
++            let start = std::time::Instant::now();
++            let table = std::fs::read_to_string("/proc/net/udp").unwrap_or_default();
++            let h = hex(addr);
++            let mut out = String::new();
++            let inode = table
++                .lines()
++                .find(|l| l.split_whitespace().nth(1) == Some(h.as_str()))
++                .and_then(|l| l.split_whitespace().nth(9))
++                .unwrap_or("")
++                .to_string();
++            let needle = format!("socket:[{inode}]");
++            let me = std::process::id().to_string();
++            let _ = write!(out, "ino={inode} ");
++            for step in 0..400u32 {
++                let t = start.elapsed().as_micros();
++                let mut line = format!("t={t}us");
++                if fds_with(&me, &needle) { line.push_str(" SELF"); }
++                for c in children() {
++                    let held = fds_with(&c, &needle);
++                    let comm = std::fs::read_to_string(format!("/proc/{c}/comm")).unwrap_or_default();
++                    let cmd = std::fs::read_to_string(format!("/proc/{c}/cmdline")).unwrap_or_default().replace('\0', " ");
++                    let _ = write!(line, " [{c} {} '{}'{}]", comm.trim(), cmd.trim(), if held { " HOLDS" } else { "" });
++                }
++                let free = std::net::UdpSocket::bind(addr).is_ok();
++                if step < 3 || free || line.contains("HOLDS") || line.contains("SELF") { let _ = write!(out, "\n  {line} free={free}"); }
++                if free { break; }
++                std::thread::sleep(std::time::Duration::from_micros(500));
++            }
++            let _ = write!(out, "\n  addr={addr} total_ms={}", start.elapsed().as_millis());
++            out
++        }
++    }
++
+     fn reserve_udp_address() -> SocketAddr {
+         let socket = UdpSocket::bind((random::loopback_ipv4(), 0)).expect("reserve UDP listener address");
+         socket.local_addr().expect("read UDP listener address")

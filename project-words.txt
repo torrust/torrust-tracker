@@ -227,6 +227,7 @@ chrono
 ciphertext
 clippy
 cloneable
+cmdline
 codecov
 codegen
 codepoints
@@ -487,6 +488,7 @@ peerslee
 penalise
 pessimize
 pgrep
+pids
 pinentry
 pipefail
 pipestatus

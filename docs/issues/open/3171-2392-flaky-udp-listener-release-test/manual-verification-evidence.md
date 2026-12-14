@@ -1,13 +1,13 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md
-last-updated-utc: "2026-12-03 18:30"
+last-updated-utc: "2026-12-14 16:41"
 ---
 
 # Manual Verification Evidence
 
-Investigation evidence gathered while drafting the spec, on the unfixed code. V3 (the recheck after
-the fix) is not run yet.
+Investigation evidence gathered while drafting the spec (V1, V2) and in T1 (V4), on the unfixed
+code. V3 (the recheck after the fix) is not run yet.
 
 ## Environment and Prerequisites
 
@@ -93,6 +93,65 @@ addr=127.193.226.105:59566 released_after_100ms_steps=Some(0)  table: local 127.
 
 At the failing assertion a socket is bound to exactly the reserved random address, and the bind
 succeeds within the first 100 ms retry. The address is random per run, so a socket of this process is the likely holder, but the table does not name its owner. Hypothesis (a) is not ruled out but is made less likely; (b), a late release, is the working hypothesis. The holder is to be named (T1).
+
+### V4 - T1: name the holder
+
+- Goal: name which owner still holds the reserved UDP address when the test rebinds it (AC1).
+- Status: `DONE`
+- Date and time (UTC): 2026-12-14, about 15:40 to 16:40
+- Artifact under test: `torrust/develop` at the merge of PR 3259 (`a28fcedd8`), with only the
+  temporary diagnostic below, reverted afterwards (`git checkout src/app.rs`).
+- Toolchain: `cargo 1.100.1 (3acc79c0c 2026-11-05)`, `rustc 1.100.1 (20ddd0171 2026-11-25)`,
+  Linux 7.0.0-48-generic, 32 CPUs; lib test binary with default features, selected as in V3.
+
+#### Steps Performed
+
+1. Replaced the final rebind of the test with a diagnostic that, when the bind fails, reads the
+   socket inode of the address from `/proc/net/udp` and looks for `socket:[<inode>]` among the open
+   file descriptors of processes. Run A scanned this process, its children and every other
+   process once. Run B, faster, polled only this process (`SELF`) and its children every 0.5 ms,
+   printing each child's name and command line, until the address was free. The diagnostic is kept
+   as [`evidence/t1-holder-diagnostic.patch`](evidence/t1-holder-diagnostic.patch) (run B's
+   version).
+2. Looped the whole lib test binary (V1 step 2) until 5 or 6 failures appeared.
+3. Run C, the A/B control: the same binary and loop, 500 runs, with the 20 tests of
+   `console::ci::e2e::tracker_checker` skipped (`$BIN --skip console::ci::e2e::tracker_checker`).
+   These are the only tests in the binary that start child processes (`sh`, `sleep 60`).
+
+#### Observed Result
+
+Full output: [`evidence/t1-holder-output.txt`](evidence/t1-holder-output.txt).
+
+```text
+run A: 6 failures in 254 runs; no process held the inode by the time of the scan (about 100 ms);
+       3 to 9 child processes alive at every failure
+run B: 5 failures in 215 runs; never held by this process; the address was free at the first
+       to third poll (0.3 ms to 30 ms); at every failure the children were tracker_checker's:
+       `sh -c ...`, `sleep 60`, and processes caught between fork and exec (`sh` with an empty
+       command line, and one still named after the forking test thread, `console::ci::e2`)
+run C: release-test failures=0, other failures=0, runs=500   (tracker_checker tests skipped)
+```
+
+Runs A and B each also had one failure of an unrelated test,
+`bootstrap::logging::tests::it_should_write_the_debug_records_when_the_configuration_asks_for_them`
+(`src/bootstrap/logging.rs:435`), which is not part of this issue.
+
+#### Conclusion
+
+The holder is a child process started by a concurrent `tracker_checker` test in the same test
+binary. A child gets a copy of the parent's whole file-descriptor table when it is created
+(`fork`, or the `clone` that `posix_spawn` uses) and keeps it until `exec`, which closes the
+close-on-exec descriptors. When the child is created while the application's UDP socket (or the
+test's reservation socket) is open, the socket stays bound after the application closes its own
+descriptor, until the child reaches `exec`. Under load that takes up to tens of milliseconds, and
+the test rebinds inside that window.
+
+The application releases its listener in time: its own process never held the socket at the
+failure. Hypothesis (b), a late release by the application, is ruled out. Hypothesis (a) is
+confirmed in a form the spec did not name: the address is not taken by another socket but kept
+alive by a descriptor copy in another test's child process. The rate drop from about 2.3% to 0 in
+500 runs when those tests are skipped (at 2.3%, zero in 500 has a probability of about `e^-11.5`)
+confirms the cause.
 
 ### V3 - Recheck after the fix
 

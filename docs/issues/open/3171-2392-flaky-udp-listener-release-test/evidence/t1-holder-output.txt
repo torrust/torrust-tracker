@@ -1,0 +1,58 @@
+# T1 run A: process scan of every /proc/<pid>/fd at the failure (6 failures in 254 runs; 1 unrelated logging-test failure)
+fails=6 runs=254
+test bootstrap::jobs::manager::tests::it_should_exit_with_the_incomplete_code_when_a_component_panicked ... ok
+thread 'app::tests::it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails' (198196) panicked at src/app.rs:1264:13:
+DIAG3171 [row 6562: 9B3EDB7F:E8F4 00000000:0000 07 00000000:00000000 00:00000000 00000000  1000        0 4866520 2 0000000000000000 0] children=["198365", "198366", "198383"] scan_ms=120 released_ms=Some(120) addr=127.219.62.155:59636
+--- run 15
+test bootstrap::jobs::manager::tests::it_should_exit_with_the_incomplete_code_when_a_component_panicked ... ok
+thread 'app::tests::it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails' (198847) panicked at src/app.rs:1264:13:
+DIAG3171 [row 24283: 433F907F:AE2D 00000000:0000 07 00000000:00000000 00:00000000 00000000  1000        0 4873814 2 0000000000000000 0] children=["199020", "199024", "199015", "199022", "199059", "199060", "199061", "199048", "199057"] scan_ms=112 released_ms=Some(112) addr=127.144.63.67:44589
+--- run 16
+test bootstrap::jobs::manager::tests::it_should_exit_with_the_incomplete_code_when_a_component_panicked ... ok
+thread 'app::tests::it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails' (259670) panicked at src/app.rs:1264:13:
+DIAG3171 [row 25519: C56E147F:B301 00000000:0000 07 00000000:00000000 00:00000000 00000000  1000        0 4935455 2 0000000000000000 0] children=["259840", "259867", "259850", "259869", "259859", "259868"] scan_ms=102 released_ms=Some(102) addr=127.20.110.197:45825
+--- run 60
+test bootstrap::jobs::manager::tests::it_should_exit_with_the_incomplete_code_when_a_component_panicked ... ok
+thread 'bootstrap::logging::tests::it_should_write_the_debug_records_when_the_configuration_asks_for_them' (388497) panicked at src/bootstrap/logging.rs:435:9:
+--- run 166
+test bootstrap::jobs::manager::tests::it_should_exit_with_the_incomplete_code_when_a_component_panicked ... ok
+thread 'app::tests::it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails' (389437) panicked at src/app.rs:1264:13:
+DIAG3171 [row 20090: A20EA07F:9DCC 00000000:0000 07 00000000:00000000 00:00000000 00000000  1000        0 5042484 2 0000000000000000 0] children=["389604", "389606", "389615", "389619", "389620"] scan_ms=114 released_ms=Some(114) addr=127.160.14.162:40396
+--- run 168
+test bootstrap::jobs::manager::tests::it_should_exit_with_the_incomplete_code_when_a_component_panicked ... ok
+thread 'app::tests::it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails' (451261) panicked at src/app.rs:1264:13:
+DIAG3171 [row 4072: 845F777F:DF3A 00000000:0000 07 00000000:00000000 00:00000000 00000000  1000        0 5115445 2 0000000000000000 0] children=["451429", "451442", "451446"] scan_ms=88 released_ms=Some(88) addr=127.119.95.132:57146
+--- run 254
+
+
+# T1 run B: fast poll of this process and its children (5 failures in 215 runs; 1 unrelated logging-test failure)
+fails=5 runs=215
+DIAG3171 ino=5133197 
+  t=596us [503197 sh 'sh -c head -c 300000 /dev/zero | tr '\0' x; head -c 300000 /dev/zero | tr '\0' y >&2'] [503199 sh ''] [503244 sleep 'sleep 60'] [503220 sleep 'sleep 60'] [503243 sleep 'sleep 60'] [503242 sh ''] free=true
+  addr=127.132.68.92:43823 total_ms=19
+test bootstrap::jobs::manager::tests::it_should_exit_with_the_incomplete_code_when_a_component_panicked ... ok
+--- run 46
+DIAG3171 ino= 
+  t=29948us [616638 sh 'sh -c head -c 300000 /dev/zero | tr '\0' x; head -c 300000 /dev/'] [616665 sh ''] [616671 sleep 'sleep 60'] [616672 sleep 'sleep 60'] [616675 sh ''] [616683 sh ''] [616690 sleep 'sleep 60'] free=true
+  addr=127.65.107.180:46303 total_ms=34
+test bootstrap::jobs::manager::tests::it_should_exit_with_the_incomplete_code_when_a_component_panicked ... ok
+--- run 115
+test bootstrap::jobs::manager::tests::it_should_exit_with_the_incomplete_code_when_a_component_panicked ... ok
+thread 'bootstrap::logging::tests::it_should_write_the_debug_records_when_the_configuration_asks_for_them' (693932) panicked at src/bootstrap/logging.rs:435:9:
+--- run 172
+DIAG3171 ino= 
+  t=5807us [711734 sh ''] [711750 sh ''] [711749 sleep 'sleep 60'] [711779 sleep 'sleep 60'] [711803 sleep 'sleep 60'] [711788 sh ''] free=true
+  addr=127.135.73.216:40375 total_ms=11
+test bootstrap::jobs::manager::tests::it_should_exit_with_the_incomplete_code_when_a_component_panicked ... ok
+--- run 188
+DIAG3171 ino=5345178 
+  t=345us [735434 sh ''] [735424 sh ''] [735443 console::ci::e2 ''] [735451 sh ''] [735463 sleep 'sleep 60'] [735441 sh ''] [735444 sleep 'sleep 60'] [735447 sh ''] free=true
+  addr=127.17.244.211:49267 total_ms=12
+test bootstrap::jobs::manager::tests::it_should_exit_with_the_incomplete_code_when_a_component_panicked ... ok
+--- run 215
+
+
+# T1 run C: same binary with --skip console::ci::e2e::tracker_checker (20 tests skipped), 500 runs
+20
+skip-checker: release-test fails=0 other fails=0 runs=500
+

@@ -47,8 +47,10 @@ then rebinds the UDP address and expects it to be free. It fails intermittently:
 UDP listener should be released before startup returns: Os { code: 98, kind: AddrInUse, message: "Address already in use" }
 ```
 
-Two occurrences are known: the #1347 coordinator session on 2026-12-02, and the maintainer's
-merge of PR 3143 on 2026-12-03 (pre-push "run all tests" log, `app::tests` failed, 244 passed).
+Three occurrences are known: the #1347 coordinator session on 2026-12-02, the maintainer's
+merge of PR 3143 on 2026-12-03 (pre-push "run all tests" log, `app::tests` failed, 244 passed),
+and the #3186 session's pre-push hook on a docs-only branch on 2026-12-11 at about 16:25 UTC
+(passed on the next run minutes later, while other sessions ran tests on the same machine).
 The maintainer decided to wait after the first report; the second occurrence reopened it.
 
 ### Findings so far (see `manual-verification-evidence.md`)
@@ -64,6 +66,11 @@ The maintainer decided to wait after the first report; the second occurrence reo
 - **Hypothesis (b), a release-timing defect, is the working hypothesis, not an established cause.** `start_jobs` cancels the job manager
   and waits for all jobs when a later component fails, then returns the error. The test observes
   the socket still held for a short time afterwards. The owner of the socket is open until T1 identifies it.
+- **T1 named the holder (2026-12-14, `manual-verification-evidence.md` V4).** A child process
+  started by a concurrent `console::ci::e2e::tracker_checker` test in the same test binary holds a
+  copy of the socket's file descriptor between its creation and its `exec`. The application's own
+  process never held the socket at the failure, and skipping those 20 tests gave 0 failures in 500
+  runs. Hypothesis (b) is ruled out; there is no release-timing defect in production code.
 - **The test also accepts the wrong failure.** `assert!(result.is_err())` passes for any error,
   including a UDP bind failure, so it does not prove the HTTP startup was the failure that
   triggered the release.
@@ -147,7 +154,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | TODO | Name the holder and choose the regression boundary | Evidence of which task or clone holds the socket; decision recorded in the progress log. |
+| T1 | DONE | Name the holder and choose the regression boundary | Evidence of which task or clone holds the socket; decision recorded in the progress log. |
 | T2 | TODO | Add the deterministic regression test and see it red | Red output recorded. Follows the `write-unit-test` progressive loop and its prose-first Arrange-Act-Assert design review before the maintainer reviews it; stop for that review before final verification and commit. |
 | T3 | TODO | Fix the release ordering (or document the unavoidable delay) | Smallest production change; green regression test. |
 | T4 | TODO | Tighten the app test to assert the HTTP startup error | The test fails for any other error. Same loop and prose-first review as T2, completed before T5 starts, with the maintainer-review stop before final verification and commit. |
@@ -170,7 +177,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Folder-style spec drafted in `docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer (2026-12-03, "Yes, create both")
 - [x] GitHub issue created (#3171) and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Spec-only PR merged into `develop` before implementation (PR 3172, 2026-12-09)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in `manual-verification-evidence.md`
@@ -191,6 +198,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-03 22:03 UTC - Claude Code (Claude Sonnet 5.5) - Addressed the first CodeRabbit review of PR #3172 (F1-F5, audit `docs/pr-reviews/pr-3172-review/PR-REVIEW.md`).
 - 2026-12-03 23:28 UTC - Claude Code (Claude Sonnet 5.5) - Addressed the later review rounds of PR #3172 (F6-F20): the EPIC row and AC1 wording, the absolute-deadline and test-design requirements, AC2 with a default-features and an all-features run and a layout-independent binary selection, the socket holder kept unresolved throughout, and the #2393 row and first scope bullet.
 - 2026-12-09 16:18 UTC - Claude Code (Claude Opus 5.5) - Addressed da2ce7's review of 2026-12-08 (F21-F24): a separate binary selection for the all-features recheck run, and this log.
+- 2026-12-14 16:41 UTC - Claude Code (Claude Opus 5.5) - Spec PR #3172 was merged on 2026-12-09; the maintainer gave the go to implement in this session on 2026-12-14 ("Yes, implement here"). Recorded the 2026-12-11 occurrence. T1 done: the holder is a child process of a concurrent `tracker_checker` test, which keeps an inherited copy of the socket descriptor until its `exec`; the application releases in time (V4). No production defect exists, so AC3's red regression test cannot exist as written; the regression boundary and the fix need the maintainer's decision and a spec amendment before T2 and T3.
 
 ## Acceptance Criteria
 
