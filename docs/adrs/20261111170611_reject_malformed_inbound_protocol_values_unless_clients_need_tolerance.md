@@ -187,7 +187,9 @@ the 74 here is an implementation policy based on the conventional reading of tha
 client checked for issue #3163 sends more than 74 info hashes in one scrape (see the
 [client evidence](../issues/open/3163-scrape-info-hash-cap-policy/client-evidence.md)). The two
 values differ and rule 7 holds: up to 74 info hashes the same scrape gets the same answer on both
-protocols, and a test pins that.
+protocols, as long as every counter fits the signed 32-bit field of a UDP scrape response. A counter
+above 2147483647 is reported in full on HTTP and as 2147483647 on UDP. A test pins the parity for
+small counters; it does not cover that boundary.
 
 ### Existing leniencies (inventory, not yet applied to this rule)
 
@@ -308,7 +310,9 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
   there is malformed. BEP 48 states no maximum, and BEP 15 gives a capacity ("up to about 74") and no rule. Putting
   these limits in the register of tolerances would have changed what a tolerance means, so they get their own table,
   and registering a limit there is mandatory. The register of tolerances stays empty. Rule 7 is not amended: the two
-  values differ, and up to the lower one both protocols answer alike. The core decision and the rules are unchanged.
+  values differ, and up to the lower one both protocols answer alike, except for a counter above 2147483647, which UDP
+  reports as 2147483647 because its response field is a signed 32-bit integer. The core decision and the rules are
+  unchanged.
   The three notes that stood under the title were replaced by one banner in the commit
   `docs(adrs): use the one-line amendment banner in the inbound tolerance ADR`, and their content is in the entries of
   this section. The note of 2026-12-02 also said where the first application landed: a negative `left`,

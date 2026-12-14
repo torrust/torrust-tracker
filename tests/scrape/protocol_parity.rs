@@ -9,6 +9,8 @@
 //! This binary starts one HTTP and one UDP tracker on the same core, announces
 //! a peer to two torrents, and scrapes the same info hashes over both
 //! protocols. The counts are literals so that changing a limit fails here.
+//! The counters in the answers are small: the test does not cover a counter
+//! above `i32::MAX`, which UDP reports as `i32::MAX` and HTTP in full.
 //!
 //! ```text
 //! cargo test --test scrape-protocol-parity
