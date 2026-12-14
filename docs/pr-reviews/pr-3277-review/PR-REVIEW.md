@@ -46,6 +46,8 @@ F1 to F3 are the three inline findings of CodeRabbit's review 6337619096 (`COMME
 
 F4 to F7 are the four findings of CodeRabbit's review 6337885853 (`COMMENTED`), in the order of its body. They come as three inline comments; comment 4918807341 holds two findings (F5 and F6) and gets one reply for both. The review gives no finding IDs.
 
+F8 to F10 are the three inline findings of CodeRabbit's review 6338135991 (`COMMENTED`), in the order of its body. The review gives no finding IDs.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3277-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -55,6 +57,9 @@ F4 to F7 are the four findings of CodeRabbit's review 6337885853 (`COMMENTED`), 
 | F5 | review-finding:pr-3277-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3277-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3277-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3277-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F9 | review-finding:pr-3277-f9 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F10 | review-finding:pr-3277-f10 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -149,9 +154,50 @@ F4 to F7 are the four findings of CodeRabbit's review 6337885853 (`COMMENTED`), 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4918920512
 
+### F8 - Define how a legacy copy settles its verification-table rows
+
+- PR number: 3277
+- Source review ID: 6338135991
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4919015991
+- Concern: D7 marks the unverified boxes of a legacy copy, but D2 still refuses every `TODO` row of its `Acceptance Verification` table, and the author cannot honestly write `DONE`.
+- Solution: D2 now accepts a `TODO` row whose Evidence cell carries a valid marker, so `DONE` keeps the meaning verified. D7 says the rows of a legacy copy are treated that way.
+- Current-tree verification: The last paragraph of D2 and the second paragraph of D7 in `docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md`.
+- Resolution reference: docs(issues): [#2003] define how a marked criterion settles its verification-table row in the guard draft
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F9 - Settle the verification table in M2
+
+- PR number: 3277
+- Source review ID: 6338135991
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4919016014
+- Concern: M2 changes only boxes. The restored #3175 specification has `TODO` in its verification-table rows, so the table check of D2 would still fail.
+- Solution: M2 now also settles every row of the table before the gate runs.
+- Current-tree verification: The M2 row of Manual Verification Scenarios in the same file.
+- Resolution reference: docs(issues): [#2003] settle the verification table in m2 of the guard draft
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F10 - Stage the changes of M2 and M3 before the gate
+
+- PR number: 3277
+- Source review ID: 6338135991
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4919016028
+- Concern: M2 and M3 edit files without staging them, so a check of staged content sees the version of M1 or no change at all.
+- Solution: M2 and M3 now stage their changes with `git add`, and M3 starts from a tree without the changes of M1 and M2.
+- Current-tree verification: The M2 and M3 rows of Manual Verification Scenarios in the same file.
+- Resolution reference: docs(issues): [#2003] stage the changes of m2 and m3 before the gate in the guard draft
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-14 19:07 UTC - Started audit. Review 6337619096 (coderabbitai[bot], `COMMENTED`, submitted 2026-12-14 19:03 UTC on the head commit `docs(issues): [#2003] draft the spec of a check for acceptance criteria before a spec is archived`) has three inline findings, recorded as F1 to F3. Each is fixed in its own commit, not yet pushed; the threads are open and have no reply yet, so the rows say `OPEN` and the reply URLs say `N/A`. Review 6337493313 by `claude[bot]` (18:56 UTC) carries no finding: its body only says that automated review is disabled for a pull request from a fork. Comment 7710360591 by `coderabbitai[bot]` (18:56 UTC) is its summary and carries no finding.
 - 2026-12-14 19:12 UTC - Round 1 pushed at 19:10 UTC (head `docs(pr-reviews): [#2003] record round 1 in the review audit of PR #3277`): the three fix commits, a timestamp commit and this record. Replied on the three threads of F1 to F3 after the push and resolved them; the rows now say `RESOLVED` and carry the reply URLs.
 - 2026-12-14 19:24 UTC - Round 2. Review 6337885853 (coderabbitai[bot], `COMMENTED`, submitted 19:19 UTC on the head commit `docs(pr-reviews): [#2003] record the replies of round 1 in the review audit of PR #3277`, pushed at 19:14 UTC) has four findings in three inline comments, recorded as F4 to F7. Each is fixed in its own commit, and AC3 is aligned with F4 in the timestamp commit; nothing is pushed yet, the threads are open and have no reply, so the rows say `OPEN` and the reply URLs say `N/A`. Reviews 6337761115, 6337761625 and 6337762189 by `josecelano-bot` are the round 1 replies.
 - 2026-12-14 19:28 UTC - Round 2 pushed (head `docs(pr-reviews): [#2003] record round 2 in the review audit of PR #3277`): the four fix commits, the AC3 commit and this record. Replied on the three threads after the push, one reply for F5 and F6, and resolved them; the rows now say `RESOLVED` and carry the reply URLs.
+- 2026-12-14 19:39 UTC - Addition to the round 2 entries: review 6337977756 (coderabbitai[bot], `COMMENTED`, submitted 19:25 UTC on the round 1 head) was not listed there. It is one reply (comment 4918884327) in the resolved thread of F3 and says that the closed #3175 folder must be removed before the move of M1. That is the concern of F7, which the round 2 commit `docs(issues): [#2003] remove the closed copy first in the baseline of m1 of the guard draft` fixes; it gets no row of its own and is answered in that thread with the round 3 replies.
+- 2026-12-14 19:39 UTC - Round 3. Review 6338135991 (coderabbitai[bot], `COMMENTED`, submitted 19:35 UTC on the head commit `docs(pr-reviews): [#2003] record the replies of round 2 in the review audit of PR #3277`, pushed at 19:30 UTC) has three inline findings, recorded as F8 to F10. Each is fixed in its own commit, not yet pushed; the threads are open and have no reply, so the rows say `OPEN` and the reply URLs say `N/A`.
