@@ -109,8 +109,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - PR number: 3267
 - Source review ID: 6332494747
 - Reviewer finding ID: NA
-- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r4914506048
-- Concern: In its answer to the F3 reply the reviewer withdrew the request for a maintainer review before every T3 to T9 commit, and said the paragraph still lacks the gate the `create-issue` skill asks for: maintainer review before the commit of the final increment.
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#pullrequestreview-6332494747
+- Concern: In its reply comment 4914506048 on the F3 thread (a reply is not a thread root, so this entry cites its review) the reviewer withdrew the request for a maintainer review before every T3 to T9 commit, and said the paragraph still lacks the gate the `create-issue` skill asks for: maintainer review before the commit of the final increment.
 - Solution: The paragraph under the Commit Points table now says the session stops for maintainer review before it commits the final increment of each pull request, and so before the final verification, the push and the pull request. The earlier local commits stay.
 - Current-tree verification: Read lines 223-224 of `.claude/skills/create-issue/SKILL.md` ("Stop for maintainer review after the final increment before final verification, commit, or pull request") and the paragraph under the Commit Points table in the spec.
 - Resolution reference: docs(issues): gate the final increment's commit on maintainer review in the BEP 21 draft spec
@@ -123,6 +123,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-14 14:25 UTC - Pushed the round 1 fix and the audit, then replied on the four threads and resolved F1, F2 and F3. The F4 thread was already resolved when the threads were listed after the replies (not by this session). Recorded the reply URLs and the thread states.
 - 2026-12-14 14:29 UTC - Round 2: CodeRabbit review 6332494747 answered the F3 reply and re-raised the commit gate for the final increment (F5). Fixed in the spec. The F3 thread shows as resolved; the F5 reply goes on the same thread after the push, and its URL is `NA` until then.
 - 2026-12-14 14:33 UTC - Pushed the round 2 fix and replied to F5 on the F3 thread; the thread is resolved. Recorded the reply URL.
+- 2026-12-14 14:34 UTC - Correction: the F5 entry first gave the reply comment (`discussion_r4914506048`) as its Source URL, and the validator refused it because a reply is not a thread root. The Source URL is now the review that carries the reply.
 
 ## Completion Rules
 
