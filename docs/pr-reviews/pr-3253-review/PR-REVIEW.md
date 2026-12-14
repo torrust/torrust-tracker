@@ -105,7 +105,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read decision 3, T7, AC11 and M7 of `docs/issues/drafts/2003-reviewer-allowlist-for-pr-review/ISSUE.md`.
 - Resolution reference: docs(issues): address review round 2 of the reviewer allowlist draft spec
 - Follow-up PR URL: NA
-- Reply URL: TBD-F4
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3253#discussion_r4911957136
 
 ### F5 - Unlisted comments older than the head commit are never reported
 
@@ -118,7 +118,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read decision 4, T4, T7, AC12 and M1 of `docs/issues/drafts/2003-reviewer-allowlist-for-pr-review/ISSUE.md`.
 - Resolution reference: docs(issues): address review round 2 of the reviewer allowlist draft spec
 - Follow-up PR URL: NA
-- Reply URL: TBD-F5
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3253#discussion_r4911957561
 
 ### F6 - The audit change date is not defined
 
@@ -131,7 +131,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read decision 8 and T5 of `docs/issues/drafts/2003-reviewer-allowlist-for-pr-review/ISSUE.md`.
 - Resolution reference: docs(issues): address review round 2 of the reviewer allowlist draft spec
 - Follow-up PR URL: NA
-- Reply URL: TBD-F6
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3253#discussion_r4911958001
 
 ### F7 - The exit condition still requires every review to be processed
 
@@ -144,7 +144,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read T7, T8, T9, AC10 and M6 of `docs/issues/drafts/2003-reviewer-allowlist-for-pr-review/ISSUE.md`; `grep -n 'review received' .claude/skills/wait-for-pr-review/SKILL.md .claude/skills/merge-pull-request/SKILL.md` shows the two sentences the tasks name.
 - Resolution reference: docs(issues): address review round 2 of the reviewer allowlist draft spec
 - Follow-up PR URL: NA
-- Reply URL: TBD-F7
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3253#discussion_r4911958423
 
 ### F8 - The verification fields of F1 to F3 point at the old path and sections
 
@@ -157,7 +157,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the Current-tree verification fields of F1 to F3 in this record and the sections they name in `docs/issues/drafts/2003-reviewer-allowlist-for-pr-review/ISSUE.md`.
 - Resolution reference: docs(issues): address review round 2 of the reviewer allowlist draft spec
 - Follow-up PR URL: NA
-- Reply URL: TBD-F8
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3253#discussion_r4911958773
 
 ## Processing Log
 
@@ -165,6 +165,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-14 10:00 UTC - Pushed the round 1 fixes (`c4ca80138`), replied to F1 to F3 and recorded the reply URLs; the threads are resolved after the validator runs.
 - 2026-12-14 10:45 UTC - The maintainer answered the draft's open questions; the spec now records them as Decisions, and its folder is renamed to `docs/issues/drafts/2003-reviewer-allowlist-for-pr-review/` (parent EPIC #2003). The F1 to F3 entries above name the path and the text as they were in round 1: the Copilot condition is now decision 3, the list each record applied is the `Reviewer List` of decision 7, and the late unlisted review is covered by decision 4 (the poller's result) instead of a manual listing. No finding is reopened.
 - 2026-12-14 10:59 UTC - Round 2: CodeRabbit review 6329202432 on `32e081bd2`, findings F4 to F8, all fixed. F8: the Current-tree verification fields of F1 to F3 were updated in place to the renamed path and the decisions that replaced the round 1 sections; their earlier text named `docs/issues/drafts/reviewer-allowlist-for-pr-review/ISSUE.md`, "proposal item 1", "proposal item 2" and "Q4".
+- 2026-12-14 11:03 UTC - Pushed the round 2 fixes (`8cf6c71de`), replied to F4 to F8 and recorded the reply URLs; the threads are resolved after the validator runs.
 
 ## Completion Rules
 
