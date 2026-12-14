@@ -52,7 +52,7 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 | F4 | review-finding:pr-3289-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3289-f5 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | NO_ACTION | OPEN |
 | F6 | review-finding:pr-3289-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F7 | review-finding:pr-3289-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3289-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -117,7 +117,7 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 - Concern: The review rules copied from the template say `Thread state=OPEN` whenever `viewerCanResolve` is false; F1-F3 were resolved by another account while the flag was false for this account, so applying the rule later would misrecord them. The reviewer asks to change the rule in the shared skill and template.
 - Solution: No change in this pull request. The status rules in this record are the shared template text, and the skill (`.claude/skills/process-pr-review/SKILL.md`) and the template (`docs/templates/PR-REVIEW-TEMPLATE.md`) are agent files and shared documents that a review finding does not change from a feature pull request. F1-F3 are recorded as RESOLVED, which is the observed state. The rule wording is reported to the maintainer as a possible follow-up.
 - Current-tree verification: `grep -n "viewerCanResolve" docs/pr-reviews/pr-3289-review/PR-REVIEW.md` shows the template rule and the log entry that says this account did not resolve F1-F3; the Findings table records them as RESOLVED.
-- Resolution reference: N/A
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4921030455
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4921030455
 
@@ -145,7 +145,7 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 - Current-tree verification: `git grep -n "keeps only until its" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test` finds nothing; V4 lists the children seen and says they are not evidence of a child between fork and exec.
 - Resolution reference: docs(issues): [#3171] do not present the inherited thread name as a live pre-exec child
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_PENDING_F7
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4921091133
 
 ## Processing Log
 
@@ -155,6 +155,7 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 - 2026-12-14 22:05 UTC - CodeRabbit submitted review 6340428656 on the pushed head (F4-F6). Committed the F4 fix; the F6 fix is in this audit commit; F5 is NO_ACTION (see its detail entry).
 - 2026-12-14 22:14 UTC - Pushed the F4-F6 fixes and the audit and replied on the three threads (reply URLs in the detail entries). An earlier attempt to commit the audit failed on a markdownlint error and nothing of it was pushed; the replies were posted after the corrected push. The F5 reply first said this account could not resolve the thread; GitHub then showed `viewerCanResolve` true for it, so the reply was edited to say the thread is left open on purpose. The `viewerCanResolve` remark of the round 1 entry above is likewise not a reliable reason: only the first half (this account did not resolve F1-F3) is an observation.
 - 2026-12-14 22:14 UTC - CodeRabbit submitted review 6340487046 (a reply on the F3 thread, no finding) and review 6340541075 (F7). Committed the F7 fix. F7's reply and the resolution of F4 follow the push.
+- 2026-12-14 22:18 UTC - Pushed the F7 fix and the audit, replied on the F7 thread, and resolved the F4 and F7 threads (both fixed on the pushed head; the validator reported ok). F5 stays open on purpose (NO_ACTION, a decision on the shared skill and template for the maintainer); its resolution reference is its reply URL.
 
 ## Completion Rules
 
