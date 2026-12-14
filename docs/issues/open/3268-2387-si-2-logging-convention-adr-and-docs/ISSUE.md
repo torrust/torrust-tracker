@@ -8,8 +8,8 @@ epic: 2387
 github-issue: 3268
 spec-path: docs/issues/open/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md
 branch: "3268-2387-si-2-logging-convention-adr-and-docs-spec"
-related-pr: null
-last-updated-utc: "2026-12-14 16:04"
+related-pr: 3270
+last-updated-utc: "2026-12-14 16:17"
 semantic-links:
   skill-links:
     - create-issue
@@ -28,10 +28,10 @@ semantic-links:
 
 **Parent EPIC:** #2387 - Make Tracker Startup and Shutdown Logs Coherent for Operators. Sub-issue SI-2 of 23.
 
-**Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
+**Approved specification.** The goal, the scope and the decisions below were completed by the sub-issue session and approved by the maintainer on 2026-12-14; the GitHub issue (#3268) and this specification pull request exist. The implementation session starts after this pull request merges and does not repeat those steps.
 
 - Implements: D2, D3, D4, D5, D6, D9, D11, D12, in [decisions.md](../2387-review-tracker-lifecycle-logs/decisions.md).
-- Depends on: #2766 (daemon JSON logs; D1, order B′), open at this recheck: it creates `docs/logging.md`, which this issue extends. Start SI-2 only after #2766 closes.
+- Depends on: #2766 (daemon JSON logs; D1, order B′), closed on 2026-12-02, so the dependency is satisfied: it created `docs/logging.md`, which this issue extends.
 - Working order and rules common to all sub-issues: [EPIC.md](../2387-review-tracker-lifecycle-logs/EPIC.md), section Delivery Strategy.
 - Evidence of today's behavior: [baseline-lifecycle-logs.md](../2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md) and the two captures beside it.
 
@@ -86,7 +86,7 @@ The bullets below come from the recheck of 2026-12-11 against `develop` `8ae0065
 
 - Two line numbers of this draft moved and were corrected where the claim is made: `No services enabled in configuration` is `src/app.rs:365`, and the connection-ID warning is `packages/udp-server/src/server/launcher.rs:429`. `Logging initialized` is `src/bootstrap/logging.rs:210`; the end-to-end runners that log it are `src/console/ci/e2e/runner.rs:136` and `src/console/ci/qbittorrent_e2e/runner.rs:151`; `packages/test-helpers/src/logging.rs:36` logs it too and is test support, not a lifecycle source.
 - Three operator-visible facts of #2766 that the ADR and the page must describe: output is flat JSON on stderr by default with stdout empty and no ANSI; startup failures, usage errors, help and panics are JSON records with `kind` `startup_failure`, `usage_error`, `help` and `panic`; exit codes are 0, 1 and 2, and configuration and semantic-validation errors exit 2 (`src/bootstrap/exit_code.rs`, `Error::exit_code` in `src/app.rs`). SI-1 removed the per-event statistics-disabled `WARN` (policy lookups now log at `TRACE` when disabled, at `ERROR` when unknown), so the warning list of this issue does not include it.
-- Reserved record keys are `timestamp`, `level`, `kind`, `target` and `message`; a clashing event field becomes `field_<name>`. `exit_code` and `signal` are not reserved. JSON records carry no span fields (`flat_record` in `src/bootstrap/logging/record.rs`), because spans add nothing in JSON. The page records this as a known limitation and does not decide it: it matters to SI-12 (identity-only lifecycle spans).
+- Reserved record keys are `timestamp`, `level`, `kind`, `target` and `message`. An event field named `timestamp`, `level`, `kind` or `target` becomes `field_<name>`; the event's own `message` field is the record's `message` and is not renamed. `exit_code` and `signal` are not reserved. JSON records carry no span fields (`flat_record` in `src/bootstrap/logging/record.rs`), because spans add nothing in JSON. The page records this as a known limitation and does not decide it: it matters to SI-12 (identity-only lifecycle spans).
 - Two constants name the target `"torrust_tracker"`: `PROCESS_LOG_TARGET` in `src/app.rs:163` and `STANDALONE_TARGET` in `src/bootstrap/logging/record.rs:27`. The inventory notes both, and SI-5 and SI-6 cover both.
 - The exceptions and open follow-ups the page cites, and does not fix: #3125 (the container entry script writes a `set -x` trace on stderr), #3122 (record shape of `tracker_client`), #3124 (shared output-contract crate), and PR 3225 (spec: the `profiling` binary logs its shutdown line through tracing instead of `println!`), cited only as a related consistency follow-up. The empty-stdout rule applies to the tracker binary; `profiling` is outside the output contract. The ADR and the page quote the exclusion as the ADRs word it: "The `profiling` binary is a developer-only diagnostic harness and is excluded from the normative scope of this contract." (`docs/adrs/20260519000000_define_global_cli_output_contract.md`, section 3) and "It does not apply to developer-only diagnostics: `profiling`, benchmarks, examples and tests." (`docs/adrs/20261106102632_scope_the_cli_output_contract_and_keep_exit_codes_to_zero_one_two.md`).
 - The end-to-end panic check works again (PR 3153, `logs_hold_a_panic` in `src/console/ci/e2e/tracker_container.rs`); the page mentions it where it says what a panic record is.
@@ -169,6 +169,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-11 16:50 UTC - Claude Code (Sonnet 5.5), SI-2 session - Rechecked against `develop` `8ae0065df`: corrected two line numbers, added the facts of #2766 and SI-1 that the ADR and the page describe, the file list and the follow-ups to cite. Corrected after the coordinator's message: `profiling` is outside the contract, not an exception to it. Waiting for the maintainer's approval before creating the GitHub issue.
 
 - 2026-12-14 16:04 UTC - Claude Code (Sonnet 5.5), SI-2 session - The maintainer approved the draft. Created issue #3268 (child of #2387 by text only: the bot's native sub-issue link and issue Type calls were refused, the maintainer sets both), moved the spec to `docs/issues/open/` and rebased on `develop` `a28fcedd8`; `docs/logging.md` and `src/bootstrap/logging` are unchanged since the recheck.
+- 2026-12-14 16:17 UTC - Claude Code (Sonnet 5.5), SI-2 session - Review round 1 of PR 3270 (CodeRabbit, three findings): the opening paragraph, the dependency line and the reserved-key sentence are corrected; the audit is `docs/pr-reviews/pr-3270-review/PR-REVIEW.md`.
 
 ## Acceptance Criteria
 

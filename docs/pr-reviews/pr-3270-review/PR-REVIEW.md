@@ -1,0 +1,115 @@
+---
+semantic-links:
+  skill-links:
+    - process-pr-review
+  related-artifacts:
+    - .claude/skills/process-pr-review/SKILL.md
+---
+
+<!-- skill-link: process-pr-review -->
+
+# PR #3270 Review Audit
+
+Source: pull-request reviews and inline review threads for https://github.com/torrust/torrust-tracker/pull/3270.
+
+## Ownership
+
+The PR author owns this tracked audit record. Reviewers, including repository review agents,
+deliver findings through GitHub and have no repository-artifact obligation.
+
+- Post-merge workflow approval: N/A
+
+## Status Values
+
+- Relationship: `ORIGINAL`, `RE_RAISE_OF:<FindingId>`
+- Disposition: `FIXED`, `NO_ACTION`, `SUPERSEDED`, `FOLLOW_UP`
+- Thread state: `OPEN`, `RESOLVED`, `NON_RESOLVABLE`, `SUPERSEDED`. `OPEN` applies prospectively
+  to audits created or updated for approved follow-up work; historical audits remain valid without
+  bulk migration.
+- Severity: `Blocker`, `Major`, `Minor`, `Nit`, `Suggestion`; append `(inferred)` when derived
+  from free prose.
+- Reviewer: the author's GitHub login, for example `da2ce7` or `coderabbitai[bot]`; `unknown`
+  when GitHub shows no author
+- Category: `link-integrity`, `formatting`, `metadata`, `testing`, `correctness`,
+  `documentation`, `maintainability`, `security`, `other`
+- An outdated thread whose concern was fixed is `FIXED`/`RESOLVED`, even when GitHub marks the
+  original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
+  for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work.
+- When the current identity cannot resolve a thread (`viewerCanResolve` is `false`), keep the
+  disposition established from the current tree and record `Thread state=OPEN`. The reviewer or PR
+  author resolves it; permission says nothing about whether the concern was fixed.
+
+## Findings
+
+Round 1, on the head `docs(issues): [#3268] add issue specification for SI-2 of #2387`: CodeRabbit review 6334591140 (three inline threads, all fixed). The review of `claude[bot]` (2026-12-14 16:11 UTC) is not from a listed reviewer account and was not processed; the maintainer is told.
+
+| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
+| ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
+| F1 | review-finding:pr-3270-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F2 | review-finding:pr-3270-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F3 | review-finding:pr-3270-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+
+## Finding Details
+
+### F1 - The opening paragraph still tells the session to stop for approval and create the issue
+
+- PR number: 3270
+- Source review ID: 6334591140
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3270#discussion_r4916181142
+- Concern: The paragraph described the draft workflow, which is complete: the maintainer approved on 2026-12-14 and issue #3268 and this pull request exist.
+- Solution: The paragraph is now an "Approved specification" paragraph that says the implementation session starts after this pull request merges and does not repeat those steps.
+- Current-tree verification: `grep -n 'Approved specification' docs/issues/open/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md` shows it and `grep -c 'stops for the maintainer' ...` prints 0.
+- Resolution reference: docs(issues): [#3268] correct the three lines of the SI-2 spec that review round 1 found stale
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F2 - `Depends on: #2766` says it is open
+
+- PR number: 3270
+- Source review ID: 6334591140
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3270#discussion_r4916181168
+- Concern: The dependency line said #2766 was open and that SI-2 starts only after it closes, but #2766 closed on 2026-12-02 (line 83 and the EPIC record it).
+- Solution: The line says #2766 closed on 2026-12-02, so the dependency is satisfied.
+- Current-tree verification: `grep -n 'Depends on' ...ISSUE.md` shows the new wording.
+- Resolution reference: docs(issues): [#3268] correct the three lines of the SI-2 spec that review round 1 found stale
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F3 - The reserved-key line renames `message` like the other keys
+
+- PR number: 3270
+- Source review ID: 6334591140
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3270#discussion_r4916181189
+- Concern: The recheck bullet said a clashing event field becomes `field_<name>` for all five reserved keys, but an event field named `message` is the record's `message` and is not renamed (line 77 says so; `src/bootstrap/logging/record.rs`).
+- Solution: The bullet lists `timestamp`, `level`, `kind` and `target` as renamed to `field_<name>` and says the event's own `message` field is the record's `message`.
+- Current-tree verification: `grep -n 'Reserved record keys' ...ISSUE.md` shows the new sentence.
+- Resolution reference: docs(issues): [#3268] correct the three lines of the SI-2 spec that review round 1 found stale
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+## Processing Log
+
+- 2026-12-14 16:17 UTC - Started audit before the first reply. Review 6334591140 by `coderabbitai[bot]` has three inline findings (F1 to F3), all valid. Review by `claude[bot]` (2026-12-14 16:11 UTC) is not from a listed reviewer account and was not processed.
+
+## Completion Rules
+
+- Re-derive the reply claim against the current tree before replying or resolving a thread.
+- Reply on every resolvable thread before resolving it.
+- For an outdated thread whose concern was fixed, record `Disposition=FIXED` and
+  `Thread state=RESOLVED`, even if GitHub marks the thread outdated after the push. For a
+  duplicate, superseded, or no-change in-PR thread, reply exactly
+  `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
+  `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work. When the current identity cannot resolve a thread
+  (`viewerCanResolve` is `false`), still reply, keep the disposition established from the current
+  tree, and record `Thread state=OPEN`; the reviewer or PR author resolves it.
+- A consolidated PR conversation response may cover multiple review rounds only when it names
+  every review ID and every finding ID with its disposition and resolution reference. Record its
+  durable URL in each related row.
+- Cite a fix by its unique Conventional Commit subject or durable reply URL, never by a branch SHA
+  that can change after a rebase.
+- Refresh review threads using GraphQL and confirm that no unresolved actionable thread remains.
