@@ -59,12 +59,14 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: The GraphQL `subIssues` of #2993 list #2999, #3000 and #3116 only. Read the `Subissues` section of the EPIC.
 - Resolution reference: docs(issues): [#3286] say that the finding 07 subissue of EPIC 2993 is not filed yet
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_URL
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4919661152
 
 ## Processing Log
 
 - 2026-12-14 20:18 UTC - Started audit. Review 6338789073 by `coderabbitai[bot]` holds one finding, F1.
   Its earlier comment 7712432828 only announces the review in progress.
+- 2026-12-14 20:22 UTC - Pushed the fix, replied on the thread, recorded the reply URL and resolved the
+  thread.
 
 ## Completion Rules
 
