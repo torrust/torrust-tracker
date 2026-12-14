@@ -101,7 +101,7 @@ the commit `docs(issues): [#3175] say in the #3163 spec that all three promoted 
 - Current-tree verification: F1 names the three archived specs under `docs/issues/closed/` and both commits that changed the sentence; `docs/issues/open/3173-num-want-parity/` no longer exists.
 - Resolution reference: docs(pr-reviews): [PR 3257] add finding F3 and bring F1 up to date after the rebase
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3257#discussion_r4913997035
 
 ## Processing Log
 
@@ -109,6 +109,7 @@ the commit `docs(issues): [#3175] say in the #3163 spec that all three promoted 
 - 2026-12-14 11:10 UTC - Added F2 (CodeRabbit, review 6329415406) before the reply; the fix is in the same commit, because the fix is this record.
 - 2026-12-14 11:14 UTC - The F2 fix and row were pushed (head after `docs(pr-reviews): [PR 3257] add finding F2 and restore the template sections`); replied to F2, recorded the reply URL, and `josecelano-bot` resolved its thread. A GraphQL refresh shows no unresolved review thread on the pull request.
 - 2026-12-14 13:47 UTC - Rebased onto develop after PR #3256 archived the #3173 spec, and changed the #3163 sentence to say all three promoted specs are archived. Added F3 (CodeRabbit, review 6331748842) before the reply and brought F1 up to date in the same commit, because the fix is this record.
+- 2026-12-14 13:51 UTC - The F3 fix was pushed (head after `docs(pr-reviews): [PR 3257] add finding F3 and bring F1 up to date after the rebase`); replied to F3, recorded the reply URL, and `josecelano-bot` resolved its thread. A GraphQL refresh shows no unresolved review thread on the pull request.
 
 ## Completion Rules
 
