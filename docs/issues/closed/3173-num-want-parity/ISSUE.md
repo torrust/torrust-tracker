@@ -9,7 +9,7 @@ github-issue: 3173
 spec-path: docs/issues/closed/3173-num-want-parity/ISSUE.md
 branch: "3173-num-want-parity"
 related-pr: 3223
-last-updated-utc: "2026-12-14 10:26"
+last-updated-utc: "2026-12-14 11:43"
 semantic-links:
   skill-links:
     - create-issue
@@ -425,6 +425,7 @@ commit with GPG.
 - 2026-12-14 10:19 UTC - Claude Code (Sonnet 5.5) - The spec folder was moved from `docs/issues/open/` to `docs/issues/closed/` (issue #3173 closed by the merge of PR 3223); `status`, `spec-path`, `related-pr` and `last-updated-utc` updated, and the live references in the specs of #3163 and #3205 now point here.
 - 2026-12-14 10:26 UTC - Claude Code (Sonnet 5.5) - Catch-up entry for the review rounds, which the log did not follow: PR 3223 went through six review rounds (19 findings, F1 to F19, in the audit `docs/pr-reviews/pr-3223-review/PR-REVIEW.md`); da2ce7 approved head `ffb9b117a` (review 6303976802, with one Nit about the commit `8dbb326b1` carrying two independent fixes, which the history keeps), the maintainer and da2ce7 each posted `ACK ffb9b117a`, and the pull request merged on 2026-12-11 at 21:12 UTC as `d5d037a98`. The box "Spec progress is up to date before each commit" stays unticked: that commit changed the evidence file and neither file's `last-updated-utc` moved, and the log had no entry for round 6, so the claim cannot be shown.
 - 2026-12-14 10:26 UTC - Claude Code (Sonnet 5.5) - Independent task review round 2 (`agent-replies/task-reviewer-pr3223-r2.json`), run on the close-up tree before it was committed: it found `linter all` failing on a spelling in the retrospective and two progress-log entries with an unfilled time placeholder, both mine and fixed here, and asked for two statements of the retrospective to be reworded, also done. The code-level minor findings stay open as listed in the entry above.
+- 2026-12-14 11:43 UTC - Claude Code (Sonnet 5.5) - On the maintainer's word ("Same PR is fine"), the code-level minor findings of the task review are fixed in the close-up pull request, in two commits: `docs(num-want): point the counterpart comments at the tests that exist (#3173)` (the axum zero-peers comment, the `tracker-core` comment and the `http-core` comment) and `test(num-want): count only the num_want refusals as refused in the parity test (#3173)` (the parity test now counts as refused only `PeersWantedBelowDefault` over UDP and an `InvalidParam` for `numwant` over HTTP, and its header names `peer_builder.rs`). The remark on the UDP refusal contract test is answered by the note in the test plan: non-registration is proved by the `udp-core` service test and by V2. This supersedes the entry above that left them open; it stays as history.
 
 ## Acceptance Criteria
 
