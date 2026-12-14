@@ -9,7 +9,7 @@ github-issue: 3263
 spec-path: docs/issues/open/3263-2003-reviewer-allowlist-for-pr-review/ISSUE.md
 branch: "reviewer-allowlist-spec"
 related-pr: 3253
-last-updated-utc: "2026-12-14 12:08"
+last-updated-utc: "2026-12-14 12:56"
 semantic-links:
   skill-links:
     - create-issue
@@ -280,7 +280,7 @@ the narrow affected scope, and sign every commit with GPG.
 - [x] Open questions Q1 to Q8 answered by the maintainer and recorded in this specification (Decisions)
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -316,6 +316,10 @@ the narrow affected scope, and sign every commit with GPG.
   the specification moved from `docs/issues/drafts/2003-reviewer-allowlist-for-pr-review/` to
   `docs/issues/open/3263-2003-reviewer-allowlist-for-pr-review/`. The bot's account could not set
   the issue type or link the issue under #2003; both are left to the maintainer.
+- 2026-12-14 12:56 UTC - Claude Code (Claude Fable 5.2) - Spec PR #3253 merged on 2026-12-14 (maintainer ACK on
+  `41f45c651`). The maintainer set the issue type to Task and linked #3263 under #2003. Row 37 of
+  the EPIC specification now lists this issue. Implementation has not started: it waits for the
+  maintainer's word.
 
 ## Acceptance Criteria
 
