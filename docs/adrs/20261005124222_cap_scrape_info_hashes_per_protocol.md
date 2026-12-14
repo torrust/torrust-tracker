@@ -133,5 +133,6 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
   counts the truncation "yet" and names a task for the counter. The maintainer decided not to implement the counter
   now: the limit of 100 is a constant, so a counter gives an operator nothing to tune, and a client that needs more
   will report it. If that happens, the counter and a setting for the limit are added together. The `TcpScrape` event
-  still carries the fact. Decision 1 stands as amended on 2026-12-11: no log or metric records the truncation, on either
-  protocol.
+  still carries the fact, and at log level `debug` the line that `ScrapeService::send_event` writes for the event shows
+  it. Decision 1 stands as amended on 2026-12-11: no metric records the truncation on either protocol, and no log
+  record is written for it apart from that debug line on HTTP.
