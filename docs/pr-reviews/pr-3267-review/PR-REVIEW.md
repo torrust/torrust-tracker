@@ -44,10 +44,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3267-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3267-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3267-f3 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3267-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3267-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3267-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3267-f3 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3267-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -62,7 +62,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `packages/swarm-coordination-registry/src/swarm/registry.rs` lines 281-300 and `handle_torrent_removed` in `statistics/event/handler.rs`; read the new constraint, the T9 row, the risk and the "What could not be verified" entry in the spec.
 - Resolution reference: docs(issues): address review round 1 of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r4914480603
 
 ### F2 - T3 does not build the exhaustive matches on the event
 
@@ -75,7 +75,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -rn "AnnounceEvent::" --include=*.rs packages` shows the two matches at the lines the finding names; read the T3 row.
 - Resolution reference: docs(issues): address review round 1 of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r4914481180
 
 ### F3 - Commit points and the maintainer review gate disagree
 
@@ -88,7 +88,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read lines 220-224 of `.claude/skills/create-issue/SKILL.md`, the Commit Points guidance of `docs/templates/ISSUE.md`, and the paragraph under the Commit Points table in the spec.
 - Resolution reference: docs(issues): address review round 1 of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r4914481755
 
 ### F4 - M3 cannot show UDP event 4 with the default log level
 
@@ -101,11 +101,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `packages/udp-server/src/handlers/mod.rs` line 92 (`tracing::debug!("Handling Packets: ...")`) and `default_trace_filter` (`Threshold::Info`); offset 80 is the BEP 15 announce layout quoted in the evidence of issue 3205; read the setup list and the M2 row.
 - Resolution reference: docs(issues): address review round 1 of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r4914482342
 
 ## Processing Log
 
 - 2026-12-14 14:19 UTC - Started audit. Recorded round 1 (F1 to F4) from CodeRabbit review 6332316471, before any reply. The threads are `OPEN` and the reply URLs are `NA` until the fix is pushed and the replies are posted. A review from `claude[bot]` (6332158916) is on the pull request; that login is not a listed reviewer, so it was not processed and the maintainer was told.
+- 2026-12-14 14:25 UTC - Pushed the round 1 fix and the audit, then replied on the four threads and resolved F1, F2 and F3. The F4 thread was already resolved when the threads were listed after the replies (not by this session). Recorded the reply URLs and the thread states.
 
 ## Completion Rules
 
