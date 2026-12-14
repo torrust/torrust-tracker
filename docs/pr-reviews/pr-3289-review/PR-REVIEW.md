@@ -171,7 +171,7 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 - Concern: The verification of F4 said the grep finds nothing, but it returns two matches: the progress-log correction and the negated sentence of V4.
 - Solution: The F4 verification now reports the two matches and that neither asserts a pre-exec observation.
 - Current-tree verification: the command quoted in the F4 entry returns the two lines named there.
-- Resolution reference: docs(pr-reviews): [#3171] record review round 4 of PR 3289
+- Resolution reference: docs(issues): [#3171] describe the child observation as a post-failure scan
 - Follow-up PR URL: N/A
 - Reply URL: REPLY_PENDING_F9
 
@@ -184,7 +184,7 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 - 2026-12-14 22:14 UTC - Pushed the F4-F6 fixes and the audit and replied on the three threads (reply URLs in the detail entries). An earlier attempt to commit the audit failed on a markdownlint error and nothing of it was pushed; the replies were posted after the corrected push. The F5 reply first said this account could not resolve the thread; GitHub then showed `viewerCanResolve` true for it, so the reply was edited to say the thread is left open on purpose. The `viewerCanResolve` remark of the round 1 entry above is likewise not a reliable reason: only the first half (this account did not resolve F1-F3) is an observation.
 - 2026-12-14 22:14 UTC - CodeRabbit submitted review 6340487046 (a reply on the F3 thread, no finding) and review 6340541075 (F7). Committed the F7 fix. F7's reply and the resolution of F4 follow the push.
 - 2026-12-14 22:18 UTC - Pushed the F7 fix and the audit, replied on the F7 thread, and resolved the F4 and F7 threads (both fixed on the pushed head; the validator reported ok). F5 stays open on purpose (NO_ACTION, a decision on the shared skill and template for the maintainer); its resolution reference is its reply URL.
-- 2026-12-14 22:25 UTC - The maintainer ACKed `6a07d78c3`, which the audit pushes of round 3 made stale (told to the maintainer). CodeRabbit submitted review 6340720032 on the pushed head (F8-F9). Committed the F8 fix; the F9 fix is in this audit commit.
+- 2026-12-14 22:25 UTC - The maintainer ACKed `6a07d78c3`, which the audit pushes of round 3 made stale (told to the maintainer). CodeRabbit submitted review 6340720032 on the pushed head (F8-F9). Committed the F8 fix; the F9 fix (the corrected F4 verification) went into the same commit by mistake, together with this audit, so F9 cites that commit.
 
 ## Completion Rules
 
