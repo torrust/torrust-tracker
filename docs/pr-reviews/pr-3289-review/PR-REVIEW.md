@@ -63,7 +63,7 @@ F1-F3 come from CodeRabbit review 6340168295 (three inline comments, all Minor).
 - Current-tree verification: `git grep -n "not run yet\|pending the fix" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test` finds nothing; the introduction and the "Failures and Follow-up" section of `manual-verification-evidence.md` name V3 as done.
 - Resolution reference: docs(issues): [#3171] mark the V3 recheck done in the manual verification evidence
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_PENDING_F1
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4920793351
 
 ### F2 - Separate release-test failures from total suite failures
 
@@ -76,7 +76,7 @@ F1-F3 come from CodeRabbit review 6340168295 (three inline comments, all Minor).
 - Current-tree verification: `grep -n "failing runs" docs/issues/open/3171-2392-flaky-udp-listener-release-test/manual-verification-evidence.md` shows both lines; `grep -c "app::tests::it_should_release_udp_listener" docs/issues/open/3171-2392-flaky-udp-listener-release-test/evidence/t1-holder-output.txt` shows the DIAG3171 lines behind 5 and 4 (the output file also holds run C).
 - Resolution reference: docs(issues): [#3171] separate the release-test failures from the failing runs in V4
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_PENDING_F2
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4920793759
 
 ### F3 - Keep the holder attribution conditional
 
@@ -89,12 +89,13 @@ F1-F3 come from CodeRabbit review 6340168295 (three inline comments, all Minor).
 - Current-tree verification: `git grep -n "ruled out" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test` finds two lines, both about hypothesis (a) ("is not ruled out, only made less likely"); no line claims that the late release is ruled out. V4 of `manual-verification-evidence.md` has the lists "What supports it" and "What it does not exclude".
 - Resolution reference: docs(issues): [#3171] state the holder of the UDP address as a supported hypothesis
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_PENDING_F3
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4920794252
 
 ## Processing Log
 
 - 2026-12-14 21:49 UTC - Started audit. CodeRabbit submitted review 6340168295 on the head `docs(issues): [#3171] record the mutation and 1000-run rechecks of the cleanup tests` (earlier, its "review in progress" comment needed no action).
 - 2026-12-14 21:49 UTC - Committed the fixes for F1-F3, one commit each, locally; not yet pushed or replied.
+- 2026-12-14 21:52 UTC - Pushed the F1-F3 fixes and the audit, replied on the three threads (reply URLs in the detail entries). When checked after the replies, GitHub showed the three threads as resolved; this account was not the one that resolved them (`viewerCanResolve` is false for it).
 
 ## Completion Rules
 
