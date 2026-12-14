@@ -57,9 +57,9 @@ F8 to F10 are the three inline findings of CodeRabbit's review 6338135991 (`COMM
 | F5 | review-finding:pr-3277-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3277-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3277-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
-| F8 | review-finding:pr-3277-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F9 | review-finding:pr-3277-f9 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F10 | review-finding:pr-3277-f10 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3277-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3277-f9 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3277-f10 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -165,7 +165,7 @@ F8 to F10 are the three inline findings of CodeRabbit's review 6338135991 (`COMM
 - Current-tree verification: The last paragraph of D2 and the second paragraph of D7 in `docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md`.
 - Resolution reference: docs(issues): [#2003] define how a marked criterion settles its verification-table row in the guard draft
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4919141588
 
 ### F9 - Settle the verification table in M2
 
@@ -178,7 +178,7 @@ F8 to F10 are the three inline findings of CodeRabbit's review 6338135991 (`COMM
 - Current-tree verification: The M2 row of Manual Verification Scenarios in the same file.
 - Resolution reference: docs(issues): [#2003] settle the verification table in m2 of the guard draft
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4919142151
 
 ### F10 - Stage the changes of M2 and M3 before the gate
 
@@ -191,7 +191,7 @@ F8 to F10 are the three inline findings of CodeRabbit's review 6338135991 (`COMM
 - Current-tree verification: The M2 and M3 rows of Manual Verification Scenarios in the same file.
 - Resolution reference: docs(issues): [#2003] stage the changes of m2 and m3 before the gate in the guard draft
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4919142706
 
 ## Processing Log
 
@@ -201,3 +201,4 @@ F8 to F10 are the three inline findings of CodeRabbit's review 6338135991 (`COMM
 - 2026-12-14 19:28 UTC - Round 2 pushed (head `docs(pr-reviews): [#2003] record round 2 in the review audit of PR #3277`): the four fix commits, the AC3 commit and this record. Replied on the three threads after the push, one reply for F5 and F6, and resolved them; the rows now say `RESOLVED` and carry the reply URLs.
 - 2026-12-14 19:39 UTC - Addition to the round 2 entries: review 6337977756 (coderabbitai[bot], `COMMENTED`, submitted 19:25 UTC on the round 1 head) was not listed there. It is one reply (comment 4918884327) in the resolved thread of F3 and says that the closed #3175 folder must be removed before the move of M1. That is the concern of F7, which the round 2 commit `docs(issues): [#2003] remove the closed copy first in the baseline of m1 of the guard draft` fixes; it gets no row of its own and is answered in that thread with the round 3 replies.
 - 2026-12-14 19:39 UTC - Round 3. Review 6338135991 (coderabbitai[bot], `COMMENTED`, submitted 19:35 UTC on the head commit `docs(pr-reviews): [#2003] record the replies of round 2 in the review audit of PR #3277`, pushed at 19:30 UTC) has three inline findings, recorded as F8 to F10. Each is fixed in its own commit, not yet pushed; the threads are open and have no reply, so the rows say `OPEN` and the reply URLs say `N/A`.
+- 2026-12-14 19:45 UTC - Round 3 pushed at 19:45 UTC (head `docs(pr-reviews): [#2003] record round 3 in the review audit of PR #3277`): the three fix commits, a timestamp commit and this record. A first push attempt at 19:41 UTC did not update the branch; its output was not kept, and the second attempt succeeded with no change. Replied on the three threads of F8 to F10 after the push and resolved them; the rows now say `RESOLVED` and carry the reply URLs. Answered comment 4918884327 in the thread of F3 with https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4919143157; that thread stays resolved.
