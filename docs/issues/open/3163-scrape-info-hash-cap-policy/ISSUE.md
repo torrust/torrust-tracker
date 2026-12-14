@@ -9,7 +9,7 @@ github-issue: 3163
 spec-path: docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md
 branch: "3163-scrape-info-hash-cap-policy"
 related-pr: null
-last-updated-utc: "2026-12-14 10:50"
+last-updated-utc: "2026-12-14 16:38"
 semantic-links:
   skill-links:
     - create-issue
@@ -144,6 +144,41 @@ maintainer's replies that the 2026-12-11 entries rest on, typing corrected:
 
 An `ACK` on a pull request accepts its head. It is not a statement of these decisions.
 
+### Decision of 2026-12-14: no counter for now
+
+After T1 to T6 were merged (PR #3230), the maintainer decided what happens to the counter. It
+changes answer 1 ("keep, with counter") to "keep, with no counter for now" and replaces the
+"Counter name, for T7" point of the T3 agreement. The rest of the answers stand.
+
+- **The counter is not implemented now.** T7 and manual scenario M3 are deferred, not moved to
+  another issue, and this issue closes without them. Open Question 10 of the rejection-counter spec
+  no longer blocks anything here.
+- **Why.** The limit of 100 is a constant, not a setting, so a counter gives an operator nothing
+  to tune. The limit looks reasonable, no client checked in T1 sends more than 74 info hashes, and
+  a client that needs more will report it.
+- **When to come back.** When clients report that 100 is too low. The work is then a new issue
+  that adds the counter and a configuration option for the limit, together. The `truncated` field
+  of `Event::TcpScrape` is already there to feed the counter, and the name
+  `http_tracker_core_scrapes_truncated_total` stays reserved for it.
+- **A higher limit has a cost.** A higher value lets one request ask for more work and opens the
+  door to abuse; a limit per request is also a natural way to share the tracker's bandwidth
+  between clients.
+- **Clients are told by the documentation only.** The response does not say that a scrape was
+  shortened, and it will not: BEP 48 and BEP 15 have no field for it, and a custom, undocumented
+  field is not wanted. A client either notices that it got fewer entries than it asked for and can
+  find the limit in the documentation, or it does not notice, and then the short answer is not a
+  problem for it.
+
+The maintainer gave this decision in the conversation of the implementing agent session, like the
+earlier ones. His replies, typing corrected:
+
+- "I do not have the feeling that this is critical. The 100 limit looks reasonable and a client
+  wanting more will complain anyway in the future. If that's the case we can implement the counter
+  and the config option so operators can increase it. [...] A higher number can open the door for
+  clients to abuse."
+- On telling clients only through the documentation: "Yes, I think it's enough because there is
+  no way to tell them without adding custom and not documented changes in the BEP specs."
+
 ## Background
 
 The ADR
@@ -259,7 +294,8 @@ conclusion is not itself evidence.
 - HTTP: a "truncated" fact returned by the scrape parser (detect only, decision 6) and a "scrape
   truncated" event emitted by the layer above it (decision 3), with tests.
 - The counter fed by that event, exposed where Open Question 10 of the rejection-counter spec
-  decides (decision 1). This step is blocked until that question is decided.
+  decides (decision 1). This step is blocked until that question is decided. Deferred on
+  2026-12-14: see "Decision of 2026-12-14: no counter for now".
 - An amendment to the tolerance ADR: the definitions of "policy limit" and "transport limit", a
   new "Register of policy limits" with two rows (HTTP scrape, UDP datagram), and the inventory row
   "Scrape above the info-hash cap" marked as resolved by this issue.
@@ -326,7 +362,7 @@ Not applicable.
 
 ## Implementation Plan
 
-Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`, `DEFERRED`.
 
 | ID | Status | Task | Notes / Expected Output | Depends on | Verified by |
 | -- | ------ | ---- | ----------------------- | ---------- | ----------- |
@@ -336,7 +372,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T4 | DONE | Implement the "truncated" fact and the "scrape truncated" event on HTTP | The parser detects a 101st `info_hash` parameter without decoding it (decision 6); the event is emitted once per truncated scrape as an objective event; a code comment at each limit (HTTP constant, UDP `MAX_PACKET_SIZE`) links to the register of policy limits. | T3 | Focused tests of the changed packages and `linter all` |
 | T5 | DONE | Tests | The literal-count tests already exist and assert truncation (see below); keep them unchanged. Add: a parser test that 101 parameters set the flag and exactly 100 do not; a test that a well-formed parameter with an invalid info hash past the cap still does not fail the request and still sets the flag; an extractor test that 100 valid hashes followed by `info_hash=a=b` are refused with the malformed-query-parameter error (existing behavior, not pinned today); a test that fails when a truncated HTTP scrape does not emit the event, and one showing that exactly 100 hashes emit none; a parity test that sends the same counts, up to 74, through both protocols and gets the same result (rule 7). UDP: no new production code, so no new UDP test is required; check that `should_return_only_the_first_74_torrent_stats_when_the_request_has_75_info_hashes` still pins the socket-level result and add nothing if it does. | T4 | The tests of the new behavior (the flag and the event at 100 and 101) fail before T4's change and pass after it. The parity test up to 74 hashes and the `info_hash=a=b` extractor test pin behavior that already exists, so they pass before and after T4; each is checked once against a deliberately wrong expectation to show it can fail. The full test command below passes |
 | T6 | DONE | Amend the two ADRs and update the docs | Tolerance ADR: terms, "Register of policy limits" with its two rows, inventory row resolved. Scrape cap ADR: decision 1 amended, and its context corrected with the T1 history: in this repository the literal 74 of BEP 15 came first and the 1496-byte buffer was sized to it later, so the buffer is not the origin of 74. HTTP and UDP protocol docs state the limits and what happens above them. | T1, T4 | `linter all`; maintainer review of the amendments |
-| T7 | BLOCKED | Expose the counter | The counter fed by the event is exposed where Open Question 10 of the rejection-counter spec decides (same `GET /api/v1/metrics` always on, same endpoint behind a switch, or a separate internal endpoint). Blocked until that question is decided. If it is still open when T1 to T6 are done, the maintainer decides whether this issue waits or T7 moves to the rejection-counter issue. | T4; Open Question 10 of `docs/issues/drafts/inbound-rejection-counter/ISSUE.md` | A test that reads the exposed value after a truncated scrape; manual scenario M1 |
+| T7 | DEFERRED | Expose the counter | Deferred by the maintainer on 2026-12-14 ("Decision of 2026-12-14: no counter for now"): not done in this issue and not moved to another one. The text that follows is the plan as it stood. The counter fed by the event is exposed where Open Question 10 of the rejection-counter spec decides (same `GET /api/v1/metrics` always on, same endpoint behind a switch, or a separate internal endpoint). Blocked until that question is decided. If it is still open when T1 to T6 are done, the maintainer decides whether this issue waits or T7 moves to the rejection-counter issue. | T4; Open Question 10 of `docs/issues/drafts/inbound-rejection-counter/ISSUE.md` | A test that reads the exposed value after a truncated scrape; manual scenario M1 |
 
 Existing boundary tests (on `develop` at `7db78c6a5`), which pass today and would stay green if
 the event were never emitted:
@@ -378,7 +414,7 @@ result.
 | T4 | "Truncated" fact and event on HTTP, with the code comments | Commit after focused validation and required review. |
 | T5 | Tests | Commit after focused validation and the test design review. |
 | T6 | ADR amendments and protocol docs | Commit after `linter all`. |
-| T7 | Counter exposure | Commit after Open Question 10 is decided and focused validation. |
+| T7 | Counter exposure | None: deferred on 2026-12-14. |
 
 For test-producing work, use the `write-unit-test` skill, complete the prose-first
 Arrange-Act-Assert review, and sign every commit with GPG. Complete the test design review for
@@ -396,7 +432,7 @@ final increment, before final verification, commit, or pull request.
 - [x] Open questions answered by the maintainer and recorded in the spec (2026-12-09)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Manual verification scenarios executed, or recorded as `DEFERRED`, in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -420,6 +456,7 @@ final increment, before final verification, commit, or pull request.
 - 2026-12-11 17:12 UTC - Claude Code (Claude Fable 5.2) - T4, T5 and T6 done. T4: `Scrape::truncated` in `http-protocol` (the parser compares the number of `info_hash` parameters with the limit and decodes nothing past it) and `truncated` on `Event::TcpScrape` in `http-core`; comments at both limits link to the register. T5: the parser, service and extractor tests of the flag at 100 and 101 failed before the change and pass after it; the `info_hash=a=b` extractor test and the new main-application test `scrape-protocol-parity` (1 and 74 info hashes over HTTP and UDP) pin existing behavior, and each was run once against a deliberately wrong expectation and failed. `should_return_only_the_first_74_torrent_stats_when_the_request_has_75_info_hashes` still passes unchanged, so no UDP test was added. T6: both ADRs amended, HTTP and UDP protocol docs updated. T7 stays blocked. The acceptance criteria are left for the task reviewer.
 - 2026-12-11 17:15 UTC - Claude Code (Claude Fable 5.2) - Manual verification M1 and M2 done against a local tracker; see `manual-verification-evidence.md`. HTTP: 101 and 100 `info_hash` parameters both return 100 entries and no error. UDP: 75 info hashes return 74 entries and no error. M3 stays blocked on T7.
 - 2026-12-11 17:57 UTC - Claude Code (Claude Fable 5.2) - Completion review of T1 and T3 to T6, and round 1 of PR #3230 (da2ce7 review 6303666200, eight findings, all applied; see `docs/pr-reviews/pr-3230-review/PR-REVIEW.md`). No `implementation-retrospective.md` is written now. The one deviation from the first plan is the event: a field on `TcpScrape` and not a separate event. It was agreed in T3 before any code, and "T3 agreement (2026-12-11)" records it with its reason, so a retrospective would repeat that section. The issue is not complete: T7 is blocked. The retrospective is assessed when T7 is done or moved. Also in this round: the counter is worded as not implemented (not as "not exposed"); the register rule is scoped to what one inbound request may carry; the manual evidence V1 was run again with its commands and configuration recorded, and V3 quotes the debug log lines of the two events.
+- 2026-12-14 12:05 UTC - Claude Code (Claude Fable 5.2) - PR #3230 merged on 2026-12-14 (T1 and T3 to T6). The maintainer then decided that the counter is not implemented now: T7 and M3 are `DEFERRED`, not moved, and the issue closes without them; the response stays unchanged and clients are told by the documentation only. Recorded in "Decision of 2026-12-14: no counter for now", with his replies. The register row of the tolerance ADR and the amendment of the scrape cap ADR, which both named task T7, are updated in the same pull request.
 
 ## Acceptance Criteria
 
@@ -428,11 +465,11 @@ final increment, before final verification, commit, or pull request.
 - [ ] AC3: The tolerance ADR defines "policy limit" and "transport limit" and has a "Register of policy limits" with the HTTP scrape row and the UDP datagram row; its register of tolerances is unchanged; its inventory row for the scrape cap points to this issue. The scrape cap ADR's "no log or metric" decision is amended. The code at each limit carries a comment that links to the register.
 - [ ] AC4: Tests pin the behavior with literal counts. The existing truncation tests listed under "Implementation Plan" already pass on `develop`, so this criterion is met only by T5's additions: the flag at 100 and 101 parameters, the event at 100 and 101, the invalid info hash past the cap, the malformed query parameter past the cap, and the parity test up to 74 hashes.
 - [ ] AC5: Documentation that states the scrape limits matches the final behavior, including that an over-cap UDP scrape is neither counted nor rejected.
-- [ ] AC6: The counter fed by the event is exposed where Open Question 10 of the rejection-counter spec decides and manual scenario M3 is done, or the maintainer has moved that step and M3 to the rejection-counter issue and the progress log says so.
+- [ ] AC6: The counter fed by the event is exposed where Open Question 10 of the rejection-counter spec decides and manual scenario M3 is done, or the maintainer has moved that step and M3 to the rejection-counter issue and the progress log says so, or the maintainer has deferred that step and M3 and the spec records the decision (added on 2026-12-14; see "Decision of 2026-12-14: no counter for now").
 - [ ] The UDP receive path (`packages/udp-server/src/server/receiver.rs`, `MAX_PACKET_SIZE`) is unchanged.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`, or are recorded there as `DEFERRED` with the maintainer's decision (added on 2026-12-14 for M3)
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
@@ -448,18 +485,21 @@ final increment, before final verification, commit, or pull request.
 
 ### Manual Verification Scenarios
 
-Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`, `DEFERRED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1 | HTTP scrape with 101 info hashes against a local tracker | `curl` with 101 `info_hash` parameters, then with exactly 100 | 101: 100 entries. 100: 100 entries. Neither is an error | DONE | `manual-verification-evidence.md` section V1 |
 | M2 | UDP scrape with 75 info hashes | `torrust-tracker-client` UDP scrape with 75 hashes, checking the transmitted count | 74 entries and no error | DONE | `manual-verification-evidence.md` section V2 |
-| M3 | The "scrape truncated" event of a human-sent request is visible | The two `curl` requests of M1, reading the exposed counter before and after each | The counter grows by 1 after the 101-hash request and does not change after the 100-hash request | BLOCKED | `manual-verification-evidence.md` section V3 |
+| M3 | The "scrape truncated" event of a human-sent request is visible | The two `curl` requests of M1, reading the exposed counter before and after each | The counter grows by 1 after the 101-hash request and does not change after the 100-hash request | DEFERRED | `manual-verification-evidence.md` section V3 |
 
 M3 is blocked on T7: until the counter is exposed, nothing shows a person that their own request
 emitted the event, and the automated test of T5 is not evidence for a manual request. If the
 maintainer moves T7 to the rejection-counter issue, M3 moves with it, and the evidence file of this
 issue records M3 as moved, with the link, not as done.
+
+On 2026-12-14 the maintainer deferred T7, so M3 is deferred with it: there is no counter to read.
+The evidence file records M3 as deferred, not as done.
 
 Record the toolchain or runtime for every validation command result.
 
@@ -490,7 +530,8 @@ None planned.
 - **The event exists before anything shows it.** T4 can finish while T7 is blocked on Open
   Question 10. Until then the counter is only observable in tests. Mitigation: T7, AC6 and the
   blocked manual scenario M3 keep the gap visible, and the maintainer decides whether the issue
-  waits.
+  waits. Outcome (2026-12-14): the maintainer deferred the counter, so the event field stays with
+  no consumer in the tracker. It is covered by tests and is what a later counter reads.
 - **A public type changes.** Passing the "truncated" fact out of the parser changes `Scrape` or
   the service call in `http-protocol`, a package meant for extraction. Accepted for
   `3.0.0-develop`; T3 chose a `truncated` field on `Scrape`, and the maintainer accepted the
@@ -511,9 +552,12 @@ decisions". One point is open and is not this issue's to decide:
    [rejection-counter draft spec](../../drafts/inbound-rejection-counter/ISSUE.md). T7 waits for
    it.
 
+Closed for this issue on 2026-12-14: the maintainer deferred T7 ("Decision of 2026-12-14: no
+counter for now"), so nothing here waits for that question. No question is open.
+
 ## Implementation Completion Review
 
-- Retrospective: `Deferred to the completion of T7`. See the progress-log entry of 2026-12-11 17:57 UTC.
+- Retrospective: `Deferred to the completion of T7`. See the progress-log entry of 2026-12-11 17:57 UTC. T7 was deferred on 2026-12-14, so the retrospective is assessed in the close-up of this issue.
 - If needed, create `implementation-retrospective.md` from
   `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md`; otherwise record in the progress log why none
   was needed.
