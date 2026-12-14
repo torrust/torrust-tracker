@@ -42,13 +42,16 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1-F3 come from CodeRabbit review 6340168295 (three inline comments, all Minor).
+F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 6340428656 (three inline comments each, all Minor).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3289-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3289-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3289-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3289-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3289-f5 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | NO_ACTION | OPEN |
+| F6 | review-finding:pr-3289-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -73,7 +76,7 @@ F1-F3 come from CodeRabbit review 6340168295 (three inline comments, all Minor).
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4920706137
 - Concern: The V4 summary reported 6 and 5 as failures of runs A and B, but each count included one failure of the unrelated logging test, which the text below counted again, so the numbers read like release-test counts.
 - Solution: The counts are now failing runs split into release-test failures and the logging-test failure: run A 6 failing runs (5 release test, 1 logging), run B 5 failing runs (4 release test, 1 logging).
-- Current-tree verification: `grep -n "failing runs" docs/issues/open/3171-2392-flaky-udp-listener-release-test/manual-verification-evidence.md` shows both lines; `grep -c "app::tests::it_should_release_udp_listener" docs/issues/open/3171-2392-flaky-udp-listener-release-test/evidence/t1-holder-output.txt` shows the DIAG3171 lines behind 5 and 4 (the output file also holds run C).
+- Current-tree verification: `grep -n "failing runs" docs/issues/open/3171-2392-flaky-udp-listener-release-test/manual-verification-evidence.md` shows both lines; `awk '/^# T1 run/{r=$4} /DIAG3171/{n[r]++} END{for(k in n)print k,n[k]}' docs/issues/open/3171-2392-flaky-udp-listener-release-test/evidence/t1-holder-output.txt | sort` prints `A 5` and `B 4`, the release-test failures of each run (run C has none). An earlier version of this line counted panic headers with `grep -c`, which covers run A only (review round 2, F6).
 - Resolution reference: docs(issues): [#3171] separate the release-test failures from the failing runs in V4
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4920793759
@@ -91,11 +94,51 @@ F1-F3 come from CodeRabbit review 6340168295 (three inline comments, all Minor).
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4920794252
 
+### F4 - Report the observed child state without inferring a pre-exec window
+
+- PR number: 3289
+- Source review ID: 6340428656
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4920924794
+- Concern: The diagnostic recorded process names and command lines, not states; an empty command line also fits an exited child that was not yet reaped, so the claim that children were caught between fork and exec is not shown. The same claim stood in the spec Findings and in V4 (two places).
+- Solution: Rewrote the three places to report only what was recorded: children of the test process were alive at every failure, and at one of the four failures of run B a child still carried the name of the forking test thread, which a process keeps only until its exec. The empty command lines are explicitly not evidence of a state.
+- Current-tree verification: `git grep -n -E "between (.fork. and .exec.|fork and exec)" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test` finds nothing in the spec or the evidence; V4 states the one recorded observation and why the empty command lines prove nothing.
+- Resolution reference: docs(issues): [#3171] report only the child states the diagnostic recorded
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_PENDING_F4
+
+### F5 - Distinguish permission from the thread's resolved state
+
+- PR number: 3289
+- Source review ID: 6340428656
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4920924807
+- Concern: The review rules copied from the template say `Thread state=OPEN` whenever `viewerCanResolve` is false; F1-F3 were resolved by another account while the flag was false for this account, so applying the rule later would misrecord them. The reviewer asks to change the rule in the shared skill and template.
+- Solution: No change in this pull request. The status rules in this record are the shared template text, and the skill (`.claude/skills/process-pr-review/SKILL.md`) and the template (`docs/templates/PR-REVIEW-TEMPLATE.md`) are agent files and shared documents that a review finding does not change from a feature pull request. F1-F3 are recorded as RESOLVED, which is the observed state. The rule wording is reported to the maintainer as a possible follow-up.
+- Current-tree verification: `grep -n "viewerCanResolve" docs/pr-reviews/pr-3289-review/PR-REVIEW.md` shows the template rule and the log entry that says this account did not resolve F1-F3; the Findings table records them as RESOLVED.
+- Resolution reference: N/A
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_PENDING_F5
+
+### F6 - Record a verification that checks both runs
+
+- PR number: 3289
+- Source review ID: 6340428656
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4920924816
+- Concern: The verification of F2 used `grep -c` on the combined output, which counted run A's panic headers only and not run B's four failures.
+- Solution: Replaced the check by one that counts the DIAG3171 lines separately for runs A and B.
+- Current-tree verification: `awk '/^# T1 run/{r=$4} /DIAG3171/{n[r]++} END{for(k in n)print k,n[k]}' docs/issues/open/3171-2392-flaky-udp-listener-release-test/evidence/t1-holder-output.txt | sort` prints `A 5` and `B 4`.
+- Resolution reference: docs(pr-reviews): [#3171] record review round 2 of PR 3289
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_PENDING_F6
+
 ## Processing Log
 
 - 2026-12-14 21:49 UTC - Started audit. CodeRabbit submitted review 6340168295 on the head `docs(issues): [#3171] record the mutation and 1000-run rechecks of the cleanup tests` (earlier, its "review in progress" comment needed no action).
 - 2026-12-14 21:49 UTC - Committed the fixes for F1-F3, one commit each, locally; not yet pushed or replied.
 - 2026-12-14 21:52 UTC - Pushed the F1-F3 fixes and the audit, replied on the three threads (reply URLs in the detail entries). When checked after the replies, GitHub showed the three threads as resolved; this account was not the one that resolved them (`viewerCanResolve` is false for it).
+- 2026-12-14 22:05 UTC - CodeRabbit submitted review 6340428656 on the pushed head (F4-F6). Committed the F4 fix; the F6 fix is in this audit commit; F5 is NO_ACTION (see its detail entry).
 
 ## Completion Rules
 

@@ -9,7 +9,7 @@ github-issue: 3171
 spec-path: docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md
 branch: "3171-flaky-udp-listener-release-test"
 related-pr: 3172
-last-updated-utc: "2026-12-14 22:04"
+last-updated-utc: "2026-12-14 22:05"
 semantic-links:
   skill-links:
     - create-issue
@@ -241,6 +241,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-14 19:48 UTC - Claude Code (Claude Fable 5.2) - The maintainer decided the fix in the implementing session on 2026-12-14 ("Production change is fine. Implement the best option in the long term [...]"): assert the cleanup outcomes instead of the port. Amended the spec (the Amendment section, scope, ownership table, test strategy, tasks, AC2 to AC5, risks).
 - 2026-12-14 21:33 UTC - Claude Code (Claude Fable 5.2) - Implemented T2 to T4 (commit `fix(app): [#3171] report how started components stop when a startup is abandoned`), mutation evidence in V5, and the 1000-run rechecks in V3: 0 failures in 1000 (default features), 2 in 1000 (workspace, all features), both in the unrelated `bootstrap::logging` test. Acceptance criteria are left for the reviewer.
 - 2026-12-14 21:49 UTC - Claude Code (Claude Fable 5.2) - Review round 1 of PR 3289 (F1-F3 of `docs/pr-reviews/pr-3289-review/PR-REVIEW.md`): corrected the entry of 2026-12-14 16:41 UTC (not rewritten, per the append-only log), which said the holder was identified and no production defect exists. The evidence supports a child process of a `tracker_checker` test as the likely holder, with no inode-to-process match, and does not strictly exclude a late release under heavy load; the Findings, the Amendment, AC1 and V4 now say so. The V4 counts were also split into release-test and unrelated failures.
+- 2026-12-14 22:05 UTC - Claude Code (Claude Fable 5.2) - Review round 2 of PR 3289 (F4-F6 of the audit): the diagnostic did not record process states, so the evidence and the Findings no longer say that children were caught between \`fork\` and \`exec\`; they report the children seen and the one that still carried the forking thread's name.
 
 ## Acceptance Criteria
 
