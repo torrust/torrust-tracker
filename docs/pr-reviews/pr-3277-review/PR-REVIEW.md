@@ -44,11 +44,17 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 F1 to F3 are the three inline findings of CodeRabbit's review 6337619096 (`COMMENTED`), in the order of its body. The review gives no finding IDs, so they are assigned here.
 
+F4 to F7 are the four findings of CodeRabbit's review 6337885853 (`COMMENTED`), in the order of its body. They come as three inline comments; comment 4918807341 holds two findings (F5 and F6) and gets one reply for both. The review gives no finding IDs.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3277-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3277-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3277-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3277-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F5 | review-finding:pr-3277-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F6 | review-finding:pr-3277-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3277-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -91,7 +97,60 @@ F1 to F3 are the three inline findings of CodeRabbit's review 6337619096 (`COMME
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4918706836
 
+### F4 - Keep a tick as verified for a legacy copy
+
+- PR number: 3277
+- Source review ID: 6337885853
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4918807318
+- Concern: D7 tells the author of a legacy specification to tick what the copied issue shows as done. D3 (a) says a tick means verified, and the legacy procedure says the copy is not reviewed against the code.
+- Solution: D7 now says the author ticks nothing: each box stays unticked and ends with a second marker, `(not verified: <reason>)`, which the check accepts only in a legacy copy. AC3 names both markers. The task-review exemption stays.
+- Current-tree verification: The second paragraph of D7 and AC3 in `docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md`.
+- Resolution reference: docs(issues): [#2003] keep a tick as verified for legacy copies in the acceptance-criteria guard draft
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F5 - Send a specification closed without being done to the rule of D7
+
+- PR number: 3277
+- Source review ID: 6337885853
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4918807341
+- Concern: T4 tells the archiver to run a task review whenever acceptance criteria are unticked. D6 says a specification closed as obsolete has no task review.
+- Solution: The `cleanup-completed-issues` sentence of T4 now applies to a `done` specification; one closed without being done follows the rule of D7 and needs no task review.
+- Current-tree verification: The T4 row of the Implementation Plan in the same file.
+- Resolution reference: docs(issues): [#2003] send non-done specs to the rule of d7 in the archive step of the guard draft
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F6 - Treat a marked criterion as settled in the archive step
+
+- PR number: 3277
+- Source review ID: 6337885853
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4918807341
+- Concern: With D3 (a) a criterion marked not applicable stays unticked and passes AC3, but T4 still tells the archiver to stop and run a task review for it.
+- Solution: T4 now says the archiver stops on unsettled boxes, and that a box with a valid marker is settled and is left as it is.
+- Current-tree verification: The T4 row of the Implementation Plan in the same file.
+- Resolution reference: docs(issues): [#2003] treat marked criteria as settled in the archive step of the guard draft
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F7 - Remove the closed copy before the move of M1
+
+- PR number: 3277
+- Source review ID: 6337885853
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4918807369
+- Concern: The implementation branch already has the #3175 folder under `docs/issues/closed/`. Restoring the open copy does not remove it, so `git mv` fails or nests the folder.
+- Solution: The baseline of M1 now removes the closed folder and restores the open one in one commit, and M1 confirms with `git status` that the renames go into the original closed path.
+- Current-tree verification: The M1 row of Manual Verification Scenarios in the same file.
+- Resolution reference: docs(issues): [#2003] remove the closed copy first in the baseline of m1 of the guard draft
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-14 19:07 UTC - Started audit. Review 6337619096 (coderabbitai[bot], `COMMENTED`, submitted 2026-12-14 19:03 UTC on the head commit `docs(issues): [#2003] draft the spec of a check for acceptance criteria before a spec is archived`) has three inline findings, recorded as F1 to F3. Each is fixed in its own commit, not yet pushed; the threads are open and have no reply yet, so the rows say `OPEN` and the reply URLs say `N/A`. Review 6337493313 by `claude[bot]` (18:56 UTC) carries no finding: its body only says that automated review is disabled for a pull request from a fork. Comment 7710360591 by `coderabbitai[bot]` (18:56 UTC) is its summary and carries no finding.
 - 2026-12-14 19:12 UTC - Round 1 pushed at 19:10 UTC (head `docs(pr-reviews): [#2003] record round 1 in the review audit of PR #3277`): the three fix commits, a timestamp commit and this record. Replied on the three threads of F1 to F3 after the push and resolved them; the rows now say `RESOLVED` and carry the reply URLs.
+- 2026-12-14 19:24 UTC - Round 2. Review 6337885853 (coderabbitai[bot], `COMMENTED`, submitted 19:19 UTC on the head commit `docs(pr-reviews): [#2003] record the replies of round 1 in the review audit of PR #3277`, pushed at 19:14 UTC) has four findings in three inline comments, recorded as F4 to F7. Each is fixed in its own commit, and AC3 is aligned with F4 in the timestamp commit; nothing is pushed yet, the threads are open and have no reply, so the rows say `OPEN` and the reply URLs say `N/A`. Reviews 6337761115, 6337761625 and 6337762189 by `josecelano-bot` are the round 1 replies.
