@@ -3,7 +3,7 @@ doc-type: test-refactor-plan-guidance
 issue: 3192
 package: torrust-tracker-http-protocol
 status: in-progress
-last-updated-utc: "2026-12-09 18:47"
+last-updated-utc: "2026-12-14 19:12"
 ---
 
 # `http-protocol` File Test Plan Guidance
@@ -31,7 +31,7 @@ changes nor work on another file until the maintainer approves it. Files with no
 
 | Sequence | Record | Slice | State |
 | ---: | --- | --- | --- |
-| 1 | [v1-requests-announce.md](v1-requests-announce.md) (ledger row 1, parse side) | S1 | WAITING FOR GATE 1 |
+| 1 | [v1-requests-announce.md](v1-requests-announce.md) (ledger row 1, parse side) | S1 | DONE for the parse side (gates 1 and 2 on 2026-12-14); the S2 part follows |
 
 ## Shared Guardrails
 
@@ -51,7 +51,7 @@ changes nor work on another file until the maintainer approves it. Files with no
   (PR #3143) and the rejection counter (PR #3148). Re-check their state at the start of every slice
   and record it in the slice's first record.
 - **Decided leniencies are tested as accepted** (Q3): a leading `+` and leading zeros in an integer, and
-  `+` in an `info_hash` or `peer_id` as the byte `0x2b`.
+  `+` in an `info_hash` as the byte `0x2b`.
 - **Properties** use `quickcheck` (Q1), added with the `add-rust-dependency` skill and checked with
   `cargo machete --with-metadata`; `proptest` only where a record gives the reason. A property is kept
   only if it protects a state that the examples miss. `quickcheck` 1.1.0 prints the shrunk input, not a

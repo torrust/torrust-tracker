@@ -723,28 +723,28 @@ mod tests {
         };
 
         #[test]
-        fn should_recognize_supported_dns_name_syntax() {
+        fn it_should_recognize_supported_dns_name_syntax() {
             for value in ["localhost", "tracker", "example.com", "a-b.example"] {
                 assert!(is_dns_name(value), "{value}");
             }
         }
 
         #[test]
-        fn should_reject_invalid_dns_name_syntax() {
+        fn it_should_reject_invalid_dns_name_syntax() {
             for value in ["", "-example", "example-", "example..com", "example_com", "999.999.999.999"] {
                 assert!(!is_dns_name(value), "{value}");
             }
         }
 
         #[test]
-        fn should_percent_decode_a_valid_peer_ip_parameter() {
+        fn it_should_percent_decode_a_valid_peer_ip_parameter() {
             for (encoded, decoded) in [("192.0.2.1", "192.0.2.1"), ("2001%3Adb8%3A%3A1", "2001:db8::1")] {
                 assert_eq!(percent_decode_ip_parameter(encoded).unwrap(), decoded);
             }
         }
 
         #[test]
-        fn should_reject_invalid_peer_ip_parameter_encoding() {
+        fn it_should_reject_invalid_peer_ip_parameter_encoding() {
             for value in ["%", "%ZZ", "%FF"] {
                 assert!(matches!(
                     percent_decode_ip_parameter(value),
@@ -754,7 +754,7 @@ mod tests {
         }
 
         #[test]
-        fn should_be_instantiated_from_the_url_query_with_only_the_mandatory_params() {
+        fn it_should_be_instantiated_from_the_url_query_with_only_the_mandatory_params() {
             let raw_query = Query::from(vec![
                 (INFO_HASH, "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0"),
                 (PEER_ID, "-RC3000-000000000001"),
@@ -784,7 +784,7 @@ mod tests {
         }
 
         #[test]
-        fn should_serialize_an_empty_peer_ip_parameter() {
+        fn it_should_serialize_an_empty_peer_ip_parameter() {
             // Arrange
             let mut announce = AnnounceBuilder::default().query();
             announce.ip = PeerIp::Empty;
@@ -798,7 +798,7 @@ mod tests {
         }
 
         #[test]
-        fn should_be_instantiated_from_the_url_query_params() {
+        fn it_should_be_instantiated_from_the_url_query_params() {
             let raw_query = Query::from(vec![
                 (INFO_HASH, "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0"),
                 (PEER_ID, "-RC3000-000000000001"),
@@ -916,128 +916,152 @@ mod tests {
         mod when_it_is_instantiated_from_the_url_query_params {
 
             use rstest::rstest;
+            use torrust_info_hash::InfoHash;
 
             use crate::test_helpers::assert_names_no_source_path;
             use crate::v1::query::{ParseQueryError, Query};
             use crate::v1::requests::announce::{
-                Announce, COMPACT, DOWNLOADED, EVENT, INFO_HASH, LEFT, NUMWANT, PEER_ID, PORT, ParseAnnounceQueryError, UPLOADED,
+                Announce, COMPACT, Compact, DOWNLOADED, EVENT, Event, INFO_HASH, LEFT, NUMWANT, PEER_ID, PORT,
+                ParseAnnounceQueryError, UPLOADED,
             };
 
-            #[test]
-            fn it_should_fail_if_the_query_does_not_include_all_the_mandatory_params() {
-                let raw_query_without_info_hash = "peer_id=-RC3000-000000000001&port=17548";
+            const VALID_INFO_HASH: &str = "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0";
+            const VALID_PEER_ID: &str = "-RC3000-000000000001";
 
-                assert!(Announce::try_from(raw_query_without_info_hash.parse::<Query>().unwrap()).is_err());
+            fn parse_announce(raw_query: &str) -> Result<Announce, ParseAnnounceQueryError> {
+                Announce::try_from(raw_query.parse::<Query>().unwrap())
+            }
 
-                let raw_query_without_peer_id = "info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&port=17548";
+            #[rstest]
+            #[case::info_hash(INFO_HASH, "peer_id=-RC3000-000000000001&port=17548")]
+            #[case::peer_id(PEER_ID, "info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&port=17548")]
+            #[case::port(
+                PORT,
+                "info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&peer_id=-RC3000-000000000001"
+            )]
+            fn it_should_fail_naming_the_mandatory_param_that_is_missing(#[case] missing_param: &str, #[case] raw_query: &str) {
+                let error = parse_announce(raw_query).unwrap_err();
 
-                assert!(Announce::try_from(raw_query_without_peer_id.parse::<Query>().unwrap()).is_err());
-
-                let raw_query_without_port =
-                    "info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&peer_id=-RC3000-000000000001";
-
-                assert!(Announce::try_from(raw_query_without_port.parse::<Query>().unwrap()).is_err());
+                assert!(matches!(
+                    &error,
+                    ParseAnnounceQueryError::MissingParam { param_name } if param_name == missing_param
+                ));
             }
 
             #[test]
-            fn it_should_fail_if_the_info_hash_param_is_invalid() {
-                let raw_query = Query::from(vec![
-                    (INFO_HASH, "INVALID_INFO_HASH_VALUE"),
-                    (PEER_ID, "-RC3000-000000000001"),
-                    (PORT, "17548"),
-                ])
-                .to_string();
+            fn it_should_fail_if_the_info_hash_param_does_not_decode_to_20_bytes() {
+                let error = parse_announce(&format!(
+                    "info_hash=INVALID_INFO_HASH_VALUE&peer_id={VALID_PEER_ID}&port=17548"
+                ))
+                .unwrap_err();
 
-                assert!(Announce::try_from(raw_query.parse::<Query>().unwrap()).is_err());
+                assert!(matches!(
+                    &error,
+                    ParseAnnounceQueryError::InvalidInfoHashParam { param_name, param_value, .. }
+                        if param_name == INFO_HASH && param_value == "INVALID_INFO_HASH_VALUE"
+                ));
             }
 
             #[test]
-            fn it_should_fail_if_the_peer_id_param_is_invalid() {
-                let raw_query = Query::from(vec![
-                    (INFO_HASH, "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0"),
-                    (PEER_ID, "INVALID_PEER_ID_VALUE"),
-                    (PORT, "17548"),
-                ])
-                .to_string();
+            fn it_should_fail_if_the_peer_id_param_does_not_decode_to_20_bytes() {
+                let error = parse_announce(&format!(
+                    "info_hash={VALID_INFO_HASH}&peer_id=INVALID_PEER_ID_VALUE&port=17548"
+                ))
+                .unwrap_err();
 
-                assert!(Announce::try_from(raw_query.parse::<Query>().unwrap()).is_err());
+                assert!(matches!(
+                    &error,
+                    ParseAnnounceQueryError::InvalidPeerIdParam { param_name, param_value, .. }
+                        if param_name == PEER_ID && param_value == "INVALID_PEER_ID_VALUE"
+                ));
             }
 
             #[test]
-            fn it_should_fail_if_the_port_param_is_invalid() {
-                let raw_query = Query::from(vec![
-                    (INFO_HASH, "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0"),
-                    (PEER_ID, "-RC3000-000000000001"),
-                    (PORT, "INVALID_PORT_VALUE"),
-                ])
-                .to_string();
+            fn it_should_fail_if_the_port_param_is_not_a_16_bit_unsigned_integer() {
+                let error = parse_announce(&format!(
+                    "info_hash={VALID_INFO_HASH}&peer_id={VALID_PEER_ID}&port=INVALID_PORT_VALUE"
+                ))
+                .unwrap_err();
 
-                assert!(Announce::try_from(raw_query.parse::<Query>().unwrap()).is_err());
+                assert!(matches!(
+                    &error,
+                    ParseAnnounceQueryError::InvalidParam { param_name, param_value }
+                        if param_name == PORT && param_value == "INVALID_PORT_VALUE"
+                ));
             }
 
-            #[test]
-            fn it_should_fail_if_the_downloaded_param_is_invalid() {
-                let raw_query = Query::from(vec![
-                    (INFO_HASH, "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0"),
-                    (PEER_ID, "-RC3000-000000000001"),
-                    (PORT, "17548"),
-                    (DOWNLOADED, "INVALID_DOWNLOADED_VALUE"),
-                ])
-                .to_string();
+            #[rstest]
+            #[case::downloaded(DOWNLOADED, "INVALID_DOWNLOADED_VALUE")]
+            #[case::uploaded(UPLOADED, "INVALID_UPLOADED_VALUE")]
+            #[case::left(LEFT, "INVALID_LEFT_VALUE")]
+            #[case::event(EVENT, "INVALID_EVENT_VALUE")]
+            #[case::compact(COMPACT, "INVALID_COMPACT_VALUE")]
+            fn it_should_fail_naming_the_optional_param_and_the_value_that_is_invalid(
+                #[case] invalid_param: &str,
+                #[case] invalid_value: &str,
+            ) {
+                let error = parse_announce(&format!(
+                    "info_hash={VALID_INFO_HASH}&peer_id={VALID_PEER_ID}&port=17548&{invalid_param}={invalid_value}"
+                ))
+                .unwrap_err();
 
-                assert!(Announce::try_from(raw_query.parse::<Query>().unwrap()).is_err());
+                assert!(matches!(
+                    &error,
+                    ParseAnnounceQueryError::InvalidParam { param_name, param_value }
+                        if param_name == invalid_param && param_value == invalid_value
+                ));
             }
 
-            #[test]
-            fn it_should_fail_if_the_uploaded_param_is_invalid() {
-                let raw_query = Query::from(vec![
-                    (INFO_HASH, "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0"),
-                    (PEER_ID, "-RC3000-000000000001"),
-                    (PORT, "17548"),
-                    (UPLOADED, "INVALID_UPLOADED_VALUE"),
-                ])
-                .to_string();
+            #[rstest]
+            #[case::started("started", Event::Started)]
+            #[case::stopped("stopped", Event::Stopped)]
+            #[case::completed("completed", Event::Completed)]
+            fn it_should_parse_each_event_word_as_its_event(#[case] event_word: &str, #[case] expected: Event) {
+                let announce = parse_announce(&format!(
+                    "info_hash={VALID_INFO_HASH}&peer_id={VALID_PEER_ID}&port=17548&event={event_word}"
+                ))
+                .unwrap();
 
-                assert!(Announce::try_from(raw_query.parse::<Query>().unwrap()).is_err());
+                assert_eq!(announce.event, Some(expected));
             }
 
-            #[test]
-            fn it_should_fail_if_the_left_param_is_invalid() {
-                let raw_query = Query::from(vec![
-                    (INFO_HASH, "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0"),
-                    (PEER_ID, "-RC3000-000000000001"),
-                    (PORT, "17548"),
-                    (LEFT, "INVALID_LEFT_VALUE"),
-                ])
-                .to_string();
+            #[rstest]
+            #[case::one_accepts_a_compact_response("1", Compact::Accepted)]
+            #[case::zero_does_not_accept_it("0", Compact::NotAccepted)]
+            fn it_should_parse_the_compact_param(#[case] compact_value: &str, #[case] expected: Compact) {
+                let announce = parse_announce(&format!(
+                    "info_hash={VALID_INFO_HASH}&peer_id={VALID_PEER_ID}&port=17548&compact={compact_value}"
+                ))
+                .unwrap();
 
-                assert!(Announce::try_from(raw_query.parse::<Query>().unwrap()).is_err());
+                assert_eq!(announce.compact, Some(expected));
             }
 
-            #[test]
-            fn it_should_fail_if_the_event_param_is_invalid() {
-                let raw_query = Query::from(vec![
-                    (INFO_HASH, "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0"),
-                    (PEER_ID, "-RC3000-000000000001"),
-                    (PORT, "17548"),
-                    (EVENT, "INVALID_EVENT_VALUE"),
-                ])
-                .to_string();
+            // Leading `+` signs and leading zeros are accepted as is (maintainer decision Q3 of issue #3192,
+            // finding F5): `u16::from_str` allows both.
+            #[rstest]
+            #[case::a_leading_plus_sign("+6881")]
+            #[case::leading_zeros("06881")]
+            fn it_should_accept_a_port_with_a_leading_plus_sign_or_leading_zeros(#[case] raw_port: &str) {
+                let announce = parse_announce(&format!(
+                    "info_hash={VALID_INFO_HASH}&peer_id={VALID_PEER_ID}&port={raw_port}"
+                ))
+                .unwrap();
 
-                assert!(Announce::try_from(raw_query.parse::<Query>().unwrap()).is_err());
+                assert_eq!(announce.port, 6881);
             }
 
+            // A `+` in a query value is the byte `0x2b`, not a space (maintainer decision Q3 of issue #3192,
+            // finding F5).
             #[test]
-            fn it_should_fail_if_the_compact_param_is_invalid() {
-                let raw_query = Query::from(vec![
-                    (INFO_HASH, "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0"),
-                    (PEER_ID, "-RC3000-000000000001"),
-                    (PORT, "17548"),
-                    (COMPACT, "INVALID_COMPACT_VALUE"),
-                ])
-                .to_string();
+            fn it_should_read_a_plus_sign_in_the_info_hash_param_as_the_byte_0x2b() {
+                let announce =
+                    parse_announce(&format!("info_hash=aaaaaaaaaaaaaaaaaaa+&peer_id={VALID_PEER_ID}&port=17548")).unwrap();
 
-                assert!(Announce::try_from(raw_query.parse::<Query>().unwrap()).is_err());
+                assert_eq!(
+                    announce.info_hash,
+                    "616161616161616161616161616161616161612b".parse::<InfoHash>().unwrap()
+                );
             }
 
             #[test]
@@ -1082,6 +1106,8 @@ mod tests {
             #[case::one("1", 1)]
             #[case::above_the_default_cap("75", 75)]
             #[case::the_largest_value("4294967295", u32::MAX)]
+            #[case::a_leading_plus_sign("+5", 5)]
+            #[case::leading_zeros("005", 5)]
             fn it_should_parse_zero_and_a_count_as_the_numwant_param(#[case] raw_value: &str, #[case] expected: u32) {
                 let announce = Announce::try_from(announce_query_with_numwant(raw_value)).unwrap();
 
@@ -1162,7 +1188,8 @@ mod tests {
         mod describing_a_rejected_query {
             use crate::test_helpers::assert_names_no_source_path;
             use crate::v1::query::Query;
-            use crate::v1::requests::announce::{Announce, Event};
+            use crate::v1::requests::announce::{Announce, Event, ParseAnnounceQueryError};
+            use crate::v1::responses;
 
             const VALID_INFO_HASH: &str = "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0";
             const VALID_PEER_ID: &str = "-qB00000000000000001";
@@ -1171,6 +1198,30 @@ mod tests {
                 Announce::try_from(raw_query.parse::<Query>().unwrap())
                     .unwrap_err()
                     .to_string()
+            }
+
+            #[test]
+            fn it_should_give_a_malformed_query_the_failure_reason_of_an_invalid_request() {
+                let error = "info_hash=a=b".parse::<Query>().unwrap_err();
+
+                let response = responses::error::Error::from(error);
+
+                assert_eq!(
+                    response.failure_reason,
+                    "Invalid request: malformed query param info_hash=a=b"
+                );
+            }
+
+            #[test]
+            fn it_should_give_a_rejected_announce_the_failure_reason_of_an_invalid_announce_request() {
+                let error = ParseAnnounceQueryError::MissingParams;
+
+                let response = responses::error::Error::from(error);
+
+                assert_eq!(
+                    response.failure_reason,
+                    "Invalid announce request: missing query params for announce request: the URL has no query string"
+                );
             }
 
             #[test]
@@ -1508,6 +1559,28 @@ mod tests {
                         ..
                     }) if rejected_param == param_name && param_value == "18446744073709551616"
                 ));
+            }
+
+            // Leading `+` signs and leading zeros are accepted as is (maintainer decision Q3 of issue #3192,
+            // finding F5): `u64::from_str` allows both.
+            #[rstest]
+            #[case::downloaded(DOWNLOADED)]
+            #[case::uploaded(UPLOADED)]
+            #[case::left(LEFT)]
+            fn it_should_accept_a_leading_plus_sign(#[case] param_name: &str) {
+                let announce = announce_with(param_name, "+16384").unwrap();
+
+                assert_eq!(number_of_bytes_in(&announce, param_name), Some(NumberOfBytes::new(16_384)));
+            }
+
+            #[rstest]
+            #[case::downloaded(DOWNLOADED)]
+            #[case::uploaded(UPLOADED)]
+            #[case::left(LEFT)]
+            fn it_should_accept_leading_zeros(#[case] param_name: &str) {
+                let announce = announce_with(param_name, "0016384").unwrap();
+
+                assert_eq!(number_of_bytes_in(&announce, param_name), Some(NumberOfBytes::new(16_384)));
             }
 
             #[rstest]
