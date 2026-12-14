@@ -9,7 +9,7 @@ github-issue: 3205
 spec-path: docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md
 branch: "3205-announce-event-paused-bep-21-spec-decisions"
 related-pr: null
-last-updated-utc: "2026-12-14 13:56"
+last-updated-utc: "2026-12-14 14:16"
 semantic-links:
   skill-links:
     - create-issue
@@ -435,6 +435,7 @@ for maintainer review after the final increment, before final verification or a 
 - 2026-12-09 14:00 UTC - Claude Code (Claude Fable 5.2) - Drafted the spec. Verified the two parsers and their tests on `develop` at `09eaff452`, reproduced the HTTP `event=paused` refusal and the UDP event 4 and 5 refusals on a locally run tracker, and re-read the BEPs, five clients and seven trackers from source. No request was captured from a real client. - [manual-verification-evidence.md](manual-verification-evidence.md), [external-evidence.md](external-evidence.md)
 - 2026-12-09 19:13 UTC - Claude Code (Claude Sonnet 5.5) - PR #3189 merged (merge commit `9d6287a55`) after two rebases that only repointed links to sibling specs that moved to `open/`. Created GitHub issue #3205 and moved the spec to `docs/issues/open/3205-announce-event-paused-bep-21/`. The issue Type field (Bug) could not be set by the bot account and is left to the maintainer. The decision among options A to D is still open.
 - 2026-12-14 11:37 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's answers of 2026-12-14 to the eight open questions: option B here and full BEP 21 as a separate feature issue; HTTP `paused` specification-allowed and UDP 4 a registered tolerance; the UDP event check moves to `udp-core`; the capture is made during implementation in containers with pinned versions; the refused event number goes in the error value with no new log line and no level change; priority `p2`. Added AC9. Found that no ADR records the rule about not logging client errors: it is issue #1166, which gets its own specification.
+- 2026-12-14 14:16 UTC - Claude Code (Claude Fable 5.2) - PR #3260, review round 1 (`coderabbitai[bot]`, three Minor findings, all valid against the code and all applied): the UDP check must read the raw wire value, because the `udp-protocol` conversion already turns every unknown number into `None`; the reply text of a refused UDP event changes to the `Invalid announce request:` form, as for `port = 0`, and no mapping is added to keep the old text; the connection id is checked before the event. The second and third correct what the spec and the session told the maintainer on question 5 ("the reply text stays"). The branch was also rebased once on `develop` to resolve a conflict on `last-updated-utc`. - [audit](../../../pr-reviews/pr-3260-review/PR-REVIEW.md)
 
 ## Acceptance Criteria
 
