@@ -25,7 +25,7 @@ semantic-links:
     - packages/udp-protocol/src/request.rs
     - packages/udp-protocol/src/announce.rs
     - packages/udp-core/src/peer_builder.rs
-    - docs/issues/open/3187-http-announce-empty-event/ISSUE.md
+    - docs/issues/closed/3187-http-announce-empty-event/ISSUE.md
     - docs/issues/drafts/inbound-rejection-counter/ISSUE.md
     - docs/issues/open/3205-announce-event-paused-bep-21/manual-verification-evidence.md
     - docs/issues/open/3205-announce-event-paused-bep-21/external-evidence.md
@@ -210,7 +210,7 @@ amended whatever is chosen. It names the set per protocol and records this findi
 - D: as B, and the ADR is not the place for the feature; the new issue records it.
 
 The row for the empty `event=` value
-([http-announce-empty-event](../../open/3187-http-announce-empty-event/ISSUE.md)) changes the same inventory
+([http-announce-empty-event](../../closed/3187-http-announce-empty-event/ISSUE.md)) changes the same inventory
 row. Whichever issue is implemented second rebases its amendment on the first.
 
 The amendment follows the rule for patching ADRs of the
@@ -261,7 +261,7 @@ What would change the decision later, and where to record it:
 
 - The scrape `downloaders` field and any partial-seed state (option D): its own feature issue.
 - The empty `event=` value and the word `empty`
-  ([http-announce-empty-event](../../open/3187-http-announce-empty-event/ISSUE.md)).
+  ([http-announce-empty-event](../../closed/3187-http-announce-empty-event/ISSUE.md)).
 - The rejection counter itself ([inbound-rejection-counter](../../drafts/inbound-rejection-counter/ISSUE.md)).
 - Announce `ip`, `port=0`, `num_want` and the scrape cap, which have their own specifications.
 - The log level of UDP parse errors and of any other refusal caused by the client. That is issue

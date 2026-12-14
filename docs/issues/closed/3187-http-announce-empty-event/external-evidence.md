@@ -1,7 +1,7 @@
 ---
 doc-type: external-evidence
-issue-spec: docs/issues/open/3187-http-announce-empty-event/ISSUE.md
-last-updated-utc: "2026-12-03 17:01"
+issue-spec: docs/issues/closed/3187-http-announce-empty-event/ISSUE.md
+last-updated-utc: "2026-12-14 09:40"
 ---
 
 # External Evidence: the HTTP announce `event` parameter with an empty value
