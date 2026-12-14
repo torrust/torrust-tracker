@@ -60,11 +60,11 @@ Round 2, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 | F4 | review-finding:pr-3276-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3276-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3276-f6 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
-| F7 | review-finding:pr-3276-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F8 | review-finding:pr-3276-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F9 | review-finding:pr-3276-f9 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F10 | review-finding:pr-3276-f10 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F11 | review-finding:pr-3276-f11 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3276-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3276-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3276-f9 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3276-f10 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3276-f11 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -157,7 +157,7 @@ Round 2, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Current-tree verification: `grep -n 'AC5' docs/issues/drafts/request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md` shows the criterion; `grep -n '| U11 |' docs/issues/open/1166-review-tracing-levels/ISSUE.md` shows the row.
 - Resolution reference: docs(issues): [#1166] fix the five findings of review round 2 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918343671
 
 ### F8 - SI-3 AC3 ignores the request payload logged at DEBUG
 
@@ -170,7 +170,7 @@ Round 2, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Current-tree verification: `grep -n 'AC3' docs/issues/drafts/request-log-levels-si-3-udp-per-request-warnings/ISSUE.md` shows the new criterion; `grep -n 'Handling Packets'` finds the Out of Scope item.
 - Resolution reference: docs(issues): [#1166] fix the five findings of review round 2 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918344421
 
 ### F9 - SI-8 M2 suggests a fault that does not reach the HTTP handlers
 
@@ -183,7 +183,7 @@ Round 2, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Current-tree verification: `grep -n '^| M2 ' docs/issues/drafts/request-log-levels-si-8-close-out/ISSUE.md` shows the new text.
 - Resolution reference: docs(issues): [#1166] fix the five findings of review round 2 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918344871
 
 ### F10 - The UDP script path in the #1166 evidence is relative to the repository root
 
@@ -196,7 +196,7 @@ Round 2, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Current-tree verification: `grep -n 'from the repository root' docs/issues/open/1166-review-tracing-levels/manual-verification-evidence.md` finds the step.
 - Resolution reference: docs(issues): [#1166] fix the five findings of review round 2 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918345295
 
 ### F11 - The audit record kept the template placeholder for the post-merge approval
 
@@ -209,4 +209,4 @@ Round 2, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Current-tree verification: `grep -n 'Post-merge workflow approval' docs/pr-reviews/pr-3276-review/PR-REVIEW.md` prints `N/A`; `grep -c '<N/A_OR'` on the same file prints 0.
 - Resolution reference: docs(issues): [#1166] fix the five findings of review round 2 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918345715
