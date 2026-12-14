@@ -282,7 +282,8 @@ published.
 For a raise alone (Step 2, an unchanged lockfile), the template does not fit as written. Use the
 title `chore: raise the MSRV from <old> to <new>`, and correct the template: the summary says that
 the floor was raised from `<old>` to `<new>` and that `Cargo.lock` did not change; the touched files
-are `Cargo.toml` and the documents that repeat the number, not `Cargo.lock`; and the `cargo update`
+are `Cargo.toml`, the documents that repeat the number and any source files changed by the Clippy
+fixes of Step 1b, not `Cargo.lock`; and the `cargo update`
 section holds the output of the update that found nothing to change. The section on dependencies held
 back by the floor stays, as for every pass.
 
