@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
 related-pr: 3262
-last-updated-utc: "2026-12-14 15:58"
+last-updated-utc: "2026-12-14 16:27"
 semantic-links:
   skill-links:
     - create-issue
@@ -560,6 +560,7 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-14 11:53 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request 3262 from `josecelano-bot:1166-review-tracing-levels-spec`, with `Related to` issue 1166 and no closing keyword. - PR 3262
 - 2026-12-14 15:54 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's answers to the nine open questions (given one at a time in this session on 2026-12-14) in Maintainer Decisions and Decision History; changed the scope and the plan to decision 8 (runtime check, draft EPIC with sub-issues, ADR last); added entry A9 to EPIC 2411 (decision 7). The spec pull request 3262 has the maintainer's `ACK` on its head, so these changes are in a second pull request. - `docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md`
 - 2026-12-14 15:58 UTC - Claude Code (Claude Fable 5.2) - Ran M1 on a tracker built from `develop` `8d788161f` with the default threshold: rows U1, U2, U4, H1, H2, A1, A2, C1 and C2 behave as the inventory says. Found row C5: one health check poll writes six `INFO` records, because its probes go through the access lines of the HTTP tracker and the REST API. T3 done. - `manual-verification-evidence.md` section V1
+- 2026-12-14 16:27 UTC - Claude Code (Claude Fable 5.2) - Correction to the entry of 15:54: the decisions, the EPIC 2411 entry and the M1 evidence are not in a second pull request. The maintainer chose to have them pushed to pull request 3262, which makes his `ACK` on its earlier head stale. - PR 3262
 
 ## Acceptance Criteria
 
