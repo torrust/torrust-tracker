@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: in-progress
 priority: p1
 epic: 2387
 github-issue: 3268
 spec-path: docs/issues/open/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md
 branch: "3268-2387-si-2-logging-convention-adr-and-docs-spec"
 related-pr: 3270
-last-updated-utc: "2026-12-14 16:17"
+last-updated-utc: "2026-12-14 17:41"
 semantic-links:
   skill-links:
     - create-issue
@@ -118,11 +118,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | TODO | Write the inventory | `lifecycle-log-inventory.md` lists every lifecycle line of the three baseline captures with its source location and the sub-issue that changes it; the REST API and health check API start sequences are traced |
-| T2 | TODO | Report inventory findings that contradict a decision | A list for the maintainer, or a note that there is none. Work stops on a contradiction until he answers |
-| T3 | TODO | Write the ADR | ADR in `docs/adrs/`, indexed |
-| T4 | TODO | Extend `docs/logging.md` | The page that #2766 created, linked from `docs/index.md`, gets the convention (glossary, targets, fields, spans, levels, catalogue); "Changes in 4.0.0" is extended, not replaced |
-| T5 | TODO | Update the skill | `structured-runtime-logging` links to both documents; its validation script, if it has one, passes |
+| T1 | DONE | Write the inventory | `lifecycle-log-inventory.md` lists every lifecycle line of the three baseline captures with its source location and the sub-issue that changes it; the REST API and health check API start sequences are traced |
+| T2 | DONE | Report inventory findings that contradict a decision | A list for the maintainer, or a note that there is none. Work stops on a contradiction until he answers |
+| T3 | DONE | Write the ADR | ADR in `docs/adrs/`, indexed |
+| T4 | DONE | Extend `docs/logging.md` | The page that #2766 created, linked from `docs/index.md`, gets the convention (glossary, targets, fields, spans, levels, catalogue); "Changes in 4.0.0" is extended, not replaced |
+| T5 | DONE | Update the skill | `structured-runtime-logging` links to both documents; its validation script, if it has one, passes |
 
 ## Commit Points
 
@@ -143,12 +143,12 @@ For test-producing work, use the `write-unit-test` skill and complete the design
 - [x] Folder-style spec drafted in `docs/issues/drafts/2387-si-2-logging-convention-adr-and-docs/ISSUE.md`
 - [x] Draft completed by the sub-issue session and approved by the maintainer (in the session, 2026-12-14)
 - [x] GitHub issue created and issue number added to this spec (#3268)
-- [ ] Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
+- [x] Spec-only PR merged into `develop` before implementation (PR 3270)
+- [x] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed (progress log, 2026-12-14)
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer reports recorded in issue-local `agent-review-reports.md` when reviewers received this folder-style specification
 - [ ] Committer verified spec progress is up to date before commit
@@ -170,19 +170,20 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 
 - 2026-12-14 16:04 UTC - Claude Code (Sonnet 5.5), SI-2 session - The maintainer approved the draft. Created issue #3268 (child of #2387 by text only: the bot's native sub-issue link and issue Type calls were refused, the maintainer sets both), moved the spec to `docs/issues/open/` and rebased on `develop` `a28fcedd8`; `docs/logging.md` and `src/bootstrap/logging` are unchanged since the recheck.
 - 2026-12-14 16:17 UTC - Claude Code (Sonnet 5.5), SI-2 session - Review round 1 of PR 3270 (CodeRabbit, three findings): the opening paragraph, the dependency line and the reserved-key sentence are corrected; the audit is `docs/pr-reviews/pr-3270-review/PR-REVIEW.md`.
+- 2026-12-14 17:41 UTC - Claude Code (Sonnet 5.5), SI-2 session - Implemented after PR 3270 merged: the ADR, the extension of `docs/logging.md` (convention, catalogue, entries 8 and 9 of "Changes in 4.0.0" for #3031 and #3060, and the announced changes), the inventory with the traced start sequences of the REST API and the health check API (D4 holds for both; no decision is contradicted), and version 2.0 of the skill. Manual verification V1 and V2 recorded. No retrospective: no material discovery.
 
 ## Acceptance Criteria
 
-- [ ] AC1: The ADR is accepted and states each decision with its reason.
-- [ ] AC2: `docs/logging.md` holds the glossary, targets, fields, formats, spans, levels, catalogue and list of changes, and `docs/index.md` links it.
-- [ ] AC3: The inventory covers every lifecycle line of the three baseline captures, and each line has a target state or a recorded reason to stay as it is.
-- [ ] AC4: The REST API and health check API start sequences are traced, and D4 is confirmed for them or the difference is reported to the maintainer.
-- [ ] AC5: The skill links to the documents and duplicates none of their content.
+- [x] AC1: The ADR is accepted and states each decision with its reason.
+- [x] AC2: `docs/logging.md` holds the glossary, targets, fields, formats, spans, levels, catalogue and list of changes, and `docs/index.md` links it.
+- [x] AC3: The inventory covers every lifecycle line of the three baseline captures, and each line has a target state or a recorded reason to stay as it is.
+- [x] AC4: The REST API and health check API start sequences are traced, and D4 is confirmed for them or the difference is reported to the maintainer.
+- [x] AC5: The skill links to the documents and duplicates none of their content.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -198,8 +199,8 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | Use the reference as an operator | Take ten lines at random from the baseline capture and find for each, using only `docs/logging.md`, what it will look like | Each line is found in the catalogue or in the inventory | TODO | `manual-verification-evidence.md` section V1 |
-| M2 | Use the skill as a contributor | Follow the skill to decide target, fields and level for a made-up new lifecycle line | The skill and the documents give one answer with no contradiction | TODO | `manual-verification-evidence.md` section V2 |
+| M1 | Use the reference as an operator | Take ten lines at random from the baseline capture and find for each, using only `docs/logging.md`, what it will look like | Each line is found in the catalogue or in the inventory | DONE | `manual-verification-evidence.md` section V1 |
+| M2 | Use the skill as a contributor | Follow the skill to decide target, fields and level for a made-up new lifecycle line | The skill and the documents give one answer with no contradiction | DONE | `manual-verification-evidence.md` section V2 |
 
 Notes:
 
@@ -215,11 +216,11 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | {test/log/PR link} |
-| AC2 | TODO | {test/log/PR link} |
-| AC3 | TODO | {test/log/PR link} |
-| AC4 | TODO | {test/log/PR link} |
-| AC5 | TODO | {test/log/PR link} |
+| AC1 | DONE | `docs/adrs/20261214173840_define_the_lifecycle_logging_convention.md`, indexed in `docs/adrs/index.md`; accepted when merged |
+| AC2 | DONE | `docs/logging.md`, sections "The lifecycle logging convention", "Catalogue of lifecycle lines" and "Changes in 4.0.0"; `docs/index.md` link kept |
+| AC3 | DONE | `lifecycle-log-inventory.md`, sections 1 to 9; V1 in `manual-verification-evidence.md` |
+| AC4 | DONE | `lifecycle-log-inventory.md`, section "Start sequences of the REST API and the health check API"; D4 holds for both, see "Findings against the decisions" |
+| AC5 | DONE | `.claude/skills/structured-runtime-logging/SKILL.md` version 2.0 links the ADR and the page; V2 |
 
 ## Risks and Trade-offs
 
@@ -230,7 +231,7 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 
 After implementation, compare the result with this specification. Record invalidated assumptions, material design changes, unexpected validation findings, and reusable lessons.
 
-- Retrospective: `Not yet assessed`
+- Retrospective: not needed. The work found no invalidated assumption and no design change; the one gap (request logs not said to be out of scope of the inventory) was fixed in the same pull request and is recorded in `manual-verification-evidence.md`.
 - If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this issue specification's directory.
 - If no retrospective is needed, add a concise progress-log entry explaining why the work had no material discovery.
 - Send a short final report to the EPIC coordinator: the pull request links and anything that affects another sub-issue.
