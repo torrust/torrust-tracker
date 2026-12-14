@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: done
 priority: p3
 epic: null
 github-issue: 3234
-spec-path: docs/issues/open/3234-http-announce-duplicate-params/ISSUE.md
+spec-path: docs/issues/closed/3234-http-announce-duplicate-params/ISSUE.md
 branch: "3234-http-announce-duplicate-params-spec"
-related-pr: null
-last-updated-utc: "2026-12-14 11:15"
+related-pr: 3259
+last-updated-utc: "2026-12-14 13:55"
 semantic-links:
   skill-links:
     - create-issue
@@ -24,8 +24,8 @@ semantic-links:
     - packages/http-protocol/src/v1/requests/announce.rs
     - packages/http-protocol/src/v1/requests/scrape.rs
     - packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs
-    - docs/issues/open/3234-http-announce-duplicate-params/manual-verification-evidence.md
-    - docs/issues/open/3234-http-announce-duplicate-params/external-evidence.md
+    - docs/issues/closed/3234-http-announce-duplicate-params/manual-verification-evidence.md
+    - docs/issues/closed/3234-http-announce-duplicate-params/external-evidence.md
 ---
 
 <!-- skill-link: create-issue -->
@@ -388,12 +388,12 @@ keys in real traffic.
 - [x] Implementation completed
 - [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -406,6 +406,7 @@ keys in real traffic.
 - 2026-12-11 18:26 UTC - Claude Code (Sonnet 5.5) - Review of PR #3237 (da2ce7, nit): T1 set to `DONE` and AC1 ticked with its evidence, because the Decision History row of 2026-12-09 records option A and Q1 to Q4 are answered.
 - 2026-12-14 11:15 UTC - Claude Code (Sonnet 5.5) - Implemented after the maintainer approved the tests: scaffolding, the refusal with all matrix tests, the contract tests, the crate docs, the ADR row and amendment, and V2 on a real tracker (all five probes refused or unchanged as expected). Rebased onto `develop` first: it had moved by 248 commits, and two tests added by the numwant spec (first value of a repeated `numwant`) pinned the rule this issue removes, so they became refusal tests. Q-10 pinned that `Query` compares names as written, without percent-decoding. M1 found that the log shows the request `uri` and a `200 OK` response, not the failure reason.
 - 2026-12-14 11:17 UTC - Claude Code (Sonnet 5.5) - `linter all` exits 0 and `cargo machete` is clean on the branch; the pull request is next.
+- 2026-12-14 13:55 UTC - Claude Code (Sonnet 5.5) - PR #3259 merged as `a28fcedd8` with the maintainer's ACK on its head `4403cc39a`; issue #3234 closed; spec archived to `docs/issues/closed/`. Not ticked: the issue-local retrospective, the reviewer-validated boxes and the reviewer reply files (no material discovery needed a retrospective, and the only reviews were the maintainer's ACK and a CodeRabbit limit notice).
 
 ## Acceptance Criteria
 

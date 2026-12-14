@@ -1,7 +1,7 @@
 ---
 doc-type: external-evidence
-issue-spec: docs/issues/open/3234-http-announce-duplicate-params/ISSUE.md
-last-updated-utc: "2026-12-11 17:44"
+issue-spec: docs/issues/closed/3234-http-announce-duplicate-params/ISSUE.md
+last-updated-utc: "2026-12-14 13:55"
 ---
 
 # External Evidence: a scalar HTTP announce parameter repeated in the query
