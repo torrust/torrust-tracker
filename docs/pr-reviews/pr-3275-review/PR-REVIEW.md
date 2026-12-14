@@ -52,8 +52,8 @@ Round 2, on the head `docs(pr-reviews): [#3268] record the replies of review rou
 | F2 | review-finding:pr-3275-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3275-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3275-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
-| F5 | review-finding:pr-3275-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3275-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F5 | review-finding:pr-3275-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3275-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -120,7 +120,7 @@ Round 2, on the head `docs(pr-reviews): [#3268] record the replies of review rou
 - Current-tree verification: `grep -n 'claude\[bot\]' docs/pr-reviews/pr-3275-review/PR-REVIEW.md` shows the paragraph without the account reason and the appended correction entry.
 - Resolution reference: docs(pr-reviews): [#3268] correct the account reason and the verification command of the audit of PR 3275
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3275#discussion_r4917924924
 
 ### F6 - The source verification command of F2 does not find the calls
 
@@ -133,13 +133,14 @@ Round 2, on the head `docs(pr-reviews): [#3268] record the replies of review rou
 - Current-tree verification: `grep -n 'UdpSocket::bind' packages/udp-server/src/server/bound_socket.rs` prints lines 33 and 39.
 - Resolution reference: docs(pr-reviews): [#3268] correct the account reason and the verification command of the audit of PR 3275
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3275#discussion_r4917925308
 
 ## Processing Log
 
 - 2026-12-14 17:58 UTC - Started audit before the first reply. Review 6336427463 by `coderabbitai[bot]` has four inline findings (F1 to F4), all valid. Review 6336307261 by `claude[bot]` is not from a listed reviewer account, holds no finding and has no row.
 - 2026-12-14 18:01 UTC - Pushed the round 1 fixes (`docs(issues): [#3268] correct the inventory, the verification evidence and the catalogue after review round 1`), replied to F1 to F4, recorded the reply URLs and resolved the four threads. F1: the marker points at `EPIC.md` instead of the suggested `issue: #3268`, with the reason in the reply.
 - 2026-12-14 18:11 UTC - Round 2: CodeRabbit review 6336694222 on `docs(pr-reviews): [#3268] record the replies of review round 1 of PR 3275`, findings F5 and F6, both valid. Correction of the first entry above: the account of `claude[bot]` is not a reason for leaving its review out; it has no row because its body holds no finding (F5). F6: the verification command of F2 is corrected in its detail entry.
+- 2026-12-14 18:14 UTC - Pushed the round 2 fixes (`docs(pr-reviews): [#3268] correct the account reason and the verification command of the audit of PR 3275`), replied to F5 and F6 and recorded the reply URLs; GitHub shows the six threads resolved.
 
 ## Completion Rules
 
