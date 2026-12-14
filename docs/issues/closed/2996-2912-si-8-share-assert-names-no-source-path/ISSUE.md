@@ -15,7 +15,7 @@ semantic-links:
     - create-issue
   related-artifacts:
     - .claude/skills/create-issue/SKILL.md
-    - docs/issues/open/2912-remove-source-locations-from-errors/EPIC.md
+    - docs/issues/closed/2912-remove-source-locations-from-errors/EPIC.md
     - docs/adrs/20261118045443_errors_do_not_record_source_locations.md
     - docs/adrs/20261021190318_share_workspace_test_support_through_testing_features.md
     - packages/test-helpers/src/lib.rs
@@ -32,7 +32,7 @@ semantic-links:
 
 # Issue #2996 - Share the `assert_names_no_source_path` test helper
 
-Parent EPIC: [Remove source locations from errors](../../open/2912-remove-source-locations-from-errors/EPIC.md) (#2912). Sub-issue SI-8 (#2996) of the EPIC (after SI-6 in the table, but independent of it).
+Parent EPIC: [Remove source locations from errors](../2912-remove-source-locations-from-errors/EPIC.md) (#2912). Sub-issue SI-8 (#2996) of the EPIC (after SI-6 in the table, but independent of it).
 
 ## Goal
 
@@ -295,7 +295,7 @@ findings, and reusable lessons.
 
 ## References
 
-- Parent EPIC: #2912, `docs/issues/open/2912-remove-source-locations-from-errors/EPIC.md`
+- Parent EPIC: #2912, `docs/issues/closed/2912-remove-source-locations-from-errors/EPIC.md`
 - Finding F5 of PR #2991 (`docs/pr-reviews/pr-2991-review/PR-REVIEW.md` on the branch of that PR)
 - Related issues: #2996 (this issue), #2914, #2915, #2916 (the sub-issues that added the copies), #2918 (SI-6)
 - Related ADRs: `docs/adrs/20261021190318_share_workspace_test_support_through_testing_features.md`, `docs/adrs/20261118045443_errors_do_not_record_source_locations.md`

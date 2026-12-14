@@ -6,7 +6,7 @@ semantic-links:
   related-artifacts:
     - .claude/skills/create-adr/SKILL.md
     - .claude/skills/handle-errors-in-code/SKILL.md
-    - docs/issues/open/2912-remove-source-locations-from-errors/EPIC.md
+    - docs/issues/closed/2912-remove-source-locations-from-errors/EPIC.md
     - docs/issues/closed/2804-location-caller-track-caller-audit/inventory.md
     - docs/issues/closed/2804-location-caller-track-caller-audit/options.md
 ---
@@ -161,7 +161,7 @@ The four options compared in `options.md`:
 
 - EPIC [#2912](https://github.com/torrust/torrust-tracker/issues/2912), "Remove source locations
   from errors", and its specification
-  `docs/issues/open/2912-remove-source-locations-from-errors/EPIC.md` (section "Maintainer
+  `docs/issues/closed/2912-remove-source-locations-from-errors/EPIC.md` (section "Maintainer
   Decisions").
 - Issue [#2913](https://github.com/torrust/torrust-tracker/issues/2913) (SI-1), which records this
   ADR.

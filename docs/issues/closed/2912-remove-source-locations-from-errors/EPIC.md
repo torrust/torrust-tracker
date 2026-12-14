@@ -1,12 +1,12 @@
 ---
 schema-version: 1
 doc-type: epic
-status: in-review
+status: done
 epic: null
 github-issue: 2912
-spec-path: docs/issues/open/2912-remove-source-locations-from-errors/EPIC.md
+spec-path: docs/issues/closed/2912-remove-source-locations-from-errors/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-03 18:05"
+last-updated-utc: "2026-12-14 16:22"
 semantic-links:
   skill-links:
     - create-issue
@@ -133,7 +133,7 @@ existing issue #384. SI-8 is issue #2996, created by `josecelano-bot` on 2026-11
 
 The draft named `torrust/torrust-info-hash`, which does not exist: the crate lives in
 `torrust/torrust-bittorrent`. The archived `torrust-located-error` repository cannot take comments,
-so the maintainer's decision is recorded here and in its README notice, and issue torrust/torrust-located-error#1 stays open.
+so the maintainer's decision is recorded here, in its README notice and in a comment on issue torrust/torrust-located-error#1, which stays open.
 
 ## Delivery Strategy
 
@@ -190,7 +190,7 @@ For each subissue implementation in this EPIC, the default completion policy is:
 - [x] For each implemented subissue: acceptance criteria reviewed post-implementation
 - [x] For each implemented subissue: implementation completion review recorded
 - [x] Epic acceptance criteria reviewed and checked off
-- [ ] Epic issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Epic issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -204,6 +204,7 @@ the model that produced them.
 - 2026-11-22 14:24 UTC - Claude Code (Claude Sonnet 5.5) - Added SI-8 (#2996, share the `assert_names_no_source_path` test helper, finding F5 of PR #2991) as row 8 of the `Subissues` table with its specification; the maintainer approved the specification on 2026-11-22.
 - 2026-11-25 16:00 UTC - Claude Code (Claude Sonnet 5.5) - SI-8 (#2996) is done: PR #3041 merged on 2026-11-25 and the issue is closed. The helper is defined once in `torrust-tracker-test-helpers` for the four packages that use it, and the four other definitions (`http-protocol`, `primitives`, `configuration`, `axum-server`) are cross-linked; nine copies are now five definitions. Archived the SI-8 specification to `docs/issues/closed/` and marked row 8 DONE.
 - 2026-12-03 17:30 UTC - Claude Code (Claude Sonnet 5.5) - EPIC close-out. The two external follow-ups are done: `torrust-info-hash` (issue torrust/torrust-bittorrent#99, PR torrust/torrust-bittorrent#100, 0.3.0 published, tracker bump #3099) and `torrust-located-error` (issue torrust/torrust-located-error#1, README notice PR torrust/torrust-located-error#2, maintainer chose to archive the repository). Filled the acceptance table, checked the checkpoints and removed the `located-error` row from `docs/packages.md`. The review of this pull request (#3168) is the review of the EPIC-level criteria, and the author ticked none before it. Not done here: the maintainer closes #2912 and the spec moves to `docs/issues/closed/` after this PR merges.
+- 2026-12-14 16:22 UTC - Claude Code (Claude Sonnet 5.5) - Archived the spec: moved it from `docs/issues/open/` to `docs/issues/closed/`, set `status: done` and updated the links to it. PR #3168 (the close-out) merged on 2026-12-03. The pull request that carries this change says `Closes #2912`, so merging it closes the EPIC on GitHub. The comment on issue torrust/torrust-located-error#1 now records the maintainer's decision.
 
 ## Acceptance Criteria
 

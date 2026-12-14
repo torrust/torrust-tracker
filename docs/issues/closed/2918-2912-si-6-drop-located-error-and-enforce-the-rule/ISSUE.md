@@ -16,7 +16,7 @@ semantic-links:
   related-artifacts:
     - .claude/skills/fix-bug/SKILL.md
     - .claude/skills/create-issue/SKILL.md
-    - docs/issues/open/2912-remove-source-locations-from-errors/EPIC.md
+    - docs/issues/closed/2912-remove-source-locations-from-errors/EPIC.md
     - docs/issues/closed/2804-location-caller-track-caller-audit/inventory.md
     - packages/tracker-client/src/udp/mod.rs
     - contrib/dev-tools/checks/source-location-check/src/lib.rs
@@ -268,7 +268,7 @@ None planned for this issue.
 | AC1 | DONE | `grep -rn located --include=Cargo.toml .` finds no manifest; `Cargo.lock` has no `torrust-located-error` |
 | AC2 | DONE | `source-location-check` unit and CLI tests; `manual-verification-evidence.md` V1 |
 | AC3 | DONE | `pre-commit.sh` step and the `Source Locations` job of `testing.yaml` |
-| AC4 | TODO | `upstream-issue-info-hash.md`, `upstream-issue-located-error.md`; issues opened later, see the external follow-ups table of `docs/issues/open/2912-remove-source-locations-from-errors/EPIC.md` (torrust/torrust-bittorrent#99, torrust/torrust-located-error#1) |
+| AC4 | TODO | `upstream-issue-info-hash.md`, `upstream-issue-located-error.md`; issues opened later, see the external follow-ups table of `docs/issues/closed/2912-remove-source-locations-from-errors/EPIC.md` (torrust/torrust-bittorrent#99, torrust/torrust-located-error#1) |
 
 ## Risks and Trade-offs
 
@@ -299,7 +299,7 @@ findings, and reusable lessons.
 
 ## References
 
-- Parent EPIC: #2912, `docs/issues/open/2912-remove-source-locations-from-errors/EPIC.md`
+- Parent EPIC: #2912, `docs/issues/closed/2912-remove-source-locations-from-errors/EPIC.md`
 - Audit: `docs/issues/closed/2804-location-caller-track-caller-audit/ISSUE.md`, `inventory.md`, `options.md`, `experiments.md` (issue #2804)
 - Related issues: #2804 (audit), #384 (external report), #2583 (first publish of the workspace crates)
 - Related: #2594 (extraction of `torrust-tracker-client`)

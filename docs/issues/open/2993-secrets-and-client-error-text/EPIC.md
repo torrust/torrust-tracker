@@ -19,7 +19,7 @@ semantic-links:
     - docs/adrs/20260822094338_adopt_secrecy_for_sensitive_values.md
     - docs/adrs/20261118045443_errors_do_not_record_source_locations.md
     - docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md
-    - docs/issues/open/2912-remove-source-locations-from-errors/EPIC.md
+    - docs/issues/closed/2912-remove-source-locations-from-errors/EPIC.md
     - docs/issues/closed/2916-2912-si-4-tracker-core/ISSUE.md
     - docs/issues/closed/384-2912-si-7-strip-location-from-errors-sent-to-clients/ISSUE.md
 ---
