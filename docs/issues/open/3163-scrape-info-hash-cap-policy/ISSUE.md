@@ -9,7 +9,7 @@ github-issue: 3163
 spec-path: docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md
 branch: "3163-scrape-info-hash-cap-policy"
 related-pr: null
-last-updated-utc: "2026-12-11 17:57"
+last-updated-utc: "2026-12-14 09:59"
 semantic-links:
   skill-links:
     - create-issue
