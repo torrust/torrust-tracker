@@ -154,7 +154,8 @@ are handled in public.
 None filed yet. A subissue, with its GitHub issue and its spec, is created when work on a
 finding starts. The finding file is the input for that spec. On 2026-12-14 the specs for finding
 01, finding 03, the installer pin of finding 10 and the security section in the documentation
-are being drafted; the API change of finding 07 is a subissue of EPIC #2993.
+are being drafted. The API change of finding 07 is planned as a subissue of EPIC #2993; that
+subissue is not filed yet.
 
 Each subissue spec follows the issue template in full when it is written: automatic
 verification, manual verification, evidence tracking and an implementation completion review.
