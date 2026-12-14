@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: planned
 priority: p1
 epic: 2387
-github-issue: null
-spec-path: docs/issues/drafts/2387-si-2-logging-convention-adr-and-docs/ISSUE.md
-branch: "{issue-number}-2387-si-2-logging-convention-adr-and-docs-spec"
-related-pr: null
-last-updated-utc: "2026-12-02 17:50"
+github-issue: 3268
+spec-path: docs/issues/open/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md
+branch: "3268-2387-si-2-logging-convention-adr-and-docs-spec"
+related-pr: 3270
+last-updated-utc: "2026-12-14 16:17"
 semantic-links:
   skill-links:
     - create-issue
@@ -24,16 +24,16 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Record the logging convention: ADR, `docs/logging.md`, inventory and skill
+# Issue #3268 - Record the logging convention: ADR, `docs/logging.md`, inventory and skill
 
 **Parent EPIC:** #2387 - Make Tracker Startup and Shutdown Logs Coherent for Operators. Sub-issue SI-2 of 23.
 
-**Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
+**Approved specification.** The goal, the scope and the decisions below were completed by the sub-issue session and approved by the maintainer on 2026-12-14; the GitHub issue (#3268) and this specification pull request exist. The implementation session starts after this pull request merges and does not repeat those steps.
 
-- Implements: D2, D3, D4, D5, D6, D9, D11, D12, in [decisions.md](../../open/2387-review-tracker-lifecycle-logs/decisions.md).
-- Depends on: #2766 (daemon JSON logs; D1, order B′), open at this recheck: it creates `docs/logging.md`, which this issue extends. Start SI-2 only after #2766 closes.
-- Working order and rules common to all sub-issues: [EPIC.md](../../open/2387-review-tracker-lifecycle-logs/EPIC.md), section Delivery Strategy.
-- Evidence of today's behavior: [baseline-lifecycle-logs.md](../../open/2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md) and the two captures beside it.
+- Implements: D2, D3, D4, D5, D6, D9, D11, D12, in [decisions.md](../2387-review-tracker-lifecycle-logs/decisions.md).
+- Depends on: #2766 (daemon JSON logs; D1, order B′), closed on 2026-12-02, so the dependency is satisfied: it created `docs/logging.md`, which this issue extends.
+- Working order and rules common to all sub-issues: [EPIC.md](../2387-review-tracker-lifecycle-logs/EPIC.md), section Delivery Strategy.
+- Evidence of today's behavior: [baseline-lifecycle-logs.md](../2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md) and the two captures beside it.
 
 ## Goal
 
@@ -69,7 +69,7 @@ The EPIC coordinator compared this draft with the code at `develop` `6a058dd4d` 
 - `.claude/skills/structured-runtime-logging/SKILL.md` shows `service_binding` without a trailing slash in its example output; real HTTP output has one today.
 - ADR `docs/adrs/20260826124959_use_explicit_identifiers_for_test_log_assertions.md` governs tests that match log text; the new ADR and `docs/logging.md` link it.
 - Logging styles: `TraceStyle` has `Json`, `Pretty` and `Compact` besides `Full` (`packages/configuration/src/v3_0_0/logging.rs`); `pretty` prints one event over several lines. `packages/test-helpers/src/logging.rs` has its own setup, and `src/console/profiling.rs` repeats process lines.
-- Two `WARN` lines come from a deliberate configuration and belong on the convention's list of allowed warnings, or get another level: `No services enabled in configuration` (`src/app.rs:343`) and `UDP connection ID validation is DISABLED…` (`packages/udp-server/src/server/launcher.rs:426`).
+- Two `WARN` lines come from a deliberate configuration and belong on the convention's list of allowed warnings, or get another level: `No services enabled in configuration` (`src/app.rs:365`) and `UDP connection ID validation is DISABLED…` (`packages/udp-server/src/server/launcher.rs:429`).
 
 The bullets below come from the recheck of 2026-12-01 against `develop` `c5d7f8017`, after the JSON logs of #2766 (PRs 3083, 3103 and 3114).
 
@@ -81,6 +81,17 @@ The bullets below come from the recheck of 2026-12-02 against `develop` `7db78c6
 - `docs/index.md` already links `docs/logging.md` (`docs/index.md:50`): AC2 and T4 only keep that link. `docs/logging.md` has the styles, the exit codes and "Changes in 4.0.0" (7 entries from #2766) but no catalogue of lifecycle lines.
 - The inventory of `Logging initialized` also has the sources `src/console/ci/e2e/runner.rs:136` and `src/console/ci/qbittorrent_e2e/runner.rs:151`; the tracker's own line is `src/bootstrap/logging.rs:210`.
 - #2766 is closed (2026-12-02), so this sub-issue is no longer held.
+
+The bullets below come from the recheck of 2026-12-11 against `develop` `8ae0065df`, after SI-1 (#3031), the `target =` fix (#3060), PR 3147 and PR 3224.
+
+- Two line numbers of this draft moved and were corrected where the claim is made: `No services enabled in configuration` is `src/app.rs:365`, and the connection-ID warning is `packages/udp-server/src/server/launcher.rs:429`. `Logging initialized` is `src/bootstrap/logging.rs:210`; the end-to-end runners that log it are `src/console/ci/e2e/runner.rs:136` and `src/console/ci/qbittorrent_e2e/runner.rs:151`; `packages/test-helpers/src/logging.rs:36` logs it too and is test support, not a lifecycle source.
+- Three operator-visible facts of #2766 that the ADR and the page must describe: output is flat JSON on stderr by default with stdout empty and no ANSI; startup failures, usage errors, help and panics are JSON records with `kind` `startup_failure`, `usage_error`, `help` and `panic`; exit codes are 0, 1 and 2, and configuration and semantic-validation errors exit 2 (`src/bootstrap/exit_code.rs`, `Error::exit_code` in `src/app.rs`). SI-1 removed the per-event statistics-disabled `WARN` (policy lookups now log at `TRACE` when disabled, at `ERROR` when unknown), so the warning list of this issue does not include it.
+- Reserved record keys are `timestamp`, `level`, `kind`, `target` and `message`. An event field named `timestamp`, `level`, `kind` or `target` becomes `field_<name>`, and the prefix is repeated until the key is free (`field_field_kind` when `field_kind` is already taken); the event's own `message` field is the record's `message` and is not renamed. `exit_code` and `signal` are not reserved. JSON records carry no span fields (`flat_record` in `src/bootstrap/logging/record.rs`), because spans add nothing in JSON. The page records this as a known limitation and does not decide it: it matters to SI-12 (identity-only lifecycle spans).
+- Two constants name the target `"torrust_tracker"`: `PROCESS_LOG_TARGET` in `src/app.rs:163` and `STANDALONE_TARGET` in `src/bootstrap/logging/record.rs:27`. The inventory notes both, and SI-5 and SI-6 cover both.
+- The exceptions and open follow-ups the page cites, and does not fix: #3125 (the container entry script writes a `set -x` trace on stderr), #3122 (record shape of `tracker_client`), #3124 (shared output-contract crate), and PR 3225 (spec: the `profiling` binary logs its shutdown line through tracing instead of `println!`), cited only as a related consistency follow-up. The empty-stdout rule applies to the tracker binary; `profiling` is outside the output contract. The ADR and the page quote the exclusion as the ADRs word it: "The `profiling` binary is a developer-only diagnostic harness and is excluded from the normative scope of this contract." (`docs/adrs/20260519000000_define_global_cli_output_contract.md`, section 3) and "It does not apply to developer-only diagnostics: `profiling`, benchmarks, examples and tests." (`docs/adrs/20261106102632_scope_the_cli_output_contract_and_keep_exit_codes_to_zero_one_two.md`).
+- The end-to-end panic check works again (PR 3153, `logs_hold_a_panic` in `src/console/ci/e2e/tracker_container.rs`); the page mentions it where it says what a panic record is.
+- The three baseline files predate #2766 and SI-1 (they are text captures). This issue does not touch them, and the inventory marks every line it takes from them as "text capture of 2026-11" with the JSON target state; SI-23 recaptures them.
+- Files this issue creates or changes: creates `docs/adrs/<timestamp>_define_the_lifecycle_logging_convention.md` and `docs/issues/open/2387-review-tracker-lifecycle-logs/lifecycle-log-inventory.md`; changes `docs/adrs/index.md`, `docs/logging.md` and `.claude/skills/structured-runtime-logging/SKILL.md`. No Rust file changes.
 
 ## Architectural Decisions
 
@@ -130,8 +141,8 @@ For test-producing work, use the `write-unit-test` skill and complete the design
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/2387-si-2-logging-convention-adr-and-docs/ISSUE.md`
-- [ ] Draft completed by the sub-issue session and approved by the maintainer
-- [ ] GitHub issue created and issue number added to this spec
+- [x] Draft completed by the sub-issue session and approved by the maintainer (in the session, 2026-12-14)
+- [x] GitHub issue created and issue number added to this spec (#3268)
 - [ ] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
@@ -155,6 +166,10 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-01 18:03 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 1 of PR 3115: #2766 is recorded as open, and the record kinds are the ones that `develop` emits.
 - 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): removed the sources that #2766 deleted, said that `message` is not renamed, said that the page gets entries and that the kinds on `develop` include those of PR 3114.
 - 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5), spec sync session - Rechecked against `develop` `7db78c6a5` after #2766 closed: corrected the facts the code contradicts and added the missing cases (recheck bullets of 2026-12-02).
+- 2026-12-11 16:50 UTC - Claude Code (Sonnet 5.5), SI-2 session - Rechecked against `develop` `8ae0065df`: corrected two line numbers, added the facts of #2766 and SI-1 that the ADR and the page describe, the file list and the follow-ups to cite. Corrected after the coordinator's message: `profiling` is outside the contract, not an exception to it. Waiting for the maintainer's approval before creating the GitHub issue.
+
+- 2026-12-14 16:04 UTC - Claude Code (Sonnet 5.5), SI-2 session - The maintainer approved the draft. Created issue #3268 (child of #2387 by text only: the bot's native sub-issue link and issue Type calls were refused, the maintainer sets both), moved the spec to `docs/issues/open/` and rebased on `develop` `a28fcedd8`; `docs/logging.md` and `src/bootstrap/logging` are unchanged since the recheck.
+- 2026-12-14 16:17 UTC - Claude Code (Sonnet 5.5), SI-2 session - Review round 1 of PR 3270 (CodeRabbit, three findings): the opening paragraph, the dependency line and the reserved-key sentence are corrected; the audit is `docs/pr-reviews/pr-3270-review/PR-REVIEW.md`.
 
 ## Acceptance Criteria
 
@@ -222,6 +237,6 @@ After implementation, compare the result with this specification. Record invalid
 
 ## References
 
-- Parent EPIC: #2387, [EPIC.md](../../open/2387-review-tracker-lifecycle-logs/EPIC.md)
-- Decisions: [decisions.md](../../open/2387-review-tracker-lifecycle-logs/decisions.md) (D2, D3, D4, D5, D6, D9, D11, D12)
-- Baseline: [baseline-lifecycle-logs.md](../../open/2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md)
+- Parent EPIC: #2387, [EPIC.md](../2387-review-tracker-lifecycle-logs/EPIC.md)
+- Decisions: [decisions.md](../2387-review-tracker-lifecycle-logs/decisions.md) (D2, D3, D4, D5, D6, D9, D11, D12)
+- Baseline: [baseline-lifecycle-logs.md](../2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md)
