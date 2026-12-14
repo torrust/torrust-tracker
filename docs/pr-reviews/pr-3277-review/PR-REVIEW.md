@@ -46,9 +46,9 @@ F1 to F3 are the three inline findings of CodeRabbit's review 6337619096 (`COMME
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3277-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3277-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3277-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3277-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3277-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3277-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -63,7 +63,7 @@ F1 to F3 are the three inline findings of CodeRabbit's review 6337619096 (`COMME
 - Current-tree verification: The T4 row of the Implementation Plan and the second paragraph of D7 in `docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md`.
 - Resolution reference: docs(issues): [#2003] keep the legacy-issue exemption in the acceptance-criteria guard draft
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4918705958
 
 ### F2 - Match AC5 to the advisory checks policy
 
@@ -76,7 +76,7 @@ F1 to F3 are the three inline findings of CodeRabbit's review 6337619096 (`COMME
 - Current-tree verification: AC5 and the first entry of Risks and Trade-offs in the same file.
 - Resolution reference: docs(issues): [#2003] match ac5 of the acceptance-criteria guard draft to the advisory checks policy
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4918706388
 
 ### F3 - Give M1 a baseline with the specification still open
 
@@ -89,8 +89,9 @@ F1 to F3 are the three inline findings of CodeRabbit's review 6337619096 (`COMME
 - Current-tree verification: The M1 row of Manual Verification Scenarios in the same file.
 - Resolution reference: docs(issues): [#2003] give m1 of the acceptance-criteria guard draft a baseline with the spec still open
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4918706836
 
 ## Processing Log
 
 - 2026-12-14 19:07 UTC - Started audit. Review 6337619096 (coderabbitai[bot], `COMMENTED`, submitted 2026-12-14 19:03 UTC on the head commit `docs(issues): [#2003] draft the spec of a check for acceptance criteria before a spec is archived`) has three inline findings, recorded as F1 to F3. Each is fixed in its own commit, not yet pushed; the threads are open and have no reply yet, so the rows say `OPEN` and the reply URLs say `N/A`. Review 6337493313 by `claude[bot]` (18:56 UTC) carries no finding: its body only says that automated review is disabled for a pull request from a fork. Comment 7710360591 by `coderabbitai[bot]` (18:56 UTC) is its summary and carries no finding.
+- 2026-12-14 19:12 UTC - Round 1 pushed at 19:10 UTC (head `docs(pr-reviews): [#2003] record round 1 in the review audit of PR #3277`): the three fix commits, a timestamp commit and this record. Replied on the three threads of F1 to F3 after the push and resolved them; the rows now say `RESOLVED` and carry the reply URLs.
