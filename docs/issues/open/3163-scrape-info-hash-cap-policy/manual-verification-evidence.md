@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md
-last-updated-utc: "2026-12-11 19:24"
+last-updated-utc: "2026-12-14 12:05"
 ---
 
 # Manual Verification Evidence
@@ -99,3 +99,5 @@ What this run did observe: at log level `debug`, `ScrapeService::send_event` log
 ```
 
 So the event of a request sent by hand carries the fact. A debug log line is not the operator-facing signal that M3 asks for, so M3 stays BLOCKED.
+
+Update of 2026-12-14: the maintainer deferred the counter (task T7 of the issue specification, "Decision of 2026-12-14: no counter for now"). M3 is therefore DEFERRED, not done: there is no counter to read. The observation above stays as what the run showed.
