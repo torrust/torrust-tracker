@@ -61,7 +61,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read proposal item 1, T3, T6, AC2, AC7 and M4 of `docs/issues/drafts/reviewer-allowlist-for-pr-review/ISSUE.md`.
 - Resolution reference: docs(issues): address review round 1 of the reviewer allowlist draft spec
 - Follow-up PR URL: NA
-- Reply URL: TBD
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3253#discussion_r4911172344
 
 ### F2 - The validator checks old records against the current list
 
@@ -74,7 +74,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read proposal item 2, T4 and AC3 of the draft spec.
 - Resolution reference: docs(issues): address review round 1 of the reviewer allowlist draft spec
 - Follow-up PR URL: NA
-- Reply URL: TBD
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3253#discussion_r4911172792
 
 ### F3 - A late unlisted review can be lost when the poller ignores it
 
@@ -87,11 +87,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read Q4, T6, AC8 and M5 of the draft spec.
 - Resolution reference: docs(issues): address review round 1 of the reviewer allowlist draft spec
 - Follow-up PR URL: NA
-- Reply URL: TBD
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3253#discussion_r4911173201
 
 ## Processing Log
 
 - 2026-12-14 09:56 UTC - Started audit before the first reply. Review 6328091038 by `claude[bot]` is not from a listed reviewer account and was not processed; the maintainer is told (the same exclusion this pull request's draft specifies, and the conflict it describes). The CodeRabbit issue comment 7694385869 is its walkthrough and holds no finding. Round 1: CodeRabbit review 6328171397, findings F1 to F3, all fixed in the draft spec.
+- 2026-12-14 10:00 UTC - Pushed the round 1 fixes (`c4ca80138`), replied to F1 to F3 and recorded the reply URLs; the threads are resolved after the validator runs.
 
 ## Completion Rules
 
