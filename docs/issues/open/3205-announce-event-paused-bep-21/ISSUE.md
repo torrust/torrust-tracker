@@ -285,20 +285,32 @@ Design constraints under B or C:
   it to the domain `AnnounceEvent::None`. The domain enum is not changed.
 - UDP: the wire field stays `AnnounceEventBytes(I32)`. The value 4 is accepted and becomes the
   domain `None`. The code that accepts it carries a comment that links to the ADR (rule 4).
+- UDP, the conversion that already exists: `From<AnnounceEventBytes> for AnnounceEvent` in
+  `packages/udp-protocol/src/announce.rs` maps 1, 2 and 3 to their events and **every other
+  value** to `AnnounceEvent::None`, so 4 and 5 both become `None` there. The `udp-protocol`
+  `AnnounceEvent` enum has no `Paused` variant. `peer_builder::from_request` calls this conversion
+  first. The check of this issue therefore reads the raw wire value (`announce_request.event`)
+  before that conversion: once converted, 4, 5 and 0 cannot be told apart.
 - UDP, place of the check (decided 2026-12-14, open question 5): it moves out of the wire parser
   into the fallible conversion in `udp-core` (`peer_builder::from_request`), as the maintainer
   decided for `port = 0` on 2026-12-03
   ([announce-port-zero-udp-http-parity](../../closed/3169-announce-port-zero-udp-http-parity/ISSUE.md), decision
-  2). `udp-protocol` then holds no tolerance for a number no BEP defines, and the tolerance and
-  the refusal of other numbers sit in one project-owned place.
+  2). The decision which numbers are accepted, 4 included, and which are refused then sits in one
+  project-owned place, and the wire parser accepts every `i32`, as it does for `num_want`. This
+  does not make `udp-protocol` free of leniency: its lossy conversion above still turns any
+  unknown number into `None`. This issue does not change that conversion; it only stops relying
+  on it by checking the raw value first.
 - The number 5 and any other value outside the accepted set stay refused with today's reply.
 - The error that refuses a UDP event carries the refused number. The log line
   `packages/udp-server/src/handlers/error.rs` already writes for it then shows the number, and so
   does the `UdpError` event. No new log line and no level change: a client can already cause one
   line per packet, and whether that line should exist at `ERROR` is issue #1166.
-- The last conversion to the domain (`http-core` and `udp-core`) is the only place that says
-  `None` for `paused`. The BEP 21 feature issue changes that one mapping when it adds the
-  partial-seed state; the wire-level values added here stay.
+- Where `paused` becomes "no event", for the BEP 21 feature issue to change. HTTP: one place, the
+  conversion in `http-core` from `Event::Paused` to the domain `None`. UDP: two places, the
+  `udp-protocol` conversion above, which turns 4 into its own `None`, and then the domain mapping
+  in `peer_builder::from_request`. The feature issue must change both on UDP. How `udp-protocol`
+  represents `paused` (a new enum variant, or the raw number read in `udp-core`) is left open
+  until the BEP 21 design is decided; this issue adds no `Paused` variant to `udp-protocol`.
 
 ## Design and Ownership Review
 
@@ -333,7 +345,7 @@ decides the verdict:
 | `http-protocol` (unit) | `"paused".parse::<Event>()` | gives the `Paused` variant; red before the fix | fails with `InvalidParam` |
 | `http-protocol` (unit) | an unknown word (`x`) | still fails with `InvalidParam` (exists today) | same |
 | `http-core` (unit) | the `rstest` table of `it_should_map_the_announce_event_to_the_announcement_event` | new case `paused` maps to `AnnounceEvent::None` | not needed |
-| `udp-protocol` (unit) | `Request::parse_bytes` with event 4 | gives an announce request; red before the fix | gives the sendable error "Invalid announce event" |
+| `udp-protocol` (unit) | `Request::parse_bytes` with event 4, and with event 5 | gives an announce request for both, because the parser no longer checks the event; red before the fix | gives the sendable error "Invalid announce event" |
 | `udp-protocol` or `udp-core` (unit), by open question 5 | event 5 and event -1 | refused, and the client reply is "Invalid announce event" (in the parser the test passes today) | same |
 | `udp-core` (unit) | `peer_builder::from_request` with wire event 4 | domain event `None` | not needed |
 | `axum-http-server` and `udp-server` (contract) | one announce with `paused` / 4 against a running server | accepted; the peer is in the next peer list | refused with today's text |
@@ -356,7 +368,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2  | TODO | Capture from a real client | Scenario M3: a libtorrent-based client and Transmission, each with a finished torrent that has deselected files, announce to a local tracker over HTTP and UDP; the request lines and event numbers are recorded in `manual-verification-evidence.md` V3. Run in containers; record the image and its digest and the client version so the capture can be repeated. | The implementing session asks the maintainer for permission to pull and run the images | V3 is `DONE` with the captured requests, the images and the versions |
 | T3  | TODO | Parser and conversion tests | The unit rows of the Regression Test Strategy. Under B or C the `paused` and 4 tests are recorded failing. | T1 | The red run is in the evidence file |
 | T4  | TODO | HTTP change (B, C) | `Event::Paused`, its `Display`, the `http-core` mapping to `None`. | T3 | `cargo test -p torrust-tracker-http-protocol -p torrust-tracker-http-core` |
-| T5  | TODO | UDP change (B, C) | The event check moves to `udp-core` (`peer_builder::from_request`). Event 4 is accepted and becomes `None`; the comment links to the ADR. The error for any other number carries the refused number. | T3 | `cargo test -p torrust-tracker-udp-protocol -p torrust-tracker-udp-core` |
+| T5  | TODO | UDP change (B, C) | The event check moves to `udp-core` (`peer_builder::from_request`) and reads the raw wire value before the `udp-protocol` conversion to `AnnounceEvent`, which maps every unknown number to `None`. Event 4 is accepted and becomes `None`; the comment links to the ADR. The error for any other number carries the refused number. | T3 | `cargo test -p torrust-tracker-udp-protocol -p torrust-tracker-udp-core` |
 | T6  | TODO | Contract and parity tests | The contract and parity rows of the Regression Test Strategy. | T4, T5 (B, C) or T3 (A) | `cargo test -p torrust-tracker-axum-http-server -p torrust-tracker-udp-server` |
 | T7  | TODO | Tolerance counter (B, C) | The counter rule 5 asks for each register row. If the rejection counter issue is not implemented yet, record the dependency in the register row and add the counter in that issue. | T5, the rejection counter issue | The metric is visible in the metrics endpoint, or the dependency is recorded |
 | T8  | TODO | Documentation | Rustdoc of both event types; the `event` row in the `axum-http-server` crate docs (it says "positive integer" and lists three words today). | T1 | `cargo doc` builds for the packages; review |
