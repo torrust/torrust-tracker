@@ -51,8 +51,8 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 | F13 | review-finding:pr-3230-f13 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3230-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3230-f15 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F16 | review-finding:pr-3230-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F17 | review-finding:pr-3230-f17 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F16 | review-finding:pr-3230-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3230-f17 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -262,7 +262,7 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - Current-tree verification: Read `saturating_wire_i32` in `packages/udp-server/src/handlers/mod.rs` and its use in `handlers/scrape.rs` (UDP clamps the three counters); read `packages/http-protocol/src/v1/responses/scrape/encoding.rs` (HTTP writes the `u32` as an `i64`, with a test for `u32::MAX`).
 - Resolution reference: docs(adrs): [#3163] qualify the scrape parity claim for counters above the UDP field
 - Follow-up PR URL: N/A
-- Reply URL: pending (replies follow the push)
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4912036573
 
 ### F17 - The record gave the account as the reason a review was not processed
 
@@ -275,7 +275,7 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - Current-tree verification: Read review 6303214310 through the API: a 166-character body with the notice, and zero inline comments.
 - Resolution reference: docs(pr-reviews): say why the claude[bot] review of PR 3230 has no finding
 - Follow-up PR URL: N/A
-- Reply URL: pending (replies follow the push)
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3230#discussion_r4912037132
 
 ## Processing Log
 
@@ -292,6 +292,7 @@ Reviews processed: da2ce7 6303666200 (APPROVED; F1 to F8, inline). The `claude[b
 - 2026-12-14 09:59 UTC - Fifth required rebase: `develop` moved again and the branch conflicted in one file, the issue specification `docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md`, in one line: the `last-updated-utc` stamp, which two commits on `develop` had changed while they recorded that the specification of issue #3169 is archived. One commit stopped: `docs(issues): [#3163] add the BEP texts and client evidence for the scrape cap (T1)`. The text changes of `develop` merged without conflict and are kept. This commit sets the stamp to the time of the rebase, because the rebased commits carried an older value than `develop`. After the rebase the tests of the five changed packages and the `scrape-protocol-parity` test pass. The rebase replaces the head that the maintainer ACKed, the commit `docs(pr-reviews): record the fourth rebase of PR 3230 onto develop`; no review finding is open.
 - 2026-12-14 10:51 UTC - Sixth required rebase: `develop` moved again and the branch conflicted in one file, the tolerance ADR, in two places. The pull request for issue #3175 changed the inventory row of the announce `ip`, which is next to the scrape row this pull request changes, and added its entry to `## Amendments`. The `ip` row of `develop` and the scrape row of this pull request are both kept; the entry of issue #3175 is kept and the entry of issue #3163 follows it, unchanged. Two commits stopped: `docs(adrs): [#3163] register the scrape limits as policy limits (T6)` and `docs(adrs): [#3163] put the two ADR patches in the amendment form of develop`. No code changed in this rebase. After it the tests of the five changed packages and the `scrape-protocol-parity` test pass. The head it replaces, the commit `docs(pr-reviews): record the fifth rebase of PR 3230 onto develop`, had no ACK; no review finding is open.
 - 2026-12-14 11:04 UTC - Round 4: review 6329268304 of `coderabbitai[bot]` on the head of the sixth rebase, with two inline findings, F16 and F17, both Minor. Both were checked against the tree and are valid. Each is fixed in its own commit. The fix of F16 changes text only: no code and no test assertion changed.
+- 2026-12-14 11:09 UTC - Pushed round 4; `git ls-remote` showed the pushed head, the commit `docs(pr-reviews): record round 4 of the review of PR 3230`. Replied on the two threads of F16 and F17. Both threads were already resolved when the replies were posted (not by this session); a GraphQL refresh shows 15 threads and 0 unresolved. This entry is pushed by itself, so the record on the branch is complete.
 
 ## Completion Rules
 
