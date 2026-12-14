@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 6340428656, and F7 from CodeRabbit review 6340541075 (all Minor). CodeRabbit review 6340487046 holds only a reply on the F3 thread that says V4 addresses F3; it has no finding.
+F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 6340428656, F7 from CodeRabbit review 6340541075 and F8-F9 from CodeRabbit review 6340720032 (all Minor). CodeRabbit review 6340487046 holds only a reply on the F3 thread that says V4 addresses F3; it has no finding.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -53,6 +53,8 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 | F5 | review-finding:pr-3289-f5 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | NO_ACTION | OPEN |
 | F6 | review-finding:pr-3289-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3289-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3289-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F9 | review-finding:pr-3289-f9 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -102,8 +104,8 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4920924794
 - Concern: The diagnostic recorded process names and command lines, not states; an empty command line also fits an exited child that was not yet reaped, so the claim that children were caught between fork and exec is not shown. The same claim stood in the spec Findings and in V4 (two places).
-- Solution: Rewrote the three places to report only what was recorded: children of the test process were alive at every failure of run B, and the empty command lines are explicitly not evidence of a state. The first version of this fix still cited the one child named after the forking test thread as a pre-exec observation; review round 3 (F7) showed that it also had an empty command line and an unrecorded state, so that observation was removed too.
-- Current-tree verification: `git grep -n -E "between (.fork. and .exec.|fork and exec)" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test` finds nothing in the spec or the evidence; V4 states the one recorded observation and why the empty command lines prove nothing.
+- Solution: Rewrote the three places to report only what was recorded: children of the test process were alive at the post-failure scan of every failure of run B, and the empty command lines are explicitly not evidence of a state. The first version of this fix still cited the one child named after the forking test thread as a pre-exec observation; review round 3 (F7) showed that it also had an empty command line and an unrecorded state, so that observation was removed too.
+- Current-tree verification: `git grep -n -E "between (.fork. and .exec.|fork and exec)" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test` returns two matches, neither of which asserts a pre-exec observation: the progress-log entry of review round 3 that records the correction, and the sentence of V4 that says the children are not evidence of a child between fork and exec. The earlier version of this line said the command finds nothing, which was wrong (review round 4, F9). The children are described as seen at a post-failure scan, not at the failed bind (F8).
 - Resolution reference: docs(issues): [#3171] report only the child states the diagnostic recorded
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4921030080
@@ -147,6 +149,32 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4921091133
 
+### F8 - Distinguish the later scan from the failed bind
+
+- PR number: 3289
+- Source review ID: 6340720032
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4921170928
+- Concern: The diagnostic scans the children only after the bind has failed (one run's first poll was about 30 ms later), so the scan does not establish that those children existed at the failed bind.
+- Solution: The spec Findings, V4 and the F4 entry of this audit now describe the children as seen at a post-failure scan, and V4 says the scan does not establish that those children existed when the bind failed.
+- Current-tree verification: `git grep -n "post-failure scan" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test` lists the spec and V4 lines; this audit's F4 entry says the same.
+- Resolution reference: docs(issues): [#3171] describe the child observation as a post-failure scan
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_PENDING_F8
+
+### F9 - Record the grep result accurately
+
+- PR number: 3289
+- Source review ID: 6340720032
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4921170931
+- Concern: The verification of F4 said the grep finds nothing, but it returns two matches: the progress-log correction and the negated sentence of V4.
+- Solution: The F4 verification now reports the two matches and that neither asserts a pre-exec observation.
+- Current-tree verification: the command quoted in the F4 entry returns the two lines named there.
+- Resolution reference: docs(pr-reviews): [#3171] record review round 4 of PR 3289
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_PENDING_F9
+
 ## Processing Log
 
 - 2026-12-14 21:49 UTC - Started audit. CodeRabbit submitted review 6340168295 on the head `docs(issues): [#3171] record the mutation and 1000-run rechecks of the cleanup tests` (earlier, its "review in progress" comment needed no action).
@@ -156,6 +184,7 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 - 2026-12-14 22:14 UTC - Pushed the F4-F6 fixes and the audit and replied on the three threads (reply URLs in the detail entries). An earlier attempt to commit the audit failed on a markdownlint error and nothing of it was pushed; the replies were posted after the corrected push. The F5 reply first said this account could not resolve the thread; GitHub then showed `viewerCanResolve` true for it, so the reply was edited to say the thread is left open on purpose. The `viewerCanResolve` remark of the round 1 entry above is likewise not a reliable reason: only the first half (this account did not resolve F1-F3) is an observation.
 - 2026-12-14 22:14 UTC - CodeRabbit submitted review 6340487046 (a reply on the F3 thread, no finding) and review 6340541075 (F7). Committed the F7 fix. F7's reply and the resolution of F4 follow the push.
 - 2026-12-14 22:18 UTC - Pushed the F7 fix and the audit, replied on the F7 thread, and resolved the F4 and F7 threads (both fixed on the pushed head; the validator reported ok). F5 stays open on purpose (NO_ACTION, a decision on the shared skill and template for the maintainer); its resolution reference is its reply URL.
+- 2026-12-14 22:25 UTC - The maintainer ACKed `6a07d78c3`, which the audit pushes of round 3 made stale (told to the maintainer). CodeRabbit submitted review 6340720032 on the pushed head (F8-F9). Committed the F8 fix; the F9 fix is in this audit commit.
 
 ## Completion Rules
 

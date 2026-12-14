@@ -9,7 +9,7 @@ github-issue: 3171
 spec-path: docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md
 branch: "3171-flaky-udp-listener-release-test"
 related-pr: 3172
-last-updated-utc: "2026-12-14 22:14"
+last-updated-utc: "2026-12-14 22:25"
 semantic-links:
   skill-links:
     - create-issue
@@ -70,8 +70,9 @@ The maintainer decided to wait after the first report; the second occurrence reo
   process started by a concurrent `console::ci::e2e::tracker_checker` test in the same test binary
   most likely holds a copy of the socket's file descriptor between its creation and its `exec`.
   The application's own process never held the socket in the scans, children of the test process
-  were alive at every failure of the faster run (their states were not recorded, so they do not
-  show a child holding the socket), and skipping those 20 tests gave 0 failures in 500 runs. No run matched the socket's inode to a process at the failing bind, and
+  were alive at the post-failure scan of every failure of the faster run (the scan runs after the
+  bind failed, and their states were not recorded, so it does not show a child holding the socket
+  at the failed bind), and skipping those 20 tests gave 0 failures in 500 runs. No run matched the socket's inode to a process at the failing bind, and
   skipping the tests also lowers the load, so this is a strongly supported hypothesis, not a
   direct observation, and a late release by the application under heavy load is not strictly
   excluded.

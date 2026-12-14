@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md
-last-updated-utc: "2026-12-14 22:13"
+last-updated-utc: "2026-12-14 22:25"
 ---
 
 # Manual Verification Evidence
@@ -126,7 +126,7 @@ Full output: [`evidence/t1-holder-output.txt`](evidence/t1-holder-output.txt).
 ```text
 run A: 6 failing runs in 254 (5 of the release test, 1 of the logging test below); no process
        held the inode by the time of the scan (about 100 ms); 3 to 9 child processes alive at
-       every release-test failure
+       the post-failure scan of every release-test failure
 run B: 5 failing runs in 215 (4 of the release test, 1 of the logging test below); never held by
        this process; the address was free at the first to third poll (0.3 ms to 30 ms); at every
        release-test failure the children were tracker_checker's: `sh -c ...`, `sleep 60`, and
@@ -153,8 +153,10 @@ What supports it:
   the `clone` that `posix_spawn` uses) and keeps it until `exec`, which closes the close-on-exec
   descriptors. A socket open at that moment stays bound after its owner closes its own descriptor,
   until the child reaches `exec`. Under load that can take milliseconds.
-- At every release-test failure of run B, children of the test process were alive, which shows
-  that the tests were spawning processes at that moment. Nothing recorded shows a child holding
+- At the post-failure scan of every release-test failure of run B, children of the test process
+  were alive. The scan runs after the bind has failed (its first poll was 0.3 ms to 30 ms after),
+  so it does not establish that those children existed when the bind failed; it shows that the
+  tests were spawning processes around that time. Nothing recorded shows a child holding
   the socket: the diagnostic did not record process states, and the children with an empty
   command line, including the one still carrying the forking thread's name (`console::ci::e2`),
   could be starting processes or exited children not yet reaped (an exited child holds no
