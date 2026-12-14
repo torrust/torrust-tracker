@@ -107,7 +107,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889098721
 - Concern: The verification plan requires the `msrv` job to be green on the pull request. The AC4 checkbox was ticked and its row said `DONE` on the evidence of a local check, while the row itself said the GitHub run was pending.
 - Solution: The AC4 checkbox is unticked and its row is `TODO`, stating that the job must still pass on the pull request. They change back only with the result of the GitHub run as evidence.
-- Current-tree verification: `grep -c '^- \[ \] AC4:' docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `1`; `grep -c '^| AC4   | TODO ' docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `1`.
+- Current-tree verification: The spec is now in `docs/issues/closed/`, and AC4 changed back as this Solution required, with the hosted run of the `msrv` job as evidence (section V5 of `manual-verification-evidence.md`): `grep -c '^- \[x\] AC4:' docs/issues/closed/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `1`; `grep -c '^| AC4   | DONE ' docs/issues/closed/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `1`.
 - Resolution reference: docs(issues): [#2183] reopen AC4 until the msrv job passes on the pull request
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889268835
@@ -185,7 +185,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3226#pullrequestreview-6300433696
 - Concern: The review body lists a failed "Linked Issues check"; its explanation is in the reviewer's summary comment (https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7623503117). The description of GitHub issue #2183 still states a one-year window and calls a raise a breaking change, while this pull request implements a three-month window and says a raise is not breaking.
 - Solution: No change. The Git-tracked specification is the source of truth (`AGENTS.md`, "Repository records over GitHub"). It was amended to three months by maintainer decision and merged in PR #3218, and it states that a raise is not a semver-breaking change. The issue description predates that amendment; the contributor account cannot edit it, and the maintainer was told that it is out of date.
-- Current-tree verification: `grep -c 'at least three months before the day the pin is com' docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `2`, and `grep -c 'not a semver-breaking change'` on the same file prints `1`; the progress-log entry of 2026-12-11 12:16 UTC in that file records the change of the window.
+- Current-tree verification: `grep -c 'at least three months before the day the pin is com' docs/issues/closed/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `2`, and `grep -c 'not a semver-breaking change'` on the same file prints `1`; the progress-log entry of 2026-12-11 12:16 UTC in that file records the change of the window.
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7624091143
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7624091143
@@ -328,8 +328,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4890768105
 - Concern: If Cargo fails, for example because the registry is unreachable, `tee` still succeeds and the error text would be reported as the held list.
 - Solution: The Quick Reference and Step 2 set `pipefail` before the command and say to stop when it fails.
-- Current-tree verification: `grep -c '^set -o pipefail$' .claude/skills/update-dependencies/SKILL.md` prints `2`.
-- Resolution reference: docs: [#2183] stop on a failed held-list command and list manifest-pinned deferrals
+- Current-tree verification: `grep -c '^  set -eo pipefail$' .claude/skills/update-dependencies/SKILL.md` prints `3`: the options are now set inside a subshell in each block, the held-list block of Step 2 included.
+- Resolution reference: docs: [#2183] stop on a failed held-list command and list manifest-pinned deferrals; docs: [#2183] make the update-dependencies blocks stop on failure and describe a raise-only PR; docs: [#2183] run the update-dependencies commands in a subshell with their own prerequisites
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4890855231
 
@@ -379,9 +379,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4891003713
 - Concern: The held-list command had `pipefail`, but the first `cargo update` of the Quick Reference and of Step 2 did not. If it fails and the registry recovers before the dry run, `tee` hides the failure and the dry run on the stale lockfile lists ordinary updates as held by the MSRV floor.
-- Solution: `set -o pipefail` is set before the first `cargo update` in both places, and both say to stop when that update fails. The fix is in pull request https://github.com/torrust/torrust-tracker/pull/3249, because the review arrived after the fifth round of fixes and the maintainer ACKed the head with the thread open.
-- Current-tree verification: In `.claude/skills/update-dependencies/SKILL.md`, `awk '/^set -o pipefail$/{p=NR} /cargo update 2>&1 \| tee/{print p, NR}'` prints two pairs in which the first number is one less than the second.
-- Resolution reference: docs: [#2183] stop the update-dependencies workflow when the first cargo update fails
+- Solution: In the Quick Reference and in Step 2 the update now runs in a subshell that first sets `set -eo pipefail`, so a failed update stops the block and a stale lockfile never reaches the dry run; the held-list block sets the same options itself. The first commit of the follow-up set `set -o pipefail` before the update; two later commits of the same pull request, after reviews on it, added `-e` and moved the commands into subshells. The fix is in pull request https://github.com/torrust/torrust-tracker/pull/3249, because the review arrived after the fifth round of fixes and the maintainer ACKed the head with the thread open (https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7632031144).
+- Current-tree verification: In `.claude/skills/update-dependencies/SKILL.md`, `awk '/^  set -eo pipefail$/{p=NR} /^  cargo update 2>&1 \| tee "\$UPDATE_OUTPUT"/{print p, NR}'` prints two pairs, one for the Quick Reference and one for Step 2, in which the first number is smaller than the second: in each block the options are set before the update.
+- Resolution reference: docs: [#2183] stop the update-dependencies workflow when the first cargo update fails; docs: [#2183] make the update-dependencies blocks stop on failure and describe a raise-only PR; docs: [#2183] run the update-dependencies commands in a subshell with their own prerequisites
 - Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3249
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4894378410
 

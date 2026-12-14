@@ -61,8 +61,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3249#discussion_r4894458248
 - Concern: `pipefail` changes the status of a failed first `cargo update` but does not stop the block, so the dry run still ran and could report a held list from a stale lockfile.
 - Solution: The Quick Reference and Step 2 set `-e` as well (`set -eo pipefail`), and Step 2 says that in an interactive shell the commands are run one at a time with their exit status checked. A mock probe with a failing function in a script: with `pipefail` alone the line after the pipeline ran and the script exited 0; with `set -eo pipefail` it stopped with exit 101.
-- Current-tree verification: `grep -c '^set -eo pipefail$' .claude/skills/update-dependencies/SKILL.md` prints `3`.
-- Resolution reference: docs: [#2183] make the update-dependencies blocks stop on failure and describe a raise-only PR
+- Current-tree verification: `grep -c '^  set -eo pipefail$' .claude/skills/update-dependencies/SKILL.md` prints `3`: the three lines are indented, inside the subshells of F4.
+- Resolution reference: docs: [#2183] make the update-dependencies blocks stop on failure and describe a raise-only PR; docs: [#2183] run the update-dependencies commands in a subshell with their own prerequisites
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3249#discussion_r4894502442
 
@@ -88,7 +88,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Concern: Finding in the review body ("Outside the diff"): the held-list block relied on the option set in the update block and, run in a fresh shell, returned the status of `tee` for a failed dry run.
 - Solution: The held-list block sets `set -eo pipefail` itself and the text says it also works in a fresh shell.
 - Current-tree verification: The same `grep` as for F1 counts the third occurrence, in the held-list block of Step 2.
-- Resolution reference: docs: [#2183] make the update-dependencies blocks stop on failure and describe a raise-only PR
+- Resolution reference: docs: [#2183] make the update-dependencies blocks stop on failure and describe a raise-only PR; docs: [#2183] run the update-dependencies commands in a subshell with their own prerequisites
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3249#issuecomment-7636307797
 
