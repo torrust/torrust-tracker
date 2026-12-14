@@ -46,9 +46,9 @@ Round 1, on the head `docs(issues): [#3268] add issue specification for SI-2 of 
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3270-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3270-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3270-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3270-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3270-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3270-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -63,7 +63,7 @@ Round 1, on the head `docs(issues): [#3268] add issue specification for SI-2 of 
 - Current-tree verification: `grep -n 'Approved specification' docs/issues/open/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md` shows it and `grep -c 'stops for the maintainer' ...` prints 0.
 - Resolution reference: docs(issues): [#3268] correct the three lines of the SI-2 spec that review round 1 found stale
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3270#discussion_r4916244340
 
 ### F2 - `Depends on: #2766` says it is open
 
@@ -76,7 +76,7 @@ Round 1, on the head `docs(issues): [#3268] add issue specification for SI-2 of 
 - Current-tree verification: `grep -n 'Depends on' ...ISSUE.md` shows the new wording.
 - Resolution reference: docs(issues): [#3268] correct the three lines of the SI-2 spec that review round 1 found stale
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3270#discussion_r4916244770
 
 ### F3 - The reserved-key line renames `message` like the other keys
 
@@ -89,11 +89,12 @@ Round 1, on the head `docs(issues): [#3268] add issue specification for SI-2 of 
 - Current-tree verification: `grep -n 'Reserved record keys' ...ISSUE.md` shows the new sentence.
 - Resolution reference: docs(issues): [#3268] correct the three lines of the SI-2 spec that review round 1 found stale
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3270#discussion_r4916245171
 
 ## Processing Log
 
 - 2026-12-14 16:17 UTC - Started audit before the first reply. Review 6334591140 by `coderabbitai[bot]` has three inline findings (F1 to F3), all valid. Review by `claude[bot]` (2026-12-14 16:11 UTC) is not from a listed reviewer account and was not processed.
+- 2026-12-14 16:20 UTC - Pushed the round 1 fixes (`docs(issues): [#3268] correct the three lines of the SI-2 spec that review round 1 found stale`), replied to F1 to F3, recorded the reply URLs and resolved the three threads.
 
 ## Completion Rules
 
