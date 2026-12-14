@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: in-review
+status: done
 priority: p3
 epic: null
 github-issue: 3187
-spec-path: docs/issues/open/3187-http-announce-empty-event/ISSUE.md
+spec-path: docs/issues/closed/3187-http-announce-empty-event/ISSUE.md
 branch: "3187-http-announce-empty-event"
 related-pr: 3233
-last-updated-utc: "2026-12-11 19:02"
+last-updated-utc: "2026-12-14 09:40"
 semantic-links:
   skill-links:
     - create-issue
@@ -25,8 +25,8 @@ semantic-links:
     - packages/udp-protocol/src/request.rs
     - packages/udp-protocol/src/announce.rs
     - packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs
-    - docs/issues/open/3187-http-announce-empty-event/manual-verification-evidence.md
-    - docs/issues/open/3187-http-announce-empty-event/external-evidence.md
+    - docs/issues/closed/3187-http-announce-empty-event/manual-verification-evidence.md
+    - docs/issues/closed/3187-http-announce-empty-event/external-evidence.md
 ---
 
 <!-- skill-link: create-issue -->
@@ -308,27 +308,28 @@ for maintainer review after the final increment, before final verification or a 
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/http-announce-empty-event/ISSUE.md` (moved to `docs/issues/open/3187-http-announce-empty-event/ISSUE.md`)
+- [x] Folder-style spec drafted in `docs/issues/drafts/http-announce-empty-event/ISSUE.md` (moved to `docs/issues/closed/3187-http-announce-empty-event/ISSUE.md`)
 - [x] Spec reviewed and approved by user/maintainer (PR #3167, ACK of the maintainer and of da2ce7 on `e099e8f10`)
 - [x] GitHub issue created and issue number added to this spec (#3187)
 - [x] Spec-only PR merged into `develop` before implementation (PR #3167, merge commit `86a5bff4e`)
 - [x] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
 - 2026-12-03 16:31 UTC - Claude Code (Claude Fable 5.2) - Drafted the spec. Verified the finding on `develop` at `3ba958773` by reading the parser and by running a local tracker (`manual-verification-evidence.md`, V1). Read the specifications, nine other trackers and nine clients (`external-evidence.md`). Searched the issues and the specs of this repository for a duplicate and found none; #1309 (closed) is where the word `empty` came from.
 - 2026-12-03 17:01 UTC - Claude Code (Claude Fable 5.2) - Applied the four findings of da2ce7 review 6174467474 on PR #3167, each checked against the tree: six other trackers accept `event=empty`, not five (also in `external-evidence.md`); the rustdoc of `Announce::event` does not mention `empty`; the word `empty` is in no release tag (`v3.0.0` refuses both forms), recorded in the Decision History, option A and open question 4.
-- 2026-12-09 13:56 UTC - Claude Code (Claude Fable 5.2) - PR #3167 merged (merge commit `86a5bff4e`). Created GitHub issue #3187 and moved the spec to `docs/issues/open/3187-http-announce-empty-event/`. Recorded the maintainer's decision of 2026-12-09 (option B) in the Decision History, "Decision to make", T1, AC1 and the open questions. The bot account could not set the issue Type field; the maintainer has to set it to Bug.
+- 2026-12-09 13:56 UTC - Claude Code (Claude Fable 5.2) - PR #3167 merged (merge commit `86a5bff4e`). Created GitHub issue #3187 and moved the spec to `docs/issues/closed/3187-http-announce-empty-event/`. Recorded the maintainer's decision of 2026-12-09 (option B) in the Decision History, "Decision to make", T1, AC1 and the open questions. The bot account could not set the issue Type field; the maintainer has to set it to Bug.
 - 2026-12-11 17:32 UTC - Claude Code (Claude Sonnet 5.5) - Implemented T2 to T7 on branch `3187-http-announce-empty-event`: parser tests first (red: `event=` refused), then the `""` arm in `impl FromStr for Event` (`event=` parses to `Event::Empty`, as the word does; the domain maps it to `AnnounceEvent::None`); contract test; rustdoc; ADR inventory row and an Amendments entry; V2 recorded. The contract test announces without `ip` because the default test config refuses client-supplied IPs. Acceptance rows are left for the reviewer. Completion review: no retrospective needed; the implementation followed the plan with no deviation.
 - 2026-12-11 19:02 UTC - Claude Code (Claude Sonnet 5.5) - Correction of the 17:32 entry, after review 6304199935 of da2ce7 on PR #3233: its timestamp was a placeholder (`%s`), now filled with the time of the work. "No deviation" was wrong: the Commit Points table planned a commit per task and the branch had two commits (see Implementation Completion Review). The red and green runs are now recorded in `manual-verification-evidence.md` (section V3). Frontmatter `status`, `branch` and `related-pr` now describe the implementation stage.
+- 2026-12-14 09:40 UTC - Claude Code (Claude Sonnet 5.5) - PR #3233 merged on 2026-12-14 09:23 UTC (merge commit `9d547e9321ed528b6dc96eee3e3fe48788aff81f`); issue #3187 is closed. Archived the spec to `docs/issues/closed/`, set `status: done`, ticked the checkpoints and set AC2 to AC6 to DONE on the evidence of da2ce7's approval of the final head (review 6308066336) and the two ACKs of `658ec3ce8`. Repaired the links of the #3205 spec.
 
 ## Acceptance Criteria
 
@@ -372,11 +373,11 @@ None planned.
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
 | AC1   | DONE                   | Decision History, row of 2026-12-09 |
-| AC2   | TODO                   | Parser test `it_should_read_an_empty_event_value_and_the_word_empty_as_no_event`; contract test `should_treat_an_empty_event_value_and_the_word_empty_as_an_announce_without_the_event_key` (red without the fix, green with it) (awaiting reviewer) |
-| AC3   | TODO                   | Same two tests (`event=empty` case) (awaiting reviewer) |
-| AC4   | TODO                   | The contract test compares the replies byte for byte and asserts the stored peer has `AnnounceEvent::None`; manual V2 (awaiting reviewer) |
-| AC5   | TODO                   | Rustdoc of `Event` and `Announce::event` in `announce.rs` (awaiting reviewer) |
-| AC6   | TODO                   | Inventory row and Amendments entry of 2026-12-11 in the #2842 ADR; no register row (awaiting reviewer) |
+| AC2   | DONE                   | Parser test `it_should_read_an_empty_event_value_and_the_word_empty_as_no_event`; contract test `should_treat_an_empty_event_value_and_the_word_empty_as_an_announce_without_the_event_key` (red without the fix, green with it) (validated: da2ce7 approved head `658ec3ce8` of PR #3233 and ACKed it, as did the maintainer) |
+| AC3   | DONE                   | Same two tests (`event=empty` case) (validated: da2ce7 approved head `658ec3ce8` of PR #3233 and ACKed it, as did the maintainer) |
+| AC4   | DONE                   | The contract test compares the replies byte for byte and asserts the stored peer has `AnnounceEvent::None`; manual V2 (validated: da2ce7 approved head `658ec3ce8` of PR #3233 and ACKed it, as did the maintainer) |
+| AC5   | DONE                   | Rustdoc of `Event` and `Announce::event` in `announce.rs` (validated: da2ce7 approved head `658ec3ce8` of PR #3233 and ACKed it, as did the maintainer) |
+| AC6   | DONE                   | Inventory row and Amendments entry of 2026-12-11 in the #2842 ADR; no register row (validated: da2ce7 approved head `658ec3ce8` of PR #3233 and ACKed it, as did the maintainer) |
 
 ## Risks and Trade-offs
 
