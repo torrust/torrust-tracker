@@ -1,0 +1,96 @@
+---
+semantic-links:
+  skill-links:
+    - process-pr-review
+  related-artifacts:
+    - .claude/skills/process-pr-review/SKILL.md
+---
+
+<!-- skill-link: process-pr-review -->
+
+# PR #3277 Review Audit
+
+Source: pull-request reviews and inline review threads for https://github.com/torrust/torrust-tracker/pull/3277.
+
+## Ownership
+
+The PR author owns this tracked audit record. Reviewers, including repository review agents,
+deliver findings through GitHub and have no repository-artifact obligation.
+
+- Post-merge workflow approval: N/A
+
+## Status Values
+
+- Relationship: `ORIGINAL`, `RE_RAISE_OF:<FindingId>`
+- Disposition: `FIXED`, `NO_ACTION`, `SUPERSEDED`, `FOLLOW_UP`
+- Thread state: `OPEN`, `RESOLVED`, `NON_RESOLVABLE`, `SUPERSEDED`. `OPEN` applies prospectively
+  to audits created or updated for approved follow-up work; historical audits remain valid without
+  bulk migration.
+- Severity: `Blocker`, `Major`, `Minor`, `Nit`, `Suggestion`; append `(inferred)` when derived
+  from free prose.
+- Reviewer: the author's GitHub login, for example `da2ce7` or `coderabbitai[bot]`; `unknown`
+  when GitHub shows no author
+- Category: `link-integrity`, `formatting`, `metadata`, `testing`, `correctness`,
+  `documentation`, `maintainability`, `security`, `other`
+- An outdated thread whose concern was fixed is `FIXED`/`RESOLVED`, even when GitHub marks the
+  original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
+  for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work.
+- When the current identity cannot resolve a thread (`viewerCanResolve` is `false`), keep the
+  disposition established from the current tree and record `Thread state=OPEN`. The reviewer or PR
+  author resolves it; permission says nothing about whether the concern was fixed.
+
+## Findings
+
+F1 to F3 are the three inline findings of CodeRabbit's review 6337619096 (`COMMENTED`), in the order of its body. The review gives no finding IDs, so they are assigned here.
+
+| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
+| ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
+| F1 | review-finding:pr-3277-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F2 | review-finding:pr-3277-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F3 | review-finding:pr-3277-f3 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+
+## Finding Details
+
+### F1 - Keep the legacy-issue exemption from the task review
+
+- PR number: 3277
+- Source review ID: 6337619096
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4918589283
+- Concern: T4 requires a recorded task review before every pull request with a closing keyword. The spec-only `Closes #N` pull request of a legacy issue that is already done has no task review, as D6 itself says.
+- Solution: T4 now keeps that exception and points to D7. D7 now names the legacy case: the check reads such a specification like any other `done` one, its author ticks or marks the boxes, and no task review is required.
+- Current-tree verification: The T4 row of the Implementation Plan and the second paragraph of D7 in `docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md`.
+- Resolution reference: docs(issues): [#2003] keep the legacy-issue exemption in the acceptance-criteria guard draft
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F2 - Match AC5 to the advisory checks policy
+
+- PR number: 3277
+- Source review ID: 6337619096
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4918589305
+- Concern: AC5 asks for a CI job that is required for pull requests. No status check is required in this repository (`docs/github-rulesets.md`, decision of #2525), and the draft has no decision or task for a ruleset change, so T3 could not meet AC5.
+- Solution: AC5 now names the `Docs Lint` job, which runs on every pull request, and says that no ruleset change is part of the issue. Risks and Trade-offs gains an entry on the advisory job.
+- Current-tree verification: AC5 and the first entry of Risks and Trade-offs in the same file.
+- Resolution reference: docs(issues): [#2003] match ac5 of the acceptance-criteria guard draft to the advisory checks policy
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F3 - Give M1 a baseline with the specification still open
+
+- PR number: 3277
+- Source review ID: 6337619096
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4918589319
+- Concern: M1 stages the #3175 specification as a rename out of `docs/issues/open/`, taken from commit `acfbd7d72`. At that commit the specification is already under `docs/issues/closed/`, so there is nothing to rename.
+- Solution: M1 now restores the folder under `docs/issues/open/` from `6fc66f364`, the parent of the archive commit, commits it, and then moves it and gives it the content of `acfbd7d72`.
+- Current-tree verification: The M1 row of Manual Verification Scenarios in the same file.
+- Resolution reference: docs(issues): [#2003] give m1 of the acceptance-criteria guard draft a baseline with the spec still open
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+## Processing Log
+
+- 2026-12-14 19:07 UTC - Started audit. Review 6337619096 (coderabbitai[bot], `COMMENTED`, submitted 2026-12-14 19:03 UTC on the head commit `docs(issues): [#2003] draft the spec of a check for acceptance criteria before a spec is archived`) has three inline findings, recorded as F1 to F3. Each is fixed in its own commit, not yet pushed; the threads are open and have no reply yet, so the rows say `OPEN` and the reply URLs say `N/A`. Review 6337493313 by `claude[bot]` (18:56 UTC) carries no finding: its body only says that automated review is disabled for a pull request from a fork. Comment 7710360591 by `coderabbitai[bot]` (18:56 UTC) is its summary and carries no finding.
