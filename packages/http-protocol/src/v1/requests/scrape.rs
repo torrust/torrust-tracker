@@ -172,6 +172,52 @@ mod tests {
                 assert!(Scrape::try_from(raw_query_without_info_hash.parse::<Query>().unwrap()).is_err());
             }
 
+            /// A scrape asks for several swarms by repeating `info_hash`
+            /// (BEP 48); the refusal of a repeated announce param does not
+            /// apply to it.
+            mod and_info_hash_is_repeated {
+
+                use torrust_info_hash::InfoHash;
+
+                use crate::v1::query::Query;
+                use crate::v1::requests::scrape::Scrape;
+
+                const HASH_1: &str = "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0";
+                const HASH_2: &str = "%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA";
+
+                fn info_hashes_of(raw_query: &str) -> Vec<InfoHash> {
+                    Scrape::try_from(raw_query.parse::<Query>().unwrap()).unwrap().info_hashes
+                }
+
+                #[test]
+                fn it_should_return_every_different_info_hash_in_request_order() {
+                    let info_hashes = info_hashes_of(&format!("info_hash={HASH_1}&info_hash={HASH_2}"));
+
+                    assert_eq!(
+                        info_hashes,
+                        vec![
+                            "3b245504cf5f11bbdbe1201cea6a6bf45aee1bc0".parse::<InfoHash>().unwrap(),
+                            InfoHash([0xAA; 20]),
+                        ]
+                    );
+                }
+
+                #[test]
+                fn it_should_keep_identical_info_hashes_as_they_are_asked() {
+                    let info_hashes = info_hashes_of(&format!("info_hash={HASH_1}&info_hash={HASH_1}"));
+
+                    assert_eq!(info_hashes.len(), 2);
+                    assert_eq!(info_hashes[0], info_hashes[1]);
+                }
+
+                #[test]
+                fn it_should_ignore_an_unknown_param_that_is_repeated() {
+                    let info_hashes = info_hashes_of(&format!("info_hash={HASH_1}&foo=1&foo=2"));
+
+                    assert_eq!(info_hashes.len(), 1);
+                }
+            }
+
             #[test]
             fn it_should_fail_if_the_info_hash_param_is_invalid() {
                 let raw_query = Query::from(vec![(INFO_HASH, "INVALID_INFO_HASH_VALUE")]).to_string();

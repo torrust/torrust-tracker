@@ -9,7 +9,7 @@ github-issue: 3234
 spec-path: docs/issues/open/3234-http-announce-duplicate-params/ISSUE.md
 branch: "3234-http-announce-duplicate-params-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 17:44"
+last-updated-utc: "2026-12-14 11:15"
 semantic-links:
   skill-links:
     - create-issue
@@ -340,12 +340,12 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID  | Status | Task | Notes / Expected Output | Depends on | Verified by |
 | --- | ------ | ---- | ----------------------- | ---------- | ----------- |
 | T1  | DONE | Maintainer decision A, B or C (Q1 to Q4 answered) | A row in the Decision History with the option and the reasons; answers to Q1 to Q4. | None | The row exists |
-| T2  | TODO | Scaffolding, then tests, red | First the API scaffolding with no behavior change: `get_param` returns a `Result` that is always `Ok` (still the first value), the new error type and `ParseAnnounceQueryError` variant exist, the authoritative set exists, callers compile; the existing tests stay green. Then every test of the matrix above, each as its own test. The repeat tests compile and fail on behavior (they get `Ok` with the first value); the baseline and unchanged-behavior tests pass. | T1 | `cargo test -p torrust-tracker-http-protocol` compiles; the repeat tests fail for the stated reason |
-| T3  | TODO | `Query` accessor and announce change (A) | `get_param` returns the error on a repeated key, the parser checks the authoritative set before any extractor, all ten extractors (announce `info_hash` included) propagate the error. | T2 | `cargo test -p torrust-tracker-http-protocol` |
-| T4  | TODO | Contract test | Green against a running HTTP tracker. | T3 | `cargo test -p torrust-tracker-axum-http-server` |
-| T5  | TODO | Documentation | Rustdoc of `Query` (no first-wins doctest under A; `get_param` documents that it now fails on a repeated key, as the notice of the breaking change), of the announce request and of the new variant; the pull request description names the breaking change. | T1 | `cargo doc` for the package builds; review |
-| T6  | TODO | ADR inventory row | One row: "Announce: a repeated scalar parameter", the verdict per protocol, this issue linked. | T1 | `linter all`; maintainer review |
-| T7  | TODO | Final recheck | Repeat V1 on the final build and record it as V2. | T3, T4 | New section in `manual-verification-evidence.md` |
+| T2  | DONE | Scaffolding, then tests, red | First the API scaffolding with no behavior change: `get_param` returns a `Result` that is always `Ok` (still the first value), the new error type and `ParseAnnounceQueryError` variant exist, the authoritative set exists, callers compile; the existing tests stay green. Then every test of the matrix above, each as its own test. The repeat tests compile and fail on behavior (they get `Ok` with the first value); the baseline and unchanged-behavior tests pass. | T1 | `cargo test -p torrust-tracker-http-protocol` compiles; the repeat tests fail for the stated reason |
+| T3  | DONE | `Query` accessor and announce change (A) | `get_param` returns the error on a repeated key, the parser checks the authoritative set before any extractor, all ten extractors (announce `info_hash` included) propagate the error. | T2 | `cargo test -p torrust-tracker-http-protocol` |
+| T4  | DONE | Contract test | Green against a running HTTP tracker. | T3 | `cargo test -p torrust-tracker-axum-http-server` |
+| T5  | DONE | Documentation | Rustdoc of `Query` (no first-wins doctest under A; `get_param` documents that it now fails on a repeated key, as the notice of the breaking change), of the announce request and of the new variant; the pull request description names the breaking change. | T1 | `cargo doc` for the package builds; review |
+| T6  | DONE | ADR inventory row | One row: "Announce: a repeated scalar parameter", the verdict per protocol, this issue linked. | T1 | `linter all`; maintainer review |
+| T7  | DONE | Final recheck | Repeat V1 on the final build and record it as V2. | T3, T4 | New section in `manual-verification-evidence.md` |
 
 ## Commit Points
 
@@ -385,9 +385,9 @@ keys in real traffic.
 - [x] Spec reviewed and approved by user/maintainer (PR #3182, merged 2026-12-09)
 - [x] GitHub issue created and issue number added to this spec (#3234)
 - [x] Spec-only PR merged into `develop` before implementation (PR #3182: the draft and its decision; the move to `open/` is this change)
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -404,21 +404,23 @@ keys in real traffic.
 - 2026-12-09 19:30 UTC - Claude Code (Fable 5.2) - Review round 4 (CodeRabbit): the design names one authoritative parameter set that the parser and the completeness test share, and says what the test does not catch; P-4 and P-5 are no longer left open; P-11 added; T2 starts with API scaffolding so the red tests compile and fail on behavior.
 - 2026-12-11 17:44 UTC - Claude Code (Sonnet 5.5) - The maintainer said to proceed after PR #3182 merged. Created issue #3234 as `josecelano-bot`; it has no Type yet because the bot cannot set one (the maintainer sets Bug). Moved the spec from `drafts/` to `open/3234-...`, filled the frontmatter, retitled it for the decision (the draft title asked the question) and updated the checkpoints and paths. No code yet.
 - 2026-12-11 18:26 UTC - Claude Code (Sonnet 5.5) - Review of PR #3237 (da2ce7, nit): T1 set to `DONE` and AC1 ticked with its evidence, because the Decision History row of 2026-12-09 records option A and Q1 to Q4 are answered.
+- 2026-12-14 11:15 UTC - Claude Code (Sonnet 5.5) - Implemented after the maintainer approved the tests: scaffolding, the refusal with all matrix tests, the contract tests, the crate docs, the ADR row and amendment, and V2 on a real tracker (all five probes refused or unchanged as expected). Rebased onto `develop` first: it had moved by 248 commits, and two tests added by the numwant spec (first value of a repeated `numwant`) pinned the rule this issue removes, so they became refusal tests. Q-10 pinned that `Query` compares names as written, without percent-decoding. M1 found that the log shows the request `uri` and a `200 OK` response, not the failure reason.
+- 2026-12-14 11:17 UTC - Claude Code (Sonnet 5.5) - `linter all` exits 0 and `cargo machete` is clean on the branch; the pull request is next.
 
 ## Acceptance Criteria
 
 - [x] AC1: The Decision History has a row with the maintainer's choice (A, B or C) and the reasons.
-- [ ] AC2: Every case of the Regression Test Strategy matrix (Q-1 to Q-13, the 20 per-parameter tests, P-1 to P-11, S-1 to S-4, C-1 to C-6) has its own named test; each of the ten parameters is covered with different and with identical values; the refusal names the parameter and no value.
-- [ ] AC3: The contract tests C-1 to C-6 pass, including the refusal of identical repeats (Q2) and of a repeated `info_hash` (Q4).
-- [ ] AC4: A scrape with a repeated `info_hash` still reports every hash (unchanged).
-- [ ] AC5: An announce that repeats an unread parameter is accepted (unchanged).
-- [ ] AC6: Under A, no public `Query` method returns one of several values silently; the first-wins rustdoc, doctest and unit test are gone or rewritten. Under B, the rustdoc says it is deliberate and why.
-- [ ] AC7: The ADR inventory has a row for the repeated scalar parameter that links this issue.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] AC2: Every case of the Regression Test Strategy matrix (Q-1 to Q-13, the 20 per-parameter tests, P-1 to P-11, S-1 to S-4, C-1 to C-6) has its own named test; each of the ten parameters is covered with different and with identical values; the refusal names the parameter and no value.
+- [x] AC3: The contract tests C-1 to C-6 pass, including the refusal of identical repeats (Q2) and of a repeated `info_hash` (Q4).
+- [x] AC4: A scrape with a repeated `info_hash` still reports every hash (unchanged).
+- [x] AC5: An announce that repeats an unread parameter is accepted (unchanged).
+- [x] AC6: Under A, no public `Query` method returns one of several values silently; the first-wins rustdoc, doctest and unit test are gone or rewritten. Under B, the rustdoc says it is deliberate and why.
+- [x] AC7: The ADR inventory has a row for the repeated scalar parameter that links this issue.
+- [x] `linter all` exits with code `0` (stable toolchain run of the `linter` binary on 2026-12-14, exit 0; `cargo machete` reports no unused dependency)
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -435,7 +437,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M0  | Baseline before any change | The probe script of V1 against a local tracker | A repeated scalar parameter accepted, first value used | DONE | `manual-verification-evidence.md` section V1 |
-| M1  | Final recheck on the final build | The same script | A: each repeated-parameter request gets a `failure reason` naming the parameter, the scrape with two hashes still works, the single-parameter announce is accepted; record what the `request` and `response` log lines show for a refused announce. B: the replies of V1 | TODO | `manual-verification-evidence.md` section V2 |
+| M1  | Final recheck on the final build | The same script | A: each repeated-parameter request gets a `failure reason` naming the parameter, the scrape with two hashes still works, the single-parameter announce is accepted; record what the `request` and `response` log lines show for a refused announce. B: the replies of V1 | DONE | `manual-verification-evidence.md` section V2 |
 
 Record the toolchain for every validation command result.
 
@@ -448,12 +450,12 @@ None planned. The V1 script is in the evidence file as a table of requests.
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
 | AC1   | DONE                   | Decision History row of 2026-12-09 (option A; Q2 to Q4 answered) |
-| AC2   | TODO                   |          |
-| AC3   | TODO                   |          |
-| AC4   | TODO                   |          |
-| AC5   | TODO                   |          |
-| AC6   | TODO                   |          |
-| AC7   | TODO                   |          |
+| AC2   | DONE                   | Query: 14 tests in `query.rs::tests::url_query::a_scalar_param` (Q-1 to Q-12 and the from-pairs case; Q-13 is the doctest of `get_param`). Announce: `announce.rs::tests::announce_request::when_a_scalar_param_is_repeated`, 20 rstest cases (10 params, different and identical values) plus 13 tests (P-1 to P-7, P-9, P-10 and P-11; P-8 is the same test as P-7, which appends the unknown repeated param to a query that carries every known param once). 192 tests pass in `torrust-tracker-http-protocol`. |
+| AC3   | DONE                   | `receiving_an_announce_request.rs::when_a_scalar_param_is_repeated`: 5 tests (C-1 to C-4 and C-6). C-5 (a scrape with two hashes) is the existing `should_accept_multiple_infohashes` in `receiving_an_scrape_request.rs`, not a new test. 88 tests pass in `torrust-tracker-axum-http-server`. |
+| AC4   | DONE                   | `scrape.rs::...::and_info_hash_is_repeated` (S-1 to S-3) and V2 request 5 (both hashes reported). S-4 (the cap of #3143) is covered by its existing tests, which pass unchanged. |
+| AC5   | DONE                   | `it_should_accept_an_unknown_param_that_appears_twice` (unit and contract) pass. |
+| AC6   | DONE                   | `get_param` returns `Result<Option<String>, RepeatedParamError>`; its first-wins doctest and the test `should_ignore_duplicate_param_values_when_asked_to_return_only_one_value` are removed; the doctest now shows the `Err`. The two numwant tests of the numwant spec that pinned first-wins were replaced by refusal tests. |
+| AC7   | DONE                   | A row of the inventory and an amendment entry of the ADR of issue #2842, linking issue #3234. |
 
 UDP parity (rule 7) is not applicable: BEP 15 has a fixed layout and no field can repeat.
 

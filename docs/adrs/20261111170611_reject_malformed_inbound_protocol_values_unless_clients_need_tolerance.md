@@ -204,6 +204,7 @@ protocols in its own issue; this ADR does not change any of them.
 | Announce `num_want` / `numwant` | refuses a value below `-1`; `-1` is the BEP 15 default, `0` asks for no peers, a positive value is capped at the tracker limit and never refused (`peer_builder::peers_wanted` in `udp-core`; before issue #3173: any `i32`, with zero and negative meaning as many as possible) | `u32` only, so every negative value is rejected, `-1` included; `0` asks for no peers (`PeersWanted::only`) | Settled by issue #3173. Both protocols agree on zero and on the refusal of `-2` and below; the one difference is the literal `-1`, the BEP 15 default over UDP and refused over HTTP, where no client was found that sends it (decision D4). No tolerance was chosen, so the register has no row for it |
 | Announce event outside the defined set | rejected; the set is `0..=3` (BEP 15) | rejected; the set is `started`, `completed`, `stopped`, the word `empty` and the empty string (`event=`); the last two mean no event | Consistent: each protocol rejects what its own set does not allow. BEP 3 is ambiguous about `empty` and the tracker reads it as allowing both the word and the empty string, so `event=` is specification-allowed, not a tolerance and not in the register ([issue #3187](https://github.com/torrust/torrust-tracker/issues/3187)). UDP cannot express "present but empty" |
 | Announce `ip` that is not an IP address | field ignored always | rejected (`PeerIpDnsNameUnsupported`, `PeerIpInvalid`), an empty `ip=` included; an absent `ip` uses the resolved client address | The `ip` field has no tolerance left, the empty value included, so it has no row in the register of tolerances. [The `ip` ADR](20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md) was amended to say so (issue #3175); no metric |
+| Announce param repeated in the query (`port=1&port=2`) | not applicable: BEP 15 has a fixed binary layout, so no field can repeat | rejected: a `failure reason` that names the param and echoes no value, for any of the ten params the announce reads, identical values included (`ParseAnnounceQueryError::RepeatedParam` in `http-protocol`; the first value was used silently before [issue #3234](https://github.com/torrust/torrust-tracker/issues/3234)) | BEP 3 is silent on repeated keys, so this is not a tolerance and not in the register: it applies the intent of rule 1, with the HTTP parameter pollution argument (a proxy or filter may read another value of the same request). A scrape repeats `info_hash` on purpose and is unchanged; a param the tracker does not read may repeat |
 | Scrape above the info-hash cap | extra hashes dropped | extra hashes dropped | Resolved by issue #3163: not a leniency. HTTP is a policy limit and UDP a transport limit, both in the [Register of policy limits](#register-of-policy-limits) |
 
 ## Alternatives Considered
@@ -318,6 +319,11 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
   this section. The note of 2026-12-02 also said where the first application landed: a negative `left`,
   `uploaded` or `downloaded` is refused in `udp-core` (`peer_builder::from_request`, error `NegativeNumberOfBytes`), and
   the domain byte count is non-negative by construction.
+- 2026-12-14, [issue #3234](https://github.com/torrust/torrust-tracker/issues/3234) (announce repeated param): the inventory gains a row for an announce query that repeats a
+  param. HTTP used the first value silently for all ten params the announce reads; it now refuses the request with a
+  failure reason that names the param, identical values included. UDP cannot express a repeat. BEP 3 does not say
+  whether a key may repeat, so the row records a policy that follows the intent of rule 1, not a literal application of
+  rules 1 and 3, and the register of tolerances gains no row. The decision and the rules are unchanged.
 
 ## References
 

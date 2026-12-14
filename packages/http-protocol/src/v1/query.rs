@@ -28,8 +28,8 @@ pub struct Query {
 }
 
 impl Query {
-    /// It return `Some(value)` for a URL query param if the param with the
-    /// input `name` exists. For example:
+    /// It returns `Ok(Some(value))` for a URL query param that appears once,
+    /// and `Ok(None)` when it does not appear. For example:
     ///
     /// ```rust
     /// use torrust_tracker_http_protocol::v1::query::Query;
@@ -38,24 +38,36 @@ impl Query {
     ///
     /// let query = raw_query.parse::<Query>().unwrap();
     ///
-    /// assert_eq!(query.get_param("param1").unwrap(), "value1");
-    /// assert_eq!(query.get_param("param2").unwrap(), "value2");
+    /// assert_eq!(query.get_param("param1").unwrap().unwrap(), "value1");
+    /// assert_eq!(query.get_param("param2").unwrap().unwrap(), "value2");
+    /// assert_eq!(query.get_param("param3").unwrap(), None);
     /// ```
     ///
-    /// It returns only the first param value even if it has multiple values:
+    /// # Errors
+    ///
+    /// Returns [`RepeatedParamError`] when the param appears more than once,
+    /// whether the values differ or not. It never returns one of several
+    /// values: use [`get_param_vec`](Self::get_param_vec) for a param that may
+    /// legitimately repeat, such as the `info_hash` of a scrape request.
     ///
     /// ```rust
-    /// use torrust_tracker_http_protocol::v1::query::Query;
+    /// use torrust_tracker_http_protocol::v1::query::{Query, RepeatedParamError};
     ///
-    /// let raw_query = "param1=value1&param1=value2";
+    /// let query = "param1=value1&param1=value1".parse::<Query>().unwrap();
     ///
-    /// let query = raw_query.parse::<Query>().unwrap();
-    ///
-    /// assert_eq!(query.get_param("param1").unwrap(), "value1");
+    /// assert_eq!(
+    ///     query.get_param("param1"),
+    ///     Err(RepeatedParamError { param_name: "param1".to_string() })
+    /// );
     /// ```
-    #[must_use]
-    pub fn get_param(&self, name: &str) -> Option<String> {
-        self.params.get(name).map(|pair| pair.value.clone())
+    pub fn get_param(&self, name: &str) -> Result<Option<String>, RepeatedParamError> {
+        match self.params.get_vec(name) {
+            None => Ok(None),
+            Some(pairs) if pairs.len() > 1 => Err(RepeatedParamError {
+                param_name: name.to_owned(),
+            }),
+            Some(pairs) => Ok(pairs.first().map(|pair| pair.value.clone())),
+        }
     }
 
     /// Returns all the param values as a vector.
@@ -92,6 +104,17 @@ impl Query {
             param_values
         })
     }
+}
+
+/// The error of [`Query::get_param`] when a param appears more than once.
+///
+/// It names the param and carries no value: the message reaches the client
+/// and the values are not echoed back.
+#[derive(Error, Debug, Clone, PartialEq, Eq)]
+#[error("param {param_name} is repeated")]
+pub struct RepeatedParamError {
+    /// The name of the param that appears more than once.
+    pub param_name: String,
 }
 
 /// This error can be returned when parsing a [`Query`]
@@ -233,26 +256,135 @@ mod tests {
             let query = raw_query.parse::<Query>().unwrap();
 
             assert_eq!(
-                query.get_param("info_hash").unwrap(),
+                query.get_param("info_hash").unwrap().unwrap(),
                 "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0"
             );
-            assert_eq!(query.get_param("peer_id").unwrap(), "-RC3000-000000000001");
-            assert_eq!(query.get_param("port").unwrap(), "17548");
+            assert_eq!(query.get_param("peer_id").unwrap().unwrap(), "-RC3000-000000000001");
+            assert_eq!(query.get_param("port").unwrap().unwrap(), "17548");
         }
 
         #[test]
         fn should_be_instantiated_from_a_string_pair_vector() {
             let query = Query::from(vec![("param1", "value1"), ("param2", "value2")]);
 
-            assert_eq!(query.get_param("param1"), Some("value1".to_string()));
-            assert_eq!(query.get_param("param2"), Some("value2".to_string()));
+            assert_eq!(query.get_param("param1").unwrap(), Some("value1".to_string()));
+            assert_eq!(query.get_param("param2").unwrap(), Some("value2".to_string()));
         }
 
-        #[test]
-        fn should_ignore_duplicate_param_values_when_asked_to_return_only_one_value() {
-            let query = Query::from(vec![("param1", "value1"), ("param1", "value2")]);
+        mod a_scalar_param {
+            use crate::v1::query::{Query, RepeatedParamError};
 
-            assert_eq!(query.get_param("param1"), Some("value1".to_string()));
+            fn repeated(param_name: &str) -> RepeatedParamError {
+                RepeatedParamError {
+                    param_name: param_name.to_owned(),
+                }
+            }
+
+            #[test]
+            fn it_should_return_the_value_of_a_param_that_appears_once() {
+                let query = "port=1111".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("port"), Ok(Some("1111".to_string())));
+            }
+
+            #[test]
+            fn it_should_return_nothing_for_a_param_that_does_not_appear() {
+                let query = "port=1111".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("left"), Ok(None));
+            }
+
+            #[test]
+            fn it_should_refuse_a_param_that_appears_twice_with_different_values() {
+                let query = "port=1111&port=2222".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("port"), Err(repeated("port")));
+            }
+
+            #[test]
+            fn it_should_refuse_a_param_that_appears_twice_with_identical_values() {
+                let query = "port=1111&port=1111".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("port"), Err(repeated("port")));
+            }
+
+            #[test]
+            fn it_should_refuse_a_param_that_appears_three_times() {
+                let query = "port=1&port=2&port=3".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("port"), Err(repeated("port")));
+            }
+
+            #[test]
+            fn it_should_refuse_a_param_whose_repeats_are_not_adjacent() {
+                let query = "a=1&b=2&a=3".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("a"), Err(repeated("a")));
+            }
+
+            #[test]
+            fn it_should_still_return_a_single_param_next_to_a_repeated_one() {
+                let query = "a=1&b=2&a=3".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("b"), Ok(Some("2".to_string())));
+            }
+
+            #[test]
+            fn it_should_refuse_a_param_that_appears_twice_with_empty_values() {
+                let query = "port=&port=".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("port"), Err(repeated("port")));
+            }
+
+            #[test]
+            fn it_should_refuse_a_param_that_appears_twice_with_one_empty_and_one_non_empty_value() {
+                let query = "port=&port=1111".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("port"), Err(repeated("port")));
+            }
+
+            #[test]
+            fn it_should_not_treat_names_that_differ_only_in_case_as_the_same_param() {
+                let query = "Port=1111&port=2222".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("port"), Ok(Some("2222".to_string())));
+                assert_eq!(query.get_param("Port"), Ok(Some("1111".to_string())));
+            }
+
+            #[test]
+            fn it_should_compare_param_names_as_written_without_percent_decoding_them() {
+                // `po%72t` is `port` once percent-decoded. The query groups
+                // names as written, so these are two different params.
+                let query = "po%72t=1111&port=2222".parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("port"), Ok(Some("2222".to_string())));
+            }
+
+            #[test]
+            fn it_should_still_return_every_value_of_a_repeated_param_as_a_vector() {
+                let query = "info_hash=a&info_hash=b&info_hash=c".parse::<Query>().unwrap();
+
+                assert_eq!(
+                    query.get_param_vec("info_hash"),
+                    Some(vec!["a".to_string(), "b".to_string(), "c".to_string()])
+                );
+            }
+
+            #[test]
+            fn it_should_name_the_repeated_param_and_no_value_in_the_error_message() {
+                let query = "port=SENTINEL-1&port=SENTINEL-2".parse::<Query>().unwrap();
+
+                let message = query.get_param("port").unwrap_err().to_string();
+
+                assert_eq!(message, "param port is repeated");
+            }
+
+            #[test]
+            fn it_should_refuse_a_repeated_param_when_the_query_is_built_from_pairs() {
+                let query = Query::from(vec![("port", "1111"), ("port", "2222")]);
+
+                assert_eq!(query.get_param("port"), Err(repeated("port")));
+            }
         }
 
         #[test]
@@ -290,7 +422,7 @@ mod tests {
 
             let query = raw_query.parse::<Query>().unwrap();
 
-            assert_eq!(query.get_param("name"), Some("value".to_string()));
+            assert_eq!(query.get_param("name").unwrap(), Some("value".to_string()));
         }
 
         #[test]
@@ -299,7 +431,7 @@ mod tests {
 
             let query = raw_query.parse::<Query>().unwrap();
 
-            assert_eq!(query.get_param("name"), Some("value".to_string()));
+            assert_eq!(query.get_param("name").unwrap(), Some("value".to_string()));
         }
 
         mod should_allow_more_than_one_value_for_the_same_param {

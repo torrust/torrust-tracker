@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3234-http-announce-duplicate-params/ISSUE.md
-last-updated-utc: "2026-12-11 17:44"
+last-updated-utc: "2026-12-14 11:14"
 ---
 
 # Manual Verification Evidence
@@ -100,6 +100,56 @@ No reply was a `failure reason`. The tracker log (`tracker.log`, INFO) held one 
 The tracker accepts a repeated `port`, `left`, `event`, `numwant` and `info_hash` and uses the
 first value of each. The client is not told that the second value was dropped. Finding confirmed.
 
-### V2 - Final recheck
+### V2 - Final recheck: a repeated scalar announce parameter is refused
 
-Status: `TODO` (repeat V1 on the final build after the implementation).
+- Goal: repeat V1 on the final build and compare each reply with the baseline.
+- Date and time (UTC): 2026-12-14 11:14
+- Artifact under test: `torrust-tracker` built with `cargo build --bin torrust-tracker` (`dev` profile) from the
+  branch of issue #3234 at `690d0621d`, rebased onto `develop` at `8d788161f`. Toolchain `rustc 1.100.1 (20ddd0171
+  2026-11-25)`, `curl 8.18.0`, Ubuntu, x86_64.
+- Setup: the same as V1 (a copy of `share/default/config/tracker.development.sqlite3.toml` with the database path
+  `./.tmp/dup-repro/sqlite3.db` and the bind addresses moved to `127.0.0.1:26868`, `26969`, `27070`, `27171` and
+  `21212`), a fresh database. Started with `./target/debug/torrust-tracker --config-toml-path
+  .tmp/dup-repro/tracker.toml`; it answered `GET /health_check` on port 27070 before the first request.
+- Script: the script of V1, byte for byte (compared with `cmp` against the block in V1).
+- Status: `DONE`
+
+Raw output (`cat -v` applied, as in V1):
+
+```text
+--- GET info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&peer_id=-qB0000-000000000001&port=1111&port=2222&left=100&compact=0
+d14:failure reason48:Invalid announce request: param port is repeatede
+--- GET info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&peer_id=-qB0000-000000000002&port=3333&left=100&compact=0
+d8:completei0e10:incompletei1e8:intervali120e12:min intervali120e5:peerslee
+--- GET info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&peer_id=-qB0000-000000000003&port=4444&left=0&left=100&compact=0
+d14:failure reason48:Invalid announce request: param left is repeatede
+--- GET info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&peer_id=-qB0000-000000000004&port=5555&left=100&event=started&event=stopped&compact=0&numwant=1&numwant=50
+d14:failure reason49:Invalid announce request: param event is repeatede
+--- GET info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&info_hash=%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA&peer_id=-qB0000-000000000005&port=6666&left=100&compact=0
+d14:failure reason53:Invalid announce request: param info_hash is repeatede
+--- scrape of H2 alone (is peer 5 registered under H2?)
+d5:filesd20:M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*d8:completei0e10:downloadedi0e10:incompletei0eeee
+--- scrape of H1 and H2 together (repeated info_hash is how scrape asks for several)
+d5:filesd20:;$U^DM-O_^QM-;M-[M-a ^\M-jjkM-tZM-n^[M-@d8:completei0e10:downloadedi0e10:incompletei1ee20:M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*M-*d8:completei0e10:downloadedi0e10:incompletei0eeee
+```
+
+| # | Peer | Repeated parameter | V1 (baseline) | V2 (this build) |
+| - | ---- | ------------------ | ------------- | --------------- |
+| 1 | 1 | `port` | accepted, first value used | refused: `Invalid announce request: param port is repeated` |
+| 2 | 3 | `left` | accepted, first value used | refused: `param left is repeated` |
+| 3 | 4 | `event`, `numwant` | accepted, first value used | refused: `param event is repeated` (the first repeated name in the order of the scalar set; `numwant` is repeated too and is not named) |
+| 4 | 5 | `info_hash` | accepted, registered under H1 | refused: `param info_hash is repeated`; the scrape of H1 and H2 reports H1 `incomplete` 1 (peer 2 only) and H2 all zero, so peer 5 is registered under neither |
+| 5 | - | scrape, `info_hash` repeated | both hashes reported | both hashes reported (unchanged) |
+
+Peer 2 (a single `port`) was accepted, as in V1, and is the one `incomplete` peer of H1: the refused announces
+registered nobody.
+
+Log lines (`.tmp/dup-repro/tracker.log`, INFO): 9 `request` lines (the health check and the 8 probes) and 9 `response`
+lines, all `200 OK`. The `request` lines carry the full `uri`, so an operator can find a repeated key there; the
+`response` line shows only the status, not the `failure reason`. The refusal is therefore visible in the log as a request
+whose `uri` repeats a key, not as a distinct response line (scenario M1 asked what the lines show).
+
+#### Result
+
+Every announce that repeats one of the ten scalar parameters is refused with a `failure reason` that names one repeated
+parameter and echoes no value; a single-valued announce and a scrape with two `info_hash` values behave as in V1.
