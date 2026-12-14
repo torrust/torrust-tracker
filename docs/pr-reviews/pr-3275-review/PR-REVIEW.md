@@ -42,7 +42,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Round 1, on the head `docs(issues): [#3268] record the verification and the progress of SI-2`: CodeRabbit review 6336427463 (four inline threads, all valid). The review of `claude[bot]` (6336307261, 2026-12-14 17:48 UTC) is not from a listed reviewer account; its body says only that automated review is disabled for forks, so it holds no finding and has no row. The maintainer is told.
+Round 1, on the head `docs(issues): [#3268] record the verification and the progress of SI-2`: CodeRabbit review 6336427463 (four inline threads, all valid). The review of `claude[bot]` (6336307261, 2026-12-14 17:48 UTC) holds no finding: its body says only that automated review is disabled for forks, so it has no row. The maintainer is told.
+
+Round 2, on the head `docs(pr-reviews): [#3268] record the replies of review round 1 of PR 3275`: CodeRabbit review 6336694222 (two inline threads on this audit, both valid).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -50,6 +52,8 @@ Round 1, on the head `docs(issues): [#3268] record the verification and the prog
 | F2 | review-finding:pr-3275-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3275-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3275-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3275-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F6 | review-finding:pr-3275-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -74,7 +78,7 @@ Round 1, on the head `docs(issues): [#3268] record the verification and the prog
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3275#discussion_r4917640027
 - Concern: The debug capture has `UdpSocket::bind (binding)` and `UdpSocket::bind (bound)`, which log `bind_addr` and `local_addr`, but the inventory did not list them; it also did not say that the other DEBUG lines of the capture are third-party or request-handling lines.
 - Solution: Added four rows to the UDP table (`bind (binding)`, `bind (bound)`, `start_receive_loop::task (listening...)`, `run_udp_server (cancelled: stop admitting requests)`) with source, fields and the SI-6 and SI-8 target state, and listed the DEBUG lines that stay out of scope (third-party crates, the UDP probe client, per-request handlers) in "Not in this inventory".
-- Current-tree verification: `grep -n 'UdpSocket::bind' docs/issues/open/2387-review-tracker-lifecycle-logs/lifecycle-log-inventory.md` shows the two rows; `grep -n 'bound_socket.rs:3' packages/udp-server/src/server/bound_socket.rs` lines 33 and 39 hold the two calls.
+- Current-tree verification: `grep -n 'UdpSocket::bind' docs/issues/open/2387-review-tracker-lifecycle-logs/lifecycle-log-inventory.md` shows the two rows; `grep -n 'UdpSocket::bind' packages/udp-server/src/server/bound_socket.rs` prints lines 33 and 39, which hold the two calls.
 - Resolution reference: docs(issues): [#3268] correct the inventory, the verification evidence and the catalogue after review round 1
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3275#discussion_r4917728248
@@ -105,10 +109,37 @@ Round 1, on the head `docs(issues): [#3268] record the verification and the prog
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3275#discussion_r4917729202
 
+### F5 - The audit gives the account of `claude[bot]` as the reason for skipping its review
+
+- PR number: 3275
+- Source review ID: 6336694222
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3275#discussion_r4917846012
+- Concern: The Findings paragraph and the first Processing Log entry said the review of `claude[bot]` was skipped because the account is not a listed reviewer; the skill processes every review, and the review has no row because its body holds no finding.
+- Solution: The Findings paragraph says the review holds no finding (its body says only that automated review is disabled for forks), without the account reason. The first Processing Log entry is not rewritten; a dated correction is appended at the end of the log.
+- Current-tree verification: `grep -n 'claude\[bot\]' docs/pr-reviews/pr-3275-review/PR-REVIEW.md` shows the paragraph without the account reason and the appended correction entry.
+- Resolution reference: docs(pr-reviews): [#3268] correct the account reason and the verification command of the audit of PR 3275
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F6 - The source verification command of F2 does not find the calls
+
+- PR number: 3275
+- Source review ID: 6336694222
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3275#discussion_r4917846038
+- Concern: The second `grep` of the Current-tree verification of F2 searched the source file for `bound_socket.rs:3`, which it does not contain, so it printed nothing and exited 1.
+- Solution: The command searches for `UdpSocket::bind` and prints lines 33 and 39.
+- Current-tree verification: `grep -n 'UdpSocket::bind' packages/udp-server/src/server/bound_socket.rs` prints lines 33 and 39.
+- Resolution reference: docs(pr-reviews): [#3268] correct the account reason and the verification command of the audit of PR 3275
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-14 17:58 UTC - Started audit before the first reply. Review 6336427463 by `coderabbitai[bot]` has four inline findings (F1 to F4), all valid. Review 6336307261 by `claude[bot]` is not from a listed reviewer account, holds no finding and has no row.
 - 2026-12-14 18:01 UTC - Pushed the round 1 fixes (`docs(issues): [#3268] correct the inventory, the verification evidence and the catalogue after review round 1`), replied to F1 to F4, recorded the reply URLs and resolved the four threads. F1: the marker points at `EPIC.md` instead of the suggested `issue: #3268`, with the reason in the reply.
+- 2026-12-14 18:11 UTC - Round 2: CodeRabbit review 6336694222 on `docs(pr-reviews): [#3268] record the replies of review round 1 of PR 3275`, findings F5 and F6, both valid. Correction of the first entry above: the account of `claude[bot]` is not a reason for leaving its review out; it has no row because its body holds no finding (F5). F6: the verification command of F2 is corrected in its detail entry.
 
 ## Completion Rules
 
