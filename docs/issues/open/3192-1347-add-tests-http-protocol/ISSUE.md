@@ -9,7 +9,7 @@ github-issue: 3192
 spec-path: docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md
 branch: "3192-1347-add-tests-http-protocol-announce-parsing"
 related-pr: null
-last-updated-utc: "2026-12-14 19:12"
+last-updated-utc: "2026-12-14 19:16"
 semantic-links:
   skill-links:
     - create-issue
@@ -228,6 +228,7 @@ Probed 2026-12-03 at `939c3dd79`: F1, F2, F4 and F5 with a throwaway integration
 | F4 | `event=` (present and empty) is rejected (`InvalidParam`), while the literal `event=empty` is accepted as `Event::Empty`. The `Event` doc comment says the event may be "not present or empty", and BEP 3 treats an empty event as the same as no event. The ADR inventory lists the event set as consistent and does not mention the empty value. | Throwaway test: `event=` gives `invalid param value  for event`; `event=empty` parses. | Owned by PR #3167 (draft spec, open): it reproduced the behavior, compared other trackers and clients and recommends accepting `event=` as absent. Maintainer decision (2026-12-08, Q3): moves out of this issue; the `Event` tests follow its outcome. | HANDED OFF |
 | F5 | Other syntax leniencies, not in the ADR inventory: a duplicated parameter (for example `port=1&port=2`) silently uses the first value; an integer may carry a leading `+` and leading zeros (`port=+1`, as `u16::from_str` allows); `+` in an info-hash is the byte `0x2b`, not a space. | Throwaway test: `port=1&port=2` gives port 1; `port=+1` gives port 1. | Maintainer decision (2026-12-08, Q3): duplicate parameters become one small issue in a separate session (`f5-duplicate-params`; this session is not responsible for it); a leading `+`, leading zeros and `+` in an info-hash are accepted as is, revisited only if the rejection counter (PR #3148) shows they matter; S1 tests them as accepted. | HANDED OFF (duplicates); DECIDED (the rest) |
 | F6 | The announce `Display` drops `PeerIp::DnsName` and `PeerIp::Invalid` without a trace, so the query string of such an `Announce` no longer carries the `ip` it was parsed from. By design for a client builder (the builder cannot produce them), but it limits the round-trip property to the other states. | Code reading. | No owner needed; recorded as the property's domain restriction. | NOTED |
+| F7 | An empty query segment (a trailing `&`, a doubled `&&`, a leading `&`, or an empty query) refuses the whole announce or scrape with the text `malformed query param` and an empty echo, so the client is not told what is wrong. The URL Standard's `application/x-www-form-urlencoded` parser skips empty sequences. | Throwaway test, 2026-12-14, at `3cdbe509a`: `a=1&`, `&a=1`, `a=1&&b=2`, `""` and `?` are all refused that way. | Maintainer decision pending: question 1 of [v1-query.md](test-refactor-plans/v1-query.md#questions-for-the-maintainer). Not tested until then. | OPEN |
 
 Already owned elsewhere (not findings of this issue). State read on 2026-12-08: announce `port=0` is
 accepted by the HTTP parser (draft spec merged through PR #3144; PR #3170 moves it to `open/` for
@@ -334,7 +335,7 @@ States: `PENDING`, `IN_PROGRESS`, `BLOCKED`, `DONE`. Unit-only lines are the bas
 | Order | Source module | Rank | Slice | Unit-only lines | Initial hypothesis | State |
 | ---: | --- | ---: | --- | ---: | --- | --- |
 | 1 | `v1/requests/announce.rs` (the whole file: the parse side in S1, `AnnounceBuilder` and `Display` in S2) | 1 | S1, S2 | 459 / 533 | Test candidate (74 lines); property candidate; findings F4, F5 | IN_PROGRESS (S1 parse side done; S2 part pending) |
-| 2 | `v1/query.rs` | 1 | S1 | 155 / 155 | Review breadth (empty segments, `=` in a value, duplicates); property candidate (never panics); finding F5 | PENDING |
+| 2 | `v1/query.rs` | 1 | S1 | 155 / 155 | Review breadth (empty segments, `=` in a value, duplicates); property candidate (never panics); finding F5 | IN_PROGRESS (record waiting for gate 1) |
 | 3 | `percent_encoding.rs` | 1 | S1 | 49 / 49 | Review breadth; property candidate (round trip); finding F1 | PENDING |
 | 4 | `v1/requests/scrape.rs` | 1 | S2 | 98 / 103 | Test candidate (error conversion); breadth of the cap; owner of the over-cap policy is PR #3143 | PENDING |
 | 5 | `v1/requests/scrape_builder.rs` | 2 | S2 | 24 / 69 | Test candidate; property candidate (round trip) | PENDING |
@@ -379,6 +380,7 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 - 2026-12-09 18:47 UTC - Claude Code (Opus 5.5) - PR #3193 merged (`789a8c815`); S0 is done. Slice S1 started on `3192-1347-add-tests-http-protocol-announce-parsing`. Re-measured unit-only coverage at `789a8c815`: unchanged (1,221 / 1,500 lines). Re-checked the owner specs: #3181 merged (issue #3198), #3167 merged (issue #3187, decision B), #3182 and #3183 still open as draft spec PRs. Wrote T2 (`test-refactor-plans/README.md`) and the decision record for ledger row 1 (`v1-requests-announce.md`); it now waits for the maintainer (gate 1).
 - 2026-12-14 11:47 UTC - Claude Code (Opus 5.5) - The maintainer approved the `v1-requests-announce.md` record (gate 1) with the seven renames. Rebased S1 on `torrust/develop` `8d788161f` (487 commits; #3187, #3198, #3173 and #3169 had merged). Applied the parse side: 20 tests added or tightened, every planned parse-side line covered, 11 mutants killed (two of them survive the old `is_err()` tests). Deviations, recorded in the record: `numwant` gets the F5 cases because #3173 is closed, and the never-panics property is not added to this file because #3198 left its parse path with no panic site; the property moves to the `query.rs` and `percent_encoding.rs` records. Waiting for the completed-file review (gate 2).
 - 2026-12-14 19:12 UTC - Claude Code (Opus 5.5) - The maintainer approved the completed parse side of `v1/requests/announce.rs` (gate 2); committed as its per-file commit. Next: the `query.rs` record (ledger row 2).
+- 2026-12-14 19:16 UTC - Claude Code (Opus 5.5) - Rebased S1 on `torrust/develop` `3cdbe509a` (#3234, repeated params, merged; 215 unit tests pass). Wrote the `v1-query.md` record (ledger row 2); it waits for gate 1 with two questions: a new finding F7 (an empty query segment such as a trailing `&` refuses the whole request with an empty echo) and whether to keep the never-panics property as the fuzz substitute when no mutant survives the examples.
 
 ## Open Design Questions
 
