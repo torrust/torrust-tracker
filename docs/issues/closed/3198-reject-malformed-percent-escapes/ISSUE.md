@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: done
 priority: p2
 epic: null
 github-issue: 3198
-spec-path: docs/issues/open/3198-reject-malformed-percent-escapes/ISSUE.md
+spec-path: docs/issues/closed/3198-reject-malformed-percent-escapes/ISSUE.md
 branch: "3198-reject-malformed-percent-escapes-spec"
-related-pr: null
-last-updated-utc: "2026-12-11 17:37"
+related-pr: 3235
+last-updated-utc: "2026-12-14 11:45"
 semantic-links:
   skill-links:
     - create-issue
@@ -257,7 +257,7 @@ specification is merged. The maintainer answered D1 to D5 on 2026-12-09.
 - [x] Implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -270,6 +270,7 @@ specification is merged. The maintainer answered D1 to D5 on 2026-12-09.
 - 2026-12-11 17:37 UTC - Claude Code (Sonnet 5.5) - Fix `fix(http-protocol): [#3198] reject malformed percent escapes in info_hash and peer_id` (T3): one shared `check_percent_escapes`, `InfoHashDecodeError`, `PeerIdConversionError::MalformedPercentEncoding`, query variants that echo the value; the `ip` decoder uses the shared check. Green run and V2 recheck recorded (T4): steps 1, 3, 5 refused, step 2 zero-count entry, step 4 unchanged
 - 2026-12-11 17:37 UTC - Claude Code (Sonnet 5.5) - Implementation completion review: no `implementation-retrospective.md` is needed. The implementation followed the plan; the only deviations are small and recorded here: the red tests of T2 assert `is_err()` (the typed error did not exist yet) and the fix commit adapts them to the typed errors, and two green guards (lower and upper case hexadecimal escapes decode alike, a well-formed escape at the very end is accepted) were added with the fix. No design change, no reusable lesson beyond what `write-unit-test` already says
 - 2026-12-11 20:42 UTC - Claude Code (Sonnet 5.5) - Review round 3 (CodeRabbit, 1 minor finding): the acceptance criteria were ticked by the author; they are unticked again, because only the reviewer ticks them (`commit-changes`, `implement-task`). The reviewer-validation checkpoint stays open
+- 2026-12-14 11:45 UTC - Claude Code (Sonnet 5.5) - PR #3235 merged (merged 2026-12-12 05:59 UTC) and issue #3198 closed; spec archived to `docs/issues/closed/`, `status: done`. The acceptance criteria and the reviewer-validation checkpoint stay unticked: only the reviewer ticks them, and the maintainer merged without ticking them
 
 ## Acceptance Criteria
 

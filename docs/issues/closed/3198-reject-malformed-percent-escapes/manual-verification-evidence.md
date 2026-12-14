@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3198-reject-malformed-percent-escapes/ISSUE.md
-last-updated-utc: "2026-12-11 18:37"
+issue-spec: docs/issues/closed/3198-reject-malformed-percent-escapes/ISSUE.md
+last-updated-utc: "2026-12-14 11:45"
 ---
 
 <!-- cspell:ignore digitse -->
