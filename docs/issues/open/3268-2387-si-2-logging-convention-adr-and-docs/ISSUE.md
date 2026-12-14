@@ -9,7 +9,7 @@ github-issue: 3268
 spec-path: docs/issues/open/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md
 branch: "3268-2387-si-2-logging-convention-adr-and-docs-spec"
 related-pr: 3270
-last-updated-utc: "2026-12-14 17:41"
+last-updated-utc: "2026-12-14 17:58"
 semantic-links:
   skill-links:
     - create-issue
@@ -171,6 +171,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-14 16:04 UTC - Claude Code (Sonnet 5.5), SI-2 session - The maintainer approved the draft. Created issue #3268 (child of #2387 by text only: the bot's native sub-issue link and issue Type calls were refused, the maintainer sets both), moved the spec to `docs/issues/open/` and rebased on `develop` `a28fcedd8`; `docs/logging.md` and `src/bootstrap/logging` are unchanged since the recheck.
 - 2026-12-14 16:17 UTC - Claude Code (Sonnet 5.5), SI-2 session - Review round 1 of PR 3270 (CodeRabbit, three findings): the opening paragraph, the dependency line and the reserved-key sentence are corrected; the audit is `docs/pr-reviews/pr-3270-review/PR-REVIEW.md`.
 - 2026-12-14 17:41 UTC - Claude Code (Sonnet 5.5), SI-2 session - Implemented after PR 3270 merged: the ADR, the extension of `docs/logging.md` (convention, catalogue, entries 8 and 9 of "Changes in 4.0.0" for #3031 and #3060, and the announced changes), the inventory with the traced start sequences of the REST API and the health check API (D4 holds for both; no decision is contradicted), and version 2.0 of the skill. Manual verification V1 and V2 recorded. No retrospective: no material discovery.
+- 2026-12-14 17:58 UTC - Claude Code (Sonnet 5.5), SI-2 session - Review round 1 of PR 3275 (CodeRabbit, four findings): the inventory marker and the four UDP bind DEBUG rows, the sample count of V1 and the startup-failure sentence of the catalogue are corrected; the audit is `docs/pr-reviews/pr-3275-review/PR-REVIEW.md`.
 
 ## Acceptance Criteria
 

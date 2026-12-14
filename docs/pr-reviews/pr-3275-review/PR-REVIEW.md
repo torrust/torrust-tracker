@@ -1,0 +1,129 @@
+---
+semantic-links:
+  skill-links:
+    - process-pr-review
+  related-artifacts:
+    - .claude/skills/process-pr-review/SKILL.md
+---
+
+<!-- skill-link: process-pr-review -->
+
+# PR #3275 Review Audit
+
+Source: pull-request reviews and inline review threads for https://github.com/torrust/torrust-tracker/pull/3275.
+
+## Ownership
+
+The PR author owns this tracked audit record. Reviewers, including repository review agents,
+deliver findings through GitHub and have no repository-artifact obligation.
+
+- Post-merge workflow approval: N/A
+
+## Status Values
+
+- Relationship: `ORIGINAL`, `RE_RAISE_OF:<FindingId>`
+- Disposition: `FIXED`, `NO_ACTION`, `SUPERSEDED`, `FOLLOW_UP`
+- Thread state: `OPEN`, `RESOLVED`, `NON_RESOLVABLE`, `SUPERSEDED`. `OPEN` applies prospectively
+  to audits created or updated for approved follow-up work; historical audits remain valid without
+  bulk migration.
+- Severity: `Blocker`, `Major`, `Minor`, `Nit`, `Suggestion`; append `(inferred)` when derived
+  from free prose.
+- Reviewer: the author's GitHub login, for example `da2ce7` or `coderabbitai[bot]`; `unknown`
+  when GitHub shows no author
+- Category: `link-integrity`, `formatting`, `metadata`, `testing`, `correctness`,
+  `documentation`, `maintainability`, `security`, `other`
+- An outdated thread whose concern was fixed is `FIXED`/`RESOLVED`, even when GitHub marks the
+  original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
+  for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work.
+- When the current identity cannot resolve a thread (`viewerCanResolve` is `false`), keep the
+  disposition established from the current tree and record `Thread state=OPEN`. The reviewer or PR
+  author resolves it; permission says nothing about whether the concern was fixed.
+
+## Findings
+
+Round 1, on the head `docs(issues): [#3268] record the verification and the progress of SI-2`: CodeRabbit review 6336427463 (four inline threads, all valid). The review of `claude[bot]` (6336307261, 2026-12-14 17:48 UTC) is not from a listed reviewer account; its body says only that automated review is disabled for forks, so it holds no finding and has no row. The maintainer is told.
+
+| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
+| ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
+| F1 | review-finding:pr-3275-f1 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | OPEN |
+| F2 | review-finding:pr-3275-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F3 | review-finding:pr-3275-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F4 | review-finding:pr-3275-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+
+## Finding Details
+
+### F1 - The inventory's `issue-spec` marker points at the spec of #3268
+
+- PR number: 3275
+- Source review ID: 6336427463
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3275#discussion_r4917640000
+- Concern: The frontmatter of the inventory had `issue-spec` pointing at `ISSUE.md` of #3268, a path that moves when that issue closes, although the inventory lives in the EPIC folder.
+- Solution: The marker now points at `EPIC.md`, the primary spec of the folder the file lives in, as its three baseline siblings do; `write-markdown-docs` keeps `issue-spec` for a document inside the issue's own folder and rewrites it when the spec moves. The suggested `issue: #3268` is for artifacts outside the folder.
+- Current-tree verification: `sed -n 3p docs/issues/open/2387-review-tracker-lifecycle-logs/lifecycle-log-inventory.md` prints the `EPIC.md` path.
+- Resolution reference: docs(issues): [#3268] correct the inventory, the verification evidence and the catalogue after review round 1
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F2 - The inventory omits the UDP bind DEBUG lines
+
+- PR number: 3275
+- Source review ID: 6336427463
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3275#discussion_r4917640027
+- Concern: The debug capture has `UdpSocket::bind (binding)` and `UdpSocket::bind (bound)`, which log `bind_addr` and `local_addr`, but the inventory did not list them; it also did not say that the other DEBUG lines of the capture are third-party or request-handling lines.
+- Solution: Added four rows to the UDP table (`bind (binding)`, `bind (bound)`, `start_receive_loop::task (listening...)`, `run_udp_server (cancelled: stop admitting requests)`) with source, fields and the SI-6 and SI-8 target state, and listed the DEBUG lines that stay out of scope (third-party crates, the UDP probe client, per-request handlers) in "Not in this inventory".
+- Current-tree verification: `grep -n 'UdpSocket::bind' docs/issues/open/2387-review-tracker-lifecycle-logs/lifecycle-log-inventory.md` shows the two rows; `grep -n 'bound_socket.rs:3' packages/udp-server/src/server/bound_socket.rs` lines 33 and 39 hold the two calls.
+- Resolution reference: docs(issues): [#3268] correct the inventory, the verification evidence and the catalogue after review round 1
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F3 - The sample count and line references of V1 are wrong
+
+- PR number: 3275
+- Source review ID: 6336427463
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3275#discussion_r4917640041
+- Concern: V1 said the capture has 254 timestamp-starting lines and called the sample indices line numbers; the capture has 142 such lines, and the sample numbers are indices into that list.
+- Solution: V1 says 142 records (the 254 lines include the configuration dump), says the sample gives indices, and the table gives each as `index (file line)` so the check is reproducible.
+- Current-tree verification: A script listing the lines that match `^20\d\d-` prints 142 and maps the ten indices to the file lines 159, 170, 181, 200, 211, 217, 247, 255, 262 and 283.
+- Resolution reference: docs(issues): [#3268] correct the inventory, the verification evidence and the catalogue after review round 1
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F4 - The catalogue says a failed startup logs no lifecycle line
+
+- PR number: 3275
+- Source review ID: 6336427463
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3275#discussion_r4917640057
+- Concern: The sentence after the stop table said a startup that fails does not log a lifecycle line, but lines logged before the failure stay in the log (a UDP bind failure follows `Starting UDP tracker instance`).
+- Solution: The sentence says the failure itself is reported by the `startup_failure` record and that the lifecycle lines logged before it stay in the log.
+- Current-tree verification: `grep -n 'startup_failure. record and exits' docs/logging.md` shows the new text.
+- Resolution reference: docs(issues): [#3268] correct the inventory, the verification evidence and the catalogue after review round 1
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+## Processing Log
+
+- 2026-12-14 17:58 UTC - Started audit before the first reply. Review 6336427463 by `coderabbitai[bot]` has four inline findings (F1 to F4), all valid. Review 6336307261 by `claude[bot]` is not from a listed reviewer account, holds no finding and has no row.
+
+## Completion Rules
+
+- Re-derive the reply claim against the current tree before replying or resolving a thread.
+- Reply on every resolvable thread before resolving it.
+- For an outdated thread whose concern was fixed, record `Disposition=FIXED` and
+  `Thread state=RESOLVED`, even if GitHub marks the thread outdated after the push. For a
+  duplicate, superseded, or no-change in-PR thread, reply exactly
+  `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
+  `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work. When the current identity cannot resolve a thread
+  (`viewerCanResolve` is `false`), still reply, keep the disposition established from the current
+  tree, and record `Thread state=OPEN`; the reviewer or PR author resolves it.
+- A consolidated PR conversation response may cover multiple review rounds only when it names
+  every review ID and every finding ID with its disposition and resolution reference. Record its
+  durable URL in each related row.
+- Cite a fix by its unique Conventional Commit subject or durable reply URL, never by a branch SHA
+  that can change after a rebase.
+- Refresh review threads using GraphQL and confirm that no unresolved actionable thread remains.

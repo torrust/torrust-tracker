@@ -322,8 +322,9 @@ these lines, with the source of each, is the inventory
 | `APPLICATION` | INFO | `Tracker stopped` | `outcome`, `signal`, `jobs_completed`, `jobs_failed`, `jobs_aborted`, `elapsed_in_ms`, `exit_code` | the last line of a clean stop | SI-18 (today `Torrust tracker successfully shutdown.`) |
 | `APPLICATION` | ERROR | `Tracker stopped` with `outcome=incomplete` and the names of the jobs that failed or were aborted | as above | the last line of an incomplete stop | SI-18 (today `Torrust tracker shutdown was incomplete: …` with `incomplete_components`) |
 
-A startup that fails does not log a lifecycle line: it writes a `startup_failure` record and exits
-with `1` or `2` (see [Exit codes](#exit-codes)).
+A startup that fails reports the failure itself with a `startup_failure` record and exits with `1` or
+`2` (see [Exit codes](#exit-codes)). The lifecycle lines logged before the failure stay in the log: a
+UDP bind failure follows the `Starting` line of that service.
 
 ## Changes in 4.0.0
 

@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md
-last-updated-utc: "2026-12-14 17:41"
+last-updated-utc: "2026-12-14 17:58"
 ---
 
 # Manual Verification Evidence
@@ -27,23 +27,23 @@ Record how the reference was used by a reader (M1) and by a contributor (M2). Th
 
 #### Steps Performed
 
-1. Listed the lifecycle lines of `baseline-lifecycle-logs.md` (the lines that start with a timestamp: 254) and chose ten with `random.sample` seeded with the issue number (`random.seed(3268)`).
+1. Listed the records of `baseline-lifecycle-logs.md`: the lines that start with a timestamp, which are 142 (the capture's 254 lines include the indented lines of the configuration dump). Chose ten with `random.sample` seeded with the issue number (`random.seed(3268)`). The sample gives indices into that list of 142; the table gives each as `index (line of the file)`.
 2. For each, searched the inventory and `docs/logging.md` for the message text with `grep -n`.
 
 #### Observed Result
 
-| Baseline line | Message | Found in |
+| Index (file line) | Message | Found in |
 | --- | --- | --- |
-| 7 | `METRICS` registration of `swarm_coordination_registry_torrents_inactive_total` | inventory section 9 (28 lines, SI-21 replaces them with one summary line); `docs/logging.md` catalogue, row `Registered metrics` |
-| 18 | `METRICS` registration of `http_tracker_core_requests_received_total` | the same |
-| 29 | `METRICS` registration of `udp_tracker_server_performance_avg_processing_time_ns` | the same |
-| 48 | `Starting on: http://0.0.0.0:7070` | inventory section 4 (HTTP tracker): replaced by `Bound HTTP tracker socket` (SI-10, SI-11, SI-7 for the slash); catalogue rows `Starting <service>`, `Bound <service> socket` |
-| 59 | `Started health check API` | inventory section 6 and the traced start sequence; catalogue row `Started <service>` |
-| 65 | `HTTP TRACKER: request …` (a request log of the readiness request) | not a lifecycle line: the baseline lists lines 174 to 181 as "Readiness request … request logs, not lifecycle logs"; the inventory says so in "Not in this inventory", which was added after this check |
-| 95 | `Stopping peers activity metrics update job ...` | inventory section 8 (named target, SI-5) |
-| 103 | `All connections closed, shutting down server in address 0.0.0.0:7070` | inventory section 4 (`signals.rs`, SI-8 for the identity field) |
-| 110 | `Event listener drained its queue after cancellation` (UDP tracker core) | inventory section 7; catalogue row for the listeners in the stop table |
-| 131 | `Event listener drained its queue after cancellation` (tracker core) | the same |
+| 7 (159) | `METRICS` registration of `swarm_coordination_registry_torrents_inactive_total` | inventory section 9 (28 lines, SI-21 replaces them with one summary line); `docs/logging.md` catalogue, row `Registered metrics` |
+| 18 (170) | `METRICS` registration of `http_tracker_core_requests_received_total` | the same |
+| 29 (181) | `METRICS` registration of `udp_tracker_server_performance_avg_processing_time_ns` | the same |
+| 48 (200) | `Starting on: http://0.0.0.0:7070` | inventory section 4 (HTTP tracker): replaced by `Bound HTTP tracker socket` (SI-10, SI-11, SI-7 for the slash); catalogue rows `Starting <service>`, `Bound <service> socket` |
+| 59 (211) | `Started health check API` | inventory section 6 and the traced start sequence; catalogue row `Started <service>` |
+| 65 (217) | `HTTP TRACKER: request …` (a request log of the readiness request) | not a lifecycle line: the baseline lists lines 174 to 181 as "Readiness request … request logs, not lifecycle logs"; the inventory says so in "Not in this inventory", which was added after this check |
+| 95 (247) | `Stopping peers activity metrics update job ...` | inventory section 8 (named target, SI-5) |
+| 103 (255) | `All connections closed, shutting down server in address 0.0.0.0:7070` | inventory section 4 (`signals.rs`, SI-8 for the identity field) |
+| 110 (262) | `Event listener drained its queue after cancellation` (UDP tracker core) | inventory section 7; catalogue row for the listeners in the stop table |
+| 131 (283) | `Event listener drained its queue after cancellation` (tracker core) | the same |
 
 #### Conclusion
 

@@ -1,7 +1,7 @@
 ---
 doc-type: log-inventory
-issue-spec: docs/issues/open/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md
-last-updated-utc: "2026-12-14 17:38"
+issue-spec: docs/issues/open/2387-review-tracker-lifecycle-logs/EPIC.md
+last-updated-utc: "2026-12-14 17:58"
 ---
 
 # Lifecycle Log Inventory
@@ -14,7 +14,7 @@ Every startup and shutdown line of the tracker of EPIC #2387, with its source, l
 - **Target.** The target as the code gives it. A line without a named target has the Rust module path of its source as target (`torrust_tracker_lib::…`); the list is in the section "Targets" of `docs/logging.md`. `torrust_tracker` is written by two constants, `PROCESS_LOG_TARGET` (`src/app.rs:163`) and `STANDALONE_TARGET` (`src/bootstrap/logging/record.rs:27`); SI-5 and SI-6 cover both (D2).
 - **Level.** The level of today. Rows that D9 or SI-14 change say so in "Becomes".
 - **Becomes.** The sub-issue that changes the line and what changes. "Stays" says the line is correct as it is, and why.
-- **Not in this inventory.** Request logs (the `request` and `response` lines of the readiness request in the baseline, lines 174 to 181, logged by the HTTP services and the health check API), which are not lifecycle lines, and the logs of tests and test support.
+- **Not in this inventory.** Request logs (the `request` and `response` lines of the readiness request in the baseline, lines 174 to 181, logged by the HTTP services and the health check API), which are not lifecycle lines, the DEBUG lines of third-party crates (`sqlx`, `hyper`, `reqwest`, `rustls`, `tower_http`), the `UDP CLIENT` and `torrust_tracker_client` lines of the health check's UDP probes, and the per-request DEBUG lines of the UDP handlers and statistics, which are request handling (issue #1166); and the logs of tests and test support.
 - Source locations are file and line of `develop` `ac0e08779`; they move with every edit, so search for the message text.
 
 Sub-issues: SI-3 private mode, SI-5 add targets, SI-6 rename targets, SI-7 no trailing slash, SI-8 one identity field, SI-9 durations, SI-10 three start lines, SI-11 readers use fields, SI-12 identity-only spans, SI-13 job names, SI-14 levels, SI-15 configuration line, SI-16 build and run identity, SI-17 `Tracker started`, SI-18 job stop duration and `Tracker stopped`, SI-20 automated check, SI-21 metrics summary, SI-22 `run_id` on every record.
@@ -70,6 +70,10 @@ Job names of today hold the index and the configured bind address (`udp_instance
 | `UDP request drain deadline reached: aborting …` | `launcher.rs:88` | WARN | `UDP TRACKER` | `service_binding`, `remaining`, `deadline` | SI-9; SI-14 decides the level with the other deadline lines |
 | `UDP request processor failed during shutdown drain` | `launcher.rs:110` | ERROR | `UDP TRACKER` | `error` | Stays ERROR |
 | `UDP connection ID validation is DISABLED for this listener. …` | `launcher.rs:429` | WARN | `UDP TRACKER` | none | Stays WARN: deliberate configuration, on the list of allowed warnings |
+| `UdpSocket::bind (binding)` | `packages/udp-server/src/server/bound_socket.rs:33` | DEBUG | `UDP TRACKER` | `bind_addr` (the configured address as a quoted `udp://` URL, before the bind) | SI-6: `UDP_TRACKER`; SI-8: `bind_address`, because it is logged before the bind (D3a) |
+| `UdpSocket::bind (bound)` | `bound_socket.rs:39` | DEBUG | `UDP TRACKER` | `local_addr` (a `udp://` URL) | SI-6: `UDP_TRACKER`; SI-8: `service_binding` replaces `local_addr` |
+| `Udp::start_receive_loop::task (listening...)` | `packages/udp-server/src/server/launcher.rs:196` | DEBUG | `UDP TRACKER` | `local_addr` (a `udp://` URL) | SI-6: `UDP_TRACKER`; SI-8: `service_binding` |
+| `Udp::run_udp_server (cancelled: stop admitting requests)` | `launcher.rs:267` | DEBUG | `UDP TRACKER` | `local_addr` | SI-6: `UDP_TRACKER`; SI-8: `service_binding` |
 | `Wait for the UDP receive loop to finish ...` | `src/bootstrap/jobs/udp_tracker.rs:95` | DEBUG | `UDP_TRACKER_LOG_TARGET` | none | Stays: DEBUG says how a transition happens |
 | `Starting UDP IP-ban cleanup job` | `src/bootstrap/jobs/udp_tracker_server.rs:95` | INFO | `UDP TRACKER` | `reset_interval_in_secs` | Stays: already named, with the unit. SI-6: rename of the target only |
 | `Stopping UDP IP-ban cleanup job ...` | `udp_tracker_server.rs:107` | INFO | `UDP TRACKER` | none | Stays |
