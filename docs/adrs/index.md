@@ -73,6 +73,7 @@ supersession rules.
 | [20261201093816](20261201093816_use_claude_code_as_the_ai_harness_and_prefer_open_agent_standards.md) | 2026-12-01 | Use Claude Code as the AI harness and prefer open agent standards | Claude Code is the one AI harness and `.github/agents/` is removed; open standards (`AGENTS.md`, Agent Skills) come first, `.claude/agents/` is the one harness-specific place, and harness-specific files only point to the source of truth. |
 | [20261211135832](20261211135832_adopt_calendar_based_msrv_policy.md) | 2026-12-11 | Adopt a calendar-based MSRV policy | `rust-version` is the newest stable Rust release published at least three months ago, recomputed at releases and dependency maintenance passes, enforced by an `msrv` CI job; a dependency does not move it, except for a security advisory with no compatible fix. |
 | [20261211161701](20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md) | 2026-12-11 | Maintain ADRs by amending in place or superseding | Patch an ADR in place when the decision still stands, logging each patch in an `Amendments` section; write a new ADR when the decision is replaced and mark the old one `Superseded by`. |
+| [20261214173840](20261214173840_define_the_lifecycle_logging_convention.md) | 2026-12-14 | Define the lifecycle logging convention | Lifecycle lines have named uppercase targets, one listener identity (`service_binding`), three state lines per service, identity-only spans, numeric durations with the unit in the name, a level table, and a clean break in 4.0.0. |
 
 ## ADR Lifecycle
 
