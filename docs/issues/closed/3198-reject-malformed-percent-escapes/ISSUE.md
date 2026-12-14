@@ -9,7 +9,7 @@ github-issue: 3198
 spec-path: docs/issues/closed/3198-reject-malformed-percent-escapes/ISSUE.md
 branch: "3198-reject-malformed-percent-escapes-spec"
 related-pr: 3235
-last-updated-utc: "2026-12-14 11:45"
+last-updated-utc: "2026-12-14 13:57"
 semantic-links:
   skill-links:
     - create-issue
@@ -255,7 +255,7 @@ specification is merged. The maintainer answered D1 to D5 on 2026-12-09.
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Implementation completion review recorded
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Reviewer validated acceptance criteria and updated checkboxes
 - [x] Spec progress is up to date before each commit
 - [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
@@ -271,18 +271,19 @@ specification is merged. The maintainer answered D1 to D5 on 2026-12-09.
 - 2026-12-11 17:37 UTC - Claude Code (Sonnet 5.5) - Implementation completion review: no `implementation-retrospective.md` is needed. The implementation followed the plan; the only deviations are small and recorded here: the red tests of T2 assert `is_err()` (the typed error did not exist yet) and the fix commit adapts them to the typed errors, and two green guards (lower and upper case hexadecimal escapes decode alike, a well-formed escape at the very end is accepted) were added with the fix. No design change, no reusable lesson beyond what `write-unit-test` already says
 - 2026-12-11 20:42 UTC - Claude Code (Sonnet 5.5) - Review round 3 (CodeRabbit, 1 minor finding): the acceptance criteria were ticked by the author; they are unticked again, because only the reviewer ticks them (`commit-changes`, `implement-task`). The reviewer-validation checkpoint stays open
 - 2026-12-14 11:45 UTC - Claude Code (Sonnet 5.5) - PR #3235 merged (merged 2026-12-12 05:59 UTC) and issue #3198 closed; spec archived to `docs/issues/closed/`, `status: done`. The acceptance criteria and the reviewer-validation checkpoint stay unticked: only the reviewer ticks them, and the maintainer merged without ticking them
+- 2026-12-14 13:57 UTC - Claude Code (Sonnet 5.5) - On the maintainer's instruction in chat (option 1: "the maintainer ticks the acceptance criteria"), the acceptance criteria and the reviewer-validation checkpoint are ticked in this archive PR. The maintainer validated them against the recorded evidence; this entry is the record, the agent did not verify them itself
 
 ## Acceptance Criteria
 
-- [ ] AC1: An announce with a malformed escape in `info_hash` or in `peer_id` is answered with a `failure reason` that names the parameter; no peer is stored.
-- [ ] AC2: A scrape with a malformed escape in an `info_hash` within the cap is answered with a `failure reason`.
-- [ ] AC3: Well-formed values, including every lower-case and upper-case hexadecimal escape and raw unreserved bytes, decode as before (existing tests unchanged).
-- [ ] AC4: The escape rule exists in one place; the `ip` parameter keeps its message and behavior (D2).
-- [ ] AC5: The failure reason follows the client error text ADR (bad request class, echo within 64 characters, escaped).
-- [ ] AC6: The regression tests were seen red before the fix and green after it, and V1 was rechecked like for like (V2).
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] AC1: An announce with a malformed escape in `info_hash` or in `peer_id` is answered with a `failure reason` that names the parameter; no peer is stored.
+- [x] AC2: A scrape with a malformed escape in an `info_hash` within the cap is answered with a `failure reason`.
+- [x] AC3: Well-formed values, including every lower-case and upper-case hexadecimal escape and raw unreserved bytes, decode as before (existing tests unchanged).
+- [x] AC4: The escape rule exists in one place; the `ip` parameter keeps its message and behavior (D2).
+- [x] AC5: The failure reason follows the client error text ADR (bad request class, echo within 64 characters, escaped).
+- [x] AC6: The regression tests were seen red before the fix and green after it, and V1 was rechecked like for like (V2).
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
