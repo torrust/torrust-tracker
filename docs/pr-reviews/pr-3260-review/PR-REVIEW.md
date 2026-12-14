@@ -44,9 +44,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3260-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3260-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3260-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3260-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3260-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3260-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -61,7 +61,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `packages/udp-core/src/services/announce.rs`: `handle_announce` calls `self.authenticate(...)` when `validate_cookie` is true, then `peer_builder::from_request`. Read `packages/udp-protocol/src/request.rs`: the `0..=3` check is in `Request::parse_bytes`, before any cookie handling.
 - Resolution reference: docs(issues): [#3205] say the connection id is checked before the UDP event
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3260#discussion_r4914413086>
 
 ### F2 - The udp-protocol conversion already maps unknown events to None
 
@@ -74,7 +74,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `packages/udp-protocol/src/announce.rs`: the `From<AnnounceEventBytes>` match ends in `_ => Self::None` and the enum has `Started`, `Stopped`, `Completed`, `None`. Read `packages/udp-core/src/peer_builder.rs`: `from_request` starts with `AnnounceEvent::from(announce_request.event)`.
 - Resolution reference: docs(issues): [#3205] say the UDP event check reads the raw wire value
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3260#discussion_r4914413669>
 
 ### F3 - The reply text of a refused event changes when the check moves
 
@@ -87,12 +87,13 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `packages/udp-server/src/error.rs`: `client_message` formats `UdpAnnounceError::InvalidAnnounceRequest { source }` as `Invalid announce request: {source}` and `InvalidRequest` as `Invalid request: {reply_message}`. Read `docs/issues/closed/3169-announce-port-zero-udp-http-parity/ISSUE.md`: "The error text changes from `Invalid request: Port can't be 0` to an `Invalid announce request:`" form.
 - Resolution reference: docs(issues): [#3205] say the reply text of a refused UDP event changes
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3260#discussion_r4914414296>
 
 ## Processing Log
 
 - 2026-12-14 14:16 UTC - Started audit. Review 6332108295 (`coderabbitai[bot]`, COMMENTED, three inline comments) arrived on the head pushed after a rebase that resolved a conflict on `last-updated-utc`. The earlier `coderabbitai[bot]` comment 7697596171 is a rate-limit notice with no finding. Review 6329855844 is from `claude[bot]`, which is not a listed reviewer: not processed, reported to the maintainer.
 - 2026-12-14 14:16 UTC - All three findings checked against the code and found valid. Fixed in three commits, one per finding. F3 is fixed by changing what the spec promises, not by the mapping the reviewer proposed.
+- 2026-12-14 14:20 UTC - Pushed the round (three fix commits, the spec log entry and this record) in one push, after checking that no `ACK` named the head it replaced. Replied on the three threads and recorded the reply URLs. The F1 thread was resolved by `coderabbitai[bot]` after the reply; resolved the F2 and F3 threads. GraphQL shows no unresolved thread.
 
 ## Completion Rules
 
