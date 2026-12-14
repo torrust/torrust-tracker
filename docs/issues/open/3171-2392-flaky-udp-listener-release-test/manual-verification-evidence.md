@@ -1,13 +1,14 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md
-last-updated-utc: "2026-12-14 21:33"
+last-updated-utc: "2026-12-14 21:46"
 ---
 
 # Manual Verification Evidence
 
 Investigation evidence gathered while drafting the spec (V1, V2) and in T1 (V4), on the unfixed
-code. V3 (the recheck after the fix) is not run yet.
+code; the tests of the fix and their mutations (V5); and the 1000-run rechecks after the fix (V3,
+done on 2026-12-14).
 
 ## Environment and Prerequisites
 
@@ -262,4 +263,7 @@ startup was abandoned. M3 turns only the test of the cause red.
 
 ## Failures and Follow-up
 
-None yet. The investigation runs in V1 and V2 completed as planned; V3 is pending the fix.
+No run of the tests of the abandoned startup failed (V3, V5). The two failures of the 1000-run
+all-features recheck belong to the unrelated `bootstrap::logging` test, which also failed once in
+each T1 loop; it needs its own issue. The holder in V4 is a supported hypothesis, not a direct
+observation (see its conclusion).
