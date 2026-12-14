@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
 branch: "2003-acceptance-criteria-guard-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 19:24"
+last-updated-utc: "2026-12-14 19:39"
 semantic-links:
   skill-links:
     - create-issue
