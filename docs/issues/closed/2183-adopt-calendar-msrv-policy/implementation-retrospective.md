@@ -1,3 +1,11 @@
+---
+spec-path: docs/issues/closed/2183-adopt-calendar-msrv-policy/ISSUE.md
+last-updated-utc: "2026-12-14 09:43"
+semantic-links:
+  related-artifacts:
+    - docs/issues/closed/2183-adopt-calendar-msrv-policy/ISSUE.md
+---
+
 # Implementation Retrospective — Issue #2183 Calendar-Based MSRV Policy
 
 ## Purpose
