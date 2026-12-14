@@ -59,6 +59,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F13 | review-finding:pr-3249-f13 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F14 | review-finding:pr-3249-f14 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F15 | review-finding:pr-3249-f15 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F16 | review-finding:pr-3249-f16 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -257,11 +258,25 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3249#issuecomment-7694516256
 
+### F16 - The touched files of a raise-only PR omit the Clippy fixes
+
+- PR number: 3249
+- Source review ID: 6328288415
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3249#discussion_r4911172810
+- Concern: Step 1b puts the fixes of lints that a raised floor enables in the raise commit, so a raise-only pull request can change source files, but Step 6 lists only `Cargo.toml` and the documents that repeat the number as its touched files.
+- Solution: Step 6 lists, for a raise alone, any source files changed by the Clippy fixes of Step 1b among the touched files.
+- Current-tree verification: `grep -c 'source files changed by the Clippy' .claude/skills/update-dependencies/SKILL.md` prints `1`.
+- Resolution reference: docs: [#2183] list the Clippy fixes among the touched files of a raise-only PR
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3249#discussion_r4912739934
+
 ## Processing Log
 
 - 2026-12-11 22:02 UTC - Round 1. Review 6307165161 (`claude[bot]`, `COMMENTED`) has no inline comment, and its body only says that automated review is disabled for a pull request from a fork; it holds no request and no row. Review 6307266235 (`coderabbitai[bot]`, `COMMENTED`) has two inline findings and one more in its body ("Outside the diff"); recorded as F1 to F3. Pushed one fix commit, then replied on the two threads (first reply 22:02 UTC, GitHub `created_at`) and answered the review body finding in a conversation comment (22:02 UTC). The audit record was created before the first reply and is pushed right after the replies. A GraphQL refresh at 2026-12-11 22:03 UTC showed both threads resolved, by `coderabbitai[bot]` and not by this account.
 - 2026-12-11 22:16 UTC - Round 2. Review 6307432745 (`coderabbitai[bot]`, `COMMENTED`, on the head of round 1) has three inline findings, recorded as F4 to F6. All three are valid and fixed in one commit; pushed before replying, first reply 22:16 UTC (GitHub `created_at`). The audit record is pushed right after the replies.
 - 2026-12-14 09:53 UTC - Round 3. Review 6307907231 (`da2ce7`, `APPROVED`, on the head of round 2, submitted 2026-12-11 22:51 UTC) has six inline findings and three Nits in its body; its two body Minors repeat inline findings and get no row of their own. Recorded as F7 to F15. The poller had stopped at the maintainer's `ACK` of 22:24 UTC, so this review was not seen until the maintainer asked on 2026-12-14 whether the pull request was ready; he then approved fixing every finding in one push, which makes the two `ACK`s on the round-2 head stale. Pushed three fix commits in one push, updated the title and description, replied on the six threads (first reply 09:53 UTC, GitHub `created_at`) and answered the body Nits in a conversation comment (09:53 UTC). Five threads were resolved by this account; the F9 thread stayed open until the approval URL was recorded. The maintainer posted the approval comment at 10:52 UTC; this record, with its URL, is pushed in a push of its own and the F9 thread is resolved right after it.
+- 2026-12-14 12:10 UTC - Round 4. Review 6328288415 (`coderabbitai[bot]`, `COMMENTED`, on the head of round 3, submitted 10:00 UTC) has one inline finding, recorded as F16; it was seen only after the approval record was pushed, because the poller was not restarted after the round-3 push. The post-merge approval record was pushed first, as the maintainer asked, and the F9 thread was resolved by this account right after it. The F16 fix was then pushed in a commit of its own before replying (reply 12:10 UTC, GitHub `created_at`), and this account resolved the thread.
 
 ## Completion Rules
 
