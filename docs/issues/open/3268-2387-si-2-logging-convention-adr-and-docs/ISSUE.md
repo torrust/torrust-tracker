@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: planned
 priority: p1
 epic: 2387
-github-issue: null
-spec-path: docs/issues/drafts/2387-si-2-logging-convention-adr-and-docs/ISSUE.md
-branch: "{issue-number}-2387-si-2-logging-convention-adr-and-docs-spec"
+github-issue: 3268
+spec-path: docs/issues/open/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md
+branch: "3268-2387-si-2-logging-convention-adr-and-docs-spec"
 related-pr: null
-last-updated-utc: "2026-12-11 16:50"
+last-updated-utc: "2026-12-14 16:04"
 semantic-links:
   skill-links:
     - create-issue
@@ -24,16 +24,16 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Record the logging convention: ADR, `docs/logging.md`, inventory and skill
+# Issue #3268 - Record the logging convention: ADR, `docs/logging.md`, inventory and skill
 
 **Parent EPIC:** #2387 - Make Tracker Startup and Shutdown Logs Coherent for Operators. Sub-issue SI-2 of 23.
 
 **Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
 
-- Implements: D2, D3, D4, D5, D6, D9, D11, D12, in [decisions.md](../../open/2387-review-tracker-lifecycle-logs/decisions.md).
+- Implements: D2, D3, D4, D5, D6, D9, D11, D12, in [decisions.md](../2387-review-tracker-lifecycle-logs/decisions.md).
 - Depends on: #2766 (daemon JSON logs; D1, order B′), open at this recheck: it creates `docs/logging.md`, which this issue extends. Start SI-2 only after #2766 closes.
-- Working order and rules common to all sub-issues: [EPIC.md](../../open/2387-review-tracker-lifecycle-logs/EPIC.md), section Delivery Strategy.
-- Evidence of today's behavior: [baseline-lifecycle-logs.md](../../open/2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md) and the two captures beside it.
+- Working order and rules common to all sub-issues: [EPIC.md](../2387-review-tracker-lifecycle-logs/EPIC.md), section Delivery Strategy.
+- Evidence of today's behavior: [baseline-lifecycle-logs.md](../2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md) and the two captures beside it.
 
 ## Goal
 
@@ -141,8 +141,8 @@ For test-producing work, use the `write-unit-test` skill and complete the design
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/2387-si-2-logging-convention-adr-and-docs/ISSUE.md`
-- [ ] Draft completed by the sub-issue session and approved by the maintainer
-- [ ] GitHub issue created and issue number added to this spec
+- [x] Draft completed by the sub-issue session and approved by the maintainer (in the session, 2026-12-14)
+- [x] GitHub issue created and issue number added to this spec (#3268)
 - [ ] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
@@ -167,6 +167,8 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-01 19:49 UTC - Claude Code (Sonnet 5.5), EPIC coordinator - Review round 2 of PR 3115 (da2ce7): removed the sources that #2766 deleted, said that `message` is not renamed, said that the page gets entries and that the kinds on `develop` include those of PR 3114.
 - 2026-12-02 17:50 UTC - Claude Code (Sonnet 5.5), spec sync session - Rechecked against `develop` `7db78c6a5` after #2766 closed: corrected the facts the code contradicts and added the missing cases (recheck bullets of 2026-12-02).
 - 2026-12-11 16:50 UTC - Claude Code (Sonnet 5.5), SI-2 session - Rechecked against `develop` `8ae0065df`: corrected two line numbers, added the facts of #2766 and SI-1 that the ADR and the page describe, the file list and the follow-ups to cite. Corrected after the coordinator's message: `profiling` is outside the contract, not an exception to it. Waiting for the maintainer's approval before creating the GitHub issue.
+
+- 2026-12-14 16:04 UTC - Claude Code (Sonnet 5.5), SI-2 session - The maintainer approved the draft. Created issue #3268 (child of #2387 by text only: the bot's native sub-issue link and issue Type calls were refused, the maintainer sets both), moved the spec to `docs/issues/open/` and rebased on `develop` `a28fcedd8`; `docs/logging.md` and `src/bootstrap/logging` are unchanged since the recheck.
 
 ## Acceptance Criteria
 
@@ -234,6 +236,6 @@ After implementation, compare the result with this specification. Record invalid
 
 ## References
 
-- Parent EPIC: #2387, [EPIC.md](../../open/2387-review-tracker-lifecycle-logs/EPIC.md)
-- Decisions: [decisions.md](../../open/2387-review-tracker-lifecycle-logs/decisions.md) (D2, D3, D4, D5, D6, D9, D11, D12)
-- Baseline: [baseline-lifecycle-logs.md](../../open/2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md)
+- Parent EPIC: #2387, [EPIC.md](../2387-review-tracker-lifecycle-logs/EPIC.md)
+- Decisions: [decisions.md](../2387-review-tracker-lifecycle-logs/decisions.md) (D2, D3, D4, D5, D6, D9, D11, D12)
+- Baseline: [baseline-lifecycle-logs.md](../2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md)
