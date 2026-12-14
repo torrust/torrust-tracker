@@ -3,7 +3,7 @@ name: update-dependencies
 description: Update Cargo dependencies with cargo update, telling Cargo.lock-only updates from breaking ones, then check, commit and push. Use when updating or bumping dependencies.
 metadata:
   author: torrust
-  version: "1.10"
+  version: "1.11"
 semantic-links:
   skill-links:
     - update-github-workflow-actions
@@ -162,6 +162,7 @@ commit message and the PR description.
 mkdir -p .tmp
 (
   set -eo pipefail
+  : "${UPDATE_OUTPUT:?set UPDATE_OUTPUT as in Step 1}"
   cargo update 2>&1 | tee "$UPDATE_OUTPUT"
 )
 ```
@@ -180,13 +181,14 @@ updates this command still reports are the ones `rust-version` blocks, plus any 
 mkdir -p .tmp
 (
   set -eo pipefail
-  : "${TIMESTAMP:?set TIMESTAMP as in the Quick Reference}"
+  : "${TIMESTAMP:?set TIMESTAMP as in Step 1}"
   cargo update --dry-run --ignore-rust-version 2>&1 | tee ".tmp/${TIMESTAMP}-held-by-msrv.txt"
 )
 ```
 
-The block sets the options and creates `.tmp` itself, and stops if `TIMESTAMP` is not set, so a
-fresh shell cannot write to a wrong file name. If the command fails (for example, the registry is
+Like the update block, which stops if `UPDATE_OUTPUT` is not set, this block sets the options and
+creates `.tmp` itself, and stops if `TIMESTAMP` is not set, so a fresh shell cannot write to a
+wrong file name or lose the output. If the command fails (for example, the registry is
 unreachable), stop: its output is an error, not a held list.
 
 Report that output in the PR description, also when it lists nothing: the list is the evidence
