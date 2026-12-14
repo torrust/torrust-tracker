@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/bounded-http-response-read/ISSUE.md
 branch: "bounded-http-response-read-spec"
 related-pr: 3252
-last-updated-utc: "2026-12-14 11:08"
+last-updated-utc: "2026-12-14 11:48"
 semantic-links:
   skill-links:
     - create-issue
@@ -146,8 +146,8 @@ Follows [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
 ## Regression Test Strategy
 
 The smallest deterministic boundary is a unit test of the bounded-read helper against a local server (or a stub
-body) that sends more than the limit: it must fail with the typed error and must not read past the limit. A
-command-level test in `output_contract.rs` then pins the output contract of Q3. The decoder behavior (finding 4) is
+body) that sends more than the limit: it must fail with the typed error, retain at most the limit's bytes and stop at the first byte beyond it, and a body of
+exactly the limit must be accepted. A command-level test in `output_contract.rs` then pins the output contract of Q3. The decoder behavior (finding 4) is
 pinned by a test that decodes a short body with a very long declared length under a counting global allocator and
 asserts both the end-of-stream error and that the largest single allocation stays far below the declared length. It
 lives in its own integration-test binary because `#[global_allocator]` is per binary.
@@ -159,7 +159,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | -- | ------ | ---- | ----------------------- |
 | T1 | TODO | Read the UDP receive buffers | Read the UDP client receive paths and record whether they are bounded, or add them to scope. Output: a note in the evidence file. (The HTTP reproduction, V1, is already recorded.) |
-| T2 | TODO | Red regression test | The helper's unit test (the response over the limit fails with the typed error and the read stops past the limit), written against the helper interface chosen for Q2 and seen red before any fix; the red output is recorded in the evidence file. |
+| T2 | TODO | Red regression test | The helper's unit test (the response over the limit fails with the typed error, at most the limit's bytes are retained and the read stops at the first byte beyond it; a body of exactly the limit is accepted), written against the helper interface chosen for Q2 and seen red before any fix; the red output is recorded in the evidence file. |
 | T3 | TODO | Fix: the bounded read helper | The helper (Q2) that makes the T2 test pass. |
 | T4 | TODO | Pin the decoder behavior | A counting-allocator test: a short body declaring a very long byte string fails with an end-of-stream error without a large allocation. Independent of T2 and T3. |
 | T5 | TODO | Fix: apply the helper to the in-scope callers | `read_body` (announce, scrape) and the Q4 callers; the failure shape of Q3 and the failure-path decision of Q6; command-level test; README note if the output contract changes. |
@@ -202,6 +202,7 @@ Every commit is GPG-signed and follows Conventional Commits.
 
 - 2026-12-14 09:40 UTC - Claude Code (Sonnet 5.5) - Drafted from da2ce7's comment; verified the claims against `51397a838` and answered the decoder question from the `serde_bencode` 0.2.4 source; Q1 to Q5 left open for the maintainer.
 - 2026-12-14 11:08 UTC - Claude Code (Sonnet 5.5) - Review round 1 of PR 3252 (CodeRabbit, 5 findings): recorded the reproduction (V1; it also found the 72x failure-path allocation, now Q6), split T2 into red test, fix and green recheck, made the decoder test observe allocation, scoped AC1 to bodies the client reads and clarified that the limit applies to retained bytes - `docs/pr-reviews/pr-3252-review/PR-REVIEW.md`
+- 2026-12-14 11:48 UTC - Claude Code (Sonnet 5.5) - Review round 2 of PR 3252 (CodeRabbit follow-up on the AC1 thread): the Regression Test Strategy and T2 no longer say the helper must not read past the limit, matching AC1 - `docs/pr-reviews/pr-3252-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 
