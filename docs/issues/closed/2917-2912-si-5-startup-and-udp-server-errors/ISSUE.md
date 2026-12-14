@@ -16,7 +16,7 @@ semantic-links:
   related-artifacts:
     - .claude/skills/fix-bug/SKILL.md
     - .claude/skills/create-issue/SKILL.md
-    - docs/issues/open/2912-remove-source-locations-from-errors/EPIC.md
+    - docs/issues/closed/2912-remove-source-locations-from-errors/EPIC.md
     - docs/issues/closed/2804-location-caller-track-caller-audit/inventory.md
     - packages/configuration/src/lib.rs
     - packages/axum-server/src/tls.rs
@@ -27,7 +27,7 @@ semantic-links:
 
 # Issue #2917 - Remove source locations from the configuration, TLS and UDP server errors
 
-Parent EPIC: [Remove source locations from errors](../../open/2912-remove-source-locations-from-errors/EPIC.md) (#2912). Sub-issue SI-5 of the EPIC.
+Parent EPIC: [Remove source locations from errors](../2912-remove-source-locations-from-errors/EPIC.md) (#2912). Sub-issue SI-5 of the EPIC.
 
 ## Goal
 
@@ -299,7 +299,7 @@ findings, and reusable lessons.
 
 ## References
 
-- Parent EPIC: #2912, `docs/issues/open/2912-remove-source-locations-from-errors/EPIC.md`
+- Parent EPIC: #2912, `docs/issues/closed/2912-remove-source-locations-from-errors/EPIC.md`
 - Audit: `docs/issues/closed/2804-location-caller-track-caller-audit/ISSUE.md`, `inventory.md`, `options.md`, `experiments.md` (issue #2804)
 - Related issues: #2804 (audit), #384 (external report), #2583 (first publish of the workspace crates)
 - Related issue: #2844 (removed other unused `udp-server` error variants)
