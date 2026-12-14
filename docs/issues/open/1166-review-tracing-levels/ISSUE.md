@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
 related-pr: 3262
-last-updated-utc: "2026-12-14 16:27"
+last-updated-utc: "2026-12-14 18:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -517,7 +517,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1 | DONE | Write this specification | Inventory read at `8d788161f`; spec-only pull request 3262 |
 | T2 | DONE | Maintainer answers the open questions | Answered on 2026-12-14; recorded in [Maintainer Decisions](#maintainer-decisions-2026-12-14) and Decision History, with the A9 entry in EPIC #2411, in one pull request |
 | T3 | DONE | Run the inventory check (M1) | Run on 2026-12-14: [manual-verification-evidence.md](manual-verification-evidence.md). Nine rows confirmed, none wrong, one row added (C5). Rows that need a fault or a load were not run |
-| T4 | TODO | Draft the EPIC and its sub-issues | Drafts in `docs/issues/drafts/`: the EPIC; the UDP tracker and `tracker-core` (U1 to U4, U7, U8, H2); the request layers of the three Axum servers (H1, H4, A1 to A4, C1, C2); the counters of "Metrics that are missing today". Each with its test changes, and the order with EPIC #2387 SI-19 and the `inbound-rejection-counter` draft. Verified by the maintainer's review. Depends on T3 |
+| T4 | IN_PROGRESS | Draft the EPIC and its sub-issues | Drafted on 2026-12-14, waiting for the maintainer's review: the draft EPIC [`request-log-levels`](../../drafts/request-log-levels/EPIC.md) with eight sub-issue drafts beside it (`request-log-levels-si-1` to `si-8`): the whitelist refusal in `tracker-core` (U4, H2); the UDP error handler (U1 to U3); the UDP per-request warnings and the failed-send counter (U7, U8); the access lines of the HTTP tracker and the health check API (H1, H4, H5, C1, C2, C5); the REST API (A1 to A4); the refusal counters; the request metrics of the three HTTP services; the close-out. The EPIC has seven open questions for the maintainer. Depends on T3 |
 | T5 | TODO | Write the ADR | The ADR file, its index row, the amended sentence in `20261125175726`, the `docs/logging.md` section; `linter all`. Reviewed together with the drafts of T4. Verified by reading each rule against the inventory rows. Depends on T4 |
 | T6 | TODO | Tell the owners of the documents that defer | A line to the session or the specification of #3205, #1448 and the `inbound-rejection-counter` draft. Depends on T5 |
 
@@ -542,7 +542,7 @@ decision, then the ADR text, then the follow-up scopes).
 - [x] Folder-style spec written in `docs/issues/open/1166-review-tracing-levels/ISSUE.md` (the issue exists, so it did not pass through `drafts/`)
 - [ ] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue exists (#1166, 2024-12-26)
-- [ ] Spec-only PR merged into `develop` before the ADR
+- [x] Spec-only PR merged into `develop` before the ADR (pull request 3262, 2026-12-14)
 - [x] Open questions answered and recorded
 - [x] Inventory checked on a running tracker (M1)
 - [ ] EPIC and sub-issue specifications drafted
@@ -561,6 +561,7 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-14 15:54 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's answers to the nine open questions (given one at a time in this session on 2026-12-14) in Maintainer Decisions and Decision History; changed the scope and the plan to decision 8 (runtime check, draft EPIC with sub-issues, ADR last); added entry A9 to EPIC 2411 (decision 7). The spec pull request 3262 has the maintainer's `ACK` on its head, so these changes are in a second pull request. - `docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md`
 - 2026-12-14 15:58 UTC - Claude Code (Claude Fable 5.2) - Ran M1 on a tracker built from `develop` `8d788161f` with the default threshold: rows U1, U2, U4, H1, H2, A1, A2, C1 and C2 behave as the inventory says. Found row C5: one health check poll writes six `INFO` records, because its probes go through the access lines of the HTTP tracker and the REST API. T3 done. - `manual-verification-evidence.md` section V1
 - 2026-12-14 16:27 UTC - Claude Code (Claude Fable 5.2) - Correction to the entry of 15:54: the decisions, the EPIC 2411 entry and the M1 evidence are not in a second pull request. The maintainer chose to have them pushed to pull request 3262, which makes his `ACK` on its earlier head stale. - PR 3262
+- 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2) - Pull request 3262 was merged (17:53 UTC) and a comment on issue 1166 points to this specification. Drafted the EPIC `request-log-levels` and its eight sub-issue drafts in `docs/issues/drafts/` (T4). Not approved yet; no GitHub issue created. - `docs/issues/drafts/request-log-levels/EPIC.md`, <https://github.com/torrust/torrust-tracker/issues/1166#issuecomment-7708725285>
 
 ## Acceptance Criteria
 
