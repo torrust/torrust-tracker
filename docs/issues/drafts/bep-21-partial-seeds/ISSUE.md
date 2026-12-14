@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/bep-21-partial-seeds/ISSUE.md
 branch: "bep-21-partial-seeds-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 14:03"
+last-updated-utc: "2026-12-14 14:19"
 semantic-links:
   skill-links:
     - create-issue
@@ -39,7 +39,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-<!-- cspell:ignore downloaders downloadersi arvidn opentracker chihaya -->
+<!-- cspell:ignore downloaders downloadersi arvidn opentracker chihaya tcpdump -->
 
 # Issue #[To be assigned] - Implement BEP 21: record partial seeds and return `downloaders` in the scrape reply
 
@@ -392,6 +392,15 @@ Design constraints, under the recommended options:
   carry the peers. The metric of question 4 is derived from them; no new event is expected. If
   one is needed, it follows
   [Events Are Objective Facts](../../../adrs/20260727000000_events_are_objective_facts.md).
+- The gauge must not stay too high when a swarm is removed. Read from the code, not reproduced:
+  `Registry::remove_peerless_torrents` checks that a swarm is empty under its lock, releases the
+  lock and then removes the swarm, and sends only `TorrentRemoved`. An announce that lands between
+  the check and the removal sends `PeerAdded` for a peer that is then dropped with the swarm and
+  never gets a `PeerRemoved`. The existing `peer_role` gauges are exposed to the same ordering
+  today; it is not introduced by this feature. T9 does not add a second copy of the weakness
+  without saying so: it first confirms or refutes the ordering with a test. If it is real, it is
+  an existing bug with its own specification, fixed before T9, and the new gauge relies on that
+  fix. No new event is added for it here.
 
 ## Design and Ownership Review
 
@@ -424,13 +433,13 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | ---- | ----------------------- | ---------- | ----------- |
 | T1  | TODO | Record the maintainer's answers | A row per question in the Decision History; the plan, the scope and the acceptance criteria adjusted to them. | Review of this spec | The rows exist; no criterion still says "as question N is answered" |
 | T2  | TODO | Write the BEP 21 ADR | `docs/adrs/<timestamp>_...md` from `docs/templates/ADR.md`, with the alternatives of questions 1 to 5, and its row in the ADR index. | T1, #3205 merged | `linter all`; maintainer review |
-| T3  | TODO | Domain: the partial-seed state | `AnnounceEvent::Paused`, `Peer::is_partial_seed()`, the serializer of the event. Unit tests for the three kinds of peer, including `paused` with `left = 0`. | T1 | `cargo test -p torrust-tracker-primitives` |
+| T3  | TODO | Domain: the partial-seed state | `AnnounceEvent::Paused`, `Peer::is_partial_seed()`, the serializer of the event. The same commit adds the arm to every exhaustive match on the event outside `primitives`, so the workspace builds: `Coordinator::handle_announcement` (`Paused` inserts or updates the peer, like `None`) and the benchmark helper `packages/http-core/benches/helpers/util.rs`; the compiler names any other. Unit tests for the three kinds of peer, including `paused` with `left = 0`. | T1 | `cargo test -p torrust-tracker-primitives`, and `cargo check --workspace --all-targets` (stable Rust toolchain), because the package test does not build the other packages or the benchmarks |
 | T4  | TODO | Domain: the `downloaders` counter | `SwarmMetadata.downloaders`, `partial_seeds()`, the aggregate type; the coordinator moves the counter on insert, update and removal. Unit tests for every transition between the three kinds, for removal by `stopped` and by inactivity, and for the invariant. | T3 | `cargo test -p torrust-tracker-primitives -p torrust-tracker-swarm-coordination-registry` |
 | T5  | TODO | Map the wire values to the state | `http-core` maps `Event::Paused` and `udp-core` maps event 4 to the partial-seed event. The mapping tables of both gain the case. A parity test: the same peer state over both protocols gives the same swarm counters. | T4, #3205 merged | `cargo test -p torrust-tracker-http-core -p torrust-tracker-udp-core`, and the parity test |
 | T6  | TODO | HTTP scrape reply | `downloaders` in the reply type and in the bencoded body (key order: `complete`, `downloaded`, `downloaders`, `incomplete`); optional `downloaders` in `File`. Unit tests of the encoding and of reading a reply with and without the key; a contract test against a running server. | T5 | `cargo test -p torrust-tracker-http-protocol -p torrust-tracker-http-core -p torrust-tracker-axum-http-server` |
 | T7  | TODO | UDP scrape reply stays as it is | A contract test: with a partial seed in the swarm, the UDP reply is 12 bytes per torrent and `leechers` counts the partial seed. `tests/scrape/protocol_parity.rs` gains a partial seed and still compares the three shared numbers. | T5 | `cargo test -p torrust-tracker-udp-server`; `cargo test --test scrape-protocol-parity` |
 | T8  | TODO | REST API | `partial_seeds` in the torrent resource, the torrent list and the global stats (JSON and Prometheus forms). The peer `event` documents the value `Paused`. | T4 | `cargo test -p torrust-tracker-rest-api-protocol -p torrust-tracker-axum-rest-api-server` and the REST API contract tests |
-| T9  | TODO | Metric | The partial-seed gauge, moved by the swarm events. Unit tests of the handler for add, update in both directions and removal. | T4 | `cargo test -p torrust-tracker-swarm-coordination-registry`; the metric is in the metrics endpoint |
+| T9  | TODO | Metric | The partial-seed gauge, moved by the swarm events. Unit tests of the handler for add, update in both directions and removal. First a test that confirms or refutes the swarm-removal ordering described in the design constraints; if it is real, T9 waits for its fix. | T4; the swarm-removal fix if the ordering is real | `cargo test -p torrust-tracker-swarm-coordination-registry`; the metric is in the metrics endpoint |
 | T10 | TODO | Documents | Rustdoc of the changed types; `axum-http-server` crate docs (announce `event`, scrape reply); README list of BEPs; `torrust-tracker-client` output shows `downloaders` when present. | T6, T8 | `cargo doc` builds for the packages; `linter all` |
 | T11 | TODO | Amend the #2842 ADR | The inventory row, the register row and the Amendments line of question 7. | T2, T5 | `linter all`; maintainer review |
 | T12 | TODO | Real-client capture | Scenarios M2 to M5 in containers, recorded in `manual-verification-evidence.md` with the images, their digests and the client versions. | T6, T8, T9; the maintainer's permission to pull and run the images | The evidence file has the sections with the observed output |
@@ -458,8 +467,11 @@ T9 (REST API and metric), T10 to T13 (documents, ADR amendment, capture, close-o
 | T13 | The acceptance tables and the completion review | Commit with the progress-log entry. |
 
 For test-producing work, use the `write-unit-test` skill, complete the prose-first
-Arrange-Act-Assert review after each passing test increment, and sign every commit with GPG. Stop
-for maintainer review after the final increment of each pull request, before final verification.
+Arrange-Act-Assert review after each passing test increment, and sign every commit with GPG. The
+commits of T3 to T9 are local commits on the implementation branch: each one follows its own test
+design review, and none is pushed on its own. After the final increment of each pull request the
+session stops for maintainer review, before the final verification, before the push and before the
+pull request is opened.
 
 ## Progress Tracking
 
@@ -482,6 +494,7 @@ for maintainer review after the final increment of each pull request, before fin
 ### Progress Log
 
 - 2026-12-14 14:03 UTC - Claude Code (Claude Fable 5.2) - Drafted the spec. Verified the domain event, the peer, the coordinator, `SwarmMetadata`, both scrape replies, the REST resources, the metric labels and the persisted tables on `develop` at `a28fcedd8`; issue #3205 is not implemented there yet. Reused the client and tracker evidence of issue #3205. Read libtorrent, Transmission, qBittorrent and Deluge from source for what they do with `downloaders`, and re-read BEP 21. No client was run. - [external-evidence.md](external-evidence.md)
+- 2026-12-14 14:19 UTC - Claude Code (Claude Fable 5.2) - Review round 1 of the spec pull request (CodeRabbit, four findings): T3 names the exhaustive matches it must update and checks the whole workspace; the capture setup says how the announces are observed (debug level and a packet capture); the commit points say where the maintainer review comes; the possible stale gauge after a swarm removal is recorded as a constraint, a risk and an unverified point, and T9 tests it first. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 
 ## Acceptance Criteria
 
@@ -531,6 +544,14 @@ M2 to M5 use real clients in containers, as the maintainer asked for issue #3205
 - **Every image is pinned by tag and digest.** The evidence records the image reference, its
   digest, the client version the container reports and, for qBittorrent, the libtorrent version.
 - A two-file torrent made for the test. One container seeds both files.
+- **How the announces are observed.** The tracker runs with `trace_filter = "debug"`: the UDP
+  server logs each packet it handles at `DEBUG` (`packages/udp-server/src/handlers/mod.rs`) and the
+  default level is `INFO`, so the default configuration shows no UDP request. The debug line prints
+  the raw packet, so the event is also read from a packet capture (`tcpdump` on the tracker's
+  ports, in the tracker's network namespace): the 32-bit event at offset 80 of the UDP announce,
+  and the `event=` parameter of the HTTP request line. The evidence records the capture command
+  and the decoded values. What exactly the tracker logs for an HTTP request at `DEBUG` is checked
+  when the scenario runs; the capture does not depend on it.
 - The implementing session asks the maintainer for permission before it pulls or runs an image.
 - The same setup serves scenario M3 of issue #3205. If that capture already exists, reuse its
   compose file.
@@ -538,7 +559,7 @@ M2 to M5 use real clients in containers, as the maintainer asked for issue #3205
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1  | Hand-built requests on a locally run tracker | `curl` announces for one torrent: a seeder, a downloader, and a peer with `event=paused` and `left > 0`; the UDP probe of issue #3205 with event 4 for a fourth peer; then `curl` the HTTP scrape, the UDP scrape with `torrust-tracker-client`, and the REST torrent resource | HTTP scrape: `complete 1`, `incomplete 3`, `downloaders 1`. UDP scrape: `seeders 1`, `leechers 3`. REST: `partial_seeds 2` | TODO | `manual-verification-evidence.md` section V1 |
-| M2  | qBittorrent becomes a partial seed, HTTP tracker | Add the torrent with one file set to "do not download"; wait until the other file is complete; read the tracker's request log and scrape | The announces carry `event=paused`; scrape shows the peer in `incomplete` and not in `downloaders` | TODO | section V2 |
+| M2  | qBittorrent becomes a partial seed, HTTP tracker | Add the torrent with one file set to "do not download"; wait until the other file is complete; read the packet capture and the tracker log, then scrape | The announces carry `event=paused`; scrape shows the peer in `incomplete` and not in `downloaders` | TODO | section V2 |
 | M3  | qBittorrent becomes a partial seed, UDP tracker | The same with the UDP announce URL | The announces carry event 4; the HTTP scrape of the same torrent shows the same counts as M2 | TODO | section V3 |
 | M4  | Transmission, HTTP and UDP | The same with Transmission, once per protocol. Then read `tracker_stats.downloader_count` over Transmission's RPC | HTTP: `event=paused`, counted as a partial seed, and the RPC shows the tracker's `downloaders`. UDP: an ordinary event, counted as a downloader (the known limit) | TODO | section V4 |
 | M5  | Leaving the state | In the qBittorrent of M2, select the second file again; later let it complete | After selecting: `downloaders` up by one. After completing: `complete` up by one, `incomplete` down by one | TODO | section V5 |
@@ -606,6 +627,9 @@ Notes:
 - **Public API changes.** `AnnounceEvent` and `SwarmMetadata` are public types of a published
   crate; the new variant and field break exhaustive matches and struct literals downstream.
   Mitigation: land before 4.0.0.
+- **A swarm removed while a peer is added may leave the peer gauges too high.** Read from the
+  cleanup code, not reproduced; it would affect the existing `peer_role` gauges too. Mitigation:
+  T9 tests it first, and a real defect is fixed in its own issue before the new gauge is added.
 - **Order with issue #3205.** Starting before #3205 is merged would mean changing code that does
   not exist yet. Mitigation: T2 and T5 depend on it explicitly.
 
@@ -638,6 +662,9 @@ The eight design questions above, with these recommendations:
 - Whether any index site or tool reads `downloaders`.
 - What other trackers do with the peer list for upload-only peers (question 5).
 - Older libtorrent branches and Transmission release tags, for the reading of `downloaders`.
+- Whether cleanup can remove a swarm that an announce has just added a peer to, leaving the peer
+  gauges too high. It is read from `Registry::remove_peerless_torrents` and not reproduced.
+- What the tracker logs for an HTTP announce at `DEBUG`.
 - Issue #3205's implementation: it does not exist yet, so the exact code this issue changes is
   known from its specification only.
 
