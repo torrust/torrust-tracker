@@ -8,8 +8,8 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/bounded-http-response-read/ISSUE.md
 branch: "bounded-http-response-read-spec"
-related-pr: null
-last-updated-utc: "2026-12-14 09:40"
+related-pr: 3252
+last-updated-utc: "2026-12-14 11:08"
 semantic-links:
   skill-links:
     - create-issue
@@ -53,7 +53,9 @@ the maintainers decide whether it becomes an issue; the maintainer decided it do
    `reader.take(len).read_to_end(&mut buf)` into an empty `Vec`, so the allocation follows the bytes actually
    present, not the declared length. A short body with a large declared length ends in `Error::EndOfStream` without a
    large allocation. The decoder's peak memory is therefore bounded by the body size, which is what this issue bounds.
-   This holds for the locked version only; a test pins it (T3) so an upgrade cannot change it silently.
+   This holds for the locked version only; a test pins it (T4) so an upgrade cannot change it silently. A test that only
+   checks the error would not pin it (a decoder that allocated from the declared length would still end in the same
+   error), so the test must observe allocation sizes (T4).
 5. **The tracker is not concerned.** The tracker encodes compact peers and decodes them only in tests; the exposure is
    the client programs (da2ce7: "Only the client is concerned").
 
@@ -76,13 +78,16 @@ client is a short-lived command. That is the reason for the priority, not for le
   probes.
 - A defined failure when the limit is exceeded: an error that names the limit, with no partial output on stdout.
 - Tests: the limit is enforced, a response under the limit is unchanged, and a short body that declares a long byte
-  string fails without a large allocation (T3).
+  string fails without a large allocation, observed with a counting allocator (T4).
 
 ### Out of Scope
 
 - Changing the tracker (server) side; it does not read these responses.
 - The BitTorrent protocol decoders in `*-protocol` packages: they receive already-bounded input.
 - A recursion-depth limit for nested bencode (not part of da2ce7's note; not investigated here).
+- Responses with a non-success HTTP status: `Client::announce` and `scrape` in `packages/tracker-client/src/http/client/mod.rs`
+  return `UnsuccessfulResponse` before any caller reads the body, so no body is read and AC1 does not apply to them.
+  (If the maintainer wants the status-error path covered too, that is a new question, not part of this scope.)
 - Anything not listed in Q4 until the maintainer decides it.
 
 ## Open Design Questions
@@ -96,6 +101,14 @@ The maintainer decides these before the spec is approved. The draft proposes not
 | Q3 | What does exceeding the limit look like? | A new `response_too_large` diagnostic record (as `invalid_compact_peers` was added for #3207) and exit `1`, versus the generic runtime failure record. Also: check `Content-Length` first to fail early, or only count bytes while reading (a response can omit or lie about the header, so the count is needed either way). |
 | Q4 | Which other readers are in scope? | The checker probes (proposed in scope above); `rest-api-client`'s `.text()` calls (client of the user's own tracker); neither. |
 | Q5 | Issue type | This spec says `bug`, p3. If the maintainer prefers `task` (hardening, no defect in observable behavior), the bug-only sections below are replaced by `Not applicable`. |
+| Q6 | What happens to the failure path's body copy? | V1 found that an unrecognized body is copied into the stderr record as `{"raw_bytes": [numbers...]}`, 72 times its size in memory, and the process aborts. Options: cap the bytes echoed in the record (and say it is truncated); stop echoing raw bytes; keep it (the limit of Q1 then also bounds the multiplication). |
+
+### Additional finding from the reproduction
+
+V1 (`manual-verification-evidence.md`) went past the read: with a 1 GiB non-bencode body the client read all of it (1.07
+GB resident) and then aborted asking for 72 times the body to build the `unrecognized_response` record, so the failure
+path multiplies whatever the read let in. It is in this issue's scope because the limit and the echoed size decide
+whether that multiplication is bounded (Q6).
 
 ## Architectural Decisions
 
@@ -124,8 +137,9 @@ For work involving asynchronous I/O the spec states:
 Follows [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
 
 - Analysis: the section "Verified against" above.
-- Reproduction: a local fake tracker (the `serve_once` harness in `console/tracker-client/tests/output_contract.rs`)
-  that streams a body larger than the limit; before the fix the client reads it all and exits on the decode error.
+- Reproduction: done, recorded as V1 in `manual-verification-evidence.md` (a local server streaming 1 GiB; the client
+  read it all and then aborted on the 72x failure-path allocation). The final recheck (V2) reuses the same server
+  and command.
 - Regression-test boundary: see below.
 - Red run, fix, green run and like-for-like recheck are recorded in `manual-verification-evidence.md`.
 
@@ -134,7 +148,9 @@ Follows [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
 The smallest deterministic boundary is a unit test of the bounded-read helper against a local server (or a stub
 body) that sends more than the limit: it must fail with the typed error and must not read past the limit. A
 command-level test in `output_contract.rs` then pins the output contract of Q3. The decoder behavior (finding 4) is
-pinned by a unit test on a short body with a very long declared length.
+pinned by a test that decodes a short body with a very long declared length under a counting global allocator and
+asserts both the end-of-stream error and that the largest single allocation stays far below the declared length. It
+lives in its own integration-test binary because `#[global_allocator]` is per binary.
 
 ## Implementation Plan
 
@@ -142,23 +158,25 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | -- | ------ | ---- | ----------------------- |
-| T1 | TODO | Reproduce and record | Real-artifact reproduction with a fake tracker; read the UDP receive buffers and record that they are bounded (or add them to scope). Output: V1 in the evidence file. |
-| T2 | TODO | Bounded read helper, red then green | The helper (Q2) with its unit test seen red before the fix. |
-| T3 | TODO | Pin the decoder behavior | Unit test: a short body declaring a very long byte string fails with an end-of-stream error. |
-| T4 | TODO | Apply to the in-scope callers | `read_body` (announce, scrape) and the Q4 callers; the failure shape of Q3; command-level test; README note if the output contract changes. |
-| T5 | TODO | Verify and close | Like-for-like recheck, AC review, completion review. |
+| T1 | TODO | Read the UDP receive buffers | Read the UDP client receive paths and record whether they are bounded, or add them to scope. Output: a note in the evidence file. (The HTTP reproduction, V1, is already recorded.) |
+| T2 | TODO | Red regression test | The helper's unit test (the response over the limit fails with the typed error and the read stops past the limit), written against the helper interface chosen for Q2 and seen red before any fix; the red output is recorded in the evidence file. |
+| T3 | TODO | Fix: the bounded read helper | The helper (Q2) that makes the T2 test pass. |
+| T4 | TODO | Pin the decoder behavior | A counting-allocator test: a short body declaring a very long byte string fails with an end-of-stream error without a large allocation. Independent of T2 and T3. |
+| T5 | TODO | Fix: apply the helper to the in-scope callers | `read_body` (announce, scrape) and the Q4 callers; the failure shape of Q3 and the failure-path decision of Q6; command-level test; README note if the output contract changes. |
+| T6 | TODO | Green run, recheck, close | Green test run; the like-for-like recheck of V1 (same server and command, recorded as V2); AC review; completion review. |
 
-T4 depends on T2 and on the answers to Q1 to Q4. T3 is independent.
+T5 depends on T3 and on the answers to Q1 to Q4 and Q6.
 
 ## Commit Points
 
 | Task | Coherent change set | Commit policy |
 | ---- | ------------------- | ------------- |
-| T1 | Evidence of the reproduction | Commit after the evidence is recorded. |
-| T2 | Helper and its unit test | Commit after focused validation and required review. |
-| T3 | Decoder characterization test | Commit after focused validation and required review. |
-| T4 | Callers and command-level tests | Commit after focused validation and required review. |
-| T5 | Completion evidence and AC updates | Commit after the review. |
+| T1 | UDP finding in the evidence file | Commit after the note is recorded. |
+| T2 | The red regression test and its red output | Commit after the red run is recorded. |
+| T3 | The helper | Commit after focused validation and required review. |
+| T4 | Decoder characterization test | Commit after focused validation and required review. |
+| T5 | Callers and command-level tests | Commit after focused validation and required review. |
+| T6 | Recheck evidence and AC updates | Commit after the review. |
 
 For tests, follow the `write-unit-test` skill and record the design review of each increment before its commit.
 Every commit is GPG-signed and follows Conventional Commits.
@@ -168,7 +186,7 @@ Every commit is GPG-signed and follows Conventional Commits.
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/bounded-http-response-read/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer (Q1 to Q5 answered)
+- [ ] Spec reviewed and approved by user/maintainer (Q1 to Q6 answered)
 - [ ] GitHub issue created and issue number added to this spec
 - [ ] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
@@ -183,13 +201,18 @@ Every commit is GPG-signed and follows Conventional Commits.
 ### Progress Log
 
 - 2026-12-14 09:40 UTC - Claude Code (Sonnet 5.5) - Drafted from da2ce7's comment; verified the claims against `51397a838` and answered the decoder question from the `serde_bencode` 0.2.4 source; Q1 to Q5 left open for the maintainer.
+- 2026-12-14 11:08 UTC - Claude Code (Sonnet 5.5) - Review round 1 of PR 3252 (CodeRabbit, 5 findings): recorded the reproduction (V1; it also found the 72x failure-path allocation, now Q6), split T2 into red test, fix and green recheck, made the decoder test observe allocation, scoped AC1 to bodies the client reads and clarified that the limit applies to retained bytes - `docs/pr-reviews/pr-3252-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 
-- [ ] AC1: An HTTP response larger than the limit makes the in-scope client paths fail with an error that names the
-      limit; the read stops at the limit and stdout has no partial output.
+- [ ] AC1: When a response body the client reads is larger than the limit, the in-scope client paths fail with an error
+      that names the limit. The client retains at most `limit` body bytes, may read further data to detect the overflow,
+      and fails at the first byte beyond the limit. A body of exactly `limit` bytes is accepted (AC2). stdout has no
+      partial output.
 - [ ] AC2: A response at or under the limit is processed exactly as before.
-- [ ] AC3: A short body that declares a very long byte string fails without a large allocation (pinned by a test).
+- [ ] AC3: A short body that declares a very long byte string fails with an end-of-stream error, and no single
+      allocation made while decoding it is close to the declared length (pinned by a test that records allocation
+      sizes).
 - [ ] AC4: No error value retains an oversized body.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
@@ -210,7 +233,7 @@ Every commit is GPG-signed and follows Conventional Commits.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1 | Oversized announce response | Serve a body larger than the limit from a local fake tracker; run `tracker_client http announce` against it | Before the fix: the whole body is read. After: failure naming the limit, empty stdout | TODO | `manual-verification-evidence.md` section V1 |
+| M1 | Oversized announce response | Serve a body larger than the limit from a local server (script in the evidence file); run `tracker_client http announce` against it | Before the fix (V1, DONE): the whole body is read and the process aborts. After (V2): failure naming the limit, empty stdout, exit `1` | IN_PROGRESS | `manual-verification-evidence.md` sections V1 (done), V2 (after the fix) |
 | M2 | Normal announce unchanged | Announce against a local tracker | Same output as before | TODO | `manual-verification-evidence.md` section V2 |
 
 ### Acceptance Verification
@@ -226,7 +249,7 @@ Every commit is GPG-signed and follows Conventional Commits.
 
 - A limit that is too small rejects a legitimate large response (a scrape of many info-hashes). Mitigation: choose Q1
   from the largest legitimate response the tracker can produce, and make the error name the limit.
-- The decoder finding holds for `serde_bencode` 0.2.4 only. Mitigation: T3 pins it.
+- The decoder finding holds for `serde_bencode` 0.2.4 only. Mitigation: T4 pins it with a counting allocator.
 - A new diagnostic record changes the client's output contract. Mitigation: Q3 decides it; the README lists it as
   #3207 did.
 

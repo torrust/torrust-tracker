@@ -117,6 +117,7 @@ Ryzen
 SETPORT
 SHLVL
 SIEM
+SIGABRT
 SIGUSR
 SLSA
 SUBSESSIONS
@@ -198,6 +199,7 @@ bencoded
 bencoding
 beps
 bidirectionality
+bigbody
 biglybt
 binascii
 bindv6only
@@ -365,6 +367,7 @@ jdbe
 josecelano
 journalctl
 kallsyms
+kbytes
 kcachegrind
 kenorb
 kentbeck
@@ -691,6 +694,7 @@ wakeup
 walkdir
 webpki
 webtorrent
+wfile
 whitespaces
 withf
 wordexp
