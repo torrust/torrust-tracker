@@ -9,7 +9,7 @@ github-issue: 3171
 spec-path: docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md
 branch: "3171-flaky-udp-listener-release-test"
 related-pr: 3172
-last-updated-utc: "2026-12-14 19:48"
+last-updated-utc: "2026-12-14 21:33"
 semantic-links:
   skill-links:
     - create-issue
@@ -191,7 +191,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2 | DONE | Replace the port rebind by tests of the cleanup outcomes and see them red by mutation | Three tests of one scenario; red output of both mutations recorded (V5). The prose-first Arrange-Act-Assert comparison is in V5; the maintainer reviews the tests in the pull request. |
 | T3 | DONE | Keep and log the outcomes of an abandoned startup | `AbandonedStartup`, `abandon_startup`, `report_abandoned_startup` in `src/app.rs`; tests green. |
 | T4 | DONE | Assert the HTTP startup error | Its own test in the scenario; it fails for any other error. |
-| T5 | IN_PROGRESS | Repeated-run recheck under load | Acceptance criteria AC2 evidence (V3). |
+| T5 | DONE | Repeated-run recheck under load | Acceptance criteria AC2 evidence (V3). |
 
 ## Commit Points
 
@@ -232,6 +232,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-09 16:18 UTC - Claude Code (Claude Opus 5.5) - Addressed da2ce7's review of 2026-12-08 (F21-F24): a separate binary selection for the all-features recheck run, and this log.
 - 2026-12-14 16:41 UTC - Claude Code (Claude Opus 5.5) - Spec PR #3172 was merged on 2026-12-09; the maintainer gave the go to implement in this session on 2026-12-14 ("Yes, implement here"). Recorded the 2026-12-11 occurrence. T1 done: the holder is a child process of a concurrent `tracker_checker` test, which keeps an inherited copy of the socket descriptor until its `exec`; the application releases in time (V4). No production defect exists, so AC3's red regression test cannot exist as written; the regression boundary and the fix need the maintainer's decision and a spec amendment before T2 and T3.
 - 2026-12-14 19:48 UTC - Claude Code (Claude Fable 5.2) - The maintainer decided the fix in the implementing session on 2026-12-14 ("Production change is fine. Implement the best option in the long term [...]"): assert the cleanup outcomes instead of the port. Amended the spec (the Amendment section, scope, ownership table, test strategy, tasks, AC2 to AC5, risks).
+- 2026-12-14 21:33 UTC - Claude Code (Claude Fable 5.2) - Implemented T2 to T4 (commit `fix(app): [#3171] report how started components stop when a startup is abandoned`), mutation evidence in V5, and the 1000-run rechecks in V3: 0 failures in 1000 (default features), 2 in 1000 (workspace, all features), both in the unrelated `bootstrap::logging` test. Acceptance criteria are left for the reviewer.
 
 ## Acceptance Criteria
 

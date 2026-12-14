@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md
-last-updated-utc: "2026-12-14 16:41"
+last-updated-utc: "2026-12-14 21:33"
 ---
 
 # Manual Verification Evidence
@@ -153,9 +153,91 @@ alive by a descriptor copy in another test's child process. The rate drop from a
 500 runs when those tests are skipped (at 2.3%, zero in 500 has a probability of about `e^-11.5`)
 confirms the cause.
 
+### V5 - T2 to T4: the tests of the abandoned startup, red by mutation
+
+- Goal: prove that the tests which replace the port rebind fail when the cleanup of an abandoned
+  startup is broken (AC3), since no defect exists to turn them red.
+- Status: `DONE`
+- Date (UTC): 2026-12-14. Toolchain as in V4. Code state: the commit
+  `fix(app): [#3171] report how started components stop when a startup is abandoned`.
+
+#### Prose-first Arrange-Act-Assert comparison
+
+- **Arrange.** The application is configured as an ordinary public tracker, except that the
+  address of its HTTP tracker is held by another listener. The UDP tracker starts before the HTTP
+  tracker, so it is running when the HTTP tracker cannot start.
+- **Act.** `start_jobs` starts the components.
+- **Assert.** The startup is abandoned; its cause is the HTTP tracker startup; the UDP tracker
+  appears among the stopped components as cancelled; no stopped component failed, panicked or was
+  aborted.
+
+In the code, Arrange and Act are the scenario function `abandon_startup_at_the_http_tracker` of
+the test module `a_startup_abandoned_because_the_http_tracker_address_is_taken`; each of the three
+tests asserts one sentence of the Assert paragraph. The only comment kept says why the UDP tracker
+is the component named: it starts before the HTTP tracker.
+
+#### Steps Performed
+
+Mutate, then restore (`write-unit-test`), each followed by
+`cargo test -p torrust-tracker --lib a_startup_abandoned`; every mutation compiled:
+
+1. M1, the cleanup is not requested: removed `job_manager.cancel()` from `abandon_startup`.
+2. M2, the cleanup is not awaited: `abandon_startup` returns no outcomes without calling
+   `wait_for_all`.
+3. M3, another service is blamed: the HTTP tracker start error is mapped to
+   `Error::ServiceStartup { service: "UDP tracker", .. }`.
+
+#### Observed Result
+
+Full output: [`evidence/t2-mutation-output.txt`](evidence/t2-mutation-output.txt).
+
+| Code state | the cause is the HTTP tracker startup | the UDP tracker was stopped | every component stopped gracefully |
+| --- | --- | --- | --- |
+| unmutated | ok | ok | ok |
+| M1 | ok | FAILED | FAILED |
+| M2 | ok | FAILED | ok |
+| M3 | FAILED | ok | ok |
+
+```text
+M1: udp_instance_0_127.0.0.1:0 should have been cancelled and joined before the startup returned;
+    stopped components: [JobOutcome { name: "swarm_coordination_registry_event_listener", status: Aborted }, ...
+    (test result: FAILED. 1 passed; 2 failed; finished in 25.04s, the shutdown deadline)
+M2: udp_instance_0_127.0.0.1:0 should have been cancelled and joined before the startup returned;
+    stopped components: []
+M3: unexpected cause: ServiceStartup { service: "UDP tracker", source: Listener { source: Bind { source: Os { code: 98, kind: AddrInUse, ... } } } }
+```
+
+The whole lib binary, unmutated: `test result: ok. 247 passed; 0 failed` (245 before: one test
+removed, three added).
+
+#### Conclusion
+
+Each cleanup mutation (M1, M2) turns at least one cleanup test red, with a message that names the
+component, and leaves the test of the cause green, as it should: they do not change why the
+startup was abandoned. M3 turns only the test of the cause red.
+
 ### V3 - Recheck after the fix
 
-- Status: `TODO`
+- Status: `DONE` (2026-12-14, 19:46 to 21:33 UTC, toolchain as in V4, code state: the commit
+  `fix(app): [#3171] report how started components stop when a startup is abandoned`)
+- Deviation from the procedure below: the test binary was copied from Cargo's output to the
+  scratchpad before the loops, and the all-features run used `cargo test --workspace
+  --all-features --lib --no-run` (the feature set of the pre-push step) because
+  `-p torrust-tracker --all-features` built a binary identical to the default one (`cmp`).
+  Both were selected from Cargo's JSON output with the `[ -x "$BIN" ]` check.
+- Result, whole binary, 1000 runs each (V1 step 2):
+
+  ```text
+  default features:            suite fails=0/1000
+  workspace, --all-features:   suite fails=2/1000
+      2  bootstrap::logging::tests::it_should_write_the_debug_records_when_the_configuration_asks_for_them
+  ```
+
+  None of the 2000 runs failed in the tests of the abandoned startup. The two failures belong to
+  another test (`src/bootstrap/logging.rs:435`), which also failed once in each T1 loop; it is
+  outside this issue and needs its own.
+- Baseline for comparison: 7 failures in 300 runs of the release test (V1).
+- Procedure (kept as written before the fix):
 - Procedure: the V1 glob finds the binary only under this Cargo's `target/debug/build/*/out/`
   layout, and an empty `$BIN` would make the whole-binary loop report zero failures without running
   a test. V3 therefore selects the binary from Cargo's own output and stops when it is not an
