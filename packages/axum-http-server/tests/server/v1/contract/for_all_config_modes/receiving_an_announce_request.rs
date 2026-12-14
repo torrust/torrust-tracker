@@ -1409,3 +1409,181 @@ mod when_the_ip_parameter_is_not_accepted {
         env.stop().await;
     }
 }
+
+mod when_a_scalar_param_is_repeated {
+    use std::sync::Arc;
+    use std::time::Duration;
+
+    use torrust_tracker_axum_http_server::testing::environment::Started;
+    use torrust_tracker_client::http::client::Client;
+    use torrust_tracker_http_protocol::percent_encoding::percent_encode_byte_array;
+    use torrust_tracker_http_protocol::v1::requests::announce::AnnounceBuilder;
+    use torrust_tracker_http_protocol::v1::responses::announce::deserialization::DeserializedNormal;
+    use torrust_tracker_test_helpers::{configuration, logging};
+
+    use crate::server::asserts::{
+        assert_announce_response, assert_bad_announce_request_error_response, assert_is_announce_response,
+    };
+
+    const OTHER_INFO_HASH: &str = "%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA%AA";
+
+    async fn get(env: &Started, url: &str) -> reqwest::Response {
+        Client::new(env.base_url(), Duration::from_secs(5))
+            .unwrap()
+            .get(url)
+            .await
+            .unwrap()
+    }
+
+    fn default_info_hash() -> String {
+        percent_encode_byte_array(&AnnounceBuilder::default().query().info_hash.bytes())
+    }
+
+    fn default_peer_id() -> String {
+        percent_encode_byte_array(&AnnounceBuilder::default().query().peer_id.0)
+    }
+
+    #[tokio::test]
+    async fn it_should_refuse_a_repeated_port_with_a_failure_reason_that_names_it() {
+        logging::setup();
+
+        let cfg = configuration::ephemeral();
+        let core_config = Arc::new(cfg.core.clone());
+        let http_tracker_config = Arc::new(cfg.http_trackers.unwrap()[0].clone());
+        let env = Started::new(&core_config, &http_tracker_config).await;
+
+        let response = get(
+            &env,
+            &format!(
+                "announce?info_hash={}&peer_id={}&port=1111&port=2222",
+                default_info_hash(),
+                default_peer_id()
+            ),
+        )
+        .await;
+
+        assert_bad_announce_request_error_response(response, "param port is repeated").await;
+
+        env.stop().await;
+    }
+
+    #[tokio::test]
+    async fn it_should_refuse_a_repeated_port_even_when_the_values_are_identical() {
+        logging::setup();
+
+        let cfg = configuration::ephemeral();
+        let core_config = Arc::new(cfg.core.clone());
+        let http_tracker_config = Arc::new(cfg.http_trackers.unwrap()[0].clone());
+        let env = Started::new(&core_config, &http_tracker_config).await;
+
+        let response = get(
+            &env,
+            &format!(
+                "announce?info_hash={}&peer_id={}&port=1111&port=1111",
+                default_info_hash(),
+                default_peer_id()
+            ),
+        )
+        .await;
+
+        assert_bad_announce_request_error_response(response, "param port is repeated").await;
+
+        env.stop().await;
+    }
+
+    #[tokio::test]
+    async fn it_should_refuse_a_repeated_info_hash_and_register_the_peer_under_neither_hash() {
+        logging::setup();
+
+        let cfg = configuration::ephemeral_public();
+        let core_config = Arc::new(cfg.core.clone());
+        let http_tracker_config = Arc::new(cfg.http_trackers.unwrap()[0].clone());
+        let env = Started::new(&core_config, &http_tracker_config).await;
+
+        let refused = get(
+            &env,
+            &format!(
+                "announce?info_hash={}&info_hash={OTHER_INFO_HASH}&peer_id={}&port=1111&left=100",
+                default_info_hash(),
+                default_peer_id()
+            ),
+        )
+        .await;
+
+        assert_bad_announce_request_error_response(refused, "param info_hash is repeated").await;
+
+        // A later announce of another peer for the first hash sees an empty swarm.
+        let other_peer = "-qB00000000000000002";
+        let accepted = get(
+            &env,
+            &format!(
+                "announce?info_hash={}&peer_id={other_peer}&port=2222&left=100&compact=0",
+                default_info_hash()
+            ),
+        )
+        .await;
+
+        let announce_policy = env.container.tracker_core_container.core_config.announce_policy;
+        assert_announce_response(
+            accepted,
+            &DeserializedNormal {
+                complete: 0,
+                incomplete: 1, // only the second peer
+                interval: announce_policy.interval.get(),
+                min_interval: announce_policy.interval_min.get(),
+                peers: vec![],
+            },
+        )
+        .await;
+
+        env.stop().await;
+    }
+
+    #[tokio::test]
+    async fn it_should_accept_an_announce_whose_params_appear_once() {
+        logging::setup();
+
+        let cfg = configuration::ephemeral();
+        let core_config = Arc::new(cfg.core.clone());
+        let http_tracker_config = Arc::new(cfg.http_trackers.unwrap()[0].clone());
+        let env = Started::new(&core_config, &http_tracker_config).await;
+
+        let response = get(
+            &env,
+            &format!(
+                "announce?info_hash={}&peer_id={}&port=1111",
+                default_info_hash(),
+                default_peer_id()
+            ),
+        )
+        .await;
+
+        assert_is_announce_response(response).await;
+
+        env.stop().await;
+    }
+
+    #[tokio::test]
+    async fn it_should_accept_an_unknown_param_that_appears_twice() {
+        logging::setup();
+
+        let cfg = configuration::ephemeral();
+        let core_config = Arc::new(cfg.core.clone());
+        let http_tracker_config = Arc::new(cfg.http_trackers.unwrap()[0].clone());
+        let env = Started::new(&core_config, &http_tracker_config).await;
+
+        let response = get(
+            &env,
+            &format!(
+                "announce?info_hash={}&peer_id={}&port=1111&foo=1&foo=2",
+                default_info_hash(),
+                default_peer_id()
+            ),
+        )
+        .await;
+
+        assert_is_announce_response(response).await;
+
+        env.stop().await;
+    }
+}
