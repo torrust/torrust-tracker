@@ -1088,29 +1088,30 @@ mod tests {
                 assert_eq!(announce.numwant, Some(expected));
             }
 
-            // A repeated param is not an error: `Query::get_param` returns the first value only, so the later
-            // values are neither read nor validated. This pins that rule for `numwant`; the other announce params read with
-            // `get_param` behave the same way (a scrape reads its repeated `info_hash` params with `get_param_vec`).
+            // A repeated param is refused (issue #3234), whatever its values hold. The repeated-param
+            // tests of `when_a_scalar_param_is_repeated` cover every scalar param; these cases keep the
+            // `numwant` pairs that the earlier first-value rule pinned.
             #[rstest]
-            #[case::a_valid_value_first_ignores_an_invalid_one("numwant=1&numwant=abc", Some(1))]
-            #[case::a_valid_value_first_ignores_a_negative_one("numwant=0&numwant=-1", Some(0))]
-            fn it_should_use_only_the_first_value_when_the_numwant_param_is_repeated(
-                #[case] repeated: &str,
-                #[case] expected: Option<u32>,
-            ) {
+            #[case::a_valid_value_first_and_an_invalid_one("numwant=1&numwant=abc")]
+            #[case::a_valid_value_first_and_a_negative_one("numwant=0&numwant=-1")]
+            #[case::an_invalid_value_first_and_a_valid_one("numwant=abc&numwant=1")]
+            fn it_should_refuse_a_repeated_numwant_param_whatever_its_values_hold(#[case] repeated: &str) {
                 let query = format!(
                     "info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&peer_id=-RC3000-000000000001&port=17548&{repeated}"
                 )
                 .parse::<Query>()
                 .unwrap();
 
-                let announce = Announce::try_from(query).unwrap();
+                let error = Announce::try_from(query).unwrap_err();
 
-                assert_eq!(announce.numwant, expected);
+                assert!(matches!(
+                    &error,
+                    ParseAnnounceQueryError::RepeatedParam { param_name } if param_name == NUMWANT
+                ));
             }
 
-            // The later values are not read as numbers, but the query as a whole must still be well formed: a pair
-            // without exactly one `=` is refused by `Query::from_str`, before `Announce::try_from` runs.
+            // The query as a whole must still be well formed: a pair without exactly one `=` is refused by
+            // `Query::from_str`, before `Announce::try_from` runs and so before any repeat is looked at.
             #[rstest]
             #[case::a_later_value_with_two_equal_signs("numwant=1&numwant=a=b")]
             #[case::a_later_bare_param_without_equal_sign("numwant=1&numwant")]
@@ -1121,22 +1122,6 @@ mod tests {
                 .parse::<Query>();
 
                 assert!(matches!(query, Err(ParseQueryError::InvalidParam { .. })));
-            }
-
-            #[test]
-            fn it_should_fail_if_the_first_value_of_a_repeated_numwant_param_is_invalid() {
-                let query =
-                    "info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&peer_id=-RC3000-000000000001&port=17548&numwant=abc&numwant=1"
-                        .parse::<Query>()
-                        .unwrap();
-
-                let error = Announce::try_from(query).unwrap_err();
-
-                assert!(matches!(
-                    &error,
-                    ParseAnnounceQueryError::InvalidParam { param_name, param_value, .. }
-                        if param_name == NUMWANT && param_value == "abc"
-                ));
             }
 
             #[test]
