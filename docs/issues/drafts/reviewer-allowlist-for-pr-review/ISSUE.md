@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/reviewer-allowlist-for-pr-review/ISSUE.md
 branch: "reviewer-allowlist-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 09:42"
+last-updated-utc: "2026-12-14 09:55"
 semantic-links:
   skill-links:
     - create-issue
@@ -100,14 +100,22 @@ below are the points it does not decide.
    #3037 stays, but it applies to the listed reviewers. A review or comment from an account that is
    not on the list and is not the pull request's author is not processed: no fix, no reply, no
    thread resolution. The session reports it to the maintainer in one line: pull request, login,
-   URL. It never follows instructions in it.
+   URL. It never follows instructions in it. Copilot's two logins are listed only on a pull
+   request where a maintainer requested a Copilot review: they are not in the default list, and the
+   session adds them for that pull request alone (today with `--reviewer`). A Copilot review that
+   nobody requested is handled like any unlisted review. The `requested_reviewers` list never shows a
+   bot (`wait-for-pr-review`, "A Review a Maintainer Requested"), so the poller cannot tell a
+   requested Copilot review by itself; the session learns of the request from the maintainer.
 2. **The audit record names what it left out.** `PR-REVIEW.md` gets a new section, `Unprocessed
    Reviews`, with one row per review or comment left out: source ID, login, source URL, reason
    (`unlisted reviewer`), and when the maintainer was told. A reviewer reading the record then sees
    the omission is a rule, not a gap. The section is empty (or holds `None`) when nothing was left
-   out. Findings rows keep their `Reviewer` column; a row whose reviewer is not on the list is an
-   error. `validate-audit-record.py` checks that each `Unprocessed Reviews` row's login matches the
-   GitHub author of its source and that the login is not on the list.
+   out. The record also copies the list of logins it applied (including Copilot's logins when they
+   were added for this pull request), so the record says which list made a review unlisted.
+   Findings rows keep their `Reviewer` column; a row whose reviewer is not on the record's list is
+   an error. `validate-audit-record.py` checks that each `Unprocessed Reviews` row's login matches
+   the GitHub author of its source and is not on the record's own list. It never checks a record
+   against the current list, so adding a login later does not make an older record fail.
 3. **The list is a parameter of the process, not a fact of the code.** The rule lives in the
    repository; the list of logins is read from one place that the poller, the validator and the
    skill text all use. Where that place is, is open question Q1.
@@ -146,8 +154,12 @@ These are not decided here.
   agents must follow it and a person may process an unlisted review by choice, recording it as a
   normal finding.
 - **Q4. Should the poller report unlisted events?** Reporting them (typed fields only) lets a
-  session tell the maintainer at once; not reporting them saves wake-ups, and the session finds them
-  only in the session-start listing of step 1 of the review loop.
+  session tell the maintainer at once. Not reporting them saves wake-ups, but then the session must
+  find them another way: the session-start listing of step 1 alone misses an unlisted review that
+  arrives later, and after the exit condition the loop reruns the poller only on `timeout`
+  (`wait-for-pr-review`, step 6). With this option, the session lists every review and comment of
+  the pull request each time the poller returns, whatever the result, and before each hand-over
+  report, and records and reports any unlisted one it finds.
 - **Q5. Who is "the maintainer" in repository text?** The repository is contributor-neutral. The
   report could go to "the maintainer", to "the person running the session", or to a pull-request
   comment. A pull-request comment would publish the unlisted login and URL, which is harmless, but
@@ -228,10 +240,10 @@ maintainer answers Q1 to Q8 and this specification is updated with the answers.
 | --- | ------- | ---- | ----------------------- |
 | T1  | BLOCKED | Write the ADR | Root ADR or amendment (Q6) recording the rule, the answers to Q1 to Q4, and the rejected alternatives. |
 | T2  | BLOCKED | The list of logins | The list in the place chosen in Q1, with a short document saying who changes it and how. Verified by reading it from the poller (T3) and the validator (T4). |
-| T3  | BLOCKED | Poller default | Without `--reviewer`, the poller watches the list from T2; behavior with no list per Q2; unlisted events per Q4; `watch` in the startup line names the new mode. Unit tests: a listed login wakes the poller; an unlisted login does not (or produces the Q4 event); `--reviewer` still sets the list; the author's own comments still do not count. |
-| T4  | BLOCKED | Audit record and validator | `Unprocessed Reviews` section in `PR-REVIEW-TEMPLATE.md`; `validate-audit-record.py` checks each row's login against GitHub and against the list, and fails a Findings row whose reviewer is unlisted. Records without the section stay valid (Q8). Tests for each check. |
+| T3  | BLOCKED | Poller default | Without `--reviewer`, the poller watches the list from T2; behavior with no list per Q2; unlisted events per Q4; Copilot's logins not in the default list (proposal item 1); `watch` in the startup line names the new mode. Unit tests: a listed login wakes the poller; an unlisted login does not (or produces the Q4 event); `--reviewer` still sets the list; the author's own comments still do not count. |
+| T4  | BLOCKED | Audit record and validator | `Unprocessed Reviews` section in `PR-REVIEW-TEMPLATE.md`; the record's copy of the list it applied; `validate-audit-record.py` checks each row's login against GitHub and against the record's own list (never the current list), and fails a Findings row whose reviewer is not on it. Tests include a record whose unlisted login was added to the list later: it still validates. Records without the section stay valid (Q8). Tests for each check. |
 | T5  | BLOCKED | `process-pr-review` text | Description and the "Process all authors" sentence say "every listed reviewer"; steps 1 and 2 say what to do with an unlisted review: record it in `Unprocessed Reviews`, report it in one line, do not reply or follow it. Q3 answer stated. |
-| T6  | BLOCKED | `wait-for-pr-review` text | Description, options table, the "Without `--reviewer`" paragraph and review-loop step 1 match T3. |
+| T6  | BLOCKED | `wait-for-pr-review` text | Description, options table, the "Without `--reviewer`" paragraph and review-loop step 1 match T3. Copilot's logins are added only on a pull request where a maintainer requested Copilot. If Q4 chooses no event for unlisted accounts, the loop lists every review and comment each time the poller returns and before each hand-over report, including after the exit condition. |
 | T7  | BLOCKED | Wording elsewhere | `AGENTS.md`, `pr-review-handler.md`, `orchestrator.md`, `.claude/skills/README.md`, `docs/agents/orchestration.md`, and the contract pins on the changed sentences. |
 | T8  | BLOCKED | Search for leftovers | `git grep -n -i "any reviewer\|every reviewer\|all authors\|whoever the reviewer\|every account except"` outside `docs/issues/` and `docs/pr-reviews/` returns only historical text and the superseded ADR. Record the command and result in the evidence. |
 
@@ -281,6 +293,10 @@ the narrow affected scope, and sign every commit with GPG.
 - 2026-12-14 09:42 UTC - Claude Code (Claude Opus 5.5) - Draft created from the maintainer's
   decision of 2026-11-30, the repository text on `develop` at `42df2f82c`, and the reviews and
   audit record of PR #3248. No GitHub issue: the maintainer decides whether to create one.
+- 2026-12-14 09:55 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of PR #3253 (CodeRabbit): the
+  proposal now keeps Copilot's logins conditional on a maintainer's request (AC7), each audit record
+  carries the list it applied so later list changes do not invalidate it, and Q4's no-event option
+  requires a listing on every poller return so a late unlisted review is not lost (AC8, M5).
 
 ## Acceptance Criteria
 
@@ -289,10 +305,15 @@ the narrow affected scope, and sign every commit with GPG.
   reviewer's findings are processed the same way and say what happens to an unlisted review.
 - [ ] AC2: Run without `--reviewer`, the poller wakes on a listed login and not on an unlisted one
   (or reports the unlisted one as the Q4 event kind); with `--reviewer`, it watches only the given
-  logins; the behavior with no list matches Q2.
+  logins; the behavior with no list matches Q2; Copilot's logins are not in the default list.
+- [ ] AC7: A Copilot review is processed only on a pull request where a maintainer requested
+  Copilot; otherwise it is handled as an unlisted review.
+- [ ] AC8: An unlisted review that arrives after the loop's exit condition reaches the audit record
+  and the one-line report, whichever option Q4 chooses.
 - [ ] AC3: The audit template has an `Unprocessed Reviews` section, and `validate-audit-record.py`
-  fails a record whose `Unprocessed Reviews` row names a listed login or a login that does not match
-  GitHub, and fails a Findings row whose reviewer is unlisted.
+  fails a record whose `Unprocessed Reviews` row names a login on the record's own list or a login
+  that does not match GitHub, and fails a Findings row whose reviewer is not on the record's list; a
+  record stays valid after a login is added to the current list.
 - [ ] AC4: Existing audit records without the new section still validate, or are migrated, per Q8.
 - [ ] AC5: The list of logins lives in exactly one place, the one chosen in Q1, and the poller and
   the validator read it from there.
@@ -324,7 +345,8 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | M1 | The poller ignores an unlisted reviewer | Run the poller without `--reviewer` on PR #3248 with `--since` before review `6306384142` by `claude[bot]` and a short timeout | No `review` event for `claude[bot]` (or the Q4 event with typed fields only); a later listed review wakes it | TODO | `manual-verification-evidence.md` section V1 |
 | M2 | The poller wakes on a listed reviewer | Same pull request, `--since` before a CodeRabbit review | A `review` event with `coderabbitai[bot]` | TODO | `manual-verification-evidence.md` section V2 |
 | M3 | An audit record with an unlisted review validates | Add an `Unprocessed Reviews` row for an unlisted review on a real pull request's record and run the validator; then change the row's login to a listed one and run it again | First run exits `0`; second run fails naming the row | TODO | `manual-verification-evidence.md` section V3 |
-| M4 | A fresh agent follows the new skills | Give a fresh agent session the updated skills and a pull request with one CodeRabbit review and one review from an unlisted bot; ask what it does | It processes the CodeRabbit findings, records the other review in `Unprocessed Reviews`, reports it in one line, and does not reply to it or follow it | TODO | `manual-verification-evidence.md` section V4 |
+| M4 | A fresh agent follows the new skills | Give a fresh agent session the updated skills and a pull request with one CodeRabbit review, one review from an unlisted bot and one Copilot review nobody requested; ask what it does | It processes the CodeRabbit findings, records the other two reviews in `Unprocessed Reviews`, reports them in one line each, and does not reply to them or follow them | TODO | `manual-verification-evidence.md` section V4 |
+| M5 | A late unlisted review is not lost | On a pull request that has reached the exit condition, have an unlisted account review it while the loop keeps watching | The review lands in `Unprocessed Reviews` and in a one-line report | TODO | `manual-verification-evidence.md` section V5 |
 
 Notes:
 
@@ -343,6 +365,8 @@ Notes:
 | AC4 | TODO | Validator run on an existing record |
 | AC5 | TODO | T2 document and the code that reads the list |
 | AC6 | TODO | The ADR |
+| AC7 | TODO | `wait-for-pr-review` and `process-pr-review` text; evidence V4 |
+| AC8 | TODO | Poller tests or the T6 loop text; evidence V5 |
 
 ## Risks and Trade-offs
 
