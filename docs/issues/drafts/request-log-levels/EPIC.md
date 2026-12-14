@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/request-log-levels/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-14 18:20"
+last-updated-utc: "2026-12-14 18:41"
 semantic-links:
   skill-links:
     - create-issue
@@ -76,7 +76,7 @@ text once it is merged.
 
 ### In Scope
 
-- The level changes of the inventory rows of #1166: U1 to U4, U7, U8 (UDP tracker and
+- The level changes of the inventory rows of #1166: U1 to U4, U7, U8, U11 (UDP tracker and
   `tracker-core`), H1, H2, H4, H5 (HTTP tracker), A1 to A4 (REST API), C1, C2, C5 (health check
   API).
 - One `ERROR` event for a failure inside the tracker, where a request writes two or three today.
@@ -108,7 +108,7 @@ take its number as prefix and `epic:` is set.
 
 | Order | Issue | Local Spec | Status | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | #[To be assigned] - Do not log a whitelist refusal as an error in `tracker-core` | [`request-log-levels-si-1-whitelist-refusal-without-error-line`](../request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md) | TODO | Rows U4, H2. Also designs the "no line at this level" test assertion that SI-2, SI-4 and SI-5 reuse |
+| 1 | #[To be assigned] - Do not log a whitelist refusal as an error in `tracker-core` | [`request-log-levels-si-1-whitelist-refusal-without-error-line`](../request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md) | TODO | Rows U4, H2, U11 (scrape). Also designs the "no line at this level" test assertion that SI-2, SI-4 and SI-5 reuse |
 | 2 | #[To be assigned] - Log UDP refusals at `DEBUG` and tracker failures as one `ERROR` | [`request-log-levels-si-2-udp-refusals-at-debug`](../request-log-levels-si-2-udp-refusals-at-debug/ISSUE.md) | TODO | Rows U1, U2, U3. Depends on SI-1. Issue #1448 closes with it |
 | 3 | #[To be assigned] - Report a full UDP request ring and failed sends as a state and a counter | [`request-log-levels-si-3-udp-per-request-warnings`](../request-log-levels-si-3-udp-per-request-warnings/ISSUE.md) | TODO | Rows U7, U8. Independent of SI-2 except for the same package |
 | 4 | #[To be assigned] - Move the access lines of the HTTP tracker and the health check API to `DEBUG` | [`request-log-levels-si-4-http-tracker-and-health-check-access-lines`](../request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md) | TODO | Rows H1, H4, H5, C1, C2, C5. Depends on SI-1. Same `TraceLayer` blocks as SI-19 of EPIC #2387 |
@@ -247,6 +247,7 @@ the model that produced them.
 
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with its eight sub-issue drafts from the maintainer's decisions of 2026-12-14 and the inventory of #1166 (read at `develop` `8d788161f`, checked at runtime the same day). Not approved; no GitHub issue created. - [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md)
 - 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (CodeRabbit, six findings, all fixed in the sub-issue drafts SI-1, SI-2, SI-3, SI-7 and SI-8); Open Question 7 now says that the whitelist refusal keeps its `DEBUG` record in SI-1. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
+- 2026-12-14 18:41 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 2 of PR 3276 (CodeRabbit, five findings, all fixed). One is a new inventory row, U11: a scrape writes one `ERROR` line per info hash that is not whitelisted. SI-1 covers it. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 

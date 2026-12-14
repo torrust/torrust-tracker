@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-3-udp-per-request-warnings/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-3-udp-per-request-warnings-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 18:20"
+last-updated-utc: "2026-12-14 18:41"
 semantic-links:
   skill-links:
     - create-issue
@@ -64,6 +64,7 @@ Decision 6: a condition that repeats per request is a state and a counter. Under
 - The size or the policy of the request ring.
 - Rows U9 and U10.
 - The payload of a successful send. `processor.rs:171-175` adds `?payload` to the `sent ...` record only when the `TRACE` level is enabled, so it is never written at the `debug` threshold or above. It stays as it is.
+- The `Handling Packets` record (`packages/udp-server/src/handlers/mod.rs:92`), which writes the raw request with its payload at `DEBUG`. It is a developer's line that is off by default; whether a payload belongs at `DEBUG` is a question for the ADR of #1166, not for this sub-issue.
 - Refusals (SI-2).
 
 ## Architectural Decisions
@@ -131,12 +132,13 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
 - 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (finding F3): AC3 is about the threshold, and the payload of a successful send (written only when `TRACE` is enabled) is named as out of scope.
+- 2026-12-14 18:41 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 2 of PR 3276 (finding F8): AC3 is only about the failed-send record; the `Handling Packets` record, which carries the request payload at `DEBUG`, is named as out of scope.
 
 ## Acceptance Criteria
 
 - [ ] AC1: With the request ring full, the default log has no line per aborted request.
 - [ ] AC2: A failed send writes no line at the default threshold and increases the new counter.
-- [ ] AC3: With the threshold at `debug` or above, no record of the UDP server carries a request or reply payload.
+- [ ] AC3: The record of a failed send carries no payload, at any threshold.
 - [ ] AC4: If state-change lines are added, a test shows they are written once per change and not once per request.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass

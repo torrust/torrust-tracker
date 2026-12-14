@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
 related-pr: 3262
-last-updated-utc: "2026-12-14 18:20"
+last-updated-utc: "2026-12-14 18:41"
 semantic-links:
   skill-links:
     - create-issue
@@ -170,6 +170,12 @@ Added by the runtime check of 2026-12-14 ([evidence](manual-verification-evidenc
 | ID | Location | Level | Case | Cause | Counted |
 | --- | --- | --- | --- | --- | --- |
 | C5 | The access lines H1 and A1 of the probed servers | `INFO`, two per probed server | The health check API probes the HTTP tracker and the REST API over HTTP, so one poll of the health check writes six `INFO` records: two of its own and two on each probed server | lifecycle (the tracker's own probe) | None |
+
+Added by the review of pull request 3276 on 2026-12-14 (read in the code, not run):
+
+| ID | Location | Level | Case | Cause | Counted |
+| --- | --- | --- | --- | --- | --- |
+| U11 | `packages/tracker-core/src/whitelist/authorization.rs:48`, called by `packages/tracker-core/src/scrape_handler.rs:171` | `ERROR`, one per info hash | A scrape, on UDP or HTTP, with info hashes that are not whitelisted. The scrape succeeds with zeroed data, and the `err` of `authorize` still logs each refusal | client | None |
 
 #### Not in the inventory
 
@@ -563,12 +569,13 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-14 16:27 UTC - Claude Code (Claude Fable 5.2) - Correction to the entry of 15:54: the decisions, the EPIC 2411 entry and the M1 evidence are not in a second pull request. The maintainer chose to have them pushed to pull request 3262, which makes his `ACK` on its earlier head stale. - PR 3262
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2) - Pull request 3262 was merged (17:53 UTC) and a comment on issue 1166 points to this specification. Drafted the EPIC `request-log-levels` and its eight sub-issue drafts in `docs/issues/drafts/` (T4). Not approved yet; no GitHub issue created. - `docs/issues/drafts/request-log-levels/EPIC.md`, <https://github.com/torrust/torrust-tracker/issues/1166#issuecomment-7708725285>
 - 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2) - Review round 1 of pull request 3276 (CodeRabbit): the commands of section V1 of the evidence file are now complete (the full `info_hash`, the committed script path, the `curl` flags written out). What was run is unchanged. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
+- 2026-12-14 18:41 UTC - Claude Code (Claude Fable 5.2) - Review round 2 of pull request 3276 (CodeRabbit) found a case the inventory missed: a scrape calls `authorize` once per info hash, so a scrape with N info hashes that are not whitelisted writes N `ERROR` lines although it succeeds. Added as row U11 (read in the code, not run); the draft SI-1 covers it. Also: the evidence file says the UDP script runs from the repository root. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 
 - [x] AC1: The maintainer's answer to each open question is recorded in Decision History with its date.
 - [ ] AC2: A root ADR states, for a request refused because of the client, for a failure inside the tracker and for an expected state, at which level each of the four servers logs it and whether it logs it at all; each rule names its reason and the alternatives of this specification it rejects.
-- [ ] AC3: Every row of the inventory (U1 to U10, H1 to H5, A1 to A4, C1 to C5) is either changed by a rule of the ADR, kept by a rule of the ADR, or named in the ADR as outside it.
+- [ ] AC3: Every row of the inventory (U1 to U11, H1 to H5, A1 to A4, C1 to C5) is either changed by a rule of the ADR, kept by a rule of the ADR, or named in the ADR as outside it.
 - [ ] AC4: Rule 7 of ADR `20261125175726` no longer defers to issue #1166: its sentence links the new ADR, with an amendment entry.
 - [ ] AC5: `docs/logging.md` says what each level means for a request and how to see the line of a refused request.
 - [ ] AC6: A draft EPIC exists with a draft sub-issue for each code change and each missing metric the decisions ask for, with the tests each one changes.

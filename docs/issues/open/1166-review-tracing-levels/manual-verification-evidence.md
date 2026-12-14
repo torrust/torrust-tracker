@@ -45,8 +45,9 @@ The steps ran one after another in the order below, from one shell.
 #### Steps Performed
 
 1. UDP packets, sent with [`evidence/m1-send-udp.py`](evidence/m1-send-udp.py)
-   (`python3 -I docs/issues/open/1166-review-tracing-levels/evidence/m1-send-udp.py`; at the time of
-   the run the same script was a scratch file named `send.py`). It sends, in order: a 16-byte packet with action `9` (transaction 1001);
+   (from the repository root: `python3 -I docs/issues/open/1166-review-tracing-levels/evidence/m1-send-udp.py`;
+   at the time of the run the same script was a scratch file named `send.py` in the tracker's
+   working folder). It sends, in order: a 16-byte packet with action `9` (transaction 1001);
    an announce with connection id `0` (1002); a connect (1003); an announce with the connection id
    just received for an info hash that is not whitelisted (1004); an announce with event `9` (1005).
 2. HTTP announce for an info hash that is not whitelisted:

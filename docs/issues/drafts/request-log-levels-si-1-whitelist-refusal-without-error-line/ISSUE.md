@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-1-whitelist-refusal-without-error-line-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 18:20"
+last-updated-utc: "2026-12-14 18:41"
 semantic-links:
   skill-links:
     - create-issue
@@ -43,6 +43,8 @@ An announce or scrape for a torrent that is not whitelisted writes no `ERROR` li
 
 `WhitelistAuthorization::authorize` carries `#[instrument(skip(self, info_hash), err)]` (`packages/tracker-core/src/whitelist/authorization.rs:48`). `tracing` logs the `Err` of such a function at `ERROR`. The `Err` here is `TorrentNotWhitelisted`: a refusal by policy, not a failure. So a refused HTTP announce writes one `ERROR` line (row H2), and a refused UDP announce writes two, this one and the line of the UDP error handler (rows U4 and U2). The runtime check of #1166 confirmed both.
 
+A scrape is a third case, found in the review of pull request 3276 and read in the code only: `ScrapeHandler::handle_scrape` (`packages/tracker-core/src/scrape_handler.rs:170-190`) calls `authorize` for every info hash and turns an `Err` into zeroed data, so the scrape succeeds. The `err` attribute still logs each refusal: a scrape with N info hashes that are not whitelisted writes N `ERROR` lines, on HTTP and on UDP, and no error handler of either server sees them.
+
 The workspace has one other `#[instrument(err)]`: `connection_cookie::make` (`packages/udp-core/src/connection_cookie.rs:132`). Its `Err` is a clock value that is not a normal number, which is a fault of the host and not a refusal, so it stays.
 
 This sub-issue is first because it is small and because the next ones need a new kind of test assertion: "this request wrote **no** line at `ERROR`". The helper (`packages/test-helpers/src/logging.rs`) only answers "is there a line with these words", over a bounded shared buffer.
@@ -52,7 +54,7 @@ This sub-issue is first because it is small and because the next ones need a new
 ### In Scope
 
 - Remove `err` from the `#[instrument]` of `authorize`. The span stays.
-- Keep the refusal visible at `DEBUG`: after this change a refused HTTP announce or scrape still writes one `DEBUG` record that names the refusal and the info hash. Today the `err` line is the only record of an HTTP whitelist refusal (the access lines do not show it), so removing it without a replacement would hide the refusal at every level. The specification chooses where the record is written (in `tracker-core`, or in the HTTP handler where the refusal becomes a reply) under the rule of the ADR. On UDP the line of the error handler already carries it.
+- Keep the refusal visible at `DEBUG`: after this change a refused HTTP announce or scrape still writes one `DEBUG` record that names the refusal and the info hash. Today the `err` line is the only record of an HTTP whitelist refusal (the access lines do not show it), so removing it without a replacement would hide the refusal at every level. This holds for an announce and for a scrape, on HTTP and on UDP. A scrape discards the error inside `tracker-core` before any server sees it, so the record has to be written where the refusal is decided, in `tracker-core` (`authorize` or its caller), and not in a server's error handler. The specification fixes the exact place and form under the rule of the ADR, and says whether a refused UDP announce then has two `DEBUG` records (this one and the line of the UDP error handler) or one.
 - Search the workspace again for `#[instrument(... err ...)]` on a function whose `Err` is a refusal, and list what is found in the specification pull request before changing it.
 - Design and add the test assertion "no line at level L (or above) for this identifier" in `packages/test-helpers`. It must not pass because the line left the buffer or because the test subscriber's threshold hid it. One way: assert first a line of the same request that is known to be written, then the absence.
 - Change `configured_as_whitelisted.rs:42` and `:132`: they assert the `ERROR` line today; they assert its absence after.
@@ -129,11 +131,13 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
 - 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (finding F1): the whitelist refusal keeps a `DEBUG` record in this sub-issue, so it does not depend on Open Question 7 of the EPIC.
+- 2026-12-14 18:41 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 2 of PR 3276 (finding F7): a scrape also calls `authorize` and discards its error, so the `DEBUG` record is written in `tracker-core` and covers announce and scrape on both protocols (new AC5).
 
 ## Acceptance Criteria
 
 - [ ] AC1: A refused HTTP announce (torrent not whitelisted) writes no `ERROR` record; a test asserts it with the info hash it chose.
 - [ ] AC2: At `debug`, the same refused announce writes one `DEBUG` record that names the refusal and the info hash; a test asserts it.
+- [ ] AC5: A scrape with an info hash that is not whitelisted writes no `ERROR` record and, at `debug`, one `DEBUG` record for that info hash; tests assert it for HTTP and for UDP.
 - [ ] AC3: The absence assertion fails when the line is present, shown by a test of the helper.
 - [ ] AC4: No `#[instrument(err)]` is left on a function whose `Err` is a refusal.
 - [ ] `linter all` exits with code `0`
@@ -175,6 +179,7 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 | AC2 | TODO | Not yet verified |
 | AC3 | TODO | Not yet verified |
 | AC4 | TODO | Not yet verified |
+| AC5 | TODO | Not yet verified |
 
 ## Risks and Trade-offs
 

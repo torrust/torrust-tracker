@@ -21,7 +21,7 @@ Source: pull-request reviews and inline review threads for https://github.com/to
 The PR author owns this tracked audit record. Reviewers, including repository review agents,
 deliver findings through GitHub and have no repository-artifact obligation.
 
-- Post-merge workflow approval: <N/A_OR_DISPOSITION_DATE_UTC_WHERE_GIVEN_AND_THE_MAINTAINERS_WORDS>
+- Post-merge workflow approval: N/A
 
 <!-- Copied verbatim into each audit record. -->
 
@@ -50,6 +50,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 Round 1, on the head `docs(issues): [#1166] record the merged spec and the drafts in the progress log`: CodeRabbit review 6336846352 (five inline threads, six findings: the thread on the SI-8 draft holds two). All six are fixed. Review 6336690255 of `claude[bot]` (2026-12-14 18:08 UTC) is not from a listed reviewer account; it was not processed and has no row. The maintainer is told.
 
+Round 2, on the head `docs(pr-reviews): [#1166] record the replies of review round 1 of PR 3276`: CodeRabbit review 6337166553 (five inline threads, five findings, all fixed). Before that review, CodeRabbit answered the five replies of round 1 saying it could not see the fixes; it had read the head before the push, and a second reply on each thread named the commit. It then confirmed two of them on the current head.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3276-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -58,6 +60,11 @@ Round 1, on the head `docs(issues): [#1166] record the merged spec and the draft
 | F4 | review-finding:pr-3276-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3276-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3276-f6 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3276-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3276-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F9 | review-finding:pr-3276-f9 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F10 | review-finding:pr-3276-f10 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F11 | review-finding:pr-3276-f11 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -138,3 +145,68 @@ Round 1, on the head `docs(issues): [#1166] record the merged spec and the draft
 - Resolution reference: docs(issues): [#1166] fix the six findings of review round 1 of PR 3276
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918082855
+
+### F7 - SI-1 does not cover the whitelist refusal of a scrape
+
+- PR number: 3276
+- Source review ID: 6337166553
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918214512
+- Concern: A scrape turns a refused info hash into zeroed data and succeeds (`packages/tracker-core/src/scrape_handler.rs:170-190`), so no error handler of the HTTP or the UDP server can log that refusal. The draft has to name a logging point before the conversion and cover both protocols.
+- Solution: Valid, and it is also a case the inventory of #1166 missed: the `err` of `authorize` logs one `ERROR` line per refused info hash of a scrape. SI-1 now describes the case, requires the `DEBUG` record to be written in `tracker-core`, and has AC5 for a scrape on both protocols. The inventory of #1166 gains row U11 and the EPIC lists it.
+- Current-tree verification: `grep -n 'AC5' docs/issues/drafts/request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md` shows the criterion; `grep -n '| U11 |' docs/issues/open/1166-review-tracing-levels/ISSUE.md` shows the row.
+- Resolution reference: docs(issues): [#1166] fix the five findings of review round 2 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F8 - SI-3 AC3 ignores the request payload logged at DEBUG
+
+- PR number: 3276
+- Source review ID: 6337166553
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918214529
+- Concern: At the `debug` threshold `packages/udp-server/src/handlers/mod.rs:92` logs the raw request with its payload, so removing the failed-send payload does not satisfy AC3.
+- Solution: Valid; the line was read. AC3 is narrowed to the failed-send record, which is what the maintainer's decision 6 is about. The `Handling Packets` record is named in Out of Scope and left as a question for the ADR.
+- Current-tree verification: `grep -n 'AC3' docs/issues/drafts/request-log-levels-si-3-udp-per-request-warnings/ISSUE.md` shows the new criterion; `grep -n 'Handling Packets'` finds the Out of Scope item.
+- Resolution reference: docs(issues): [#1166] fix the five findings of review round 2 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F9 - SI-8 M2 suggests a fault that does not reach the HTTP handlers
+
+- PR number: 3276
+- Source review ID: 6337166553
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918214542
+- Concern: With the V1 configuration, persistent completed statistics are off, so the HTTP announce and scrape handlers do not query the database and an unreachable database produces no failure.
+- Solution: Valid. M2 no longer gives the unreachable database as the example; it asks the specification to name a fault per server and to show that it reaches the handler, and records why the database alone is not enough.
+- Current-tree verification: `grep -n '^| M2 ' docs/issues/drafts/request-log-levels-si-8-close-out/ISSUE.md` shows the new text.
+- Resolution reference: docs(issues): [#1166] fix the five findings of review round 2 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F10 - The UDP script path in the #1166 evidence is relative to the repository root
+
+- PR number: 3276
+- Source review ID: 6337166553
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918214555
+- Concern: The setup runs the tracker from an empty working folder, where the repository-relative script path does not exist.
+- Solution: Valid. Step 1 of section V1 now says the command runs from the repository root, and that during the run the script was a scratch file in the tracker's working folder.
+- Current-tree verification: `grep -n 'from the repository root' docs/issues/open/1166-review-tracing-levels/manual-verification-evidence.md` finds the step.
+- Resolution reference: docs(issues): [#1166] fix the five findings of review round 2 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F11 - The audit record kept the template placeholder for the post-merge approval
+
+- PR number: 3276
+- Source review ID: 6337166553
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918214568
+- Concern: The Ownership block still had the placeholder of the template for `Post-merge workflow approval`.
+- Solution: Valid. It now says `N/A`: this is a pre-merge audit.
+- Current-tree verification: `grep -n 'Post-merge workflow approval' docs/pr-reviews/pr-3276-review/PR-REVIEW.md` prints `N/A`; `grep -c '<N/A_OR'` on the same file prints 0.
+- Resolution reference: docs(issues): [#1166] fix the five findings of review round 2 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: N/A
