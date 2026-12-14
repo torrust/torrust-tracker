@@ -1,0 +1,40 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-5",
+  "subject": "pr3248",
+  "round": 1,
+  "created-utc": "2026-12-14 16:17",
+  "verdict": "REVIEW_PASSED",
+  "summary": "REVIEW PASSED. Post-merge acceptance review of issue #3175 on branch 3175-acceptance-review (develop at b6dfbac17), covering PR #3232 (merge 41edc6d49) and PR #3248 (merge b42c68f80). AC1 to AC7 and the five general criteria pass: the amended ip ADR states the agreed behavior with a dated amendment naming #3175 and the decision history; no live document says a non-IP or empty ip is ignored or accepted; tests pin every row; the #2842 inventory row says no tolerance is left; an empty ip= is rejected under both policies with no peer stored (tests and R1/R2). AC6 rests on caller-supplied GitHub evidence of the qBittorrent steps, which I could not check myself. linter all and the focused ip tests pass. One minor, non-blocking finding about the ADR not naming malformed percent encoding explicitly.",
+  "findings": [
+    {
+      "severity": "Minor",
+      "location": "docs/adrs/20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md, Decision",
+      "description": "AC1 lists malformed percent encoding among the rejected forms. The Decision says 'Non-IP values (including DNS names) are rejected with a client-visible failure reason', which covers ip=%ZZ (it is not an IP literal and the parser refuses it with 'malformed percent encoding or invalid UTF-8 for ip'), but the ADR never names percent encoding. Judged as covered, so AC1 passes. Remediation (optional, in a later ADR touch): add 'or malformed percent encoding' to the list of rejected forms; an amendment needs an Amendments entry under the ADR on amending ADRs."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/closed/3175-align-ip-adr-with-rejecting-code/ISSUE.md, Acceptance Criteria, AC6",
+      "description": "AC6 was ticked on evidence the caller read from GitHub (Test (Docker) (release) success on the heads of PR #3232 and PR #3248), not on a check the reviewer ran; the repository records no CI run link for it. Remediation: the caller confirms the two run links and keeps them in the progress-log entry that records this review."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "git diff 41edc6d49^1 41edc6d49 --stat and git diff b42c68f80^1 b42c68f80 --stat: PR #3232 changed http-core announce.rs (PeerIp::Empty joins PeerIp::Invalid -> PeerIpInvalid), axum-http-server lib.rs docs and contract tests, http-protocol Announce doc, configuration http_tracker.rs doc and migrate-v2-to-v3.md step 10; PR #3248 changed the ip ADR, the #2842 ADR inventory row and Amendments, docs/adrs/index.md, the axum crate notice and step 10. Scope matches the spec; repeated-ip wording points to #3234 (not scope creep, a statement of today's behavior).",
+    "linter all (TORRUST_GIT_HOOKS_LOG_DIR=.tmp), run before and after the checkbox edits: exit 0, 'All linters passed'.",
+    "cargo test -q -p torrust-tracker-http-core peer_ip: 25 passed; -p torrust-tracker-http-core external_ip: 7 passed; -p torrust-tracker-http-protocol peer_ip: 12 passed; -p torrust-tracker-axum-http-server peer_ip: 6 passed (contract tests incl. the empty-ip rows and the ipv4/ipv6 literal with overrides disabled); -p torrust-tracker-axum-http-server when_ip_is_absent: 3 passed. No failures.",
+    "grep -rniE 'silently|ignored|absent or empty' over docs/, packages/, src/ (excluding docs/issues/closed, docs/pr-reviews, drafts), filtered for ip: only historical statements (ip ADR Context in past tense, row A of Considered Alternatives unchanged, Decision history, Amendments entries) and the UDP ip field, which is out of scope.",
+    "AC1 PASS: ip ADR Decision states non-IP values and an empty ip= rejected with a client-visible failure reason, absent ip uses the resolved client address (connection IP, right-most X-Forwarded-For behind a reverse proxy, network.external_ip replacing a loopback address), a valid literal used with use_ip_from_query_string and rejected (PeerIpOverrideDisabled) without; Amendments entry dated 2026-12-11 names issue #3175. Minor finding on percent encoding not being named.",
+    "AC2 PASS: grep above; Context in past tense; row A unchanged with no marker (as the ADR on amending ADRs requires); closing paragraph past tense; crate notice, migration guide step 10, config and service doc-comments state the new behavior.",
+    "AC3 PASS: absent (it_should_select_the_connection_address_for_an_absent_peer_ip, the external_ip variant, contract a_*_client_uses_the_*_when_ip_is_absent), empty (it_should_reject_an_empty_peer_ip_under_any_override_policy; contract empty rows for both policies), literal on/off (it_should_select_a_literal_peer_ip_when_the_policy_allows_the_override, it_should_reject_a_literal_peer_ip_when_the_policy_disables_the_override, contract should_reject_a_valid_ipv4/ipv6_peer_ip_when_overrides_are_disabled), DNS name and invalid (it_should_reject_a_dns_name/an_invalid_peer_ip_under_any_override_policy, contract distinct-failure-reasons test), bad percent encoding (it_should_reject_malformed_encoding_or_invalid_utf8_in_the_peer_ip_parameter, contract %ZZ row).",
+    "AC4 PASS: #2842 ADR inventory row now reads 'The ip field has no tolerance left, the empty value included, so it has no row in the register of tolerances', with an Amendments entry of 2026-12-11, issue #3175.",
+    "AC7 PASS: the ip ADR has a 'Decision history' table with rows for 2024-10-02 (v3.0.0), 2026-07-16, 2026-08-18, 2026-11-14 and 2026-12-03 three times, each with Where, Why and Why it replaced the one before, plus 'What would change the decision again'.",
+    "AC5 PASS: select_peer_ip_with_policy maps PeerIp::Empty to PeerIpInvalid; unit test under both policies and contract tests under both policies assert 'The announce ip parameter must be an IPv4 or IPv6 literal'; manual R1 and R2 case 2 (M1a and M1b) show that failure reason and 'torrent not known' for the case's own info_hash, so no peer stored.",
+    "AC6 PASS (caller-supplied, not verified by the reviewer): .github/workflows/container.yaml lines 145-155 hold the three qbittorrent_e2e_runner steps (sqlite3, mysql, postgresql) of the Test (Docker) job. The caller reported from GitHub that job 'Test (Docker) (release)' concluded success with the three qBittorrent steps on PR #3232 head 194702abc (https://github.com/torrust/torrust-tracker/actions/runs/48853063058/job/150224694962) and on PR #3248 head 3c6218c90 (https://github.com/torrust/torrust-tracker/actions/runs/49257209648/job/151542739667), with Docker E2E of testing.yaml skipped. I had no GitHub access and could not open those runs.",
+    "General criteria PASS: linter all exit 0; focused tests pass; manual scenarios M1a and M1b recorded as R1 and R2 with commands, raw output and conclusions in manual-verification-evidence.md (plus RT1 red/green runs and the prose-first AAA review of the two added tests); criteria re-reviewed here; docs updated (ADR, index, crate notice, migration guide, doc-comments).",
+    "Completion review PASS: progress-log entry 2026-12-11 21:53 UTC compares the work with the plan, lists the deviations and explains why no implementation-retrospective.md is needed; the Implementation Completion Review section points to it.",
+    "Test design: the two added tests (it_should_reject_an_empty_peer_ip_under_any_override_policy, it_should_return_a_failure_response_for_an_empty_peer_ip_when_overrides_are_enabled) name one behavior, keep Arrange/Act/Assert visible, are deterministic, and their prose-first AAA review is recorded in the evidence file. Changed functions are short; select_peer_ip_with_policy is a single match.",
+    "Spec updates: ticked AC1-AC7, the five general criteria and the three checkpoints; Acceptance Verification table filled with PASS and evidence. No progress-log entry added (left to the caller)."
+  ]
+}
