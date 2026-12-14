@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-One row for each independent concern, from the inline comments of CodeRabbit review 6328135522 (round 1, F1 to F5) and from CodeRabbit's reply comment 4912152045 on the F5 thread (round 2, F6).
+One row for each independent concern, from the inline comments of CodeRabbit review 6328135522 (round 1, F1 to F5) and from CodeRabbit review 6329532374, a reply on the F5 thread (round 2, F6).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -123,10 +123,10 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 ### F6 - The regression test strategy still said the helper must not read past the limit
 
 - PR number: 3252
-- Source review ID: NA
+- Source review ID: 6329532374
 - Reviewer finding ID: NA
-- Source URL: https://github.com/torrust/torrust-tracker/pull/3252#discussion_r4912152045
-- Concern: After the AC1 fix, line 149 (Regression Test Strategy) still said the helper must not read past the limit, and the T2 row said the read stops past the limit, both conflicting with AC1, which lets the client read one byte further to detect the overflow.
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3252#pullrequestreview-6329532374
+- Concern: In its reply comment 4912152045 on the F5 thread (a reply is not a thread root, so the row cites its review), CodeRabbit noted that after the AC1 fix, line 149 (Regression Test Strategy) still said the helper must not read past the limit, and the T2 row said the read stops past the limit, both conflicting with AC1, which lets the client read one byte further to detect the overflow.
 - Solution: Both lines now say at most the limit's bytes are retained, the read stops at the first byte beyond the limit, and a body of exactly the limit is accepted.
 - Current-tree verification: `grep -n "past the limit" docs/issues/drafts/bounded-http-response-read/ISSUE.md` prints only the progress-log entry that quotes the old wording; the Regression Test Strategy and the T2 row carry the AC1 wording.
 - Resolution reference: docs(issues): [#3207] align the bounded HTTP read test strategy with AC1
