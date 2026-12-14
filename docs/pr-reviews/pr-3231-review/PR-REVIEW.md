@@ -61,7 +61,7 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 | F11 | review-finding:pr-3231-f11 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3231-f12 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 | F13 | review-finding:pr-3231-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
-| F14 | review-finding:pr-3231-f14 | da2ce7 | Suggestion | metadata | ORIGINAL | FOLLOW_UP | OPEN |
+| F14 | review-finding:pr-3231-f14 | da2ce7 | Suggestion | metadata | ORIGINAL | NO_ACTION | RESOLVED |
 | F15 | review-finding:pr-3231-f15 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3231-f16 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3231-f17 | coderabbitai[bot] | Minor | other | RE_RAISE_OF:F16 | NO_ACTION | SUPERSEDED |
@@ -246,9 +246,9 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - Concern: Decisions 3 to 9 cite only a session chat, which no reader can open.
 - Solution: A checkable source needs a comment by the maintainer on this pull request listing decisions 3 to 9; the agent cannot write it. The maintainer is asked; when the comment exists, the decision table cites its URL.
 - Current-tree verification: Read the decision table in Background: its source column cites the session chat only.
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893188291
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4911987911
 - Follow-up PR URL: NA
-- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893188291
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4911987911
 
 ### F15 - The REST address is not pinned independently
 
@@ -299,6 +299,7 @@ One row for each independent concern, from the reviews of `coderabbitai[bot]` (r
 - 2026-12-11 20:11 UTC - Correction (F16): the round 2 entry was rewritten in place. Its two branch commit ids were replaced by the commit subject "docs(pr-reviews): [PR 3231] record the round 1 reply" and by "that head", because the open-pull-request skill forbids a PR-branch commit id in a durable record. This supersedes the F11 correction's choice to keep the entry as written.
 - 2026-12-11 20:11 UTC - Round 4: `coderabbitai[bot]` review 6305709582 with two findings, F15 and F16, both fixed. Fixes and audit pushed (after "docs(pr-reviews): [PR 3231] audit review round 4"); replied on each thread and recorded the reply URLs.
 - 2026-12-11 20:18 UTC - Round 5: `coderabbitai[bot]` review 6305825442 is a follow-up on the F16 thread, recorded as F17 (re-raise, no change). The conflict between the process-pr-review and open-pull-request skills goes to the maintainer.
+- 2026-12-14 11:05 UTC - Correction (F14): the F14 detail entry above, written in round 3, says a maintainer comment on the pull request is needed and the decision table will cite its URL. On 2026-12-14 the maintainer decided otherwise, in the session chat, and asked for this docs PR to record it: git is the source of truth, so the decision table in `docs/issues/open/3254-peer-port-nonzero-domain-type/ISSUE.md` is the record of decisions 3 to 9, and a GitHub comment is at most a pointer. F14 is closed as NO_ACTION with that reason; the thread has the reply cited in the Reply URL field and is resolved. The maintainer's approval of this audit update is chat-only: the process-pr-review skill asks for a durable comment URL as long-term evidence, and merging this PR is the durable confirmation. The F14 detail entry is kept as written, apart from its Resolution reference and Reply URL, which now cite the new reply; the earlier reply is https://github.com/torrust/torrust-tracker/pull/3231#discussion_r4893188291.
 
 ## Completion Rules
 
