@@ -71,7 +71,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4919695357
 - Concern: The verification field of F1 said "Read the `Subissues` section", which tells the reader what to do instead of recording what was checked and found.
 - Solution: The field now records the `subIssues` result and what the section says after the fix.
-- Current-tree verification: Read the F1 entry of this record after the change.
+- Current-tree verification: The F1 entry of this record was read after the change: its verification field states the `subIssues` result of #2993 and what the EPIC's `Subissues` section says about finding 07, and contains no instruction to the reader.
 - Resolution reference: docs(pr-reviews): record the verification of F1 in the PR #3287 audit
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4919742189
