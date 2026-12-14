@@ -826,7 +826,7 @@ async fn should_return_the_list_of_previously_announced_peers() {
 
 /// Number of peers wanted, issue #3173 (decision D1): zero means zero peers. The announce is still processed, so the
 /// swarm counts include the announcing peer. The UDP counterpart is
-/// `it_should_return_no_peers_when_the_client_wants_zero_peers` in `packages/udp-server/tests/server/contract.rs`.
+/// `it_should_return_no_peers_but_the_swarm_counts_when_the_client_wants_zero_peers` in `packages/udp-server/tests/server/contract.rs`.
 #[tokio::test]
 async fn should_return_no_peers_but_the_swarm_counts_when_numwant_is_zero() {
     logging::setup();
