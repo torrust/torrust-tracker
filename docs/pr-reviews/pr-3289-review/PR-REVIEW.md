@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 6340428656 (three inline comments each, all Minor).
+F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 6340428656, and F7 from CodeRabbit review 6340541075 (all Minor). CodeRabbit review 6340487046 holds only a reply on the F3 thread that says V4 addresses F3; it has no finding.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -52,6 +52,7 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 | F4 | review-finding:pr-3289-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3289-f5 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | NO_ACTION | OPEN |
 | F6 | review-finding:pr-3289-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3289-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -101,7 +102,7 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4920924794
 - Concern: The diagnostic recorded process names and command lines, not states; an empty command line also fits an exited child that was not yet reaped, so the claim that children were caught between fork and exec is not shown. The same claim stood in the spec Findings and in V4 (two places).
-- Solution: Rewrote the three places to report only what was recorded: children of the test process were alive at every failure, and at one of the four failures of run B a child still carried the name of the forking test thread, which a process keeps only until its exec. The empty command lines are explicitly not evidence of a state.
+- Solution: Rewrote the three places to report only what was recorded: children of the test process were alive at every failure of run B, and the empty command lines are explicitly not evidence of a state. The first version of this fix still cited the one child named after the forking test thread as a pre-exec observation; review round 3 (F7) showed that it also had an empty command line and an unrecorded state, so that observation was removed too.
 - Current-tree verification: `git grep -n -E "between (.fork. and .exec.|fork and exec)" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test` finds nothing in the spec or the evidence; V4 states the one recorded observation and why the empty command lines prove nothing.
 - Resolution reference: docs(issues): [#3171] report only the child states the diagnostic recorded
 - Follow-up PR URL: N/A
@@ -133,12 +134,27 @@ F1-F3 come from CodeRabbit review 6340168295 and F4-F6 from CodeRabbit review 63
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4921030893
 
+### F7 - Do not treat the inherited name as evidence of a live pre-exec child
+
+- PR number: 3289
+- Source review ID: 6340541075
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3289#discussion_r4921019594
+- Concern: The `console::ci::e2` child recorded in run B also had an empty command line and its state was not recorded; an exited, unreaped child keeps its inherited name and has an empty command line, so the observation does not show a live child between fork and exec. V4 had qualified only the `sh` observations.
+- Solution: V4 and the spec Findings no longer present any recorded child as a child between fork and exec; they say the children seen show only that the tests were spawning processes, and that nothing recorded shows a child holding the socket. The support for the hypothesis is the mechanism and the control run that skips the tracker_checker tests.
+- Current-tree verification: `git grep -n "keeps only until its" -- docs/issues/open/3171-2392-flaky-udp-listener-release-test` finds nothing; V4 lists the children seen and says they are not evidence of a child between fork and exec.
+- Resolution reference: docs(issues): [#3171] do not present the inherited thread name as a live pre-exec child
+- Follow-up PR URL: N/A
+- Reply URL: REPLY_PENDING_F7
+
 ## Processing Log
 
 - 2026-12-14 21:49 UTC - Started audit. CodeRabbit submitted review 6340168295 on the head `docs(issues): [#3171] record the mutation and 1000-run rechecks of the cleanup tests` (earlier, its "review in progress" comment needed no action).
 - 2026-12-14 21:49 UTC - Committed the fixes for F1-F3, one commit each, locally; not yet pushed or replied.
 - 2026-12-14 21:52 UTC - Pushed the F1-F3 fixes and the audit, replied on the three threads (reply URLs in the detail entries). When checked after the replies, GitHub showed the three threads as resolved; this account was not the one that resolved them (`viewerCanResolve` is false for it).
 - 2026-12-14 22:05 UTC - CodeRabbit submitted review 6340428656 on the pushed head (F4-F6). Committed the F4 fix; the F6 fix is in this audit commit; F5 is NO_ACTION (see its detail entry).
+- 2026-12-14 22:14 UTC - Pushed the F4-F6 fixes and the audit and replied on the three threads (reply URLs in the detail entries). An earlier attempt to commit the audit failed on a markdownlint error and nothing of it was pushed; the replies were posted after the corrected push. The F5 reply first said this account could not resolve the thread; GitHub then showed `viewerCanResolve` true for it, so the reply was edited to say the thread is left open on purpose. The `viewerCanResolve` remark of the round 1 entry above is likewise not a reliable reason: only the first half (this account did not resolve F1-F3) is an observation.
+- 2026-12-14 22:14 UTC - CodeRabbit submitted review 6340487046 (a reply on the F3 thread, no finding) and review 6340541075 (F7). Committed the F7 fix. F7's reply and the resolution of F4 follow the push.
 
 ## Completion Rules
 
