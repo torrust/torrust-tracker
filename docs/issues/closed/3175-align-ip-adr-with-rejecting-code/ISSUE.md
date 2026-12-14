@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: in-progress
+status: done
 priority: p2
 epic: null
 github-issue: 3175
-spec-path: docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md
+spec-path: docs/issues/closed/3175-align-ip-adr-with-rejecting-code/ISSUE.md
 branch: "3175-align-ip-adr-with-rejecting-code-spec"
-related-pr: 3232
-last-updated-utc: "2026-12-11 23:07"
+related-pr: 3248
+last-updated-utc: "2026-12-14 10:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -27,7 +27,7 @@ semantic-links:
     - packages/http-core/src/services/announce.rs
     - packages/http-protocol/src/v1/services/peer_ip_resolver.rs
     - packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs
-    - docs/issues/open/3175-align-ip-adr-with-rejecting-code/manual-verification-evidence.md
+    - docs/issues/closed/3175-align-ip-adr-with-rejecting-code/manual-verification-evidence.md
     - packages/configuration/docs/migrate-v2-to-v3.md
     - docs/issues/closed/1987-add-config-option-to-use-ip-from-announce-query-string/ISSUE.md
 ---
@@ -431,14 +431,14 @@ final verification and commit.
 - [x] Spec reviewed and approved by user/maintainer (PR #3142, ACKs of the maintainer and da2ce7 at its last head)
 - [x] GitHub issue created and issue number added to this spec (#3175)
 - [x] Spec-only PR merged into `develop` before implementation (PR #3142, merged 2026-12-04)
-- [x] Implementation completed (PR 3232 and the T2 PR)
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Implementation completed (PR #3232, merge commit `41edc6d49`, and PR #3248, merge commit `b42c68f80`)
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks): the pre-commit and pre-push gates on every commit and push, and every CI check passing on the merged heads of PR #3232 and PR #3248
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -485,6 +485,7 @@ final verification and commit.
 - 2026-12-11 22:13 UTC - Claude Code (Claude Opus 5.5) - Review round 4 of PR #3248 (CodeRabbit, review 6307402018, F14): the first bullet of "What would change the decision again", in the Decision History here and in the `ip` ADR, no longer says that evidence of a client that sends an empty `ip=` restores the tolerance; it triggers a decision under rule 3 of the #2842 ADR (open-source clients only, weighed by use), and only a decision to restore it adds the register row and the history row. The third bullet points to the first and needs no change.
 - 2026-12-11 22:14 UTC - Claude Code (Claude Opus 5.5) - Correction to the entry above (F14): its commit changed only the bullet of the `ip` ADR; the same change to the first bullet here followed in the next commit. The two lists are not copies of each other (here the second bullet points to open question 5 and the first ends with "the history in the ADR"), so only the first bullet is changed in each.
 - 2026-12-11 23:07 UTC - Claude Code (Claude Opus 5.5) - Review round 5 of PR #3248 (da2ce7, review 6308037439, F17): R2's "Code under test" line names the base its `git diff` was read against, the branch rebased onto `develop` at the merge of #3223 (`d5d037a98`), and says that a later rebase onto `develop` at the merge of #3236 (`6d001485d`) brought the refusal of port 0 in `peer_from_request` (and, from #3226, a `map_or_default` rewrite in `routes.rs`). The port-0 refusal runs after the `ip` selection and every R2 announce sends `port=17000`, so R2's result stands. The entry of 21:54 UTC above states the round 3 wording that this extends. R2's raw output is unchanged.
+- 2026-12-14 10:50 UTC - Claude Code (Claude Opus 5.5) - PR #3248 merged on 2026-12-14 at 10:49 UTC (merge commit `b42c68f80`), which closed issue #3175 as completed; archived this spec to `docs/issues/closed/` with `status: done` and `related-pr: 3248`, repointed the live reference in the #3163 spec, and ticked the checkpoints that the record supports (implementation, automatic verification, spec progress, issue closed and spec moved). No task review (`review-task`) ran on this work, so the acceptance criteria, the acceptance-review and reviewer checkpoints and the completion-review checkpoint stay unticked for the task reviewer; the maintainer's ACKs and da2ce7's approvals of PR #3232 and PR #3248 are pull-request reviews, not that task review.
 
 ## Acceptance Criteria
 

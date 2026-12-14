@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md
-last-updated-utc: "2026-12-11 23:07"
+issue-spec: docs/issues/closed/3175-align-ip-adr-with-rejecting-code/ISSUE.md
+last-updated-utc: "2026-12-14 10:50"
 ---
 
 <!-- cspell:ignore badpercent hexbyte ipquery peerslee parametere literale disablede -->
