@@ -105,7 +105,6 @@ QUIC
 Quickstart
 RAII
 RDWR
-repeatede
 REUSEPORT
 RPIT
 RUSTDOCFLAGS
@@ -524,6 +523,7 @@ relitigating
 remerge
 reorganisation
 reorganising
+repeatede
 replacen
 repoint
 repointed
