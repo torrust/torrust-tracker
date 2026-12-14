@@ -432,7 +432,7 @@ final increment, before final verification, commit, or pull request.
 - [x] Open questions answered by the maintainer and recorded in the spec (2026-12-09)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Manual verification scenarios executed, or recorded as `DEFERRED`, in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -469,7 +469,7 @@ final increment, before final verification, commit, or pull request.
 - [ ] The UDP receive path (`packages/udp-server/src/server/receiver.rs`, `MAX_PACKET_SIZE`) is unchanged.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`, or are recorded there as `DEFERRED` with the maintainer's decision (added on 2026-12-14 for M3)
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
