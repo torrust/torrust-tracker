@@ -130,6 +130,201 @@ default is for everything else.
 2026-11-26T10:00:00.123456Z  INFO HTTP TRACKER: Started on: http://0.0.0.0:7070
 ```
 
+## The lifecycle logging convention
+
+The lines the tracker logs while it starts and stops follow one convention. The decisions and their
+reasons are in the ADR
+[Define the lifecycle logging convention](adrs/20261214173840_define_the_lifecycle_logging_convention.md);
+this section is the reference. A contributor who adds or changes a lifecycle line follows the skill
+`structured-runtime-logging`, updates the catalogue below and adds an entry to
+[Changes in 4.0.0](#changes-in-400) in the same pull request. Tests that match log text follow the ADR
+[Use explicit identifiers for test log assertions](adrs/20260826124959_use_explicit_identifiers_for_test_log_assertions.md).
+
+The convention describes the **target state**. A line or a name that the code does not log yet is
+marked with the sub-issue of [EPIC #2387](https://github.com/torrust/torrust-tracker/issues/2387)
+that implements it, written `SI-n`. Until that sub-issue merges, the code logs what the marked
+column "Today" says. The sub-issue that closes the EPIC (SI-23) removes the marks.
+
+Four rules apply to everything below:
+
+1. A value a tool may read is an event field, never only words in the message. A tool may match the
+   message of a catalogued line to select the line, never to read a value.
+2. Do not merge two lines when something can fail between the two moments they report: a crash
+   leaves the last reached state in the log.
+3. The better design is done before 4.0.0 even when it costs more.
+4. A decision keeps its alternatives where contributors find them (the ADR).
+
+### The four addresses
+
+A listener has four related values. They have one name each.
+
+| Value | Where it comes from | Example | Field | Can the port be `0`? |
+| ----- | ------------------- | ------- | ----- | -------------------- |
+| Configured bind address | `bind_address` in the configuration file | `0.0.0.0:0` | `bind_address` | yes |
+| Bound socket address | the operating system, after the bind | `0.0.0.0:41237` | none: it is inside `service_binding` | no |
+| Service binding | protocol and bound socket address, as a URL | `udp://0.0.0.0:41237` | `service_binding` | no |
+| Public URL | `public_url`, optional, in the configuration file | `https://tracker.example.com` | `public_url` | does not apply |
+
+`service_binding` is the only name for a bound listener, and it is logged with `service_role` and
+`instance_index`. `bind_address` appears only on lines logged before the bind. The health check API
+returns `service_binding`, `binding` and `public_url` for every service; that JSON is a public API
+and keeps its form.
+
+### Targets
+
+The `target` of a record names the component that wrote it. Lifecycle lines use a named target in
+uppercase with underscores, so an operator can list and filter on a short vocabulary instead of Rust
+module names.
+
+| Target | Used for | Today |
+| ------ | -------- | ----- |
+| `APPLICATION` | process lines: logging initialized, configuration loaded, signal handlers installed, shutting down, stopped | the module path of the source, or `torrust_tracker` (SI-5, SI-6) |
+| `JOB_MANAGER` | the job manager: jobs asked to stop, completed, failed or aborted | `torrust_tracker_lib::bootstrap::jobs::manager` (SI-5) |
+| `UDP_TRACKER` | UDP tracker services, their event listeners and the IP-ban cleanup job | `UDP TRACKER` (SI-6) |
+| `HTTP_TRACKER` | HTTP tracker services and their event listener | `HTTP TRACKER` (SI-6) |
+| `REST_API` | the REST API | `API` (SI-6) |
+| `HEALTH_CHECK_API` | the health check API | `HEALTH CHECK API` (SI-6) |
+| `UDP_CLIENT` | the UDP probes of the health check | `UDP CLIENT` (SI-6) |
+| `TRACKER_CORE` | the tracker core statistics listeners | `TRACKER_CORE` |
+| `SWARM_COORDINATION_REGISTRY` | the swarm coordination registry listener | `SWARM_COORDINATION_REGISTRY` |
+| `METRICS` | metrics registration (from the crate `torrust-metrics`) | `METRICS` |
+| one name for each periodic job (torrent cleanup, peers activity update) | the start, the stop and the work of the job | the module path of the source (SI-5) |
+
+Shared HTTP shutdown code (`torrust_tracker_axum_server::signals`) logs under the target of the
+service it stops. The records of kind `startup_failure`, `usage_error`, `help` and `panic` have the
+target `torrust_tracker` today; SI-6 decides whether they follow the rename to `APPLICATION` or are
+excluded explicitly. The string `torrust_tracker` is written by two constants, `PROCESS_LOG_TARGET`
+(`src/app.rs`) and `STANDALONE_TARGET` (`src/bootstrap/logging/record.rs`), and the rename must
+cover both.
+
+### Fields
+
+The canonical field names of lifecycle lines:
+
+| Field | Meaning |
+| ----- | ------- |
+| `service_role` | the kind of service: `udp_tracker`, `http_tracker`, `tracker_rest_api`, `health_check_api` |
+| `instance_index` | the position of the service in the configuration, starting at `0` |
+| `service_binding` | the URL of a bound listener, for example `udp://0.0.0.0:6969`, without a trailing slash and not quoted |
+| `bind_address` | the configured bind address, only on lines logged before the bind |
+| `public_url` | the public URL, when configured |
+| `job` | the name of a job, `<role>_<index>` for a service job (for example `udp_tracker_0`) |
+| `elapsed_in_ms` | a measured duration, an integer number of milliseconds |
+| `<key>_in_secs`, `<key>_in_ms` | a configured duration, under the name of its configuration key |
+| `exit_code`, `signal` | the exit code and the signal that ended the process (not reserved keys) |
+
+Today a few of these differ: `service_binding` carries a trailing slash on HTTP services (SI-7), the
+listener address is also logged as `local_addr`, `address` and `bind_addr` (SI-8), `service_role`
+and `service_binding` are quoted on some lines (SI-8), job names hold the configured address
+(SI-13), and `timeout_seconds`, `drain_timeout` and `latency_ms` are not in the `_in_<unit>` form
+(SI-9, SI-19).
+
+### Values
+
+- An address or a URL is an event field with its `Display` form, never `Debug` (no `Some(…)`, no
+  `{ … }` wrappers).
+- `service_binding` has no trailing slash, in every log line, request logs included.
+- A duration is a number and its unit is in the name: `_in_secs`, `_in_ms`. A measured duration is
+  `elapsed_in_ms`. Never `Debug` of a `Duration` (`15s`) and never only in the message.
+- A setting is logged once, as a field of the `Starting` line of its service.
+- A secret is masked (`***`).
+
+A field whose name clashes with a key of the record is renamed `field_<name>` (see
+[Record shape](#record-shape)); the formatter repeats the prefix until the key is free. The keys
+`timestamp`, `level`, `kind` and `target` are reserved, and the event's own `message` field is the
+record's `message`.
+
+### Spans
+
+A lifecycle span carries only the service identity, `service_role` and `instance_index`; every other
+argument is skipped (SI-12). **Known limitation:** the JSON record has no span fields, so an identity
+that only a span carries is not in the default output. The lifecycle lines therefore log
+`service_role` and `instance_index` as event fields. How the identity reaches lines logged by shared
+code inside a span is an open point of SI-12.
+
+### Levels
+
+| Level | Meaning for a lifecycle line |
+| ----- | ---------------------------- |
+| `ERROR` | something failed and the outcome is wrong: the process exits with a non-zero code, or a configured service is not running |
+| `WARN` | the tracker continues correctly, but the operator should know |
+| `INFO` | a state change, at most once for each component and transition |
+| `DEBUG` | how a transition happened |
+| `TRACE` | one line per event |
+
+A clean start and a clean stop log no `WARN` and no `ERROR`, except the warnings of the next list.
+The level of request-handling logs is outside this convention (issue #1166).
+
+Warnings a clean run may log, because the configuration asks for them:
+
+| Warning | Target | Why it is allowed |
+| ------- | ------ | ----------------- |
+| `No services enabled in configuration` | `APPLICATION` (today the module path of `src/app.rs`) | the configuration enables no service, so the tracker idles |
+| `UDP connection ID validation is DISABLED for this listener. …` | `UDP_TRACKER` (today `UDP TRACKER`) | the operator set `connection_id_validation` to `Disabled` |
+| `Could not start UDP trackers while in private mode. UDP is not safe for private trackers!` | module path | a temporary entry: SI-3 rejects this configuration at startup and removes the line |
+
+The `WARN` that a tracker with usage statistics disabled used to log for every ignored event
+(`Ignoring … event from an unknown or metrics-disabled listener …`) no longer exists (issue #3031): a
+disabled listener is silent, and an unknown one is an `ERROR`.
+
+### Where the convention stops
+
+- **The empty-stdout rule applies to the tracker binary.** The `profiling` binary is outside the
+  output contract: the contract ADR says it "is a developer-only diagnostic harness and is excluded
+  from the normative scope of this contract", and the scope ADR says the contract "does not apply to
+  developer-only diagnostics: `profiling`, benchmarks, examples and tests". Moving its shutdown line
+  to tracing is a related consistency task (PR 3225), not an exception to a rule.
+- Open follow-ups that touch the log output and are not part of this convention: the container entry
+  script writes a `set -x` trace on stderr (#3125), the record shape of `tracker_client` (#3122) and a
+  crate shared by every program that writes the output contract (#3124).
+- The end-to-end run fails when the tracker container logs a `panic` record
+  (`logs_hold_a_panic` in `src/console/ci/e2e/tracker_container.rs`).
+
+## Catalogue of lifecycle lines
+
+The lines of a start and of a stop, as they are in the target state. All have `kind` `log`. "SI-n"
+marks a line or a change that the code does not have yet; the full map from the lines of today to
+these lines, with the source of each, is the inventory
+[lifecycle-log-inventory.md](issues/open/2387-review-tracker-lifecycle-logs/lifecycle-log-inventory.md)
+(it moves to `docs/issues/closed/` when the EPIC closes).
+
+### Start
+
+| Target | Level | Message | Fields | When | Status |
+| ------ | ----- | ------- | ------ | ---- | ------ |
+| `APPLICATION` | INFO | `Starting Torrust Tracker` | `version`, `git_commit`, `build_profile`, `pid`, `run_id` | the first line | SI-16 |
+| `APPLICATION` | INFO | `Logging initialized` | none | the logging is installed | logged today with the module path as target (SI-5) |
+| `APPLICATION` | INFO | `Loading base configuration from explicit configuration file` and the two `Loading extra configuration …` lines | `path` | the configuration is read | today, with the module path as target (SI-5) |
+| `APPLICATION` | INFO | `Loaded configuration` | `configuration` (compact JSON, secrets masked) | the configuration is valid | SI-15 (today `Configuration:` and about 110 lines of JSON) |
+| `APPLICATION` | INFO | `Enabled services` | `udp_trackers`, `http_trackers`, `rest_api`, `health_check_api`, `database_driver`, `private`, `listed` | after the configuration line | SI-15 |
+| `METRICS` | INFO | `Registered metrics` | `counters`, `gauges` | the metrics are registered | SI-21 (today 28 lines from `torrust-metrics`) |
+| `SWARM_COORDINATION_REGISTRY`, `TRACKER_CORE`, `UDP_TRACKER`, `HTTP_TRACKER` | INFO | `Starting … event listener` | `enabled_instances`, `disabled_instances` on the statistics listeners | each listener starts | logged today |
+| `UDP_TRACKER`, `HTTP_TRACKER`, `REST_API`, `HEALTH_CHECK_API` | INFO | `Starting <service>` | `service_role`, `instance_index`, `bind_address`, the service's settings | before the bind | SI-10 |
+| the same four | INFO | `Bound <service> socket` | `service_role`, `instance_index`, `service_binding` | the bind succeeded | SI-10 |
+| the same four | INFO | `Started <service>` | `service_role`, `instance_index`, `service_binding`, `public_url` when configured | the service is registered in the `Registar` and visible to the health check | today logged before the registration, with `Starting on:` and `Started on:` text lines (SI-10, SI-11) |
+| `UDP_TRACKER`, `HTTP_TRACKER`, `REST_API`, `HEALTH_CHECK_API` | WARN | the allowed warnings above | | when the configuration asks for them | logged today |
+| the periodic jobs | INFO | `Starting <job>` | the interval in `_in_secs` | each job starts | SI-5, SI-10 |
+| `APPLICATION` | INFO | `Tracker shutdown signal handlers installed.` | none | the handlers are installed | logged today (target SI-6) |
+| `APPLICATION` | INFO | `Tracker started` | `services`, `jobs`, `elapsed_in_ms` | every job has started | SI-17 |
+
+### Stop
+
+| Target | Level | Message | Fields | When | Status |
+| ------ | ----- | ------- | ------ | ---- | ------ |
+| `APPLICATION` | INFO | `Torrust tracker shutting down` | `signal` | a shutdown signal arrived | today the signal is inside the message and the target is `torrust_tracker` (SI-6) |
+| `JOB_MANAGER` | INFO | `Waiting for job to finish under the shared shutdown deadline` | `shutdown_deadline_in_secs` | the stop begins | today `timeout_seconds` (SI-9) |
+| `JOB_MANAGER` | INFO | `Requested the job to stop: it waits for no other job` | `job` | a job is asked to stop | logged today (SI-13 for the job name) |
+| `JOB_MANAGER` | DEBUG | `Job will be asked to stop after the jobs it waits for have completed`, `Requested the job to stop: every job it waited for has completed` | `job`, `waiting_for`, `last_completed_job` | how the stop is ordered | today INFO (SI-14) |
+| `UDP_TRACKER`, `HTTP_TRACKER`, `REST_API`, `HEALTH_CHECK_API` | INFO | the draining and closing lines of each service | `service_binding`, counts, `elapsed_in_ms` | each service stops | logged today; the `!! … !!` sentences and the `Debug` durations change with SI-9 and SI-14 |
+| listeners | INFO | `Received cancellation request, draining …` and `Event listener drained its queue after cancellation` | `listener`, `outcome`, `processed`, `lost_to_lag` | each listener stops | logged today |
+| `JOB_MANAGER` | INFO | `Job completed after cooperative cancellation` | `job`, `elapsed_in_ms` | a job ended | logged today without the duration (SI-18) |
+| `JOB_MANAGER` | ERROR | `Job reported a failure`, `Job panicked`, `Job was aborted after the shutdown deadline` | `job`, `error` or `message`, `elapsed_in_ms` | a job ended wrongly: the process exits `1` | today WARN (SI-14, SI-18) |
+| `APPLICATION` | INFO | `Tracker stopped` | `outcome`, `signal`, `jobs_completed`, `jobs_failed`, `jobs_aborted`, `elapsed_in_ms`, `exit_code` | the last line of a clean stop | SI-18 (today `Torrust tracker successfully shutdown.`) |
+| `APPLICATION` | ERROR | `Tracker stopped` with `outcome=incomplete` and the names of the jobs that failed or were aborted | as above | the last line of an incomplete stop | SI-18 (today `Torrust tracker shutdown was incomplete: …` with `incomplete_components`) |
+
+A startup that fails does not log a lifecycle line: it writes a `startup_failure` record and exits
+with `1` or `2` (see [Exit codes](#exit-codes)).
+
 ## Changes in 4.0.0
 
 Operators upgrading from 3.x should check these points:
@@ -149,3 +344,37 @@ Operators upgrading from 3.x should check these points:
    `logging::setup` of the configuration crate must install its own subscriber; see the
    section "The configuration crate no longer installs a subscriber" of
    `packages/configuration/docs/migrate-v2-to-v3.md`.
+8. **A tracker with usage statistics disabled no longer logs a `WARN` for every event** (issue
+   #3031). The statistics listeners of the UDP and HTTP trackers ignore the events of a listener
+   whose `tracker_usage_statistics` is `false` without a log line (`TRACE` at most). An event from a
+   listener the policy does not know is an `ERROR` with `service_role` and `instance_index`. The
+   start lines of the listeners carry `enabled_instances` and `disabled_instances`, and the
+   `Starting` lines of the services carry `tracker_usage_statistics`. A filter or an alert on the
+   old warning matches nothing.
+9. **The `DEBUG` lines of the UDP core announce and scrape services have the target `UDP TRACKER`**
+   (issue #3060). They had the module path of their source; a filter on `UDP TRACKER` now shows
+   them at `debug`.
+
+### Changes announced for later in 4.0.0
+
+The [convention](#the-lifecycle-logging-convention) describes names and lines that the code does
+not log yet. Each sub-issue of EPIC #2387 adds its entries here, in the pull request that changes the
+line, with the exact old and new text. The planned changes are:
+
+- targets: named targets on every lifecycle line (SI-5), then `UDP TRACKER`, `HTTP TRACKER`,
+  `HEALTH CHECK API`, `UDP CLIENT`, `API` and `torrust_tracker` renamed to `UDP_TRACKER`,
+  `HTTP_TRACKER`, `HEALTH_CHECK_API`, `UDP_CLIENT`, `REST_API` and `APPLICATION` (SI-6);
+- fields: `service_binding` without a trailing slash (SI-7), one listener identity field and no
+  `local_addr`, `address` or `bind_addr` (SI-8), durations as numbers with the unit in the name
+  (SI-9, SI-19), job names by role and index (SI-13);
+- lines: three state lines per service and no `Starting on:` or `Started on:` text (SI-10, SI-11),
+  identity-only spans (SI-12), one-line configuration and an `Enabled services` line (SI-15), a
+  build and run identity line (SI-16), `Tracker started` (SI-17), job stop durations and
+  `Tracker stopped` (SI-18), one metrics summary line (SI-21), `run_id` on every record (SI-22);
+- levels: failed, panicked and aborted jobs are `ERROR`, and the lines that say how the stop is
+  ordered are `DEBUG` (SI-14);
+- configuration: UDP trackers in private mode are rejected at startup (SI-3), and three duration
+  keys get a unit in their name (SI-4).
+
+There is no deprecation period: the old and the new names are never logged together (ADR
+[Define the lifecycle logging convention](adrs/20261214173840_define_the_lifecycle_logging_convention.md)).
