@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
 related-pr: 3262
-last-updated-utc: "2026-12-14 11:53"
+last-updated-utc: "2026-12-14 15:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -48,9 +48,10 @@ semantic-links:
 > starts with it. The analysis read the code; it did not run the tracker (see
 > [Review basis](#review-basis)).
 >
-> **This specification recommends and does not decide.** The decision is the maintainer's. The
-> [Open Questions](#open-questions-for-the-maintainer) list what he has to answer before the ADR
-> is written.
+> **Decided on 2026-12-14.** The maintainer answered the nine open questions; his answers are in
+> [Maintainer Decisions](#maintainer-decisions-2026-12-14). The options, the recommendation and the
+> open questions below are kept as they were written before he answered. Where a decision differs
+> from the recommendation, the decision holds.
 
 ## Goal
 
@@ -298,6 +299,70 @@ code is not part of this issue, see [Scope](#scope)):
 | C2 | Two `ERROR` lines per poll | The `INFO` response line |
 | H4 | Two `ERROR` lines | One `ERROR` line (rule 8) |
 
+## Maintainer Decisions (2026-12-14)
+
+The maintainer answered the open questions one at a time in the session of this issue on
+2026-12-14. The numbers are those of [Open Questions](#open-questions-for-the-maintainer).
+
+### The principle
+
+Stated by the maintainer while answering question 5, condensed from his words:
+
+- The project does not promote using logs to capture data, at least by default: it has a
+  performance cost and a security cost (spam).
+- Logs are for operators to detect evident problems easily. Data is read from the metrics
+  endpoint; the deployer demo ships sample configurations for Prometheus and Grafana.
+- The information present in the logs must also be available in the metrics. Removing a log
+  record whose data is not available by other means reduces observability, which is crucial in
+  this project.
+- A line can move to `DEBUG` before its metric exists: an operator who needs the data changes the
+  level, and returns to a less verbose level once the metric is added.
+
+### The answers
+
+| Q | Decision | Differs from the recommendation? |
+| --- | --- | --- |
+| 1 | **Option D**: a client-caused refusal is logged at `DEBUG` and counted | No |
+| 2 | **Yes**: the UDP connection-id error (U1) goes from `WARN` to `DEBUG`. This reverses #1447 | No |
+| 3 | **Now**: the level goes down before the counters carry the reason. The missing metrics are listed in the ADR and covered by the follow-up drafts, and `docs/logging.md` ("Changes in 4.0.0") names the lines that moved and how to get them back | No |
+| 4 | **Yes**: a refusal by policy (torrent not whitelisted, key, API token) is logged at `DEBUG` like a malformed request. Reason: a visible line adds noise for operators and opens the door to spam. **Added requirement:** policy refusals get their own counters, because they help maintainers find bugs in the application | Adds the counters |
+| 5 | The access lines of the **HTTP tracker and the health check API go to `DEBUG` now**; their metrics (requests by status, latency) follow. The **REST API keeps its access lines at `INFO` only for a request that passed authentication**: they are the record of admin actions, which no counter can carry. A request with no token or a wrong token is a policy refusal (question 4) | **Yes.** The recommendation kept all three at `INFO` |
+| 6 | **Yes**: the per-request `WARN` lines that are not refusals (U7, U8) are in the ADR and are fixed in the UDP follow-up. Rule: a condition that repeats per request is reported as a state and a counter, not as a line per request. U7 goes to `DEBUG` (its counter exists); U8 goes to `DEBUG`, loses the payload and gets a counter. Whether one `WARN` at the state change (the ring first fills) replaces them is for the follow-up draft | No |
+| 7 | **Yes**: EPIC #2411 gets an inventory entry for log flooding (A9), added by this issue together with these answers | No |
+| 8 | This issue delivers **the plan and the ADR, not the code**, in this order: these answers; the runtime check M1; a draft EPIC with its sub-issue drafts; the ADR last. All code and counters go in the new EPIC. This issue is not the EPIC | **Yes.** The recommendation wrote the ADR before the drafts and named two follow-up issues |
+| 9 | **Yes, proceed** without waiting for `da2ce7`. He can review the pull requests | No |
+
+### What the decisions change in the recommendation
+
+- **Rule 1** ("`INFO`: ... the access line of a server that has one") now holds only for the REST
+  API, and only for an authenticated request.
+- **Rule 4** ("a refusal is counted") gains policy refusals as counters of their own.
+- **A new rule** comes from question 6: a condition that repeats per request is a state and a
+  counter.
+- **A new rule** comes from the principle: a line leaves the default output only if its data is,
+  or is planned to be, in the metrics; the ADR lists each metric still missing.
+- In the table "What the recommendation would change": rows H1 and C1 go to `DEBUG`; row A1 stays
+  `INFO` only after authentication; rows U7 and U8 go to `DEBUG`.
+- In "Tests that assert on log lines": tests that match an access line of the HTTP tracker or the
+  health check API were not counted there and have to be found by the Axum sub-issue.
+
+### Metrics that are missing today
+
+Each line that moves to `DEBUG` names the metric that carries its data. These do not exist yet:
+
+| Data | Lines that carry it today | Metric today |
+| --- | --- | --- |
+| The reason of a refused UDP request | U1, U2 | `udp_tracker_server_errors_total` has no reason label |
+| A refused HTTP tracker request, by reason | H1 (not visible there either) | None |
+| A policy refusal (not whitelisted, key, API token) | U2, U4, H2, A2 | None |
+| HTTP tracker requests by status, and latency | H1 | A request count only |
+| Health check API requests by status, and latency | C1 | None |
+| REST API requests by status, and latency | A1 | None |
+| A reply that could not be sent | U8 | None |
+
+The draft [`inbound-rejection-counter`](../../drafts/inbound-rejection-counter/ISSUE.md) covers
+malformed values only, so the new EPIC has to say which of these it owns and which that draft owns.
+
 ## Effects on Existing Documents and Tests
 
 ### Documents that defer to this issue
@@ -318,8 +383,9 @@ code is not part of this issue, see [Scope](#scope)):
 EPIC [#2411](../2411-spam-and-abuse-resistance/EPIC.md) (spam and abuse resistance) has no
 inventory entry for log flooding. **It should get one** (for example "A9: a refused request writes a
 log line, so a client controls the volume of the log", affected: UDP tracker mainly; status:
-confirmed by code reading at `8d788161f`, effect on disk not measured; mitigation: this issue). This
-issue does not edit that EPIC: it is Open Question 7.
+confirmed by code reading at `8d788161f`, effect on disk not measured; mitigation: this issue). When
+this was written it was Open Question 7; the maintainer said yes on 2026-12-14 and the entry was
+added as A9.
 
 ### Tests that assert on log lines
 
@@ -384,24 +450,30 @@ What could not be verified:
 
 ### In Scope
 
-- This specification: the inventory, the options, the recommendation and the open questions.
-- After the maintainer answers the open questions: a root ADR in `docs/adrs/` with the decision
-  (the eight rules above, as he changes them), its index row, the amendment of the one sentence in
-  rule 7 of the client error text ADR, and a short section on request levels in `docs/logging.md`.
-- Draft specifications for the code changes the ADR asks for (see T4).
+Set by decision 8. In this order:
+
+- This specification: the inventory, the options, the recommendation and the decisions.
+- The inventory entry for log flooding in EPIC #2411 (decision 7).
+- The runtime check of the inventory (scenario M1).
+- A draft EPIC in `docs/issues/drafts/` with its sub-issue drafts, for all the code and the
+  counters the decisions ask for. The GitHub issues are created after the maintainer approves the
+  drafts.
+- Last, a root ADR in `docs/adrs/` with the decisions as rules, its index row, the amendment of
+  the one sentence in rule 7 of the client error text ADR, and a section on request levels in
+  `docs/logging.md`. It is written after the drafts because writing them may change a rule; once
+  merged it is amended in place
+  ([`20261211161701`](../../../adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md)).
 
 ### Out of Scope
 
-- **Any code change, in this session and in this issue.** The level changes, the removal of
-  `err` on `authorize` and the test changes are follow-up issues (T4), as the inbound-values ADR
-  (#2842) did.
-- New counters. The HTTP refusal counter is the draft `inbound-rejection-counter`; the reason of a
-  UDP error as a label is the draft EPIC `generalize-error-events`.
+- **Any code change, in this issue.** The level changes, the removal of `err` on `authorize`, the
+  counters and the test changes belong to the new EPIC.
+- Being the EPIC: this issue closes when the ADR and the drafts are delivered.
 - The status codes of the REST API (`500` for the caller's mistake): issue #144, API v2.
 - Lifecycle lines: EPIC #2387.
 - A per-target log threshold (`trace_filter` is one level for the process).
 - Rate limiting of requests and banning: EPIC #2411.
-- Editing EPIC #2411, EPIC #3194 or the specification of #3205.
+- Editing EPIC #3194 or the specification of #3205.
 
 ## Architectural Decisions
 
@@ -434,11 +506,12 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | DONE | Write this specification | Inventory read at `8d788161f`; spec-only pull request |
-| T2 | TODO | Maintainer answers the open questions | Answers recorded in Decision History, with the date and where he gave them. Depends on T1 |
-| T3 | TODO | Write the ADR | The ADR file, its index row, the amended sentence in `20261125175726`, the `docs/logging.md` section; `linter all`. One pull request. Verified by reading each rule against the inventory rows. Depends on T2 |
-| T4 | TODO | Draft the follow-up specifications | Drafts in `docs/issues/drafts/` for: (a) the UDP tracker and `tracker-core` (U1 to U4, H2); (b) the request layers of the three Axum servers (A2 to A4, C2, H4). Each with its test changes. Verified by the maintainer's review of the drafts. Depends on T3 |
-| T5 | TODO | Tell the owners of the documents that defer | A line to the session or the specification of #3205, #1448 and the `inbound-rejection-counter` draft; the EPIC #2411 entry if Open Question 7 is "yes". Depends on T3 |
+| T1 | DONE | Write this specification | Inventory read at `8d788161f`; spec-only pull request 3262 |
+| T2 | DONE | Maintainer answers the open questions | Answered on 2026-12-14; recorded in [Maintainer Decisions](#maintainer-decisions-2026-12-14) and Decision History, with the A9 entry in EPIC #2411, in one pull request |
+| T3 | TODO | Run the inventory check (M1) | `manual-verification-evidence.md` with the commands and the records read; the inventory corrected where the run differs. Depends on T2 |
+| T4 | TODO | Draft the EPIC and its sub-issues | Drafts in `docs/issues/drafts/`: the EPIC; the UDP tracker and `tracker-core` (U1 to U4, U7, U8, H2); the request layers of the three Axum servers (H1, H4, A1 to A4, C1, C2); the counters of "Metrics that are missing today". Each with its test changes, and the order with EPIC #2387 SI-19 and the `inbound-rejection-counter` draft. Verified by the maintainer's review. Depends on T3 |
+| T5 | TODO | Write the ADR | The ADR file, its index row, the amended sentence in `20261125175726`, the `docs/logging.md` section; `linter all`. Reviewed together with the drafts of T4. Verified by reading each rule against the inventory rows. Depends on T4 |
+| T6 | TODO | Tell the owners of the documents that defer | A line to the session or the specification of #3205, #1448 and the `inbound-rejection-counter` draft. Depends on T5 |
 
 Strategy: progressive, because each step needs the maintainer's word on the one before it (the
 decision, then the ADR text, then the follow-up scopes).
@@ -448,10 +521,11 @@ decision, then the ADR text, then the follow-up scopes).
 | Task | Coherent change set | Commit policy |
 | --- | --- | --- |
 | T1 | This specification | One signed commit; review fixes in later commits |
-| T2 | Decision History rows | Commit with the progress-log entry |
-| T3 | The ADR, the index row, the amended sentence, the `docs/logging.md` section | One commit for the ADR and index; one for each other document |
+| T2 | The decisions in this specification; the A9 entry in EPIC #2411 | One commit for each file |
+| T3 | `manual-verification-evidence.md`, and inventory corrections if any | One commit for the evidence; one for corrections |
 | T4 | Each draft specification | One commit per draft |
-| T5 | No file of this repository changes, except the EPIC #2411 entry | Record in the progress log; commit the EPIC entry on its own |
+| T5 | The ADR, the index row, the amended sentence, the `docs/logging.md` section | One commit for the ADR and index; one for each other document |
+| T6 | No file of this repository changes | Record in the progress log |
 
 ## Progress Tracking
 
@@ -461,9 +535,10 @@ decision, then the ADR text, then the follow-up scopes).
 - [ ] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue exists (#1166, 2024-12-26)
 - [ ] Spec-only PR merged into `develop` before the ADR
-- [ ] Open questions answered and recorded
+- [x] Open questions answered and recorded
+- [ ] Inventory checked on a running tracker (M1)
+- [ ] EPIC and sub-issue specifications drafted
 - [ ] ADR written and merged
-- [ ] Follow-up specifications drafted
 - [ ] Automatic verification completed (`linter all`)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
@@ -475,16 +550,19 @@ decision, then the ADR text, then the follow-up scopes).
 
 - 2026-12-14 11:40 UTC - Claude Code (Claude Fable 5.2) - Wrote the specification: inventory of the four servers read at `develop` `8d788161f` (not run), seven options with a recommendation (D), effects on the documents that defer to #1166 and on the log tests, external evidence from opentracker, chihaya and aquatic, and the open questions. Found one log site the brief did not name: `#[instrument(err)]` on `WhitelistAuthorization::authorize`, which logs a whitelist refusal at `ERROR` for UDP and HTTP. - `packages/tracker-core/src/whitelist/authorization.rs:48`
 - 2026-12-14 11:53 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request 3262 from `josecelano-bot:1166-review-tracing-levels-spec`, with `Related to` issue 1166 and no closing keyword. - PR 3262
+- 2026-12-14 15:54 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's answers to the nine open questions (given one at a time in this session on 2026-12-14) in Maintainer Decisions and Decision History; changed the scope and the plan to decision 8 (runtime check, draft EPIC with sub-issues, ADR last); added entry A9 to EPIC 2411 (decision 7). The spec pull request 3262 has the maintainer's `ACK` on its head, so these changes are in a second pull request. - `docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md`
 
 ## Acceptance Criteria
 
-- [ ] AC1: The maintainer's answer to each open question is recorded in Decision History with its date.
+- [x] AC1: The maintainer's answer to each open question is recorded in Decision History with its date.
 - [ ] AC2: A root ADR states, for a request refused because of the client, for a failure inside the tracker and for an expected state, at which level each of the four servers logs it and whether it logs it at all; each rule names its reason and the alternatives of this specification it rejects.
 - [ ] AC3: Every row of the inventory (U1 to U10, H1 to H5, A1 to A4, C1 to C4) is either changed by a rule of the ADR, kept by a rule of the ADR, or named in the ADR as outside it.
 - [ ] AC4: Rule 7 of ADR `20261125175726` no longer defers to issue #1166: its sentence links the new ADR, with an amendment entry.
 - [ ] AC5: `docs/logging.md` says what each level means for a request and how to see the line of a refused request.
-- [ ] AC6: A draft specification exists for each code change the ADR asks for, with the tests it changes.
+- [ ] AC6: A draft EPIC exists with a draft sub-issue for each code change and each missing metric the decisions ask for, with the tests each one changes.
 - [ ] AC7: The owners of #3205, #1448 and the `inbound-rejection-counter` draft were told the decision, and the progress log records it.
+- [ ] AC8: EPIC #2411 has an inventory entry for log flooding.
+- [ ] AC9: The ADR lists every metric that is still missing for a line it moves out of the default output.
 - [ ] `linter all` exits with code `0`
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
@@ -508,8 +586,8 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 Notes:
 
-- M1 exists because this specification read the code and did not run it. It is the first step of
-  T3, not a later check.
+- M1 exists because this specification read the code and did not run it. It is task T3, before
+  the drafts and the ADR.
 - Record the toolchain (`rustc --version`) with the M1 commands.
 
 ### Disposable Verification Scripts
@@ -520,13 +598,15 @@ None planned. M1 is a handful of one-line commands recorded in the evidence file
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | |
+| AC1 | DONE | [Maintainer Decisions](#maintainer-decisions-2026-12-14); Decision History row of 2026-12-14 |
 | AC2 | TODO | |
 | AC3 | TODO | |
 | AC4 | TODO | |
 | AC5 | TODO | |
 | AC6 | TODO | |
 | AC7 | TODO | |
+| AC8 | DONE | Row A9 of `docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md` |
+| AC9 | TODO | |
 
 ## Risks and Trade-offs
 
@@ -550,7 +630,11 @@ None planned. M1 is a handful of one-line commands recorded in the evidence file
   API lines. Mitigation: the change is listed under "Changes in 4.0.0" in `docs/logging.md`.
 - **Two EPICs touch the same lines.** #2387 SI-19 renames `latency_ms` in the same three
   `TraceLayer` blocks the Axum follow-up changes. Mitigation: T4 names the order in its drafts.
-- **Assumption:** the maintainer's position of 2024 still holds. The recommendation follows it; if
+- **The interim at `DEBUG` becomes permanent.** Decision 3 lets a line leave the default output
+  before its metric exists. If the counters are never built, operators keep a tracker that needs
+  `debug` to show why requests are refused, and `debug` is all-or-nothing. Mitigation: the ADR lists
+  each missing metric (AC9) and the EPIC has a sub-issue for them.
+- **Assumption (confirmed on 2026-12-14):** the maintainer's position of 2024 still holds. The recommendation follows it; if
   he now prefers a visible line (option B or F), the inventory and the effects tables still apply
   and only the rules change.
 
@@ -562,8 +646,12 @@ None planned. M1 is a handful of one-line commands recorded in the evidence file
 | 2025-04-14 | Issues #1447 and #1448 | #1447: connection-id errors go to `WARN`. #1448: other UDP parse errors reported at `ERROR`, no decision | The demo tracker's log was flooded; `WARN` kept because the log was the main way to observe connection-id problems | #1447 done; #1448 open |
 | 2026-11-25 | ADR `20261125175726`, rule 7 | A failure inside the tracker writes one `ERROR` event with the request id; "bad requests and refusals keep their current logging. Their log levels are issue #1166" | Out of that ADR's scope | In force |
 | 2026-12-14 | Session of issue #3205 | The maintainer recalled a decision not to log client-caused errors; none was found recorded. He agreed that #1166 is settled as an ADR, specification first, in its own session, with no implementation | The decision exists only as a position; documents lean on it | This specification |
+| 2026-12-14 | Session of this issue, answers given one at a time | Option D for client-caused refusals, policy refusals included, with their own counters; the UDP connection-id error goes to `DEBUG`; levels go down now and the metrics follow; the access lines of the HTTP tracker and the health check API go to `DEBUG`, the REST API keeps `INFO` for authenticated requests only; U7 and U8 are in the ADR; EPIC #2411 gets entry A9; this issue delivers the plan (a draft EPIC with sub-issues) and the ADR last, no code; no wait for `da2ce7` | Logs are for detecting evident problems and metrics are for data; a line per request is noise for operators and an opening for spam; observability must not be reduced, so each moved line has, or gets, a metric | Decided. Details in [Maintainer Decisions](#maintainer-decisions-2026-12-14) |
 
 ## Open Questions for the Maintainer
+
+All nine were answered on 2026-12-14: see [Maintainer Decisions](#maintainer-decisions-2026-12-14).
+The questions and their recommendations are kept as asked.
 
 1. **Which option?** Recommended: D (`DEBUG` and count). The alternatives are in
    [Decision Options](#decision-options).
