@@ -77,10 +77,12 @@ LVJDMDAwMDAwMDAwMDAwMDAwMDE
 Laravel
 LoadTest
 Lphant
+MAXMULTISCRAPE
 MLKEM
 MSRV
 Mbps
 Mebibytes
+Multiscrape
 NOASSERTION
 NOCTTY
 NOGLOB
@@ -89,6 +91,7 @@ Naim
 Naur
 Norberg
 Oaep
+Olafvd
 Osmani
 PATHSPECS
 PEERFLAG

@@ -12,6 +12,8 @@ semantic-links:
 
 # Cap Scrape Info Hashes per Protocol, Each for Its Own Reason
 
+> Amended: see [Amendments](#amendments).
+
 - **Date**: 2026-10-05
 - **Issue**: [#2417](https://github.com/torrust/torrust-tracker/issues/2417)
 - **Spec**: [ISSUE.md](../issues/closed/2417-2411-verify-http-scrape-info-hash-limit/ISSUE.md)
@@ -102,3 +104,28 @@ tracked in the spam and abuse EPIC
 - [`packages/http-protocol/src/v1/requests/scrape.rs`](../../packages/http-protocol/src/v1/requests/scrape.rs): HTTP constant and parser cap
 - [`packages/udp-server/src/handlers/mod.rs`](../../packages/udp-server/src/handlers/mod.rs): passes the UDP cap to the parser
 - [`packages/tracker-core/src/scrape_handler.rs`](../../packages/tracker-core/src/scrape_handler.rs): uncapped domain handler
+
+## Amendments
+
+Entries are ordered oldest first. Each says what changed and why; the decision stands in every one.
+
+- 2026-12-11, [issue #3163](https://github.com/torrust/torrust-tracker/issues/3163): two changes.
+  - Decision 1 said "No log or metric records the truncation". That now holds only for UDP. On
+    HTTP the parser reports whether the request had more than 100 `info_hash` parameters
+    (`Scrape::truncated`), and the `TcpScrape` event carries the fact. Nothing counts it yet: the
+    counter `http_tracker_core_scrapes_truncated_total` is not implemented (issue #3163, task T7). The response is unchanged, so
+    the first negative consequence still holds: the client is not told. Why: the limit of 100 is
+    the tracker's own policy, and without a count nobody can tell whether real clients reach it.
+    UDP stays unrecorded because on Linux most of a longer datagram is never read (other platforms
+    are not verified).
+  - The Context presents the 1496-byte buffer as the reason for 74. The history in this
+    repository is the other way round: the literal 74 of BEP 15 came first (2021) and the buffer
+    was sized to 1496 bytes later (2022). No source records where the 74 of BEP 15 comes from;
+    `(1500 - 16) / 20 = 74` fits and is not confirmed. BEP 15 says "Up to about 74 torrents can be
+    scraped at once", which is a capacity and not a rule, so the UDP limit is an implementation
+    policy based on the conventional reading of that sentence. Decision 2 is unchanged: the value
+    is still computed from the packet size. The Context text is left as written. See the
+    [client evidence](../issues/open/3163-scrape-info-hash-cap-policy/client-evidence.md).
+
+  Both limits are now registered in the "Register of policy limits" of the
+  [tolerance ADR](20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md#register-of-policy-limits).

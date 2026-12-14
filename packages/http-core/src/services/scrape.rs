@@ -114,7 +114,8 @@ impl ScrapeService {
 
         let remote_client_addr = resolve_remote_client_addr(&self.reverse_proxy_mode, client_ip_sources)?;
 
-        self.send_event(remote_client_addr, server_service_binding.clone()).await;
+        self.send_event(remote_client_addr, server_service_binding.clone(), scrape_request.truncated)
+            .await;
 
         Ok(scrape_data)
     }
@@ -131,11 +132,12 @@ impl ScrapeService {
         false
     }
 
-    async fn send_event(&self, remote_client_addr: RemoteClientAddr, server_service_binding: ServiceBinding) {
+    async fn send_event(&self, remote_client_addr: RemoteClientAddr, server_service_binding: ServiceBinding, truncated: bool) {
         if let Some(http_stats_event_sender) = self.opt_http_stats_event_sender.as_deref() {
             let event = Event::TcpScrape {
                 connection: ConnectionContext::new(self.configuration_instance_id, remote_client_addr, server_service_binding)
                     .with_public_url(self.public_url.clone()),
+                truncated,
             };
 
             tracing::debug!("Sending TcpScrape event: {:?}", event);
@@ -376,7 +378,19 @@ mod tests {
     }
 
     fn scrape_request_for(info_hashes: Vec<InfoHash>) -> Scrape {
-        Scrape { info_hashes }
+        Scrape {
+            info_hashes,
+            truncated: false,
+        }
+    }
+
+    /// A request whose `info_hash` params were more than the limit, so the
+    /// parser kept only `info_hashes`.
+    fn truncated_scrape_request_for(info_hashes: Vec<InfoHash>) -> Scrape {
+        Scrape {
+            info_hashes,
+            truncated: true,
+        }
     }
 
     /// Client IP sources for a direct connection from `connection_ip`.
@@ -594,6 +608,59 @@ mod tests {
         assert!(result.is_ok(), "the scrape should succeed: {result:?}");
         let expected_event = Event::TcpScrape {
             connection: expected_connection(&fixture, ResolvedIp::FromSocketAddr(connection_ip)),
+            truncated: false,
+        };
+        assert_eq!(sender.events(), vec![expected_event]);
+    }
+
+    #[tokio::test]
+    async fn it_should_publish_in_the_scrape_event_that_the_request_was_truncated() {
+        // Arrange
+        let fixture = Fixture::new(&configuration::ephemeral_public());
+        let sender = RecordingSender::new();
+        let service = fixture.service(Some(sender.clone()));
+
+        // Act
+        let result = service
+            .handle_scrape(
+                &truncated_scrape_request_for(vec![sample_info_hash()]),
+                &direct_connection_from(localhost()),
+                &sample_server_service_binding(),
+                None,
+            )
+            .await;
+
+        // Assert
+        assert!(result.is_ok(), "the scrape should succeed: {result:?}");
+        let expected_event = Event::TcpScrape {
+            connection: expected_connection(&fixture, ResolvedIp::FromSocketAddr(localhost())),
+            truncated: true,
+        };
+        assert_eq!(sender.events(), vec![expected_event]);
+    }
+
+    #[tokio::test]
+    async fn it_should_publish_in_the_scrape_event_that_the_request_was_not_truncated() {
+        // Arrange
+        let fixture = Fixture::new(&configuration::ephemeral_public());
+        let sender = RecordingSender::new();
+        let service = fixture.service(Some(sender.clone()));
+
+        // Act
+        let result = service
+            .handle_scrape(
+                &scrape_request_for(vec![sample_info_hash()]),
+                &direct_connection_from(localhost()),
+                &sample_server_service_binding(),
+                None,
+            )
+            .await;
+
+        // Assert
+        assert!(result.is_ok(), "the scrape should succeed: {result:?}");
+        let expected_event = Event::TcpScrape {
+            connection: expected_connection(&fixture, ResolvedIp::FromSocketAddr(localhost())),
+            truncated: false,
         };
         assert_eq!(sender.events(), vec![expected_event]);
     }
@@ -619,6 +686,7 @@ mod tests {
         assert!(result.is_ok(), "the scrape should succeed: {result:?}");
         let expected_event = Event::TcpScrape {
             connection: expected_connection(&fixture, ResolvedIp::FromSocketAddr(localhost())),
+            truncated: false,
         };
         assert_eq!(sender.events(), vec![expected_event]);
     }
@@ -649,6 +717,7 @@ mod tests {
         assert!(result.is_ok(), "the scrape should succeed: {result:?}");
         let expected_event = Event::TcpScrape {
             connection: expected_connection(&fixture, ResolvedIp::FromSocketAddr(connection_ip)),
+            truncated: false,
         };
         assert_eq!(sender.events(), vec![expected_event]);
     }
@@ -679,6 +748,7 @@ mod tests {
         assert!(result.is_ok(), "the scrape should succeed: {result:?}");
         let expected_event = Event::TcpScrape {
             connection: expected_connection(&fixture, ResolvedIp::FromXForwardedFor(proxy_ip)),
+            truncated: false,
         };
         assert_eq!(sender.events(), vec![expected_event]);
     }
@@ -711,6 +781,7 @@ mod tests {
         let expected_event = Event::TcpScrape {
             connection: expected_connection(&fixture, ResolvedIp::FromSocketAddr(localhost()))
                 .with_public_url(Some("https://tracker.example.com/".to_string())),
+            truncated: false,
         };
         assert_eq!(sender.events(), vec![expected_event]);
     }

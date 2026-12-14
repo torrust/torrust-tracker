@@ -34,6 +34,9 @@ pub enum Event {
     },
     TcpScrape {
         connection: ConnectionContext,
+        /// Whether the request had more `info_hash` params than the tracker
+        /// serves in one scrape, so only the first ones were scraped.
+        truncated: bool,
     },
 }
 
