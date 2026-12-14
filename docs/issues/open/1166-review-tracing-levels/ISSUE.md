@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
 related-pr: 3262
-last-updated-utc: "2026-12-14 15:54"
+last-updated-utc: "2026-12-14 15:58"
 semantic-links:
   skill-links:
     - create-issue
@@ -85,7 +85,9 @@ Several documents already lean on a decision that does not exist (see
 ### Review basis
 
 - Code: `develop` at `8d788161f` (2026-12-14). Every row of the inventory was read in the file and
-  line it names. Nothing was run: the levels of two rows are confirmed by existing tests that assert
+  line it names. When the specification was written nothing had been run (the runtime check came
+  later the same day: rows U1, U2, U4, H1, H2, A1, A2, C1 and C2 were confirmed and row C5 was
+  found, see [manual-verification-evidence.md](manual-verification-evidence.md)): the levels of two rows are confirmed by existing tests that assert
   on the log line (named in the rows), the others are read from the code only.
 - The default threshold is `info` (`packages/configuration/src/v3_0_0/logging.rs`,
   `default_trace_filter`), so a line at `INFO` or above is written by a tracker with the default
@@ -162,6 +164,12 @@ It reads nothing from the client but the path, so it has no client-caused refusa
 | C2 | `packages/axum-health-check-api-server/src/server.rs:179` (`response`) and `:192` (`response failed`) | `ERROR`, twice | `503` while the tracker shuts down (`handlers.rs:30`), the only `5xx` it builds. It is the expected reply of a tracker that is stopping (issue #2697), and an orchestrator that polls it writes two `ERROR` lines per poll | lifecycle | None |
 | C3 | `packages/axum-health-check-api-server/src/handlers.rs:65` | `ERROR` | A probe job panicked or was cancelled | tracker | None |
 | C4 | `packages/axum-http-server/src/server.rs:334`, `packages/axum-rest-api-server/src/server.rs:273` | `WARN` | A probe could not reach its service | tracker or operator | None |
+
+Added by the runtime check of 2026-12-14 ([evidence](manual-verification-evidence.md)):
+
+| ID | Location | Level | Case | Cause | Counted |
+| --- | --- | --- | --- | --- | --- |
+| C5 | The access lines H1 and A1 of the probed servers | `INFO`, two per probed server | The health check API probes the HTTP tracker and the REST API over HTTP, so one poll of the health check writes six `INFO` records: two of its own and two on each probed server | lifecycle (the tracker's own probe) | None |
 
 #### Not in the inventory
 
@@ -508,7 +516,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- | --- |
 | T1 | DONE | Write this specification | Inventory read at `8d788161f`; spec-only pull request 3262 |
 | T2 | DONE | Maintainer answers the open questions | Answered on 2026-12-14; recorded in [Maintainer Decisions](#maintainer-decisions-2026-12-14) and Decision History, with the A9 entry in EPIC #2411, in one pull request |
-| T3 | TODO | Run the inventory check (M1) | `manual-verification-evidence.md` with the commands and the records read; the inventory corrected where the run differs. Depends on T2 |
+| T3 | DONE | Run the inventory check (M1) | Run on 2026-12-14: [manual-verification-evidence.md](manual-verification-evidence.md). Nine rows confirmed, none wrong, one row added (C5). Rows that need a fault or a load were not run |
 | T4 | TODO | Draft the EPIC and its sub-issues | Drafts in `docs/issues/drafts/`: the EPIC; the UDP tracker and `tracker-core` (U1 to U4, U7, U8, H2); the request layers of the three Axum servers (H1, H4, A1 to A4, C1, C2); the counters of "Metrics that are missing today". Each with its test changes, and the order with EPIC #2387 SI-19 and the `inbound-rejection-counter` draft. Verified by the maintainer's review. Depends on T3 |
 | T5 | TODO | Write the ADR | The ADR file, its index row, the amended sentence in `20261125175726`, the `docs/logging.md` section; `linter all`. Reviewed together with the drafts of T4. Verified by reading each rule against the inventory rows. Depends on T4 |
 | T6 | TODO | Tell the owners of the documents that defer | A line to the session or the specification of #3205, #1448 and the `inbound-rejection-counter` draft. Depends on T5 |
@@ -536,7 +544,7 @@ decision, then the ADR text, then the follow-up scopes).
 - [x] GitHub issue exists (#1166, 2024-12-26)
 - [ ] Spec-only PR merged into `develop` before the ADR
 - [x] Open questions answered and recorded
-- [ ] Inventory checked on a running tracker (M1)
+- [x] Inventory checked on a running tracker (M1)
 - [ ] EPIC and sub-issue specifications drafted
 - [ ] ADR written and merged
 - [ ] Automatic verification completed (`linter all`)
@@ -551,12 +559,13 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-14 11:40 UTC - Claude Code (Claude Fable 5.2) - Wrote the specification: inventory of the four servers read at `develop` `8d788161f` (not run), seven options with a recommendation (D), effects on the documents that defer to #1166 and on the log tests, external evidence from opentracker, chihaya and aquatic, and the open questions. Found one log site the brief did not name: `#[instrument(err)]` on `WhitelistAuthorization::authorize`, which logs a whitelist refusal at `ERROR` for UDP and HTTP. - `packages/tracker-core/src/whitelist/authorization.rs:48`
 - 2026-12-14 11:53 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request 3262 from `josecelano-bot:1166-review-tracing-levels-spec`, with `Related to` issue 1166 and no closing keyword. - PR 3262
 - 2026-12-14 15:54 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's answers to the nine open questions (given one at a time in this session on 2026-12-14) in Maintainer Decisions and Decision History; changed the scope and the plan to decision 8 (runtime check, draft EPIC with sub-issues, ADR last); added entry A9 to EPIC 2411 (decision 7). The spec pull request 3262 has the maintainer's `ACK` on its head, so these changes are in a second pull request. - `docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md`
+- 2026-12-14 15:58 UTC - Claude Code (Claude Fable 5.2) - Ran M1 on a tracker built from `develop` `8d788161f` with the default threshold: rows U1, U2, U4, H1, H2, A1, A2, C1 and C2 behave as the inventory says. Found row C5: one health check poll writes six `INFO` records, because its probes go through the access lines of the HTTP tracker and the REST API. T3 done. - `manual-verification-evidence.md` section V1
 
 ## Acceptance Criteria
 
 - [x] AC1: The maintainer's answer to each open question is recorded in Decision History with its date.
 - [ ] AC2: A root ADR states, for a request refused because of the client, for a failure inside the tracker and for an expected state, at which level each of the four servers logs it and whether it logs it at all; each rule names its reason and the alternatives of this specification it rejects.
-- [ ] AC3: Every row of the inventory (U1 to U10, H1 to H5, A1 to A4, C1 to C4) is either changed by a rule of the ADR, kept by a rule of the ADR, or named in the ADR as outside it.
+- [ ] AC3: Every row of the inventory (U1 to U10, H1 to H5, A1 to A4, C1 to C5) is either changed by a rule of the ADR, kept by a rule of the ADR, or named in the ADR as outside it.
 - [ ] AC4: Rule 7 of ADR `20261125175726` no longer defers to issue #1166: its sentence links the new ADR, with an amendment entry.
 - [ ] AC5: `docs/logging.md` says what each level means for a request and how to see the line of a refused request.
 - [ ] AC6: A draft EPIC exists with a draft sub-issue for each code change and each missing metric the decisions ask for, with the tests each one changes.
@@ -581,7 +590,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | The inventory matches the running tracker, before the ADR is written | Run the tracker from `develop` with the default configuration plus a listed (whitelist) mode; send with the tracker client or `nc`/`curl`: a UDP packet with an invalid action, a UDP announce with a zero connection id, a UDP and an HTTP announce for a torrent that is not whitelisted, an HTTP announce without `info_hash`, a REST API request without a token, a health check request while the tracker stops; read the JSON records | The level and the number of lines of rows U1, U2, U4, H1, H2, A2 and C2 are as the inventory says. A difference is recorded and the inventory corrected before T3 | TODO | `manual-verification-evidence.md` section V1 |
+| M1 | The inventory matches the running tracker, before the ADR is written | Run the tracker from `develop` with the default configuration plus a listed (whitelist) mode; send with the tracker client or `nc`/`curl`: a UDP packet with an invalid action, a UDP announce with a zero connection id, a UDP and an HTTP announce for a torrent that is not whitelisted, an HTTP announce without `info_hash`, a REST API request without a token, a health check request while the tracker stops; read the JSON records | The level and the number of lines of rows U1, U2, U4, H1, H2, A2 and C2 are as the inventory says. A difference is recorded and the inventory corrected before T3 | DONE | `manual-verification-evidence.md` section V1 |
 | M2 | The ADR covers the inventory | Read the merged ADR beside the inventory tables | Each row is changed, kept or excluded by name (AC3) | TODO | `manual-verification-evidence.md` section V2 |
 
 Notes:
@@ -592,7 +601,17 @@ Notes:
 
 ### Disposable Verification Scripts
 
-None planned. M1 is a handful of one-line commands recorded in the evidence file.
+One, written for M1: `evidence/m1-send-udp.py`, 20 lines of Python that send five UDP packets
+(an invalid action, a zero connection id, a connect, an announce for a torrent that is not
+whitelisted, an invalid announce event) and print the replies.
+
+- Why temporary automation and not a maintained Rust test: M1 checks what a running tracker writes
+  to its log today, once, before a decision; the maintained tests come with the code changes of the
+  new EPIC, which assert the new levels.
+- Why Python and not Rust: the tracker client builds only well-formed requests, so it cannot send
+  these packets; a Rust sender would need a crate and a build for 20 lines used once.
+- Owner and removal: this issue keeps it as evidence of the run; it is not run by any check and is
+  not to be reused as a test.
 
 ### Acceptance Verification
 
@@ -612,7 +631,8 @@ None planned. M1 is a handful of one-line commands recorded in the evidence file
 
 - **The inventory was read, not run.** A span or a layer may add or hide a line that the code
   reading missed (U4 was found that way: it is an attribute, not a log call). Mitigation: M1 before
-  the ADR.
+  the ADR. M1 ran on 2026-12-14 and confirmed the rows a plain request can reach; the rows that need
+  a fault or a load (U3, U5 to U10, H3 to H5, A3, A4, C3, C4) are still read-only.
 - **The operator loses the reason of a refusal at the default threshold.** The UDP counter has no
   reason label and the HTTP tracker counts no refusal. Mitigation: the reply tells the client the
   reason; the `DEBUG` line keeps everything; the counter drafts add the labels. The maintainer may
