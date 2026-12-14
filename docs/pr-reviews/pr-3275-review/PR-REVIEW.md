@@ -46,10 +46,10 @@ Round 1, on the head `docs(issues): [#3268] record the verification and the prog
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3275-f1 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3275-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3275-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3275-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3275-f1 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3275-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3275-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3275-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -64,7 +64,7 @@ Round 1, on the head `docs(issues): [#3268] record the verification and the prog
 - Current-tree verification: `sed -n 3p docs/issues/open/2387-review-tracker-lifecycle-logs/lifecycle-log-inventory.md` prints the `EPIC.md` path.
 - Resolution reference: docs(issues): [#3268] correct the inventory, the verification evidence and the catalogue after review round 1
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3275#discussion_r4917727745
 
 ### F2 - The inventory omits the UDP bind DEBUG lines
 
@@ -77,7 +77,7 @@ Round 1, on the head `docs(issues): [#3268] record the verification and the prog
 - Current-tree verification: `grep -n 'UdpSocket::bind' docs/issues/open/2387-review-tracker-lifecycle-logs/lifecycle-log-inventory.md` shows the two rows; `grep -n 'bound_socket.rs:3' packages/udp-server/src/server/bound_socket.rs` lines 33 and 39 hold the two calls.
 - Resolution reference: docs(issues): [#3268] correct the inventory, the verification evidence and the catalogue after review round 1
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3275#discussion_r4917728248
 
 ### F3 - The sample count and line references of V1 are wrong
 
@@ -90,7 +90,7 @@ Round 1, on the head `docs(issues): [#3268] record the verification and the prog
 - Current-tree verification: A script listing the lines that match `^20\d\d-` prints 142 and maps the ten indices to the file lines 159, 170, 181, 200, 211, 217, 247, 255, 262 and 283.
 - Resolution reference: docs(issues): [#3268] correct the inventory, the verification evidence and the catalogue after review round 1
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3275#discussion_r4917728776
 
 ### F4 - The catalogue says a failed startup logs no lifecycle line
 
@@ -103,11 +103,12 @@ Round 1, on the head `docs(issues): [#3268] record the verification and the prog
 - Current-tree verification: `grep -n 'startup_failure. record and exits' docs/logging.md` shows the new text.
 - Resolution reference: docs(issues): [#3268] correct the inventory, the verification evidence and the catalogue after review round 1
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3275#discussion_r4917729202
 
 ## Processing Log
 
 - 2026-12-14 17:58 UTC - Started audit before the first reply. Review 6336427463 by `coderabbitai[bot]` has four inline findings (F1 to F4), all valid. Review 6336307261 by `claude[bot]` is not from a listed reviewer account, holds no finding and has no row.
+- 2026-12-14 18:01 UTC - Pushed the round 1 fixes (`docs(issues): [#3268] correct the inventory, the verification evidence and the catalogue after review round 1`), replied to F1 to F4, recorded the reply URLs and resolved the four threads. F1: the marker points at `EPIC.md` instead of the suggested `issue: #3268`, with the reason in the reply.
 
 ## Completion Rules
 
