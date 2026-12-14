@@ -21,7 +21,7 @@ Source: pull-request reviews and inline review threads for <PR_URL>.
 The PR author owns this tracked audit record. Reviewers, including repository review agents,
 deliver findings through GitHub and have no repository-artifact obligation.
 
-- Post-merge workflow approval: <DURABLE_GITHUB_COMMENT_URL_OR_NA>
+- Post-merge workflow approval: <N/A_OR_DISPOSITION_DATE_UTC_WHERE_GIVEN_AND_THE_MAINTAINERS_WORDS>
 
 <!-- Copied verbatim into each audit record. -->
 

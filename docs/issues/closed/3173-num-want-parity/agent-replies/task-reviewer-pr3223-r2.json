@@ -1,0 +1,86 @@
+{
+  "schema-version": 1,
+  "agent": "task-reviewer",
+  "model": "claude-opus-5-5",
+  "subject": "pr3223",
+  "round": 2,
+  "created-utc": "2026-12-14 10:24",
+  "verdict": "REVIEW_FAILED",
+  "summary": "REVIEW FAILED, on two defects in the close-up working tree, not on the implementation. The round 1 blocker is resolved in substance: implementation-retrospective.md exists in the folder-style spec, follows the template, and the completion review points to it and withdraws the earlier 'Not needed' with a reason. AC1 to AC9 still pass (round 1 evidence; no Rust source changed since, and the full pre-push suite passes on this tree). Two things block the commit as it stands: (1) linter all exits 1, because cspell rejects one word in the new retrospective (a British spelling of the adjective formed from Docker); (2) two new progress-log entries carry a literal '{now}' instead of a date -u time and sit out of order between the two 10:19 entries. Both are one-line fixes. Smaller points: the retrospective cites the process-pr-review post-merge rule for a decision taken before the merge and says the close-up 'resolves' a conflict it only records a position on; it lists 'red tests run before the fix, so the failing state is on record' as a success although the record on file was captured after the fix by restoring files (F3); review 6303976802 (da2ce7, pre-merge, one Nit) has no row in the PR 3223 audit while the retrospective disposes of its Nit; the round 1 code-level findings stay open by design. The M3 record in git is sufficient for the manual-scenario checklist item.",
+  "findings": [
+    {
+      "severity": "Blocker",
+      "location": "docs/issues/closed/3173-num-want-parity/implementation-retrospective.md:81",
+      "description": "linter all exits 1: cspell reports an unknown word on line 81, a British spelling of the adjective formed from Docker in the sentence about the qBittorrent end-to-end tests. Every other linter passes (markdown, lychee, yaml, toml, clippy, rustfmt, shellcheck). AGENTS.md rule 1 forbids a commit while linter all fails. Remediation: write 'Docker-based' or another wording cspell accepts; do not add a British spelling to project-words.txt just for this. Rerun linter all."
+    },
+    {
+      "severity": "Major",
+      "location": "docs/issues/closed/3173-num-want-parity/ISSUE.md, Progress Log, lines 423 and 424",
+      "description": "Two new progress-log entries begin with the literal placeholder '{now} UTC' instead of a time from date -u, and they sit between the two '2026-12-14 10:19 UTC' entries, so the log is neither factual nor chronological. Spec hygiene item 'Progress log includes meaningful, factual updates' fails. Remediation: replace each '{now}' with the time from date -u at the moment of writing (not an estimate), and order the entries by time; frontmatter last-updated-utc should then be the latest of them. Do not change the earlier entries."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/closed/3173-num-want-parity/implementation-retrospective.md, What Changed During Implementation, item 5",
+      "description": "The item says the post-merge rule of process-pr-review 'asked for the maintainer's approval as a GitHub comment URL' for the M3 decision and that 'This close-up pull request resolves it'. That rule (process-pr-review, 'When a review body, inline thread, or comment arrives after the pull request merged, or was still unprocessed when it merged') governs late PR review feedback; the M3 decision was taken in chat at or before 16:38 UTC on 2026-12-11, F19 arrived at 17:06 and was answered before the merge at 21:09 UTC. So no rule conflict about M3 is shown, and the close-up changes no skill, so it records a position rather than resolving anything. Remediation: reword the item to say the forge-source question was raised by da2ce7 (F19) and by the round 1 task review, and that the record is the spec in git; if the author still believes a skill conflicts with policy 9, say so to the maintainer instead of declaring it resolved."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/closed/3173-num-want-parity/implementation-retrospective.md, What Went Well, item 2",
+      "description": "Item 2 says the red tests 'were committed and run before the fix, so the failing state is on record (evidence/red-tests-before-the-fix.txt)'. The red tests were committed before the fix (7d0096016 at 13:08, fix e984511a6 at 13:10), but the record on file was produced after the fix by restoring four files to the red commit (73f129786 at 14:22, recaptured in 25f6329f8 at 15:18, header 'Captured: 2026-12-11 15:18 UTC'); the first record was not output of the committed tests (F3). Listing it as a success contradicts the same document's own lessons (item 2 and 3 of What Changed). Remediation: say the red tests were committed before the fix and that the failing state now on record was recaptured at that commit after review (F3, F12)."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/pr-reviews/pr-3223-review/PR-REVIEW.md (no entry); implementation-retrospective.md, Improvements item 5",
+      "description": "Review 6303976802 by da2ce7 (APPROVED, 2026-12-11 18:13 UTC, before the merge at 21:09) contains one Nit: commit 8dbb326b1 carries two independent fixes under a fix(http-protocol) subject. The audit's Findings and Processing Log end at round 6 (F19) and do not mention this review. The retrospective disposes of the Nit ('no action needed on the history'), which is a NO_ACTION without an audit row. By process-pr-review, feedback unprocessed at merge follows the post-merge workflow: read-only triage, ask the maintainer, record his approval as a durable comment URL, then normalize it into the audit. Remediation: report it to the maintainer in one line and follow his decision; do not add an audit row before that."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/closed/3173-num-want-parity/ISSUE.md, Workflow Checkpoints, 'Spec progress is up to date before each commit'",
+      "description": "Not verifiable in full, and there is counter-evidence, so it stays unticked: commit 8dbb326b1 (17:24 UTC) changed the V3 conclusion in manual-verification-evidence.md, but neither that file's last-updated-utc nor the spec's (both stayed '2026-12-11 16:38' until this close-up) moved, and the spec's progress log has no entry for round 6 (only the audit logs it). Remediation: leave the box unticked and add one dated progress-log line saying round 6 (F16 to F19) was logged only in the audit and the box stays open for that reason; or ask the maintainer whether to tick it."
+    },
+    {
+      "severity": "Minor",
+      "location": "packages/axum-http-server/tests/server/v1/contract/for_all_config_modes/receiving_an_announce_request.rs:829; tests/num_want_parity.rs:23; packages/tracker-core/src/announce_handler.rs; packages/http-core/src/services/announce.rs",
+      "description": "Still open from round 1 (deliberately not fixed in the close-up; recorded in the progress log as left to the maintainer). Line 829 still names the non-existent it_should_return_no_peers_when_the_client_wants_zero_peers; tests/num_want_parity.rs:23 still places the conversion tests in udp-core/src/services/announce.rs instead of peer_builder.rs; the tracker-core and http-core comments are as in round 1. Remediation: correct the comments in a follow-up (a GitHub issue if the maintainer accepts it)."
+    },
+    {
+      "severity": "Minor",
+      "location": "tests/num_want_parity.rs:156 and :175",
+      "description": "Still open from round 1: udp_verdict_for counts any UdpAnnounceError::InvalidAnnounceRequest and http_verdict any Announce::try_from error as Verdict::Refused, so a refusal for another field would satisfy the -2 and i32::MIN rows. Remediation: match FromRequestError::PeersWantedBelowDefault on UDP and ParseAnnounceQueryError::InvalidParam for numwant on HTTP, in a follow-up."
+    },
+    {
+      "severity": "Minor",
+      "location": "docs/issues/closed/3173-num-want-parity/ISSUE.md:320 (layer table, Delivery integration row); packages/udp-server/tests/server/contract.rs",
+      "description": "Still open from round 1: the row says the UDP -2 case returns an error packet 'and the peer is not registered', but the udp-server contract test checks only the error text; non-registration is proved in the udp-core service test and in V2. The progress log now states this, which records where it is proved, but the record of the test plan still does not. Remediation: one line in the record of the test plan (a docs-only change that would fit this close-up), or extend the contract test in a follow-up."
+    },
+    {
+      "severity": "Nit",
+      "location": "docs/issues/closed/3173-num-want-parity/implementation-retrospective.md, What Changed During Implementation, item 2",
+      "description": "F10 is grouped with 'statements that were true for one case and written for all', but its concern was a capture header claiming the mutation record kept lines as the red record did (the same kind as F3 and F12). The count of five matches the audit's own chain (F3, F10, F12, F15, F18). Remediation: optional, move F10 to the capture-header group."
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    "Round 1 findings re-checked against the working tree: completion review (Major) RESOLVED in substance by implementation-retrospective.md and the rewritten Implementation Completion Review bullet; M3 (Minor) RESOLVED, see the M3 item below; counterpart links, parity refusal matching, udp-server contract half: STILL OPEN (code-level, deliberately left, listed again); prose-first AAA: RESOLVED by Root Cause item 3 and Improvements item 3 of the retrospective (the round 1 reply holds what the reviewer checked instead); spec frontmatter and checkpoints: RESOLVED (status done, related-pr 3223, spec-path closed, last-updated-utc 2026-12-14 10:19), except the 'Spec progress' box (finding).",
+    "git status / git diff --cached -M: the spec folder, its evidence files and manual-verification-evidence.md are staged as pure renames from docs/issues/open/3173-num-want-parity to docs/issues/closed/3173-num-want-parity; git diff (unstaged) changes ISSUE.md (frontmatter, checkpoints, AC boxes, AC table, completion review, 4 new progress-log entries, no earlier entry rewritten), manual-verification-evidence.md (issue-spec path and last-updated-utc), and the specs of #3163 and #3205 (path and last-updated-utc); untracked: implementation-retrospective.md and agent-replies/.",
+    "grep -rn 'open/3173-num-want-parity' (excluding target, .git, .tmp): hits only in historical records (docs/pr-reviews/pr-3174-review, docs/pr-reviews/pr-3223-review), in the round 1 reply, and in ISSUE.md line 413 (a 2026-12-03 progress-log entry, history). No live reference left; the #3163 table row and the #3205 relative link point to closed/. Other mentions of #3173 (ADR, DEC-10, #3192 spec, #3169 spec) name the issue, not the path. Relative links in the moved files keep the same depth; lychee passes.",
+    "Retrospective facts checked: 'Not needed' was committed in 5b8a7b620 at 2026-12-11 13:20:11 UTC (matches); six rounds and the sixth at the maintainer's word match the audit's Findings intro and the 17:25 Processing Log entry; F3, F4, F10, F12, F15, F17, F18 descriptions match the audit entries (F17: offsets computed before the replacement, four characters off); qBittorrent e2e tests exist under src/console/ci/qbittorrent_e2e with HTTP and UDP announce URLs; 8dbb326b1 touches the axum crate docs, http-protocol test and manual-verification-evidence.md (matches Improvements item 5). False or misleading statements are listed as findings.",
+    "gh-bot api pulls/3223/reviews and issues/3223/comments (read-only): merge d5d037a98 at 2026-12-11 21:09 UTC; reviews after round 6: 6303976802 (da2ce7, APPROVED, 18:13 UTC, one Nit, not in the audit); ACK ffb9b117 by josecelano at 17:46 and 19:22 UTC and by da2ce7 at 18:13 UTC; da2ce7's review body says the maintainer's ACK 'accepts this head but states neither decision'. Issue #3173 is closed (2026-12-11 21:12 UTC).",
+    "M3 record and policy 9: review-task requires that each mandatory scenario of the task was executed against the finished artifact and recorded in manual-verification-evidence.md. M3, as reworded in commit 31ebc87a6, is executed and recorded (V3, recheck-udp.txt, recheck-aria2-stopped.txt), as round 1 found. The rewording itself is a change of the merged spec: it and the progress-log entry stating the maintainer's decision are in head ffb9b117, which the maintainer ACKed twice and which he merged. Under policy 9 that git record is the source of truth and is sufficient for the checklist item and for spec hygiene; review-task asks for no forge comment. Its limit is that the attribution to the maintainer is written by the agent and the ACK states the head, not the decision; that is a provenance note, not a gap in the evidence the checklist asks for.",
+    "TORRUST_GIT_HOOKS_LOG_DIR=.tmp linter all (2026-12-14 10:21 UTC, this working tree): exit 1; cspell: 1 issue, a British spelling of the adjective formed from Docker in implementation-retrospective.md:81; markdown, lychee, yaml, toml, clippy, rustfmt, shellcheck pass. Log under .tmp/.",
+    "TORRUST_GIT_HOOKS_LOG_DIR=.tmp ./contrib/dev-tools/git/hooks/pre-push.sh (same tree, HEAD 634d859f6, develop with d5d037a98 merged): exit 0, 6/6 steps PASS (nightly fmt, nightly check, nightly docs x2, workspace packaging, full stable test suite 1m 39s). This verifies the 'any pre-push checks' part of the Automatic verification checkpoint that round 1 could not. Log under .tmp/.",
+    "git diff 634d859f6 --stat -- packages src tests console: empty, so no Rust source differs from the merged state; round 1's cargo test runs and the full pre-push test suite above cover the touched packages.",
+    "Completion evidence (review-task steps 6 and 7): PASS in substance. The retrospective is lowercase, in the folder-style spec next to ISSUE.md, built from docs/templates/IMPLEMENTATION-RETROSPECTIVE.md with all sections, and records the M3 change, the over-claimed records, the late red run, the six rounds and the missing AAA record, with causes and improvements; the completion review links it; a dated progress-log entry (10:19) says when. Accuracy defects are listed as findings.",
+    "AC1 PASS: unchanged from round 1 (udp-core and udp-server zero-peers tests, axum should_return_no_peers_but_the_swarm_counts_when_numwant_is_zero, parity row 0, V2).",
+    "AC2 PASS: unchanged from round 1 (parity test an_absent_numwant_over_http_gives_the_same_answer_as_the_default_num_want_over_udp, peer_builder table, udp-server -1 test, V2).",
+    "AC3 PASS: unchanged from round 1 (peer_builder refusal table, message and error.rs text tests, udp-server contract test, udp-core non-registration test, event.rs bad-request mapping, V2).",
+    "AC4 PASS: unchanged from round 1 (parity rows 74, 75, i32::MAX give 74 on both; http-protocol u32::MAX parse and http-core only(u32::MAX) plus the existing cap test).",
+    "AC5 PASS: from_client_request absent (round 1 grep); peer_builder::peers_wanted fallible in udp-core.",
+    "AC6 PASS: tests/num_want_parity.rs as in round 1 (refusal matching is broad, Minor finding).",
+    "AC7 PASS: stale udp-server and axum docs fixed, PeersWanted docs, DEC-10 note present (grep shows the Note (issue #3173) in DECISIONS.md:240).",
+    "AC8 PASS: ADR inventory row line 167 and the 2026-12-11 Amendments entry line 249 present; no register row.",
+    "AC9 PASS: as round 1; some counterpart comments wrong (Minor finding, still open).",
+    "General ACs: linter all PASS for the implementation (round 1) but FAIL for the close-up tree (Blocker); relevant tests PASS (pre-push full suite); manual scenarios PASS (M1, M2, M3 as reworded); ACs re-reviewed PASS; docs updated PASS.",
+    "Checkboxes: the contributor ticked every AC box and the checkpoints in the close-up; each ticked box is consistent with round 1 and this round's evidence (pre-push now run). This reviewer ticked none in addition: the only unticked box, 'Spec progress is up to date before each commit', is not verified (finding)."
+  ]
+}

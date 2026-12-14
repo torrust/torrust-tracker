@@ -52,7 +52,7 @@
 //! [`left`](torrust_tracker_http_protocol::v1::requests::announce::Announce::left) | non-negative integer | The number of bytes pending to download. | No | `0` | `0`
 //! [`event`](torrust_tracker_http_protocol::v1::requests::announce::Announce::event) | positive integer | The event that triggered the `Announce` request: `started`, `completed`, `stopped` | No | `None` | `completed`
 //! [`compact`](torrust_tracker_http_protocol::v1::requests::announce::Announce::compact) | `0` or `1` | Whether the tracker should return a compact peer list. Compact by default per [BEP 23](https://www.bittorrent.org/beps/bep_0023.html). | No | `1` (compact) | `0`
-//! `numwant` | non-negative integer | The maximum number of peers you want in the reply. `0` asks for no peers. A value above the tracker limit (`max_peers_per_announce`) is capped, never refused, as long as it fits an unsigned 32-bit integer; a negative, non-integer or non-numeric value, or one above `4294967295`, is refused. If the parameter is repeated, only the first value is read and validated; later values are not read as numbers and are ignored, whatever number or text they hold, but the query as a whole must still be well formed (a later value such as `a=b`, or a bare `numwant` with no `=`, makes the query malformed and it is refused). | No | the tracker limit (`74` by default) | `50`
+//! `numwant` | non-negative integer | The maximum number of peers you want in the reply. `0` asks for no peers. A value above the tracker limit (`max_peers_per_announce`) is capped, never refused, as long as it fits an unsigned 32-bit integer; a negative, non-integer or non-numeric value, or one above `4294967295`, is refused. If the parameter is repeated, the request is refused with a failure reason that names it, whatever the values hold; the query as a whole must also be well formed (a value such as `a=b`, or a bare `numwant` with no `=`, makes the query malformed and it is refused). | No | the tracker limit (`74` by default) | `50`
 //!
 //! Refer to the [`Announce`](torrust_tracker_http_protocol::v1::requests::announce::Announce)
 //! request for more information about the parameters.
@@ -68,11 +68,21 @@
 //! > IPv4 or IPv6 literal, and the tracker uses it only when the HTTP tracker
 //! > sets `use_ip_from_query_string = true`; with the default (`false`) a valid
 //! > literal is rejected. An empty `ip=`, a DNS name and any other value that is
-//! > not an IP literal are always rejected. When the parameter is absent the
+//! > not an IP literal are rejected under either setting. A request that repeats
+//! > the parameter is refused as well (see the notice on repeated parameters
+//! > below). When the parameter is absent the
 //! > tracker uses the IP address of the peer that sent the request or the
 //! > right-most-ip in the `X-Forwarded-For` header if the tracker is behind a
-//! > reverse proxy, and replaces a loopback address with the listener's
-//! > `network.external_ip` when it is set.
+//! > reverse proxy; when that resolved address is a loopback address and the
+//! > listener sets `network.external_ip`, it uses `network.external_ip` instead.
+//!
+//! > **NOTICE**: an announce request that repeats a parameter the tracker reads
+//! > once (`info_hash`, `peer_id`, `port`, `uploaded`, `downloaded`, `left`,
+//! > `event`, `compact`, `numwant` and `ip`) is refused with a `failure reason`
+//! > that names the parameter and echoes no value, whether the values differ or
+//! > not (issue [#3234](https://github.com/torrust/torrust-tracker/issues/3234)).
+//! > A parameter the tracker does not read may repeat. A scrape request repeats
+//! > `info_hash` on purpose, one per torrent.
 //!
 //! > **NOTICE**: the maximum number of peers that the tracker can return per
 //! > announce response is controlled by the `max_peers_per_announce` field in
@@ -243,6 +253,9 @@
 //! > bounds the work of one request, not the total load. Defined by
 //! > [`MAX_SCRAPE_INFO_HASHES`](torrust_tracker_http_protocol::v1::requests::scrape::MAX_SCRAPE_INFO_HASHES);
 //! > see the [ADR](https://github.com/torrust/torrust-tracker/blob/develop/docs/adrs/20261005124222_cap_scrape_info_hashes_per_protocol.md).
+//! > The response does not say that it was truncated: it only has fewer
+//! > entries than the request asked for. The tracker records the fact in its
+//! > scrape event for the operator.
 //!
 //! **Sample response**
 //!

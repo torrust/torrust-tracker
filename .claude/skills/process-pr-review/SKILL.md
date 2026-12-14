@@ -3,7 +3,7 @@ name: process-pr-review
 description: "Process every pull-request review finding, from any reviewer, person or bot: fix, reply, record. Use when addressing PR review feedback, even after merge or on a replaced PR."
 metadata:
   author: torrust
-  version: "1.11"
+  version: "1.12"
   semantic-links:
     related-artifacts:
       - docs/issues/closed/2219-2003-unify-pr-review-processing/ISSUE.md
@@ -164,17 +164,20 @@ unprocessed when it merged:
 2. **Ask the maintainer.** Report the post-merge workflow gap and propose explicit dispositions: no
    action, audit-only recording, an existing issue/branch handoff, or a new follow-up branch and
    pull request. Obtain approval before choosing one. A pre-merge review-processing request does
-   not authorize post-merge remediation. Record approval as a durable GitHub issue or pull-request
-   comment URL in the original audit before any mutating action; chat-only approval is insufficient
-   as the long-term evidence for this gate. When this rule is introduced after an approved action
-   has already started, a retrospective approval record may be used only if it states the original
-   approval time and the durable comment's creation time. When the merged PR has no audit, the
-   durable comment alone satisfies this gate until the follow-up creates the audit (step 3).
+   not authorize post-merge remediation. The maintainer may give the approval wherever he works (the
+   session chat or a GitHub comment). Git is the source of truth (`AGENTS.md`, policy 9), so record the
+   approval in the repository: in the Ownership section of the original audit (or of the new audit,
+   step 3), in the first commit of the follow-up branch, with the chosen disposition, the date and
+   time from `date -u`, where it was given (`session chat`, or the URL of a comment he wrote) and his
+   words, not your paraphrase. Take no action outside the local branch (push, pull request, reply,
+   resolve) before that commit exists; a local branch and local commits are not outward actions. A
+   GitHub comment is optional: it may mirror the approval for readers of the pull request, and it is
+   never required and never the source.
 3. **Preserve the original audit.** Normalize every late finding into the merged PR's existing
    audit, including independently actionable review-body assertions. Use collision-safe audit IDs
    and retain reviewer-provided IDs in detail entries when reassigned. When the merged PR has no
    audit, the follow-up branch creates `docs/pr-reviews/pr-<PR_NUMBER>-review/PR-REVIEW.md` with
-   the approval comment URL in its Ownership section.
+   the approval record of step 2 in its Ownership section.
 4. **Implement only the approved follow-up.** Branch from the latest target branch, not from the
    merged PR head. Keep independent fixes and audit updates in coherent signed commits. Link the
    follow-up PR to the merged PR and to the issue that owns the remaining work; use issue-closing
@@ -188,7 +191,7 @@ unprocessed when it merged:
    addressed threads. Refresh GraphQL and record zero unresolved actionable threads.
 
 If the maintainer declines follow-up work, record `NO_ACTION` with the reason only when the
-maintainer approved that audit update. Do not silently turn a late review into a new project.
+maintainer approved that audit update, recorded as step 2 says. Do not silently turn a late review into a new project.
 
 ## Reviews on a Closed, Superseded Pull Request
 

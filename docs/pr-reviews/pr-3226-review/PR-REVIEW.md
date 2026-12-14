@@ -17,7 +17,7 @@ Source: pull-request reviews and inline review threads for https://github.com/to
 The PR author owns this tracked audit record. Reviewers, including repository review agents,
 deliver findings through GitHub and have no repository-artifact obligation.
 
-- Post-merge workflow approval: N/A
+- Post-merge workflow approval: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7696135117 (retrospective record: the follow-up started on 2026-12-11 at 21:35 UTC, the time of its first commit, without asking first; the maintainer's approval comment was created on 2026-12-14 at 10:52 UTC)
 
 ## Status Values
 
@@ -67,6 +67,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F21 | review-finding:pr-3226-f21 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F22 | review-finding:pr-3226-f22 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F23 | review-finding:pr-3226-f23 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F24 | review-finding:pr-3226-f24 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F25 | review-finding:pr-3226-f25 | da2ce7 | Minor | correctness | RE_RAISE_OF:F24 | FIXED | RESOLVED |
+| F26 | review-finding:pr-3226-f26 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -104,7 +107,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889098721
 - Concern: The verification plan requires the `msrv` job to be green on the pull request. The AC4 checkbox was ticked and its row said `DONE` on the evidence of a local check, while the row itself said the GitHub run was pending.
 - Solution: The AC4 checkbox is unticked and its row is `TODO`, stating that the job must still pass on the pull request. They change back only with the result of the GitHub run as evidence.
-- Current-tree verification: `grep -c '^- \[ \] AC4:' docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `1`; `grep -c '^| AC4   | TODO ' docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `1`.
+- Current-tree verification: The spec is now in `docs/issues/closed/`, and AC4 changed back as this Solution required, with the hosted run of the `msrv` job as evidence (section V5 of `manual-verification-evidence.md`): `grep -c '^- \[x\] AC4:' docs/issues/closed/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `1`; `grep -c '^| AC4   | DONE ' docs/issues/closed/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `1`.
 - Resolution reference: docs(issues): [#2183] reopen AC4 until the msrv job passes on the pull request
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4889268835
@@ -182,7 +185,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3226#pullrequestreview-6300433696
 - Concern: The review body lists a failed "Linked Issues check"; its explanation is in the reviewer's summary comment (https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7623503117). The description of GitHub issue #2183 still states a one-year window and calls a raise a breaking change, while this pull request implements a three-month window and says a raise is not breaking.
 - Solution: No change. The Git-tracked specification is the source of truth (`AGENTS.md`, "Repository records over GitHub"). It was amended to three months by maintainer decision and merged in PR #3218, and it states that a raise is not a semver-breaking change. The issue description predates that amendment; the contributor account cannot edit it, and the maintainer was told that it is out of date.
-- Current-tree verification: `grep -c 'at least three months before the day the pin is com' docs/issues/open/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `2`, and `grep -c 'not a semver-breaking change'` on the same file prints `1`; the progress-log entry of 2026-12-11 12:16 UTC in that file records the change of the window.
+- Current-tree verification: `grep -c 'at least three months before the day the pin is com' docs/issues/closed/2183-adopt-calendar-msrv-policy/ISSUE.md` prints `2`, and `grep -c 'not a semver-breaking change'` on the same file prints `1`; the progress-log entry of 2026-12-11 12:16 UTC in that file records the change of the window.
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7624091143
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7624091143
@@ -325,8 +328,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4890768105
 - Concern: If Cargo fails, for example because the registry is unreachable, `tee` still succeeds and the error text would be reported as the held list.
 - Solution: The Quick Reference and Step 2 set `pipefail` before the command and say to stop when it fails.
-- Current-tree verification: `grep -c '^set -o pipefail$' .claude/skills/update-dependencies/SKILL.md` prints `2`.
-- Resolution reference: docs: [#2183] stop on a failed held-list command and list manifest-pinned deferrals
+- Current-tree verification: `grep -c '^  set -eo pipefail$' .claude/skills/update-dependencies/SKILL.md` prints `3`: the options are now set inside a subshell in each block, the held-list block of Step 2 included.
+- Resolution reference: docs: [#2183] stop on a failed held-list command and list manifest-pinned deferrals; docs: [#2183] make the update-dependencies blocks stop on failure and describe a raise-only PR; docs: [#2183] run the update-dependencies commands in a subshell with their own prerequisites
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4890855231
 
@@ -369,6 +372,45 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4890856531
 
+### F24 - A failed first `cargo update` passes through `tee`
+
+- PR number: 3226
+- Source review ID: 6302849069
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4891003713
+- Concern: The held-list command had `pipefail`, but the first `cargo update` of the Quick Reference and of Step 2 did not. If it fails and the registry recovers before the dry run, `tee` hides the failure and the dry run on the stale lockfile lists ordinary updates as held by the MSRV floor.
+- Solution: In the Quick Reference and in Step 2 the update now runs in a subshell that first sets `set -eo pipefail`, so a failed update stops the block and a stale lockfile never reaches the dry run; the held-list block sets the same options itself. The first commit of the follow-up set `set -o pipefail` before the update; two later commits of the same pull request, after reviews on it, added `-e` and moved the commands into subshells. The fix is in pull request https://github.com/torrust/torrust-tracker/pull/3249, because the review arrived after the fifth round of fixes and the maintainer ACKed the head with the thread open (https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7632031144).
+- Current-tree verification: In `.claude/skills/update-dependencies/SKILL.md`, `awk '/^  set -eo pipefail$/{p=NR} /^  cargo update 2>&1 \| tee "\$UPDATE_OUTPUT"/{print p, NR}'` prints two pairs, one for the Quick Reference and one for Step 2, in which the first number is smaller than the second: in each block the options are set before the update.
+- Resolution reference: docs: [#2183] stop the update-dependencies workflow when the first cargo update fails; docs: [#2183] make the update-dependencies blocks stop on failure and describe a raise-only PR; docs: [#2183] run the update-dependencies commands in a subshell with their own prerequisites
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3249
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4894378410
+
+### F25 - The same point, raised by the second reviewer
+
+- PR number: 3226
+- Source review ID: 6303064659
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4891174472
+- Concern: `pipefail` is set after the first `cargo update` pipeline, so a failed update leaves `Cargo.lock` unchanged, the no-change exit applies, and the dry run on the stale lockfile lists every compatible update as held by the floor.
+- Solution: As for F24; the reviewer also asked to set it before the update of Step 2 and to stop when the update fails, which the same change does.
+- Current-tree verification: As for F24.
+- Resolution reference: docs: [#2183] stop the update-dependencies workflow when the first cargo update fails
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3249
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#discussion_r4894378738
+
+### F26 - An automated thread opened after the last commit has no reply or row
+
+- PR number: 3226
+- Source review ID: 6303064659
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3226#pullrequestreview-6303064659
+- Concern: Finding in the review body, with no thread: the CodeRabbit thread of F24 opened after the head's last commit and had no reply or row in this record.
+- Solution: F24 and F25 are recorded here and both threads are answered and resolved.
+- Current-tree verification: `grep -c '^| F2[456] ' docs/pr-reviews/pr-3226-review/PR-REVIEW.md` prints `3`.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7636021188
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7636021188
+
 ## Processing Log
 
 - 2026-12-11 14:45 UTC - Started audit. Review 6300299109 (`claude[bot]`, `COMMENTED`) has no inline comment, and its body only says that automated review is disabled for a pull request from a fork; it holds no request and no row. Review 6300433696 (`coderabbitai[bot]`, `COMMENTED`) has six inline findings and two more in its body; recorded as F1 to F8. Its body also lists a failed "Linked Issues check", explained in the reviewer's summary comment; recorded as F9. Pushed five fix commits in one push, then replied on the six threads and posted one conversation comment for F7 to F9 (14:45 UTC, GitHub `created_at`). A GraphQL refresh after the replies showed all six threads resolved; this account did not resolve them.
@@ -377,6 +419,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-11 15:39 UTC - Correction to the F14 entry: its verification said the first `grep` prints `2`; it prints `1`, because the sentence wraps in the Quick Reference. The entry now gives one command for each place.
 - 2026-12-11 16:30 UTC - Round 4. Review 6302336547 (`da2ce7`, `APPROVED`, on the head of round 3) has one inline finding and one more in its body, both Nits it calls non-blocking; recorded as F18 and F19. Its other body items are checks with no request. Pushed the one-line fix of this record, edited the description, replied on the thread, posted one conversation comment for F19, and pushed these rows in a push of their own. The reviewer's `ACK` comment names the head of round 3; the two pushes of this round moved the head after it.
 - 2026-12-11 16:47 UTC - Round 5. Review 6302563465 (`coderabbitai[bot]`, `COMMENTED`, on the head of round 4) has four inline findings and no finding in its body; recorded as F20 to F23. Pushed three fix commits in one push, replied on the four threads, and pushed this record in a push of its own. This is the fifth round of review fixes; the review loop stops here and a further round is the contributor's decision.
+- 2026-12-11 21:50 UTC - Close-out. After the merge of this pull request, the two threads left open at the merge (CodeRabbit review 6302849069 and `da2ce7` review 6303064659, both about `pipefail` before the first `cargo update`) and the body finding of review 6303064659 are recorded as F24 to F26. The maintainer had ACKed the head with those threads open, and five rounds of fixes had been used, so the fix went into the close-out pull request https://github.com/torrust/torrust-tracker/pull/3249. The replies were posted on the merged pull request after the push of that branch (GitHub `created_at` of the first reply), the two threads were resolved by this account, and the review body finding was answered in a conversation comment (21:50 UTC).
+- 2026-12-14 09:53 UTC - Correction, after review 6307907231 on the follow-up pull request https://github.com/torrust/torrust-tracker/pull/3249: four current-tree checks of this record no longer held at the head of that pull request. F24 counted an unindented `set -o pipefail` line that later commits moved into subshells (F25 refers to it), the held-list finding counted the same line, and two checks read the spec at its old `open/` path. Each now gives a check that holds, and F24's Solution and Resolution reference describe the fix as it stands. The F24 and F25 threads were resolved before the follow-up merged, while the skill asks for that after it merges; the fix and this record reach `develop` in the same merge.
+- 2026-12-14 10:52 UTC - Post-merge approval. The follow-up in https://github.com/torrust/torrust-tracker/pull/3249 started without the maintainer's approval, which the skill asks for before any change. After review 6307907231 pointed this out, the maintainer approved it in a durable comment (https://github.com/torrust/torrust-tracker/pull/3226#issuecomment-7696135117, GitHub `created_at` 2026-12-14 10:52 UTC), now in the Ownership section with the time the follow-up started.
 
 ## Completion Rules
 

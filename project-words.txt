@@ -77,10 +77,12 @@ LVJDMDAwMDAwMDAwMDAwMDAwMDE
 Laravel
 LoadTest
 Lphant
+MAXMULTISCRAPE
 MLKEM
 MSRV
 Mbps
 Mebibytes
+Multiscrape
 NOASSERTION
 NOCTTY
 NOGLOB
@@ -89,6 +91,7 @@ Naim
 Naur
 Norberg
 Oaep
+Olafvd
 Osmani
 PATHSPECS
 PEERFLAG
@@ -117,6 +120,7 @@ Ryzen
 SETPORT
 SHLVL
 SIEM
+SIGABRT
 SIGUSR
 SLSA
 SUBSESSIONS
@@ -198,6 +202,7 @@ bencoded
 bencoding
 beps
 bidirectionality
+bigbody
 biglybt
 binascii
 bindv6only
@@ -365,6 +370,7 @@ jdbe
 josecelano
 journalctl
 kallsyms
+kbytes
 kcachegrind
 kenorb
 kentbeck
@@ -520,6 +526,7 @@ relitigating
 remerge
 reorganisation
 reorganising
+repeatede
 replacen
 repoint
 repointed
@@ -603,6 +610,8 @@ strptime
 subissue
 subkey
 subsec
+subshell
+subshells
 substeps
 suffixless
 summarising
@@ -691,6 +700,7 @@ wakeup
 walkdir
 webpki
 webtorrent
+wfile
 whitespaces
 withf
 wordexp

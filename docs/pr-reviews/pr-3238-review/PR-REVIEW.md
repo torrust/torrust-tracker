@@ -153,6 +153,7 @@ One row for each independent concern, from the inline comments of da2ce7 review 
 - 2026-12-11 18:37 UTC - Review 6304341937 by da2ce7 (APPROVED at 1992598d2) with seven inline findings (F1 to F7), all read in full and verified against the current tree. The maintainer's ACK on 1992598d2 was already posted; the push of the fixes makes it stale, which the maintainer chose (fix now).
 - 2026-12-11 18:45 UTC - Round 1: the fixes for F1 to F7 were committed in one commit.
 - 2026-12-11 18:50 UTC - Round 1: the fix commit and the audit were pushed, F1 to F7 were replied to (reply URLs recorded) and their seven threads resolved.
+- 2026-12-11 19:27 UTC - Review 6305104200 by da2ce7 (APPROVED at 5798a3d96, no findings): the approval of the final head, after the seven findings of review 6304341937 were answered. The maintainer's ACK on the same head followed and PR 3238 was merged at 20:35 UTC.
 
 ## Completion Rules
 
