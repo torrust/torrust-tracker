@@ -8,8 +8,8 @@ epic: null
 github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
-related-pr: null
-last-updated-utc: "2026-12-14 11:40"
+related-pr: 3262
+last-updated-utc: "2026-12-14 11:53"
 semantic-links:
   skill-links:
     - create-issue
@@ -474,6 +474,7 @@ decision, then the ADR text, then the follow-up scopes).
 ### Progress Log
 
 - 2026-12-14 11:40 UTC - Claude Code (Claude Fable 5.2) - Wrote the specification: inventory of the four servers read at `develop` `8d788161f` (not run), seven options with a recommendation (D), effects on the documents that defer to #1166 and on the log tests, external evidence from opentracker, chihaya and aquatic, and the open questions. Found one log site the brief did not name: `#[instrument(err)]` on `WhitelistAuthorization::authorize`, which logs a whitelist refusal at `ERROR` for UDP and HTTP. - `packages/tracker-core/src/whitelist/authorization.rs:48`
+- 2026-12-14 11:53 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request 3262 from `josecelano-bot:1166-review-tracing-levels-spec`, with `Related to` issue 1166 and no closing keyword. - PR 3262
 
 ## Acceptance Criteria
 
