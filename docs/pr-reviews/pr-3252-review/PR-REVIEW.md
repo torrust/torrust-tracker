@@ -52,10 +52,10 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 | F4 | review-finding:pr-3252-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3252-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3252-f6 | coderabbitai[bot] | Minor | documentation | RE_RAISE_OF:F5 | FIXED | RESOLVED |
-| F7 | review-finding:pr-3252-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F8 | review-finding:pr-3252-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F9 | review-finding:pr-3252-f9 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F10 | review-finding:pr-3252-f10 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3252-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3252-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3252-f9 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3252-f10 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -148,7 +148,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: Out of Scope in the spec; `packages/rest-api-client/src/v1/client.rs` lines 215 and 225 read `response.text()` on the paths that handle non-success statuses (read at the current tree).
 - Resolution reference: docs(issues): [#3207] scope the status exclusion and the AC2 diagnostic change of the bounded HTTP read spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3252#discussion_r4913235593
 
 ### F8 - Q6 and AC2 disagreed on the diagnostic record
 
@@ -161,7 +161,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: AC2 and Q6 in the spec are consistent.
 - Resolution reference: docs(issues): [#3207] scope the status exclusion and the AC2 diagnostic change of the bounded HTTP read spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3252#discussion_r4913236163
 
 ### F9 - The audit said a planned test already runs
 
@@ -174,7 +174,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: The F3 detail entry of this record says "plans a test (T4, still TODO)"; the Implementation Plan row T4 reads TODO.
 - Resolution reference: docs(issues): [#3207] scope the status exclusion and the AC2 diagnostic change of the bounded HTTP read spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3252#discussion_r4913236861
 
 ### F10 - The audit had no Processing Log
 
@@ -187,7 +187,7 @@ One row for each independent concern, from the inline comments of CodeRabbit rev
 - Current-tree verification: The record ends with a `## Processing Log` section; commit times were read with `git log --format='%cI %h %s'`.
 - Resolution reference: docs(issues): [#3207] scope the status exclusion and the AC2 diagnostic change of the bounded HTTP read spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3252#discussion_r4913237454
 
 ## Processing Log
 
