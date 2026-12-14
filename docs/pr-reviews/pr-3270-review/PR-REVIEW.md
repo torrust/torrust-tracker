@@ -42,13 +42,17 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Round 1, on the head `docs(issues): [#3268] add issue specification for SI-2 of #2387`: CodeRabbit review 6334591140 (three inline threads, all fixed). The review of `claude[bot]` (2026-12-14 16:11 UTC) is not from a listed reviewer account and was not processed; the maintainer is told.
+Round 1, on the head `docs(issues): [#3268] add issue specification for SI-2 of #2387`: CodeRabbit review 6334591140 (three inline threads, all fixed). Review 6334476920 of `claude[bot]` (2026-12-14 16:11 UTC) is not from a listed reviewer account; its body says only that automated review is disabled for forks, so it holds no finding and has no row. The maintainer is told.
+
+Round 2, on the head `docs(pr-reviews): [#3268] record the replies of review round 1 of PR 3270`: CodeRabbit review 6334827366 (two inline threads, both fixed).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3270-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3270-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3270-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3270-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F5 | review-finding:pr-3270-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -91,10 +95,37 @@ Round 1, on the head `docs(issues): [#3268] add issue specification for SI-2 of 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3270#discussion_r4916245171
 
+### F4 - The collision rule omits the repeated prefix
+
+- PR number: 3270
+- Source review ID: 6334827366
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3270#discussion_r4916371721
+- Concern: The corrected reserved-key sentence said a clashing field becomes `field_<name>` but not that the prefix is repeated until the key is free (`field_field_kind` when `field_kind` is taken), as the code does (`src/bootstrap/logging/record.rs`, tests `it_should_prefix_the_field_that_is_recorded_second_when_two_fields_collide`).
+- Solution: The sentence says the prefix is repeated until the key is free and gives the `field_field_kind` example; the separate `message` rule is kept.
+- Current-tree verification: `grep -n 'Reserved record keys' docs/issues/open/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md` shows the sentence.
+- Resolution reference: docs(issues): [#3268] state the repeated prefix of the key collision rule and record the claude review without findings
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F5 - The audit excludes a review because of its author
+
+- PR number: 3270
+- Source review ID: 6334827366
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3270#discussion_r4916371746
+- Concern: The audit said review 6334476920 was not processed because its author is not a listed reviewer, but `process-pr-review` processes reviews from every author, and the review holds no findings.
+- Solution: The review was read: it says only that automated review is disabled for forks and holds no finding, so the audit records that result. The maintainer's session instruction that reviews from accounts outside the listed reviewers are not acted on, and are reported to him, is unchanged; here there was nothing to act on.
+- Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/3270/reviews/6334476920 --jq .body` prints the disabled-review notice and no finding.
+- Resolution reference: docs(issues): [#3268] state the repeated prefix of the key collision rule and record the claude review without findings
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-14 16:17 UTC - Started audit before the first reply. Review 6334591140 by `coderabbitai[bot]` has three inline findings (F1 to F3), all valid. Review by `claude[bot]` (2026-12-14 16:11 UTC) is not from a listed reviewer account and was not processed.
 - 2026-12-14 16:20 UTC - Pushed the round 1 fixes (`docs(issues): [#3268] correct the three lines of the SI-2 spec that review round 1 found stale`), replied to F1 to F3, recorded the reply URLs and resolved the three threads.
+- 2026-12-14 16:31 UTC - Round 2: CodeRabbit review 6334827366 on `docs(pr-reviews): [#3268] record the replies of review round 1 of PR 3270`, findings F4 and F5, both valid. Correction of the first entry above: review 6334476920 of `claude[bot]` was read and holds no finding (F5).
 
 ## Completion Rules
 
