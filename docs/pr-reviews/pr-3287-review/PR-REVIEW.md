@@ -84,7 +84,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4919695366
 - Concern: The F1 row was marked resolved while its reply URL was still a placeholder.
 - Solution: The review was posted on the commit that started the audit; the following commit had already replaced the placeholder with the reply URL.
-- Current-tree verification: The validation script reports one row and no failure before this round; `grep -c REPLY_URL` on this record prints 0.
+- Current-tree verification: Read the `Reply URL` field of F1: it holds the discussion URL of the reply on the F1 thread. The validation script, which checks that this reply is on the row's own thread, reported one row and no failure before this round.
 - Resolution reference: docs(pr-reviews): record the reply URL of the PR #3287 review
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4919742665
@@ -97,6 +97,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
   thread.
 - 2026-12-14 20:28 UTC - Second round: review 6338944024 by `coderabbitai[bot]` holds two findings, F2 and
   F3. Correction: the `Current-tree verification` field of F1 was rewritten in place for F2.
+- 2026-12-14 20:32 UTC - Correction: the `Current-tree verification` field of F3 was rewritten in place. It
+  cited a text search for the placeholder that this record itself matches, since the field
+  quoted the placeholder.
 
 ## Completion Rules
 
