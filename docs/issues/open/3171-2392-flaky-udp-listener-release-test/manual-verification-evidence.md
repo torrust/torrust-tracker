@@ -141,20 +141,33 @@ The failing runs that are not release-test failures (one in each of runs A and B
 
 #### Conclusion
 
-The holder is a child process started by a concurrent `tracker_checker` test in the same test
-binary. A child gets a copy of the parent's whole file-descriptor table when it is created
-(`fork`, or the `clone` that `posix_spawn` uses) and keeps it until `exec`, which closes the
-close-on-exec descriptors. When the child is created while the application's UDP socket (or the
-test's reservation socket) is open, the socket stays bound after the application closes its own
-descriptor, until the child reaches `exec`. Under load that takes up to tens of milliseconds, and
-the test rebinds inside that window.
+The holder is, most likely, a child process started by a concurrent `tracker_checker` test in the
+same test binary. This is a strongly supported hypothesis, not a direct observation: no run
+matched the socket's inode to a process at the failing bind, because the holder let go within
+less than a millisecond, before any scan could read it (run B's first poll already found the
+address free, and two of its reports have no inode at all).
 
-The application releases its listener in time: its own process never held the socket at the
-failure. Hypothesis (b), a late release by the application, is ruled out. Hypothesis (a) is
-confirmed in a form the spec did not name: the address is not taken by another socket but kept
-alive by a descriptor copy in another test's child process. The rate drop from about 2.3% to 0 in
-500 runs when those tests are skipped (at 2.3%, zero in 500 has a probability of about `e^-11.5`)
-confirms the cause.
+What supports it:
+
+- A child gets a copy of the parent's whole file-descriptor table when it is created (`fork`, or
+  the `clone` that `posix_spawn` uses) and keeps it until `exec`, which closes the close-on-exec
+  descriptors. A socket open at that moment stays bound after its owner closes its own descriptor,
+  until the child reaches `exec`. Under load that can take milliseconds.
+- At every release-test failure of run B, children of the test process were alive, some caught
+  between `fork` and `exec` (the `sh` with an empty command line, and one still named after the
+  forking test thread).
+- The address was never held by this process itself in the scans of runs A and B, and was free
+  again within 0.3 ms to 120 ms.
+- Run C: 0 failures in 500 runs of the same binary with the 20 `tracker_checker` tests skipped,
+  where the rebind is immediate (no polling), against about 2.3% with them (at 2.3%, zero in 500
+  has a probability of about `e^-11.5`).
+
+What it does not exclude: skipping those tests also lowers the concurrent load, so run C cannot
+tell a child's inherited descriptor from a late release of the application that only appears
+under heavy load. The decision recorded in the spec does not depend on the difference: the tests
+that replace the rebind assert the application's own cleanup (V5), which is the property that
+matters whichever of the two it was, and the late-release alternative stays covered by the
+tests of the UDP server and its job.
 
 ### V5 - T2 to T4: the tests of the abandoned startup, red by mutation
 

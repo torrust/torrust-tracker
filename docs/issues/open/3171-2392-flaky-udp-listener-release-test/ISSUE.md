@@ -9,7 +9,7 @@ github-issue: 3171
 spec-path: docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md
 branch: "3171-flaky-udp-listener-release-test"
 related-pr: 3172
-last-updated-utc: "2026-12-14 21:33"
+last-updated-utc: "2026-12-14 21:46"
 semantic-links:
   skill-links:
     - create-issue
@@ -66,11 +66,15 @@ The maintainer decided to wait after the first report; the second occurrence reo
 - **Hypothesis (b), a release-timing defect, is the working hypothesis, not an established cause.** `start_jobs` cancels the job manager
   and waits for all jobs when a later component fails, then returns the error. The test observes
   the socket still held for a short time afterwards. The owner of the socket is open until T1 identifies it.
-- **T1 named the holder (2026-12-14, `manual-verification-evidence.md` V4).** A child process
-  started by a concurrent `console::ci::e2e::tracker_checker` test in the same test binary holds a
-  copy of the socket's file descriptor between its creation and its `exec`. The application's own
-  process never held the socket at the failure, and skipping those 20 tests gave 0 failures in 500
-  runs. Hypothesis (b) is ruled out; there is no release-timing defect in production code.
+- **T1 found the likely holder (2026-12-14, `manual-verification-evidence.md` V4).** A child
+  process started by a concurrent `console::ci::e2e::tracker_checker` test in the same test binary
+  most likely holds a copy of the socket's file descriptor between its creation and its `exec`.
+  The application's own process never held the socket in the scans, children caught between `fork`
+  and `exec` were alive at every failure of the faster run, and skipping those 20 tests gave 0
+  failures in 500 runs. No run matched the socket's inode to a process at the failing bind, and
+  skipping the tests also lowers the load, so this is a strongly supported hypothesis, not a
+  direct observation, and a late release by the application under heavy load is not strictly
+  excluded.
 - **The test also accepts the wrong failure.** `assert!(result.is_err())` passes for any error,
   including a UDP bind failure, so it does not prove the HTTP startup was the failure that
   triggered the release.
@@ -84,8 +88,9 @@ The maintainer decided to wait after the first report; the second occurrence reo
 
 ## Amendment of 2026-12-14: assert the cleanup, not the port
 
-T1 showed that no production defect exists, so the plan written before T1 (a red regression test
-at the causal seam and a fix of the release ordering) cannot be carried out. The maintainer decided
+T1 found no evidence of a production defect and a likely cause outside the application, so the
+plan written before T1 (a red regression test at the causal seam and a fix of the release
+ordering) cannot be carried out as written. The maintainer decided
 the replacement in the implementing session on 2026-12-14 ("Production change is fine. Implement
 the best option in the long term in terms of quality, readability, maintainability, expressiveness
 and clean code"), after three test-only options (a bounded wait, moving the process-spawning
@@ -151,7 +156,8 @@ The cleanup the tests cover waits under an absolute deadline, the configured shu
 (`JobManager::wait_for_all`): a component that does not stop is aborted there and reported as
 `Aborted`, so a stalled cleanup fails the tests with the component named instead of hanging.
 
-The candidate causes below were the plan for T1; T1 found none of them (see the Findings).
+The candidate causes below were the plan for T1; T1 found no evidence of any of them (see the
+Findings).
 
 Candidate causes to check in T1, in the order the code reaches them: the receive loop future
 (`Launcher::run_udp_server_main`) outliving the join that supervises it; clones of the socket
@@ -236,7 +242,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ## Acceptance Criteria
 
-- [ ] AC1: The holder of the UDP socket after a failed startup is identified and recorded.
+- [ ] AC1: The holder of the UDP socket after a failed startup is identified and recorded, or the evidence that supports the likely holder, and what it does not exclude, is recorded (V4).
 - [ ] AC2: 1000 consecutive runs of the whole `torrust-tracker` lib test binary, run like the
   reproduction (same loop, same machine class, binary selected as in V3's procedure), end with
   zero failures of the tests that replace the flaky one, once for the default features and once
