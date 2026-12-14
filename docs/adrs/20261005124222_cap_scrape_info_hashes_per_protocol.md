@@ -129,3 +129,9 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
 
   Both limits are now registered in the "Register of policy limits" of the
   [tolerance ADR](20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md#register-of-policy-limits).
+- 2026-12-14, [issue #3163](https://github.com/torrust/torrust-tracker/issues/3163): the entry above says that nothing
+  counts the truncation "yet" and names a task for the counter. The maintainer decided not to implement the counter
+  now: the limit of 100 is a constant, so a counter gives an operator nothing to tune, and a client that needs more
+  will report it. If that happens, the counter and a setting for the limit are added together. The `TcpScrape` event
+  still carries the fact. Decision 1 stands as amended on 2026-12-11: no log or metric records the truncation, on either
+  protocol.

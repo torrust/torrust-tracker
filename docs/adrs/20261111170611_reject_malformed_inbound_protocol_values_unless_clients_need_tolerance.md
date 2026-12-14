@@ -178,7 +178,7 @@ on the size of the request head; it becomes a row here when the tracker sets its
 
 | Limit | Protocols | Value | Where defined | Behavior above the limit | Metric | Reconsider when |
 | ----- | --------- | ----- | ------------- | ------------------------ | ------ | --------------- |
-| Info hashes per scrape (policy limit) | HTTP | 100 | `MAX_SCRAPE_INFO_HASHES` in [`packages/http-protocol/src/v1/requests/scrape.rs`](../../packages/http-protocol/src/v1/requests/scrape.rs) | The first 100 `info_hash` parameters are served and the response does not say that some were left out. The info hashes past the limit are not decoded or validated; the syntax of the whole query is still checked. The `TcpScrape` event carries `truncated: true` | None yet. The event carries the fact; the counter `http_tracker_core_scrapes_truncated_total` is not implemented yet (issue #3163, task T7) | The counter shows that real clients exceed the limit: raise the value or make it a setting. A counter at zero is not by itself a reason to reject: it only says that no truncation was recorded where and while the counter was collected. Rejecting needs a stated observation period, instances that have the metric enabled and exposed, and client evidence |
+| Info hashes per scrape (policy limit) | HTTP | 100 | `MAX_SCRAPE_INFO_HASHES` in [`packages/http-protocol/src/v1/requests/scrape.rs`](../../packages/http-protocol/src/v1/requests/scrape.rs) | The first 100 `info_hash` parameters are served and the response does not say that some were left out. The info hashes past the limit are not decoded or validated; the syntax of the whole query is still checked. The `TcpScrape` event carries `truncated: true` | None. The event carries the fact and no counter reads it: the maintainer deferred the counter on 2026-12-14 (issue #3163). The name `http_tracker_core_scrapes_truncated_total` is reserved for it | Clients report that the limit is too low: add the counter and make the value a setting, together. A higher value lets one request ask for more work, so raising it is weighed against abuse. Rejecting an over-limit scrape is not planned; it would need client evidence, and a counter at zero would not be enough by itself |
 | Bytes read per datagram (transport limit) | UDP | 1496, which is 74 info hashes per scrape | `MAX_PACKET_SIZE` in [`packages/udp-protocol/src/common.rs`](../../packages/udp-protocol/src/common.rs); `MAX_SCRAPE_INFO_HASHES` in [`packages/udp-protocol/src/request.rs`](../../packages/udp-protocol/src/request.rs) | On Linux the rest of the datagram is not read, for any request type, and a scrape is served with its first 74 info hashes. Other platforms are not verified | None. A longer datagram cannot be told from a full one without a change to the receive path | Clients report missing scrape results, or the receive path is reworked |
 
 BEP 48 states no maximum for an HTTP scrape, so the 100 is the tracker's own choice. BEP 15 says
@@ -324,6 +324,13 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
   failure reason that names the param, identical values included. UDP cannot express a repeat. BEP 3 does not say
   whether a key may repeat, so the row records a policy that follows the intent of rule 1, not a literal application of
   rules 1 and 3, and the register of tolerances gains no row. The decision and the rules are unchanged.
+- 2026-12-14, [issue #3163](https://github.com/torrust/torrust-tracker/issues/3163) (no counter for the HTTP scrape limit): the HTTP row of the "Register of policy
+  limits" said the counter was "not implemented yet" and made the counter the trigger to reconsider the limit. The
+  maintainer decided not to implement the counter now: the limit is a constant, so the counter gives an operator
+  nothing to tune, and a client that needs more will report it. The row now says that no counter exists, and that the
+  limit is reconsidered when clients report it is too low, by adding the counter and a setting together. The rule
+  that a limit must be registered here does not ask for a metric, so the row still meets it. The core decision and the
+  rules are unchanged.
 
 ## References
 
