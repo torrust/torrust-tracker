@@ -136,7 +136,9 @@ before the specification is archived.
   purposes.
 
 The check also verifies the `Acceptance Verification` table when the specification has one: no row
-with the status `TODO`. This is part of the recommendation, because the table and the boxes say
+with the status `TODO`, except a row whose Evidence cell carries a valid marker (the one of D3, or
+the legacy marker of D7 in a legacy copy). Such a row keeps `TODO`, so `DONE` always means
+"verified", like a tick. This is part of the recommendation, because the table and the boxes say
 the same thing in two places.
 
 ### D3: How a Criterion That Does Not Apply Is Marked
@@ -192,7 +194,9 @@ work is done. But the copy is not reviewed against the code, so its author ticks
 keeps the meaning "verified" (D3 (a)). Each box stays unticked and its line ends with a second
 marker, `(not verified: <reason>)`, for example `(not verified: legacy issue, closed as done
 before this specification was written)`. The check accepts that marker like the one of D3, and
-only in a specification that says it is a legacy copy; T1 fixes how the check recognizes one. No
+only in a specification that says it is a legacy copy; T1 fixes how the check recognizes one. A
+row of its `Acceptance Verification` table is treated the same way: it keeps `TODO` and its
+Evidence cell carries the marker (D2). No
 task review is required for it (D6 (a), and the exemption of D6 (b)).
 
 ## Architectural Decisions
