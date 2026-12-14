@@ -9,7 +9,7 @@ github-issue: 2183
 spec-path: docs/issues/closed/2183-adopt-calendar-msrv-policy/ISSUE.md
 branch: "2183-adopt-calendar-msrv-policy"
 related-pr: 3226
-last-updated-utc: "2026-12-11 21:40"
+last-updated-utc: "2026-12-14 09:43"
 semantic-links:
   skill-links:
     - create-issue
@@ -217,6 +217,7 @@ Record a justified no-change decision in the task's evidence without creating an
 - 2026-12-11 14:19 UTC - Implementer - Independent task review recorded in [`agent-review-reports.md`](agent-review-reports.md): every criterion passes. Its findings are addressed: the recomputation step of the `update-dependencies` skill now names the two documents that repeat the number (`AGENTS.md` and the `setup-dev-environment` skill), so a later raise does not leave them stale; the ADR says that each published package version carries its floor on crates.io; two counts in the evidence and the retrospective are corrected. The reviewer also noted that the `cargo machete` baseline in the Out of Scope list is out of date on `develop`; this change adds no dependency, so it is left as found.
 - 2026-12-11 14:34 UTC - Implementer - Review round 1 on PR #3226 (audit record: `docs/pr-reviews/pr-3226-review/PR-REVIEW.md`): AC4 is open again until the `msrv` job passes on the pull request, because the verification plan requires that run and a local check does not replace it. The `update-dependencies` skill no longer stops on an unchanged lockfile when the floor was raised, and its Quick Reference names the recomputation and the held list. The release processes list pin changes with `git log --remerge-diff`, which also finds a change made in a merge resolution; the tracker process updates local `develop` before staging, and the package process repeats the listing against the commit to be published. `testing.yaml` carries the `# adr:` marker of the policy.
 - 2026-12-11 21:40 UTC - Implementer - Close-out after the merge of PR #3226 (merged 2026-12-11 21:32 UTC, merge commit `74861bcd0`; the issue was closed by it). The `msrv` job passed on GitHub on the last head of that pull request ([V5](manual-verification-evidence.md)), and the independent reviewer ticked AC4 on that evidence ([review report](agent-review-reports.md)). `linter all` and the pre-push gate passed on every push, and every workflow of the last head passed. The two review threads left open on the merged pull request (CodeRabbit and `da2ce7`, both about `pipefail` before the first `cargo update` in the `update-dependencies` skill) are fixed in the close-out pull request. The spec moves to `docs/issues/closed/`. The run of the `Testing` workflow on `develop` for the merge commit was still queued when this was written.
+- 2026-12-14 09:43 UTC - Implementer - Correction to the entry of 2026-12-11 21:40 UTC: it reports that the independent reviewer ticked AC4, but the report that records the tick is stamped 2026-12-11 21:42 UTC ([review report](agent-review-reports.md)), so the entry was written before that event and its stamp is two minutes early. The entry stays as written; this note keeps the order of events.
 
 ## Acceptance Criteria
 

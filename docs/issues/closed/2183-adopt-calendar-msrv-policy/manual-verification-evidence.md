@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/closed/2183-adopt-calendar-msrv-policy/ISSUE.md
-last-updated-utc: "2026-12-11 21:37"
+last-updated-utc: "2026-12-14 09:43"
 ---
 
 # Manual Verification Evidence
@@ -213,10 +213,10 @@ started_at 2026-12-11T18:39:14Z, completed_at 2026-12-11T18:42:28Z
   Finished `dev` profile [optimized + debuginfo] target(s) in 2m 52s
 ```
 
-The job ran on the merge that GitHub builds of the head with `develop` as it was then, as its
-first log line shows. An earlier run of the same job, on the head the pull request had before it was rebased onto `develop`
+The job ran on the merge that GitHub builds of the head with `develop` as it was then, as line 132
+of the job log (1507 lines), written by the checkout step, shows. An earlier run of the same job, on the head the pull request had before it was rebased onto `develop`
 (<https://github.com/torrust/torrust-tracker/actions/runs/48829660424/job/150152599954>), also
-concluded `success`; that was the first run of the job on GitHub. The run on `develop` for the
+concluded `success`. Whether it was the first run of the job on GitHub was not checked. The run on `develop` for the
 merge commit of the pull request had not started when this was written (job 150319716198, queued).
 
 #### Conclusion
