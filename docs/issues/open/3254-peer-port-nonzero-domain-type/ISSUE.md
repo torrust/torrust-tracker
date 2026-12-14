@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: planned
 priority: p2
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md
-branch: "port-nonzero-domain-type-spec"
+github-issue: 3254
+spec-path: docs/issues/open/3254-peer-port-nonzero-domain-type/ISSUE.md
+branch: "3254-peer-port-nonzero-domain-type-spec"
 related-pr: null
-last-updated-utc: "2026-12-12 00:03"
+last-updated-utc: "2026-12-14 10:09"
 semantic-links:
   skill-links:
     - create-issue
@@ -23,7 +23,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - A peer port is never 0: a domain port type, and a plain 16-bit UDP wire port
+# Issue #3254 - A peer port is never 0: a domain port type, and a plain 16-bit UDP wire port
 
 ## Goal
 
@@ -321,9 +321,9 @@ the narrow affected scope, and sign every commit with GPG.
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/peer-port-nonzero-domain-type/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer (D2 to D4 and Q1 to Q4 answered on 2026-12-11)
-- [ ] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Spec reviewed and approved by user/maintainer (D2 to D4 and Q1 to Q4 answered on 2026-12-11; draft merged in PR #3231)
+- [x] GitHub issue created and issue number added to this spec (#3254)
+- [x] Spec-only PR merged into `develop` before implementation (PR #3231, the draft)
 - [x] #3169 merged (PR #3236, 2026-12-11)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
@@ -355,6 +355,7 @@ the narrow affected scope, and sign every commit with GPG.
 - 2026-12-11 22:32 UTC - Claude Code (Claude Sonnet 5.5) - PR #3250 review (CodeRabbit): #3169 merged (PR #3236), so T0 is TODO instead of BLOCKED, the risk line and the checkpoint say so, and the provisional names are still to be re-checked by T0 against `develop`.
 - 2026-12-11 23:04 UTC - Claude Code (Claude Sonnet 5.5) - PR #3250 review (da2ce7, approved, one minor finding): the background paragraph, the regression-test note and the M1 row no longer call the #3169 names provisional or unmerged; they say the names are on `develop` and that T0 re-checks this spec against them.
 - 2026-12-12 00:03 UTC - Claude Code (Claude Sonnet 5.5) - Correction to the entry above: review 6308026937 had four findings, not one, and one of the other three (the sentence on the provisional names, line 77) was about this file; the entry describes that one. The other three were about the scrape-cap spec, the audit record and the PR description. Per PR #3250 review 6308658645.
+- 2026-12-14 10:09 UTC - Claude Code (Claude Opus 5.5) - Maintainer asked to create the issue: created #3254 and moved the spec from `docs/issues/drafts/` to `docs/issues/open/3254-peer-port-nonzero-domain-type/`; the issue Type (Task) needs a maintainer, the bot account cannot set it.
 
 ## Acceptance Criteria
 

@@ -30,6 +30,13 @@ const _: () = assert!(
 /// As many as fit in one [`MAX_PACKET_SIZE`] datagram after the request header,
 /// which is 74 (BEP 15's "up to about 74 torrents"). The parser ignores the rest.
 ///
+/// This is a transport limit, not a rule of BEP 15: the tracker follows the
+/// conventional reading of that sentence. Most of a longer request never
+/// reaches the parser, because the server cuts the datagram to
+/// [`MAX_PACKET_SIZE`] when it receives it, so nothing counts those requests.
+/// The limit is registered in the "Register of policy limits" of
+/// `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`.
+///
 /// See `docs/adrs/20261005124222_cap_scrape_info_hashes_per_protocol.md`.
 pub const MAX_SCRAPE_INFO_HASHES: usize = (MAX_PACKET_SIZE - SCRAPE_REQUEST_HEADER_SIZE) / size_of::<InfoHash>();
 

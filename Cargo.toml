@@ -78,6 +78,10 @@ path = "tests/protocol/announce_port_parity.rs"
 name = "cli-configuration"
 path = "tests/configuration/cli_configuration.rs"
 
+[[test]]
+name = "scrape-protocol-parity"
+path = "tests/scrape/protocol_parity.rs"
+
 [lints]
 workspace = true
 

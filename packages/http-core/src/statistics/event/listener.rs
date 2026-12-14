@@ -152,7 +152,7 @@ async fn handle_received_event(
 
 const fn event_connection_id(event: &crate::event::Event) -> ConfigurationInstanceId {
     match event {
-        crate::event::Event::TcpAnnounce { connection, .. } | crate::event::Event::TcpScrape { connection } => {
+        crate::event::Event::TcpAnnounce { connection, .. } | crate::event::Event::TcpScrape { connection, .. } => {
             connection.configuration_instance_id()
         }
     }
@@ -234,6 +234,7 @@ mod tests {
     fn scrape_event(configuration_instance_id: ConfigurationInstanceId) -> Event {
         Event::TcpScrape {
             connection: connection(configuration_instance_id),
+            truncated: false,
         }
     }
 
