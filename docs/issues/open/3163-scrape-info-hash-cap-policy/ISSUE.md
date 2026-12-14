@@ -9,7 +9,7 @@ github-issue: 3163
 spec-path: docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md
 branch: "3163-scrape-info-hash-cap-policy"
 related-pr: null
-last-updated-utc: "2026-12-14 10:19"
+last-updated-utc: "2026-12-14 10:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -156,14 +156,13 @@ are merged, so the four specs are on `develop` (checked 2026-12-09):
 
 | Sibling | Spec | Spec PR |
 | ------- | ---- | ------- |
-| HTTP announce `ip` parameter | `docs/issues/open/3175-align-ip-adr-with-rejecting-code/ISSUE.md` | #3142 (merged 2026-12-04); issue #3175 |
+| HTTP announce `ip` parameter | `docs/issues/closed/3175-align-ip-adr-with-rejecting-code/ISSUE.md` | #3142 (merged 2026-12-04); issue #3175 |
 | Announce `port = 0` | `docs/issues/closed/3169-announce-port-zero-udp-http-parity/ISSUE.md` | #3144 (merged 2026-12-03); issue #3169 |
 | Announce `num_want` | `docs/issues/closed/3173-num-want-parity/ISSUE.md` | #3146 (merged 2026-12-03); issue #3173 |
 | Cross-cutting rejection counter and parity tests | `docs/issues/drafts/inbound-rejection-counter/ISSUE.md` | #3148 (merged 2026-12-08) |
 
 The `ip`, `port = 0` and `num_want` specs were promoted to the issues #3175, #3169 and #3173. The
-`ip` and `num_want` specs are under `docs/issues/open/`; issue #3169 is closed and its spec is archived
-under `docs/issues/closed/`. The rejection-counter spec is still under
+three issues are closed and their specs are archived under `docs/issues/closed/`. The rejection-counter spec is still under
 `docs/issues/drafts/`. Related: the draft EPIC, which is on `develop`,
 [`generalize-error-events`](../../drafts/generalize-error-events/EPIC.md). `HttpScrapeError` in
 `packages/http-core/src/services/scrape.rs` already says that a future rejected-request event
