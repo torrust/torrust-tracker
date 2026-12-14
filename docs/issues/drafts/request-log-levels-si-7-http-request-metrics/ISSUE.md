@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-7-http-request-metrics/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-7-http-request-metrics-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 18:03"
+last-updated-utc: "2026-12-14 18:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -139,6 +139,7 @@ For test-producing work, use the `write-unit-test` skill and complete the design
 Append one line per meaningful update. When an AI agent did the work, name its model after the agent.
 
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
+- 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (finding F4): M1 no longer expects an increase of exactly one; the metrics reads and the health check probes are requests too.
 
 ## Acceptance Criteria
 
@@ -167,7 +168,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | One request per service | Send an announce, an API request and a health check poll; read `GET /api/v1/metrics` before and after | Each counter increases by one with the status of the reply; latency has a value | TODO | `manual-verification-evidence.md` section V1 |
+| M1 | One request per service | Read `GET /api/v1/metrics`; send one announce, one REST API request and one health check poll; read the metrics again | The specification states the expected increase of each counter under the counting policy it chose, because the two metrics reads are REST API requests themselves and one health check poll probes the HTTP tracker and the REST API. Without those, each counter increases by one with the status of the reply. Latency has a value | TODO | `manual-verification-evidence.md` section V1 |
 
 Notes:
 

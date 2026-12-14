@@ -45,18 +45,19 @@ The steps ran one after another in the order below, from one shell.
 #### Steps Performed
 
 1. UDP packets, sent with [`evidence/m1-send-udp.py`](evidence/m1-send-udp.py)
-   (`python3 -I send.py`). It sends, in order: a 16-byte packet with action `9` (transaction 1001);
+   (`python3 -I docs/issues/open/1166-review-tracing-levels/evidence/m1-send-udp.py`; at the time of
+   the run the same script was a scratch file named `send.py`). It sends, in order: a 16-byte packet with action `9` (transaction 1001);
    an announce with connection id `0` (1002); a connect (1003); an announce with the connection id
    just received for an info hash that is not whitelisted (1004); an announce with event `9` (1005).
 2. HTTP announce for an info hash that is not whitelisted:
-   `curl -s "http://127.0.0.1:27070/announce?info_hash=%44...(20 times)&peer_id=-qB4650-012345678901&port=6881&uploaded=0&downloaded=0&left=0" -H "x-request-id: 11111111-1111-4111-8111-111111111111"`
+   `curl -s "http://127.0.0.1:27070/announce?info_hash=%44%44%44%44%44%44%44%44%44%44%44%44%44%44%44%44%44%44%44%44&peer_id=-qB4650-012345678901&port=6881&uploaded=0&downloaded=0&left=0" -H "x-request-id: 11111111-1111-4111-8111-111111111111"`
 3. HTTP announce without `info_hash`:
    `curl -s "http://127.0.0.1:27070/announce?peer_id=-qB4650-012345678901&port=6881" -H "x-request-id: 22222222-2222-4222-8222-222222222222"`
 4. REST API without a token:
    `curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:21212/api/v1/stats" -H "x-request-id: 33333333-3333-4333-8333-333333333333"`
 5. REST API with the token and a malformed info hash:
-   `curl ... "http://127.0.0.1:21212/api/v1/torrent/zz" -H "Authorization: Bearer <token>" -H "x-request-id: 44444444-4444-4444-8444-444444444444"`
-6. Health check: `curl ... "http://127.0.0.1:21313/health_check" -H "x-request-id: 55555555-5555-4555-8555-555555555555"`
+   `curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:21212/api/v1/torrent/zz" -H "Authorization: Bearer <token>" -H "x-request-id: 44444444-4444-4444-8444-444444444444"`
+6. Health check: `curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:21313/health_check" -H "x-request-id: 55555555-5555-4555-8555-555555555555"`
 7. Shutdown: one TCP connection to the HTTP tracker was opened and held for 8 s (so the drain
    takes time), then `kill -TERM <tracker pid>`, then six health check requests 0.4 s apart with
    request ids `66666666-6666-4666-8666-66666666666N` (N from 1 to 6).

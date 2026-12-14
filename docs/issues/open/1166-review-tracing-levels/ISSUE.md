@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
 related-pr: 3262
-last-updated-utc: "2026-12-14 18:03"
+last-updated-utc: "2026-12-14 18:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -562,6 +562,7 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-14 15:58 UTC - Claude Code (Claude Fable 5.2) - Ran M1 on a tracker built from `develop` `8d788161f` with the default threshold: rows U1, U2, U4, H1, H2, A1, A2, C1 and C2 behave as the inventory says. Found row C5: one health check poll writes six `INFO` records, because its probes go through the access lines of the HTTP tracker and the REST API. T3 done. - `manual-verification-evidence.md` section V1
 - 2026-12-14 16:27 UTC - Claude Code (Claude Fable 5.2) - Correction to the entry of 15:54: the decisions, the EPIC 2411 entry and the M1 evidence are not in a second pull request. The maintainer chose to have them pushed to pull request 3262, which makes his `ACK` on its earlier head stale. - PR 3262
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2) - Pull request 3262 was merged (17:53 UTC) and a comment on issue 1166 points to this specification. Drafted the EPIC `request-log-levels` and its eight sub-issue drafts in `docs/issues/drafts/` (T4). Not approved yet; no GitHub issue created. - `docs/issues/drafts/request-log-levels/EPIC.md`, <https://github.com/torrust/torrust-tracker/issues/1166#issuecomment-7708725285>
+- 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2) - Review round 1 of pull request 3276 (CodeRabbit): the commands of section V1 of the evidence file are now complete (the full `info_hash`, the committed script path, the `curl` flags written out). What was run is unchanged. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 

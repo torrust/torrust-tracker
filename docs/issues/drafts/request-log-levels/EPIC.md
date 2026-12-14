@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/request-log-levels/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-14 18:03"
+last-updated-utc: "2026-12-14 18:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -217,7 +217,8 @@ Rules common to all sub-issues:
    request keeps `INFO`, so this line goes to `DEBUG`, which also removes the last two `INFO`
    records of a health check poll (row C5). Recommended: yes, `DEBUG`. SI-5 assumes it.
 7. **A refused HTTP tracker request says nowhere that it was refused**, not even at `DEBUG` (it
-   answers `200` and its access line is the same as a good request's). Should SI-4 add the refusal
+   answers `200` and its access line is the same as a good request's). The whitelist refusal is
+   the exception: it has a record today, and SI-1 keeps one at `DEBUG` whatever the answer here. Should SI-4 add the refusal
    and its reason to the `DEBUG` response line? Recommended: yes; the rule "the `DEBUG` line keeps
    the developer's detail" has nothing to keep here otherwise.
 
@@ -245,6 +246,7 @@ agent, for example `GitHub Copilot (Claude Opus 5.5)`, so later reviews can rela
 the model that produced them.
 
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with its eight sub-issue drafts from the maintainer's decisions of 2026-12-14 and the inventory of #1166 (read at `develop` `8d788161f`, checked at runtime the same day). Not approved; no GitHub issue created. - [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md)
+- 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (CodeRabbit, six findings, all fixed in the sub-issue drafts SI-1, SI-2, SI-3, SI-7 and SI-8); Open Question 7 now says that the whitelist refusal keeps its `DEBUG` record in SI-1. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 

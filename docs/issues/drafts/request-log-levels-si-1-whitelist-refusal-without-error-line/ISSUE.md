@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-1-whitelist-refusal-without-error-line-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 18:03"
+last-updated-utc: "2026-12-14 18:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -52,6 +52,7 @@ This sub-issue is first because it is small and because the next ones need a new
 ### In Scope
 
 - Remove `err` from the `#[instrument]` of `authorize`. The span stays.
+- Keep the refusal visible at `DEBUG`: after this change a refused HTTP announce or scrape still writes one `DEBUG` record that names the refusal and the info hash. Today the `err` line is the only record of an HTTP whitelist refusal (the access lines do not show it), so removing it without a replacement would hide the refusal at every level. The specification chooses where the record is written (in `tracker-core`, or in the HTTP handler where the refusal becomes a reply) under the rule of the ADR. On UDP the line of the error handler already carries it.
 - Search the workspace again for `#[instrument(... err ...)]` on a function whose `Err` is a refusal, and list what is found in the specification pull request before changing it.
 - Design and add the test assertion "no line at level L (or above) for this identifier" in `packages/test-helpers`. It must not pass because the line left the buffer or because the test subscriber's threshold hid it. One way: assert first a line of the same request that is known to be written, then the absence.
 - Change `configured_as_whitelisted.rs:42` and `:132`: they assert the `ERROR` line today; they assert its absence after.
@@ -60,7 +61,7 @@ This sub-issue is first because it is small and because the next ones need a new
 ### Out of Scope
 
 - The line of the UDP error handler for the same refusal (SI-2).
-- A `DEBUG` line that says an HTTP request was refused (SI-4, Open Question 7 of the EPIC).
+- A `DEBUG` record for the other refusals of the HTTP tracker (a missing parameter, a key): SI-4, Open Question 7 of the EPIC. This sub-issue adds it only for the whitelist refusal, whose record it removes.
 - A counter for whitelist refusals (SI-6).
 
 ## Architectural Decisions
@@ -127,12 +128,14 @@ For test-producing work, use the `write-unit-test` skill and complete the design
 Append one line per meaningful update. When an AI agent did the work, name its model after the agent.
 
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
+- 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (finding F1): the whitelist refusal keeps a `DEBUG` record in this sub-issue, so it does not depend on Open Question 7 of the EPIC.
 
 ## Acceptance Criteria
 
 - [ ] AC1: A refused HTTP announce (torrent not whitelisted) writes no `ERROR` record; a test asserts it with the info hash it chose.
-- [ ] AC2: The absence assertion fails when the line is present, shown by a test of the helper.
-- [ ] AC3: No `#[instrument(err)]` is left on a function whose `Err` is a refusal.
+- [ ] AC2: At `debug`, the same refused announce writes one `DEBUG` record that names the refusal and the info hash; a test asserts it.
+- [ ] AC3: The absence assertion fails when the line is present, shown by a test of the helper.
+- [ ] AC4: No `#[instrument(err)]` is left on a function whose `Err` is a refusal.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -153,7 +156,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | Refused HTTP announce | Start the tracker with `listed = true`; send an announce for a torrent that is not whitelisted; read the log | No `ERROR` record. The bencoded `failure reason` is unchanged | TODO | `manual-verification-evidence.md` section V1 |
+| M1 | Refused HTTP announce | Start the tracker with `listed = true`; send an announce for a torrent that is not whitelisted; read the log | No `ERROR` record. The bencoded `failure reason` is unchanged. With `trace_filter = "debug"`: one `DEBUG` record that names the refusal | TODO | `manual-verification-evidence.md` section V1 |
 
 Notes:
 
@@ -171,6 +174,7 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 | AC1 | TODO | Not yet verified |
 | AC2 | TODO | Not yet verified |
 | AC3 | TODO | Not yet verified |
+| AC4 | TODO | Not yet verified |
 
 ## Risks and Trade-offs
 

@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-8-close-out/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-8-close-out-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 18:03"
+last-updated-utc: "2026-12-14 18:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -48,6 +48,7 @@ Seven sub-issues change log levels and add metrics in five packages. Each one do
 ### In Scope
 
 - Repeat the runtime check of #1166 (its scenario M1 and `evidence/` files) at the default threshold and at `debug`, and record both captures.
+- Force one internal failure per server and record the `ERROR` record it writes (scenario M2). The runtime check of #1166 did not produce one.
 - A table with every inventory row of #1166 in scope: the sub-issue that changed it, or why it was not changed.
 - Read "Changes in 4.0.0" and the request-level section of `docs/logging.md` against the captures.
 - Check that each row of "Metrics that are missing today" names an existing metric. If a metric is still missing, the ADR's list is amended to say which issue owns it.
@@ -122,6 +123,7 @@ For test-producing work, use the `write-unit-test` skill and complete the design
 Append one line per meaningful update. When an AI agent did the work, name its model after the agent.
 
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
+- 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (findings F5 and F6): added scenario M2, a forced internal failure, because repeating section V1 of #1166 cannot produce the `ERROR` record of AC1; the commands of V1 are corrected in the evidence file of #1166.
 
 ## Acceptance Criteria
 
@@ -149,6 +151,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | M1 | Repeat M1 of #1166 | The commands of its `manual-verification-evidence.md`, section V1, on the new build | No record at `INFO` or above for the refused requests | TODO | `manual-verification-evidence.md` section V1 |
+| M2 | Forced internal failure | Section V1 of #1166 has no internal failure, so this is a scenario of its own. Make one request of each server fail inside the tracker; the specification names how (for example the database made unreachable for the HTTP tracker and the REST API, and a fault of the same kind for UDP) | Exactly one `ERROR` record per failed request, with its request id. If a server's failure cannot be produced by hand, the specification names the test that covers it | TODO | `manual-verification-evidence.md` section V2 |
 
 Notes:
 

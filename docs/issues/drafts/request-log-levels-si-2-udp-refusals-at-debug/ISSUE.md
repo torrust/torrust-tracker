@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-2-udp-refusals-at-debug/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-2-udp-refusals-at-debug-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 18:03"
+last-updated-utc: "2026-12-14 18:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -132,11 +132,12 @@ For test-producing work, use the `write-unit-test` skill and complete the design
 Append one line per meaningful update. When an AI agent did the work, name its model after the agent.
 
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
+- 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (finding F2): AC2 and M2 count the refusal record only, not every `DEBUG` record of the request.
 
 ## Acceptance Criteria
 
 - [ ] AC1: At the default threshold, a packet with an invalid action, an invalid announce event, a bad connection id or a torrent that is not whitelisted writes no record.
-- [ ] AC2: At `debug`, each of them writes one record with the client address, the request id and the error.
+- [ ] AC2: At `debug`, each of them writes exactly one refusal record (the "response error" event of the error handler) with the client address, the request id and the error. The other `DEBUG` records of the same request, such as `send response` and `sent ...` of `processor.rs`, are not counted.
 - [ ] AC3: A failure inside the tracker during a UDP request writes exactly one `ERROR` record with the request id.
 - [ ] AC4: The counters of today (`udp_tracker_server_errors_total`, `udp_tracker_server_connection_id_errors_total`) count as before.
 - [ ] `linter all` exits with code `0`
@@ -160,7 +161,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | M1 | Refused packets at the default threshold | Repeat the five packets of the runtime check of #1166 (its `evidence/m1-send-udp.py`) against the new build | No record for any of them; the replies are unchanged | TODO | `manual-verification-evidence.md` section V1 |
-| M2 | The same at `debug` | Set `trace_filter = "debug"` and repeat | One `DEBUG` record per refused packet | TODO | `manual-verification-evidence.md` section V2 |
+| M2 | The same at `debug` | Set `trace_filter = "debug"` and repeat | One `DEBUG` refusal record per refused packet, matched by its request id or transaction id. The `send response` and `sent ...` records of the reply are also there and are not refusal records | TODO | `manual-verification-evidence.md` section V2 |
 
 Notes:
 
