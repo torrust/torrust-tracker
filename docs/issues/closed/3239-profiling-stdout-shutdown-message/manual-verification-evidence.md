@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3239-profiling-stdout-shutdown-message/ISSUE.md
-last-updated-utc: "2026-12-11 20:25"
+issue-spec: docs/issues/closed/3239-profiling-stdout-shutdown-message/ISSUE.md
+last-updated-utc: "2026-12-14 09:30"
 ---
 
 # Manual Verification Evidence
