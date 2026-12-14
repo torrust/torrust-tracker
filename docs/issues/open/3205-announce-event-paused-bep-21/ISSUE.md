@@ -7,9 +7,9 @@ priority: p2
 epic: null
 github-issue: 3205
 spec-path: docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md
-branch: "3205-announce-event-paused-bep-21-spec"
+branch: "3205-announce-event-paused-bep-21-spec-decisions"
 related-pr: null
-last-updated-utc: "2026-12-14 10:19"
+last-updated-utc: "2026-12-14 13:56"
 semantic-links:
   skill-links:
     - create-issue
@@ -142,6 +142,15 @@ logs. It names no event number and no client, so it does not show that those wer
 
 ## Decision to make
 
+**Decided on 2026-12-14 by the maintainer: option B in this issue, and option D (full BEP 21) as a
+separate feature issue.** The tracker is to implement BEP 21, which he judges important. BEP 21
+therefore becomes a specification the tracker implements: `event=paused` over HTTP is
+specification-allowed, not a tolerance. The UDP number 4 is in no BEP; it is accepted as a
+registered tolerance for what a client implements outside the specification, with libtorrent's
+source as the evidence. The work is split in two so that the refusal, which is a bug, is fixed
+first and the feature gets its own specification. The answers to all eight open questions are in
+"Open Questions for the Maintainer". The text below is kept as the record of what was weighed.
+
 Two values are in question and they do not stand on the same ground: `event=paused` over HTTP is
 written in a BEP; the number 4 over UDP is written nowhere.
 
@@ -223,6 +232,7 @@ copies the rows that matter into the ADR amendment.
 | 2026-11-11 | The #2842 ADR | General rule: reject what the specification does not allow; tolerate only with evidence. Inventory row: event outside the defined set is rejected on both protocols, "Consistent". | UDP and HTTP disagreed about `left` by accident. | The row did not ask whether a value outside the set is one that real clients send. |
 | 2026-12-03 | Spec of the empty `event=` issue (PR #3167) | No decision. The finding is recorded: libtorrent and Transmission send `paused`, and the tracker refuses it. | Found while reading client source for another value. | Opened the question this issue answers. |
 | 2026-12-09 | This spec | Proposed: B. Not decided. | See "Decision to make". | Waits for the maintainer. |
+| 2026-12-14 | The maintainer, in the session of this issue | B here; full BEP 21 (D) as a separate feature issue. HTTP `paused` is specification-allowed because the tracker implements BEP 21; UDP 4 is a registered tolerance on libtorrent's source, with no measured share. The UDP event check moves to `udp-core`. Priority `p2`. | BEP 21 is important to him. The refusal is a bug and is fixed first; the feature (partial-seed state, scrape `downloaders`) has design questions of its own. | The refusal was never a decision (rows above). This is the first one. |
 
 What would change the decision later, and where to record it:
 
@@ -242,7 +252,10 @@ What would change the decision later, and where to record it:
   on both protocols, including the parity test rule 7 asks for.
 - The rustdoc of the event types, the `axum-http-server` crate docs row for `event`, and the ADR
   inventory row (and register row under B or C).
-- A capture from a real client with deselected files, if the maintainer wants it before deciding.
+- A capture from a real client with deselected files, made during implementation (scenario M3) in
+  containers with a pinned image and client version, so that it can be repeated.
+- The refused UDP event number carried in the error value, so that the existing log line and the
+  `UdpError` event show it. No log line is added and no log level changes.
 
 ### Out of Scope
 
@@ -251,7 +264,10 @@ What would change the decision later, and where to record it:
   ([http-announce-empty-event](../../open/3187-http-announce-empty-event/ISSUE.md)).
 - The rejection counter itself ([inbound-rejection-counter](../../drafts/inbound-rejection-counter/ISSUE.md)).
 - Announce `ip`, `port=0`, `num_want` and the scrape cap, which have their own specifications.
-- The log level of UDP parse errors and the missing event number in that log line (issue #1448).
+- The log level of UDP parse errors and of any other refusal caused by the client. That is issue
+  #1166, which gets its own specification and ADR.
+- Counting the refusals: the rejection counter issue.
+- Answering issue #1448 with traffic: the demo tracker is shut down, so there is nothing to read.
 - A `paused` option in `torrust-tracker-client`.
 
 ## Architectural Decisions
@@ -269,13 +285,20 @@ Design constraints under B or C:
   it to the domain `AnnounceEvent::None`. The domain enum is not changed.
 - UDP: the wire field stays `AnnounceEventBytes(I32)`. The value 4 is accepted and becomes the
   domain `None`. The code that accepts it carries a comment that links to the ADR (rule 4).
-- UDP, place of the check (open question 5): the proposal is to move it out of the wire parser
+- UDP, place of the check (decided 2026-12-14, open question 5): it moves out of the wire parser
   into the fallible conversion in `udp-core` (`peer_builder::from_request`), as the maintainer
   decided for `port = 0` on 2026-12-03
   ([announce-port-zero-udp-http-parity](../../closed/3169-announce-port-zero-udp-http-parity/ISSUE.md), decision
   2). `udp-protocol` then holds no tolerance for a number no BEP defines, and the tolerance and
   the refusal of other numbers sit in one project-owned place.
 - The number 5 and any other value outside the accepted set stay refused with today's reply.
+- The error that refuses a UDP event carries the refused number. The log line
+  `packages/udp-server/src/handlers/error.rs` already writes for it then shows the number, and so
+  does the `UdpError` event. No new log line and no level change: a client can already cause one
+  line per packet, and whether that line should exist at `ERROR` is issue #1166.
+- The last conversion to the domain (`http-core` and `udp-core`) is the only place that says
+  `None` for `paused`. The BEP 21 feature issue changes that one mapping when it adds the
+  partial-seed state; the wire-level values added here stay.
 
 ## Design and Ownership Review
 
@@ -322,18 +345,18 @@ place.
 
 ## Implementation Plan
 
-Strategy: one small progressive change, tests first. No spike and nothing in parallel. T2 is
-optional and comes first only if the maintainer wants a capture before deciding.
+Strategy: one small progressive change, tests first. No spike and nothing in parallel. T2 is done
+during implementation (decided 2026-12-14); it does not gate the other tasks.
 
 Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Notes / Expected Output | Depends on | Verified by |
 | --- | ------ | ---- | ----------------------- | ---------- | ----------- |
-| T1  | TODO | Maintainer decision A, B, C or D | A row in the Decision History with the option and the reasons. | None | The row exists and names the maintainer's reasons |
-| T2  | TODO | Capture from a real client (optional) | Scenario M3: a libtorrent-based client and Transmission, each with a finished torrent that has deselected files, announce to a local tracker over HTTP and UDP; the request lines and event numbers are recorded in `manual-verification-evidence.md` V3. | Maintainer permission to install the clients | V3 is `DONE` with the captured requests |
+| T1  | DONE | Maintainer decision A, B, C or D | A row in the Decision History with the option and the reasons. Decided 2026-12-14: B, and D as a separate feature issue. | None | The row exists and names the maintainer's reasons |
+| T2  | TODO | Capture from a real client | Scenario M3: a libtorrent-based client and Transmission, each with a finished torrent that has deselected files, announce to a local tracker over HTTP and UDP; the request lines and event numbers are recorded in `manual-verification-evidence.md` V3. Run in containers; record the image and its digest and the client version so the capture can be repeated. | The implementing session asks the maintainer for permission to pull and run the images | V3 is `DONE` with the captured requests, the images and the versions |
 | T3  | TODO | Parser and conversion tests | The unit rows of the Regression Test Strategy. Under B or C the `paused` and 4 tests are recorded failing. | T1 | The red run is in the evidence file |
 | T4  | TODO | HTTP change (B, C) | `Event::Paused`, its `Display`, the `http-core` mapping to `None`. | T3 | `cargo test -p torrust-tracker-http-protocol -p torrust-tracker-http-core` |
-| T5  | TODO | UDP change (B, C) | Event 4 is accepted and becomes `None`; the comment links to the ADR. | T3 | `cargo test -p torrust-tracker-udp-protocol -p torrust-tracker-udp-core` |
+| T5  | TODO | UDP change (B, C) | The event check moves to `udp-core` (`peer_builder::from_request`). Event 4 is accepted and becomes `None`; the comment links to the ADR. The error for any other number carries the refused number. | T3 | `cargo test -p torrust-tracker-udp-protocol -p torrust-tracker-udp-core` |
 | T6  | TODO | Contract and parity tests | The contract and parity rows of the Regression Test Strategy. | T4, T5 (B, C) or T3 (A) | `cargo test -p torrust-tracker-axum-http-server -p torrust-tracker-udp-server` |
 | T7  | TODO | Tolerance counter (B, C) | The counter rule 5 asks for each register row. If the rejection counter issue is not implemented yet, record the dependency in the register row and add the counter in that issue. | T5, the rejection counter issue | The metric is visible in the metrics endpoint, or the dependency is recorded |
 | T8  | TODO | Documentation | Rustdoc of both event types; the `event` row in the `axum-http-server` crate docs (it says "positive integer" and lists three words today). | T1 | `cargo doc` builds for the packages; review |
@@ -380,6 +403,7 @@ for maintainer review after the final increment, before final verification or a 
 
 - 2026-12-09 14:00 UTC - Claude Code (Claude Fable 5.2) - Drafted the spec. Verified the two parsers and their tests on `develop` at `09eaff452`, reproduced the HTTP `event=paused` refusal and the UDP event 4 and 5 refusals on a locally run tracker, and re-read the BEPs, five clients and seven trackers from source. No request was captured from a real client. - [manual-verification-evidence.md](manual-verification-evidence.md), [external-evidence.md](external-evidence.md)
 - 2026-12-09 19:13 UTC - Claude Code (Claude Sonnet 5.5) - PR #3189 merged (merge commit `9d6287a55`) after two rebases that only repointed links to sibling specs that moved to `open/`. Created GitHub issue #3205 and moved the spec to `docs/issues/open/3205-announce-event-paused-bep-21/`. The issue Type field (Bug) could not be set by the bot account and is left to the maintainer. The decision among options A to D is still open.
+- 2026-12-14 11:37 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's answers of 2026-12-14 to the eight open questions: option B here and full BEP 21 as a separate feature issue; HTTP `paused` specification-allowed and UDP 4 a registered tolerance; the UDP event check moves to `udp-core`; the capture is made during implementation in containers with pinned versions; the refused event number goes in the error value with no new log line and no level change; priority `p2`. Added AC9. Found that no ADR records the rule about not logging client errors: it is issue #1166, which gets its own specification.
 
 ## Acceptance Criteria
 
@@ -391,6 +415,7 @@ for maintainer review after the final increment, before final verification or a 
 - [ ] AC6: Under B or C the code that accepts UDP event 4 (and, under C, HTTP `paused`) has a comment that links to the ADR, and the register has the row, with its counter or the recorded dependency on the rejection counter issue.
 - [ ] AC7: The ADR inventory row names the accepted event set per protocol and links to this issue.
 - [ ] AC8: The rustdoc of both event types and the `event` row of the `axum-http-server` crate docs name the accepted values.
+- [ ] AC9: A UDP announce with an event outside the accepted set is refused in `udp-core`, and the error value, the existing log line and the `UdpError` event carry the refused number. No log line is added and no log level changes.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -413,7 +438,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1  | HTTP announce with `event=paused`, before the fix | `curl` against a locally run tracker, next to `event=started` and no event | Before: `invalid param value paused for event` | DONE | `manual-verification-evidence.md` section V1 |
 | M2  | UDP announce with event 4 and 5, before the fix | A hand-built BEP 15 announce after a real connect, next to event 0 | Before: `Invalid announce event` for both | DONE | `manual-verification-evidence.md` section V2 |
-| M3  | A real client with deselected files | A libtorrent-based client and Transmission announce a finished torrent with deselected files to a local tracker over HTTP and UDP | The request carries `event=paused` (both, HTTP) and event 4 (libtorrent, UDP) | TODO | `manual-verification-evidence.md` section V3 |
+| M3  | A real client with deselected files | A libtorrent-based client and Transmission, each in a container with a pinned image and client version, announce a finished torrent with deselected files to a local tracker over HTTP and UDP | The request carries `event=paused` (both, HTTP) and event 4 (libtorrent, UDP) | TODO | `manual-verification-evidence.md` section V3 |
 | M4  | M1 and M2 repeated on the final build | The same commands | Under B or C: `paused` and 4 accepted, the peer is in the next peer list, 5 still refused. Under A: unchanged | TODO | New sections in `manual-verification-evidence.md` |
 
 ### Disposable Verification Scripts
@@ -436,6 +461,7 @@ Python's standard library builds the packet with no build step. The maintained c
 | AC6   | TODO                   |          |
 | AC7   | TODO                   |          |
 | AC8   | TODO                   |          |
+| AC9   | TODO                   |          |
 
 ## Risks and Trade-offs
 
@@ -444,7 +470,8 @@ Python's standard library builds the packet with no build step. The maintained c
   counter can add a capture and a share.
 - **Accepting `paused` without `downloaders` is half of BEP 21.** A reader may take it as support
   for the extension. Mitigation: the docs say the event is accepted as a regular announce and that
-  the scrape extension is not implemented.
+  the scrape extension is not implemented. The maintainer decided on 2026-12-14 that the rest of
+  BEP 21 follows in its own feature issue.
 - **The UDP number 4 is a convention of one client.** If a future BEP assigns another number, the
   tolerance is wrong. Mitigation: the register row's "reconsider when".
 - **A peer that sends `paused` never sends `started` or `completed`.** Any statistic or logic keyed
@@ -461,28 +488,50 @@ partial seed in both clients (read from source).
 
 ## Open Questions for the Maintainer
 
+All eight were answered by the maintainer on 2026-12-14. None is open.
+
 1. A, B, C or D? The recommendation is B.
+   **Answer (2026-12-14):** B in this issue, and D as a separate feature issue. He wants BEP 21
+   implemented and judges it important. The split puts the bug fix first.
 2. Does a Draft BEP count as "its protocol specification" under rule 1 of the #2842 ADR? If yes,
    HTTP `paused` is specification-allowed (B). If no, it is a tolerance (C) or refused (A).
+   **Answer (2026-12-14):** yes for BEP 21, because the tracker is to implement it. It is not a
+   general ruling on every Draft BEP.
 3. Is client source that shows a value is sent by design, in every release for years, enough for
    "a meaningful share of real clients" in rule 3 when the share itself is not measured? If not,
    the answer is A until the rejection counter gives a number.
+   **Answer (2026-12-14):** yes for UDP event 4. It is accepted as a tolerance for what a client
+   implements outside the BEP, on libtorrent's source, with no measured share.
 4. Should a real client be run before deciding (M3)? It needs your permission to install
    qBittorrent or Deluge, and Transmission, on the machine (or to run them in containers). It
    would turn "read from source" into "captured", and would not change what the source says.
+   **Answer (2026-12-14):** not before deciding. The capture is made during implementation (M3),
+   in containers with a pinned image and client version so that it can be repeated.
 5. Under B or C, where should the UDP range check live? The proposal is the fallible conversion
    in `udp-core`, as you decided for `port = 0` (rule 6), so that the `udp-protocol` package
    carries no tolerance. The difference from `port = 0`: BEP 15 does list the event numbers, and
    the ADR inventory says the `0..=3` check "mirrors BEP 15", so keeping the check in the wire
    parser and widening it to `0..=4` is also defensible and is the smaller change. Moving it
    changes where 5 is refused and which error type carries it; the reply text stays.
+   **Answer (2026-12-14):** move it to `udp-core`. Reasons: it is consistent with the `port = 0`
+   decision under rule 6; the `udp-protocol` package, which is to be extracted as a library,
+   carries no tolerance for a number no BEP defines; the tolerance and the refusal of the other
+   numbers sit in one project-owned place.
 6. Should a feature issue for full BEP 21 (scrape `downloaders`) be drafted now, or only if someone
    asks for it?
+   **Answer (2026-12-14):** now. It is drafted in its own session and specification.
 7. Can you look at the demo tracker's traffic for the event numbers behind `Invalid announce
    event` (issue #1448)? The tracker's log line does not name the number, so it needs a packet
    capture on the demo host or a temporary log change.
+   **Answer (2026-12-14):** not possible. The demo tracker was shut down some months ago. This
+   issue puts the refused event number in the error value instead, with no new log line and no
+   level change, and real clients are tried locally in containers. He recalled deciding not to
+   log errors caused by clients misusing the protocol, because clients could then flood the log.
+   No ADR records that: it is the position of issue #1166 (open, no decision), applied once by
+   issue #1447 to connection-id errors. Issue #1166 gets its own specification and ADR.
 8. Priority: `p2` is a guess. The refusal affects by design every partial seed on libtorrent and
    Transmission; how many there are is unknown.
+   **Answer (2026-12-14):** `p2`.
 
 ## Implementation Completion Review
 
@@ -491,7 +540,8 @@ partial seed in both clients (read from source).
 ## References
 
 - Related issues: #2842 (the ADR), #1448 (`Invalid announce event` in the demo logs), #1732
-  (internal fork of the aquatic packages)
+  (internal fork of the aquatic packages), #1166 (tracing levels, where the log level of client
+  errors is to be decided), #1447 (connection-id errors lowered to `WARNING`)
 - Related PRs: #3167 (the empty `event=` spec, where this finding was first recorded), #3148 (the
   rejection counter spec), #3146 (`num_want` spec and rule 3 amendment), #3144 (`port=0` spec),
   #3165 (ADR maintenance spec)
