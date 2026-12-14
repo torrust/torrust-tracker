@@ -310,6 +310,14 @@ Design constraints under B or C:
   issue made the same change, and the client error text ADR lets a reply text change. The
   variant's text names the field and the refused number, as `NegativeNumberOfBytes` does for a
   byte count.
+- Order of the checks. Today the parser refuses event 5 before the connection id is looked at.
+  After the move, `AnnounceService::handle_announce` (`packages/udp-core/src/services/announce.rs`)
+  validates the connection cookie first and calls `peer_builder::from_request` after it. So a
+  packet with event 5 **and** an invalid connection id is answered with the connection-id text,
+  not with the event error, and it counts as a connection-id error for the ban service. The event
+  refusal described here applies to a request with a valid connection id. This is the order
+  `port = 0`, the byte counts and `num_want` already have; this issue does not add a second,
+  earlier event check to keep the old order.
 - The error that refuses a UDP event carries the refused number. The log line
   `packages/udp-server/src/handlers/error.rs` already writes for it then shows the number, and so
   does the `UdpError` event. No new log line and no level change: a client can already cause one
@@ -356,6 +364,7 @@ decides the verdict:
 | `http-core` (unit) | the `rstest` table of `it_should_map_the_announce_event_to_the_announcement_event` | new case `paused` maps to `AnnounceEvent::None` | not needed |
 | `udp-protocol` (unit) | `Request::parse_bytes` with event 4, and with event 5 | gives an announce request for both, because the parser no longer checks the event; red before the fix | gives the sendable error "Invalid announce event" |
 | `udp-core` (unit) | `peer_builder::from_request` with wire event 5 and with -1 | refused with the new `FromRequestError` variant, which carries the number | under A the check stays in the parser and the reply stays "Invalid announce event" |
+| `udp-core` (unit) | `handle_announce` with event 5 and an invalid connection id, cookie validation on | the connection cookie error, not the event error | not needed |
 | `udp-server` (unit) | `Error::client_message` for the new variant | `Invalid announce request:` followed by the variant's text | not needed |
 | `udp-core` (unit) | `peer_builder::from_request` with wire event 4 | domain event `None` | not needed |
 | `axum-http-server` and `udp-server` (contract) | one announce with `paused` / 4 against a running server | accepted; the peer is in the next peer list | refused with today's text |
@@ -432,7 +441,7 @@ for maintainer review after the final increment, before final verification or a 
 - [ ] AC1: The Decision History has a row with the maintainer's choice among A, B, C and D and the reasons.
 - [ ] AC2: An HTTP announce with `event=paused` gets the chosen verdict: under B or C it is accepted, the peer is stored with the domain event `None`, and it appears in another peer's list; under A it gets `invalid param value paused for event`.
 - [ ] AC3: A UDP announce with event 4 gets the same verdict as AC2 for the same peer state: under B or C accepted and stored with the domain event `None`; under A the error packet `Invalid announce event`.
-- [ ] AC4: An HTTP announce with an unknown event word (`x`) is refused with today's reply. A UDP announce with event 5 or -1 is refused; under B its reply is `Invalid announce request:` followed by the text of the new `FromRequestError` variant, which replaces today's `Invalid request: Invalid announce event`.
+- [ ] AC4: An HTTP announce with an unknown event word (`x`) is refused with today's reply. A UDP announce with event 5 or -1 and a valid connection id is refused; under B its reply is `Invalid announce request:` followed by the text of the new `FromRequestError` variant, which replaces today's `Invalid request: Invalid announce event`. With an invalid connection id the reply is the connection-id text.
 - [ ] AC5: Each row of the Regression Test Strategy table is a test that exists and passes, or is recorded as not needed with the reason.
 - [ ] AC6: Under B or C the code that accepts UDP event 4 (and, under C, HTTP `paused`) has a comment that links to the ADR, and the register has the row, with its counter or the recorded dependency on the rejection counter issue.
 - [ ] AC7: The ADR inventory row names the accepted event set per protocol and links to this issue.
