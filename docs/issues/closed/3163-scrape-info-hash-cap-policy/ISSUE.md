@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-progress
+status: done
 priority: p3
 epic: null
 github-issue: 3163
-spec-path: docs/issues/open/3163-scrape-info-hash-cap-policy/ISSUE.md
+spec-path: docs/issues/closed/3163-scrape-info-hash-cap-policy/ISSUE.md
 branch: "3163-scrape-info-hash-cap-policy"
-related-pr: null
-last-updated-utc: "2026-12-14 16:38"
+related-pr: 3264
+last-updated-utc: "2026-12-14 16:59"
 semantic-links:
   skill-links:
     - create-issue
@@ -430,15 +430,15 @@ final increment, before final verification, commit, or pull request.
 - [x] GitHub issue created and issue number added to this spec (#3163)
 - [x] Spec-only PR merged into `develop` before implementation (PR #3143, merge commit `3ba958773`)
 - [x] Open questions answered by the maintainer and recorded in the spec (2026-12-09)
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed, or recorded as `DEFERRED`, in issue-local `manual-verification-evidence.md`
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed, or recorded as `DEFERRED`, in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded
+- [x] Evidence-based implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -457,6 +457,7 @@ final increment, before final verification, commit, or pull request.
 - 2026-12-11 17:15 UTC - Claude Code (Claude Fable 5.2) - Manual verification M1 and M2 done against a local tracker; see `manual-verification-evidence.md`. HTTP: 101 and 100 `info_hash` parameters both return 100 entries and no error. UDP: 75 info hashes return 74 entries and no error. M3 stays blocked on T7.
 - 2026-12-11 17:57 UTC - Claude Code (Claude Fable 5.2) - Completion review of T1 and T3 to T6, and round 1 of PR #3230 (da2ce7 review 6303666200, eight findings, all applied; see `docs/pr-reviews/pr-3230-review/PR-REVIEW.md`). No `implementation-retrospective.md` is written now. The one deviation from the first plan is the event: a field on `TcpScrape` and not a separate event. It was agreed in T3 before any code, and "T3 agreement (2026-12-11)" records it with its reason, so a retrospective would repeat that section. The issue is not complete: T7 is blocked. The retrospective is assessed when T7 is done or moved. Also in this round: the counter is worded as not implemented (not as "not exposed"); the register rule is scoped to what one inbound request may carry; the manual evidence V1 was run again with its commands and configuration recorded, and V3 quotes the debug log lines of the two events.
 - 2026-12-14 12:05 UTC - Claude Code (Claude Fable 5.2) - PR #3230 merged on 2026-12-14 (T1 and T3 to T6). The maintainer then decided that the counter is not implemented now: T7 and M3 are `DEFERRED`, not moved, and the issue closes without them; the response stays unchanged and clients are told by the documentation only. Recorded in "Decision of 2026-12-14: no counter for now", with his replies. The register row of the tolerance ADR and the amendment of the scrape cap ADR, which both named task T7, are updated in the same pull request.
+- 2026-12-14 16:59 UTC - Claude Code (Claude Fable 5.2) - PR #3264 merged on 2026-12-14 at 16:58 UTC, which closed issue #3163. Archived this spec to `docs/issues/closed/` with `status: done` and `related-pr: 3264`, and repointed the two ADR links to `client-evidence.md`. Ticked the checkpoints that the record supports: implementation (T1 and T3 to T6 done, T7 `DEFERRED` by the maintainer), automatic verification, manual verification (M1 and M2 done, M3 `DEFERRED`), completion review, spec progress, issue closed and spec moved. No task review (`review-task`) ran on this work, so the acceptance criteria and the two reviewer checkpoints stay unticked. Retrospective assessed: written as `implementation-retrospective.md`, because the work left reusable findings (a planned counter that was deferred once someone asked what an operator does with it, three statements broader than the evidence, and a stale GitHub description, which was updated on 2026-12-14 with the maintainer's approval).
 
 ## Acceptance Criteria
 
@@ -557,7 +558,7 @@ counter for now"), so nothing here waits for that question. No question is open.
 
 ## Implementation Completion Review
 
-- Retrospective: `Deferred to the completion of T7`. See the progress-log entry of 2026-12-11 17:57 UTC. T7 was deferred on 2026-12-14, so the retrospective is assessed in the close-up of this issue.
+- Retrospective: [`implementation-retrospective.md`](implementation-retrospective.md), written in the close-up of this issue on 2026-12-14. Before that this line said `Deferred to the completion of T7` (see the progress-log entry of 2026-12-11 17:57 UTC); T7 was deferred on 2026-12-14, so the assessment was made at the close-up.
 - If needed, create `implementation-retrospective.md` from
   `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md`; otherwise record in the progress log why none
   was needed.

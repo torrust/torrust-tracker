@@ -185,7 +185,7 @@ BEP 48 states no maximum for an HTTP scrape, so the 100 is the tracker's own cho
 "Up to about 74 torrents can be scraped at once", which describes a capacity and gives no rule;
 the 74 here is an implementation policy based on the conventional reading of that sentence. No
 client checked for issue #3163 sends more than 74 info hashes in one scrape (see the
-[client evidence](../issues/open/3163-scrape-info-hash-cap-policy/client-evidence.md)). The two
+[client evidence](../issues/closed/3163-scrape-info-hash-cap-policy/client-evidence.md)). The two
 values differ and rule 7 holds: up to 74 info hashes the same scrape gets the same answer on both
 protocols, as long as every counter fits the signed 32-bit field of a UDP scrape response. A counter
 above 2147483647 is reported in full on HTTP and as 2147483647 on UDP. A test pins the parity for

@@ -125,7 +125,7 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
     scraped at once", which is a capacity and not a rule, so the UDP limit is an implementation
     policy based on the conventional reading of that sentence. Decision 2 is unchanged: the value
     is still computed from the packet size. The Context text is left as written. See the
-    [client evidence](../issues/open/3163-scrape-info-hash-cap-policy/client-evidence.md).
+    [client evidence](../issues/closed/3163-scrape-info-hash-cap-policy/client-evidence.md).
 
   Both limits are now registered in the "Register of policy limits" of the
   [tolerance ADR](20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md#register-of-policy-limits).
