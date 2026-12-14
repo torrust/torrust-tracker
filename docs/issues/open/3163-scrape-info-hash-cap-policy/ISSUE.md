@@ -162,8 +162,7 @@ are merged, so the four specs are on `develop` (checked 2026-12-09):
 | Cross-cutting rejection counter and parity tests | `docs/issues/drafts/inbound-rejection-counter/ISSUE.md` | #3148 (merged 2026-12-08) |
 
 The `ip`, `port = 0` and `num_want` specs were promoted to the issues #3175, #3169 and #3173. The
-`num_want` spec is under `docs/issues/open/`; issues #3175 and #3169 are closed and their specs are
-archived under `docs/issues/closed/`. The rejection-counter spec is still under
+three issues are closed and their specs are archived under `docs/issues/closed/`. The rejection-counter spec is still under
 `docs/issues/drafts/`. Related: the draft EPIC, which is on `develop`,
 [`generalize-error-events`](../../drafts/generalize-error-events/EPIC.md). `HttpScrapeError` in
 `packages/http-core/src/services/scrape.rs` already says that a future rejected-request event
