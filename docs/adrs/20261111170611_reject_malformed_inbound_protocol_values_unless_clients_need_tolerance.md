@@ -165,7 +165,7 @@ protocols in its own issue; this ADR does not change any of them.
 | Announce `left`, `downloaded`, `uploaded` | rejects negative (`NegativeNumberOfBytes` in `udp-core`; accepted before #2850) | rejects negative and above `i64::MAX` (the limit exists only to fit an `i64` type) | First application: bug #2838, fixed by issue #2850 (PR #2872) |
 | Announce `port` = 0 | rejected at the conversion into a peer (`FromRequestError::ZeroPort` in `udp-core`); the wire parser accepts it, as BEP 15 allows (it rejected it before #3169) | rejected at the conversion into a peer (`HttpAnnounceError::PortZero` in `http-core`; accepted before #3169, so the peer was stored and returned as `ip:0`) | Consistent since issue [#3169](https://github.com/torrust/torrust-tracker/issues/3169): both protocols refuse at the first project-owned conversion (rules 6 and 7). No tolerance is registered: the one report found (a libtorrent bug report through Deluge 1.3.15, `port=0` on IPv6 announces, not verified against the client source) describes a client bug in an old version, not a client that needs port 0. The event check (`0..=3`) in the UDP parser mirrors BEP 15 |
 | Announce `num_want` / `numwant` | refuses a value below `-1`; `-1` is the BEP 15 default, `0` asks for no peers, a positive value is capped at the tracker limit and never refused (`peer_builder::peers_wanted` in `udp-core`; before issue #3173: any `i32`, with zero and negative meaning as many as possible) | `u32` only, so every negative value is rejected, `-1` included; `0` asks for no peers (`PeersWanted::only`) | Settled by issue #3173. Both protocols agree on zero and on the refusal of `-2` and below; the one difference is the literal `-1`, the BEP 15 default over UDP and refused over HTTP, where no client was found that sends it (decision D4). No tolerance was chosen, so the register has no row for it |
-| Announce event outside the defined set | rejected | rejected | Consistent |
+| Announce event outside the defined set | rejected; the set is `0..=3` (BEP 15) | rejected; the set is `started`, `completed`, `stopped`, the word `empty` and the empty string (`event=`); the last two mean no event | Consistent: each protocol rejects what its own set does not allow. BEP 3 is ambiguous about `empty` and the tracker reads it as allowing both the word and the empty string, so `event=` is specification-allowed, not a tolerance and not in the register ([issue #3187](https://github.com/torrust/torrust-tracker/issues/3187)). UDP cannot express "present but empty" |
 | Announce `ip` that is not an IP address | field ignored always | rejected (`PeerIpDnsNameUnsupported`, `PeerIpInvalid`); an absent or empty value uses the connection IP | Not a leniency on HTTP today. [The `ip` ADR](20260716000000_accept_only_ip_addresses_in_http_announce_ip_param.md) records an older policy, a silent fallback to the connection IP; the code now rejects. The difference between that ADR and the code needs its own follow-up; no metric |
 | Scrape above the info-hash cap | extra hashes dropped | extra hashes dropped | Recorded in [the scrape cap ADR](20261005124222_cap_scrape_info_hashes_per_protocol.md); no metric |
 
@@ -257,6 +257,11 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
   `port=0` on IPv6 announces, not verified against the client source) describes a client bug in an old version, not a
   client that needs port 0. For such a client the change is real but bounded: HTTP now answers those IPv6 announces with
   a failure reason instead of peers, and UDP already refused them.
+- **2026-12-11, issue #3187.** The inventory row "Announce event outside the defined set" now names the set per protocol. On
+  HTTP the set includes the empty string (`event=`) beside the word `empty`: BEP 3 says the key maps to `started`,
+  `completed` or `stopped` "(or `empty`, which is the same as not being present)", and the maintainer decided on
+  2026-12-09 to read that as allowing both forms. Both are specification-allowed, so the register of tolerances gains no
+  row. The decision and the rules are unchanged.
 
 ## References
 
