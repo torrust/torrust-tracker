@@ -6,7 +6,7 @@ epic: null
 github-issue: 1347
 spec-path: docs/issues/open/1347-overhaul-packages-testing/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-15 17:16"
+last-updated-utc: "2026-12-15 19:53"
 semantic-links:
   skill-links:
     - create-issue
@@ -166,7 +166,7 @@ level or determine whether unit coverage is adequate.
 | `torrust-tracker-axum-rest-api-server` | [#2637](../../closed/2637-1347-add-tests-axum-rest-api-server/ISSUE.md) | Lines: 87.98%; regions: 84.10%; functions: 83.42% | Lines: 97.67%; regions: 97.13%; functions: 95.48% | Lines: +9.69 pp; regions: +13.03 pp; functions: +12.06 pp | [Coverage evidence](../../closed/2637-1347-add-tests-axum-rest-api-server/coverage-evidence.md) |
 | `torrust-tracker-primitives` | [#2824](../../closed/2824-1347-add-tests-primitives/ISSUE.md) | Lines: 60.56%; regions: 67.94%; functions: 57.23% | Lines: 94.07%; regions: 95.30%; functions: 94.17% | Lines: +33.51 pp; regions: +27.36 pp; functions: +36.94 pp | [Coverage evidence](../../closed/2824-1347-add-tests-primitives/coverage-evidence.md) |
 | `torrust-tracker-core` | [#2902](../../closed/2902-1347-add-tests-tracker-core/ISSUE.md) | Lines: 81.15%; regions: 79.59%; functions: 73.35% | Lines: 88.87%; regions: 88.16%; functions: 84.22% (after S5) | Lines: +7.72 pp; regions: +8.57 pp; functions: +10.87 pp | [Coverage evidence](../../closed/2902-1347-add-tests-tracker-core/coverage-evidence.md) |
-| `torrust-tracker-http-protocol` | [#3192](../3192-1347-add-tests-http-protocol/ISSUE.md) | Lines: 81.40%; regions: 81.48%; functions: 78.07% | Lines: 88.14%; regions: 88.92%; functions: 85.48% (after S1) | Lines: +6.74 pp; regions: +7.44 pp; functions: +7.41 pp | [Coverage evidence](../3192-1347-add-tests-http-protocol/coverage-evidence.md) |
+| `torrust-tracker-http-protocol` | [#3192](../3192-1347-add-tests-http-protocol/ISSUE.md) | Lines: 81.40%; regions: 81.48%; functions: 78.07% | Lines: 88.29%; regions: 89.04%; functions: 85.71% (after S1) | Lines: +6.89 pp; regions: +7.56 pp; functions: +7.64 pp | [Coverage evidence](../3192-1347-add-tests-http-protocol/coverage-evidence.md) |
 
 ### Unit-Only Coverage
 
@@ -183,7 +183,7 @@ weak unit-only result with aggregate, integration, example, or end-to-end covera
 | `torrust-tracker-axum-rest-api-server` | [#2637](../../closed/2637-1347-add-tests-axum-rest-api-server/ISSUE.md) | Lines: 63.87%; regions: 63.98%; functions: 51.34% | Lines: 96.67%; regions: 96.38%; functions: 93.97% | Lines: +32.80 pp; regions: +32.40 pp; functions: +42.63 pp | [Coverage evidence](../../closed/2637-1347-add-tests-axum-rest-api-server/coverage-evidence.md) |
 | `torrust-tracker-primitives` | [#2824](../../closed/2824-1347-add-tests-primitives/ISSUE.md) | Lines: 60.56%; regions: 67.94%; functions: 57.23% | Lines: 94.07%; regions: 95.30%; functions: 94.17% | Lines: +33.51 pp; regions: +27.36 pp; functions: +36.94 pp | [Coverage evidence](../../closed/2824-1347-add-tests-primitives/coverage-evidence.md) |
 | `torrust-tracker-core` | [#2902](../../closed/2902-1347-add-tests-tracker-core/ISSUE.md) | Lines: 79.32%; regions: 78.62%; functions: 71.98% | Lines: 88.87%; regions: 88.16%; functions: 84.22% (after S5) | Lines: +9.55 pp; regions: +9.54 pp; functions: +12.24 pp | [Coverage evidence](../../closed/2902-1347-add-tests-tracker-core/coverage-evidence.md) |
-| `torrust-tracker-http-protocol` | [#3192](../3192-1347-add-tests-http-protocol/ISSUE.md) | Lines: 81.40%; regions: 81.48%; functions: 78.07% | Lines: 88.14%; regions: 88.92%; functions: 85.48% (after S1) | Lines: +6.74 pp; regions: +7.44 pp; functions: +7.41 pp | [Coverage evidence](../3192-1347-add-tests-http-protocol/coverage-evidence.md) |
+| `torrust-tracker-http-protocol` | [#3192](../3192-1347-add-tests-http-protocol/ISSUE.md) | Lines: 81.40%; regions: 81.48%; functions: 78.07% | Lines: 88.29%; regions: 89.04%; functions: 85.71% (after S1) | Lines: +6.89 pp; regions: +7.56 pp; functions: +7.64 pp | [Coverage evidence](../3192-1347-add-tests-http-protocol/coverage-evidence.md) |
 
 ## Delivery Strategy
 
@@ -416,6 +416,7 @@ For each subissue implementation, the completion policy is:
 - 2026-12-03 12:12 UTC - Claude Code (Sonnet 5.5) - Subissue #2361 (row 9) is done: PR #3156 merged and the issue closed. The summary check now fails with a message naming the empty discovery output. The spec moved to `docs/issues/closed/` and row 9 is `DONE`.
 - 2026-12-09 16:11 UTC - Claude Code (Opus 5.5) - Created #3192 (`http-protocol`, row 15; its link under #1347 and its Type are set by the maintainer) after the spec-only PR #3161 merged. Baseline at `939c3dd79` with stable Rust 1.100.0 and `cargo-llvm-cov 0.9.1`, filtered to the package source: unit-only (= aggregate, the package has no integration target) lines 81.40% (1,221 / 1,500), regions 81.48%, functions 78.07%. Both coverage tables have the new row; the "Additional" row is now 16.
 - 2026-12-15 17:16 UTC - Claude Code (Opus 5.5) - #3192 S1 (announce parsing: the parse side of `announce.rs`, `query.rs`, `percent_encoding.rs`) re-measured `http-protocol` unit-only (= aggregate) at lines 88.14% (1,724 / 1,956), regions 88.92%, functions 85.48%, 224 unit tests. Both coverage tables carry the new values.
+- 2026-12-15 19:53 UTC - Claude Code (Opus 5.5) - #3192 S1 was re-measured after review round 1 of PR #3300 changed a test generator in `query.rs`: lines 88.29% (1,749 / 1,981), regions 89.04%, functions 85.71%, 224 unit tests. Both coverage tables carry these values, which replace the 17:16 UTC ones.
 
 ## Acceptance Criteria
 
