@@ -206,7 +206,7 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
       1000 each, so that the 2 in 1000 rate would show).
 - [x] `linter all` exits with code `0`
 - [x] Manual verification scenarios are executed and documented in `manual-verification-evidence.md`
-- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
@@ -221,16 +221,16 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | M1 | Race in isolation | copy `evidence/stress-repro-*.txt` to a new cargo project (`Cargo.toml`, `src/main.rs`), `cargo run --release --offline`, then `WITH_LOCK=1 cargo run --release --offline` | misses only without the lock | DONE | V1 |
-| M2 | Lib binary loop before the fix | the loop procedure of V2, on the unfixed build, both feature sets | about 2 failing runs in 1000, all of this test | IN_PROGRESS | V2 |
-| M3 | Lib binary loop after the fix | the same procedure on the fixed build, both feature sets | 0 failing runs in at least 1000 per feature set | TODO | V3 |
+| M2 | Lib binary loop before the fix | the loop procedure of V2, on the unfixed build, both feature sets | about 2 failing runs in 1000, all of this test | DONE | V2 |
+| M3 | Lib binary loop after the fix | the same procedure on the fixed build, both feature sets | 0 failing runs in at least 1000 per feature set | DONE | V4 |
 
 ### Acceptance Verification
 
 | AC ID | Status | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | PR |
-| AC2 | TODO | V3 |
-| AC3 | TODO | V4 |
+| AC1 | DONE | `src/bootstrap/logging.rs` (`with_exclusive_subscriber`, used by `written_by` and `layers_told_about_a_new_span`) |
+| AC2 | DONE | V3 |
+| AC3 | DONE | V4 |
 
 ## Risks and Trade-offs
 
