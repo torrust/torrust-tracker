@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 6361044882 (round 1) review 6361139913 (round 2) and review 6361373677 (round 3) and review 6361424971 (round 4).
+All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 6361044882 (round 1) review 6361139913 (round 2) and review 6361373677 (round 3) and review 6361424971 (round 4) and review 6361632042 (round 5).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -56,6 +56,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 | F4 | review-finding:pr-3309-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3309-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3309-f6 | coderabbitai[bot] | Minor | correctness | RE_RAISE_OF:F1 | FIXED | RESOLVED |
+| F7 | review-finding:pr-3309-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -137,6 +138,19 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4937934797
 
+### F7 - Give each parallel loop its own output files
+
+- PR number: 3309
+- Source review ID: 6361632042
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4938039471
+- Concern: M3 refers to the loop of V2, which writes every run to `run.txt` and copies failures to `fail_$i.txt`; parallel loops in one directory overwrite and mix those files, so a recorded failure may not hold its own output.
+- Solution: Rewrote the V2 procedure as a function that takes a loop name and writes only `run_<name>.txt` and `fail_<name>_<i>.txt`, and said how to start parallel loops. The loops actually run already used one output file per loop and run, so the evidence is unaffected.
+- Current-tree verification: Read the V2 procedure in manual-verification-evidence.md; every file name carries the loop name.
+- Resolution reference: docs(issues): [#3303] give each parallel loop its own output files
+- Follow-up PR URL: N/A
+- Reply URL: TBD
+
 ## Processing Log
 
 - 2026-12-15 22:06 UTC - Started audit of review 6361044882 (one finding, valid); fix committed locally before the reply.
@@ -148,6 +162,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 - 2026-12-15 22:32 UTC - Pushed the fix, replied on both threads and resolved them.
 - 2026-12-15 22:35 UTC - Review 6361424971: the reply on the F1 thread raises a valid point (F6, re-raise of F1); fixed before replying.
 - 2026-12-15 22:38 UTC - Pushed the fix and replied on the F1 thread; the thread was already resolved and stays resolved.
+- 2026-12-15 22:49 UTC - Review 6361632042: F7 is valid; fixed before replying.
 
 ## Completion Rules
 

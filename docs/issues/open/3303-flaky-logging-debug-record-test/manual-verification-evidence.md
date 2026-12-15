@@ -71,10 +71,20 @@ callsite cache. Serializing the iterations removes the failure in this program.
   BIN_ALL=$(cargo test --workspace --all-features -p torrust-tracker --lib --no-run --message-format=json \
     | jq -r 'select(.executable != null and .target.kind[0] == "lib") | .executable' | tail -1)
   test -x "$BIN" && test -x "$BIN_ALL"
-  fails=0; for i in $(seq 1 1000); do "$BIN" > run.txt 2>&1 || { fails=$((fails+1)); cp run.txt "fail_$i.txt"; }; done; echo "fails=$fails"
+  # one loop: LOOP names it (default_a, all_b, ...) so that parallel loops never share a file
+  run_loop() { # usage: run_loop <binary> <loop-name> <runs>
+    local fails=0
+    for i in $(seq 1 "$3"); do
+      "$1" > "run_$2.txt" 2>&1 || { fails=$((fails+1)); cp "run_$2.txt" "fail_$2_$i.txt"; }
+    done
+    echo "$2: fails=$fails of $3"
+  }
+  run_loop "$BIN" default_a 1000
   ```
 
-  Repeat with `$BIN_ALL`. Expected before the fix: about 2 failing runs in 1000, each failing
+  Repeat with `$BIN_ALL`. To save time, start several loops in parallel with different loop names
+  (for example four loops of 250 runs); each writes only its own `run_<name>.txt` and
+  `fail_<name>_<i>.txt` files. Expected before the fix: about 2 failing runs in 1000, each failing
   `bootstrap::logging::tests::it_should_write_the_debug_records_when_the_configuration_asks_for_them`
   at its assertion. Expected after the fix: 0.
 - Observed (default features, unfixed `develop` `20f3f71ff`, 4 parallel loops of 400 runs): 1 failing
