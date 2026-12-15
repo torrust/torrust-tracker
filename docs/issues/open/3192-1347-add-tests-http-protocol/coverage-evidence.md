@@ -61,15 +61,15 @@ within this document.
 ### S1 (announce parsing: `announce.rs` parse side, `query.rs`, `percent_encoding.rs`), 2026-12-15
 
 Measured on branch `3192-1347-add-tests-http-protocol-announce-parsing` at the commit with subject
-`test(http-protocol): [#3192] cover the percent encoding of info-hashes and peer ids`, rebased on
-`torrust/develop` the same day, with `cargo-llvm-cov 0.9.1` and stable Rust 1.100.1, the same commands and
+`test(http-protocol): [#3192] let the never-panics property reach every param parser` (review round 1 of
+PR #3300), rebased on `torrust/develop` the same day, with `cargo-llvm-cov 0.9.1` and stable Rust 1.100.1, the same commands and
 filter as the baseline (`cargo llvm-cov clean --workspace` before each run):
 
 | Scope | Tests | Lines | Regions | Functions |
 | --- | ---: | ---: | ---: | ---: |
-| Unit-only (`--all-features --lib`) = aggregate | 224 unit | 1,724 / 1,956 (88.14%) | 1,991 / 2,239 (88.92%) | 259 / 303 (85.48%) |
+| Unit-only (`--all-features --lib`) = aggregate | 224 unit | 1,749 / 1,981 (88.29%) | 2,015 / 2,263 (89.04%) | 264 / 308 (85.71%) |
 
-Change from the baseline: lines +6.74 pp, regions +7.44 pp, functions +7.41 pp (the unit-only and aggregate
+Change from the baseline: lines +6.89 pp, regions +7.56 pp, functions +7.64 pp (the unit-only and aggregate
 reports are equal, as at the baseline). The unit tests rose from 97 to 224; part of that came from other
 merged work (for example the scrape and repeated-parameter tests of #3143 and #3259), not from this slice. The
 totals include the lines of the in-file test code, so adding tests adds covered lines to both numerator and
@@ -78,7 +78,7 @@ denominator. The files of the slice:
 | Source file | Lines | Regions | Functions |
 | --- | ---: | ---: | ---: |
 | `v1/requests/announce.rs` | 576 / 637 (90.4%) | 644 / 729 (88.3%) | 84 / 96 (87.5%) |
-| `v1/query.rs` | 228 / 231 (98.7%) | 298 / 302 (98.7%) | 47 / 48 (97.9%) |
+| `v1/query.rs` | 253 / 256 (98.8%) | 322 / 326 (98.8%) | 52 / 53 (98.1%) |
 | `percent_encoding.rs` | 99 / 99 (100.0%) | 132 / 132 (100.0%) | 17 / 17 (100.0%) |
 
 `announce.rs` still holds the client side (`AnnounceBuilder`, `Display`), which slice S2 covers. The three
