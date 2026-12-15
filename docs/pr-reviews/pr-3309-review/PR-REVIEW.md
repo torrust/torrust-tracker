@@ -75,9 +75,9 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 - Source review ID: 6361139913
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4937613237
-- Concern: The audit record cited the PR branch commit `6605be987` as the reviewed head; a rebase can invalidate that id.
+- Concern: The audit record cited a PR branch commit id as the reviewed head; a rebase can invalidate that id.
 - Solution: Removed the commit id; the record names the review round only.
-- Current-tree verification: grep of the audit record for the id finds nothing.
+- Current-tree verification: the commit-id check of the `open-pull-request` skill (every hex token of the PR's changed files tested against `torrust/develop`) reports no PR-branch commit id.
 - Resolution reference: docs(pr-reviews): [#3303] align the audit record of PR 3309 with the current template
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4937653924
@@ -101,6 +101,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 - 2026-12-15 22:07 UTC - Pushed the fix, replied on the thread and resolved it.
 - 2026-12-15 22:11 UTC - Round 2 (review 6361139913): F2 and F3 are valid; fixed in the audit record before replying.
 - 2026-12-15 22:14 UTC - Pushed the round-2 fix, replied on both threads and resolved them.
+- 2026-12-15 22:17 UTC - Round 3 (review 6361203146): CodeRabbit's reply on the F2 thread is valid, the concern text of F2 still cited the id and its verification line was wrong; corrected F2 in place (no earlier log entry rewritten), then verified with the skill's commit-id check.
 
 ## Completion Rules
 
