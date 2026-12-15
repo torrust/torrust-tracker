@@ -74,6 +74,7 @@ supersession rules.
 | [20261211135832](20261211135832_adopt_calendar_based_msrv_policy.md) | 2026-12-11 | Adopt a calendar-based MSRV policy | `rust-version` is the newest stable Rust release published at least three months ago, recomputed at releases and dependency maintenance passes, enforced by an `msrv` CI job; a dependency does not move it, except for a security advisory with no compatible fix. |
 | [20261211161701](20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md) | 2026-12-11 | Maintain ADRs by amending in place or superseding | Patch an ADR in place when the decision still stands, logging each patch in an `Amendments` section; write a new ADR when the decision is replaced and mark the old one `Superseded by`. |
 | [20261214173840](20261214173840_define_the_lifecycle_logging_convention.md) | 2026-12-14 | Define the lifecycle logging convention | Lifecycle lines have named uppercase targets, one listener identity (`service_binding`), three state lines per service, identity-only spans, numeric durations with the unit in the name, a level table, and a clean break in 4.0.0. |
+| [20261215153316](20261215153316_accept_losing_statistics_events_under_high_load.md) | 2026-12-15 | Accept losing statistics events under high load | A statistics listener that lags logs a warning, skips the lost events and continues; nothing replays them. Covers counters and gauges built from events, so a gauge can stay wrong until the tracker restarts, and the persisted download totals, which stay too low. |
 
 ## ADR Lifecycle
 
