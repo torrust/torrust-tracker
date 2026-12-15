@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 6361044882 (round 1) review 6361139913 (round 2) and review 6361373677 (round 3).
+All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 6361044882 (round 1) review 6361139913 (round 2) and review 6361373677 (round 3) and review 6361424971 (round 4).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -55,6 +55,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 | F3 | review-finding:pr-3309-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3309-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3309-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3309-f6 | coderabbitai[bot] | Minor | correctness | RE_RAISE_OF:F1 | FIXED | OPEN |
 
 ## Finding Details
 
@@ -123,6 +124,19 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4937861458
 
+### F6 - The implementer must not tick the acceptance criteria
+
+- PR number: 3309
+- Source review ID: 6361424971
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4937860562
+- Concern: AC1 to AC3 stayed checked and DONE in the acceptance table although no reviewer verified them; the `implement-task` skill says the implementer does not tick acceptance criteria, the task reviewer does.
+- Solution: Unchecked AC1 to AC3 and set them back to TODO in the acceptance table; the Evidence column keeps the evidence for the reviewer. M2 and M3 stay DONE (they are the implementer's manual scenarios).
+- Current-tree verification: Read the Acceptance Criteria list and the Acceptance Verification table of ISSUE.md; both show AC1 to AC3 open. Read `.claude/skills/implement-task/SKILL.md` Boundaries.
+- Resolution reference: docs(issues): [#3303] leave the acceptance criteria to the reviewer
+- Follow-up PR URL: N/A
+- Reply URL: TBD
+
 ## Processing Log
 
 - 2026-12-15 22:06 UTC - Started audit of review 6361044882 (one finding, valid); fix committed locally before the reply.
@@ -132,6 +146,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 - 2026-12-15 22:17 UTC - Round 3 (review 6361203146): CodeRabbit's reply on the F2 thread is valid, the concern text of F2 still cited the id and its verification line was wrong; corrected F2 in place (no earlier log entry rewritten), then verified with the skill's commit-id check. Replied on the F2 thread: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4937729554
 - 2026-12-15 22:29 UTC - Review 6361373677: F4 and F5 are valid (the evidence is accurate, the claims were broader); revised the claims in the spec, not the evidence.
 - 2026-12-15 22:32 UTC - Pushed the fix, replied on both threads and resolved them.
+- 2026-12-15 22:35 UTC - Review 6361424971: the reply on the F1 thread raises a valid point (F6, re-raise of F1); fixed before replying.
 
 ## Completion Rules
 
