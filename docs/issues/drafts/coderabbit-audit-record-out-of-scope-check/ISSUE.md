@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md
 branch: "chore/coderabbit-audit-record-scope-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 19:01"
+last-updated-utc: "2026-12-15 19:09"
 semantic-links:
   skill-links:
     - create-issue
@@ -58,7 +58,11 @@ agreement 6), and the agent must still read and answer each repeated finding.
 `.coderabbit.yaml`, `.coderabbit.yml` or `.coderabbit.config.ts`; the run information of PR 3275 said
 no configuration file applied. CodeRabbit therefore runs with the organization defaults or the
 repository settings of its web interface, which this repository cannot see. No tracked document
-records them.
+records them. The run information CodeRabbit posted on this draft's own pull request (3305) says:
+configuration source "Auto", no configuration file applied, layers "defaults", review profile
+"CHILL", plan "Advanced". The same comment reports that the free review limit for the public
+repository was used up (4 included reviews, the next one available after about 33 minutes), so
+CodeRabbit reviews are a scarce resource while experiments run.
 
 **What the CodeRabbit documentation offers** (read on 2026-12-15 from `docs.coderabbit.ai`; "doc"
 marks an explicit statement, "inferred" marks a conclusion that must be tested):
@@ -146,7 +150,7 @@ that time.
 ## Open Decisions for the Maintainer
 
 1. Which option, after the experiments (recommended order: E, then D, never C).
-2. Whether the plan of the organization allows custom checks (needed for D).
+2. Whether the plan of the organization allows custom checks (needed for D). CodeRabbit reports the plan "Advanced" on PR 3305; the documentation read for this draft names "Team or above" for custom checks, so M3 must confirm it.
 3. Whether the unseen web-interface settings may be captured in a tracked file.
 
 ## Architectural Decisions
@@ -252,6 +256,7 @@ closed without merging, except the one of M4, which carries the real change.
 
 ## Risks and Trade-offs
 
+- CodeRabbit's free review limit for the public repository (4 included reviews, then a wait) can stall an experiment: each of M1 to M4 spends reviews, so run them one at a time and record a rate-limited run as inconclusive, not as a pass.
 - The documentation gaps (does `path_filters` reach the check; does a custom check replace a built-in) are why the experiments come before the decision. A decision taken from the documentation alone could silence nothing.
 - CodeRabbit can change the check or its keys; the configuration validates against the published schema and the experiments are repeatable.
 - A configuration file in the repository overrides the organization defaults for this repository unless `inheritance: true` is set; a file that sets only one key silently resets the others to schema defaults. The implementation must either set `inheritance: true` or record the settings it replaces.
