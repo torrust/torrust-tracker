@@ -56,7 +56,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 | F4 | review-finding:pr-3309-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3309-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3309-f6 | coderabbitai[bot] | Minor | correctness | RE_RAISE_OF:F1 | FIXED | RESOLVED |
-| F7 | review-finding:pr-3309-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3309-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -149,7 +149,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 - Current-tree verification: Read the V2 procedure in manual-verification-evidence.md; every file name carries the loop name.
 - Resolution reference: docs(issues): [#3303] give each parallel loop its own output files
 - Follow-up PR URL: N/A
-- Reply URL: TBD
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4938085084
 
 ## Processing Log
 
@@ -163,6 +163,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 - 2026-12-15 22:35 UTC - Review 6361424971: the reply on the F1 thread raises a valid point (F6, re-raise of F1); fixed before replying.
 - 2026-12-15 22:38 UTC - Pushed the fix and replied on the F1 thread; the thread was already resolved and stays resolved.
 - 2026-12-15 22:49 UTC - Review 6361632042: F7 is valid; fixed before replying.
+- 2026-12-15 22:52 UTC - Pushed the fix, replied on the thread and resolved it.
 
 ## Completion Rules
 
