@@ -147,7 +147,8 @@ absence of a reply as a reason to retransmit, so a conforming client is not affe
   packet keeps the event error until #3205 lands, and T9 changes the #3205 specification: AC4,
   the "Order of the checks" design item and every other statement in it about this packet then say "no
   reply" under `strict`, and that the ban service no longer exists. The connection-ID error itself,
-  its counters and the `udp-core` test for it stay. If #3205 lands first, T4 changes its `strict` test
+  its counters and the `udp-core` test for it stay. A dated answer or log entry there gets a new dated
+  correction and is not rewritten. If #3205 lands first, T4 changes its `strict` test
   to expect no reply. In both cases the event error stays for an event-5 announce with a valid
   connection ID, and under `disabled` for one with any connection ID.
 
