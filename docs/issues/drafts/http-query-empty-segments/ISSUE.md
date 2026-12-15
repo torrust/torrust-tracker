@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/http-query-empty-segments/ISSUE.md
 branch: "http-query-empty-segments-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 20:16"
+last-updated-utc: "2026-12-15 19:53"
 semantic-links:
   skill-links:
     - create-issue
@@ -36,12 +36,13 @@ semantic-links:
 
 ## Goal
 
-Decide, with recorded evidence, whether an HTTP announce or scrape whose query string has an empty
-segment between `&` separators (a trailing `&`, a leading `&`, a doubled `&&`, or an empty query
-after a lone `?`) is refused, as today, or read as the same request without the empty segment, as
-the URL Standard's form parser does. Under either decision, the client must get a `failure reason`
-that says what is wrong: today it gets `malformed query param` followed by nothing. Then make the
-code, the tests and the documentation say the same thing.
+Read an HTTP announce or scrape whose query string has an empty segment between `&` separators (a
+trailing `&`, a leading `&`, a doubled `&&`, or an empty query after a lone `?`) as the same request
+without the empty segment, as the URL Standard's form parser does. Today the whole request is
+refused with `malformed query param` followed by nothing. Make the message for the segments that
+stay refused say what is wrong, and settle in the ADR what "malformed" means for the syntax of the
+query, so the same question does not come up again. The maintainer decided this on 2026-12-15 (see
+[Decision](#decision)).
 
 ## Background
 
@@ -120,7 +121,46 @@ In short:
   Python's opt-in `strict_parsing` refuses it. RFC 3986 defines no parameter separator, and BEP 3
   does not say how the keys are joined.
 
-## Decision to make
+## Decision
+
+The maintainer answered the four questions of this spec on 2026-12-15, one at a time, in the
+session that wrote it. The analysis that led to the answers follows them.
+
+| Question | Answer |
+| -------- | ------ |
+| Q1. What happens to an empty segment? | **B**: skip it. |
+| Q2. Is it specification-allowed or a tolerance? | **Specification-allowed**: an inventory row in the ADR, no row in the register of tolerances, no metric. |
+| Q2b. Where is the reason recorded, so the question does not return? (raised by the maintainer) | **In the ADR**: it clarifies what "malformed" means for the syntax of the HTTP query ([below](#what-the-adr-must-clarify)), besides the inventory row and the rustdoc of `Query`. |
+| Q3. What does a lone `?` get? | **No special case**: `missing param info_hash`. |
+| Q4. Does the remaining `InvalidParam` message change here? | **Yes, in this issue**: the message states the rule. |
+
+### What the ADR must clarify
+
+The ADR calls a value malformed when "its protocol specification does not allow" it. BEP 3 is silent
+on how the query is divided into parameters, and the ADR does not say which document decides then.
+That gap is why it was unclear whether an empty segment is malformed. The amendment says, in these
+or similar words:
+
+> When the BEPs are silent about how the query of an HTTP request is divided into `name=value`
+> pairs, the `application/x-www-form-urlencoded` parser of the URL Standard decides whether the
+> query is malformed. The tracker may still refuse something that parser accepts; that is the
+> tracker's own policy, and this ADR records it with its reason.
+
+The second sentence is needed because that parser accepts almost everything. The inventory must
+show these cases, so that the first sentence is not read as a promise to accept them:
+
+| Query | URL Standard parser | Tracker after this issue |
+| ----- | ------------------- | ------------------------ |
+| `a=1&&b=2` | skips the empty segment | the same (Q1) |
+| `port=1&port=2` | gives both pairs | refused for an announce param: policy, already in the inventory (#3234) |
+| `foo` | `foo` with an empty value | refused: policy, to be recorded |
+| `a=b=c` | `a` with the value `b=c` | refused: policy, to be recorded |
+
+The clarification covers only the division into pairs, not the decoding of a value. The URL Standard
+parser keeps a broken percent escape as literal text, while the tracker refuses it under RFC 3986
+(#3198); that does not change.
+
+### Analysis and options
 
 The ADR
 [Reject malformed inbound protocol values unless real clients need the tolerance](../../../adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md)
@@ -150,7 +190,7 @@ pair`, or similar). Today `malformed query param foo` does not say what is wrong
 existing test `it_should_describe_an_unparsable_param_by_its_raw_text_and_no_source_path` pins
 today's text and changes with it.
 
-**Recommendation: B.** Reasons, in order of weight:
+**Chosen: B**, as recommended. Reasons, in order of weight:
 
 1. The most widely used open-source clients produce empty segments from an announce URL that ends
    with `?` or `&`, and do not trim it. That is the client evidence rule 3 asks for, from the
@@ -170,42 +210,25 @@ of the ADR; no report of a real announce URL ending with `?` or `&` was found; a
 clear message tells an operator or a user to fix the URL, while a skip hides it forever. The answer
 to that is the evidence of point 1 and the fact that a skip loses nothing.
 
-### Questions for the maintainer
-
-1. **Q1.** A, B or C? Recommended: B.
-2. **Q2.** Under B: is an empty segment specification-allowed (an inventory row in the ADR, no
-   register row, no metric), or a tolerance (a register row with the libtorrent and Transmission
-   evidence and, under rule 5, its own counter)? Recommended: specification-allowed, an inventory
-   row, the same reasoning as `event=` in issue #3187. A counter for a skip that loses nothing would
-   only measure how many torrents have such a URL.
-3. **Q3.** Under B: a lone `?` (empty query) gives `missing param info_hash` (no special case:
-   the empty query simply has no params), or the same `missing query params ... the URL has no
-   query string` as a URL without `?`? Recommended: no special case. `missing param info_hash` is
-   true and tells the client what to add.
-4. **Q4.** Should the remaining `InvalidParam` message change in this issue (recommended: yes, it
-   is the same parser and the same defect: a message that does not say what is wrong), or in its
-   own issue?
-
 ### Interaction with work in flight
 
 | Work | Subject | Interaction |
 | ---- | ------- | ----------- |
-| #3192 | `http-protocol` tests | The `query.rs` tests for empty segments wait for this decision; this issue adds them. |
-| #3234 (merged) | repeated scalar param | None: an empty segment has no name, so it is never a repeat. `port=1&&port=2` is still a repeat of `port` under B. |
+| #3192 | `http-protocol` tests | The `query.rs` tests for empty segments are added by this issue. The #3192 tests should not add checks on the exact `InvalidParam` text, which changes here (Q4). |
+| #3234 (merged) | repeated scalar param | None: an empty segment has no name, so it is never a repeat. `port=1&&port=2` is still a repeat of `port`. |
 | #3198 (merged) | malformed percent escapes | None: it is about values, after the split. |
-| `inbound-rejection-counter` draft (PR #3148) | rejection counter | Under A, a new bounded reason (`empty_param`). Under B, none, unless Q2 says tolerance (then a tolerance counter). |
+| `inbound-rejection-counter` draft (PR #3148) | rejection counter | None: an empty segment is neither a rejection nor a tolerance. |
 | #3187 | empty `event=` | None: `event=` is a param with a name. |
 
 ## Scope
 
 ### In Scope
 
-- The maintainer's decision (Q1 to Q4), recorded in the Decision History.
-- Under B: `Query::from_str` skips empty pieces; the rustdoc of `Query` says so and why.
-- Under A: a new `ParseQueryError` variant and message for an empty segment.
-- Under every option: the message of `ParseQueryError::InvalidParam` states the rule (Q4).
+- `Query::from_str` skips empty pieces; the rustdoc of `Query` says so and why.
+- The message of `ParseQueryError::InvalidParam` states the rule (Q4).
 - Tests at `Query`, at the announce and scrape parsers, and at the HTTP contract level.
-- The ADR inventory row (and, if Q2 says tolerance, a register row).
+- The ADR amendment: the clarification of "malformed" for the division of the query into pairs
+  (Q2b), the inventory row for empty segments (Q2), and the two policy refusals (`foo`, `a=b=c`).
 
 ### Out of Scope
 
@@ -222,10 +245,11 @@ to that is the evidence of point 1 and the fact that a skip loses nothing.
 
 - Related ADRs:
   `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
-  (rules 1, 3, 4 and 8; its inventory gets one row) and
+  (rules 1, 3, 4 and 8; amended by this issue, see
+  [What the ADR must clarify](#what-the-adr-must-clarify)) and
   `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md`
   (the failure reason says what the client can fix).
-- ADRs to create: none expected.
+- ADRs to create: none. The maintainer chose to amend the existing ADR (Q2b).
 
 ## Design and Ownership Review
 
@@ -235,17 +259,16 @@ Not applicable (no I/O, no resources). Where the change lives:
   delivery layer), not to the axum extractors: both the announce and the scrape use it, and so may
   external users of the package.
 - **Public behavior change.** `torrust-tracker-http-protocol` is an independently versioned
-  package. Under B, `"a=1&".parse::<Query>()` changes from `Err` to `Ok`; no signature changes. The
+  package. `"a=1&".parse::<Query>()` changes from `Err` to `Ok`; no signature changes. The
   rustdoc of `Query` and the pull request description are the notice; the version bump belongs to
   the package release.
-- **`Display` round trip.** Under B, a query parsed from `a=1&` displays as `a=1`. `Display` does not
+- **`Display` round trip.** A query parsed from `a=1&` displays as `a=1`. `Display` does not
   promise to reproduce the input (its code-review note says so already).
 
 ## Bug-Fix Process
 
 Classified as a bug: a request a widely used client can send is refused, and the refusal's
-`failure reason` is empty, so neither the user nor the operator can tell why. Under A the defect
-reduces to the message. Sequence, following [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
+`failure reason` is empty, so neither the user nor the operator can tell why. Sequence, following [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
 
 - Analysis: done. `NameValuePair::from_str` refuses an empty piece, and `Query::from_str` does not
   skip it.
@@ -253,8 +276,7 @@ reduces to the message. Sequence, following [fix-bug](../../../../.claude/skills
   [manual-verification-evidence.md](manual-verification-evidence.md), V1.
 - Regression-test boundary: see the next section.
 - Red: add the tests first and see them fail for the stated reason.
-- Fix: the smallest change in `Query::from_str` (B) or a new variant (A), and the `InvalidParam`
-  message.
+- Fix: the smallest change in `Query::from_str`, and the `InvalidParam` message.
 - Green and final like-for-like recheck: rerun the tests, then repeat V1 on the final build and
   record it as V2.
 
@@ -265,12 +287,9 @@ covered only inside a table-driven loop. Test names say the case, for example
 `it_should_skip_an_empty_segment_left_by_a_trailing_ampersand`. Each test follows the prose-first
 Arrange-Act-Assert review of `write-unit-test`.
 
-The matrix is written for B, the recommendation. Under A, each "same params as" row becomes "refused
-with the empty-segment error", and Q-5 and Q-6 become refusals too.
-
 ### Unit tests of `Query` (`query.rs`)
 
-| ID | Case | Expected under B |
+| ID | Case | Expected |
 | -- | ---- | ---------------- |
 | Q-1 | Trailing `&` (`a=1&`) | the same params as `a=1` |
 | Q-2 | Leading `&` (`&a=1`) | the same params as `a=1` |
@@ -286,7 +305,7 @@ with the empty-segment error", and Q-5 and Q-6 become refusals too.
 
 ### Unit tests of the announce and scrape parsers
 
-| ID | Case | Expected under B |
+| ID | Case | Expected |
 | -- | ---- | ---------------- |
 | P-1 | Announce query with a trailing `&` | the same `Announce` as without it |
 | P-2 | Announce query in the libtorrent shape for a URL ending with `?` (`&info_hash=...`) | the same `Announce` |
@@ -297,7 +316,7 @@ with the empty-segment error", and Q-5 and Q-6 become refusals too.
 
 ### Contract tests (`axum-http-server`)
 
-| ID | Case | Expected under B |
+| ID | Case | Expected |
 | -- | ---- | ---------------- |
 | C-1 | Announce URL with a trailing `&` | accepted, peer registered |
 | C-2 | Announce URL `/announce?&info_hash=...` | accepted |
@@ -311,18 +330,17 @@ client sends with the `?` kept (the V1 run found that `curl` drops it).
 
 ## Implementation Plan
 
-Strategy: one small progressive change, tests first, after the maintainer decides and the spec PR
-merges. No spike and no parallel work.
+Strategy: one small progressive change, tests first, after the spec PR merges. No spike and no parallel work.
 
 Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Notes / Expected Output | Depends on | Verified by |
 | --- | ------ | ---- | ----------------------- | ---------- | ----------- |
-| T1  | TODO | Maintainer decision (Q1 to Q4) | A row in the Decision History. | None | The row exists |
+| T1  | DONE | Maintainer decision (Q1 to Q4, and Q2b) | A row in the Decision History. | None | The row exists |
 | T2  | TODO | Tests, red | Every case of the matrix, each its own test; the changed-behavior tests fail for the stated reason, the others pass. | T1 | `cargo test -p torrust-tracker-http-protocol` |
-| T3  | TODO | Production change | B: skip empty pieces in `Query::from_str`. A: the new variant. Both: the `InvalidParam` message. | T2 | `cargo test -p torrust-tracker-http-protocol` |
+| T3  | TODO | Production change | Skip empty pieces in `Query::from_str`; the new `InvalidParam` message. | T2 | `cargo test -p torrust-tracker-http-protocol` |
 | T4  | TODO | Contract tests | C-1 to C-6 green against a running HTTP tracker. | T3 | `cargo test -p torrust-tracker-axum-http-server` |
-| T5  | TODO | Documentation | Rustdoc of `Query` (what is skipped and why, with the WHATWG reference) and of `ParseQueryError`; the ADR inventory row (and a register row if Q2 says tolerance). | T1 | `cargo doc` for the package; `linter all` |
+| T5  | TODO | Documentation | Rustdoc of `Query` (what is skipped and why, with the WHATWG reference) and of `ParseQueryError`; a link from the rustdoc to the ADR; the ADR amendment (clarification, inventory row, policy refusals, dated entry in its Amendments). | T1 | `cargo doc` for the package; `linter all` |
 | T6  | TODO | Final recheck | Repeat V1 on the final build, record it as V2. | T3, T4 | `manual-verification-evidence.md` V2 |
 
 ## Commit Points
@@ -332,7 +350,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1 | Decision History row | Commit with the spec update. |
 | T2, T3 | Tests and the production change | Commit after focused validation and the test design review. |
 | T4 | Contract tests (the final test increment) | Stop for maintainer review after the test design review and before this commit, final verification or the pull request. |
-| T5 | Rustdoc and the ADR row | Commit after `linter all`. |
+| T5 | Rustdoc and the ADR amendment | Commit after `linter all`. |
 | T6 | Evidence | Commit with the progress-log entry. |
 
 Use the `write-unit-test` skill, complete the prose-first Arrange-Act-Assert review after each
@@ -344,7 +362,12 @@ passing test increment, and sign every commit with GPG.
 | ---------- | ----- | -------- | --- |
 | Before 2026-12-14 | `Query::from_str`, `NameValuePair::from_str` | An empty segment refuses the query | Not recorded; a side effect of the pair parser. No test pins it. |
 | 2026-12-14 | #3192 findings register, F7 | Recorded, not decided; handed off to its own draft spec; #3192 leaves it untested until decided. | Maintainer decision, via the #3192 session. |
-| 2026-12-14 | This spec | Proposed: B; Q2 inventory row; Q3 no special case; Q4 in this issue. | See "Decision to make". |
+| 2026-12-14 | This spec | Proposed: B; Q2 inventory row; Q3 no special case; Q4 in this issue. | See "Analysis and options". |
+| 2026-12-15 | Maintainer, in the session that wrote this spec | Q1: B, skip empty segments. | Agrees with the recommendation; the URL is not malformed from the URL point of view. |
+| 2026-12-15 | Maintainer, same session | Q2: specification-allowed, an inventory row, no tolerance. | The same reason. |
+| 2026-12-15 | Maintainer, same session | Q2b: the ADR clarifies what "malformed" means for the query syntax. | The question came up because the ADR is ambiguous here; without a recorded answer it would come up again. |
+| 2026-12-15 | Maintainer, same session | Q3: no special case for a lone `?`. | Agrees with the recommendation. |
+| 2026-12-15 | Maintainer, same session | Q4: the `InvalidParam` message changes in this issue. | Agrees with the recommendation. |
 
 What would change the decision later: evidence that a skip hides a problem an operator needs to see
 (then A with its clear message); a client that sends something other than an empty segment in the
@@ -371,15 +394,16 @@ same place.
 ### Progress Log
 
 - 2026-12-14 20:16 UTC - Claude Code (Opus 5.5) - Drafted the spec for finding F7 of #3192. Reproduced it on `develop` at `3cdbe509a` with a local tracker, announce and scrape (`manual-verification-evidence.md`, V1). Read six clients, seven trackers and the URL standards and libraries (`external-evidence.md`, by a research subagent). Waiting for the maintainer's decision.
+- 2026-12-15 19:53 UTC - Claude Code (Opus 5.5) - Recorded the maintainer's answers to Q1 to Q4 and the added Q2b (2026-12-15, in this session), and rewrote the goal, scope, plan, test matrix and acceptance criteria for option B. Limited the ADR clarification to the division of the query into pairs, because the URL Standard parser keeps a broken percent escape that #3198 refuses.
 
 ## Acceptance Criteria
 
-- [ ] AC1: The Decision History has a row with the maintainer's answers to Q1 to Q4 and the reasons.
-- [ ] AC2: Every case of the Regression Test Strategy matrix (Q-1 to Q-11, P-1 to P-4, S-1, S-2, C-1 to C-6) has its own named test, written for the chosen option.
+- [x] AC1: The Decision History has rows with the maintainer's answers to Q1 to Q4 (and Q2b) and the reasons.
+- [ ] AC2: Every case of the Regression Test Strategy matrix (Q-1 to Q-11, P-1 to P-4, S-1, S-2, C-1 to C-6) has its own named test.
 - [ ] AC3: No `failure reason` the HTTP tracker sends for a query syntax error ends with an empty echo; each says what is wrong.
-- [ ] AC4: Under B, an announce and a scrape with a trailing, leading or doubled `&` are answered as the same request without it, on a running tracker (V2). Under A, each is refused with the new message.
-- [ ] AC5: The ADR inventory has a row for empty query segments that links this issue (and the register has one if Q2 says tolerance).
-- [ ] AC6: The rustdoc of `Query` states what happens to an empty segment and why.
+- [ ] AC4: An announce and a scrape with a trailing, leading or doubled `&` are answered as the same request without it, on a running tracker (V2).
+- [ ] AC5: The ADR inventory has a row for empty query segments that links this issue; the ADR says what decides whether the division of the query into pairs is malformed when the BEPs are silent (Q2b), and records the refusals of `foo` and `a=b=c` as policy with their reasons.
+- [ ] AC6: The rustdoc of `Query` states what happens to an empty segment and why, and links the ADR.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -403,7 +427,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M0  | Baseline before any change | The probes of V1 against a local tracker | Every empty-segment request refused with `malformed query param` and an empty echo | DONE | `manual-verification-evidence.md` V1 |
-| M1  | Final recheck on the final build | The same probes, the lone `?` sent raw | B: each answered as the request without the empty segment; the lone `?` gets the Q3 reply; `foo` gets the new message. A: each refused with the new message | TODO | `manual-verification-evidence.md` V2 |
+| M1  | Final recheck on the final build | The same probes, the lone `?` sent raw | Each answered as the request without the empty segment; the lone `?` gets `missing param info_hash`; `foo` gets the new message | TODO | `manual-verification-evidence.md` V2 |
 
 ### Disposable Verification Scripts
 
@@ -413,7 +437,7 @@ None planned. The V1 probes are in the evidence file.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO                   |          |
+| AC1   | DONE                   | Decision History, rows of 2026-12-15 |
 | AC2   | TODO                   |          |
 | AC3   | TODO                   |          |
 | AC4   | TODO                   |          |
@@ -422,13 +446,11 @@ None planned. The V1 probes are in the evidence file.
 
 ## Risks and Trade-offs
 
-- **Under B, a mistyped URL is no longer reported.** A trailing `&` an operator typed by accident is
+- **A mistyped URL is no longer reported.** A trailing `&` an operator typed by accident is
   silently fine. Mitigation: nothing is lost by the skip, so there is nothing to report.
-- **Under A, real users stay locked out.** A torrent whose announce URL ends with `?` or `&` cannot
-  announce with libtorrent or Transmission; the new message at least tells them why.
 - **The client evidence is from source, not traffic.** No capture and no report shows how often such
-  URLs occur. The recommendation rests on what the clients would send, not on how often.
-- **Public behavior of `torrust-tracker-http-protocol` changes** under B (`FromStr` of `Query`
+  URLs occur. The decision rests on what the clients would send, not on how often.
+- **Public behavior of `torrust-tracker-http-protocol` changes** (`FromStr` of `Query`
   accepts more). No signature change; noted in the rustdoc and the pull request.
 
 ## Implementation Completion Review
