@@ -61,11 +61,12 @@ F1 comes from the body of CodeRabbit's review 6358951603, which has no inline th
 - Current-tree verification: Panics planted one at a time in production code, 20 runs each: NUL and U+0080 in the query were caught in 0 runs by the old generator and in 20 by the new one; a malformed escape in `ip` in 0 and 17. The full table is in `docs/issues/open/3192-1347-add-tests-http-protocol/test-refactor-plans/v1-query.md`. `cargo test -p torrust-tracker-http-protocol --lib`: 224 passed.
 - Resolution reference: test(http-protocol): [#3192] let the never-panics property reach every param parser
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#issuecomment-7747987895
 
 ## Processing Log
 
 - 2026-12-15 19:53 UTC - Started audit. Verified F1 against the current tree and fixed it locally. The `claude[bot]` review 6356467707 only says that automated review is disabled for forks; it has no finding.
+- 2026-12-15 19:58 UTC - Pushed the round 1 commits, then replied to F1 in a PR comment.
 
 ## Completion Rules
 
