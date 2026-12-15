@@ -6,7 +6,7 @@ epic: null
 github-issue: 2387
 spec-path: docs/issues/open/2387-review-tracker-lifecycle-logs/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-02 18:03"
+last-updated-utc: "2026-12-14 20:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -133,7 +133,7 @@ The sub-issues are drafts. Each gets its GitHub issue number when its session st
 | SI | Issue | Local Spec | Status | Decisions | Depends on |
 | --- | --- | --- | --- | --- | --- |
 | 1 | #3031 - Bug: statistics listeners log a `WARN` for every event when usage statistics are disabled | `docs/issues/closed/3031-2387-si-1-statistics-disabled-warning-per-event/ISSUE.md` | DONE | D8 | - |
-| 2 | #3268 - Record the logging convention: ADR, `docs/logging.md`, inventory and skill | `docs/issues/open/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md` | IN_PROGRESS | D2, D3, D4, D5, D6, D9, D11, D12 | #2766 (closed on 2026-12-02: satisfied) |
+| 2 | #3268 - Record the logging convention: ADR, `docs/logging.md`, inventory and skill | `docs/issues/closed/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md` | DONE | D2, D3, D4, D5, D6, D9, D11, D12 | #2766 (closed on 2026-12-02: satisfied) |
 | 3 | #[To be assigned] - Reject private mode with UDP trackers configured at startup | `docs/issues/drafts/2387-si-3-reject-private-mode-with-udp-trackers/ISSUE.md` | TODO | D9 | - |
 | 4 | #[To be assigned] - Add the unit to the three duration configuration keys that have none | `docs/issues/drafts/2387-si-4-configuration-keys-with-units/ISSUE.md` | TODO | D6 | - |
 | 5 | #[To be assigned] - Add named targets to lifecycle lines that have none | `docs/issues/drafts/2387-si-5-add-missing-named-log-targets/ISSUE.md` | TODO | D2 | SI-2 |
@@ -270,6 +270,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-02 17:51 UTC - Claude Code (Sonnet 5.5), spec sync session - #2766 closed on 2026-12-02 (PR 3136; PR 3127 created `docs/logging.md`), so SI-2 is no longer held; #2999 (PR 3042, 2026-11-25) and #3060 (2026-11-26) are closed, so the dependency of SI-19 is satisfied. Rechecked the EPIC, `decisions.md`, the baselines and the drafts against `develop` `7db78c6a5` (three read-only verification agents) and corrected the wrong facts and added the missing cases. Line numbers in the drafts are as of the commit named in each recheck paragraph and are not refreshed one by one: each sub-issue session rechecks its draft at start, and corrects a line number only when it edits that claim. The `tracker_container.rs:125` panic check no longer sees panics since #2766; it is tracked in issue #3145.
 - 2026-12-11 14:05 UTC - Claude Code (Sonnet 5.5), spec sync session - The `tracker_container.rs` panic check named in the 2026-12-02 17:51 UTC entry works again: issue #3145 was fixed by PR 3153 (`logs_hold_a_panic` reads the JSON `kind:panic` record in any field order) and closed out by PR 3159 (spec in `docs/issues/closed/3145-e2e-panic-detection-json-record/`). Updated the `decisions.md` row for the E2E runner reader and the SI-11 draft accordingly.
 - 2026-12-14 16:04 UTC - Claude Code (Sonnet 5.5), SI-2 session - Created issue #3268 for SI-2 and moved its spec to `docs/issues/open/`; table row 2 is IN_PROGRESS.
+- 2026-12-14 20:13 UTC - Claude Code (Sonnet 5.5), SI-2 session - #3268 is closed: PR 3275 merged. Table row 2 is DONE and its spec is in `docs/issues/closed/`. The convention is in `docs/adrs/20261214173840_define_the_lifecycle_logging_convention.md`, `docs/logging.md` and `lifecycle-log-inventory.md`.
 
 ## Acceptance Criteria
 
