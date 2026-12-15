@@ -76,7 +76,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 | F14 | review-finding:pr-3276-f14 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3276-f15 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3276-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F17 | review-finding:pr-3276-f17 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F17 | review-finding:pr-3276-f17 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -299,4 +299,4 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'zeroed data' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` shows the two scope entries and the two acceptance criteria.
 - Resolution reference: docs(issues): [#1166] fix the finding of review round 4 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4934813638
