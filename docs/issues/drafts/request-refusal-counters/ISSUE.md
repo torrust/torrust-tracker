@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-refusal-counters/ISSUE.md
 branch: "{issue-number}-request-refusal-counters-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 12:50"
+last-updated-utc: "2026-12-15 13:04"
 semantic-links:
   skill-links:
     - create-issue
@@ -146,6 +146,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
 - 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC `request-log-levels` on 2026-12-15. This draft was its sub-issue SI-6 (folder `request-log-levels-si-6-refusal-counters`) and is now a follow-up after 4.0.0, blocked on the error-event contract. It also takes the failed-send counter from SI-3 and open questions 2 and 4 of the EPIC.
+- 2026-12-15 13:04 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - Review round 3 of PR 3276 (finding F15): the risk of a long block says that the reason of an HTTP tracker refusal is not at `DEBUG` either unless Open Question 7 of the EPIC is answered yes.
 
 ## Acceptance Criteria
 
@@ -197,7 +198,7 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 
 ## Risks and Trade-offs
 
-- Blocked for a long time on the contract. Then the reason of a refusal stays at `DEBUG` only. The close-out of the EPIC records this draft as the owner of each missing metric, and the ADR of #1166 lists them; it is not silently dropped.
+- Blocked for a long time on the contract. Then the reason of a refusal stays at `DEBUG` only, and for an HTTP tracker refusal other than the whitelist one it is not even there unless Open Question 7 of the EPIC is answered yes (no line carries it today). The close-out of the EPIC records this draft as the owner of each missing metric, and the ADR of #1166 lists them; it is not silently dropped.
 - Adding these counters after 4.0.0 may be a breaking change for readers of the metrics (a new label on `udp_tracker_server_errors_total`). The maintainer accepted this on 2026-12-15.
 - Two counters count the same malformed request (this one by cause, `inbound-rejection-counter` by field). Mitigation: the documentation of both says so; neither is summed with the other.
 - A reason set that is too fine becomes an API that is hard to change; one that is too coarse does not help find bugs. The specification justifies each value with a case of the inventory.

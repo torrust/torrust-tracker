@@ -52,6 +52,8 @@ Round 1, on the head `docs(issues): [#1166] record the merged spec and the draft
 
 Round 2, on the head `docs(pr-reviews): [#1166] record the replies of review round 1 of PR 3276`: CodeRabbit review 6337166553 (five inline threads, five findings, all fixed). Before that review, CodeRabbit answered the five replies of round 1 saying it could not see the fixes; it had read the head before the push, and a second reply on each thread named the commit. It then confirmed two of them on the current head.
 
+Round 3, on the head `docs(issues): [#1166] split the counters out of the draft EPIC request-log-levels`: CodeRabbit review 6351569930 (five inline threads, five findings, all fixed). F14 asked to clarify a point with the maintainer; decision 5 already answers it, so the fix applies that decision and the reply says so.
+
 Note of 2026-12-15: after both rounds, the maintainer split the counters out of the draft EPIC (recorded in the specification of #1166, "Later decision (2026-12-15)"). Three draft folders were renamed: `request-log-levels-si-7-http-request-metrics` is now `http-request-metrics`, `request-log-levels-si-8-close-out` is now `request-log-levels-si-6-close-out`, and `request-log-levels-si-6-refusal-counters` is now `request-refusal-counters`. Where a row below says SI-7 or SI-8, it means those two drafts under their names at review time; the paths in the verification commands are the current ones.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
@@ -67,6 +69,11 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 | F9 | review-finding:pr-3276-f9 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3276-f10 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3276-f11 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3276-f12 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F13 | review-finding:pr-3276-f13 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F14 | review-finding:pr-3276-f14 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F15 | review-finding:pr-3276-f15 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F16 | review-finding:pr-3276-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -212,3 +219,68 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Resolution reference: docs(issues): [#1166] fix the five findings of review round 2 of PR 3276
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918345715
+
+### F12 - The close-out says every moved line has no metric, but row U7 has one
+
+- PR number: 3276
+- Source review ID: 6351569930
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4929808938
+- Concern: The close-out draft asked "Changes in 4.0.0" to say for every moved line that its metric does not exist yet. Row U7 moves to `DEBUG` and its counter `udp_tracker_server_requests_aborted_total` already exists.
+- Solution: Valid. The close-out now asks for the existing metric where there is one (U7 named as the example) and for the owning follow-up only where none exists.
+- Current-tree verification: `grep -n 'requests_aborted_total' docs/issues/drafts/request-log-levels-si-6-close-out/ISSUE.md` finds the scope item.
+- Resolution reference: docs(issues): [#1166] fix the five findings of review round 3 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F13 - Close-out M1 and AC1 forbid the INFO records that SI-5 requires
+
+- PR number: 3276
+- Source review ID: 6351569930
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4929808967
+- Concern: Step 5 of V1 is a REST API request with a valid token and a malformed info hash. SI-5 (AC2) keeps its access records at `INFO`, so a close-out that expects no record for every refused request cannot pass.
+- Solution: Valid. M1 and AC1 of the close-out name step 5 as the exception: its access records stay at `INFO` by decision 5, and it writes no `ERROR` record.
+- Current-tree verification: `grep -n 'step 5' docs/issues/drafts/request-log-levels-si-6-close-out/ISSUE.md` finds AC1 and M1.
+- Resolution reference: docs(issues): [#1166] fix the five findings of review round 3 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F14 - The EPIC goal and AC1 conflict with SI-5 for authenticated REST requests
+
+- PR number: 3276
+- Source review ID: 6351569930
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4929808977
+- Concern: The goal and AC1 of the EPIC say a refused request writes no record at the default threshold. SI-5 keeps `INFO` access records for an authenticated REST API request with any status below `500`. CodeRabbit asks to clarify with the maintainer.
+- Solution: Valid. Decision 5 already settles it: the REST API keeps its access lines at `INFO` for a request that passed authentication, because they record admin actions. The goal and AC1 now name that exception. No new decision was needed; the maintainer can override this reading in his review of the PR.
+- Current-tree verification: `grep -n 'passed authentication' docs/issues/drafts/request-log-levels/EPIC.md` finds the goal and AC1.
+- Resolution reference: docs(issues): [#1166] fix the five findings of review round 3 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F15 - The EPIC says the data of every moved line is at DEBUG, but an HTTP refusal reason is not
+
+- PR number: 3276
+- Source review ID: 6351569930
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4929808985
+- Concern: The reason of an HTTP tracker refusal (for example a missing announce parameter) is in no line today. SI-4 adds it to the `DEBUG` line only if Open Question 7 is answered yes, so "the data is at `DEBUG`" is not true for it until then.
+- Solution: Valid. The follow-up section and the observability risk of the EPIC, and the risk of a long block in `request-refusal-counters`, now say that this reason reaches `DEBUG` only if Open Question 7 is answered yes.
+- Current-tree verification: `grep -n 'Open Question 7' docs/issues/drafts/request-log-levels/EPIC.md docs/issues/drafts/request-refusal-counters/ISSUE.md` finds the three places.
+- Resolution reference: docs(issues): [#1166] fix the five findings of review round 3 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F16 - AC6 of #1166 still asks for an EPIC sub-issue per missing metric
+
+- PR number: 3276
+- Source review ID: 6351569930
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4929808991
+- Concern: AC6 of the specification of #1166 required a sub-issue of the EPIC for each missing metric, which the decision of 2026-12-15 moved to follow-up drafts.
+- Solution: Valid. AC6 now asks for a sub-issue per code change and a draft that owns each missing metric, naming the two follow-up drafts.
+- Current-tree verification: `grep -n 'AC6' docs/issues/open/1166-review-tracing-levels/ISSUE.md` shows the new text.
+- Resolution reference: docs(issues): [#1166] fix the five findings of review round 3 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: N/A

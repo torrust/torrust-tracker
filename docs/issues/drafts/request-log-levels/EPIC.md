@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/request-log-levels/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-15 12:51"
+last-updated-utc: "2026-12-15 13:04"
 semantic-links:
   skill-links:
     - create-issue
@@ -36,6 +36,10 @@ approval.
 
 At the default log threshold, a request refused because of the client writes no log line, and a
 failure inside the tracker writes exactly one `ERROR` line.
+
+The one exception is a REST API request that passed authentication: by decision 5 its access
+lines stay at `INFO` whatever its status below `500`, because they are the record of an admin
+action, even when the request is refused (for example a malformed info hash, `400`).
 
 This EPIC changes log levels only. The metrics for the data that leaves the default log are a
 follow-up after 4.0.0 (decision of 2026-12-15, below).
@@ -141,7 +145,9 @@ not planned for 4.0.0:
 
 Together they own the seven rows of "Metrics that are missing today" of #1166. Until they are
 done, the data of the moved lines is at `DEBUG` only; the principle allows that for a time, and the
-close-out (SI-6) checks that each missing metric names its owner.
+close-out (SI-6) checks that each missing metric names its owner. One gap is larger: the reason of
+an HTTP tracker refusal, other than the whitelist one, is in no line today, and it reaches the
+`DEBUG` line only if Open Question 7 is answered yes (SI-4).
 
 ## Delivery Strategy
 
@@ -267,10 +273,11 @@ the model that produced them.
 - 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (CodeRabbit, six findings, all fixed in the sub-issue drafts SI-1, SI-2, SI-3, SI-7 and SI-8); Open Question 7 now says that the whitelist refusal keeps its `DEBUG` record in SI-1. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 - 2026-12-14 18:41 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 2 of PR 3276 (CodeRabbit, five findings, all fixed). One is a new inventory row, U11: a scrape writes one `ERROR` line per info hash that is not whitelisted. SI-1 covers it. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 - 2026-12-15 12:51 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer answered Open Question 1 in that session: the counters are split out of this EPIC and wait for the error-event contract; they are not planned for 4.0.0. Sub-issues SI-6 (refusal counters) and SI-7 (HTTP request metrics) became the follow-up drafts `request-refusal-counters` and `http-request-metrics`; the failed-send counter moved from SI-3 to the first; the close-out is SI-6 of 6 (it was SI-8); open questions 2, 3 and 4 moved with the drafts; the title lost "and count them". Questions 5, 6 and 7 are still open. - [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md#later-decision-2026-12-15-the-counters-are-split-out)
+- 2026-12-15 13:04 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - Review round 3 of PR 3276 (CodeRabbit, findings F12 to F16). The goal and AC1 name the exception of decision 5 (an authenticated REST API request keeps its `INFO` access records even when refused); the observability risk says that the reason of an HTTP tracker refusal reaches `DEBUG` only if Open Question 7 is answered yes. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 
-- [ ] AC1: At the default threshold, a request refused because of the client (malformed, wrong or expired credential, refused by policy) writes no log record on any of the four servers.
+- [ ] AC1: At the default threshold, a request refused because of the client (malformed, wrong or expired credential, refused by policy) writes no log record on any of the four servers, except the `INFO` access records of a REST API request that passed authentication (decision 5).
 - [ ] AC2: A failure inside the tracker during a request writes exactly one `ERROR` record, with the request id.
 - [ ] AC3: An expected state (the health check during shutdown) writes no `ERROR` record.
 - [ ] AC4: Each of the seven rows of "Metrics that are missing today" of #1166 names the follow-up draft or issue that owns it. This EPIC adds no metric.
@@ -301,7 +308,8 @@ the model that produced them.
 
 - **Observability goes down until the follow-up is done**, which is after 4.0.0. The reason of a
   refusal, a failed send, and the status and latency of an HTTP request are then only in the `DEBUG`
-  lines. Accepted by decision 3 and the decision of 2026-12-15. Mitigation: "Changes in 4.0.0" says
+  lines. For an HTTP tracker refusal other than the whitelist one, the reason is not even there
+  unless Open Question 7 is answered yes: today no line carries it. Accepted by decision 3 and the decision of 2026-12-15. Mitigation: "Changes in 4.0.0" says
   how to get each line back, and the follow-up exists as two drafts, not as an idea.
 - **A real failure is classified as the client's mistake and disappears.** Mitigation: the rule
   lowers only what the code classifies; anything not classified keeps `ERROR` (rule 8 of the

@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
 related-pr: 3262
-last-updated-utc: "2026-12-15 12:51"
+last-updated-utc: "2026-12-15 13:04"
 semantic-links:
   skill-links:
     - create-issue
@@ -600,6 +600,7 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2) - Review round 1 of pull request 3276 (CodeRabbit): the commands of section V1 of the evidence file are now complete (the full `info_hash`, the committed script path, the `curl` flags written out). What was run is unchanged. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 - 2026-12-14 18:41 UTC - Claude Code (Claude Fable 5.2) - Review round 2 of pull request 3276 (CodeRabbit) found a case the inventory missed: a scrape calls `authorize` once per info hash, so a scrape with N info hashes that are not whitelisted writes N `ERROR` lines although it succeeds. Added as row U11 (read in the code, not run); the draft SI-1 covers it. Also: the evidence file says the UDP script runs from the repository root. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 - 2026-12-15 12:51 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's decision of 2026-12-15 (given in this session): the counters are split out of the draft EPIC and are not planned for 4.0.0. Changed the drafts to match: six sub-issues for the levels, two follow-up drafts for the metrics. Six of the EPIC's open questions remain: three moved to the follow-up drafts, three are still to answer. - `docs/issues/drafts/request-log-levels/EPIC.md`
+- 2026-12-15 13:04 UTC - Claude Code (Claude Opus 5.5) - Review round 3 of pull request 3276 (CodeRabbit, finding F16): AC6 accepts the two follow-up drafts as the owners of the missing metrics, after the decision of 2026-12-15. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 
@@ -608,7 +609,7 @@ decision, then the ADR text, then the follow-up scopes).
 - [ ] AC3: Every row of the inventory (U1 to U11, H1 to H5, A1 to A4, C1 to C5) is either changed by a rule of the ADR, kept by a rule of the ADR, or named in the ADR as outside it.
 - [ ] AC4: Rule 7 of ADR `20261125175726` no longer defers to issue #1166: its sentence links the new ADR, with an amendment entry.
 - [ ] AC5: `docs/logging.md` says what each level means for a request and how to see the line of a refused request.
-- [ ] AC6: A draft EPIC exists with a draft sub-issue for each code change and each missing metric the decisions ask for, with the tests each one changes.
+- [ ] AC6: A draft EPIC exists with a draft sub-issue for each code change the decisions ask for, with the tests each one changes, and each missing metric has a draft that owns it: since the decision of 2026-12-15, the follow-up drafts `request-refusal-counters` and `http-request-metrics`.
 - [ ] AC7: The owners of #3205, #1448 and the `inbound-rejection-counter` draft were told the decision, and the progress log records it.
 - [ ] AC8: EPIC #2411 has an inventory entry for log flooding.
 - [ ] AC9: The ADR lists every metric that is still missing for a line it moves out of the default output.
