@@ -16,7 +16,7 @@ semantic-links:
   related-artifacts:
     - .claude/skills/fix-bug/SKILL.md
     - .claude/skills/create-issue/SKILL.md
-    - docs/issues/open/2912-remove-source-locations-from-errors/EPIC.md
+    - docs/issues/closed/2912-remove-source-locations-from-errors/EPIC.md
     - docs/issues/closed/2804-location-caller-track-caller-audit/inventory.md
     - packages/tracker-core/src/error.rs
     - packages/tracker-core/src/databases/error.rs
@@ -30,7 +30,7 @@ semantic-links:
 
 # Issue #2916 - Remove source locations from the errors of `torrust-tracker-core`
 
-Parent EPIC: [Remove source locations from errors](../../open/2912-remove-source-locations-from-errors/EPIC.md) (#2912). Sub-issue SI-4 of the EPIC.
+Parent EPIC: [Remove source locations from errors](../2912-remove-source-locations-from-errors/EPIC.md) (#2912). Sub-issue SI-4 of the EPIC.
 
 ## Goal
 
@@ -333,7 +333,7 @@ findings, and reusable lessons.
 
 ## References
 
-- Parent EPIC: #2912, `docs/issues/open/2912-remove-source-locations-from-errors/EPIC.md`
+- Parent EPIC: #2912, `docs/issues/closed/2912-remove-source-locations-from-errors/EPIC.md`
 - Standing finding F4 of the PR #2991 audit (`UnableToReadKey` keeps and prints the peer key): moved to the standalone EPIC [#2993](https://github.com/torrust/torrust-tracker/issues/2993), "Keep secrets out of errors, logs and client replies, and make client error text safe"
 - Audit: `docs/issues/closed/2804-location-caller-track-caller-audit/ISSUE.md`, `inventory.md`, `options.md`, `experiments.md` (issue #2804)
 - Related issues: #2804 (audit), #384 (external report), #2583 (first publish of the workspace crates)

@@ -125,7 +125,14 @@ Entries are ordered oldest first. Each says what changed and why; the decision s
     scraped at once", which is a capacity and not a rule, so the UDP limit is an implementation
     policy based on the conventional reading of that sentence. Decision 2 is unchanged: the value
     is still computed from the packet size. The Context text is left as written. See the
-    [client evidence](../issues/open/3163-scrape-info-hash-cap-policy/client-evidence.md).
+    [client evidence](../issues/closed/3163-scrape-info-hash-cap-policy/client-evidence.md).
 
   Both limits are now registered in the "Register of policy limits" of the
   [tolerance ADR](20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md#register-of-policy-limits).
+- 2026-12-14, [issue #3163](https://github.com/torrust/torrust-tracker/issues/3163): the entry above says that nothing
+  counts the truncation "yet" and names a task for the counter. The maintainer decided not to implement the counter
+  now: the limit of 100 is a constant, so a counter gives an operator nothing to tune, and a client that needs more
+  will report it. If that happens, the counter and a setting for the limit are added together. The `TcpScrape` event
+  still carries the fact, and at log level `debug` the line that `ScrapeService::send_event` writes for the event shows
+  it. Decision 1 stands as amended on 2026-12-11: no metric records the truncation on either protocol, and no log
+  record is written for it apart from that debug line on HTTP.

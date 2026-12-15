@@ -217,7 +217,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 After T4 the maintainer proposed to remove source locations from errors altogether, instead of the
 options compared in `options.md`. The work is then larger than this issue and cuts across the
 workspace, so the fix tasks that this plan listed as T6 to T9 are not done here. They are planned in
-EPIC #2912, `docs/issues/open/2912-remove-source-locations-from-errors/EPIC.md`:
+EPIC #2912, `docs/issues/closed/2912-remove-source-locations-from-errors/EPIC.md`:
 
 | Former task | Now in |
 | --- | --- |
@@ -400,7 +400,7 @@ findings, and reusable lessons.
 ## References
 
 - Reporting work: EPIC #1347 (`docs/issues/open/1347-overhaul-packages-testing/EPIC.md`), primitives test session, finding F3.
-- Related issues: #2804, #1894 (`torrust-located-error` extraction), EPIC #2912 (`docs/issues/open/2912-remove-source-locations-from-errors/EPIC.md`), which carries the fix work.
+- Related issues: #2804, #1894 (`torrust-located-error` extraction), EPIC #2912 (`docs/issues/closed/2912-remove-source-locations-from-errors/EPIC.md`), which carries the fix work.
 - Related ADRs: `docs/adrs/20261005145329_return_result_only_for_concretely_fallible_public_apis.md`, `docs/adrs/20261118045443_errors_do_not_record_source_locations.md`
 - Skill: `.claude/skills/handle-errors-in-code/SKILL.md`
 - Rust reference: `#[track_caller]` (<https://doc.rust-lang.org/reference/attributes/codegen.html#the-track_caller-attribute>)
