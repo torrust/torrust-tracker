@@ -1,3 +1,7 @@
+// adr: docs/adrs/20261215153316_accept_losing_statistics_events_under_high_load.md
+// A lagged listener logs a warning, skips the lost events and continues.
+// The ADR does not decide what a lag may do to the persisted download totals.
+
 use std::sync::Arc;
 use std::time::Duration;
 

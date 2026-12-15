@@ -5,6 +5,9 @@ use tokio::sync::broadcast::{self};
 use crate::receiver::{Receiver, RecvError, TryRecvError};
 use crate::sender::{SendError, Sender};
 
+/// Events a channel holds. A receiver that falls further behind loses the oldest ones, which is
+/// accepted for statistics.
+// adr: docs/adrs/20261215153316_accept_losing_statistics_events_under_high_load.md
 const CHANNEL_CAPACITY: usize = 65536;
 
 /// An event sender and receiver implementation using a broadcast channel.
