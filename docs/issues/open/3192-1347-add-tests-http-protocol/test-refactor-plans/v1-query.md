@@ -144,6 +144,35 @@ Test smells found and fixed while writing: clippy refused the property's owned a
 (`needless_pass_by_value`); `quickcheck` needs it owned, so the text is moved out of it instead of allowing the
 lint.
 
+## Review Round 1 (PR #3300, 2026-12-15)
+
+CodeRabbit reported that the property's generator joined fixed pieces only, so NUL, U+0080 and `ip=%A` could never
+be generated (`review-finding:pr-3300-f1`). The approved record asks for arbitrary text with a bias, so the
+finding is valid. Checking it showed a second gap: one segment without exactly one `=` refuses the whole query,
+so the parsers of the announce params almost never received untrusted text.
+
+The generator now makes one of two texts, with equal chance: separators and untrusted text in any order (for the
+query parser), or a valid announce in which one param's value is untrusted text (for that param's parser).
+Untrusted text mixes the listed pieces with any character. The property's statement is unchanged.
+
+Each panic below was planted alone in production code and the property was run 20 times; the files were restored
+afterwards. The figures are the runs that failed:
+
+| Planted panic | Old generator | New generator |
+| --- | ---: | ---: |
+| none | 0 / 20 | 0 / 20 |
+| query parser: NUL in the query | 0 / 20 | 20 / 20 |
+| query parser: U+0080 in the query | 0 / 20 | 20 / 20 |
+| `info_hash` decoder: not 20 bytes long | 0 / 20 | 16 / 20 |
+| `peer_id` decoder: malformed escape | 0 / 20 | 19 / 20 |
+| `ip` parser: malformed escape | 0 / 20 | 17 / 20 |
+| `numwant` parser: not a number | 2 / 20 | 20 / 20 |
+| `compact` parser: non-ASCII value | 0 / 20 | 19 / 20 |
+| `echo`: cut at byte 64 instead of at a character | 8 / 20 | 19 / 20 |
+
+`query.rs` is now at 253 / 256 lines; the three uncovered lines are still the generator's `shrink`. The test count
+is unchanged (224).
+
 ## Validation
 
 `cargo test -p torrust-tracker-http-protocol` (216 unit tests and the 12 + 2 doctests passed);
