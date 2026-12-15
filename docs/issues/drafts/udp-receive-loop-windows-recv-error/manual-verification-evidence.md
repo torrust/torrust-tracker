@@ -1,13 +1,14 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/drafts/udp-receive-loop-windows-recv-error/ISSUE.md
-last-updated-utc: "2026-12-15 13:50"
+last-updated-utc: "2026-12-15 16:10"
 ---
 
 # Manual Verification Evidence
 
-> **CONFIDENTIAL** until the maintainer authorizes disclosure. The runs below are in the private
-> repository `josecelano-bot/windows-udp-probe`; their URLs need access to it.
+> Recorded before disclosure. The runs below are in the private repository
+> `josecelano-bot/windows-udp-probe`; their URLs need access to it. The extracts in `evidence/`
+> hold the relevant log lines.
 
 ## Environment and Prerequisites
 

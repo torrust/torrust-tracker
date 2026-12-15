@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/udp-receive-loop-windows-recv-error/ISSUE.md
 branch: "fix/udp-receive-loop-per-datagram-errors"
 related-pr: null
-last-updated-utc: "2026-12-15 13:50"
+last-updated-utc: "2026-12-15 16:10"
 semantic-links:
   skill-links:
     - create-issue
@@ -20,14 +20,12 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 <!-- cspell:ignore rqfq pxmg -->
-<!-- The two words above are fragments of the confidential advisory id; kept inline, not in the shared dictionary. -->
+<!-- The two words above are fragments of the advisory id; kept inline, not in the shared dictionary. -->
 
-> **CONFIDENTIAL — coordinated disclosure in progress.**
-> This specification describes a confirmed, not-yet-disclosed security defect. Keep it on a
-> local, unpushed remediation branch. Do not open a public GitHub issue, pull request, or
-> discussion, and do not push this branch to any public remote until the maintainer authorizes
-> disclosure. Private case record: draft advisory **GHSA-rqfq-cwr6-pxmg**. See
-> `SECURITY.md` and `docs/security/vulnerability-remediation.md`.
+> **Disclosure.** This specification was written and implemented confidentially, under
+> `docs/security/vulnerability-remediation.md`. On 2026-12-15 the maintainer authorized disclosure
+> through a public pull request (see the progress log). The advisory **GHSA-rqfq-cwr6-pxmg** is
+> published after the merge; text below that speaks of confidentiality describes that earlier phase.
 
 # Issue #[To be assigned] - UDP receive loop stops on a single per-datagram receive error (remote DoS on Windows)
 
@@ -283,6 +281,7 @@ Sign every commit with GPG; Conventional Commit scope `udp-server` (code) / `doc
 - 2026-12-15 13:03 UTC - Maintainer - Disclosure path decided: the fix goes through the advisory's temporary private fork, to practice that process, although a public PR would be acceptable here. The agent pushes as the bot account with a plain `git push`. `da2ce7` is invited as a reviewer; his review is optional and the merge does not wait for it. Local branch renamed to `fix/udp-receive-loop-per-datagram-errors`.
 - 2026-12-15 13:50 UTC - AI agent (Claude Opus 5.5) - Rebased onto upstream `develop` (one doc-comment conflict), tests and linters green, Windows recheck of the rebased head green (run 49552590475). The maintainer pushed the branch to the private fork and opened PR #1 there. - Evidence: `manual-verification-evidence.md` V2, recheck after the rebase.
 - 2026-12-15 15:31 UTC - Maintainer - Decided in the session: no new release for this fix. The advisory names the fixing commit on `develop` instead of a patched version.
+- 2026-12-15 16:10 UTC - Maintainer - Decided in the session: disclose through a normal public pull request, merged with the usual merge tool, and publish the advisory after the merge. Reason: the advisory page offered no merge for the private fork's pull request (open, mergeable, required fields filled); it warned "This advisory may be blocked by repository rules". The maintainer disabled the ruleset with the creation, pull-request and deletion rules for a few minutes as a test; the warning then listed only the force-push and signed-commits rules, still with no merge, and he re-enabled it (all five `develop` rules read back at 16:02 UTC). The cause is not established; the maintainer will open an EPIC to investigate it and to document the security-advisory process.
 
 ## Acceptance Criteria
 
