@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-1-whitelist-refusal-without-error-line-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 12:50"
+last-updated-utc: "2026-12-15 16:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -63,7 +63,7 @@ This sub-issue is first because it is small and because the next ones need a new
 ### Out of Scope
 
 - The line of the UDP error handler for the same refusal (SI-2).
-- A `DEBUG` record for the other refusals of the HTTP tracker (a missing parameter, a key): SI-4, Open Question 7 of the EPIC. This sub-issue adds it only for the whitelist refusal, whose record it removes.
+- A `DEBUG` record for the other refusals of the HTTP tracker (a missing parameter, a key): SI-4 (Question 7 of the EPIC, answered yes on 2026-12-15). This sub-issue adds it only for the whitelist refusal, whose record it removes.
 - A counter for whitelist refusals: the follow-up draft [`request-refusal-counters`](../request-refusal-counters/ISSUE.md), not part of this EPIC.
 
 ## Architectural Decisions
@@ -133,6 +133,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (finding F1): the whitelist refusal keeps a `DEBUG` record in this sub-issue, so it does not depend on Open Question 7 of the EPIC.
 - 2026-12-14 18:41 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 2 of PR 3276 (finding F7): a scrape also calls `authorize` and discards its error, so the `DEBUG` record is written in `tracker-core` and covers announce and scrape on both protocols (new AC5).
 - 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. The counter for whitelist refusals is now in the follow-up draft `request-refusal-counters`.
+- 2026-12-15 16:54 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Question 7 of the EPIC: SI-4 adds the reason of the other HTTP tracker refusals. The scope of this sub-issue does not change.
 
 ## Acceptance Criteria
 

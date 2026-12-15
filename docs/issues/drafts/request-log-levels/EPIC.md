@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/request-log-levels/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-15 16:19"
+last-updated-utc: "2026-12-15 16:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -41,7 +41,8 @@ The one exception is a REST API request that passed authentication: by decision 
 lines stay at `INFO` whatever its status below `500`, because they are the record of an admin
 action, even when the request is refused (for example a malformed info hash, `400`).
 
-This EPIC changes log levels only. The metrics for the data that leaves the default log are a
+This EPIC changes log levels, and adds one field: the reason of a refusal in the `DEBUG` response
+line of the HTTP tracker (Question 7). The metrics for the data that leaves the default log are a
 follow-up after 4.0.0 (decision of 2026-12-15, below).
 
 ## Why This Is Needed
@@ -89,6 +90,8 @@ text once it is merged.
 - The level changes of the inventory rows of #1166: U1 to U4, U7, U8, U11 (UDP tracker and
   `tracker-core`), H1, H2, H4, H5 (HTTP tracker), A1 to A4 (REST API), C1, C2, C5 (health check
   API).
+- The reason of a refusal in the `DEBUG` response line of the HTTP tracker, which no line carries today
+  (SI-4, Question 7).
 - One `ERROR` event for a failure inside the tracker, where a request writes two or three today.
 - The tests that assert these lines, and an assertion for "this request wrote no line at this
   level".
@@ -123,7 +126,7 @@ take its number as prefix and `epic:` is set.
 | 1 | #[To be assigned] - Do not log a whitelist refusal as an error in `tracker-core` | [`request-log-levels-si-1-whitelist-refusal-without-error-line`](../request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md) | TODO | Rows U4, H2, U11 (scrape). Also designs the "no line at this level" test assertion that SI-2, SI-4 and SI-5 reuse |
 | 2 | #[To be assigned] - Log UDP refusals at `DEBUG` and tracker failures as one `ERROR` | [`request-log-levels-si-2-udp-refusals-at-debug`](../request-log-levels-si-2-udp-refusals-at-debug/ISSUE.md) | TODO | Rows U1, U2, U3. Depends on SI-1. Issue #1448 closes with it |
 | 3 | #[To be assigned] - Do not write a `WARN` line per request for a full UDP request ring or a failed send | [`request-log-levels-si-3-udp-per-request-warnings`](../request-log-levels-si-3-udp-per-request-warnings/ISSUE.md) | TODO | Rows U7, U8. Levels and the payload only; the failed-send counter is follow-up work. Independent of SI-2 except for the same package |
-| 4 | #[To be assigned] - Move the access lines of the HTTP tracker and the health check API to `DEBUG` | [`request-log-levels-si-4-http-tracker-and-health-check-access-lines`](../request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md) | TODO | Rows H1, H4, H5, C1, C2, C5. Depends on SI-1. Same `TraceLayer` blocks as SI-19 of EPIC #2387 |
+| 4 | #[To be assigned] - Move the access lines of the HTTP tracker and the health check API to `DEBUG` | [`request-log-levels-si-4-http-tracker-and-health-check-access-lines`](../request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md) | TODO | Rows H1, H4, H5, C1, C2, C5. Also adds the reason of a refusal to the HTTP tracker's `DEBUG` response line. Depends on SI-1. Same `TraceLayer` blocks as SI-19 of EPIC #2387 |
 | 5 | #[To be assigned] - REST API: `INFO` access lines only after authentication, `ERROR` only for tracker failures | [`request-log-levels-si-5-rest-api-request-lines`](../request-log-levels-si-5-rest-api-request-lines/ISSUE.md) | TODO | Rows A1 to A4, C5. Depends on SI-1. 29 test assertions to read |
 | 6 | #[To be assigned] - Close-out: check the default log and the documents | [`request-log-levels-si-6-close-out`](../request-log-levels-si-6-close-out/ISSUE.md) | TODO | After all the others |
 
@@ -145,9 +148,9 @@ not planned for 4.0.0:
 
 Together they own the seven rows of "Metrics that are missing today" of #1166. Until they are
 done, the data of the moved lines is at `DEBUG` only; the principle allows that for a time, and the
-close-out (SI-6) checks that each missing metric names its owner. One gap is larger: the reason of
-an HTTP tracker refusal, other than the whitelist one, is in no line today, and it reaches the
-`DEBUG` line only if Open Question 7 is answered yes (SI-4).
+close-out (SI-6) checks that each missing metric names its owner. The reason of an HTTP tracker
+refusal, other than the whitelist one, is in no line today; SI-4 adds it to the `DEBUG` response
+line (Question 7).
 
 ## Delivery Strategy
 
@@ -174,7 +177,7 @@ Rules common to all sub-issues:
   line, its old and new level, how to see it again (`trace_filter`), and the metric that carries
   its data or the sub-issue that will add it.
 - **The `DEBUG` line keeps the fields of the line it replaces**, unless the sub-issue says otherwise
-  (the payload of row U8 is removed).
+  (the payload of row U8 is removed; SI-4 adds the reason of a refusal).
 - **Tests follow the explicit-identifier ADR** (`20260826124959`): a line is matched by a value the
   test chose, plus the level and the target.
 - **Line numbers in the drafts are those of `develop` at `8d788161f`** (the inventory of #1166).
@@ -212,7 +215,8 @@ Rules common to all sub-issues:
 
 ## Open Questions for the Maintainer
 
-The numbers are those of the first version of this draft, so that the answers can be traced.
+The numbers are those of the first version of this draft, so that the answers can be traced. None is
+open: four are answered and three moved to the follow-up drafts.
 
 ### Answered
 
@@ -234,6 +238,12 @@ The numbers are those of the first version of this draft, so that the answers ca
   demo called them every minute and sent a notification when a service did not answer or answered
   with a wrong status code. Those calls fill the log with noise. The monitor reads the status code,
   not the log, so it loses nothing.
+- **Question 7.** **Does the `DEBUG` response line of the HTTP tracker say that a request was refused, and
+  why?** Answered on 2026-12-15, in the session of issue #1166: **yes, add the reason**, as
+  recommended. A refused request answers `200`, so today its access lines are those of a good request,
+  and only the whitelist refusal has a line of its own. SI-4 adds the reason, from a closed list and
+  never from the client's text. Without it, the rule "the detail is still at `DEBUG`" would not hold
+  for the HTTP tracker.
 
 ### Moved to the follow-up drafts
 
@@ -242,14 +252,6 @@ They are about the counters, so they are asked when those drafts are taken.
 - Question 2 (who counts what, between the refusal counters and `inbound-rejection-counter`) and
   question 4 (are these metrics for operators or for maintainers): [`request-refusal-counters`](../request-refusal-counters/ISSUE.md).
 - Question 3 (which kind of metric carries latency): [`http-request-metrics`](../http-request-metrics/ISSUE.md).
-
-### Open
-
-- **Question 7.** **A refused HTTP tracker request says nowhere that it was refused**, not even at `DEBUG` (it
-  answers `200` and its access line is the same as a good request's). The whitelist refusal is
-  the exception: it has a record today, and SI-1 keeps one at `DEBUG` whatever the answer here. Should SI-4 add the refusal
-  and its reason to the `DEBUG` response line? Recommended: yes; the rule "the `DEBUG` line keeps
-  the developer's detail" has nothing to keep here otherwise.
 
 ## Progress Tracking
 
@@ -281,6 +283,7 @@ the model that produced them.
 - 2026-12-15 13:04 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - Review round 3 of PR 3276 (CodeRabbit, findings F12 to F16). The goal and AC1 name the exception of decision 5 (an authenticated REST API request keeps its `INFO` access records even when refused); the observability risk says that the reason of an HTTP tracker refusal reaches `DEBUG` only if Open Question 7 is answered yes. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 - 2026-12-15 13:07 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Open Question 5 in that session: this EPIC is in 4.0.0 ("it should be an easy change"); the sub-issues keep `p2`. Questions 6 and 7 are still open.
 - 2026-12-15 16:19 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Open Question 6 in that session: the access lines of the public health route of the REST API go to `DEBUG`. SI-5 assumed it, so its scope does not change. Question 7 is still open.
+- 2026-12-15 16:54 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Open Question 7 in that session: SI-4 adds the refusal and its reason to the `DEBUG` response line of the HTTP tracker. No question of this EPIC is open; the drafts wait for his approval.
 
 ## Acceptance Criteria
 
@@ -315,9 +318,9 @@ the model that produced them.
 
 - **Observability goes down until the follow-up is done**, which is after 4.0.0. The reason of a
   refusal, a failed send, and the status and latency of an HTTP request are then only in the `DEBUG`
-  lines. For an HTTP tracker refusal other than the whitelist one, the reason is not even there
-  unless Open Question 7 is answered yes: today no line carries it. Accepted by decision 3 and the decision of 2026-12-15. Mitigation: "Changes in 4.0.0" says
-  how to get each line back, and the follow-up exists as two drafts, not as an idea.
+  lines. Accepted by decision 3 and the decision of 2026-12-15. Mitigation: "Changes in 4.0.0" says
+  how to get each line back, SI-4 adds the reason of an HTTP tracker refusal, which no line carries
+  today, and the follow-up exists as two drafts, not as an idea.
 - **A real failure is classified as the client's mistake and disappears.** Mitigation: the rule
   lowers only what the code classifies; anything not classified keeps `ERROR` (rule 8 of the
   recommendation of #1166). Each sub-issue lists the error variants it classifies, one by one.

@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-4-http-tracker-and-health-check-access-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 12:50"
+last-updated-utc: "2026-12-15 16:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -38,7 +38,7 @@ semantic-links:
 
 ## Goal
 
-At the default threshold the HTTP tracker and the health check API write no line per request, a shutdown poll writes no `ERROR`, and a `5xx` writes one `ERROR` line and not two.
+At the default threshold the HTTP tracker and the health check API write no line per request, a shutdown poll writes no `ERROR`, and a `5xx` writes one `ERROR` line and not two. At `debug`, the response line of a refused HTTP tracker request says that it was refused and why.
 
 ## Background
 
@@ -56,7 +56,9 @@ The runtime check also found row C5: the health check API probes the HTTP tracke
 - HTTP tracker: the `request` and `response` lines at `DEBUG` for every status the server classifies (`200`, `404`, the `408` of the timeout layer).
 - Health check API: the `request` and `response` lines at `DEBUG`, including the `503` of a tracker that is shutting down.
 - A `5xx` the server did not classify writes one `ERROR` line, not two: decide which of `response` and `response failed` stays, the same way in both servers.
-- If the maintainer answers yes to Open Question 7 of the EPIC: the `DEBUG` response line of the HTTP tracker says that the request was refused and why (a closed reason, not the client's text).
+- The `DEBUG` response line of the HTTP tracker says that the request was refused and why (Question 7 of the EPIC, answered yes on 2026-12-15). The reason is a value of a closed list, never the client's text; the specification lists the values and the field name. A refusal is built in four places: `failure_response` (`v1/handlers/mod.rs`) and the announce, scrape and key extractors (`v1/extractors/`). The specification says how the reason reaches the layer (for example a response extension).
+- A failure inside the tracker also goes through `failure_response`. It is not a refusal: its response line does not say "refused", and its `ERROR` line of rule 7 does not change.
+- Decide whether the `DEBUG` record that SI-1 keeps for a whitelist refusal is still needed on the HTTP tracker once the response line has the reason.
 - Find the tests that match an access line of these two servers (the specification of #1166 did not count them) and change them.
 - The entries in "Changes in 4.0.0".
 
@@ -97,7 +99,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2 | TODO | HTTP tracker: levels of the request layer | Tests: no record at `INFO` for a good and for a refused announce |
 | T3 | TODO | Health check API: levels of the request layer | Tests: no `ERROR` for a `503` during shutdown |
 | T4 | TODO | One `ERROR` line for an unclassified `5xx` | A test that forces a `5xx` in each server |
-| T5 | TODO | Document | The entries in "Changes in 4.0.0" |
+| T5 | TODO | HTTP tracker: the reason of a refusal in the `DEBUG` response line | Tests: one refusal from each of the four places has its reason; a good request and an internal failure have none |
+| T6 | TODO | Document | The entries in "Changes in 4.0.0" |
 
 ## Commit Points
 
@@ -107,7 +110,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2 | HTTP tracker: levels of the request layer | Commit after focused validation and review. |
 | T3 | Health check API: levels of the request layer | Commit after focused validation and review. |
 | T4 | One `ERROR` line for an unclassified `5xx` | Commit after focused validation and review. |
-| T5 | Document | Commit after focused validation and review. |
+| T5 | HTTP tracker: the reason of a refusal in the `DEBUG` response line | Commit after focused validation and review. |
+| T6 | Document | Commit after focused validation and review. |
 
 For test-producing work, use the `write-unit-test` skill and complete the design review it requires after each passing test increment. Use a Conventional Commit message with the narrow affected scope, and sign every commit with GPG.
 
@@ -135,6 +139,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
 - 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. The request metrics are now the follow-up draft `http-request-metrics`.
+- 2026-12-15 16:54 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Question 7 of the EPIC: the `DEBUG` response line of the HTTP tracker gets the refusal and its reason. Added to the goal, the scope, task T5 (the documents are T6), AC5 and scenario M3.
 
 ## Acceptance Criteria
 
@@ -142,6 +147,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - [ ] AC2: A health check poll during shutdown writes no `ERROR` record.
 - [ ] AC3: A `5xx` that no handler classified writes exactly one `ERROR` record.
 - [ ] AC4: At `debug`, the request and response lines have the fields they have today.
+- [ ] AC5: At `debug`, the response line of a refused HTTP tracker request has its reason, a value of the closed list with nothing the client sent; the line of a good request and of a failure inside the tracker has none.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -164,6 +170,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | --- | --- | --- | --- | --- | --- |
 | M1 | One poll, default threshold | Start the tracker; `curl` the health check once; read the log | No record from the health check API or the HTTP tracker (two from the REST API remain until SI-5) | TODO | `manual-verification-evidence.md` section V1 |
 | M2 | Poll during shutdown | Send `SIGTERM` and poll the health check until the port closes | `503` replies and no `ERROR` record | TODO | `manual-verification-evidence.md` section V2 |
+| M3 | Reason of a refusal at `debug` | Start the tracker with `trace_filter = "debug"`; `curl` a good announce and one without `info_hash`; read the two response lines | Only the second line says refused, with its reason | TODO | `manual-verification-evidence.md` section V3 |
 
 Notes:
 

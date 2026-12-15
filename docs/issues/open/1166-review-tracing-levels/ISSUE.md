@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
 related-pr: 3262
-last-updated-utc: "2026-12-15 16:19"
+last-updated-utc: "2026-12-15 16:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -602,6 +602,7 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-15 12:51 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's decision of 2026-12-15 (given in this session): the counters are split out of the draft EPIC and are not planned for 4.0.0. Changed the drafts to match: six sub-issues for the levels, two follow-up drafts for the metrics. Six of the EPIC's open questions remain: three moved to the follow-up drafts, three are still to answer. - `docs/issues/drafts/request-log-levels/EPIC.md`
 - 2026-12-15 13:04 UTC - Claude Code (Claude Opus 5.5) - Review round 3 of pull request 3276 (CodeRabbit, finding F16): AC6 accepts the two follow-up drafts as the owners of the missing metrics, after the decision of 2026-12-15. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 - 2026-12-15 16:19 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's answer to Open Question 6 of the draft EPIC (given in this session): the access lines of the public health route of the REST API go to `DEBUG`. Question 7 is still to answer. - `docs/issues/drafts/request-log-levels/EPIC.md`
+- 2026-12-15 16:54 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's answer to Open Question 7 of the draft EPIC (given in this session): the `DEBUG` response line of the HTTP tracker gets the reason of a refusal (SI-4). No question of the draft EPIC is open. - `docs/issues/drafts/request-log-levels/EPIC.md`
 
 ## Acceptance Criteria
 
@@ -713,6 +714,7 @@ whitelisted, an invalid announce event) and print the replies.
 | 2026-12-15 | Session of this issue, answer to Open Question 1 of the draft EPIC | The counters are split out of the new EPIC: it changes log levels only, and the counters are follow-up issues after the error-event contract, not planned for 4.0.0 | 4.0.0 is taking too long; bugs go before features; a feature enters only if it is easy and would need a breaking change later, and the counters are not easy | Decided. Details in [Later decision](#later-decision-2026-12-15-the-counters-are-split-out) |
 | 2026-12-15 | Session of this issue, answer to Open Question 5 of the draft EPIC | The EPIC of the level changes is in 4.0.0; its sub-issues keep `p2` | It should be an easy change | Decided. Recorded in the draft EPIC, Open Questions |
 | 2026-12-15 | Session of this issue, answer to Open Question 6 of the draft EPIC | The access lines of the public health route of the REST API go to `DEBUG` | The route needs no token (decision 5), and the health check API and external monitoring systems call it all the time (the old demo's hosting provider did it every minute), which is noise in the log | Decided. Recorded in the draft EPIC, Open Questions |
+| 2026-12-15 | Session of this issue, answer to Open Question 7 of the draft EPIC | The `DEBUG` response line of the HTTP tracker says that a request was refused and why | A refused request answers `200`, so its lines look like those of a good request; without the reason, the detail of a refusal is not at `DEBUG` either | Decided. Recorded in the draft EPIC, Open Questions |
 
 ## Open Questions for the Maintainer
 
