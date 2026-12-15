@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/bep-21-partial-seeds/ISSUE.md
 branch: "bep-21-partial-seeds-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 12:54"
+last-updated-utc: "2026-12-15 15:31"
 semantic-links:
   skill-links:
     - create-issue
@@ -355,6 +355,7 @@ row's "reconsider when" already says so.
 | 2026-12-14 | This specification | Proposed, not decided: 1A, 2A, 3A, 4B, 5A, 6A, one new ADR, 9A | See "Design questions for the maintainer" | Waits for the maintainer |
 | 2026-12-14 | The maintainer, in the session that wrote this specification | The feature is included in release 4.0.0. `AnnounceEvent` and `SwarmMetadata` are not marked `#[non_exhaustive]` | The new variant and the new field break the public API of `primitives`; without `#[non_exhaustive]` they would otherwise wait for the next major version | It replaced his first thought, the same day, to implement it after 4.0.0 |
 | 2026-12-15 | The maintainer, in the same session | This specification links the swarm-removal bug (issue #3290) before it is merged | The bug is confirmed and T9 depends on its fix | |
+| 2026-12-15 | The maintainer, in the same session | The gauge is not reconciled after lost events. The decision of 2025-05-05 to accept lost statistics events ([issue #1449](https://github.com/torrust/torrust-tracker/issues/1449#issuecomment-2851485982)) covers gauges too; an ADR in a separate pull request records it | Metrics are statistical: they help operators tune and size the tracker, and nothing critical depends on them being exact | It answers the open question added the same day in review round 3 |
 
 What would change these decisions later, and where to record it:
 
@@ -438,11 +439,13 @@ Design constraints, under the recommended options:
   (`packages/swarm-coordination-registry/src/statistics/event/listener.rs`); nothing replays them.
   A skipped `PeerAdded`, `PeerUpdated` or `PeerRemoved` leaves every gauge built from those events
   wrong until the tracker restarts: today's `peer_role` gauges, and the new one. The fix of #3290
-  does not cover this path. This issue does not reconcile the gauges: doing it for the new gauge
-  alone would leave it inconsistent with the `peer_role` gauges beside it. The `partial_seeds`
-  values of the REST API are not affected, because they are counted from the swarms and not from
-  events. T9 documents the limit with the metric. Reconciling all event-built gauges after a lag
-  is a separate change; whether to do it is an open question for the maintainer.
+  does not cover this path. The limit is accepted, and no gauge is reconciled: the maintainer
+  decided in 2025 that losing some events under high load is not a big problem, because metrics
+  only have to show that the tracker runs fine
+  ([issue #1449](https://github.com/torrust/torrust-tracker/issues/1449#issuecomment-2851485982)), and confirmed on 2026-12-15 that this covers gauges too (see the Decision
+  History). An ADR of its own records it. The `partial_seeds` values of the REST API are not
+  affected, because they are counted from the swarms and not from events. T9 documents the limit
+  with the metric.
 
 ## Design and Ownership Review
 
@@ -542,6 +545,7 @@ the push and the pull request. The earlier local commits stay as they are.
 - 2026-12-14 14:29 UTC - Claude Code (Claude Fable 5.2) - Review round 2 (CodeRabbit, one re-raised finding): the final increment of each pull request is committed only after the maintainer review. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 - 2026-12-15 12:41 UTC - Claude Code (Claude Fable 5.2) - Update to the 14:19 entry: the swarm-removal ordering is no longer a possible bug. Issue #3290 confirmed and reproduced it; the constraint, the risk, T9 and the unverified list now say so, and T9 depends on its fix. Recorded the maintainer's decision that the feature is included in 4.0.0 without `#[non_exhaustive]`. - [issue #3290](../../open/3290-registry-peerless-removal-loses-announced-peer/ISSUE.md)
 - 2026-12-15 12:54 UTC - Claude Code (Claude Fable 5.2) - Review round 3 of the spec pull request (CodeRabbit, three findings): the event-loss limit of the gauge is a design constraint, a risk and an open question; M4 needs Transmission 4.1.0 or later; the audit record has a dated note on its first finding. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
+- 2026-12-15 15:31 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's decision on lost statistics events: the limit is accepted for gauges too, so the open question of review round 3 is closed; the constraint and the risk say so. The decision existed since 2025-05-05 only as a comment in issue #1449; a separate session records it in an ADR. - [issue #1449](https://github.com/torrust/torrust-tracker/issues/1449#issuecomment-2851485982)
 
 ## Acceptance Criteria
 
@@ -680,8 +684,8 @@ Notes:
   depends on the fix of #3290. If that fix is late, T9 is late, and with it the 4.0.0 target.
 - **Lost events leave the gauge wrong.** A statistics listener that lags by more than 65,536
   events skips them, and the partial-seed gauge is then wrong until a restart, like the existing
-  `peer_role` gauges. Mitigation: none in this issue; the limit is documented with the metric and
-  the REST values stay correct.
+  `peer_role` gauges. Accepted by the maintainer (see the Decision History). Mitigation: none; the
+  limit is documented with the metric and the REST values stay correct.
 - **Order with issue #3205.** Starting before #3205 is merged would mean changing code that does
   not exist yet. Mitigation: T2 and T5 depend on it explicitly.
 
@@ -704,11 +708,6 @@ The nine design questions above, with these recommendations:
 8. Smaller ones: no setting; announce reply unchanged; README lists BEP 21 as a Draft; priority
    `p2`; the capture stays manual.
 9. UDP representation: **9A**, `udp-core` reads the raw number 4; `udp-protocol` does not change.
-
-One more, raised in review round 3: the new gauge is wrong after the statistics listener skips
-events, like the existing `peer_role` gauges (see the design constraints). Recommended: accept the
-limit in this issue and document it; decide separately whether all event-built gauges are
-reconciled after a lag, in an issue of its own.
 
 ## What could not be verified
 
