@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/security-advisory-si-1-merge-private-fork-with-rulesets/ISSUE.md
 branch: "{issue-number}-{epic-number}-si-1-merge-private-fork-with-rulesets"
 related-pr: null
-last-updated-utc: "2026-12-15 19:20"
+last-updated-utc: "2026-12-15 19:30"
 semantic-links:
   skill-links:
     - create-issue
@@ -40,15 +40,13 @@ What is known, with its source and how sure it is:
 
 | Statement | Source | Confidence |
 | --- | --- | --- |
-| With rulesets 87085 (creation, pull request, deletion), 25068452 (force push) and 94133 (signed commits) active and without bypass actors, the page warned that the advisory may be blocked by repository rules and showed no merge button. The private pull request was open, not a draft, and reported as `MERGEABLE` and `CLEAN` | Observed in this repository, 2026-12-15 | Observed once |
+| With rulesets 87085 (creation, pull request, deletion), 25068452 (force push) and 94133 (signed commits) active and without bypass actors, the page warned that the advisory may be blocked by repository rules and showed no merge button. The private pull request targeted `develop`, the fork's default branch. It was open, not a draft, and reported as `MERGEABLE` and `CLEAN` | Observed in this repository, 2026-12-15 | Observed once |
 | With 87085 disabled for a short time, the warning listed only the force-push and signed-commit rules, and there was still no button | Observed in this repository, 2026-12-15 | Observed once. It does not show that 87085 is harmless, because the other two stayed active |
 | GitHub does not enforce the target branch's protection rules on this merge, runs no status checks in the fork, merges all its open pull requests together, and accepts only one that targets the fork's default branch | [GitHub documentation](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/collaborating-in-a-temporary-private-fork-to-resolve-a-repository-security-vulnerability), read 2026-12-15 | Documented. It speaks of protection rules, not of rulesets, and the observation above does not fit a reading that includes rulesets |
 | An Admin bypass limited to pull requests did not enable the button; an Admin bypass in "always" mode did, and was removed after the merge | [Selene-project issue 967](https://github.com/ydafy/Selene-project/issues/967) | One user's report, for a ruleset that also required status checks |
 | The pull-request-only bypass did not clearly solve it, and a repository used a public pull request instead | [GitHub community discussion 211176](https://github.com/orgs/community/discussions/211176) | User reports. No answer from GitHub staff |
 
 The two user reports suggest that GitHub performs the merge as a push to the branch, so that a bypass for pull requests does not apply. This is a hypothesis.
-
-Another difference to test: the private fork of this repository had `main` as its default branch, while the default branch here is `develop`, which the private pull request targeted.
 
 [`docs/github-rulesets.md`](../../../github-rulesets.md) forbids disabling a ruleset to merge a pull request, after a disabled ruleset went unnoticed for months (#2507). It does not say anything about a bypass actor. An "always" bypass for administrators, even a short one, opens the same kind of gap, so it needs an explicit decision.
 
@@ -72,25 +70,24 @@ Another difference to test: the private fork of this repository had `main` as it
 
 **Who does what.** The experiment needs administration rights and clicks on the advisory page. The contributor prepares the files, the ruleset definitions, the exact commands and the observation sheet, and analyses the results. The maintainer creates the repository, runs the calls, clicks, and deletes the repository at the end.
 
-**The repository.** Public, because temporary private forks exist for advisories of public repositories. Preferably in the same organization, so that organization policies also apply; if the maintainer prefers a personal account, the evidence says so as a limit. It has a `main` and a `develop` branch, `develop` as default, and one text file. Its name and text say that it is a test.
+**The repository.** Public, because temporary private forks exist for advisories of public repositories. Preferably in the same organization, so that organization policies also apply; if the maintainer prefers a personal account, the evidence says so as a limit. It has a `main` and a `develop` branch, `develop` as default, and one text file. Every private pull request targets `develop`, as in this repository. Its name and text say that it is a test.
 
 **The advisories.** Each is a draft with an obviously fake title and no real weakness. None is published and no CVE is requested: publishing would send test data to services that read advisories. A draft is closed when its scenarios end.
 
 **Reading and merging are separate.** Changing the rulesets and reloading the page does not use up an advisory, so one advisory serves several readings. Only a merge uses it up. After each ruleset change, read the applied rules back from the API, wait, and reload the page before recording, so that a delayed update is not mistaken for a result.
 
-| ID | Rulesets | Bypass for the Admin role | Base branch | Question |
-| --- | --- | --- | --- | --- |
-| E1 | None | None | Default branch of the fork | Does the merge work at all, and what does it produce? |
-| E2 | None | None | `develop`, when it is not the fork's default branch | Does the base branch matter? |
-| E3 | All three | None | As in this repository | Is the problem reproduced? If not, stop and find the difference first |
-| E4 | One at a time: 87085, 25068452, 94133 | None | Same | Which ruleset blocks? |
-| E5 | Pairs, only if E4 blocks nothing | None | Same | Is it a combination? |
-| E6 | All three | Pull requests only | Same | Is this narrower bypass enough? |
-| E7 | All three | Always | Same | Does the reported workaround work here? |
-| E8 | All three | Always, only on the rulesets that E4 found to block | Same | What is the smallest bypass? |
-| E9 | 87085 split by rule, only if E4 shows that it blocks | Always, on one rule at a time | Same | Is one rule the cause, so that the others can stay without a bypass? |
+| ID | Rulesets | Bypass for the Admin role | Question |
+| --- | --- | --- | --- |
+| E1 | None | None | Does the merge work at all, and what does it produce? |
+| E2 | All three | None | Is the problem reproduced? If not, stop and find the difference first |
+| E3 | One at a time: 87085, 25068452, 94133 | None | Which ruleset blocks? |
+| E4 | Pairs, only if E3 blocks nothing | None | Is it a combination? |
+| E5 | All three | Pull requests only | Is this narrower bypass enough? |
+| E6 | All three | Always | Does the reported workaround work here? |
+| E7 | All three | Always, only on the rulesets that E3 found to block | What is the smallest bypass? |
+| E8 | 87085 split by rule, only if E3 shows that it blocks | Always, on one rule at a time | Is one rule the cause, so that the others can stay without a bypass? |
 
-If GitHub offers another bypass mode when the experiment runs, add it as a scenario next to E6.
+If GitHub offers another bypass mode when the experiment runs, add it as a scenario next to E5.
 
 **Record for each reading:** date and time, the applied rules as the API returns them, the text of the page, and whether the button is shown and enabled.
 
@@ -129,8 +126,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | TODO | Prepare the experiment | Ruleset definitions copied from the live ones, with their differences listed; the exact commands; the observation sheet. The maintainer approves it before anything is created |
-| T2 | TODO | Create the repository and run E1 to E3 | Done when E3 reproduces the warning, or the difference is explained. Depends on T1 |
-| T3 | TODO | Run E4 to E9 | Every scenario has a reading, or a reason why it was not needed. Depends on T2 |
+| T2 | TODO | Create the repository and run E1 and E2 | Done when E2 reproduces the warning, or the difference is explained. Depends on T1 |
+| T3 | TODO | Run E3 to E8 | Every scenario has a reading, or a reason why it was not needed. Depends on T2 |
 | T4 | TODO | Write the evidence | `manual-verification-evidence.md` with facts separated from conclusions. Depends on T3 |
 | T5 | TODO | Write the ADR | The options with the measured costs. The maintainer chooses. Depends on T4 |
 | T6 | TODO | Update `docs/github-rulesets.md` | The policy covers bypass actors, and names the decision. Depends on T5 |
@@ -166,6 +163,7 @@ T2, T3 and T7 change nothing in this repository.
 ### Progress Log
 
 - 2026-12-15 19:20 UTC - Claude Code (Claude Opus 5.5) - Drafted the specification. Read the GitHub documentation and the two user reports, and read back the three live rulesets and the rules that apply to `develop`: they match `docs/github-rulesets.md`. The bypass lists are not visible without administration rights, so "no bypass actors" comes from that document and the maintainer.
+- 2026-12-15 19:30 UTC - Claude Code (Claude Opus 5.5) - Removed a wrong statement and the scenario built on it: the private fork's default branch was `develop`, not `main`. The session that handled the first case read it from the fork itself with `git ls-remote`. The scenarios are renumbered.
 
 ## Acceptance Criteria
 
@@ -192,7 +190,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | Experiment scenarios E1 to E9 | Set the rulesets, read them back, open the advisory page, merge where the button allows it | Each scenario answers its question | TODO | `manual-verification-evidence.md` section V1 |
+| M1 | Experiment scenarios E1 to E8 | Set the rulesets, read them back, open the advisory page, merge where the button allows it | Each scenario answers its question | TODO | `manual-verification-evidence.md` section V1 |
 | M2 | The chosen path from start to end in the test repository | Follow the steps as the ADR words them, with a new draft advisory | The fix reaches the branch and the rules read back as before | TODO | `manual-verification-evidence.md` section V2 |
 | M3 | The live rulesets are unchanged | Run the two commands of "Checking for Drift" before and after the experiment; the maintainer also compares the bypass lists | Same output and same lists | TODO | `manual-verification-evidence.md` section V3 |
 
@@ -202,8 +200,8 @@ M2 runs before T7. If the choice is option C, M2 is the public pull request path
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | M1, E3 |
-| AC2 | TODO | M1, E4 to E9 |
+| AC1 | TODO | M1, E2 |
+| AC2 | TODO | M1, E3 to E8 |
 | AC3 | TODO | M1 and M2 |
 | AC4 | TODO | ADR |
 | AC5 | TODO | Diff of `docs/github-rulesets.md` |
@@ -212,7 +210,7 @@ M2 runs before T7. If the choice is option C, M2 is the public pull request path
 
 ## Risks and Trade-offs
 
-- **The test repository differs from this one** (organization policies, number of branches, history). Mitigation: the same organization if possible, copied rulesets, and E3 as a gate before the other scenarios.
+- **The test repository differs from this one** (organization policies, number of branches, history). Mitigation: the same organization if possible, copied rulesets, and E2 as a gate before the other scenarios.
 - **The page gives no reason for a missing button.** Mitigation: change one thing at a time and read the rules back before each reading.
 - **The test needs the maintainer's time.** Mitigation: T1 prepares everything, readings share one advisory, and the conditional scenarios are skipped when they answer nothing.
 - **A draft is published by mistake.** Mitigation: the content is fake and says so, and no step of the plan opens the publication form.
