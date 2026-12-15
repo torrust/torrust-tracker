@@ -49,9 +49,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F3 | review-finding:pr-3267-f3 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3267-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3267-f5 | coderabbitai[bot] | Minor (inferred) | maintainability | RE_RAISE_OF:F3 | FIXED | RESOLVED |
-| F6 | review-finding:pr-3267-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3267-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F8 | review-finding:pr-3267-f8 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | OPEN |
+| F6 | review-finding:pr-3267-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3267-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3267-f8 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -131,7 +131,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `CHANNEL_CAPACITY` in `packages/events/src/broadcaster.rs` and `handle_receive_error` in `packages/swarm-coordination-registry/src/statistics/event/listener.rs`; read the new constraint, risk and open question in the spec.
 - Resolution reference: docs(issues): address review round 3 of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r4929747735
 
 ### F7 - The Transmission image for M4 needs a version with the RPC field
 
@@ -144,7 +144,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read Transmission's `docs/rpc-spec.md` at commit `4c99ee734`: the 4.1.0 section lists the new `torrent_get` field `tracker_stats.downloader_count`. Read the setup list of the verification plan in the spec.
 - Resolution reference: docs(issues): address review round 3 of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r4929748227
 
 ### F8 - The F1 entry does not record the later verification
 
@@ -157,7 +157,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the F1 entry and the spec's constraint and T9 row.
 - Resolution reference: docs(pr-reviews): record the findings of review round 3 of PR 3267
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r4929748712
 
 ## Processing Log
 
@@ -167,6 +167,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-14 14:33 UTC - Pushed the round 2 fix and replied to F5 on the F3 thread; the thread is resolved. Recorded the reply URL.
 - 2026-12-14 14:34 UTC - Correction: the F5 entry first gave the reply comment (`discussion_r4914506048`) as its Source URL, and the validator refused it because a reply is not a thread root. The Source URL is now the review that carries the reply.
 - 2026-12-15 12:54 UTC - Round 3, after the push of 2026-12-15 that linked issue #3290 and recorded the 4.0.0 decision: CodeRabbit review 6351379720, three findings (F6 to F8). Fixed in the spec and in this record. The threads are `OPEN` and the reply URLs are `NA` until the push and the replies.
+- 2026-12-15 12:58 UTC - Pushed the round 3 fixes and this record, then replied on the three threads and resolved F6. The F7 and F8 threads were already resolved when the threads were listed after the replies (not by this session). Recorded the reply URLs and the thread states.
 
 ## Completion Rules
 
