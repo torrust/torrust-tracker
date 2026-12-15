@@ -1,0 +1,102 @@
+---
+doc-type: manual-verification-evidence
+issue-spec: docs/issues/drafts/udp-receive-loop-windows-recv-error/ISSUE.md
+last-updated-utc: "2026-12-15 12:38"
+---
+
+# Manual Verification Evidence
+
+> **CONFIDENTIAL** until the maintainer authorizes disclosure. The runs below are in the private
+> repository `josecelano-bot/windows-udp-probe`; their URLs need access to it.
+
+## Environment and Prerequisites
+
+- Date (UTC): 2026-12-15.
+- Artifact under test: the tracker at three code states, run by the new platform-behaviour
+  workflow (job `windows`, `windows-latest`, stable toolchain):
+  - **unfixed**: after the commits `test(udp-server): add a Windows test for the listener surviving an oversized datagram` and `ci: add a workflow for platform-specific behaviour, starting with Windows`;
+  - **fix, first attempt**: after `docs(udp-server): record which UDP receive errors are dropped, and scope truncation to Linux and macOS`;
+  - **fix, final**: after `test(udp-server): fix an unused import on Windows in the scrape contract test`.
+- Setup: each state was pushed as a branch of the private repository by the bot account
+  (`private-run-red`, `private-run-green`). The other workflows that the push also triggers
+  were cancelled to save Windows minutes. Nothing was pushed to a public remote.
+- Command run by the job: `cargo test -p torrust-tracker-udp-server --test integration platform_windows -- --nocapture`
+
+## Verification Processes
+
+### V1 - Reproduce the stopped listener (before the fix)
+
+- Goal: show that one datagram larger than the 1496-byte receive buffer stops a real UDP listener on Windows.
+- Initial state: unfixed code, plus the new Windows test.
+- Status: `DONE`
+
+#### Steps Performed
+
+1. Pushed the unfixed state to `private-run-red`; the Platform Behaviour workflow ran on `windows-latest`.
+   Run: https://github.com/josecelano-bot/windows-udp-probe/actions/runs/49533369749
+2. The test starts an ephemeral UDP tracker, sends a 1497-byte datagram from one client, then a
+   `Connect` request from a second client.
+
+#### Observed Result
+
+Key lines, kept in [`evidence/windows-run-red-49533369749.txt`](evidence/windows-run-red-49533369749.txt):
+
+```text
+ERROR UDP TRACKER: Udp::run_udp_server::loop break: (got error) local_addr="udp://127.0.0.1:58226" err=A message sent on a datagram socket was larger than the internal message buffer ... (os error 10040)
+Timeout while waiting for the socket to become readable.
+test server::platform_windows::should_keep_answering_after_receiving_a_datagram_larger_than_the_receive_buffer ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 5.02s
+```
+
+#### Conclusion
+
+**Reproduced.** The loop stopped with os error 10040 (WSAEMSGSIZE) and the next `Connect` was never
+answered. The regression test is red against the unfixed code.
+
+### V2 - Recheck after the fix
+
+- Goal: the same test passes after the fix.
+- Initial state: the fix, the ADR and the documentation.
+- Status: `DONE`
+
+#### Steps Performed
+
+1. First attempt, run https://github.com/josecelano-bot/windows-udp-probe/actions/runs/49537307205:
+   the build failed (see Failures). No test ran.
+2. After the import fix, pushed again to `private-run-green`.
+   Run: https://github.com/josecelano-bot/windows-udp-probe/actions/runs/49540925059
+
+#### Observed Result
+
+[`evidence/windows-run-green-49540925059.txt`](evidence/windows-run-green-49540925059.txt):
+
+```text
+Finished `test` profile [optimized + debuginfo] target(s) in 3m 47s
+test server::platform_windows::should_keep_answering_after_receiving_a_datagram_larger_than_the_receive_buffer ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.01s
+```
+
+#### Conclusion
+
+The listener keeps answering after the oversized datagram. This run is on the last production
+change (the later commits only touch the specification and this file).
+
+## Regression-Test Boundary
+
+- Windows listener test (`platform_windows`): the smallest test that shows the symptom, because
+  only Windows reports the error. Red in V1, green in V2.
+- Classifier unit tests (`receive_loop_admission`, Linux): they pin the drop set and the fatal set
+  on every platform. They were not run against the old code: the old function had no `Drop`
+  outcome and its tests asserted that `ConnectionReset` and `Interrupted` stop the loop, so the
+  change replaced those assertions. The proof that the defect is real is V1.
+
+## Failures and Follow-up
+
+- **V2 first attempt failed to compile on Windows.** My `#[cfg(not(windows))]` on the scrape
+  contract test left the `Response` import unused on Windows, and the workspace denies unused
+  imports. Only a Windows build can show this. Fixed by importing `Response` inside the test; the
+  rerun is V2.
+- **Build time.** The first run built with a cold cache and took 17m 27s; the last took 3m 47s
+  (sccache hit rate 97%). The job timeout of 30 minutes holds in both cases.
+- **Log retention.** The runs live in a private repository that the maintainer may delete; the key
+  lines are kept in `evidence/`.

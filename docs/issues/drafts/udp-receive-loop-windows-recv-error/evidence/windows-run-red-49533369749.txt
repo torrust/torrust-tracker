@@ -1,0 +1,11 @@
+Windows behaviour	Run the Windows-specific UDP server tests	﻿2026-12-15T11:51:04.2882172Z ##[group]Run cargo test -p torrust-tracker-udp-server --test integration platform_windows -- --nocapture
+Windows behaviour	Run the Windows-specific UDP server tests	2026-12-15T11:51:04.2883009Z cargo test -p torrust-tracker-udp-server --test integration platform_windows -- --nocapture
+Windows behaviour	Run the Windows-specific UDP server tests	2026-12-15T12:08:32.8207989Z     Finished `test` profile [optimized + debuginfo] target(s) in 17m 27s
+Windows behaviour	Run the Windows-specific UDP server tests	2026-12-15T12:08:33.0306901Z running 1 test
+Windows behaviour	Run the Windows-specific UDP server tests	2026-12-15T12:08:33.0424271Z 2026-12-15T12:08:33.040978Z ERROR UDP TRACKER: Udp::run_udp_server::loop break: (got error) local_addr="udp://127.0.0.1:58226" err=A message sent on a datagram socket was larger than the internal message buffer or some other network limit, or the buffer used to receive a datagram into was smaller than the datagram itself. (os error 10040)
+Windows behaviour	Run the Windows-specific UDP server tests	2026-12-15T12:08:38.0511301Z thread 'server::platform_windows::should_keep_answering_after_receiving_a_datagram_larger_than_the_receive_buffer' (5088) panicked at packages\udp-server\tests\server\contract.rs:45:21:
+Windows behaviour	Run the Windows-specific UDP server tests	2026-12-15T12:08:38.0513274Z Timeout while waiting for the socket to become readable.
+Windows behaviour	Run the Windows-specific UDP server tests	2026-12-15T12:08:38.0553845Z test server::platform_windows::should_keep_answering_after_receiving_a_datagram_larger_than_the_receive_buffer ... FAILED
+Windows behaviour	Run the Windows-specific UDP server tests	2026-12-15T12:08:38.0557199Z     server::platform_windows::should_keep_answering_after_receiving_a_datagram_larger_than_the_receive_buffer
+Windows behaviour	Run the Windows-specific UDP server tests	2026-12-15T12:08:38.0558839Z test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 5.02s
+Windows behaviour	Run the Windows-specific UDP server tests	2026-12-15T12:08:38.0619629Z error: test failed, to rerun pass `-p torrust-tracker-udp-server --test integration`

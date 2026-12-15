@@ -1,0 +1,4 @@
+Windows behaviour	Run the Windows-specific UDP server tests	﻿2026-12-15T12:13:35.1917829Z ##[group]Run cargo test -p torrust-tracker-udp-server --test integration platform_windows -- --nocapture
+Windows behaviour	Run the Windows-specific UDP server tests	2026-12-15T12:13:35.1918692Z cargo test -p torrust-tracker-udp-server --test integration platform_windows -- --nocapture
+Windows behaviour	Run the Windows-specific UDP server tests	2026-12-15T12:30:00.2830395Z error: unused import: `Response`
+Windows behaviour	Run the Windows-specific UDP server tests	2026-12-15T12:30:00.6433261Z error: could not compile `torrust-tracker-udp-server` (test "integration") due to 1 previous error

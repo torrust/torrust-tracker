@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/udp-receive-loop-windows-recv-error/ISSUE.md
 branch: "draft-spec-udp-receive-loop-errors"
 related-pr: null
-last-updated-utc: "2026-12-15 11:21"
+last-updated-utc: "2026-12-15 12:38"
 semantic-links:
   skill-links:
     - create-issue
@@ -228,14 +228,14 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task | Notes / Expected Output |
 | --- | ------ | ---- | ----------------------- |
-| T1 | TODO | Add the three-way receive classifier and its unit tests | `Admit`/`Drop`/`Stop`; red-then-green at the classifier seam |
-| T2 | TODO | Change the receive loop to continue on `Drop` | `run_udp_server_main` drops and re-enters `select!`; fatal path unchanged |
-| T3 | TODO | Update `launcher.rs` tests, including the inverted ConnectionReset case | Existing tests reflect the new behaviour |
-| T4 | TODO | Record the fatal-vs-recoverable decision as an ADR | Short ADR; linked here and in the loop code |
-| T5 | TODO | Scope the UDP docs' truncation statement to Linux/macOS; describe Windows | Docs no longer claim universal "cut to it" |
-| T6 | TODO | Add the `platform_windows` listener test | `#[cfg(windows)]`; oversized datagram, then `Connect` is answered |
-| T7 | TODO | Add the platform-behaviour workflow with the `windows` job | `.github/workflows/platform-behaviour.yaml`; runs only `platform_windows` tests |
-| T8 | TODO | Run the workflow in the private repository before and after the fix | Red run (unfixed) and green run (fixed) recorded in `manual-verification-evidence.md` |
+| T1 | DONE | Add the three-way receive classifier and its unit tests | `Admit`/`Drop`/`Stop`; red-then-green at the classifier seam |
+| T2 | DONE | Change the receive loop to continue on `Drop` | `run_udp_server_main` drops and re-enters `select!`; fatal path unchanged |
+| T3 | DONE | Update `launcher.rs` tests, including the inverted ConnectionReset case | Existing tests reflect the new behaviour |
+| T4 | DONE | Record the fatal-vs-recoverable decision as an ADR | Short ADR; linked here and in the loop code |
+| T5 | DONE | Scope the UDP docs' truncation statement to Linux/macOS; describe Windows | Docs no longer claim universal "cut to it" |
+| T6 | DONE | Add the `platform_windows` listener test | `#[cfg(windows)]`; oversized datagram, then `Connect` is answered |
+| T7 | DONE | Add the platform-behaviour workflow with the `windows` job | `.github/workflows/platform-behaviour.yaml`; runs only `platform_windows` tests |
+| T8 | DONE | Run the workflow in the private repository before and after the fix | Red run (unfixed) and green run (fixed) recorded in `manual-verification-evidence.md` |
 
 Order for the bug-fix evidence: T6 and T7 are written first and run in the private repository
 against the unfixed code (red), then T1 to T3 are applied and the run is repeated (green).
@@ -264,9 +264,9 @@ Sign every commit with GPG; Conventional Commit scope `udp-server` (code) / `doc
 - [x] Spec reviewed and approved by user/maintainer
 - [ ] GitHub issue created and issue number added to this spec (confidential: via the advisory, not a public issue, until disclosure)
 - [ ] (Optional) Spec-only PR — N/A while confidential; the remediation branch stays private
-- [ ] Implementation completed
+- [x] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -278,16 +278,17 @@ Sign every commit with GPG; Conventional Commit scope `udp-server` (code) / `doc
 - 2026-12-15 08:50 UTC - AI agent (Claude Opus 4.8) - Drafted spec after confirming the defect on `windows-latest` (os error 10040). Private case record: draft advisory GHSA-rqfq-cwr6-pxmg. - Evidence: `.tmp/windows-udp-probe/`, side-session confidential note.
 - 2026-12-15 - Maintainer - Approved the draft ("Looks good"). Decided: keep the private repository `josecelano-bot/windows-udp-probe` to test the patch, and add a new CI workflow for platform-specific behaviour, starting with Windows.
 - 2026-12-15 11:21 UTC - AI agent (Claude Fable 5.2) - Added the platform-behaviour workflow, the Windows listener test and the private-repository runs to the spec; replaced the manual Windows scenarios with them. Added the affected-versions table from the tagged source. - Evidence: `git show v3.0.0:src/servers/udp/server/launcher.rs`, `git show v2.3.1:src/udp/server.rs`.
+- 2026-12-15 12:38 UTC - AI agent (Claude Sonnet 5.5) - Implemented T1-T8. Red on `windows-latest` (os error 10040, listener stopped), then green after the fix; a first green attempt failed to compile on Windows (unused import under a `cfg(not(windows))` test) and was fixed. Debug-level logging, no counter. - Evidence: `manual-verification-evidence.md`, `evidence/`.
 
 ## Acceptance Criteria
 
-- [ ] AC1: A single UDP datagram larger than 1496 bytes does not stop the receive loop; the
+- [x] AC1: A single UDP datagram larger than 1496 bytes does not stop the receive loop; the
   listener keeps serving subsequent requests. (Automated, Windows: the `platform_windows` test.)
-- [ ] AC2: `WSAEMSGSIZE` (raw 10040), `ConnectionReset` and `Interrupted` are classified as a
+- [x] AC2: `WSAEMSGSIZE` (raw 10040), `ConnectionReset` and `Interrupted` are classified as a
   dropped datagram; unknown errors and end-of-stream remain fatal. (Unit, cross-platform.)
-- [ ] AC3: The UDP documentation no longer claims universal truncation; the Windows drop behaviour
+- [x] AC3: The UDP documentation no longer claims universal truncation; the Windows drop behaviour
   is described.
-- [ ] AC4: A platform-behaviour workflow exists with a `windows` job that runs the
+- [x] AC4: A platform-behaviour workflow exists with a `windows` job that runs the
   `platform_windows` tests, and it passes on the fixed code.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
@@ -311,8 +312,8 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1 | Reproduce (before fix), Windows | Push the branch with T6 and T7 but without the fix to the private repository; run the platform-behaviour workflow | The `windows` job fails: the `Connect` after the oversized datagram is not answered | TODO | `manual-verification-evidence.md` V1 |
-| M2 | Recheck (after fix), Windows | Push the fixed branch to the private repository; run the same workflow | The `windows` job passes | TODO | `manual-verification-evidence.md` V2 |
+| M1 | Reproduce (before fix), Windows | Push the branch with T6 and T7 but without the fix to the private repository; run the platform-behaviour workflow | The `windows` job fails: the `Connect` after the oversized datagram is not answered | DONE | `manual-verification-evidence.md` V1 |
+| M2 | Recheck (after fix), Windows | Push the fixed branch to the private repository; run the same workflow | The `windows` job passes | DONE | `manual-verification-evidence.md` V2 |
 
 Notes: record the toolchain and the run URL for each run. Before disclosure the workflow runs only
 in the private repository, never on the public CI.
@@ -321,10 +322,10 @@ in the private repository, never on the public CI.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1 | TODO | M1/M2 runs of the `platform_windows` test |
-| AC2 | TODO | classifier unit tests |
-| AC3 | TODO | docs diff |
-| AC4 | TODO | workflow file and green run |
+| AC1 | DONE | M1/M2: red run 49533369749, green run 49540925059 (private repository) |
+| AC2 | DONE | `receive_loop_admission` unit tests (6 pass on Linux) |
+| AC3 | DONE | `MAX_PACKET_SIZE` doc, contract-test comment and ADR |
+| AC4 | DONE | `.github/workflows/platform-behaviour.yaml`; green run 49540925059 |
 
 ## Risks and Trade-offs
 
@@ -333,8 +334,9 @@ in the private repository, never on the public CI.
   are dropped; unknown errors stay fatal.
 - **Masking a genuinely fatal socket error.** Treating an error as a dropped datagram could hide a
   real problem. Mitigation: a small, explicit allowlist; everything else stays fatal and visible;
-  dropped datagrams are logged (at a rate-aware level) and should be counted so the condition is
-  observable.
+  dropped datagrams are logged at debug level (a remote sender can trigger the line at will, so a
+  higher level would let anyone flood the log). They are not counted; a counter is a possible
+  follow-up that makes the condition observable (decided during implementation, see the ADR).
 - **Windows ≠ Linux semantics.** On Windows the oversized datagram is lost entirely (not truncated
   and parsed). This matches "a datagram we could not read" and is acceptable for a tracker, but it
   means a Windows host silently drops an over-1496-byte request that a Linux host would parse the
