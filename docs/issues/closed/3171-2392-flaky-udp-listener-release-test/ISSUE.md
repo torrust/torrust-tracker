@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: in-progress
+status: done
 priority: p2
 epic: 2392
 github-issue: 3171
-spec-path: docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md
+spec-path: docs/issues/closed/3171-2392-flaky-udp-listener-release-test/ISSUE.md
 branch: "3171-flaky-udp-listener-release-test"
-related-pr: 3172
-last-updated-utc: "2026-12-14 22:25"
+related-pr: 3289
+last-updated-utc: "2026-12-15 17:33"
 semantic-links:
   skill-links:
     - create-issue
@@ -217,15 +217,15 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Spec reviewed and approved by user/maintainer (2026-12-03, "Yes, create both")
 - [x] GitHub issue created (#3171) and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation (PR 3172, 2026-12-09)
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Implementation completion review recorded
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Implementation completion review recorded
+- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification (none: no reviewer received the folder)
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -244,27 +244,28 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-14 22:05 UTC - Claude Code (Claude Fable 5.2) - Review round 2 of PR 3289 (F4-F6 of the audit): the diagnostic did not record process states, so the evidence and the Findings no longer say that children were caught between \`fork\` and \`exec\`; they report the children seen and the one that still carried the forking thread's name.
 - 2026-12-14 22:14 UTC - Claude Code (Claude Fable 5.2) - Review round 3 of PR 3289 (F7): the child named after the forking thread also had an unrecorded state, so no recorded child is presented as one between `fork` and `exec` any more; the support for the hypothesis is the mechanism and the control run.
 - 2026-12-14 22:25 UTC - Claude Code (Claude Fable 5.2) - Review round 4 of PR 3289 (F8-F9 of the audit): the children are described as seen at a post-failure scan, not at the failed bind, and the verification of F4 reports its two grep matches.
+- 2026-12-15 17:33 UTC - Claude Code (Claude Fable 5.2) - PR 3289 was merged on 2026-12-15 after the maintainer's ACK of its head, which closed #3171. Close-out: `status: done`, the folder moved to `docs/issues/closed/`, the checkpoints and acceptance criteria ticked from the evidence (the maintainer validated them by the ACK and the merge), and the completion review recorded with no retrospective. The independent-reply checkpoint is left unticked because no reviewer received the folder. Not part of this issue and not filed: the flaky `bootstrap::logging::tests::it_should_write_the_debug_records_when_the_configuration_asks_for_them` (2 failures in 1000 all-features runs, V3).
 
 ## Acceptance Criteria
 
-- [ ] AC1: The holder of the UDP socket after a failed startup is identified and recorded, or the evidence that supports the likely holder, and what it does not exclude, is recorded (V4).
-- [ ] AC2: 1000 consecutive runs of the whole `torrust-tracker` lib test binary, run like the
+- [x] AC1: The holder of the UDP socket after a failed startup is identified and recorded, or the evidence that supports the likely holder, and what it does not exclude, is recorded (V4).
+- [x] AC2: 1000 consecutive runs of the whole `torrust-tracker` lib test binary, run like the
   reproduction (same loop, same machine class, binary selected as in V3's procedure), end with
   zero failures of the tests that replace the flaky one, once for the default features and once
   built with `--workspace --all-features` like the pre-push step. The baseline was 7 failures in
   300 runs with the default features.
-- [ ] AC3 (replaced by the amendment of 2026-12-14): the tests of the abandoned startup assert,
+- [x] AC3 (replaced by the amendment of 2026-12-14): the tests of the abandoned startup assert,
   from the outcomes `start_jobs` returns, that the UDP tracker was cancelled and joined and that no
   started component failed, panicked or was aborted; they use no socket rebind and no polling, and
   each was seen red under a mutation of the cleanup.
-- [ ] AC4: A test asserts that the later HTTP startup caused the error.
-- [ ] AC5: An abandoned startup logs how its started components stopped, at error level and naming
+- [x] AC4: A test asserts that the later HTTP startup caused the error.
+- [x] AC5: An abandoned startup logs how its started components stopped, at error level and naming
   the components when one did not stop gracefully.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -308,8 +309,15 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
-- If no retrospective is needed, add a progress-log entry saying why.
+- Retrospective: `Not needed`
+- Review (2026-12-15 17:33 UTC): the five acceptance criteria are met with evidence. AC1: V4 records the
+  evidence for the likely holder and what it does not exclude. AC2: V3, 0 failures of the new
+  tests in 1000 runs with the default features and in 1000 runs with `--workspace --all-features`
+  (2 failures there, both in the unrelated `bootstrap::logging` test). AC3 and AC4: the three tests
+  of `a_startup_abandoned_because_the_http_tracker_address_is_taken` in `src/app.rs`, each seen red
+  under a mutation (V5). AC5: `report_abandoned_startup` in `src/app.rs` and the rule in
+  `src/AGENTS.md`. No retrospective was needed: the lessons (a claim stronger than its evidence,
+  corrected over four review rounds) are in the audit `docs/pr-reviews/pr-3289-review/PR-REVIEW.md`.
 
 ## References
 

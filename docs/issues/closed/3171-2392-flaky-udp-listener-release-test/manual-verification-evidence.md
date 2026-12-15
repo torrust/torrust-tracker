@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3171-2392-flaky-udp-listener-release-test/ISSUE.md
-last-updated-utc: "2026-12-14 22:25"
+issue-spec: docs/issues/closed/3171-2392-flaky-udp-listener-release-test/ISSUE.md
+last-updated-utc: "2026-12-15 17:33"
 ---
 
 # Manual Verification Evidence
