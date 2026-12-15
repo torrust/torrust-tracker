@@ -78,7 +78,7 @@ exposure (it also depends on the global maximum level).
   (`tracing` 0.1.44, `tracing-subscriber` 0.3.23, `tracing-core` 0.1.36, the versions of `Cargo.lock`), 16 threads, each building a
   subscriber with a reload layer and a capturing writer, half of them reloading to `off` or `error`
   first, all then reloading to `debug`, missed the debug record 36 and 29 times in two runs of 320 000 attempts, and
-  in all 41 the global maximum level read just before the call was below `debug`. The same program
+  in every miss the global maximum level read just before the call was below `debug`. The same program
   with every attempt holding one lock (`WITH_LOCK=1`) missed 0 times in 320 000.
 - **In the lib test binary (V2):** the loops of the whole binary are recorded in the evidence file.
 

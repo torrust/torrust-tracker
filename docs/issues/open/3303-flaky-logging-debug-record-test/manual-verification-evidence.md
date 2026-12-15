@@ -12,7 +12,7 @@ last-updated-utc: "2026-12-15 19:11"
 - Artifact under test: `develop` at `20f3f71ff` (merge of #3302), unmodified.
 - Toolchain: `cargo 1.100.1 (2026-11-05)`, `rustc 1.100.1 (2026-11-25)`, Linux, 32 CPUs,
   other sessions' loops running at the same time.
-- Dependency versions (`Cargo.lock`): `tracing` 0.1.44, `tracing-subscriber` 0.3.23, `tracing-core` 0.1.37.
+- Dependency versions (`Cargo.lock`): `tracing` 0.1.44, `tracing-subscriber` 0.3.23, `tracing-core` 0.1.36.
 
 ## V1 - The race in isolation
 
