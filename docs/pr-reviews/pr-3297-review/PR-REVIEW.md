@@ -46,6 +46,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`). F1 to F4 are from review 63
 findings in one inline thread, so they share a source URL and a reply. F5 and F6 are from its review
 6358358388 (round 2). F7 raises F2 again, in a follow-up comment on the same thread (review
 6358438603, round 3), so its source URL is the review.
+F8 is from review 6359006428 (round 4).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -56,6 +57,7 @@ findings in one inline thread, so they share a source URL and a reply. F5 and F6
 | F5 | review-finding:pr-3297-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3297-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3297-f7 | coderabbitai[bot] | Minor (inferred) | correctness | RE_RAISE_OF:F2 | FIXED | RESOLVED |
+| F8 | review-finding:pr-3297-f8 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -150,6 +152,19 @@ findings in one inline thread, so they share a source URL and a reply. F5 and F6
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4935473694
 
+### F8 - T9 does not cover the design text of #3205
+
+- PR number: 3297
+- Source review ID: 6359006428
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4935814346
+- Concern: T9 changed only AC4 and the test plan of #3205. The "Order of the checks" item of its design text also says that an event-5 packet with an invalid connection ID gets the connection-ID reply and counts for the ban service, so an implementer could still follow that.
+- Solution: T9 and the overlap text of the #3295 spec now cover AC4, the "Order of the checks" item and the other statements of #3205 about this packet, and say that the ban service no longer exists. The connection-ID error, its counters and the `udp-core` test stay. A second commit, `docs(issues): [#3295] keep the dated answers of #3205 as history`, says that dated entries there get a dated correction. The #3205 spec itself is not changed in this pull request, because that depends on which issue lands first.
+- Current-tree verification: Searched the #3205 spec for the ban and for the connection ID: the statements about this packet are the "Order of the checks" item, the `udp-core` test row, AC4 and the dated correction in the answer to its question 5. Read the overlap item and T9 in the #3295 spec: they cover these.
+- Resolution reference: docs(issues): [#3295] align the whole #3205 specification with the silent reply
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4935888543
+
 ## Processing Log
 
 - 2026-12-15 19:05 UTC - Started audit for review 6356183280, submitted at 2026-12-15T17:06:38Z. The fixes of F1 to F4 were already in a local commit, not pushed; no reply had been posted.
@@ -157,6 +172,7 @@ findings in one inline thread, so they share a source URL and a reply. F5 and F6
 - 2026-12-15 19:16 UTC - Round 2: recorded F5 and F6 from review 6358358388, submitted at 2026-12-15T19:14:17Z. Their fix is committed; no reply had been posted.
 - 2026-12-15 19:18 UTC - The round 2 fix commit is on the pull request. Replied on the threads of F5 and F6 at 19:18:44 and 19:18:47 UTC (GitHub times) and resolved them; a GraphQL fetch afterwards showed all five threads of the pull request resolved. The reply URLs are recorded.
 - 2026-12-15 19:29 UTC - Round 3: recorded F7 from the follow-up comment of 2026-12-15T19:19:13Z on the thread of F2 and F3. The fix commits are on the pull request; replied at 19:29:09 UTC (GitHub time). The thread was already resolved in round 1. The other two follow-up comments of CodeRabbit confirm that the spec addresses F1 and F5. Its check on the two heads pushed after round 2 was found ended with "Review rate limited", so it did not review those heads.
+- 2026-12-15 19:59 UTC - Round 4: recorded F8 from review 6359006428, submitted at 2026-12-15T19:53:24Z. The fix commits are on the pull request; replied at 19:58:47 UTC (GitHub time), ran the validation script and resolved the thread. A GraphQL fetch afterwards showed all six threads resolved.
 
 ## Completion Rules
 
