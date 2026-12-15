@@ -3,7 +3,7 @@ doc-type: test-refactor-plan-guidance
 issue: 3192
 package: torrust-tracker-http-protocol
 status: in-progress
-last-updated-utc: "2026-12-14 19:16"
+last-updated-utc: "2026-12-15 07:31"
 ---
 
 # `http-protocol` File Test Plan Guidance
@@ -32,7 +32,7 @@ changes nor work on another file until the maintainer approves it. Files with no
 | Sequence | Record | Slice | State |
 | ---: | --- | --- | --- |
 | 1 | [v1-requests-announce.md](v1-requests-announce.md) (ledger row 1, parse side) | S1 | DONE for the parse side (gates 1 and 2 on 2026-12-14); the S2 part follows |
-| 2 | [v1-query.md](v1-query.md) (ledger row 2) | S1 | WAITING FOR GATE 1 |
+| 2 | [v1-query.md](v1-query.md) (ledger row 2) | S1 | DONE (gate 1 on 2026-12-14, gate 2 on 2026-12-15) |
 
 ## Shared Guardrails
 
