@@ -603,6 +603,11 @@ mod receiving_an_scrape_request {
     /// in one packet. The receive buffer and the parser cap both truncate here;
     /// the `handle_packet` unit test isolates the parser cap. See
     /// `docs/adrs/20261005124222_cap_scrape_info_hashes_per_protocol.md`.
+    ///
+    /// Linux and macOS only: they cut a datagram larger than the receive buffer to the buffer.
+    /// Windows refuses it (`WSAEMSGSIZE`) and the server drops it, so no reply comes. That case is
+    /// covered by the `platform_windows` tests.
+    #[cfg(not(windows))]
     #[tokio::test]
     async fn should_return_only_the_first_74_torrent_stats_when_the_request_has_75_info_hashes() {
         logging::setup();

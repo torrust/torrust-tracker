@@ -1,4 +1,3 @@
-use std::ops::ControlFlow;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -272,9 +271,10 @@ impl Launcher {
                 }
             };
 
-            let req = match admit_received(next, &local_addr) {
-                ControlFlow::Continue(req) => req,
-                ControlFlow::Break(error) => {
+            let req = match classify_received(next, &local_addr) {
+                ReceiveOutcome::Admit(req) => req,
+                ReceiveOutcome::Drop => continue,
+                ReceiveOutcome::Stop(error) => {
                     return Err(join_request_processors_after_receive_error(&mut processors, error).await);
                 }
             };
@@ -435,24 +435,57 @@ fn log_listener_startup(
     tracing::info!(target: UDP_TRACKER_LOG_TARGET, "{STARTED_ON}: {local_udp_url}");
 }
 
-/// Decides whether the receive loop admits the next item or stops with an error.
+/// What the receive loop does with the next item of the receive stream.
+#[derive(Debug)]
+enum ReceiveOutcome {
+    /// A datagram was received: process it.
+    Admit(RawRequest),
+    /// A receive error tied to one datagram: forget that datagram and keep receiving.
+    Drop,
+    /// A receive error that ends the loop, so the owning component reports a failure.
+    Stop(std::io::Error),
+}
+
+/// Winsock `WSAEMSGSIZE`: the datagram is larger than the receive buffer.
 ///
-/// Any receive error, including `Interrupted`, and the end of the stream stop
-/// the loop with an error so the owning component reports a failure.
-fn admit_received(next: Option<std::io::Result<RawRequest>>, local_addr: &str) -> ControlFlow<std::io::Error, RawRequest> {
+/// On Windows `recv_from` fails with this error instead of truncating the datagram as Linux and
+/// macOS do. The standard library maps it to no `ErrorKind`, so it is matched by its raw OS error.
+/// The code is compared on every platform, which keeps the classification testable everywhere.
+const WSAEMSGSIZE: i32 = 10040;
+
+/// Whether a receive error belongs to one datagram, so that the next receive waits for the next
+/// datagram instead of failing again at once.
+///
+/// Only errors with that property may be listed here. An error that can repeat without a new
+/// datagram would turn the loop into a busy spin, so every other error stays fatal.
+fn is_per_datagram_receive_error(error: &std::io::Error) -> bool {
+    error.raw_os_error() == Some(WSAEMSGSIZE)
+        || matches!(
+            error.kind(),
+            // Windows reports an ICMP "port unreachable" for an earlier send as a receive error.
+            std::io::ErrorKind::ConnectionReset | std::io::ErrorKind::Interrupted
+        )
+}
+
+/// Decides whether the receive loop admits the next item, drops it, or stops with an error.
+///
+/// See ADR `20261215114822_treat_per_datagram_udp_receive_errors_as_dropped_datagrams`.
+/// The end of the stream stops the loop, like any receive error that is not tied to one datagram.
+fn classify_received(next: Option<std::io::Result<RawRequest>>, local_addr: &str) -> ReceiveOutcome {
     match next {
-        Some(Ok(req)) => ControlFlow::Continue(req),
-        Some(Err(error)) if error.kind() == std::io::ErrorKind::Interrupted => {
-            tracing::warn!(target: UDP_TRACKER_LOG_TARGET, local_addr, err = %error,  "Udp::run_udp_server::loop (interrupted)");
-            ControlFlow::Break(error)
+        Some(Ok(req)) => ReceiveOutcome::Admit(req),
+        Some(Err(error)) if is_per_datagram_receive_error(&error) => {
+            // Debug level: a remote sender can trigger this at will, so it must not flood the log.
+            tracing::debug!(target: UDP_TRACKER_LOG_TARGET, local_addr, err = %error,  "Udp::run_udp_server::loop (dropped a datagram that could not be received)");
+            ReceiveOutcome::Drop
         }
         Some(Err(error)) => {
             tracing::error!(target: UDP_TRACKER_LOG_TARGET, local_addr, err = %error,  "Udp::run_udp_server::loop break: (got error)");
-            ControlFlow::Break(error)
+            ReceiveOutcome::Stop(error)
         }
         None => {
             tracing::error!(target: UDP_TRACKER_LOG_TARGET, local_addr, "Udp::run_udp_server breaking: (ran dry, should not happen in production!)");
-            ControlFlow::Break(std::io::Error::new(
+            ReceiveOutcome::Stop(std::io::Error::new(
                 std::io::ErrorKind::UnexpectedEof,
                 "UDP receive stream ended",
             ))
@@ -727,13 +760,12 @@ mod tests {
     }
 
     mod receive_loop_admission {
-        use std::io::ErrorKind;
+        use std::io::{Error, ErrorKind};
         use std::net::{IpAddr, Ipv4Addr, SocketAddr};
-        use std::ops::ControlFlow;
 
         use super::TEST_LOG_TARGET;
         use crate::RawRequest;
-        use crate::server::launcher::admit_received;
+        use crate::server::launcher::{ReceiveOutcome, WSAEMSGSIZE, classify_received};
 
         fn datagram() -> RawRequest {
             RawRequest {
@@ -746,30 +778,44 @@ mod tests {
         fn it_should_admit_a_received_datagram() {
             let datagram = datagram();
 
-            let admission = admit_received(Some(Ok(datagram.clone())), TEST_LOG_TARGET);
+            let outcome = classify_received(Some(Ok(datagram.clone())), TEST_LOG_TARGET);
 
-            assert!(matches!(admission, ControlFlow::Continue(admitted) if admitted == datagram));
+            assert!(matches!(outcome, ReceiveOutcome::Admit(admitted) if admitted == datagram));
         }
 
         #[test]
-        fn it_should_stop_with_the_receive_error_when_receiving_fails() {
-            let admission = admit_received(Some(Err(ErrorKind::ConnectionReset.into())), TEST_LOG_TARGET);
+        fn it_should_drop_a_datagram_larger_than_the_receive_buffer_as_reported_by_windows() {
+            let outcome = classify_received(Some(Err(Error::from_raw_os_error(WSAEMSGSIZE))), TEST_LOG_TARGET);
 
-            assert!(matches!(admission, ControlFlow::Break(error) if error.kind() == ErrorKind::ConnectionReset));
+            assert!(matches!(outcome, ReceiveOutcome::Drop));
         }
 
         #[test]
-        fn it_should_stop_with_the_receive_error_when_receiving_is_interrupted() {
-            let admission = admit_received(Some(Err(ErrorKind::Interrupted.into())), TEST_LOG_TARGET);
+        fn it_should_drop_the_connection_reset_reported_for_an_earlier_send() {
+            let outcome = classify_received(Some(Err(ErrorKind::ConnectionReset.into())), TEST_LOG_TARGET);
 
-            assert!(matches!(admission, ControlFlow::Break(error) if error.kind() == ErrorKind::Interrupted));
+            assert!(matches!(outcome, ReceiveOutcome::Drop));
+        }
+
+        #[test]
+        fn it_should_drop_an_interrupted_receive() {
+            let outcome = classify_received(Some(Err(ErrorKind::Interrupted.into())), TEST_LOG_TARGET);
+
+            assert!(matches!(outcome, ReceiveOutcome::Drop));
+        }
+
+        #[test]
+        fn it_should_stop_with_the_receive_error_when_the_error_is_not_tied_to_one_datagram() {
+            let outcome = classify_received(Some(Err(ErrorKind::PermissionDenied.into())), TEST_LOG_TARGET);
+
+            assert!(matches!(outcome, ReceiveOutcome::Stop(error) if error.kind() == ErrorKind::PermissionDenied));
         }
 
         #[test]
         fn it_should_stop_with_an_unexpected_end_error_when_the_receive_stream_ends() {
-            let admission = admit_received(None, TEST_LOG_TARGET);
+            let outcome = classify_received(None, TEST_LOG_TARGET);
 
-            assert!(matches!(admission, ControlFlow::Break(error) if error.kind() == ErrorKind::UnexpectedEof));
+            assert!(matches!(outcome, ReceiveOutcome::Stop(error) if error.kind() == ErrorKind::UnexpectedEof));
         }
     }
 
