@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/udp-receive-loop-windows-recv-error/ISSUE.md
 branch: "draft-spec-udp-receive-loop-errors"
 related-pr: null
-last-updated-utc: "2026-12-15 08:50"
+last-updated-utc: "2026-12-15 11:21"
 semantic-links:
   skill-links:
     - create-issue
@@ -79,6 +79,21 @@ Windows deployments.
 The existing unit test `it_should_stop_with_the_receive_error_when_receiving_fails` in
 `launcher.rs` documents the current (defective) behaviour: a `ConnectionReset` breaks the loop.
 
+### Affected versions
+
+Established by reading the tagged source, not by running each version:
+
+| Version | Receive path | Status |
+| --- | --- | --- |
+| `develop` | `packages/udp-server` — `admit_received` breaks on every `Err` | Affected (code chain verified; OS behaviour reproduced) |
+| `v3.0.0` (latest release) | `src/servers/udp/server/launcher.rs` — `break` on every receive `Err` | Affected (same pattern, by code reading) |
+| `v3.0.0` pre-releases | Same receiver/launcher from the point it was introduced; `v3.0.0-alpha.1` still has the `v2` shape | Treat as affected |
+| `v2.3.x` | `select!` with an `Ok(..) = socket.recv_from(..)` pattern: an `Err` disables the branch and the loop waits only for Ctrl-C | Likely affected by a different mechanism (listener stalls); **not verified** |
+
+For the advisory, the affected range is "every release up to and including `v3.0.0`"; no patched
+version exists yet. The range is entered on the advisory when it is published, together with the
+patched version.
+
 ## Scope
 
 ### In Scope
@@ -92,8 +107,11 @@ The existing unit test `it_should_stop_with_the_receive_error_when_receiving_fai
   loop into a busy-spin.
 - Update the UDP documentation so the "is cut to it" / truncation statement is scoped to the
   platforms where it holds (Linux/macOS), and the Windows behaviour is described.
-- A cross-platform, deterministic regression test at the classification seam, and a manual
-  Windows reproduction before and after the fix.
+- A cross-platform, deterministic regression test at the classification seam.
+- A Windows-only test that sends an oversized datagram to a real UDP listener and checks that the
+  listener still answers afterwards.
+- A new CI workflow for platform-specific behaviour, with a Windows job that runs that test (see
+  "Platform-specific behaviour workflow").
 
 ### Out of Scope
 
@@ -104,7 +122,10 @@ The existing unit test `it_should_stop_with_the_receive_error_when_receiving_fai
   it does not make the two platforms behave identically.
 - The HTTP scrape parsing-cost precision point from the same PR #3230 review (unrelated; not a
   defect).
-- Any change to CI matrices beyond what the verification plan requires (see Risks).
+- Platform-specific tests for other platforms (macOS, Linux). The new workflow gets a job for a
+  platform when the first test for that platform exists.
+- Running the whole test suite on Windows. `os-compatibility` keeps doing `cargo build` only; the
+  new workflow runs only the tests marked as Windows-specific.
 
 ## Architectural Decisions
 
@@ -139,6 +160,36 @@ Applies (asynchronous network I/O).
 - Post-vertical-slice design review after the classifier and its unit test are in place, before the
   documentation and ADR work.
 
+## Platform-specific behaviour workflow
+
+Decided by the maintainer on 2026-12-15: behaviour that differs by platform gets its own CI
+workflow, starting with Windows; other platforms are added when they are needed.
+
+- **Why a new workflow and not `os-compatibility`.** `os-compatibility` answers "does it build on
+  each OS and toolchain" (a 3 x 2 build matrix). This workflow answers "does behaviour that is
+  specific to one platform still hold". Keeping them apart keeps the build matrix fast and lets
+  each platform job run only the tests written for it.
+- **File and shape (proposal).** `.github/workflows/platform-behaviour.yaml`, one job per platform,
+  no matrix. First job: `windows` on `windows-latest`, stable toolchain, same sccache setup as
+  `os-compatibility`, same docs-only path policy and concurrency rule. Follow
+  `.github/workflows/AGENTS.md` and the `update-github-workflow-actions` skill.
+- **Test selection (proposal).** Windows-specific tests are gated with `#[cfg(windows)]` and live
+  in a module named `platform_windows`, so the job runs
+  `cargo test -p torrust-tracker-udp-server platform_windows` and nothing else. On other platforms
+  the module compiles to nothing. Confirm the convention during implementation and document it in
+  `docs/testing/`.
+- **First test.** Bind a real UDP listener (the launcher with a real socket), send one datagram of
+  `MAX_PACKET_SIZE + 1` bytes, then send a valid `Connect` and assert that it is answered. Against
+  the unfixed code this test fails on Windows (the listener is gone): that is the listener-level
+  reproduction. Against the fix it passes.
+- **Confidentiality.** The workflow file and the Windows test name the weakness, so they are part
+  of the remediation branch and become public only with the fix. Before disclosure the workflow
+  runs in a restricted-access repository: the private repository
+  `josecelano-bot/windows-udp-probe`, which already ran the OS-level probe. The remediation branch
+  is pushed there (never to a public remote) and the workflow runs on its `windows-latest` runner.
+  The advisory's temporary private fork cannot run GitHub Actions, so it cannot replace this.
+  `docs/security/vulnerability-remediation.md` step 5 allows a restricted-access repository.
+
 ## Bug-Fix Process
 
 Uses `.claude/skills/fix-bug/SKILL.md`.
@@ -146,15 +197,14 @@ Uses `.claude/skills/fix-bug/SKILL.md`.
 - **Defect + hypothesis:** every receive `Err` ends the loop; on Windows an oversized datagram is
   an `Err` (WSAEMSGSIZE), so one packet stops the listener. Confirmed (see Background).
 - **Reproduction:** OS-level reproduction done on `windows-latest` (probe, os error 10040). The
-  listener-level reproduction (send an oversized datagram to a running UDP tracker on Windows and
-  observe the listener stop) must be recorded in `manual-verification-evidence.md`; it needs a
-  Windows host (local or a private `windows-latest` run, kept off public CI during disclosure).
+  listener-level reproduction is the new Windows test run against the unfixed code in the private
+  repository (it must fail there). Record the run in `manual-verification-evidence.md`.
 - **Regression-test boundary:** the new classification function (see Regression Test Strategy).
 - **Red evidence:** a unit test asserting that a `WSAEMSGSIZE`/`ConnectionReset`/`Interrupted`
   error is classified as `Drop` fails against the current code (which has no `Drop`).
 - **Production fix:** the three-way classifier and the loop change.
-- **Green + recheck:** unit tests pass on Linux CI; manual Windows recheck shows the listener
-  keeps serving after an oversized datagram.
+- **Green + recheck:** unit tests pass on Linux; the Windows test passes on `windows-latest` in the
+  private repository, showing the listener keeps serving after an oversized datagram.
 
 ## Regression Test Strategy
 
@@ -166,10 +216,11 @@ Uses `.claude/skills/fix-bug/SKILL.md`.
   defect and passes for the fix. The existing
   `it_should_stop_with_the_receive_error_when_receiving_fails` test is updated to the new
   classification (ConnectionReset now drops, not stops).
-- **Secondary (manual, Windows):** send a >1496-byte datagram to a running UDP tracker on Windows
-  and confirm (before) the listener stops and (after) it keeps answering a subsequent `Connect`.
-  Recorded in `manual-verification-evidence.md`. If a Windows host is unavailable, record the
-  attempted commands and the strongest substitute evidence (the OS-level probe result).
+- **Secondary (automated, Windows only):** the `platform_windows` test described in
+  "Platform-specific behaviour workflow". It covers what the classifier test cannot: that Windows
+  really reports the oversized datagram as the error the classifier drops, and that the listener
+  keeps answering. It runs in the new workflow's `windows` job; before disclosure, in the private
+  repository. It must be seen failing against the unfixed code before the fix is applied.
 
 ## Implementation Plan
 
@@ -182,7 +233,12 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T3 | TODO | Update `launcher.rs` tests, including the inverted ConnectionReset case | Existing tests reflect the new behaviour |
 | T4 | TODO | Record the fatal-vs-recoverable decision as an ADR | Short ADR; linked here and in the loop code |
 | T5 | TODO | Scope the UDP docs' truncation statement to Linux/macOS; describe Windows | Docs no longer claim universal "cut to it" |
-| T6 | TODO | Manual Windows reproduction before/after | `manual-verification-evidence.md` |
+| T6 | TODO | Add the `platform_windows` listener test | `#[cfg(windows)]`; oversized datagram, then `Connect` is answered |
+| T7 | TODO | Add the platform-behaviour workflow with the `windows` job | `.github/workflows/platform-behaviour.yaml`; runs only `platform_windows` tests |
+| T8 | TODO | Run the workflow in the private repository before and after the fix | Red run (unfixed) and green run (fixed) recorded in `manual-verification-evidence.md` |
+
+Order for the bug-fix evidence: T6 and T7 are written first and run in the private repository
+against the unfixed code (red), then T1 to T3 are applied and the run is repeated (green).
 
 ## Commit Points
 
@@ -193,16 +249,19 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T3 | Updated launcher tests | Commit with or right after T2. |
 | T4 | ADR | Its own `docs(adr)` commit. |
 | T5 | UDP documentation | Its own `docs` commit. |
-| T6 | Evidence only | No code; evidence recorded, no empty commit. |
+| T6 | Windows listener test | Commit after the red run in the private repository. |
+| T7 | Platform-behaviour workflow | Its own `ci` commit. |
+| T8 | Evidence only | No code; evidence recorded, no empty commit. |
 
-Sign every commit with GPG; Conventional Commit scope `udp-server` (code) / `docs` (docs/ADR).
+Sign every commit with GPG; Conventional Commit scope `udp-server` (code) / `docs` (docs/ADR) /
+`ci` (workflow).
 
 ## Progress Tracking
 
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/udp-receive-loop-windows-recv-error/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
+- [x] Spec reviewed and approved by user/maintainer
 - [ ] GitHub issue created and issue number added to this spec (confidential: via the advisory, not a public issue, until disclosure)
 - [ ] (Optional) Spec-only PR — N/A while confidential; the remediation branch stays private
 - [ ] Implementation completed
@@ -217,15 +276,19 @@ Sign every commit with GPG; Conventional Commit scope `udp-server` (code) / `doc
 ### Progress Log
 
 - 2026-12-15 08:50 UTC - AI agent (Claude Opus 4.8) - Drafted spec after confirming the defect on `windows-latest` (os error 10040). Private case record: draft advisory GHSA-rqfq-cwr6-pxmg. - Evidence: `.tmp/windows-udp-probe/`, side-session confidential note.
+- 2026-12-15 - Maintainer - Approved the draft ("Looks good"). Decided: keep the private repository `josecelano-bot/windows-udp-probe` to test the patch, and add a new CI workflow for platform-specific behaviour, starting with Windows.
+- 2026-12-15 11:21 UTC - AI agent (Claude Fable 5.2) - Added the platform-behaviour workflow, the Windows listener test and the private-repository runs to the spec; replaced the manual Windows scenarios with them. Added the affected-versions table from the tagged source. - Evidence: `git show v3.0.0:src/servers/udp/server/launcher.rs`, `git show v2.3.1:src/udp/server.rs`.
 
 ## Acceptance Criteria
 
 - [ ] AC1: A single UDP datagram larger than 1496 bytes does not stop the receive loop; the
-  listener keeps serving subsequent requests. (Manual, Windows.)
+  listener keeps serving subsequent requests. (Automated, Windows: the `platform_windows` test.)
 - [ ] AC2: `WSAEMSGSIZE` (raw 10040), `ConnectionReset` and `Interrupted` are classified as a
   dropped datagram; unknown errors and end-of-stream remain fatal. (Unit, cross-platform.)
 - [ ] AC3: The UDP documentation no longer claims universal truncation; the Windows drop behaviour
   is described.
+- [ ] AC4: A platform-behaviour workflow exists with a `windows` job that runs the
+  `platform_windows` tests, and it passes on the fixed code.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios executed and documented in `manual-verification-evidence.md`
@@ -239,6 +302,8 @@ Sign every commit with GPG; Conventional Commit scope `udp-server` (code) / `doc
 - `linter all`
 - `cargo test -p torrust-tracker-udp-server` (classifier + launcher tests)
 - Pre-push checks
+- On `windows-latest`: `cargo test -p torrust-tracker-udp-server platform_windows` (the new
+  workflow's `windows` job)
 
 ### Manual Verification Scenarios
 
@@ -246,19 +311,20 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1 | Reproduce (before fix), Windows | Start the UDP tracker on Windows; send one >1496-byte UDP datagram to its port; then send a normal `Connect` | Listener is gone: no response to the `Connect` | TODO | `manual-verification-evidence.md` V1 |
-| M2 | Recheck (after fix), Windows | Same steps as M1 against the patched build | Oversized datagram is dropped; `Connect` is answered normally | TODO | `manual-verification-evidence.md` V2 |
+| M1 | Reproduce (before fix), Windows | Push the branch with T6 and T7 but without the fix to the private repository; run the platform-behaviour workflow | The `windows` job fails: the `Connect` after the oversized datagram is not answered | TODO | `manual-verification-evidence.md` V1 |
+| M2 | Recheck (after fix), Windows | Push the fixed branch to the private repository; run the same workflow | The `windows` job passes | TODO | `manual-verification-evidence.md` V2 |
 
-Notes: record the toolchain for each command. A Windows run during disclosure uses a local host or
-a private `windows-latest` run — not the public CI.
+Notes: record the toolchain and the run URL for each run. Before disclosure the workflow runs only
+in the private repository, never on the public CI.
 
 ### Acceptance Verification
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1 | TODO | M1/M2 evidence |
+| AC1 | TODO | M1/M2 runs of the `platform_windows` test |
 | AC2 | TODO | classifier unit tests |
 | AC3 | TODO | docs diff |
+| AC4 | TODO | workflow file and green run |
 
 ## Risks and Trade-offs
 
@@ -273,10 +339,14 @@ a private `windows-latest` run — not the public CI.
   and parsed). This matches "a datagram we could not read" and is acceptable for a tracker, but it
   means a Windows host silently drops an over-1496-byte request that a Linux host would parse the
   first 1496 bytes of. Documented, not hidden.
-- **No Windows test in CI.** The deterministic regression lives at the classifier seam (runs on
-  Linux). Whether to add `cargo test` for `udp-server` to the `os-compatibility` Windows matrix is
-  a separate, optional decision for the maintainer; it is not required to land the fix and is not
-  done while the issue is confidential (public CI).
+- **Test targets may not build on Windows.** Today CI only runs `cargo build` on Windows; the
+  test targets of `udp-server` (dev-dependencies, test helpers) have never been compiled there. If
+  they do not build, fix what is small and record the rest; the fallback is a Windows test in its
+  own small test target with few dependencies.
+- **Extra CI cost.** One more Windows job per code push. It builds one package's tests and runs
+  one filter, with sccache; measure the first runs and record the time.
+- **Private repository runs.** Windows minutes count double on a private repository and the bot
+  account has a monthly limit. A few runs fit; do not iterate there on unrelated failures.
 
 ## Implementation Completion Review
 
