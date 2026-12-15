@@ -197,11 +197,11 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
 
 ## Acceptance Criteria
 
-- [x] AC1: Every test of `src/bootstrap/logging.rs` that builds a subscriber holds the lock for
+- [ ] AC1: Every test of `src/bootstrap/logging.rs` that builds a subscriber holds the lock for
       the whole scenario.
-- [x] AC2: The stress regression test fails against the helper without the lock (recorded red) and
+- [ ] AC2: The stress regression test fails against the helper without the lock (recorded red) and
       passes with it.
-- [x] AC3: The whole `torrust-tracker` lib test binary passes at least 1000 runs built with default
+- [ ] AC3: The whole `torrust-tracker` lib test binary passes at least 1000 runs built with default
       features and at least 1000 runs built with `--workspace --all-features`, so that the 2 in 1000
       rate would show. The runs are four parallel loops of 250 consecutive runs per feature set (a
       single sequence of 1000 runs would take about an hour per feature set; the parallel loops add
@@ -230,9 +230,9 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
 
 | AC ID | Status | Evidence |
 | --- | --- | --- |
-| AC1 | DONE | `src/bootstrap/logging.rs` (`with_exclusive_subscriber`, used by `written_by` and `layers_told_about_a_new_span`) |
-| AC2 | DONE | V3 |
-| AC3 | DONE | V4 |
+| AC1 | TODO | `src/bootstrap/logging.rs` (`with_exclusive_subscriber`, used by `written_by` and `layers_told_about_a_new_span`) |
+| AC2 | TODO | V3 |
+| AC3 | TODO | V4 |
 
 ## Risks and Trade-offs
 
