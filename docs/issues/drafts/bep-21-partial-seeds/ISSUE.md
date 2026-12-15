@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/bep-21-partial-seeds/ISSUE.md
 branch: "bep-21-partial-seeds-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 12:41"
+last-updated-utc: "2026-12-15 12:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -431,6 +431,18 @@ Design constraints, under the recommended options:
   it is not introduced by this feature. Removing the swarm under its lock alone does not fix it
   (tried in #3290). T9 depends on the fix of #3290: the new gauge is added after it and relies on
   it. No new event is added for it here.
+- The gauge shares the event-loss limit of the existing peer gauges. The statistics listener reads
+  the swarm events from a broadcast channel of 65,536 events
+  (`packages/events/src/broadcaster.rs`). When it falls further behind, it logs a warning, skips
+  the events it missed and continues
+  (`packages/swarm-coordination-registry/src/statistics/event/listener.rs`); nothing replays them.
+  A skipped `PeerAdded`, `PeerUpdated` or `PeerRemoved` leaves every gauge built from those events
+  wrong until the tracker restarts: today's `peer_role` gauges, and the new one. The fix of #3290
+  does not cover this path. This issue does not reconcile the gauges: doing it for the new gauge
+  alone would leave it inconsistent with the `peer_role` gauges beside it. The `partial_seeds`
+  values of the REST API are not affected, because they are counted from the swarms and not from
+  events. T9 documents the limit with the metric. Reconciling all event-built gauges after a lag
+  is a separate change; whether to do it is an open question for the maintainer.
 
 ## Design and Ownership Review
 
@@ -529,6 +541,7 @@ the push and the pull request. The earlier local commits stay as they are.
 - 2026-12-14 14:23 UTC - Claude Code (Claude Fable 5.2) - Added design question 9 after a note from the session of issue #3205: over UDP `paused` becomes no event in two places, the `udp-protocol` conversion and `peer_builder::from_request`. Checked against `packages/udp-protocol/src/announce.rs` and `packages/udp-core/src/peer_builder.rs` on `develop` at `a28fcedd8`. The background, the design constraints and T5 now say so.
 - 2026-12-14 14:29 UTC - Claude Code (Claude Fable 5.2) - Review round 2 (CodeRabbit, one re-raised finding): the final increment of each pull request is committed only after the maintainer review. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 - 2026-12-15 12:41 UTC - Claude Code (Claude Fable 5.2) - Update to the 14:19 entry: the swarm-removal ordering is no longer a possible bug. Issue #3290 confirmed and reproduced it; the constraint, the risk, T9 and the unverified list now say so, and T9 depends on its fix. Recorded the maintainer's decision that the feature is included in 4.0.0 without `#[non_exhaustive]`. - [issue #3290](../../open/3290-registry-peerless-removal-loses-announced-peer/ISSUE.md)
+- 2026-12-15 12:54 UTC - Claude Code (Claude Fable 5.2) - Review round 3 of the spec pull request (CodeRabbit, three findings): the event-loss limit of the gauge is a design constraint, a risk and an open question; M4 needs Transmission 4.1.0 or later; the audit record has a dated note on its first finding. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 
 ## Acceptance Criteria
 
@@ -574,7 +587,8 @@ M2 to M5 use real clients in containers, as the maintainer asked for issue #3205
   the REST API.
 - A libtorrent-based client: qBittorrent, starting from the image the repository's E2E runner
   already uses (`lscr.io/linuxserver/qbittorrent:5.1.4`). A Transmission image chosen at execution
-  time.
+  time, with Transmission 4.1.0 or later: `tracker_stats.downloader_count`, which M4 reads, was
+  added to the RPC in 4.1.0 (Transmission's `docs/rpc-spec.md`).
 - **Every image is pinned by tag and digest.** The evidence records the image reference, its
   digest, the client version the container reports and, for qBittorrent, the libtorrent version.
 - A two-file torrent made for the test. One container seeds both files.
@@ -664,6 +678,10 @@ Notes:
 - **A swarm removed while a peer is added leaves the peer gauges too high.** Confirmed and
   reproduced in issue #3290; it affects the existing `peer_role` gauges too. Mitigation: T9
   depends on the fix of #3290. If that fix is late, T9 is late, and with it the 4.0.0 target.
+- **Lost events leave the gauge wrong.** A statistics listener that lags by more than 65,536
+  events skips them, and the partial-seed gauge is then wrong until a restart, like the existing
+  `peer_role` gauges. Mitigation: none in this issue; the limit is documented with the metric and
+  the REST values stay correct.
 - **Order with issue #3205.** Starting before #3205 is merged would mean changing code that does
   not exist yet. Mitigation: T2 and T5 depend on it explicitly.
 
@@ -686,6 +704,11 @@ The nine design questions above, with these recommendations:
 8. Smaller ones: no setting; announce reply unchanged; README lists BEP 21 as a Draft; priority
    `p2`; the capture stays manual.
 9. UDP representation: **9A**, `udp-core` reads the raw number 4; `udp-protocol` does not change.
+
+One more, raised in review round 3: the new gauge is wrong after the statistics listener skips
+events, like the existing `peer_role` gauges (see the design constraints). Recommended: accept the
+limit in this issue and document it; decide separately whether all event-built gauges are
+reconciled after a lag, in an issue of its own.
 
 ## What could not be verified
 
