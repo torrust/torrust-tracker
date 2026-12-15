@@ -1,0 +1,206 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: task
+status: draft
+priority: p2
+epic: null
+github-issue: null
+spec-path: docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md
+branch: "{issue-number}-request-log-levels-si-5-rest-api-request-lines-spec"
+related-pr: null
+last-updated-utc: "2026-12-15 16:19"
+semantic-links:
+  skill-links:
+    - create-issue
+  related-artifacts:
+    - docs/issues/drafts/request-log-levels/EPIC.md
+    - docs/issues/open/1166-review-tracing-levels/ISSUE.md
+    - .claude/skills/create-issue/SKILL.md
+    - packages/axum-rest-api-server/src/routes.rs
+    - packages/axum-rest-api-server/src/v1/middlewares/auth.rs
+    - packages/axum-rest-api-server/src/v1/responses.rs
+    - packages/axum-rest-api-server/tests/server/v1/contract/authentication.rs
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #[To be assigned] - REST API: `INFO` access lines only after authentication, `ERROR` only for tracker failures
+
+**Parent EPIC:** not created yet. Draft [`request-log-levels`](../request-log-levels/EPIC.md) - Log refused requests at DEBUG. Sub-issue SI-5 of 6. `epic:` is `null` until that EPIC has a GitHub issue.
+
+**Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
+
+- Implements: decisions 4 and 5; inventory rows A1 to A4 and C5. The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
+- Depends on: SI-1 (the absence assertion).
+- Working order and rules common to all sub-issues: [EPIC.md](../request-log-levels/EPIC.md), section Delivery Strategy.
+- Evidence of today's behavior: the [runtime check of #1166](../../open/1166-review-tracing-levels/manual-verification-evidence.md). Line numbers are those of `develop` at `8d788161f`.
+
+## Goal
+
+The REST API logs at `INFO` the requests of an authenticated caller, which are the record of admin actions; a caller with no valid token writes nothing at the default threshold; and a failure inside the tracker writes one `ERROR` line.
+
+## Background
+
+The request layer of the REST API (`packages/axum-rest-api-server/src/routes.rs`) logs `request` at `INFO` (line 91), `response` at `INFO` below `500` (122) or at `ERROR` (111), and `response failed` at `ERROR` (138).
+
+API v1 answers `500` for mistakes of the caller: no token, a wrong token, a malformed `Authorization` header (`v1/middlewares/auth.rs:173`, `:179`, `:188`), a key that already exists, a whitelist route while the whitelist is disabled. Each writes two `ERROR` lines (rows A2 and A3). The runtime check of #1166 confirmed it for a request with no token. The port answers anybody who reaches it, so these lines are written for strangers too. A real internal failure writes the rule-7 line (`v1/responses.rs:99`) and then the same two: three `ERROR` lines for one failure (row A4).
+
+Decision 5 keeps the access lines at `INFO` only for a request that passed authentication, because they record admin actions and no counter can carry that. A request with no token or a wrong one is a refusal by policy (decision 4).
+
+## Scope
+
+### In Scope
+
+- The `request` and `response` lines are written at `INFO` only for a request that passed authentication, and at `DEBUG` otherwise. The specification says how the layer knows (for example a marker the authentication middleware puts on the request and the response), and what happens to the `request` line, which is written before authentication runs.
+- A `500` that is the caller's mistake (rows A2 and A3) writes no `ERROR`. The specification lists each place API v1 builds a `500`, with its class.
+- A failure inside the tracker writes exactly one `ERROR` event, the rule-7 one; the layer does not repeat it (row A4).
+- A `5xx` the server did not classify writes one `ERROR` line.
+- The access lines of a route that needs no token (the health check route the health check API probes) are at `DEBUG` (Question 6 of the EPIC, answered yes on 2026-12-15). External monitoring systems call this route too.
+- Read the 29 assertions of the contract tests that match an `ERROR` line (`authentication.rs` 5, `context/auth_key.rs` 11, `context/whitelist.rs` 7, `context/torrent.rs` 4, `context/stats.rs` 2) and decide each: caller's mistake (no `ERROR` line for its request id) or internal failure (exactly the rule-7 line).
+- The entries in "Changes in 4.0.0".
+
+### Out of Scope
+
+- The status codes of API v1. A `500` for a missing token stays a `500` here.
+- A counter for refused tokens (follow-up draft [`request-refusal-counters`](../request-refusal-counters/ISSUE.md)) and requests by status (follow-up draft [`http-request-metrics`](../http-request-metrics/ISSUE.md)). Neither is part of this EPIC.
+- What the access line contains. The redaction of #2999 is not touched.
+- The HTTP tracker and the health check API (SI-4).
+
+## Architectural Decisions
+
+- Related decisions: the [maintainer's decisions of 2026-12-14](../../open/1166-review-tracing-levels/ISSUE.md#maintainer-decisions-2026-12-14). After the ADR of issue #1166 is merged, that ADR governs this work.
+- ADRs to create: none known.
+
+During implementation, stop and create an ADR when a decision affects project architecture or design patterns, selects an approach among meaningful alternatives, or has consequences future contributors need to understand. If a decision of the EPIC does not hold in the code, stop, record the finding and ask the maintainer.
+
+## Design and Ownership Review
+
+Not applicable at draft time. The session that completes this draft fills it in if the design it proposes adds asynchronous work, a shared resource or a reusable test fixture.
+
+## Bug-Fix Process
+
+Not applicable.
+
+## Regression Test Strategy
+
+Not applicable.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+| ID | Status | Task | Notes / Expected Output |
+| --- | --- | --- | --- |
+| T1 | TODO | List every `500` of API v1 with its class | A table in the specification, approved by the maintainer |
+| T2 | TODO | Design how the layer learns that the request authenticated | The design in the specification; a decision on the `request` line |
+| T3 | TODO | Apply the levels | Tests: authenticated request at `INFO`; no token at `DEBUG` only; internal failure with one `ERROR` |
+| T4 | TODO | Change the 29 assertions | Each one asserts absence or the rule-7 line |
+| T5 | TODO | Document | The entries in "Changes in 4.0.0" |
+
+## Commit Points
+
+| Task | Coherent change set | Commit policy |
+| --- | --- | --- |
+| T1 | List every `500` of API v1 with its class | Commit after focused validation and review. |
+| T2 | Design how the layer learns that the request authenticated | Commit after focused validation and review. |
+| T3 | Apply the levels | Commit after focused validation and review. |
+| T4 | Change the 29 assertions | Commit after focused validation and review. |
+| T5 | Document | Commit after focused validation and review. |
+
+For test-producing work, use the `write-unit-test` skill and complete the design review it requires after each passing test increment. Use a Conventional Commit message with the narrow affected scope, and sign every commit with GPG.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted in `docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md`
+- [ ] Draft completed by the sub-issue session and approved by the maintainer
+- [ ] GitHub issue created and issue number added to this spec
+- [ ] Spec-only PR merged into `develop` before implementation
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+Append one line per meaningful update. When an AI agent did the work, name its model after the agent.
+
+- 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
+- 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. The counter for refused tokens and the request metrics are now follow-up drafts.
+- 2026-12-15 16:19 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Question 6 of the EPIC: the access lines of the public health route go to `DEBUG`. The scope already said so; it is now decided.
+
+## Acceptance Criteria
+
+- [ ] AC1: A request with no token, a wrong token or a malformed header writes no record at the default threshold.
+- [ ] AC2: A request with a valid token writes its access records at `INFO`, whatever its status below `500`.
+- [ ] AC3: A failure inside the tracker writes exactly one `ERROR` record with the operation and the request id.
+- [ ] AC4: A probe of the health check API writes no record at the default threshold on the REST API.
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] Documentation is updated when behavior/workflow changes
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+- Relevant tests for changed components, including tests that assert log output
+- Pre-push checks
+
+### Manual Verification Scenarios
+
+Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M1 | No token | `curl` an API route with no token; read the log at the default threshold | No record; the reply is unchanged | TODO | `manual-verification-evidence.md` section V1 |
+| M2 | Valid token | `curl` the stats route with the token | The access records at `INFO` | TODO | `manual-verification-evidence.md` section V2 |
+| M3 | Health check poll | `curl` the health check API once | No record on the REST API | TODO | `manual-verification-evidence.md` section V3 |
+
+Notes:
+
+- Manual verification is mandatory even when automated tests pass. Record the actual commands, output and relevant tracker logs in `manual-verification-evidence.md`, created from `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`.
+- Every recorded command result names the toolchain or runtime that produced it when one can affect behavior.
+
+### Disposable Verification Scripts
+
+None planned. If one is needed, record its path, purpose and removal owner here before creating it.
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence |
+| --- | --- | --- |
+| AC1 | TODO | Not yet verified |
+| AC2 | TODO | Not yet verified |
+| AC3 | TODO | Not yet verified |
+| AC4 | TODO | Not yet verified |
+
+## Risks and Trade-offs
+
+- The `request` line is written before the server knows whether the caller is authenticated. Options for the specification: write it at `DEBUG` always and keep only the `response` line at `INFO`; or write both when the response is produced. The first loses the `INFO` line of a request that never gets a response.
+- Failed logins disappear from the default log, and an operator may want to see an attack on the API port. Mitigation: the counter of the follow-up draft `request-refusal-counters`, which is after 4.0.0; until then the line is at `DEBUG` (decision 3). The specification states this plainly in "Changes in 4.0.0".
+- A caller's mistake and an internal failure share the status `500`, so the classification cannot come from the status. It comes from the place that builds the response.
+
+## Implementation Completion Review
+
+After implementation, compare the result with this specification. Record invalidated assumptions, material design changes, unexpected validation findings, and reusable lessons.
+
+- Retrospective: `Not yet assessed`
+- If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this issue specification's directory.
+- If no retrospective is needed, add a concise progress-log entry explaining why the work had no material discovery.
+- Send a short final report to the EPIC coordinator: the pull request links and anything that affects another sub-issue.
+
+## References
+
+- Parent EPIC (draft): [EPIC.md](../request-log-levels/EPIC.md)
+- Decisions and inventory: [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md)
+- Runtime check: [manual-verification-evidence.md](../../open/1166-review-tracing-levels/manual-verification-evidence.md)
