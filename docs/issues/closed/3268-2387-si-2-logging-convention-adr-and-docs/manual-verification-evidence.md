@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md
-last-updated-utc: "2026-12-14 17:58"
+issue-spec: docs/issues/closed/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md
+last-updated-utc: "2026-12-14 20:13"
 ---
 
 # Manual Verification Evidence

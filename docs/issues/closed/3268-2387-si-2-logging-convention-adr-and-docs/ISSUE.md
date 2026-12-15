@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-progress
+status: done
 priority: p1
 epic: 2387
 github-issue: 3268
-spec-path: docs/issues/open/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md
-branch: "3268-2387-si-2-logging-convention-adr-and-docs-spec"
-related-pr: 3270
-last-updated-utc: "2026-12-14 17:58"
+spec-path: docs/issues/closed/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md
+branch: "3268-2387-si-2-logging-convention-adr-and-docs"
+related-pr: 3275
+last-updated-utc: "2026-12-14 20:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -30,10 +30,10 @@ semantic-links:
 
 **Approved specification.** The goal, the scope and the decisions below were completed by the sub-issue session and approved by the maintainer on 2026-12-14; the GitHub issue (#3268) and this specification pull request exist. The implementation session starts after this pull request merges and does not repeat those steps.
 
-- Implements: D2, D3, D4, D5, D6, D9, D11, D12, in [decisions.md](../2387-review-tracker-lifecycle-logs/decisions.md).
+- Implements: D2, D3, D4, D5, D6, D9, D11, D12, in [decisions.md](../../open/2387-review-tracker-lifecycle-logs/decisions.md).
 - Depends on: #2766 (daemon JSON logs; D1, order B′), closed on 2026-12-02, so the dependency is satisfied: it created `docs/logging.md`, which this issue extends.
-- Working order and rules common to all sub-issues: [EPIC.md](../2387-review-tracker-lifecycle-logs/EPIC.md), section Delivery Strategy.
-- Evidence of today's behavior: [baseline-lifecycle-logs.md](../2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md) and the two captures beside it.
+- Working order and rules common to all sub-issues: [EPIC.md](../../open/2387-review-tracker-lifecycle-logs/EPIC.md), section Delivery Strategy.
+- Evidence of today's behavior: [baseline-lifecycle-logs.md](../../open/2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md) and the two captures beside it.
 
 ## Goal
 
@@ -145,14 +145,14 @@ For test-producing work, use the `write-unit-test` skill and complete the design
 - [x] GitHub issue created and issue number added to this spec (#3268)
 - [x] Spec-only PR merged into `develop` before implementation (PR 3270)
 - [x] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Automatic verification completed (`linter all` ran in the pre-commit hook of each commit; docs-only, so no tests apply)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed (progress log, 2026-12-14)
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer reports recorded in issue-local `agent-review-reports.md` when reviewers received this folder-style specification
-- [ ] Committer verified spec progress is up to date before commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Reviewer validated acceptance criteria and updated checkboxes (CodeRabbit review loop of PR 3275 and the maintainer's ACK)
+- [x] Independent reviewer reports: not applicable, no independent reviewer received this folder; the review audit is `docs/pr-reviews/pr-3275-review/PR-REVIEW.md`
+- [x] Committer verified spec progress is up to date before commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -172,6 +172,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-14 16:17 UTC - Claude Code (Sonnet 5.5), SI-2 session - Review round 1 of PR 3270 (CodeRabbit, three findings): the opening paragraph, the dependency line and the reserved-key sentence are corrected; the audit is `docs/pr-reviews/pr-3270-review/PR-REVIEW.md`.
 - 2026-12-14 17:41 UTC - Claude Code (Sonnet 5.5), SI-2 session - Implemented after PR 3270 merged: the ADR, the extension of `docs/logging.md` (convention, catalogue, entries 8 and 9 of "Changes in 4.0.0" for #3031 and #3060, and the announced changes), the inventory with the traced start sequences of the REST API and the health check API (D4 holds for both; no decision is contradicted), and version 2.0 of the skill. Manual verification V1 and V2 recorded. No retrospective: no material discovery.
 - 2026-12-14 17:58 UTC - Claude Code (Sonnet 5.5), SI-2 session - Review round 1 of PR 3275 (CodeRabbit, four findings): the inventory marker and the four UDP bind DEBUG rows, the sample count of V1 and the startup-failure sentence of the catalogue are corrected; the audit is `docs/pr-reviews/pr-3275-review/PR-REVIEW.md`.
+- 2026-12-14 20:13 UTC - Claude Code (Sonnet 5.5), SI-2 session - PR 3275 merged (maintainer ACK on `f73c5fb1b`). Archived the spec to `docs/issues/closed/` (status `done`, relative links repaired). Decision of the maintainer, given in this session on 2026-12-14: the audit record `docs/pr-reviews/pr-3275-review/PR-REVIEW.md` stays in PR 3275 although CodeRabbit's "Out of Scope Changes" pre-merge check asked to remove it, because `process-pr-review` requires an audit per pull request.
 
 ## Acceptance Criteria
 
@@ -180,8 +181,8 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - [x] AC3: The inventory covers every lifecycle line of the three baseline captures, and each line has a target state or a recorded reason to stay as it is.
 - [x] AC4: The REST API and health check API start sequences are traced, and D4 is confirmed for them or the difference is reported to the maintainer.
 - [x] AC5: The skill links to the documents and duplicates none of their content.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
+- [x] `linter all` exits with code `0` (pre-commit hook of every commit)
+- [x] Relevant tests pass: not applicable, the issue changes no code
 - [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 - [x] Documentation is updated when behavior/workflow changes
@@ -239,6 +240,6 @@ After implementation, compare the result with this specification. Record invalid
 
 ## References
 
-- Parent EPIC: #2387, [EPIC.md](../2387-review-tracker-lifecycle-logs/EPIC.md)
-- Decisions: [decisions.md](../2387-review-tracker-lifecycle-logs/decisions.md) (D2, D3, D4, D5, D6, D9, D11, D12)
-- Baseline: [baseline-lifecycle-logs.md](../2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md)
+- Parent EPIC: #2387, [EPIC.md](../../open/2387-review-tracker-lifecycle-logs/EPIC.md)
+- Decisions: [decisions.md](../../open/2387-review-tracker-lifecycle-logs/decisions.md) (D2, D3, D4, D5, D6, D9, D11, D12)
+- Baseline: [baseline-lifecycle-logs.md](../../open/2387-review-tracker-lifecycle-logs/baseline-lifecycle-logs.md)
