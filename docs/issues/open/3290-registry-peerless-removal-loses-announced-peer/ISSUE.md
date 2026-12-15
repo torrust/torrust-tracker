@@ -9,7 +9,7 @@ github-issue: 3290
 spec-path: docs/issues/open/3290-registry-peerless-removal-loses-announced-peer/ISSUE.md
 branch: "3290-registry-peerless-removal-loses-announced-peer-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 07:53"
+last-updated-utc: "2026-12-15 12:39"
 semantic-links:
   skill-links:
     - create-issue
@@ -121,8 +121,9 @@ outside the process. See [manual-verification-evidence.md](manual-verification-e
 - Other orderings in the registry that this work may read but does not fix. One was read from the
   code and **not reproduced**: two first announces for the same torrent can both find no swarm in
   `handle_announcement`, and both send `TorrentAdded`, although `get_or_insert` keeps one swarm;
-  `swarm_coordination_registry_torrents_total` would then be one too high. If the implementer
-  confirms it, it gets its own specification.
+  `swarm_coordination_registry_torrents_total` would then be one too high. It was confirmed on
+  2026-12-15 and is treated in its own specification, [3293-double-torrent-added-on-concurrent-first-announce](../3293-double-torrent-added-on-concurrent-first-announce/ISSUE.md) (issue #3293). The two fixes
+  change the same branch of `handle_announcement`, so they are done one after the other.
 - BEP 21 partial seeds. Task T9 of that specification (the partial-seed gauge) waits for this fix,
   because the new gauge is moved by the same events.
 
@@ -225,7 +226,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1  | TODO | Regression test, seen red | The maintained unit test of the held interleaving, with the registry and gauge assertions. It fails on the current code. The failing command and output are in the evidence file. Depends on nothing. |
 | T2  | TODO | Fix | Option B: the cleanup removes under the swarm lock, the announce re-checks the entry and starts again. `Registry::remove` follows the same rule. The registry's code documentation states the invariants. Depends on T1. |
 | T3  | TODO | Green and design review | T1's test and `cargo test -p torrust-tracker-swarm-coordination-registry` pass. The design-review checkpoint is done and recorded. Depends on T2. |
-| T4  | TODO | Second ordering | A temporary test confirms or refutes the double `TorrentAdded` described in "Out of Scope". The result is recorded in the evidence file. If it is real, a draft specification is written for it; nothing is fixed here. Depends on nothing. |
+| T4  | DONE | Second ordering | Done in a separate session: the double `TorrentAdded` described in "Out of Scope" was **reproduced** and is treated in the separate specification [3293-double-torrent-added-on-concurrent-first-announce](../3293-double-torrent-added-on-concurrent-first-announce/ISSUE.md) (issue #3293; its evidence file has the reproduction). Nothing is fixed here. |
 | T5  | TODO | Final recheck | The stress test of evidence V2 is run again on the fixed code, after the last production change: zero peers lost, gauge equal to the peers held. Recorded in the evidence file, the temporary test reverted. Depends on T3. |
 | T6  | TODO | Tell the BEP 21 specification | The BEP 21 partial seeds specification is updated: the risk is a confirmed bug with this issue number, and T9 depends on it. Depends on the GitHub issue (#3290, created). |
 
@@ -262,6 +263,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 - 2026-12-14 16:30 UTC - Claude Code (Claude Fable 5.2) - Draft written. The suspicion from the review of PR #3267 was confirmed: reproduced with a held interleaving and with a stress test on `develop` at `290f4d594`. Option A alone was tried and is not enough; a prototype of option B passes. All temporary code was reverted; this pull request changes only documents. - [evidence](manual-verification-evidence.md)
 - 2026-12-15 07:53 UTC - Claude Code (Claude Sonnet 5.5) - GitHub issue #3290 created as the maintainer asked (bugs are opened, not kept as drafts); the spec moved from `drafts/` to `open/3290-registry-peerless-removal-loses-announced-peer/`. The maintainer is not starting the implementation now because other issues have higher priority. The issue Type is not set: the bot account cannot set it, so the maintainer sets Bug. - [issue](https://github.com/torrust/torrust-tracker/issues/3290)
+- 2026-12-15 12:39 UTC - Claude Code (Claude Sonnet 5.5) - T4 done in a separate session: the double `TorrentAdded` ordering was reproduced with real threads on `torrust/develop` at `9461d90fe` and is treated in the separate specification [3293-double-torrent-added-on-concurrent-first-announce](../3293-double-torrent-added-on-concurrent-first-announce/ISSUE.md) (issue #3293). The out-of-scope bullet, T4 and AC7 above now say so. The two fixes change the same branch of `handle_announcement` and are done one after the other.
 
 ## Acceptance Criteria
 
@@ -279,8 +281,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
       gauge equal to the peers held, in three runs in a row.
 - [ ] AC6: A swarm that is empty and has no concurrent announce is still removed, and a swarm with
       peers is still kept (the existing tests of `remove_peerless_torrents` pass unchanged).
-- [ ] AC7: The double `TorrentAdded` ordering is recorded as confirmed (with a draft specification)
-      or refuted.
+- [x] AC7: The double `TorrentAdded` ordering is recorded as confirmed (with a draft specification)
+      or refuted. Confirmed; it is treated in the separate specification [3293-double-torrent-added-on-concurrent-first-announce](../3293-double-torrent-added-on-concurrent-first-announce/ISSUE.md).
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -330,7 +332,7 @@ deterministic; its code stays verbatim in the evidence file so M2 can run it aga
 | AC4   | TODO                   |          |
 | AC5   | TODO                   |          |
 | AC6   | TODO                   |          |
-| AC7   | TODO                   |          |
+| AC7   | DONE                   | Confirmed; separate specification `docs/issues/open/3293-double-torrent-added-on-concurrent-first-announce/ISSUE.md` and its evidence file |
 
 ## Risks and Trade-offs
 
