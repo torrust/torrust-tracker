@@ -1,0 +1,256 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: task
+status: draft
+priority: p3
+epic: null
+github-issue: null
+spec-path: docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md
+branch: "chore/coderabbit-audit-record-scope-spec"
+related-pr: null
+last-updated-utc: "2026-12-15 19:59"
+semantic-links:
+  skill-links:
+    - create-issue
+    - process-pr-review
+    - wait-for-pr-review
+  related-artifacts:
+    - .github/skills/dev/planning/create-issue/SKILL.md
+    - .claude/skills/process-pr-review/SKILL.md
+    - .claude/skills/wait-for-pr-review/SKILL.md
+    - .claude/skills/watch-pull-request-checks/SKILL.md
+    - docs/adrs/20261124182709_review_pull_requests_without_a_mandatory_reviewer.md
+    - docs/issues/closed/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md
+    - docs/pr-reviews/pr-3275-review/PR-REVIEW.md
+    - docs/templates/PR-REVIEW-TEMPLATE.md
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #[To be assigned] - Stop CodeRabbit From Flagging PR Audit Records as Out of Scope
+
+## Goal
+
+Stop the repeated CodeRabbit "Out of Scope Changes" warning on every pull request that carries a
+review audit record, at the lowest cost: a standard sentence in the pull request description, with
+no CodeRabbit configuration, because the maintainer plans to replace CodeRabbit with an own review
+agent (decision of 2026-12-15, see "Decisions").
+
+## Background
+
+CodeRabbit runs a pre-merge check that compares a pull request's files with the linked issue and
+EPIC. Every pull request of this repository that gets review findings carries an audit record,
+`docs/pr-reviews/pr-<N>-review/PR-REVIEW.md`, which the `process-pr-review` skill requires. An audit
+record is never in the scope of an issue, so the check fails on it. On PR 3275 CodeRabbit flagged it
+three times (reviews 6336837590, 6336908212 and 6336985729; see finding F7 in
+[`docs/pr-reviews/pr-3275-review/PR-REVIEW.md`](../../../pr-reviews/pr-3275-review/PR-REVIEW.md)).
+The maintainer decided on 2026-12-14 to keep the file and ignore the check (progress log of
+[#3268](../../closed/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md)). This draft is the
+follow-up.
+
+The warning costs review rounds, not readiness: a review-service check run does not gate readiness
+([ADR 20261124182709](../../../adrs/20261124182709_review_pull_requests_without_a_mandatory_reviewer.md),
+agreement 6), and the agent must still read and answer each repeated finding.
+
+### Facts verified for this draft
+
+**The repository has no CodeRabbit configuration file.** `git ls-tree -r torrust/develop` finds no
+`.coderabbit.yaml`, `.coderabbit.yml` or `.coderabbit.config.ts`; the run information of PR 3275 said
+no configuration file applied. CodeRabbit therefore runs with the organization defaults or the
+repository settings of its web interface, which this repository cannot see. No tracked document
+records them. The run information CodeRabbit posted on this draft's own pull request (3305) says:
+configuration source "Auto", no configuration file applied, layers "defaults", review profile
+"CHILL", plan "Advanced". The same comment reports that the free review limit for the public
+repository was used up (4 included reviews, the next one available after about 33 minutes), so
+CodeRabbit reviews are a scarce resource while experiments run.
+
+**What the CodeRabbit documentation offers** (read on 2026-12-15 from `docs.coderabbit.ai`; "doc"
+marks an explicit statement, "inferred" marks a conclusion that must be tested):
+
+| Setting | What it does | Fit for this problem |
+| --- | --- | --- |
+| `reviews.pre_merge_checks.issue_assessment.mode` (`off`, `warning`, `error`) | The built-in check "Verify PRs address linked issues without containing out-of-scope changes". The doc lists only `mode` for it: no `instructions` key and no path exclusion. The out-of-scope part is not a separate check (inferred). | Can only be switched off for every pull request. |
+| `reviews.pre_merge_checks.custom_checks[]` (`name`, `mode`, `instructions`, `uses_linked_issues`) | Additional checks with free-text instructions. Custom checks are additive; the doc does not say one replaces a built-in. Needs a Team plan or above, or up to 10 custom checks on a public repository of an Essentials plan (doc). | Could re-implement a scope check that names the exemption, if the plan allows it, with `issue_assessment` off. |
+| `reviews.path_filters` with `!docs/pr-reviews/**` | An excluded file is not reviewed and "doesn't appear in the walkthrough" (doc). The doc does not say whether pre-merge checks still see the file; they probably use the pull request diff (inferred). | Maybe silences the check, but the audit records leave the review altogether. |
+| `reviews.path_instructions` | Per-path guidance for the reviewer. It does not skip files, and the doc does not say it reaches the pre-merge checks. | Improves the review of audit records; does not silence the check. |
+
+So the answer to the central question is: **no documented setting makes the out-of-scope check ignore
+`docs/pr-reviews/**` while the files are still reviewed.** The documented choices are to switch the
+check off, to replace it with a custom check, or to exclude the files from the whole review (and
+possibly from the check, which is undocumented and must be tested).
+
+**What the review of audit records is worth.** An audit record holds reply text and verification
+commands. CodeRabbit found real errors in the record of PR 3275: F5 (a wrong reason for leaving the
+`claude[bot]` review out) and F6 (a verification command that did not prove its claim). The
+deterministic `validate-audit-record.py` checks a record against GitHub data, not the prose of its
+replies or the correctness of its commands, so excluding the records from review loses a check
+nothing else replaces.
+
+**Where configuration lives and who changes it** (doc): a `.coderabbit.yaml` in the repository root,
+or a central `coderabbit` repository of the organization, or the web interface (organization
+defaults, then repository settings). Precedence, highest first: organization and workspace global
+overrides, the repository file, the central repository, the repository web settings, organization
+defaults, schema defaults; layers merge only with `inheritance: true`. Only organization admins
+change the configuration source. A repository file is a normal pull request to this repository, so
+it is versioned and reviewed, which fits the project rule that Git holds the sources of truth.
+Pull requests from a fork, as the contributor account's are, read the configuration of the base
+commit, not of the head (doc): a configuration change cannot test itself in a fork pull request, and
+only takes effect after it merges. `@coderabbitai configuration` prints the effective configuration
+and where each setting comes from.
+
+### Stale-text check of the process docs
+
+The process docs that mention CodeRabbit need no change for a configuration file alone: `wait-for-pr-review`
+and `watch-pull-request-checks` say only that a review service's check run does not gate readiness and
+that an agent never triggers a review; the ADR and `process-pr-review` name `coderabbitai[bot]` as an
+example reviewer. They go stale only if the chosen option changes how an agent answers a finding
+(Option E) or removes a review (Option C), and the implementation must then update them in the same
+pull request. The EPIC-less issue #3263 lists "configuring CodeRabbit or Greptile" as out of scope, so
+nothing there conflicts. Both `.github/skills/` and `.claude/skills/` hold copies of skills during
+the migration of #2904; the implementation edits whichever one the repository treats as canonical at
+that time.
+
+## Options
+
+| Option | What changes | Gain | Loss |
+| --- | --- | --- | --- |
+| A. Do nothing | Keep the decision of 2026-12-14: answer the warning once per pull request. | No configuration to maintain. | The agent spends a round on a known false positive each time. |
+| B. `issue_assessment.mode: off` in `.coderabbit.yaml` | Switches off the linked-issue check for all pull requests. | Silences the warning for sure. | Loses the linked-issue and real out-of-scope assessment. |
+| C. `path_filters: ["!docs/pr-reviews/**"]` | Audit records leave the review. | Possibly silences the warning (untested). | Loses the review of reply text and verification commands (F5, F6 of PR 3275); the filter may not silence the check at all. |
+| D. `issue_assessment` off plus a custom check | A custom check exempts audit records in prose. | Keeps the scope check and the review of audit records. | Needs a plan that allows custom checks, which a free open-source plan may not; prose can be ignored; one more thing to maintain. |
+| E. A standard sentence in the pull request description | The `open-pull-request` skill gives a sentence for pull requests with an audit record; the F7 reply on PR 3275 already did this by hand. | No configuration, nothing lost, nothing to remove when CodeRabbit is replaced. | Unproven: the recorded outcome of the check after the edit on PR 3275 is not in the audit. |
+
+## Decisions
+
+Decided by the maintainer on 2026-12-15:
+
+1. **Option E, then Option A as the fallback.** Options B, C and D are ruled out: B and C lose
+   something real, and D needs a plan the free open-source subscription may not include.
+2. **No CodeRabbit configuration file** is added, and no experiment that needs a preview of one
+   is run.
+3. **No capture of the web-interface settings.** CodeRabbit's run information reports layers
+   "defaults", so nothing custom needs recording.
+4. **Reason for the narrow scope:** the maintainer is using the free open-source subscription and
+   plans to stop using CodeRabbit for an own review agent on an own server with own rules. A
+   configuration would be work to remove later, and CodeRabbit's free review limit makes
+   experiments costly.
+
+### Carried to the future review agent
+
+The future review agent must not treat \`docs/pr-reviews/pr-<N>-review/PR-REVIEW.md\` as an out of
+scope change: \`process-pr-review\` requires it on every pull request that gets review findings, and
+no issue ever covers it. This is a requirement for that project, not work of this issue.
+
+## Scope
+
+### In Scope
+
+- Document the standard sentence for a pull request that carries an audit record, in the `open-pull-request` skill (and the `process-pr-review` skill if it is the better owner), and use it on the next such pull request.
+- Record whether CodeRabbit's check passes with the sentence; if it does not, keep Option A and say so.
+
+### Out of Scope
+
+- Any CodeRabbit configuration (`.coderabbit.yaml`, `path_filters`, custom checks, switching the check off).
+- Changing which reviewers are trusted or waited for (ADR 20261124182709, #3263), configuring Greptile, and changing the audit record requirement of `process-pr-review`.
+- The future review agent itself; only its requirement above is recorded here.
+
+## Architectural Decisions
+
+- Related ADRs: [20261124182709](../../../adrs/20261124182709_review_pull_requests_without_a_mandatory_reviewer.md).
+- ADRs to create: None. The rule belongs in the owning skill.
+
+## Design and Ownership Review
+
+Not applicable.
+
+## Bug-Fix Process
+
+Not applicable: a false-positive review warning is a tooling noise problem, not a defect of the product.
+
+## Regression Test Strategy
+
+Not applicable.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+| ID | Status | Task | Notes / Expected Output |
+| --- | --- | --- | --- |
+| T1 | TODO | Add the sentence to the owning skill | One sentence, with when to use it. Update `wait-for-pr-review` or `process-pr-review` text only if it becomes stale. |
+| T2 | TODO | Use it on the next pull request with an audit record and record the outcome | Progress-log entry with the check result; keep Option A if the check still fails. |
+
+## Commit Points
+
+| Task | Coherent change set | Commit policy |
+| --- | --- | --- |
+| T1 | The skill text. | Commit after `linter all`, GPG-signed. |
+| T2 | The recorded outcome. | Commit with the progress-log entry. |
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted in `docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md`
+- [x] Decisions taken by the maintainer (2026-12-15)
+- [ ] Spec merged
+- [ ] GitHub issue created (not needed for a draft; only if the maintainer asks)
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`)
+- [ ] Manual verification scenario M1 executed and recorded
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Implementation completion review recorded
+- [ ] Issue closed and spec moved to `docs/issues/closed/`
+
+### Progress Log
+
+- 2026-12-15 19:01 UTC - Claude Code (Sonnet 5.5) - Drafted from the follow-up of the maintainer's decision of 2026-12-14 on PR 3275. Verified: no CodeRabbit configuration file in the repository; the CodeRabbit documentation has no instruction or path exclusion for the out-of-scope check. Nothing is implemented. - [PR 3275 audit](../../../pr-reviews/pr-3275-review/PR-REVIEW.md)
+- 2026-12-15 19:59 UTC - Claude Code (Sonnet 5.5) - The maintainer decided: Option E then Option A, no CodeRabbit configuration, no capture of web settings, because the free open-source subscription may be dropped for an own review agent. Narrowed the spec: removed the experiments that need a configuration preview and the open decisions; added the requirement for the future review agent.
+
+## Acceptance Criteria
+
+- [ ] AC1: The owning skill gives the standard sentence and says when to use it.
+- [ ] AC2: The outcome of the check on the next pull request with an audit record is recorded; if it still fails, the issue records that Option A stays.
+- [ ] `linter all` exits with code `0`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+
+### Manual Verification Scenarios
+
+Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+
+An agent never triggers a CodeRabbit review (ADR 20261124182709); the scenario relies on the review CodeRabbit posts by itself, which its free limit may skip.
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Does the sentence silence the check? | Open a pull request with an audit record and the sentence in its description; read the next CodeRabbit run. | The "Out of Scope Changes" check passes. A rate-limited or skipped run is inconclusive, not a pass; try again on the next pull request. | TODO | Progress log |
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence |
+| --- | --- | --- |
+| AC1 | TODO | The pull request that implements T1 |
+| AC2 | TODO | M1 |
+
+## Risks and Trade-offs
+
+- The sentence may not silence the check; Option A is the accepted fallback.
+- CodeRabbit may skip a review on the free limit, so M1 can stay inconclusive for several pull requests.
+- CodeRabbit may be replaced before the sentence proves anything; then the issue closes with the requirement for the future review agent as its only lasting result.
+
+## Implementation Completion Review
+
+- Retrospective: `Not yet assessed`
+
+## References
+
+- Related issues: #3268, #3263
+- Related PRs: 3270, 3275
+- Related ADRs: `docs/adrs/20261124182709_review_pull_requests_without_a_mandatory_reviewer.md`
+- CodeRabbit documentation (read 2026-12-15): `docs.coderabbit.ai` pages "Pre-merge checks", "Which files are reviewed", "Configuration file", "Inheritance and merging", "Configuration resolution".
