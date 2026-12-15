@@ -64,7 +64,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads: F1 to F3 fro
 - Current-tree verification: Read the Invariants and Out of Scope sections of the #3293 spec after the edit: the invariant makes no membership claim and Out of Scope names the window and its owner; `git diff --stat` shows the #3290 acceptance criteria untouched.
 - Resolution reference: docs(issues): [#3293] address CodeRabbit review of the double TorrentAdded spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F1
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3291#discussion_r4929693039
 
 ### F2 - AC3 replays only loser events, which are empty
 
@@ -77,7 +77,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads: F1 to F3 fro
 - Current-tree verification: `grep -n AC3` and the Test Strategy paragraph in the #3293 spec show the winner-then-loser replay with one sender and the expected gauge of one.
 - Resolution reference: docs(issues): [#3293] address CodeRabbit review of the double TorrentAdded spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F2
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3291#discussion_r4929693441
 
 ### F3 - M3 uses an unregistered counter name
 
@@ -90,7 +90,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads: F1 to F3 fro
 - Current-tree verification: `grep -n torrents_added_total` in the #3293 spec: the only hit is the full registered name `swarm_coordination_registry_torrents_added_total` in M3.
 - Resolution reference: docs(issues): [#3293] address CodeRabbit review of the double TorrentAdded spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F3
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3291#discussion_r4929693815
 
 ### F4 - Stale 'not reproduced' statement in #3290 out-of-scope bullet
 
@@ -103,11 +103,12 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads: F1 to F3 fro
 - Current-tree verification: `grep -n 'not reproduced'` over the #3290 and #3293 specs: no remaining hit in the out-of-scope bullet; sed of lines 121-128 of the #3290 spec shows the reworded bullet.
 - Resolution reference: docs(issues): [#3293] address CodeRabbit review of the double TorrentAdded spec
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F4
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3291#discussion_r4929694248
 
 ## Processing Log
 
 - 2026-12-15 12:55 UTC - Started audit for review 6351311111 (head c71a56e49); review 6346802928 findings F1 to F3 were still unanswered and are recorded in the same round.
+- 2026-12-15 12:55 UTC - Pushed ee8b332dd, replied on the four threads (F1 to F4) and recorded the reply URLs; the start entry above was stamped from an estimate made before the push, not from a clock reading; thread F1 was resolved by this session, F2 to F4 were already resolved by GitHub when checked.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
