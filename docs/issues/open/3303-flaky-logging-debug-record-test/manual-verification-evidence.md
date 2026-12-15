@@ -95,6 +95,6 @@ callsite cache. Serializing the iterations removes the failure in this program.
 ## V4 - Whole lib binary, after the fix
 
 - Status: `DONE`
-- Procedure: as V2, with the lock, as 4 parallel loops of 250 runs per feature set.
+- Procedure: as V2, with the lock, as 4 parallel loops of 250 consecutive runs per feature set (1000 runs per feature set in total; the loops ran in parallel to save time).
 - Observed: default features 0 failures in 1000 runs; `--workspace --all-features` 0 failures in
   1000 runs. The stress test and the 40 other module tests pass.

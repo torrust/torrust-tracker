@@ -46,13 +46,15 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 6361044882 (round 1) and review 6361139913 (round 2).
+All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 6361044882 (round 1) review 6361139913 (round 2) and review 6361373677 (round 3).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3309-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3309-f2 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3309-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3309-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F5 | review-finding:pr-3309-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -95,6 +97,32 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4937654301
 
+### F4 - M2 claims both feature sets, only default features were measured
+
+- PR number: 3309
+- Source review ID: 6361373677
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4937816513
+- Concern: M2 is DONE and names both feature sets, but V2 records only the default-feature run on unfixed code; the all-features run was not repeated.
+- Solution: Revised the M2 scope to default features and said that the all-features rate before the fix is the one reported from PR 3289 and was not remeasured. The recorded and the cited results stay distinct.
+- Current-tree verification: Read the M2 row of ISSUE.md and the V2 observed text of manual-verification-evidence.md; both say default features only.
+- Resolution reference: docs(issues): [#3303] state the real scope of M2 and AC3
+- Follow-up PR URL: N/A
+- Reply URL: TBD
+
+### F5 - AC3 asks for consecutive runs, V4 used parallel loops
+
+- PR number: 3309
+- Source review ID: 6361373677
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4937816523
+- Concern: AC3 required N consecutive runs per feature set; V4 records four parallel loops of 250 runs, not one sequence of 1000.
+- Solution: Revised AC3 and M3 to the procedure that was run (at least 1000 runs per feature set as four parallel loops of 250 consecutive runs, with the reason) and made V4 say so. One sequence of 1000 runs takes about an hour per feature set.
+- Current-tree verification: Read AC3 and M3 in ISSUE.md and V4 in manual-verification-evidence.md; the criterion matches what was run.
+- Resolution reference: docs(issues): [#3303] state the real scope of M2 and AC3
+- Follow-up PR URL: N/A
+- Reply URL: TBD
+
 ## Processing Log
 
 - 2026-12-15 22:06 UTC - Started audit of review 6361044882 (one finding, valid); fix committed locally before the reply.
@@ -102,6 +130,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 - 2026-12-15 22:11 UTC - Round 2 (review 6361139913): F2 and F3 are valid; fixed in the audit record before replying.
 - 2026-12-15 22:14 UTC - Pushed the round-2 fix, replied on both threads and resolved them.
 - 2026-12-15 22:17 UTC - Round 3 (review 6361203146): CodeRabbit's reply on the F2 thread is valid, the concern text of F2 still cited the id and its verification line was wrong; corrected F2 in place (no earlier log entry rewritten), then verified with the skill's commit-id check. Replied on the F2 thread: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4937729554
+- 2026-12-15 22:29 UTC - Review 6361373677: F4 and F5 are valid (the evidence is accurate, the claims were broader); revised the claims in the spec, not the evidence.
 
 ## Completion Rules
 
