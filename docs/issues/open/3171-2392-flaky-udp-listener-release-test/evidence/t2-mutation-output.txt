@@ -1,0 +1,79 @@
+# Mutation M1: abandon_startup without job_manager.cancel()
+# cargo test -p torrust-tracker --lib a_startup_abandoned
+
+running 3 tests
+test app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_have_stopped_every_started_component_gracefully ... FAILED
+test app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_report_the_http_tracker_startup_as_the_cause ... ok
+test app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_have_stopped_the_udp_tracker_that_had_already_started ... FAILED
+
+failures:
+
+---- app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_have_stopped_every_started_component_gracefully stdout ----
+
+thread 'app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_have_stopped_every_started_component_gracefully' (2692106) panicked at src/app.rs:1364:13:
+assertion `left == right` failed: components that failed, panicked, or were aborted while stopping; stopped components: [JobOutcome { name: "swarm_coordination_registry_event_listener", status: Aborted }, JobOutcome { name: "tracker_core_in_memory_event_listener", status: Aborted }, JobOutcome { name: "http_core_event_listener", status: Aborted }, JobOutcome { name: "udp_core_event_listener", status: Aborted }, JobOutcome { name: "udp_server_stats_event_listener", status: Aborted }, JobOutcome { name: "udp_server_banning_event_listener", status: Aborted }, JobOutcome { name: "udp_ban_cleanup", status: Aborted }, JobOutcome { name: "udp_instance_0_127.0.0.1:0", status: Aborted }]
+  left: ["swarm_coordination_registry_event_listener", "tracker_core_in_memory_event_listener", "http_core_event_listener", "udp_core_event_listener", "udp_server_stats_event_listener", "udp_server_banning_event_listener", "udp_ban_cleanup", "udp_instance_0_127.0.0.1:0"]
+ right: []
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_have_stopped_the_udp_tracker_that_had_already_started stdout ----
+
+thread 'app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_have_stopped_the_udp_tracker_that_had_already_started' (2692107) panicked at src/app.rs:1347:13:
+udp_instance_0_127.0.0.1:0 should have been cancelled and joined before the startup returned; stopped components: [JobOutcome { name: "swarm_coordination_registry_event_listener", status: Aborted }, JobOutcome { name: "tracker_core_in_memory_event_listener", status: Aborted }, JobOutcome { name: "http_core_event_listener", status: Aborted }, JobOutcome { name: "udp_core_event_listener", status: Aborted }, JobOutcome { name: "udp_server_stats_event_listener", status: Aborted }, JobOutcome { name: "udp_server_banning_event_listener", status: Aborted }, JobOutcome { name: "udp_ban_cleanup", status: Aborted }, JobOutcome { name: "udp_instance_0_127.0.0.1:0", status: Aborted }]
+
+
+failures:
+    app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_have_stopped_every_started_component_gracefully
+    app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_have_stopped_the_udp_tracker_that_had_already_started
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 244 filtered out; finished in 25.04s
+
+error: test failed, to rerun pass `-p torrust-tracker --lib`
+
+# Mutation M2: abandon_startup returns without waiting for the components (empty outcomes)
+# cargo test -p torrust-tracker --lib a_startup_abandoned
+
+running 3 tests
+test app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_have_stopped_every_started_component_gracefully ... ok
+test app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_have_stopped_the_udp_tracker_that_had_already_started ... FAILED
+test app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_report_the_http_tracker_startup_as_the_cause ... ok
+
+failures:
+
+---- app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_have_stopped_the_udp_tracker_that_had_already_started stdout ----
+
+thread 'app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_have_stopped_the_udp_tracker_that_had_already_started' (2696397) panicked at src/app.rs:1349:13:
+udp_instance_0_127.0.0.1:0 should have been cancelled and joined before the startup returned; stopped components: []
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_have_stopped_the_udp_tracker_that_had_already_started
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 244 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p torrust-tracker --lib`
+
+# Mutation M3: the HTTP tracker start error is reported as a 'UDP tracker' startup failure
+# cargo test -p torrust-tracker --lib a_startup_abandoned
+
+running 3 tests
+test app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_report_the_http_tracker_startup_as_the_cause ... FAILED
+test app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_have_stopped_every_started_component_gracefully ... ok
+test app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_have_stopped_the_udp_tracker_that_had_already_started ... ok
+
+failures:
+
+---- app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_report_the_http_tracker_startup_as_the_cause stdout ----
+
+thread 'app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_report_the_http_tracker_startup_as_the_cause' (2763397) panicked at src/app.rs:1328:13:
+unexpected cause: ServiceStartup { service: "UDP tracker", source: Listener { source: Bind { source: Os { code: 98, kind: AddrInUse, message: "Address already in use" } } } }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    app::tests::a_startup_abandoned_because_the_http_tracker_address_is_taken::it_should_report_the_http_tracker_startup_as_the_cause
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 244 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p torrust-tracker --lib`
