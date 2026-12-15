@@ -9,7 +9,7 @@ github-issue: 2396
 spec-path: docs/issues/open/2396-2392-e2e-unique-tracker-image-tag/ISSUE.md
 branch: "2392-test-isolation-spec"
 related-pr: 2397
-last-updated-utc: "2026-11-17 12:35"
+last-updated-utc: "2026-12-15 19:35"
 semantic-links:
   skill-links:
     - create-issue
@@ -21,6 +21,7 @@ semantic-links:
     - .github/workflows/testing.yaml
     - src/console/ci/e2e/runner.rs
     - docs/self-hosted-runner.md
+    - contrib/dev-tools/debugging/qbt/check-qbittorrent-e2e-compose.sh
 ---
 
 <!-- skill-link: create-issue -->
@@ -72,6 +73,11 @@ not to, so two local runs from two checkouts on one machine replace each other's
 In CI both skip the build and use the CI tag, so they are fixed by the per-run CI tag. The
 maintainer decided on 2026-11-16 to add their local defaults to this issue (#2394, decision Q2).
 
+A third local tool has the same default, found on 2026-12-15 when this spec was checked against the
+code: `contrib/dev-tools/debugging/qbt/check-qbittorrent-e2e-compose.sh` also uses
+`torrust-tracker:qbt-e2e-local`. It builds the image only when the tag does not exist yet, so it can
+silently check an image that another checkout built. No workflow runs it.
+
 ## Scope
 
 ### In Scope
@@ -83,9 +89,9 @@ maintainer decided on 2026-11-16 to add their local defaults to this issue (#239
   not accumulate on persistent self-hosted runners.
 - Decide whether the local default tags need a per-run value for local runs, and record the
   decision: `e2e_tests_runner`'s `torrust-tracker:local`, `qbittorrent_e2e_runner`'s
-  `torrust-tracker:qbt-e2e-local`, and the container test script's
-  `torrust-tracker:test-mounted-no-persistence-configuration` (each used when the tool builds the
-  image itself).
+  `torrust-tracker:qbt-e2e-local` (also the default of `check-qbittorrent-e2e-compose.sh`), and the
+  container test script's `torrust-tracker:test-mounted-no-persistence-configuration` (each used
+  when the tool builds the image itself).
 
 ### Out of Scope
 
@@ -125,7 +131,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2 | TODO | Per-run tag in `container.yaml` | One tag value defined once per job and used by the build and every consumer step. |
 | T3 | TODO | Per-run tag in `testing.yaml` | Same as T2 for the `docker-e2e` job. |
 | T4 | TODO | Always-run image cleanup | Each job removes its per-run image even after failed steps; verify on the self-hosted runner (M3). |
-| T5 | TODO | Local default tags and docs | Record the decision on the three local default tags (`e2e_tests_runner`, `qbittorrent_e2e_runner`, container test script); remove the shared tag from the concurrency limits in `docs/self-hosted-runner.md`. |
+| T5 | TODO | Local default tags and docs | Record the decision on the three local default tags (`e2e_tests_runner`, `qbittorrent_e2e_runner` with `check-qbittorrent-e2e-compose.sh`, container test script); remove the shared tag from the concurrency limits in `docs/self-hosted-runner.md`. |
 
 ## Commit Points
 
@@ -158,6 +164,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-11-17 12:35 UTC - Claude Code (Claude Opus 5.5), EPIC #2392 coordinator - Extended the
   scope with the local default tags of `qbittorrent_e2e_runner` and the container test script
   (#2394 finding C3, maintainer decision Q2 of 2026-11-16): background, scope, T5 and AC3.
+- 2026-12-15 19:35 UTC - Claude Code (Claude Opus 5.5), EPIC #2392 coordinator - Checked the spec against `develop`: the fixed tags are still there. Added the local tool `check-qbittorrent-e2e-compose.sh`, which shares a fixed default tag, to the background, scope, T5 and AC3.
 
 ## Acceptance Criteria
 
@@ -165,7 +172,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   uses a fixed tag.
 - [ ] AC2: Each job removes its per-run image, including after a failed step.
 - [ ] AC3: The decision on the local default tags of `e2e_tests_runner`, `qbittorrent_e2e_runner`
-  and the container test script is recorded and implemented.
+  (with `check-qbittorrent-e2e-compose.sh`) and the container test script is recorded and implemented.
 - [ ] AC4: `docs/self-hosted-runner.md` no longer lists the shared image tag as a concurrency limit.
 - [ ] `linter all` exits with code `0`
 - [ ] CI `Container` and `Testing` workflows pass on GitHub-hosted and self-hosted runners
