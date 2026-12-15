@@ -549,7 +549,7 @@ mod receiving_an_scrape_request {
 
     use torrust_tracker_client::udp::client::UdpTrackerClient;
     use torrust_tracker_test_helpers::{configuration, logging};
-    use torrust_tracker_udp_protocol::{ConnectionId, InfoHash, Response, ScrapeRequest, TransactionId};
+    use torrust_tracker_udp_protocol::{ConnectionId, InfoHash, ScrapeRequest, TransactionId};
 
     use super::DEFAULT_UDP_TIMEOUT;
     use crate::server::asserts::is_scrape_response;
@@ -610,6 +610,9 @@ mod receiving_an_scrape_request {
     #[cfg(not(windows))]
     #[tokio::test]
     async fn should_return_only_the_first_74_torrent_stats_when_the_request_has_75_info_hashes() {
+        // Imported here: the test is not compiled on Windows, where nothing else in this module uses it.
+        use torrust_tracker_udp_protocol::Response;
+
         logging::setup();
 
         // Arrange
