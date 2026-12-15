@@ -25,7 +25,7 @@ Current markers:
 | ------------------- | ---------------------- | ---------------------------------------------------------------------------------------------- |
 | `skill-link`        | `<skill-name>`         | This artifact affects the linked skill and should trigger a skill review when changed.         |
 | `related-artifacts` | `<repo-relative-path>` or `review-finding:pr-<number>-<id>` | List of artifacts related to this file; linked files should be reviewed when this one changes. |
-| `issue-spec`        | `<repo-relative-path>` | This artifact is affected by a draft issue specification at the given temporary path, or (see Issue-spec lifecycle) is a document in the issue's own folder or whose template prescribes the key. |
+| `issue-spec`        | `<repo-relative-path>` | This artifact is affected by a draft issue specification at the given temporary path, or is a document that keeps the key under [Issue-spec lifecycle](#issue-spec-lifecycle). |
 | `issue`             | `#<number>`            | This artifact is affected by the GitHub issue with the given number.                           |
 | `review-finding`    | `pr-<number>-<id>`     | Repository-controlled identifier for one normalized pull-request review finding.               |
 
@@ -93,6 +93,11 @@ semantic-links:
     - <repo-relative-path>
 ---
 ```
+
+An Agent Skill (`SKILL.md`) has a top-level frontmatter schema governed outside this repository,
+so it nests the same block under `metadata` (`metadata.semantic-links`). The frontmatter validator
+reads only that nested block in Agent Skills and ignores a top-level `semantic-links` key, as the
+frontmatter v1 contract of issue #2265 states.
 
 ### Shell scripts (`.sh`) and Dockerfiles
 
@@ -298,8 +303,8 @@ do not add a marker merely because a file is mentioned incidentally in an issue.
 1. Add or update `skill-link`, `issue-spec`, or `issue` markers in touched artifacts.
 2. When moving a draft spec to an issue, replace all of its `issue-spec` markers
    with `issue: #<number>` markers.
-   Keep the `issue-spec` key in a document inside the issue's folder or whose template prescribes it (see
-   [Issue-spec lifecycle](#issue-spec-lifecycle)).
+   Keep the `issue-spec` key where [Issue-spec lifecycle](#issue-spec-lifecycle) says it
+   stays.
 3. Update the skill instructions if semantics changed.
 4. Validate links and markers.
 

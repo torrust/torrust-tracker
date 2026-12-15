@@ -458,7 +458,7 @@ mod tests {
         // Assert
         assert!(expired);
 
-        // Clean up — reset to zero so other tests start from a clean state
+        // Clean up — reset to the default fixed time for later tests on this thread
         Stopped::local_reset();
     }
 }
@@ -466,9 +466,9 @@ mod tests {
 
 > **Key points**
 >
-> - `Stopped::now()` defaults to `Duration::ZERO` at the start of each test thread.
+> - `Stopped::now()` starts each test thread at a default fixed time: `Duration::ZERO` only in the clock crate's own tests, and the application start time in a crate that depends on it, because a dependent crate's tests build the clock crate without `cfg(test)`.
 > - `Stopped::local_set(&duration)` sets the current time for the calling thread only.
-> - `Stopped::local_reset()` resets back to `Duration::ZERO`.
+> - `Stopped::local_reset()` resets back to that default fixed time. A test that needs the Unix epoch calls `Stopped::local_set_to_unix_epoch()` first, as the tests of `packages/tracker-core` and `packages/swarm-coordination-registry` do.
 > - `Stopped::local_add(&duration)` advances the clock by the given amount.
 > - Import the `Stopped` trait (`use …::stopped::Stopped as _`) to bring its methods into scope.
 

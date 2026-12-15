@@ -113,15 +113,9 @@ This rule is absolute. Never bypass GPG signing for any reason.
 ### Git Hook
 
 The repository ships a `pre-commit` Git hook that runs `./contrib/dev-tools/git/hooks/pre-commit.sh`
-automatically on every `git commit`. Install it once after cloning:
-
-```bash
-./contrib/dev-tools/git/install-git-hooks.sh
-```
-
-Once installed, the hook fires on every commit and you do not need to run the script manually. To
-check whether it is installed before you run the script by hand, see the
-[`run-pre-commit-checks`](../run-pre-commit-checks/SKILL.md) skill.
+on every `git commit`; once it is installed you do not need to run the script by hand. To install
+it and to check whether it is installed, see "Git Hook (Recommended Setup)" in the
+[`run-pre-commit-checks`](../run-pre-commit-checks/SKILL.md#git-hook-recommended-setup) skill.
 
 ### Automated Checks
 
@@ -137,11 +131,8 @@ If the hook is not installed, run the script explicitly before committing.
 TORRUST_GIT_HOOKS_LOG_DIR=.tmp ./contrib/dev-tools/git/hooks/pre-commit.sh
 ```
 
-The script runs:
-
-1. `cargo machete` — unused dependency check
-2. `linter all` — all linters (markdown, lychee local links, YAML, TOML, clippy, rustfmt, shellcheck, cspell)
-3. `cargo test --doc --workspace` — documentation tests
+The steps the script runs, in order, are listed under "Automated Checks" in the
+[`run-pre-commit-checks`](../run-pre-commit-checks/SKILL.md) skill.
 
 For AI execution, prefer structured output first:
 
@@ -198,9 +189,9 @@ Verify these by hand before committing:
 - **`AGENTS.md` updated**: if architecture, package structure, or key workflows changed, the
   relevant `AGENTS.md` file is updated
 - **New technical terms added to `project-words.txt`**: run
-  `./contrib/dev-tools/git/format-project-words.sh` after adding jargon or identifiers that cspell
-  does not know. The pre-commit hook does this automatically, aborting for deliberate restaging if
-  it changes the dictionary.
+  `./contrib/dev-tools/checks/format-project-words.sh` after adding jargon or identifiers that
+  cspell does not know. The pre-commit hook does this automatically, aborting for deliberate
+  restaging if it changes the dictionary.
 
 ### Debugging a Failing Run
 
