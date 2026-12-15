@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads: F1 to F3 from review 6346802928 and F4 from review 6351311111. F1 to F3 were fixed in the same commit as F4, in one batch.
+All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads: F1 to F3 from review 6346802928 and F4 from review 6351311111. F1 to F3 were fixed in the same commit as F4, in one batch. F5 to F8 are from review 6351616272 (round 2).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -50,6 +50,10 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads: F1 to F3 fro
 | F2 | review-finding:pr-3291-f2 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3291-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3291-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3291-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3291-f6 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3291-f7 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3291-f8 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -87,7 +91,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads: F1 to F3 fro
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3291#discussion_r4926078790
 - Concern: M3 names torrents_added_total, but the registered metric is swarm_coordination_registry_torrents_added_total.
 - Solution: M3 now uses swarm_coordination_registry_torrents_added_total.
-- Current-tree verification: `grep -n torrents_added_total` in the #3293 spec: the only hit is the full registered name `swarm_coordination_registry_torrents_added_total` in M3.
+- Current-tree verification: `grep -n torrents_added_total` in the #3293 spec: two hits, both the full registered name `swarm_coordination_registry_torrents_added_total`: line 66 (the problem statement) and the M3 row. No bare `torrents_added_total` remains. (Corrected in round 2, finding F5; the first version said M3 was the only hit.)
 - Resolution reference: docs(issues): [#3293] address CodeRabbit review of the double TorrentAdded spec
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3291#discussion_r4929693815
@@ -105,10 +109,64 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads: F1 to F3 fro
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3291#discussion_r4929694248
 
+### F5 - Record the transient negative gauge of the insert-to-send window
+
+- PR number: 3291
+- Source review ID: 6351616272
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3291#discussion_r4929845909
+- Concern: If cleanup's TorrentRemoved is processed before the first TorrentAdded, the gauge can read -1 until the add event is processed; the Out of Scope text said only the order differs.
+- Solution: Added the observable effect to the Out of Scope bullet of the #3293 spec, marked as raised in review and not reproduced, for the #3290 implementer to weigh. No #3290 text was changed.
+- Current-tree verification: Read the Out of Scope bullet of the #3293 spec after the edit: it names the transient low gauge and its owner.
+- Resolution reference: docs(issues): [#3293] record the transient negative gauge and correct the audit of PR 3291
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_F5
+
+### F6 - Recorded grep result of F3 missed a second match
+
+- PR number: 3291
+- Source review ID: 6351616272
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3291#discussion_r4929845923
+- Concern: The grep recorded for F3 also matches the metric at line 66 of the #3293 spec; only one hit was recorded.
+- Solution: Corrected the F3 Current-tree verification to name both hits (line 66 and the M3 row), with a note of the correction.
+- Current-tree verification: `grep -n torrents_added_total` over the #3293 spec returns line 66 and the M3 row, both with the full registered name; the F3 entry now says so.
+- Resolution reference: docs(issues): [#3293] record the transient negative gauge and correct the audit of PR 3291
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_F6
+
+### F7 - Audit start entry stamped 12:55 contradicts the reply times
+
+- PR number: 3291
+- Source review ID: 6351616272
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3291#discussion_r4929845938
+- Concern: The start entry says F1 to F3 were unanswered at 12:55 UTC, but GitHub records the replies at 12:54:31 to 12:54:35 UTC.
+- Solution: Appended a correction to the Processing Log: the 12:55 stamp of the start entry is wrong; the audit was started before the replies (GitHub reply times 12:54:31 to 12:54:37 UTC) and the commit that first added the record is dated 12:51:17 UTC. No exact start time is claimed. The old entries are kept.
+- Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/3291/comments` shows the four replies of the bot created at 12:54:31Z, 12:54:33Z, 12:54:35Z and 12:54:37Z; `git log` shows the first commit at 12:51:17Z.
+- Resolution reference: docs(issues): [#3293] record the transient negative gauge and correct the audit of PR 3291
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_F7
+
+### F8 - Log cites branch commits by id, not by subject
+
+- PR number: 3291
+- Source review ID: 6351616272
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3291#discussion_r4929845948
+- Concern: The Processing Log names c71a56e49 and ee8b332dd, commit ids of this PR branch that a rebase can invalidate.
+- Solution: Appended a correction mapping c71a56e49 to its unique subject `docs(issues): [#3293] spec for double TorrentAdded on concurrent first announces` and ee8b332dd to `docs(issues): [#3293] address CodeRabbit review of the double TorrentAdded spec`. The old entries are kept, as the log is append-only.
+- Current-tree verification: `git log --format='%h %s' c71a56e49 ee8b332dd` shows the two subjects, which the correction entry quotes.
+- Resolution reference: docs(issues): [#3293] record the transient negative gauge and correct the audit of PR 3291
+- Follow-up PR URL: N/A
+- Reply URL: PENDING_F8
+
 ## Processing Log
 
 - 2026-12-15 12:55 UTC - Started audit for review 6351311111 (head c71a56e49); review 6346802928 findings F1 to F3 were still unanswered and are recorded in the same round.
 - 2026-12-15 12:55 UTC - Pushed ee8b332dd, replied on the four threads (F1 to F4) and recorded the reply URLs; the start entry above was stamped from an estimate made before the push, not from a clock reading; thread F1 was resolved by this session, F2 to F4 were already resolved by GitHub when checked.
+- 2026-12-15 13:17 UTC - Round 2 (review 6351616272, head c78d0324c): F5 to F8 recorded. Correction 1: the start entry of this log, stamped 12:55 UTC, is wrong; GitHub records the replies to F1 to F3 at 12:54:31 to 12:54:35 UTC, so the audit was started before those replies; the commit that first added this record has the committer time 12:51:17 UTC (`git log`). No exact start time is claimed.
+- 2026-12-15 13:17 UTC - Correction 2: the log names two commits of this PR branch by id. `c71a56e49` is `docs(issues): [#3293] spec for double TorrentAdded on concurrent first announces` and `ee8b332dd` is `docs(issues): [#3293] address CodeRabbit review of the double TorrentAdded spec`. Cite the subjects; the ids can change after a rebase.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 

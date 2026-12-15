@@ -117,7 +117,10 @@ has no `.await` in it (evidence V2). See [manual-verification-evidence.md](manua
   and neither does the retry loop of the peerless-removal fix, which re-checks only after the swarm
   lock. AC4 of the peerless-removal specification orders the events of the *recreated* swarm, not
   the earlier `TorrentAdded` of the removed one. The gauges still end right (one `+1` and one `-1`
-  per swarm), only the order of the two events differs. Whoever implements the peerless-removal fix
+  per swarm), but the order is observable: if the statistics handler processes the cleanup's
+  `TorrentRemoved` before the `TorrentAdded`, `swarm_coordination_registry_torrents_total` can read
+  one too low (a transient `-1` for a lone torrent) until the add event is processed, and then ends
+  right. This was raised in review and is not reproduced here. Whoever implements the peerless-removal fix
   decides whether to close the window (for example by sending `TorrentAdded` under the swarm lock
   while the entry is in the map) or to accept it; this specification does not.
 - Correcting a gauge that is already wrong in a running tracker: it is right after the restart
@@ -247,6 +250,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-15 07:51 UTC - Claude Code (Claude Sonnet 5.5) - Draft written. The suspicion recorded as out of scope in the peerless-removal specification was confirmed: reproduced with real threads on `torrust/develop` at `9461d90fe`; a held interleaving is not possible at the registry boundary. All temporary code was reverted; this pull request changes only documents. - [evidence](manual-verification-evidence.md)
 - 2026-12-15 12:39 UTC - Claude Code (Claude Sonnet 5.5) - GitHub issue #3293 created by the maintainer; the specification moved to `docs/issues/open/` with status `planned`.
 - 2026-12-15 12:49 UTC - Claude Code (Claude Sonnet 5.5) - Review round 1 (CodeRabbit): the invariant no longer claims the swarm is in the map when the event is sent, and the insert-to-send window is named in Out of Scope with its owner; AC3 and the test strategy record the winner's event too; M3 uses the registered counter name.
+- 2026-12-15 13:17 UTC - Claude Code (Claude Sonnet 5.5) - Review round 2 (CodeRabbit): Out of Scope now records the transient low gauge when the cleanup's `TorrentRemoved` is processed before `TorrentAdded`, for the peerless-removal implementer to weigh.
 
 ## Acceptance Criteria
 
