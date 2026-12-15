@@ -3,15 +3,13 @@ doc-type: file-test-plan
 issue: 3192
 package: torrust-tracker-http-protocol
 target-file: packages/http-protocol/src/percent_encoding.rs
-status: proposed
-last-updated-utc: "2026-12-15 07:41"
+status: done
+last-updated-utc: "2026-12-15 14:10"
 ---
 
 # `percent_encoding.rs` File Test Plan
 
-Follow the shared [guidance](README.md). Ledger row 3, slice S1. Status: **proposed, waiting for the maintainer's
-approval (gate 1)**. No test has been changed yet; the numbers below come from a throwaway prototype of the
-planned tests, discarded after measuring.
+Follow the shared [guidance](README.md). Ledger row 3, slice S1. Status: **done**: the maintainer approved this record (gate 1) and the completed file (gate 2) on 2026-12-15.
 
 ## Current State
 
@@ -82,7 +80,21 @@ choose.
    today. Recommendation: pin that, so a future change to the set is a decision, not an accident. The alternative
    is to pin only the round trip, which lets an encoder leave `&`, `#`, `=` or `+` raw without a failing test.
 
-## Planned Changes (if approved)
+## Maintainer Decisions (Gate 1, 2026-12-15)
+
+Given in this issue's implementation session on 2026-12-15 ("Approve all three"): the record is approved as
+proposed, with the three recommendations.
+
+1. **Round trip:** two exhaustive tests over all 256 byte values, no `quickcheck` property in this file.
+2. **`+` in a peer id** is pinned as the byte `0x2b`, with one test per decoder.
+3. **The encoder's escape set is pinned:** every byte that is not a letter or a digit is escaped as `%XX`.
+
+## Maintainer Decision (Gate 2, 2026-12-15)
+
+Given in this issue's implementation session on 2026-12-15 ("Approve, commit it"): the completed `percent_encoding.rs`
+result is approved as applied and committed as its per-file commit.
+
+## Planned Changes
 
 | Change | Tests |
 | --- | --- |
@@ -94,21 +106,26 @@ choose.
 A helper `blocks_covering_every_byte_value()` builds the thirteen arrays. No production code, no dependency and no
 `Cargo.lock` change.
 
-## Prototype Measurement (throwaway, 2026-12-15; redo at apply time)
+## Results (2026-12-15)
 
-| Measure | Before | Prototype |
+Toolchains: stable Rust 1.100.1 for tests and coverage, `cargo-llvm-cov` 0.9.1, nightly rustfmt 1.12.0.
+
+| Measure | Before | After |
 | --- | ---: | ---: |
 | Unit tests of the package (`--lib`) | 216 | 224 |
-| `percent_encoding.rs` lines | 75 / 75 | 98 / 98 |
-| Package unit-only lines | 1,700 / 1,932 (87.99%) | 1,723 / 1,955 (88.13%) |
-| Package unit-only regions | 1,962 / 2,210 (88.78%) | 1,997 / 2,245 (88.95%) |
+| `percent_encoding.rs` lines | 75 / 75 | 99 / 99 |
+| `percent_encoding.rs` regions | 103 / 103 | 132 / 132 |
+| Package unit-only lines | 1,700 / 1,932 (87.99%) | 1,724 / 1,956 (88.14%) |
+| Package unit-only regions | 1,962 / 2,210 (88.78%) | 1,991 / 2,239 (88.92%) |
 | Package unit-only functions | 253 / 297 (85.19%) | 259 / 303 (85.48%) |
 
-The added lines are test lines, all covered. The mutants below were applied one at a time to a copy of the
+The added lines are test lines, all covered. The test count rises by eight: two `is_err()` tests became two
+`rstest`s of three cases each (four more), and four tests were added. No production code, dependency or
+`Cargo.lock` line changed. The mutants below were applied one at a time to a copy of the
 production code, with the whole package run, then the file restored and checked with `cmp`. "This file" runs only
 the tests of this module.
 
-| Mutant | Old tests, this file | Old tests, whole package | Prototype, this file |
+| Mutant | Old tests, this file | Old tests, whole package | New tests, this file |
 | --- | --- | --- | --- |
 | P1 the encoder leaves `%` unescaped | survives | killed (8 scrape tests, far away) | killed |
 | P2 the encoder leaves `+` unescaped | survives | **survives** | killed |
@@ -129,14 +146,26 @@ the tests of this module.
 P11 is equivalent: the second hex digit of an escape is never `%`, so skipping two or three bytes ends in the same
 state. P2 survives the old package because the decoder does not read `+` as a space, so the unescaped `+`
 round-trips; it is the contract test of question 3 that kills it. P5, P6 and P14 survive the whole package today.
-The decisions on questions 1 to 3 change this table only for the rows that name them.
+The table was measured on the final tests (the escape-set test uses an independent expected string built byte by
+byte, and the same mutants were re-run on it).
 
-## Prose-First AAA Review
+## Prose-First AAA Review (every added or changed test)
 
-Done at apply time, for every added or changed test, as in the other records.
+Temporary prose per test was written and compared with the code; the code expresses it.
 
-## Validation (at apply time)
+| Test | Arrange (the one causal state) | Act | Assert (literal, independent) | Outcome |
+| --- | --- | --- | --- | --- |
+| `it_should_fail_decoding_an_info_hash_that_is_not_20_bytes_long` (3 cases) | text of 0, 19 or 21 plain letters | `percent_decode_info_hash` | the `InvalidLength` variant | clean |
+| `it_should_fail_decoding_a_peer_id_that_is_not_20_bytes_long` (3 cases) | the same three texts | `percent_decode_peer_id` | the exact error with its `actual` count | clean |
+| `it_should_read_a_plus_sign_in_an_info_hash_as_the_byte_0x2b`, `..._a_peer_id_...` | 19 letters and a `+` | the decoder | the 20 bytes, ending in `0x2b` | clean |
+| `it_should_decode_what_it_encodes_for_every_byte_value` | thirteen arrays that together hold every byte value | encode, then both decoders | the decoded bytes equal the array | clean; the loop is the exhaustive domain, not logic |
+| `it_should_escape_every_byte_that_is_not_a_letter_or_a_digit` | the same arrays | encode | the text built byte by byte from the rule (a letter or digit as itself, any other byte as `%XX`) | clean; the expected text is a second, independent statement of the rule |
 
-`cargo test -p torrust-tracker-http-protocol`; `cargo +nightly fmt --all -- --check`;
+Smell found and fixed while writing: a first version of the escape test walked the encoded text with a `while`
+loop and `assert!`s in it; it was replaced by one equality against the expected text.
+
+## Validation
+
+`cargo test -p torrust-tracker-http-protocol --lib` (224 unit tests passed); `cargo +nightly fmt --all -- --check`;
 `cargo clippy -p torrust-tracker-http-protocol --all-targets`; `cargo machete --with-metadata`;
 `git diff --check`; `linter markdown` and `linter cspell` on the records; the pre-commit gate at commit.

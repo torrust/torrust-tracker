@@ -170,10 +170,13 @@ mod tests {
     // cspell:ignore eajk zaaaaaaaaaaaaaaaaa zaaaaaaaa
     use std::str::FromStr;
 
+    use rstest::rstest;
     use torrust_info_hash::InfoHash;
     use torrust_peer_id::PeerId;
 
-    use crate::percent_encoding::{percent_decode_info_hash, percent_decode_peer_id, percent_encode_byte_array};
+    use crate::percent_encoding::{
+        InfoHashDecodeError, PeerIdConversionError, percent_decode_info_hash, percent_decode_peer_id, percent_encode_byte_array,
+    };
 
     #[test]
     fn it_should_encode_a_20_byte_array() {
@@ -199,13 +202,17 @@ mod tests {
         );
     }
 
-    #[test]
-    fn it_should_fail_decoding_an_invalid_percent_encoded_info_hash() {
-        let invalid_encoded_infohash = "invalid percent-encoded infohash";
+    #[rstest]
+    #[case::empty("")]
+    #[case::one_byte_short("aaaaaaaaaaaaaaaaaaa")]
+    #[case::one_byte_long("aaaaaaaaaaaaaaaaaaaaa")]
+    fn it_should_fail_decoding_an_info_hash_that_is_not_20_bytes_long(#[case] raw_info_hash: &str) {
+        let result = percent_decode_info_hash(raw_info_hash);
 
-        let info_hash = percent_decode_info_hash(invalid_encoded_infohash);
-
-        assert!(info_hash.is_err());
+        assert!(
+            matches!(result, Err(InfoHashDecodeError::InvalidLength(_))),
+            "an info_hash of the wrong length {raw_info_hash:?} must be rejected as such, got {result:?}"
+        );
     }
 
     #[test]
@@ -217,13 +224,15 @@ mod tests {
         assert_eq!(peer_id, PeerId(*b"-qB00000000000000000"));
     }
 
-    #[test]
-    fn it_should_fail_decoding_an_invalid_percent_encoded_peer_id() {
-        let invalid_encoded_peer_id = "invalid percent-encoded peer id";
-
-        let peer_id = percent_decode_peer_id(invalid_encoded_peer_id);
-
-        assert!(peer_id.is_err());
+    #[rstest]
+    #[case::empty("", PeerIdConversionError::NotEnoughBytes { actual: 0 })]
+    #[case::one_byte_short("aaaaaaaaaaaaaaaaaaa", PeerIdConversionError::NotEnoughBytes { actual: 19 })]
+    #[case::one_byte_long("aaaaaaaaaaaaaaaaaaaaa", PeerIdConversionError::TooManyBytes { actual: 21 })]
+    fn it_should_fail_decoding_a_peer_id_that_is_not_20_bytes_long(
+        #[case] raw_peer_id: &str,
+        #[case] expected: PeerIdConversionError,
+    ) {
+        assert_eq!(percent_decode_peer_id(raw_peer_id), Err(expected));
     }
 
     #[test]
@@ -245,6 +254,61 @@ mod tests {
             percent_decode_peer_id(escape_at_the_end).unwrap(),
             PeerId(*b"aaaaaaaaaaaaaaaaaaaA")
         );
+    }
+
+    #[test]
+    fn it_should_read_a_plus_sign_in_an_info_hash_as_the_byte_0x2b() {
+        let info_hash = percent_decode_info_hash("aaaaaaaaaaaaaaaaaaa+").unwrap();
+
+        assert_eq!(
+            info_hash,
+            InfoHash::from_str("616161616161616161616161616161616161612b").unwrap() // DevSkim: ignore DS173237
+        );
+    }
+
+    #[test]
+    fn it_should_read_a_plus_sign_in_a_peer_id_as_the_byte_0x2b() {
+        let peer_id = percent_decode_peer_id("aaaaaaaaaaaaaaaaaaa+").unwrap();
+
+        assert_eq!(peer_id, PeerId(*b"aaaaaaaaaaaaaaaaaaa+"));
+    }
+
+    fn blocks_covering_every_byte_value() -> Vec<[u8; 20]> {
+        (0..13_usize)
+            .map(|block| std::array::from_fn(|index| u8::try_from((block * 20 + index) % 256).unwrap()))
+            .collect()
+    }
+
+    #[test]
+    fn it_should_decode_what_it_encodes_for_every_byte_value() {
+        for bytes in blocks_covering_every_byte_value() {
+            let encoded = percent_encode_byte_array(&bytes);
+
+            assert_eq!(
+                percent_decode_info_hash(&encoded).unwrap().bytes(),
+                bytes,
+                "info_hash {encoded}"
+            );
+            assert_eq!(percent_decode_peer_id(&encoded).unwrap().0, bytes, "peer_id {encoded}");
+        }
+    }
+
+    #[test]
+    fn it_should_escape_every_byte_that_is_not_a_letter_or_a_digit() {
+        for bytes in blocks_covering_every_byte_value() {
+            let expected: String = bytes
+                .iter()
+                .map(|byte| {
+                    if byte.is_ascii_alphanumeric() {
+                        char::from(*byte).to_string()
+                    } else {
+                        format!("%{byte:02X}")
+                    }
+                })
+                .collect();
+
+            assert_eq!(percent_encode_byte_array(&bytes), expected);
+        }
     }
 
     mod malformed_percent_escape {
