@@ -1,0 +1,9 @@
+[package]
+name = "repro"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+tracing = "=0.1.44"
+tracing-subscriber = "=0.3.23"
+tracing-core = "=0.1.36"
+[workspace]
