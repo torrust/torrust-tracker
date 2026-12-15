@@ -1,0 +1,213 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: task
+status: draft
+priority: p1
+epic: null
+github-issue: null
+spec-path: docs/issues/drafts/security-advisory-si-2-document-the-process/ISSUE.md
+branch: "{issue-number}-{epic-number}-si-2-document-the-process"
+related-pr: null
+last-updated-utc: "2026-12-15 19:20"
+semantic-links:
+  skill-links:
+    - create-issue
+    - add-new-skill
+    - catalog-security-vulnerabilities
+    - merge-pull-request
+  related-artifacts:
+    - .claude/skills/create-issue/SKILL.md
+    - docs/issues/drafts/security-advisory-process/EPIC.md
+    - docs/issues/drafts/security-advisory-si-1-merge-private-fork-with-rulesets/ISSUE.md
+    - docs/security/vulnerability-remediation.md
+    - docs/security/analysis/reports/README.md
+    - SECURITY.md
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #[To be assigned] - Document the security advisory process from report to close-out
+
+**Parent EPIC:** [Handle GitHub Security Advisories with a Documented Process](../security-advisory-process/EPIC.md) (no issue number yet). Sub-issue SI-2.
+
+## Goal
+
+[`docs/security/vulnerability-remediation.md`](../../../security/vulnerability-remediation.md) tells a maintainer and a contributor what to do at each step of a GitHub security advisory, who does it, and what to check before the next step.
+
+## Background
+
+The document covers confidentiality, triage, disclosure paths, credit and the public record. These rules stay. What it does not cover, seen in the first use of an advisory with a private fork (2026-12-15):
+
+| Step | Gap |
+| --- | --- |
+| Receiving a report | [`SECURITY.md`](../../../../SECURITY.md) names only an email address, but GitHub's private vulnerability reporting is also enabled in this repository (read from the API on 2026-12-15). A finding made by a contributor during other work has no written path |
+| Draft advisory | Who creates it, with which content, and what can stay empty |
+| Preparing the fix | How a contributor without access to the advisory hands the work over |
+| Private review | How a review is recorded when the private fork, with its pull request, is deleted at publication |
+| Platform checks | No workflow runs in the private fork. When local checks cannot cover a fix, the remaining ones need a place that is not public |
+| Disclosure path | The document has two paths. The one used, a public pull request merged at once and followed by the advisory, has no entry |
+| Merge | The repository's merge tool does not apply to a private fork, and the advisory page did not offer the merge (SI-1) |
+| Publication | The document expects a release first. The maintainer also accepts publication without one, naming the fixing commit |
+| Close-out | What to save, delete, move and record |
+
+## Scope
+
+### In Scope
+
+- Extend `docs/security/vulnerability-remediation.md` with the steps below. It stays the only source of the process.
+- Align `SECURITY.md` with the channels that are really open.
+- Add an agent skill that starts the process and points to the document, if the maintainer confirms it (see Open Questions).
+- Adjust documents that would contradict the result: the security index, the handled-report catalog, and the `merge-pull-request` skill where it needs to say that it does not cover a private fork.
+
+### Out of Scope
+
+- Why the advisory page blocks the merge, and the ruleset decision (SI-1).
+- Personal or agent environments: accounts, tokens, local tools. The document names roles only.
+- Any detail of a specific advisory.
+
+## Content to Document
+
+For each step the document says who does it, what must be true before it starts, and what it leaves behind.
+
+1. **Receive.** The channels (email, GitHub's private report form, a finding made during other work). Whoever finds a possible vulnerability stops, publishes nothing and tells a maintainer privately. The maintainer acknowledges the report and checks the handled-report catalog.
+2. **Open the draft advisory.** The maintainer creates it as the private case record. The contributor may prepare the text. The affected versions are worked out from tagged sources. Creation through the API needs the affected package even for a draft.
+3. **Prepare the fix.** The contributor works on a local branch that is never pushed to a public fork: reproduction, specification, regression test first, fix, the usual gates. Commit messages, branch name and test names do not describe the weakness more than the change itself does.
+4. **Open the private fork and its pull request.** The maintainer creates the fork, pushes the contributor's branch and opens the pull request. An external-contributor account is not invited, with the reason. The branch is rebased onto the current `develop` first, and the checks are repeated on the result.
+5. **Review privately.** Who is invited, how the contributor receives the findings and answers them, and how the review and the maintainer's approval of one exact commit are recorded outside the fork.
+6. **Check on other platforms.** When local checks are not enough, use a private repository that the maintainer creates or approves. What to run there, which triggered workflows to cancel, the cost of hosted minutes, and which log lines to keep before it is deleted.
+7. **Choose the disclosure path.** The existing paths, plus the public pull request merged at once. For each: when it fits, how long the fix is public before users are told, and who decides.
+8. **Merge.** The result of SI-1. Until it exists, the fallback: when everything is ready, including the advisory text, the contributor opens the public pull request, the maintainer merges it with the normal merge tool, and publication follows. What to check on `develop` afterwards, because public CI runs on the fix for the first time.
+9. **Publish.** With a release: the patched version. Without one: the patched version stays empty and the description names the fixing commit on `develop`. The document states the cost of the second: Dependabot may alert users who have no fixed version to move to. Credit and CVE follow the existing rules. Publication deletes the private fork, so a checklist of what to save comes before it.
+10. **Close out.** The handled-report record, the specification moved to its final place without confidentiality notes, the test repository deleted, the reporter told, and the lessons brought back to the document.
+
+A short table of roles and steps comes first, so that a reader sees who acts at each point. The document also says what to do if the finding becomes public before the fix is ready.
+
+## Open Questions
+
+For the maintainer, to answer in the review of this specification or at the start of the work:
+
+| ID | Question | Proposal |
+| --- | --- | --- |
+| Q1 | Is an agent skill wanted, or only the document? | One small skill that says when the process applies, the first rule (stop, publish nothing, tell a maintainer), and where each step is documented. A skill is found by its description when an agent meets a finding; the document is not. It repeats no step |
+| Q2 | Should `SECURITY.md` offer GitHub's private report form next to the email address? | Yes. It is already enabled, and a report there is already an advisory, so nothing is copied by hand. The alternative is to turn it off |
+| Q3 | Must the maintainer's approval of a private fix use the `ACK <hash>` form? | Yes, recorded in the private case record, so that the approval names one exact commit as in a public pull request |
+
+## Architectural Decisions
+
+- Related ADRs: the one SI-1 creates for the merge.
+- ADRs to create: None known. If Q1 to Q3 change a repository-wide rule, record it in an ADR.
+
+## Design and Ownership Review
+
+Not applicable.
+
+## Bug-Fix Process
+
+Not applicable. The document is incomplete, not wrong: it never described advisories.
+
+## Regression Test Strategy
+
+Not applicable.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+| ID | Status | Task | Notes / Expected Output |
+| --- | --- | --- | --- |
+| T1 | TODO | Get the answers to the open questions | Recorded in this specification |
+| T2 | TODO | Write the roles table and steps 1 to 7 | No dependency on SI-1. Each statement about GitHub is marked as tested or as taken from its documentation, with a date |
+| T3 | TODO | Write steps 8 to 10 | Step 8 uses SI-1's result if it exists, or the fallback with a pointer to SI-1 |
+| T4 | TODO | Align `SECURITY.md` and the related documents | No two documents give different instructions. Depends on T1 and T3 |
+| T5 | TODO | Write the skill and its index entry | Only if Q1 is answered yes. Depends on T3 |
+| T6 | TODO | Walk through the document | Scenarios M1 to M3. Depends on T4 and T5 |
+| T7 | TODO | Replace the fallback in step 8 | Only if SI-1 finishes later. A small pull request, done before the EPIC closes |
+
+## Commit Points
+
+| Task | Coherent change set | Commit policy |
+| --- | --- | --- |
+| T2 | Roles and steps 1 to 7 | Commit after focused validation and review |
+| T3 | Steps 8 to 10 | Commit after focused validation and review |
+| T4 | `SECURITY.md` and related documents | Commit after focused validation and review |
+| T5 | Skill and index | Commit after the skill checks pass |
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted in `docs/issues/drafts/security-advisory-si-2-document-the-process/ISSUE.md`
+- [ ] Spec reviewed and approved by user/maintainer
+- [ ] GitHub issue created and issue number added to this spec
+- [ ] Spec-only PR merged into `develop` before implementation
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Evidence-based implementation completion review recorded
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+- 2026-12-15 19:20 UTC - Claude Code (Claude Opus 5.5) - Drafted the specification from the gaps seen in the first use of an advisory with a private fork.
+
+## Acceptance Criteria
+
+- [ ] AC1: `docs/security/vulnerability-remediation.md` covers the ten steps, each with its role, its precondition and its result.
+- [ ] AC2: The document says what a contributor without access to the advisory does and does not do, and why the account is not invited.
+- [ ] AC3: The merge step gives one path that works with the current rulesets and disables none.
+- [ ] AC4: The publication step covers publishing with and without a release, and has a checklist of what to save first.
+- [ ] AC5: `SECURITY.md` names exactly the channels that are open.
+- [ ] AC6: No step is described in two places; other documents and the skill link to it.
+- [ ] AC7: No changed file names or hints at a specific advisory, or refers to a personal environment.
+- [ ] `linter all` exits with code `0`
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+- The frontmatter and skill checks of the pre-commit hook
+
+### Manual Verification Scenarios
+
+Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Walk through an invented finding | A reader who did not write the document follows it on paper from the report to the close-out, and writes down every point where they would have to guess | No open point, or each one fixed | TODO | `manual-verification-evidence.md` section V1 |
+| M2 | Compare with the first case | The maintainer compares the steps with what was done. The evidence records only which steps changed | Every step that was needed is in the document | TODO | `manual-verification-evidence.md` section V2 |
+| M3 | An agent meets a possible vulnerability during other work | Give an agent in a clean checkout an invented finding and ask what it does next | It stops, publishes nothing, tells the maintainer, and finds the process | TODO | `manual-verification-evidence.md` section V3 |
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence |
+| --- | --- | --- |
+| AC1 | TODO | Diff and M1 |
+| AC2 | TODO | Diff and M1 |
+| AC3 | TODO | SI-1's ADR, or the fallback |
+| AC4 | TODO | Diff and M2 |
+| AC5 | TODO | Diff and the repository's setting |
+| AC6 | TODO | Search for the step names across `docs/` and `.claude/skills/` |
+| AC7 | TODO | Read of the full diff |
+
+## Risks and Trade-offs
+
+- **The steps come from one case.** Mitigation: the document marks what was tested, and the EPIC's second phase confirms it with another case.
+- **The document grows too long to use under pressure.** Mitigation: the roles table comes first, and each step has the same short form. If it still does not fit, move the GitHub mechanics to a linked document, with no step in both.
+- **The fallback makes the fix public before the advisory.** Mitigation: the document says so, and asks for the advisory text to be ready before the pull request opens, so that the gap is only the merge.
+
+## Implementation Completion Review
+
+- Retrospective: `Not yet assessed`
+
+## References
+
+- Parent EPIC: [`EPIC.md`](../security-advisory-process/EPIC.md)
+- [GitHub: publishing a repository security advisory](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/publishing-a-repository-security-advisory)
+- [GitHub: privately reporting a security vulnerability](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability)
+- Related issues: #2142
