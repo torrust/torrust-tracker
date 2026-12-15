@@ -56,6 +56,8 @@ Round 3, on the head `docs(issues): [#1166] split the counters out of the draft 
 
 Round 4, on the head `docs(issues): [#1166] record the answer to question 7 of the draft EPIC`: CodeRabbit review 6356187068 (one inline thread, one finding, fixed). Three CodeRabbit reviews between rounds 3 and 4 (6351679556, 6351684344, 6351700762) have no body and only acknowledge replies of round 3; they have no row. The maintainer answered Question 7 before this round, so the text that F15 asked for was replaced by the answer.
 
+Round 5, on the head `docs(pr-reviews): [#1166] record the reply of review round 4 of PR 3276`: CodeRabbit review 6357969167 (one inline thread, one finding on the text added in round 4, fixed).
+
 Note of 2026-12-15: after both rounds, the maintainer split the counters out of the draft EPIC (recorded in the specification of #1166, "Later decision (2026-12-15)"). Three draft folders were renamed: `request-log-levels-si-7-http-request-metrics` is now `http-request-metrics`, `request-log-levels-si-8-close-out` is now `request-log-levels-si-6-close-out`, and `request-log-levels-si-6-refusal-counters` is now `request-refusal-counters`. Where a row below says SI-7 or SI-8, it means those two drafts under their names at review time; the paths in the verification commands are the current ones.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
@@ -77,6 +79,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 | F15 | review-finding:pr-3276-f15 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3276-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3276-f17 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3276-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -300,3 +303,16 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Resolution reference: docs(issues): [#1166] fix the finding of review round 4 of PR 3276
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4934813638
+
+### F18 - An expired key does not always give a zeroed scrape
+
+- PR number: 3276
+- Source review ID: 6357969167
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4934937571
+- Concern: The text of round 4 said that a scrape with an expired key gets zeroed data. With `private_mode.check_keys_expiration` set to `false`, authentication accepts the expired key and the scrape is a normal one.
+- Solution: Valid (`packages/tracker-core/src/authentication/service.rs:94-109`). The scope of SI-4 now says when an expired key is rejected, and AC6 speaks of a key that is rejected.
+- Current-tree verification: `grep -n 'check_keys_expiration' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` shows the scope entry.
+- Resolution reference: docs(issues): [#1166] fix the finding of review round 5 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: N/A

@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-4-http-tracker-and-health-check-access-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 17:07"
+last-updated-utc: "2026-12-15 18:52"
 semantic-links:
   skill-links:
     - create-issue
@@ -59,7 +59,7 @@ The runtime check also found row C5: the health check API probes the HTTP tracke
 - The `DEBUG` response line of the HTTP tracker says that the request was refused and why (Question 7 of the EPIC, answered yes on 2026-12-15). The reason is a value of a closed list, never the client's text; the specification lists the values and the field name. A refusal is built in four places: `failure_response` (`v1/handlers/mod.rs`) and the announce, scrape and key extractors (`v1/extractors/`). The specification says how the reason reaches the layer (for example a response extension).
 - A failure inside the tracker also goes through `failure_response`. It is not a refusal: its response line does not say "refused", and its `ERROR` line of rule 7 does not change.
 - The `DEBUG` record that SI-1 keeps for a whitelist refusal stays; the response line does not replace it. It is written in `tracker-core` for UDP and HTTP, and a scrape needs it: a scrape gives zeroed data for an info hash that is not whitelisted (`packages/tracker-core/src/scrape_handler.rs:170-190`) and succeeds, so no refusal reaches the response line. A refused HTTP announce then has both at `debug`.
-- A second scrape case has no line at any level: on a private tracker, an HTTP scrape with no key, or with a key that is unknown or expired, also succeeds with zeroed data (`packages/http-core/src/services/scrape.rs:109`). Its response line does not say "refused", because the reply is not an error. The specification proposes how this case is visible at `DEBUG` (for example a record where the key is checked).
+- A second scrape case has no line at any level: on a private tracker, an HTTP scrape with no key, or with a key that authentication rejects, also succeeds with zeroed data (`packages/http-core/src/services/scrape.rs:109`). Authentication rejects an unknown key, and an expired one unless `private_mode.check_keys_expiration` is `false`: then the expired key is accepted and the scrape is a normal one (`packages/tracker-core/src/authentication/service.rs:94-109`). Its response line does not say "refused", because the reply is not an error. The specification proposes how this case is visible at `DEBUG` (for example a record where the key is checked).
 - Find the tests that match an access line of these two servers (the specification of #1166 did not count them) and change them.
 - The entries in "Changes in 4.0.0".
 
@@ -142,6 +142,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. The request metrics are now the follow-up draft `http-request-metrics`.
 - 2026-12-15 16:54 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Question 7 of the EPIC: the `DEBUG` response line of the HTTP tracker gets the refusal and its reason. Added to the goal, the scope, task T5 (the documents are T6), AC5 and scenario M3.
 - 2026-12-15 17:07 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - Review round 4 of PR 3276 (finding F17): the whitelist record of SI-1 stays, because a scrape answered with zeroed data never reaches the response line as a refusal. Checking it found a second case, a scrape with a missing, unknown or expired key on a private tracker; it is now in the scope, task T5 and AC6.
+- 2026-12-15 18:52 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - Review round 5 of PR 3276 (finding F18): an expired key makes a scrape zeroed only when the tracker checks the expiration of keys (`private_mode.check_keys_expiration`). This corrects the entry of round 4.
 
 ## Acceptance Criteria
 
@@ -150,7 +151,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - [ ] AC3: A `5xx` that no handler classified writes exactly one `ERROR` record.
 - [ ] AC4: At `debug`, the request and response lines have the fields they have today.
 - [ ] AC5: At `debug`, the response line of a refused HTTP tracker request has its reason, a value of the closed list with nothing the client sent; the line of a good request, of a scrape answered with zeroed data and of a failure inside the tracker has none.
-- [ ] AC6: At `debug`, an HTTP scrape answered with zeroed data because of its key leaves a record that says so.
+- [ ] AC6: At `debug`, an HTTP scrape answered with zeroed data because it has no key or its key is rejected leaves a record that says so.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
