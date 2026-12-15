@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/request-log-levels/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-15 13:04"
+last-updated-utc: "2026-12-15 13:07"
 semantic-links:
   skill-links:
     - create-issue
@@ -222,6 +222,10 @@ The numbers are those of the first version of this draft, so that the answers ca
   defined, and they are not planned for 4.0.0. The draft recommended doing the contract and the
   counters together inside this EPIC; the maintainer chose the smaller scope to limit what enters
   4.0.0. See [Follow-up after this EPIC](#follow-up-after-this-epic).
+- **Question 5.** **Priority: is this EPIC in 4.0.0?** Answered on 2026-12-15, in the session of
+  issue #1166: **yes, it is in 4.0.0**, because it should be an easy change. The sub-issues keep
+  `p2`, with SI-1 to SI-3 first (the UDP flooding of case A9). The follow-up drafts stay at `p3`
+  and are after 4.0.0 (Question 1).
 
 ### Moved to the follow-up drafts
 
@@ -233,9 +237,6 @@ They are about the counters, so they are asked when those drafts are taken.
 
 ### Open
 
-- **Question 5.** **Priority.** Recommended: `p2` or higher for the whole EPIC, because it closes an abuse case
-  (A9), with SI-1 to SI-3 first. The follow-up drafts stay at `p3`. The drafts carry these values;
-  change them as you see fit.
 - **Question 6.** **The level of an access line of a public REST API route.** The health check of the REST API
   (the route the health check API probes) needs no token. By decision 5 only an authenticated
   request keeps `INFO`, so this line goes to `DEBUG`, which also removes the last two `INFO`
@@ -274,6 +275,7 @@ the model that produced them.
 - 2026-12-14 18:41 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 2 of PR 3276 (CodeRabbit, five findings, all fixed). One is a new inventory row, U11: a scrape writes one `ERROR` line per info hash that is not whitelisted. SI-1 covers it. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 - 2026-12-15 12:51 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer answered Open Question 1 in that session: the counters are split out of this EPIC and wait for the error-event contract; they are not planned for 4.0.0. Sub-issues SI-6 (refusal counters) and SI-7 (HTTP request metrics) became the follow-up drafts `request-refusal-counters` and `http-request-metrics`; the failed-send counter moved from SI-3 to the first; the close-out is SI-6 of 6 (it was SI-8); open questions 2, 3 and 4 moved with the drafts; the title lost "and count them". Questions 5, 6 and 7 are still open. - [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md#later-decision-2026-12-15-the-counters-are-split-out)
 - 2026-12-15 13:04 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - Review round 3 of PR 3276 (CodeRabbit, findings F12 to F16). The goal and AC1 name the exception of decision 5 (an authenticated REST API request keeps its `INFO` access records even when refused); the observability risk says that the reason of an HTTP tracker refusal reaches `DEBUG` only if Open Question 7 is answered yes. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
+- 2026-12-15 13:07 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Open Question 5 in that session: this EPIC is in 4.0.0 ("it should be an easy change"); the sub-issues keep `p2`. Questions 6 and 7 are still open.
 
 ## Acceptance Criteria
 

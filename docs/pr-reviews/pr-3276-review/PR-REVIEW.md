@@ -69,11 +69,11 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 | F9 | review-finding:pr-3276-f9 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3276-f10 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3276-f11 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
-| F12 | review-finding:pr-3276-f12 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F13 | review-finding:pr-3276-f13 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F14 | review-finding:pr-3276-f14 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F15 | review-finding:pr-3276-f15 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F16 | review-finding:pr-3276-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F12 | review-finding:pr-3276-f12 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3276-f13 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3276-f14 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3276-f15 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3276-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -231,7 +231,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'requests_aborted_total' docs/issues/drafts/request-log-levels-si-6-close-out/ISSUE.md` finds the scope item.
 - Resolution reference: docs(issues): [#1166] fix the five findings of review round 3 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4929880971
 
 ### F13 - Close-out M1 and AC1 forbid the INFO records that SI-5 requires
 
@@ -244,7 +244,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'step 5' docs/issues/drafts/request-log-levels-si-6-close-out/ISSUE.md` finds AC1 and M1.
 - Resolution reference: docs(issues): [#1166] fix the five findings of review round 3 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4929881401
 
 ### F14 - The EPIC goal and AC1 conflict with SI-5 for authenticated REST requests
 
@@ -257,7 +257,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'passed authentication' docs/issues/drafts/request-log-levels/EPIC.md` finds the goal and AC1.
 - Resolution reference: docs(issues): [#1166] fix the five findings of review round 3 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4929881866
 
 ### F15 - The EPIC says the data of every moved line is at DEBUG, but an HTTP refusal reason is not
 
@@ -270,7 +270,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'Open Question 7' docs/issues/drafts/request-log-levels/EPIC.md docs/issues/drafts/request-refusal-counters/ISSUE.md` finds the three places.
 - Resolution reference: docs(issues): [#1166] fix the five findings of review round 3 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4929882350
 
 ### F16 - AC6 of #1166 still asks for an EPIC sub-issue per missing metric
 
@@ -283,4 +283,4 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'AC6' docs/issues/open/1166-review-tracing-levels/ISSUE.md` shows the new text.
 - Resolution reference: docs(issues): [#1166] fix the five findings of review round 3 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4929882765
