@@ -111,7 +111,15 @@ has no `.await` in it (evidence V2). See [manual-verification-evidence.md](manua
 ### Out of Scope
 
 - The ordering of `TorrentAdded` against a concurrent `TorrentRemoved` (the event is sent after the
-  insert, not atomically with it). It is treated in the peerless-removal specification (AC4).
+  insert, not atomically with it). Between the insert and the send the swarm is empty, so the
+  cleanup can remove it and send `TorrentRemoved` before this announce sends `TorrentAdded`. The
+  recommended fix here (option A) only decides which announce sends; it does not close that window,
+  and neither does the retry loop of the peerless-removal fix, which re-checks only after the swarm
+  lock. AC4 of the peerless-removal specification orders the events of the *recreated* swarm, not
+  the earlier `TorrentAdded` of the removed one. The gauges still end right (one `+1` and one `-1`
+  per swarm), only the order of the two events differs. Whoever implements the peerless-removal fix
+  decides whether to close the window (for example by sending `TorrentAdded` under the swarm lock
+  while the entry is in the map) or to accept it; this specification does not.
 - Correcting a gauge that is already wrong in a running tracker: it is right after the restart
   that deploys the fix.
 - Changing the shape of `Event::TorrentAdded`.
@@ -158,7 +166,8 @@ fixes change the same branch, so:
 
 - **Interface:** no public signature changes.
 - **Invariants:** for one swarm there is exactly one `TorrentAdded`, sent by the call that put its
-  handle in the map; `TorrentAdded` is only sent for a swarm that was in the map when it was sent.
+  handle in the map. Whether that swarm is still in the map when the event is sent is **not**
+  guaranteed by this fix (see "Out of Scope"): there is a window between the insert and the send.
 - **Lock order:** unchanged; the comparison is on two `Arc` pointers and needs no lock.
 - **Design-review checkpoint:** after the regression test is green, check the retry loop of the
   peerless-removal fix (if it has landed) for a path that sends the event twice for one handle.
@@ -185,8 +194,11 @@ The unit test then plays the loser: it inserts a swarm for the info-hash directl
 or the map), calls the private method as the announce that had seen no swarm, and asserts with a
 recording sender that **no** `TorrentAdded` was sent and that the peer is in the swarm that was
 already there. A second test plays the winner (empty map) and asserts exactly one `TorrentAdded`.
-The gauge is guarded by replaying the recorded events into a `Repository` and reading
-`swarm_coordination_registry_torrents_total` (the helper of evidence V1).
+The gauge test runs the winner first and then the loser through the same private method with one
+recording sender (pre-seeding the swarm with `Registry::insert` sends no event, so the loser alone
+would replay an empty list and prove nothing). It replays the recorded events into a `Repository`
+and reads `swarm_coordination_registry_torrents_total` (the helper of evidence V1): one swarm, gauge
+one.
 
 The real-threads test of evidence V1 is not maintained (it is not deterministic); its code stays in
 the evidence file so the final recheck (M2) can run it again. The tests are written with the
@@ -234,6 +246,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 - 2026-12-15 07:51 UTC - Claude Code (Claude Sonnet 5.5) - Draft written. The suspicion recorded as out of scope in the peerless-removal specification was confirmed: reproduced with real threads on `torrust/develop` at `9461d90fe`; a held interleaving is not possible at the registry boundary. All temporary code was reverted; this pull request changes only documents. - [evidence](manual-verification-evidence.md)
 - 2026-12-15 12:39 UTC - Claude Code (Claude Sonnet 5.5) - GitHub issue #3293 created by the maintainer; the specification moved to `docs/issues/open/` with status `planned`.
+- 2026-12-15 12:49 UTC - Claude Code (Claude Sonnet 5.5) - Review round 1 (CodeRabbit): the invariant no longer claims the swarm is in the map when the event is sent, and the insert-to-send window is named in Out of Scope with its owner; AC3 and the test strategy record the winner's event too; M3 uses the registered counter name.
 
 ## Acceptance Criteria
 
@@ -241,8 +254,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
       `get_or_insert` (the loser of the regression test), no `TorrentAdded` is sent and the peer is
       added to the swarm that is in the map.
 - [ ] AC2: An announce that inserts the swarm sends exactly one `TorrentAdded` (the winner test).
-- [ ] AC3: The events of the loser test replayed into the statistics repository leave
-      `swarm_coordination_registry_torrents_total` equal to the number of swarms the registry holds.
+- [ ] AC3: The events of the winner and the loser, recorded by one sender in the same test and
+      replayed into the statistics repository, leave `swarm_coordination_registry_torrents_total`
+      equal to the number of swarms the registry holds (one).
 - [ ] AC4: The loser test fails on the code before the fix and passes after it; both runs are in the
       evidence file.
 - [ ] AC5: The real-threads test of evidence V1, run on the fixed code, reports zero extra
@@ -271,7 +285,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1  | Reproduce the bug before the fix | The temporary test of the evidence file, `cargo test -p torrust-tracker-swarm-coordination-registry stress_double -- --nocapture` | More `TorrentAdded` events than swarms in some runs; gauge above the swarms | DONE | `manual-verification-evidence.md` section V1 |
 | M2  | Final like-for-like recheck after the fix | The same temporary test on the fixed code, several runs | Zero extra events; gauge equals the swarms held | TODO | `manual-verification-evidence.md` section V3 |
-| M3  | First announce still works on a running tracker | Start the tracker, announce a new torrent, read the metrics endpoint | `swarm_coordination_registry_torrents_total` is 1 and `torrents_added_total` is 1 | TODO | `manual-verification-evidence.md` section V4 |
+| M3  | First announce still works on a running tracker | Start the tracker, announce a new torrent, read the metrics endpoint | `swarm_coordination_registry_torrents_total` is 1 and `swarm_coordination_registry_torrents_added_total` is 1 | TODO | `manual-verification-evidence.md` section V4 |
 
 Notes:
 
