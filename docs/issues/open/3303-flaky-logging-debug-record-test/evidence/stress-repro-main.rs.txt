@@ -1,0 +1,39 @@
+use std::sync::{Arc, Mutex, atomic::{AtomicUsize, Ordering}};
+use tracing::level_filters::LevelFilter;
+use tracing_subscriber::{fmt, layer::SubscriberExt, reload, Layer};
+
+#[derive(Clone, Default)]
+struct Sink(Arc<Mutex<Vec<u8>>>);
+impl std::io::Write for Sink {
+    fn write(&mut self, b: &[u8]) -> std::io::Result<usize> { self.0.lock().unwrap().extend_from_slice(b); Ok(b.len()) }
+    fn flush(&mut self) -> std::io::Result<()> { Ok(()) }
+}
+
+fn main() {
+    let misses = Arc::new(AtomicUsize::new(0));
+    let stale = Arc::new(AtomicUsize::new(0));
+    let total = Arc::new(AtomicUsize::new(0));
+    let hs: Vec<_> = (0..16).map(|k| {
+        let (m, s, t) = (misses.clone(), stale.clone(), total.clone());
+        std::thread::spawn(move || {
+            for _ in 0..20000 {
+                static L: Mutex<()> = Mutex::new(()); let _g = L.lock().unwrap(); let sink = Sink::default();
+                let s2 = sink.clone();
+                let (lvl, handle) = reload::Layer::new(LevelFilter::INFO);
+                let sub = tracing_subscriber::registry().with(lvl).with(fmt::layer().with_writer(move || s2.clone()).boxed());
+                tracing::subscriber::with_default(sub, || {
+                    if k % 2 == 1 { handle.reload(if k % 4 == 1 { LevelFilter::OFF } else { LevelFilter::ERROR }).unwrap(); tracing::error!("e"); tracing::info!("i"); drop(sink.0.lock().unwrap().drain(..)); handle.reload(LevelFilter::DEBUG).unwrap(); } else { handle.reload(LevelFilter::DEBUG).unwrap(); }
+                    let current = LevelFilter::current();
+                    tracing::debug!("a debug record");
+                    if sink.0.lock().unwrap().is_empty() {
+                        m.fetch_add(1, Ordering::Relaxed);
+                        if current < LevelFilter::DEBUG { s.fetch_add(1, Ordering::Relaxed); }
+                    }
+                });
+                t.fetch_add(1, Ordering::Relaxed);
+            }
+        })
+    }).collect();
+    for h in hs { h.join().unwrap(); }
+    println!("total={} misses={} of which global max level was below DEBUG at the call: {}", total.load(Ordering::Relaxed), misses.load(Ordering::Relaxed), stale.load(Ordering::Relaxed));
+}
