@@ -9,7 +9,7 @@ github-issue: 3192
 spec-path: docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md
 branch: "3192-1347-add-tests-http-protocol-announce-parsing"
 related-pr: null
-last-updated-utc: "2026-12-15 14:10"
+last-updated-utc: "2026-12-15 17:16"
 semantic-links:
   skill-links:
     - create-issue
@@ -386,6 +386,7 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 - 2026-12-15 07:41 UTC - Claude Code (Opus 5.5) - Wrote the `percent-encoding.md` record (ledger row 3); it waits for gate 1 with three questions: replace the planned `quickcheck` round trip by two exhaustive tests over all 256 byte values (the encoding is per byte and the round trip alone misses an encoder that leaves `&`, `#`, `=` or `+` raw); pin `+` as the byte `0x2b` in a peer id (a mutant that reads it as a space survives the whole package); pin the encoder's escape set. Measured on a discarded prototype: 16 mutants, three (`NotEnoughBytes` count, `TooManyBytes` count, `+` in a peer id) survive the whole package today.
 - 2026-12-15 14:07 UTC - Claude Code (Opus 5.5) - The maintainer approved the `percent-encoding.md` record (gate 1) with all three recommendations. Applied: the two `is_err()` tests became length `rstest`s that assert the variant and the peer id's `actual` count, `+` is pinned as `0x2b` in both decoders, and two exhaustive tests cover every byte value (round trip; the encoder's escape set). No `quickcheck` property in this file, no dependency change. 16 mutants run: all killed but one equivalent; three that survived the whole package are now killed. Waiting for the completed-file review (gate 2).
 - 2026-12-15 14:10 UTC - Claude Code (Opus 5.5) - The maintainer approved the completed `percent_encoding.rs` result (gate 2); committed as its per-file commit. Ledger rows 1 (parse side), 2 and 3 are done. Next: close slice S1 (measurement, EPIC and slice tables), push and open the S1 PR.
+- 2026-12-15 17:16 UTC - Claude Code (Opus 5.5) - Closed slice S1. Rebased on `torrust/develop` and re-measured: unit-only (= aggregate) lines 88.14% (1,724 / 1,956), regions 88.92%, functions 85.48%, 224 unit tests (baseline 81.40%, 81.48%, 78.07%, 97 tests). `coverage-evidence.md` and both EPIC coverage tables carry the values. Next: push and open the S1 PR.
 
 ## Open Design Questions
 
