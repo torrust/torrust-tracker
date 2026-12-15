@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/bep-21-partial-seeds/ISSUE.md
 branch: "bep-21-partial-seeds-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 14:29"
+last-updated-utc: "2026-12-15 12:41"
 semantic-links:
   skill-links:
     - create-issue
@@ -20,6 +20,7 @@ semantic-links:
     - docs/issues/drafts/bep-21-partial-seeds/external-evidence.md
     - docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md
     - docs/issues/open/3205-announce-event-paused-bep-21/external-evidence.md
+    - docs/issues/open/3290-registry-peerless-removal-loses-announced-peer/ISSUE.md
     - docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md
     - docs/adrs/20260527175600_keep_protocol_and_domain_types_decoupled.md
     - packages/primitives/src/announce.rs
@@ -220,8 +221,8 @@ Details under 2A:
   [decoupling ADR](../../../adrs/20260527175600_keep_protocol_and_domain_types_decoupled.md)); it
   gains the field too. Its `File` type, which reads a reply, gains an **optional** `downloaders`,
   because every other tracker omits it.
-- The new field breaks the public API of the `primitives` and `http-protocol` crates. It should
-  land before 4.0.0.
+- The new field breaks the public API of the `primitives` and `http-protocol` crates. It lands in
+  4.0.0 (see the Decision History).
 
 ### 3. UDP scrape
 
@@ -352,6 +353,8 @@ row's "reconsider when" already says so.
 | 2023-02-15 to 2026-12-09 | See the Decision History of issue #3205 | The tracker refused `paused` and event 4. Never a decision about BEP 21 | Not recorded | |
 | 2026-12-14 | The maintainer, in the session of issue #3205 (recorded by pull request #3260) | The tracker implements BEP 21. The refusal is fixed in #3205 (both values become a regular announce); the rest of BEP 21 is a separate feature issue | He judges BEP 21 important. The bug goes first; the feature has design questions of its own | First decision about BEP 21 |
 | 2026-12-14 | This specification | Proposed, not decided: 1A, 2A, 3A, 4B, 5A, 6A, one new ADR, 9A | See "Design questions for the maintainer" | Waits for the maintainer |
+| 2026-12-14 | The maintainer, in the session that wrote this specification | The feature is included in release 4.0.0. `AnnounceEvent` and `SwarmMetadata` are not marked `#[non_exhaustive]` | The new variant and the new field break the public API of `primitives`; without `#[non_exhaustive]` they would otherwise wait for the next major version | It replaced his first thought, the same day, to implement it after 4.0.0 |
+| 2026-12-15 | The maintainer, in the same session | This specification links the swarm-removal bug (issue #3290) before it is merged | The bug is confirmed and T9 depends on its fix | |
 
 What would change these decisions later, and where to record it:
 
@@ -419,15 +422,15 @@ Design constraints, under the recommended options:
   carry the peers. The metric of question 4 is derived from them; no new event is expected. If
   one is needed, it follows
   [Events Are Objective Facts](../../../adrs/20260727000000_events_are_objective_facts.md).
-- The gauge must not stay too high when a swarm is removed. Read from the code, not reproduced:
-  `Registry::remove_peerless_torrents` checks that a swarm is empty under its lock, releases the
-  lock and then removes the swarm, and sends only `TorrentRemoved`. An announce that lands between
-  the check and the removal sends `PeerAdded` for a peer that is then dropped with the swarm and
-  never gets a `PeerRemoved`. The existing `peer_role` gauges are exposed to the same ordering
-  today; it is not introduced by this feature. T9 does not add a second copy of the weakness
-  without saying so: it first confirms or refutes the ordering with a test. If it is real, it is
-  an existing bug with its own specification, fixed before T9, and the new gauge relies on that
-  fix. No new event is added for it here.
+- The gauge must not stay too high when a swarm is removed. This is a confirmed bug of today's
+  code, issue #3290 ([specification](../../open/3290-registry-peerless-removal-loses-announced-peer/ISSUE.md)), reproduced there with tests at the registry boundary:
+  `Registry::remove_peerless_torrents` and an announce do not exclude each other. The announce
+  only has to take the swarm's entry from the map before the cleanup removes it; it can add its
+  peer before or after the removal. It then sends `PeerAdded` for a peer that is dropped with the
+  swarm and never gets a `PeerRemoved`. The existing `peer_role` gauges are exposed to it today;
+  it is not introduced by this feature. Removing the swarm under its lock alone does not fix it
+  (tried in #3290). T9 depends on the fix of #3290: the new gauge is added after it and relies on
+  it. No new event is added for it here.
 
 ## Design and Ownership Review
 
@@ -466,7 +469,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T6  | TODO | HTTP scrape reply | `downloaders` in the reply type and in the bencoded body (key order: `complete`, `downloaded`, `downloaders`, `incomplete`); optional `downloaders` in `File`. Unit tests of the encoding and of reading a reply with and without the key; a contract test against a running server. | T5 | `cargo test -p torrust-tracker-http-protocol -p torrust-tracker-http-core -p torrust-tracker-axum-http-server` |
 | T7  | TODO | UDP scrape reply stays as it is | A contract test: with a partial seed in the swarm, the UDP reply is 12 bytes per torrent and `leechers` counts the partial seed. `tests/scrape/protocol_parity.rs` gains a partial seed and still compares the three shared numbers. | T5 | `cargo test -p torrust-tracker-udp-server`; `cargo test --test scrape-protocol-parity` |
 | T8  | TODO | REST API | `partial_seeds` in the torrent resource, the torrent list and the global stats (JSON and Prometheus forms). The peer `event` documents the value `Paused`. | T4 | `cargo test -p torrust-tracker-rest-api-protocol -p torrust-tracker-axum-rest-api-server` and the REST API contract tests |
-| T9  | TODO | Metric | The partial-seed gauge, moved by the swarm events. Unit tests of the handler for add, update in both directions and removal. First a test that confirms or refutes the swarm-removal ordering described in the design constraints; if it is real, T9 waits for its fix. | T4; the swarm-removal fix if the ordering is real | `cargo test -p torrust-tracker-swarm-coordination-registry`; the metric is in the metrics endpoint |
+| T9  | TODO | Metric | The partial-seed gauge, moved by the swarm events. Unit tests of the handler for add, update in both directions and removal. T9 waits for the fix of the swarm-removal bug (issue #3290, see the design constraints). | T4; the fix of issue #3290 | `cargo test -p torrust-tracker-swarm-coordination-registry`; the metric is in the metrics endpoint |
 | T10 | TODO | Documents | Rustdoc of the changed types; `axum-http-server` crate docs (announce `event`, scrape reply); README list of BEPs; `torrust-tracker-client` output shows `downloaders` when present. | T6, T8 | `cargo doc` builds for the packages; `linter all` |
 | T11 | TODO | Amend the #2842 ADR | The inventory row, the register row and the Amendments line of question 7. | T2, T5 | `linter all`; maintainer review |
 | T12 | TODO | Real-client capture | Scenarios M2 to M5 in containers, recorded in `manual-verification-evidence.md` with the images, their digests and the client versions. | T6, T8, T9; the maintainer's permission to pull and run the images | The evidence file has the sections with the observed output |
@@ -525,6 +528,7 @@ the push and the pull request. The earlier local commits stay as they are.
 - 2026-12-14 14:19 UTC - Claude Code (Claude Fable 5.2) - Review round 1 of the spec pull request (CodeRabbit, four findings): T3 names the exhaustive matches it must update and checks the whole workspace; the capture setup says how the announces are observed (debug level and a packet capture); the commit points say where the maintainer review comes; the possible stale gauge after a swarm removal is recorded as a constraint, a risk and an unverified point, and T9 tests it first. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 - 2026-12-14 14:23 UTC - Claude Code (Claude Fable 5.2) - Added design question 9 after a note from the session of issue #3205: over UDP `paused` becomes no event in two places, the `udp-protocol` conversion and `peer_builder::from_request`. Checked against `packages/udp-protocol/src/announce.rs` and `packages/udp-core/src/peer_builder.rs` on `develop` at `a28fcedd8`. The background, the design constraints and T5 now say so.
 - 2026-12-14 14:29 UTC - Claude Code (Claude Fable 5.2) - Review round 2 (CodeRabbit, one re-raised finding): the final increment of each pull request is committed only after the maintainer review. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
+- 2026-12-15 12:41 UTC - Claude Code (Claude Fable 5.2) - Update to the 14:19 entry: the swarm-removal ordering is no longer a possible bug. Issue #3290 confirmed and reproduced it; the constraint, the risk, T9 and the unverified list now say so, and T9 depends on its fix. Recorded the maintainer's decision that the feature is included in 4.0.0 without `#[non_exhaustive]`. - [issue #3290](../../open/3290-registry-peerless-removal-loses-announced-peer/ISSUE.md)
 
 ## Acceptance Criteria
 
@@ -656,10 +660,10 @@ Notes:
   `left`. No new kind of trust is added.
 - **Public API changes.** `AnnounceEvent` and `SwarmMetadata` are public types of a published
   crate; the new variant and field break exhaustive matches and struct literals downstream.
-  Mitigation: land before 4.0.0.
-- **A swarm removed while a peer is added may leave the peer gauges too high.** Read from the
-  cleanup code, not reproduced; it would affect the existing `peer_role` gauges too. Mitigation:
-  T9 tests it first, and a real defect is fixed in its own issue before the new gauge is added.
+  Mitigation: the feature lands in 4.0.0 (decided, see the Decision History).
+- **A swarm removed while a peer is added leaves the peer gauges too high.** Confirmed and
+  reproduced in issue #3290; it affects the existing `peer_role` gauges too. Mitigation: T9
+  depends on the fix of #3290. If that fix is late, T9 is late, and with it the 4.0.0 target.
 - **Order with issue #3205.** Starting before #3205 is merged would mean changing code that does
   not exist yet. Mitigation: T2 and T5 depend on it explicitly.
 
@@ -693,8 +697,8 @@ The nine design questions above, with these recommendations:
 - Whether any index site or tool reads `downloaders`.
 - What other trackers do with the peer list for upload-only peers (question 5).
 - Older libtorrent branches and Transmission release tags, for the reading of `downloaders`.
-- Whether cleanup can remove a swarm that an announce has just added a peer to, leaving the peer
-  gauges too high. It is read from `Registry::remove_peerless_torrents` and not reproduced.
+- The swarm-removal bug on a running tracker. Issue #3290 reproduced it with tests at the
+  registry boundary, not from outside the process.
 - What the tracker logs for an HTTP announce at `DEBUG`.
 - Issue #3205's implementation: it does not exist yet, so the exact code this issue changes is
   known from its specification only.
