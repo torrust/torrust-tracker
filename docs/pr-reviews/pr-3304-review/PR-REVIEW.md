@@ -46,10 +46,10 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 635
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3304-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3304-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3304-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3304-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3304-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3304-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3304-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3304-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -64,7 +64,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 635
 - Current-tree verification: Read Cargo.lock lines 5559-5561 (tracing-core 0.1.36); grep of the issue folder for 0.1.37 and "all 41" shows only the labelled earlier-run note.
 - Resolution reference: docs(issues): [#3303] fix the reproduction pin and the verification steps
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3304#discussion_r4935568063
 
 ### F2 - Cover the span tests with the shared lock
 
@@ -77,7 +77,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 635
 - Current-tree verification: grep with_default src/bootstrap/logging.rs shows two calls (lines 343 and 565); ISSUE.md In Scope names both.
 - Resolution reference: docs(issues): [#3303] fix the reproduction pin and the verification steps
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3304#discussion_r4935568523
 
 ### F3 - Provide the whole-binary verification steps
 
@@ -90,7 +90,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 635
 - Current-tree verification: Read V2 in manual-verification-evidence.md and the M1 to M3 rows of ISSUE.md: M2 and M3 reference the V2 procedure for both feature sets.
 - Resolution reference: docs(issues): [#3303] fix the reproduction pin and the verification steps
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3304#discussion_r4935568955
 
 ### F4 - Document how to run the unlocked variant
 
@@ -103,7 +103,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 635
 - Current-tree verification: Read evidence/stress-repro-main.rs.txt (lock guarded by std::env::var_os("WITH_LOCK")) and V1 step 3.
 - Resolution reference: docs(issues): [#3303] fix the reproduction pin and the verification steps
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3304#discussion_r4935569403
 
 ## Processing Log
 
