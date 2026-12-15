@@ -3,7 +3,7 @@ name: watch-pull-request-checks
 description: Wait for a pull request's CI checks to finish with gh pr checks, then read which failed. Use when you need to know whether CI passed after pushing to a PR.
 metadata:
   author: torrust
-  version: "1.1"
+  version: "1.2"
   semantic-links:
     related-artifacts:
       - .claude/skills/wait-for-pr-review/SKILL.md
@@ -151,9 +151,14 @@ gh run list --repo torrust/torrust-tracker --branch <branch> --limit 5 \
   --json headSha,conclusion --jq '.[] | select(.conclusion == "action_required") | .headSha'
 ```
 
-Do not push an empty commit or re-run jobs to get around it. Ask a maintainer to use "Approve and run
-workflows" on the pull request, say which head commit is waiting, and watch the checks again once
-they approve. Every new push can need a new approval, so batch fixes into one push where possible.
+Do not push an empty commit or re-run jobs to get around it. A maintainer approves the runs with
+"Approve and run workflows" on the pull request; you cannot. Do not stop for it, and do not ask a
+question that blocks your work: keep waiting for the checks, and for reviews when you run the review
+loop. Some maintainers approve runs with their own automation, so give it a few minutes first. If the
+runs of a head commit still wait after that, tell the contributor once for that head commit, in a
+plain statement that asks for no answer, which commit waits, and go on waiting. The loop in
+[Review-Service Check Runs](#review-service-check-runs) does this waiting. Every new push can need a
+new approval, so batch fixes into one push where possible.
 
 ## When a Check Fails
 
