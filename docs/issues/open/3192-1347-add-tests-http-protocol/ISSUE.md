@@ -9,7 +9,7 @@ github-issue: 3192
 spec-path: docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md
 branch: "3192-1347-add-tests-http-protocol-announce-parsing"
 related-pr: null
-last-updated-utc: "2026-12-15 17:16"
+last-updated-utc: "2026-12-15 17:22"
 semantic-links:
   skill-links:
     - create-issue
@@ -278,7 +278,7 @@ for the maintainer's approval (Q6), ordered by risk: untrusted-input parsing fir
 | Slice | Content | Ledger rows | Branch | PR | Status |
 | --- | --- | --- | --- | --- | --- |
 | S0 | This specification and the T1 evidence. After the issue exists, its row is added to the EPIC's subissue table and to its Package Coverage Tracking tables (the move to `docs/issues/open/` is `create-issue` step 4) | - | `1347-add-tests-http-protocol-spec`, then `3192-1347-add-tests-http-protocol-spec` (the move to `open/`) | #3161 (merged), then #3193 (merged) | DONE |
-| S1 | T2, then the announce parsing path: `requests/announce.rs` (the parse side, `PeerIp`, `Event`, `Compact`, `NumberOfBytes`, the `failure reason` conversions), `query.rs`, `percent_encoding.rs`, and the decided F5 values as accepted (a leading `+`, leading zeros, `+` in an info-hash). Property tests: parsers never panic; percent round trip. | 1-3 | `3192-1347-add-tests-http-protocol-announce-parsing` | [To be assigned] | IN_PROGRESS |
+| S1 | T2, then the announce parsing path: `requests/announce.rs` (the parse side, `PeerIp`, `Event`, `Compact`, `NumberOfBytes`, the `failure reason` conversions), `query.rs`, `percent_encoding.rs`, and the decided F5 values as accepted (a leading `+`, leading zeros, `+` in an info-hash). Property tests: parsers never panic; percent round trip. | 1-3 | `3192-1347-add-tests-http-protocol-announce-parsing` | [#3300](https://github.com/torrust/torrust-tracker/pull/3300) | IN_PROGRESS |
 | S2 | The scrape parser and the client-side request builders: `requests/scrape.rs` (cap, errors), `requests/scrape_builder.rs` (0 tests), `AnnounceBuilder` and `Display for Announce`. Property: announce round trip. | 4-5 | `3192-1347-add-tests-http-protocol-scrape-and-builders` | [To be assigned] | TODO |
 | S3 | Responses: `responses/announce/encoding.rs`, `deserialization.rs` and `data.rs`, `responses/scrape/*`, `responses/error.rs`. Property: compact encode and decode round trip, length law. | 6-12 | `3192-1347-add-tests-http-protocol-responses` | [To be assigned] | TODO |
 | S4 | `services/peer_ip_resolver.rs`, no-change decisions for the covered and wiring files, then T4 (mutation); updates the EPIC tables with the interim figures | 13-15 | `3192-1347-add-tests-http-protocol-resolver` | [To be assigned] | TODO |
@@ -387,6 +387,7 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 - 2026-12-15 14:07 UTC - Claude Code (Opus 5.5) - The maintainer approved the `percent-encoding.md` record (gate 1) with all three recommendations. Applied: the two `is_err()` tests became length `rstest`s that assert the variant and the peer id's `actual` count, `+` is pinned as `0x2b` in both decoders, and two exhaustive tests cover every byte value (round trip; the encoder's escape set). No `quickcheck` property in this file, no dependency change. 16 mutants run: all killed but one equivalent; three that survived the whole package are now killed. Waiting for the completed-file review (gate 2).
 - 2026-12-15 14:10 UTC - Claude Code (Opus 5.5) - The maintainer approved the completed `percent_encoding.rs` result (gate 2); committed as its per-file commit. Ledger rows 1 (parse side), 2 and 3 are done. Next: close slice S1 (measurement, EPIC and slice tables), push and open the S1 PR.
 - 2026-12-15 17:16 UTC - Claude Code (Opus 5.5) - Closed slice S1. Rebased on `torrust/develop` and re-measured: unit-only (= aggregate) lines 88.14% (1,724 / 1,956), regions 88.92%, functions 85.48%, 224 unit tests (baseline 81.40%, 81.48%, 78.07%, 97 tests). `coverage-evidence.md` and both EPIC coverage tables carry the values. Next: push and open the S1 PR.
+- 2026-12-15 17:22 UTC - Claude Code (Opus 5.5) - Opened the S1 PR #3300 (`test(http-protocol): [#3192] cover the announce query parser`) from the pushed branch, rebased on `torrust/develop`. The review loop follows.
 
 ## Open Design Questions
 
