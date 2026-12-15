@@ -3,7 +3,7 @@ name: process-pr-review
 description: "Process every pull-request review finding, from any reviewer, person or bot: fix, reply, record. Use when addressing PR review feedback, even after merge or on a replaced PR."
 metadata:
   author: torrust
-  version: "1.12"
+  version: "1.13"
   semantic-links:
     related-artifacts:
       - docs/issues/closed/2219-2003-unify-pr-review-processing/ISSUE.md
@@ -108,13 +108,15 @@ A row's reply URL exists only after replying: create the record, reply, then fil
    superseded, or no-change thread, reply exactly `Superseded by <FindingId>:
 <reason>.`, record `Disposition=NO_ACTION` and `Thread state=SUPERSEDED`, then
    resolve it. In a post-merge review, record `NO_ACTION` only when the
-   maintainer has approved declining the follow-up work. If the current identity
-   cannot resolve the thread (`viewerCanResolve` is `false`, as for a contributor
-   without write access who is not the PR author), still reply, keep the
-   disposition established from the current tree (`FIXED`, `NO_ACTION`,
-   `SUPERSEDED`, or `FOLLOW_UP`), set only `Thread state=OPEN`, and leave the
-   resolution to the reviewer or PR author. Permission says nothing about whether
-   the concern was fixed. A general PR comment never replaces the per-thread reply.
+   maintainer has approved declining the follow-up work. Read `isResolved`
+   first: a resolved thread is never `OPEN`, and GitHub also returns
+   `viewerCanResolve=false` for it. If the thread is unresolved and the current
+   identity cannot resolve it (`isResolved` and `viewerCanResolve` are both
+   `false`, as for a contributor without write access who is not the PR author),
+   still reply, keep the disposition established from the current tree (`FIXED`,
+   `NO_ACTION`, `SUPERSEDED`, or `FOLLOW_UP`), set only `Thread state=OPEN`, and
+   leave the resolution to the reviewer or PR author. Permission says nothing
+   about whether the concern was fixed. A general PR comment never replaces the per-thread reply.
 8. **Consolidate review bodies.** A PR conversation response may cover multiple
    review rounds only when it names every review ID and every finding ID with its
    disposition and resolution reference. Store its durable URL in each related
