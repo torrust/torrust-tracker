@@ -1,0 +1,61 @@
+name: Platform Behaviour
+
+# skill-link: implement-workflow
+# Tests of behaviour that differs by platform. `os-compatibility.yaml` answers "does it build on
+# each OS and toolchain"; this workflow answers "does behaviour specific to one platform hold".
+# One job per platform, added when the first test for that platform exists. Each job runs only the
+# tests of its platform: for Windows, the `platform_windows` modules, which are compiled on
+# Windows only.
+# spec: docs/issues/drafts/udp-receive-loop-windows-recv-error/ISSUE.md
+
+# Path policy: skip this workflow when every changed file is documentation.
+on:
+  push:
+    paths-ignore:
+      - "**/*.md"
+      - "project-words.txt"
+  pull_request:
+    paths-ignore:
+      - "**/*.md"
+      - "project-words.txt"
+  workflow_dispatch:
+
+# A new push to a pull request cancels the older head's run (same expression as os-compatibility.yaml).
+concurrency:
+  group: >-
+    ${{ github.workflow }}-${{ github.event_name == 'pull_request' &&
+    format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    name: Windows behaviour
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      - id: setup
+        name: Setup Toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+
+      - id: sccache
+        name: Install sccache (GHA backend)
+        uses: mozilla-actions/sccache-action@v0.0.11
+
+      - id: enable-sccache
+        name: Enable sccache
+        uses: ./.github/actions/enable-sccache
+
+      - name: Run the Windows-specific UDP server tests
+        run: cargo test -p torrust-tracker-udp-server --test integration platform_windows -- --nocapture

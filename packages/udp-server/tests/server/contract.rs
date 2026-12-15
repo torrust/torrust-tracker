@@ -13,13 +13,13 @@ use torrust_tracker_udp_protocol::{ConnectRequest, ConnectionId, MAX_PACKET_SIZE
 
 use crate::server::asserts::get_error_response_message;
 
-const DEFAULT_UDP_TIMEOUT: Duration = Duration::from_secs(5);
+pub const DEFAULT_UDP_TIMEOUT: Duration = Duration::from_secs(5);
 
 const fn empty_udp_datagram() -> [u8; MAX_PACKET_SIZE] {
     [0; MAX_PACKET_SIZE]
 }
 
-async fn start_ephemeral_udp_tracker() -> torrust_tracker_udp_server::testing::environment::Started {
+pub async fn start_ephemeral_udp_tracker() -> torrust_tracker_udp_server::testing::environment::Started {
     let configuration = configuration::ephemeral();
     let core_config = Arc::new(configuration.core.clone());
     let udp_tracker_config = Arc::new(
@@ -32,7 +32,7 @@ async fn start_ephemeral_udp_tracker() -> torrust_tracker_udp_server::testing::e
     torrust_tracker_udp_server::testing::environment::Started::new(&core_config, &udp_tracker_config).await
 }
 
-async fn send_connection_request(transaction_id: TransactionId, client: &UdpTrackerClient) -> ConnectionId {
+pub async fn send_connection_request(transaction_id: TransactionId, client: &UdpTrackerClient) -> ConnectionId {
     let connect_request = ConnectRequest { transaction_id };
 
     match client.send(connect_request.into()).await {
@@ -549,7 +549,7 @@ mod receiving_an_scrape_request {
 
     use torrust_tracker_client::udp::client::UdpTrackerClient;
     use torrust_tracker_test_helpers::{configuration, logging};
-    use torrust_tracker_udp_protocol::{ConnectionId, InfoHash, Response, ScrapeRequest, TransactionId};
+    use torrust_tracker_udp_protocol::{ConnectionId, InfoHash, ScrapeRequest, TransactionId};
 
     use super::DEFAULT_UDP_TIMEOUT;
     use crate::server::asserts::is_scrape_response;
@@ -603,8 +603,16 @@ mod receiving_an_scrape_request {
     /// in one packet. The receive buffer and the parser cap both truncate here;
     /// the `handle_packet` unit test isolates the parser cap. See
     /// `docs/adrs/20261005124222_cap_scrape_info_hashes_per_protocol.md`.
+    ///
+    /// Linux and macOS only: they cut a datagram larger than the receive buffer to the buffer.
+    /// Windows refuses it (`WSAEMSGSIZE`) and the server drops it, so no reply comes. That case is
+    /// covered by the `platform_windows` tests.
+    #[cfg(not(windows))]
     #[tokio::test]
     async fn should_return_only_the_first_74_torrent_stats_when_the_request_has_75_info_hashes() {
+        // Imported here: the test is not compiled on Windows, where nothing else in this module uses it.
+        use torrust_tracker_udp_protocol::Response;
+
         logging::setup();
 
         // Arrange

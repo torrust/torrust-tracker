@@ -37,6 +37,7 @@ Dijke
 Dmqcd
 Dockerfiles
 EADDRINUSE
+EINTR
 EINVAL
 ESRCH
 ETIMEDOUT
@@ -47,6 +48,7 @@ Falkenstein
 Freebox
 Frigyes
 Frostegård
+GHSA
 Garnham
 Gibibytes
 Gloaguen
@@ -151,6 +153,8 @@ Vitaly
 Vuze
 WEBUI
 WHATWG
+WSAECONNRESET
+WSAEMSGSIZE
 Weidendorfer
 Werror
 Winsock

@@ -1,0 +1,6 @@
+Windows behaviour	Run the Windows-specific UDP server tests	﻿2026-12-15T12:33:50.5390022Z ##[group]Run cargo test -p torrust-tracker-udp-server --test integration platform_windows -- --nocapture
+Windows behaviour	Run the Windows-specific UDP server tests	2026-12-15T12:33:50.5391089Z cargo test -p torrust-tracker-udp-server --test integration platform_windows -- --nocapture
+Windows behaviour	Run the Windows-specific UDP server tests	2026-12-15T12:37:39.9412135Z     Finished `test` profile [optimized + debuginfo] target(s) in 3m 47s
+Windows behaviour	Run the Windows-specific UDP server tests	2026-12-15T12:37:41.1209212Z running 1 test
+Windows behaviour	Run the Windows-specific UDP server tests	2026-12-15T12:37:41.1354209Z test server::platform_windows::should_keep_answering_after_receiving_a_datagram_larger_than_the_receive_buffer ... ok
+Windows behaviour	Run the Windows-specific UDP server tests	2026-12-15T12:37:41.1356666Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.01s
