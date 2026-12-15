@@ -17,7 +17,7 @@ fn main() {
         let (m, s, t) = (misses.clone(), stale.clone(), total.clone());
         std::thread::spawn(move || {
             for _ in 0..20000 {
-                static L: Mutex<()> = Mutex::new(()); let _g = L.lock().unwrap(); let sink = Sink::default();
+                static L: Mutex<()> = Mutex::new(()); let _g = if std::env::var_os("WITH_LOCK").is_some() { Some(L.lock().unwrap()) } else { None }; let sink = Sink::default();
                 let s2 = sink.clone();
                 let (lvl, handle) = reload::Layer::new(LevelFilter::INFO);
                 let sub = tracing_subscriber::registry().with(lvl).with(fmt::layer().with_writer(move || s2.clone()).boxed());

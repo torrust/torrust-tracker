@@ -9,7 +9,7 @@ github-issue: 3303
 spec-path: docs/issues/open/3303-flaky-logging-debug-record-test/ISSUE.md
 branch: "3303-flaky-logging-debug-record-test-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 18:56"
+last-updated-utc: "2026-12-15 19:11"
 semantic-links:
   skill-links:
     - create-issue
@@ -75,11 +75,11 @@ exposure (it also depends on the global maximum level).
 ### Reproduction status (see `manual-verification-evidence.md`)
 
 - **Reproduced in isolation (V1):** a stand-alone program with the same dependency versions
-  (`tracing` 0.1.44, `tracing-subscriber` 0.3.23, `tracing-core` 0.1.37), 16 threads, each building a
+  (`tracing` 0.1.44, `tracing-subscriber` 0.3.23, `tracing-core` 0.1.36, the versions of `Cargo.lock`), 16 threads, each building a
   subscriber with a reload layer and a capturing writer, half of them reloading to `off` or `error`
-  first, all then reloading to `debug`, missed the debug record 41 times in 320 000 attempts, and
+  first, all then reloading to `debug`, missed the debug record 36 and 29 times in two runs of 320 000 attempts, and
   in all 41 the global maximum level read just before the call was below `debug`. The same program
-  with every attempt holding one lock missed 0 times in 320 000.
+  with every attempt holding one lock (`WITH_LOCK=1`) missed 0 times in 320 000.
 - **In the lib test binary (V2):** the loops of the whole binary are recorded in the evidence file.
 
 ### Hypothesis to rule out
@@ -92,11 +92,11 @@ or the global default subscriber (none is installed in the lib test binary: `ins
 
 ### In Scope
 
-- Serialize the tests of `src/bootstrap/logging.rs` that build a subscriber with `with_default`
-  or reload its level, with one test-only lock, so that no two of them rebuild the callsite
-  cache at the same time.
-- Keep the lock in one helper (`written_by`) so a new test of the module gets it without knowing
-  why.
+- Serialize every test of `src/bootstrap/logging.rs` that installs a scoped subscriber with
+  `with_default` (the `written_by` helper and `layers_told_about_a_new_span`) with one test-only
+  lock, so that no two of them rebuild the callsite cache at the same time.
+- Route every `with_default` of the module through one helper that takes the lock, so a new test
+  of the module gets it without knowing why.
 - A regression test that stresses the interleaving from several threads.
 - Repeated-run evidence for the whole lib test binary, with default features and with
   `--workspace --all-features`.
@@ -184,6 +184,10 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
 
 - 2026-12-15 18:56 UTC - Claude Code (Claude Sonnet 5.5) - Drafted the spec after reproducing the
   race in isolation. - `evidence/`, `manual-verification-evidence.md`
+- 2026-12-15 19:11 UTC - Claude Code (Claude Sonnet 5.5) - Review round 1 of PR 3304: pinned the isolated
+  reproduction to the lockfile's `tracing-core` 0.1.36 and reran it, made the lock switchable
+  (`WITH_LOCK`), added the whole-binary procedure, and put every `with_default` of the module in
+  the lock's scope. - `manual-verification-evidence.md`
 
 ## Acceptance Criteria
 
@@ -210,9 +214,9 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | Race in isolation | `evidence/stress-repro-*.txt` program, with and without the lock | misses only without the lock | DONE | V1 |
-| M2 | Lib binary loop before the fix | whole binary, repeated | the failure appears at about 2 in 1000 | IN_PROGRESS | V2 |
-| M3 | Lib binary loop after the fix | same loops, fixed build, both feature sets | 0 failures | TODO | V3 |
+| M1 | Race in isolation | copy `evidence/stress-repro-*.txt` to a new cargo project (`Cargo.toml`, `src/main.rs`), `cargo run --release --offline`, then `WITH_LOCK=1 cargo run --release --offline` | misses only without the lock | DONE | V1 |
+| M2 | Lib binary loop before the fix | the loop procedure of V2, on the unfixed build, both feature sets | about 2 failing runs in 1000, all of this test | IN_PROGRESS | V2 |
+| M3 | Lib binary loop after the fix | the same procedure on the fixed build, both feature sets | 0 failing runs in at least 1000 per feature set | TODO | V3 |
 
 ### Acceptance Verification
 
