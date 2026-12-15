@@ -120,7 +120,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads: F1 to F3 fro
 - Current-tree verification: Read the Out of Scope bullet of the #3293 spec after the edit: it names the transient low gauge and its owner.
 - Resolution reference: docs(issues): [#3293] record the transient negative gauge and correct the audit of PR 3291
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F5
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3291#discussion_r4930047359
 
 ### F6 - Recorded grep result of F3 missed a second match
 
@@ -133,7 +133,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads: F1 to F3 fro
 - Current-tree verification: `grep -n torrents_added_total` over the #3293 spec returns line 66 and the M3 row, both with the full registered name; the F3 entry now says so.
 - Resolution reference: docs(issues): [#3293] record the transient negative gauge and correct the audit of PR 3291
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F6
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3291#discussion_r4930047812
 
 ### F7 - Audit start entry stamped 12:55 contradicts the reply times
 
@@ -146,7 +146,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads: F1 to F3 fro
 - Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/3291/comments` shows the four replies of the bot created at 12:54:31Z, 12:54:33Z, 12:54:35Z and 12:54:37Z; `git log` shows the first commit at 12:51:17Z.
 - Resolution reference: docs(issues): [#3293] record the transient negative gauge and correct the audit of PR 3291
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F7
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3291#discussion_r4930048254
 
 ### F8 - Log cites branch commits by id, not by subject
 
@@ -159,7 +159,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads: F1 to F3 fro
 - Current-tree verification: `git log --format='%h %s' c71a56e49 ee8b332dd` shows the two subjects, which the correction entry quotes.
 - Resolution reference: docs(issues): [#3293] record the transient negative gauge and correct the audit of PR 3291
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F8
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3291#discussion_r4930048716
 
 ## Processing Log
 
@@ -167,6 +167,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads: F1 to F3 fro
 - 2026-12-15 12:55 UTC - Pushed ee8b332dd, replied on the four threads (F1 to F4) and recorded the reply URLs; the start entry above was stamped from an estimate made before the push, not from a clock reading; thread F1 was resolved by this session, F2 to F4 were already resolved by GitHub when checked.
 - 2026-12-15 13:17 UTC - Round 2 (review 6351616272, head c78d0324c): F5 to F8 recorded. Correction 1: the start entry of this log, stamped 12:55 UTC, is wrong; GitHub records the replies to F1 to F3 at 12:54:31 to 12:54:35 UTC, so the audit was started before those replies; the commit that first added this record has the committer time 12:51:17 UTC (`git log`). No exact start time is claimed.
 - 2026-12-15 13:17 UTC - Correction 2: the log names two commits of this PR branch by id. `c71a56e49` is `docs(issues): [#3293] spec for double TorrentAdded on concurrent first announces` and `ee8b332dd` is `docs(issues): [#3293] address CodeRabbit review of the double TorrentAdded spec`. Cite the subjects; the ids can change after a rebase.
+- 2026-12-15 13:21 UTC - Round 2 pushed (head subject `docs(issues): [#3293] record the transient negative gauge and correct the audit of PR 3291`), replied on the threads of F5 to F8 and recorded the reply URLs; all four threads were already resolved on GitHub when checked.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
