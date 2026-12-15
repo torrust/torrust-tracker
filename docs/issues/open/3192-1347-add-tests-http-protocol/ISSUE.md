@@ -9,7 +9,7 @@ github-issue: 3192
 spec-path: docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md
 branch: "3192-1347-add-tests-http-protocol-announce-parsing"
 related-pr: null
-last-updated-utc: "2026-12-15 07:31"
+last-updated-utc: "2026-12-15 07:41"
 semantic-links:
   skill-links:
     - create-issue
@@ -336,7 +336,7 @@ States: `PENDING`, `IN_PROGRESS`, `BLOCKED`, `DONE`. Unit-only lines are the bas
 | ---: | --- | ---: | --- | ---: | --- | --- |
 | 1 | `v1/requests/announce.rs` (the whole file: the parse side in S1, `AnnounceBuilder` and `Display` in S2) | 1 | S1, S2 | 459 / 533 | Test candidate (74 lines); property candidate; findings F4, F5 | IN_PROGRESS (S1 parse side done; S2 part pending) |
 | 2 | `v1/query.rs` | 1 | S1 | 155 / 155 | Review breadth (empty segments, `=` in a value, duplicates); property candidate (never panics); finding F5 | DONE |
-| 3 | `percent_encoding.rs` | 1 | S1 | 49 / 49 | Review breadth; property candidate (round trip); finding F1 | PENDING |
+| 3 | `percent_encoding.rs` | 1 | S1 | 49 / 49 | Review breadth; property candidate (round trip); finding F1 | IN_PROGRESS (record proposed, waiting for gate 1) |
 | 4 | `v1/requests/scrape.rs` | 1 | S2 | 98 / 103 | Test candidate (error conversion); breadth of the cap; owner of the over-cap policy is PR #3143 | PENDING |
 | 5 | `v1/requests/scrape_builder.rs` | 2 | S2 | 24 / 69 | Test candidate; property candidate (round trip) | PENDING |
 | 6 | `v1/responses/announce/encoding.rs` | 3 | S3 | 132 / 161 | Test candidate (IPv6, compact); property candidate; finding F2 | PENDING |
@@ -383,6 +383,7 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 - 2026-12-14 19:16 UTC - Claude Code (Opus 5.5) - Rebased S1 on `torrust/develop` `3cdbe509a` (#3234, repeated params, merged; 215 unit tests pass). Wrote the `v1-query.md` record (ledger row 2); it waits for gate 1 with two questions: a new finding F7 (an empty query segment such as a trailing `&` refuses the whole request with an empty echo) and whether to keep the never-panics property as the fuzz substitute when no mutant survives the examples.
 - 2026-12-14 20:12 UTC - Claude Code (Opus 5.5) - The maintainer approved the `v1-query.md` record (gate 1) with both recommendations: F7 is handed off to its own draft spec (separate session `f7-empty-segments`), and the never-panics property is added as the fuzz substitute. Applied: the `is_err()` and `||` tests tightened, an empty-value test, the property (with `quickcheck` and `quickcheck_macros` as new dev-dependencies), 6 renames; 4 mutants run, one survives the old tests only. Waiting for the completed-file review (gate 2).
 - 2026-12-15 07:31 UTC - Claude Code (Opus 5.5) - The maintainer approved the completed `v1/query.rs` result (gate 2); committed as its per-file commit. F7 stays with its draft spec PR #3288. Next: the `percent_encoding.rs` record (ledger row 3).
+- 2026-12-15 07:41 UTC - Claude Code (Opus 5.5) - Wrote the `percent-encoding.md` record (ledger row 3); it waits for gate 1 with three questions: replace the planned `quickcheck` round trip by two exhaustive tests over all 256 byte values (the encoding is per byte and the round trip alone misses an encoder that leaves `&`, `#`, `=` or `+` raw); pin `+` as the byte `0x2b` in a peer id (a mutant that reads it as a space survives the whole package); pin the encoder's escape set. Measured on a discarded prototype: 16 mutants, three (`NotEnoughBytes` count, `TooManyBytes` count, `+` in a peer id) survive the whole package today.
 
 ## Open Design Questions
 
