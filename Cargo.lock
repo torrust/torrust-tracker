@@ -5212,6 +5212,8 @@ dependencies = [
  "hex",
  "multimap",
  "percent-encoding",
+ "quickcheck",
+ "quickcheck_macros",
  "rstest",
  "serde",
  "serde_bencode",
