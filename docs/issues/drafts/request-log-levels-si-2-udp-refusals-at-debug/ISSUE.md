@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-2-udp-refusals-at-debug/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-2-udp-refusals-at-debug-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 18:20"
+last-updated-utc: "2026-12-15 12:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -27,7 +27,7 @@ semantic-links:
 
 # Issue #[To be assigned] - Log UDP refusals at `DEBUG` and tracker failures as one `ERROR`
 
-**Parent EPIC:** not created yet. Draft [`request-log-levels`](../request-log-levels/EPIC.md) - Log refused requests at DEBUG and count them. Sub-issue SI-2 of 8. `epic:` is `null` until that EPIC has a GitHub issue.
+**Parent EPIC:** not created yet. Draft [`request-log-levels`](../request-log-levels/EPIC.md) - Log refused requests at DEBUG. Sub-issue SI-2 of 6. `epic:` is `null` until that EPIC has a GitHub issue.
 
 **Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
 
@@ -61,7 +61,7 @@ Decision 2 moves the connection-id line to `DEBUG` too. That reverses issue #144
 
 ### Out of Scope
 
-- A `reason` label on `udp_tracker_server_errors_total` (SI-6).
+- A `reason` label on `udp_tracker_server_errors_total`: the follow-up draft [`request-refusal-counters`](../request-refusal-counters/ISSUE.md), not part of this EPIC.
 - The `WARN` lines of a full request ring and of a failed send (SI-3).
 - The ban service and its counters.
 - The text of the error reply sent to the client.
@@ -133,6 +133,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
 - 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (finding F2): AC2 and M2 count the refusal record only, not every `DEBUG` record of the request.
+- 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. The `reason` label is now in the follow-up draft `request-refusal-counters`.
 
 ## Acceptance Criteria
 

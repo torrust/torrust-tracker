@@ -52,6 +52,8 @@ Round 1, on the head `docs(issues): [#1166] record the merged spec and the draft
 
 Round 2, on the head `docs(pr-reviews): [#1166] record the replies of review round 1 of PR 3276`: CodeRabbit review 6337166553 (five inline threads, five findings, all fixed). Before that review, CodeRabbit answered the five replies of round 1 saying it could not see the fixes; it had read the head before the push, and a second reply on each thread named the commit. It then confirmed two of them on the current head.
 
+Note of 2026-12-15: after both rounds, the maintainer split the counters out of the draft EPIC (recorded in the specification of #1166, "Later decision (2026-12-15)"). Three draft folders were renamed: `request-log-levels-si-7-http-request-metrics` is now `http-request-metrics`, `request-log-levels-si-8-close-out` is now `request-log-levels-si-6-close-out`, and `request-log-levels-si-6-refusal-counters` is now `request-refusal-counters`. Where a row below says SI-7 or SI-8, it means those two drafts under their names at review time; the paths in the verification commands are the current ones.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3276-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -115,7 +117,7 @@ Round 2, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4917959200
 - Concern: A health check poll also probes the HTTP tracker and the REST API, and reading the metrics is a REST API request. If those are counted, the counters increase by more than one.
 - Solution: Valid. M1 now says the specification states the expected increase of each counter under the counting policy it chose, and names both sources of extra requests.
-- Current-tree verification: `grep -n '^| M1 ' docs/issues/drafts/request-log-levels-si-7-http-request-metrics/ISSUE.md` shows the new expected result.
+- Current-tree verification: `grep -n '^| M1 ' docs/issues/drafts/http-request-metrics/ISSUE.md` shows the new expected result.
 - Resolution reference: docs(issues): [#1166] fix the six findings of review round 1 of PR 3276
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918082317
@@ -141,7 +143,7 @@ Round 2, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4917959217
 - Concern: The V1 run of #1166 has no internal failure, so repeating it cannot produce the `ERROR` record that AC1 of SI-8 requires.
 - Solution: Valid. SI-8 has a new scenario M2 (a forced internal failure per server, or the named test where it cannot be produced by hand) and a matching scope item.
-- Current-tree verification: `grep -n '^| M2 ' docs/issues/drafts/request-log-levels-si-8-close-out/ISSUE.md` shows the scenario.
+- Current-tree verification: `grep -n '^| M2 ' docs/issues/drafts/request-log-levels-si-6-close-out/ISSUE.md` shows the scenario.
 - Resolution reference: docs(issues): [#1166] fix the six findings of review round 1 of PR 3276
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918082855
@@ -180,7 +182,7 @@ Round 2, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918214542
 - Concern: With the V1 configuration, persistent completed statistics are off, so the HTTP announce and scrape handlers do not query the database and an unreachable database produces no failure.
 - Solution: Valid. M2 no longer gives the unreachable database as the example; it asks the specification to name a fault per server and to show that it reaches the handler, and records why the database alone is not enough.
-- Current-tree verification: `grep -n '^| M2 ' docs/issues/drafts/request-log-levels-si-8-close-out/ISSUE.md` shows the new text.
+- Current-tree verification: `grep -n '^| M2 ' docs/issues/drafts/request-log-levels-si-6-close-out/ISSUE.md` shows the new text.
 - Resolution reference: docs(issues): [#1166] fix the five findings of review round 2 of PR 3276
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918344871

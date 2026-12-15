@@ -1,15 +1,15 @@
 ---
 schema-version: 1
 doc-type: issue
-issue-type: feature
+issue-type: task
 status: draft
-priority: p3
+priority: p2
 epic: null
 github-issue: null
-spec-path: docs/issues/drafts/request-log-levels-si-7-http-request-metrics/ISSUE.md
-branch: "{issue-number}-request-log-levels-si-7-http-request-metrics-spec"
+spec-path: docs/issues/drafts/request-log-levels-si-6-close-out/ISSUE.md
+branch: "{issue-number}-request-log-levels-si-6-close-out-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 18:20"
+last-updated-utc: "2026-12-15 12:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -17,61 +17,47 @@ semantic-links:
     - docs/issues/drafts/request-log-levels/EPIC.md
     - docs/issues/open/1166-review-tracing-levels/ISSUE.md
     - .claude/skills/create-issue/SKILL.md
-    - packages/axum-http-server/src/v1/routes.rs
-    - packages/axum-rest-api-server/src/routes.rs
-    - packages/axum-health-check-api-server/src/server.rs
-    - packages/http-core/src/event.rs
-    - docs/adrs/20261105132341_define_the_stats_and_metrics_endpoints_and_require_help_and_type_in_prometheus_output.md
+    - docs/logging.md
+    - docs/issues/open/1166-review-tracing-levels/manual-verification-evidence.md
+    - docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md
 ---
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Count requests by status and measure latency in the three HTTP services
+# Issue #[To be assigned] - Close-out: check the default log and the documents
 
-**Parent EPIC:** not created yet. Draft [`request-log-levels`](../request-log-levels/EPIC.md) - Log refused requests at DEBUG and count them. Sub-issue SI-7 of 8. `epic:` is `null` until that EPIC has a GitHub issue.
+**Parent EPIC:** not created yet. Draft [`request-log-levels`](../request-log-levels/EPIC.md) - Log refused requests at DEBUG. Sub-issue SI-6 of 6. `epic:` is `null` until that EPIC has a GitHub issue.
 
 **Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
 
-- Implements: decision 5 and the principle; three rows of "Metrics that are missing today". The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
-- Depends on: Open Question 3 of the EPIC (the kind of latency metric).
+- Implements: the acceptance criteria of the EPIC. The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
+- Depends on: SI-1 to SI-5.
 - Working order and rules common to all sub-issues: [EPIC.md](../request-log-levels/EPIC.md), section Delivery Strategy.
 - Evidence of today's behavior: the [runtime check of #1166](../../open/1166-review-tracing-levels/manual-verification-evidence.md). Line numbers are those of `develop` at `8d788161f`.
 
 ## Goal
 
-The status and the latency of the requests of the HTTP tracker, the REST API and the health check API are in the metrics, so an operator does not need the access lines for them.
+The default log and the documents agree with the rule, and the issues that waited for it are told.
 
 ## Background
 
-The access lines carry the status code and `latency_ms` of every request. After SI-4 and SI-5 they are at `DEBUG` (the REST API keeps `INFO` for authenticated requests). The metrics do not have this data:
-
-| Service | Metric today |
-| --- | --- |
-| HTTP tracker | `http_tracker_core_requests_received_total`: a count of requests, with no status |
-| REST API | None |
-| Health check API | None |
-
-UDP has a model for latency: `udp_tracker_server_performance_avg_processing_time_ns`, a moving average per request kind.
-
-The HTTP tracker answers `200` to a refused request, so its status label says little; the refusals are SI-6. The status matters for `408` (the 5 s handler timeout, row H5 of the inventory, a sign of load) and for `5xx`.
+Five sub-issues change log levels in several packages. Each one documents its own change. This sub-issue checks the whole: it repeats the runtime check of #1166 on the result and reads the documents once more against the code.
 
 ## Scope
 
 ### In Scope
 
-- For each of the three services: a counter of responses with a closed status label. The specification decides between the code and the class (`2xx`, `4xx`, `5xx`), and how an unknown code is bounded.
-- For each of the three services: latency, in the metric kind chosen under Open Question 3.
-- Where the measurement is taken (the request layer or the handlers) and how it reaches the counters. The REST API and the health check API have no event bus and no metrics repository today; the specification proposes one design for both.
-- Whether the probes of the health check API are counted as requests of the probed services (row C5), and with which label if they are.
-- A cardinality review before any code.
-- Documentation of each metric; the entries of "Changes in 4.0.0" of SI-4 and SI-5 updated to name it.
+- Repeat the runtime check of #1166 (its scenario M1 and `evidence/` files) at the default threshold and at `debug`, and record both captures.
+- Force one internal failure per server and record the `ERROR` record it writes (scenario M2). The runtime check of #1166 did not produce one.
+- A table with every inventory row of #1166 in scope: the sub-issue that changed it, or why it was not changed.
+- Read "Changes in 4.0.0" and the request-level section of `docs/logging.md` against the captures.
+- Check that each row of "Metrics that are missing today" names the follow-up draft or issue that owns it, that the ADR's list says the same, and that "Changes in 4.0.0" says for each moved line that its metric does not exist yet. The metrics themselves are not part of this EPIC (decision of 2026-12-15).
+- Update case A9 of EPIC #2411 with the result.
+- Tell the owners of issues #1448 and #3205 and of the draft `inbound-rejection-counter` what changed for them.
 
 ### Out of Scope
 
-- Refusals by reason (SI-6).
-- Labels per route with client-controlled values, per client or per token.
-- Histogram support in `torrust-metrics`, if the answer to Open Question 3 needs it: that is work in another repository, proposed to the maintainer and not done here.
-- UDP metrics.
+- New level changes. A line found wrong here goes back to the sub-issue that owns it, or to a new issue.
 
 ## Architectural Decisions
 
@@ -98,21 +84,19 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | TODO | Read what `torrust-metrics` supports and propose the latency metric | Open Question 3 answered by the maintainer |
-| T2 | TODO | Design where the three services publish and store these metrics | The design in the specification |
-| T3 | TODO | Cardinality review | Approved by the maintainer before code |
-| T4 | TODO | Implement one service at a time | One pull request per service |
-| T5 | TODO | Document | Metrics documentation; "Changes in 4.0.0" |
+| T1 | TODO | Repeat the runtime check | Two captures in the issue folder |
+| T2 | TODO | Fill the row table | Every row accounted for |
+| T3 | TODO | Read the documents against the captures | Corrections, if any, in one pull request |
+| T4 | TODO | Update EPIC #2411 and tell the owners | The links in the progress log |
 
 ## Commit Points
 
 | Task | Coherent change set | Commit policy |
 | --- | --- | --- |
-| T1 | Read what `torrust-metrics` supports and propose the latency metric | Commit after focused validation and review. |
-| T2 | Design where the three services publish and store these metrics | Commit after focused validation and review. |
-| T3 | Cardinality review | Commit after focused validation and review. |
-| T4 | Implement one service at a time | Commit after focused validation and review. |
-| T5 | Document | Commit after focused validation and review. |
+| T1 | Repeat the runtime check | Commit after focused validation and review. |
+| T2 | Fill the row table | Commit after focused validation and review. |
+| T3 | Read the documents against the captures | Commit after focused validation and review. |
+| T4 | Update EPIC #2411 and tell the owners | Commit after focused validation and review. |
 
 For test-producing work, use the `write-unit-test` skill and complete the design review it requires after each passing test increment. Use a Conventional Commit message with the narrow affected scope, and sign every commit with GPG.
 
@@ -120,7 +104,7 @@ For test-producing work, use the `write-unit-test` skill and complete the design
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/request-log-levels-si-7-http-request-metrics/ISSUE.md`
+- [x] Folder-style spec drafted in `docs/issues/drafts/request-log-levels-si-6-close-out/ISSUE.md`
 - [ ] Draft completed by the sub-issue session and approved by the maintainer
 - [ ] GitHub issue created and issue number added to this spec
 - [ ] Spec-only PR merged into `develop` before implementation
@@ -139,15 +123,15 @@ For test-producing work, use the `write-unit-test` skill and complete the design
 Append one line per meaningful update. When an AI agent did the work, name its model after the agent.
 
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
-- 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (finding F4): M1 no longer expects an increase of exactly one; the metrics reads and the health check probes are requests too.
+- 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (findings F5 and F6): added scenario M2, a forced internal failure, because repeating section V1 of #1166 cannot produce the `ERROR` record of AC1; the commands of V1 are corrected in the evidence file of #1166.
+- 2026-12-14 18:41 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 2 of PR 3276 (finding F9): scenario M2 no longer suggests an unreachable database as the fault; with the configuration of V1 the HTTP handlers do not query it.
+- 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. This draft was sub-issue SI-8 of 8 (folder `request-log-levels-si-8-close-out`) and is now SI-6 of 6. It no longer checks that the metrics exist, only that each missing one has an owner. Priority `p2`, like the level changes it closes.
 
 ## Acceptance Criteria
 
-- [ ] AC1: After one request to each service, its response counter increases with the right status label.
-- [ ] AC2: A request that hits the handler timeout of the HTTP tracker is counted with its own status value.
-- [ ] AC3: Latency is readable for each service from `GET /api/v1/metrics`.
-- [ ] AC4: Every label has a closed value set, and the worst-case series count is recorded.
-- [ ] AC5: The three rows of "Metrics that are missing today" name the new metrics.
+- [ ] AC1: The capture at the default threshold has no record for the refused requests and one `ERROR` record for the forced internal failure.
+- [ ] AC2: Every inventory row in scope is accounted for.
+- [ ] AC3: `docs/logging.md` matches the captures.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -168,7 +152,8 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | One request per service | Read `GET /api/v1/metrics`; send one announce, one REST API request and one health check poll; read the metrics again | The specification states the expected increase of each counter under the counting policy it chose, because the two metrics reads are REST API requests themselves and one health check poll probes the HTTP tracker and the REST API. Without those, each counter increases by one with the status of the reply. Latency has a value | TODO | `manual-verification-evidence.md` section V1 |
+| M1 | Repeat M1 of #1166 | The commands of its `manual-verification-evidence.md`, section V1, on the new build | No record at `INFO` or above for the refused requests | TODO | `manual-verification-evidence.md` section V1 |
+| M2 | Forced internal failure | Section V1 of #1166 has no internal failure, so this is a scenario of its own. Make one request of each server fail inside the tracker; the specification names a fault for each server and shows that it reaches the handler. An unreachable database alone is not enough with the configuration of section V1: persistent completed statistics are off there, so an HTTP announce or scrape does not query the database (`packages/tracker-core/src/container.rs:109-135`, `packages/tracker-core/src/torrent/persisted_downloads.rs:45-49`) | Exactly one `ERROR` record per failed request, with its request id. If a server's failure cannot be produced by hand, the specification names the test that covers it | TODO | `manual-verification-evidence.md` section V2 |
 
 Notes:
 
@@ -186,14 +171,10 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 | AC1 | TODO | Not yet verified |
 | AC2 | TODO | Not yet verified |
 | AC3 | TODO | Not yet verified |
-| AC4 | TODO | Not yet verified |
-| AC5 | TODO | Not yet verified |
 
 ## Risks and Trade-offs
 
-- The REST API would count its own metrics requests, and the health check probes would count on the probed services. The specification says what is counted.
-- The design may need an event bus for the REST API and the health check API, which is larger than a counter. The specification sizes it before the maintainer approves.
-- A status label by code grows with every code a layer can return. Mitigation: a closed list plus `other`.
+- The rows that need a fault or a load (U3, U7 to U10, H3 to H5, A3, A4, C3, C4) were never run in #1166. The specification names how each is produced here, or records that it is covered by a test only.
 
 ## Implementation Completion Review
 

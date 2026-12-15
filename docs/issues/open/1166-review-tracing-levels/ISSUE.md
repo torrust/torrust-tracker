@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
 related-pr: 3262
-last-updated-utc: "2026-12-14 18:41"
+last-updated-utc: "2026-12-15 12:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -346,6 +346,32 @@ Stated by the maintainer while answering question 5, condensed from his words:
 | 8 | This issue delivers **the plan and the ADR, not the code**, in this order: these answers; the runtime check M1; a draft EPIC with its sub-issue drafts; the ADR last. All code and counters go in the new EPIC. This issue is not the EPIC | **Yes.** The recommendation wrote the ADR before the drafts and named two follow-up issues |
 | 9 | **Yes, proceed** without waiting for `da2ce7`. He can review the pull requests | No |
 
+### Later decision (2026-12-15): the counters are split out
+
+Given by the maintainer in the session of this issue on 2026-12-15, as the answer to Open Question 1
+of the draft EPIC [`request-log-levels`](../../drafts/request-log-levels/EPIC.md) (do the refusal
+counters wait for the error-event contract?).
+
+- **The work is split.** The new EPIC changes log levels only. The counters are created in
+  follow-up issues, after the error-event contract is defined (draft EPIC
+  [`generalize-error-events`](../../drafts/generalize-error-events/EPIC.md)).
+- **The counters are not planned for 4.0.0.** His reason: the release of 4.0.0 is taking too long,
+  so he limits what enters it. Bugs go before new features. A new feature enters only when it is
+  easy to implement and leaving it out would need a breaking change later. The counters may need a
+  breaking change later, but they are not easy to implement.
+- This narrows decisions 1, 4 and 6 for the EPIC: the lines move to `DEBUG` now, and "counted" is
+  the follow-up. Decision 3 and the principle already allow a line to leave the default log before
+  its metric exists.
+- It differs from the draft's recommendation, which was to write the contract together with the
+  refusal counters inside the EPIC.
+
+The session applied it like this, for his review in pull request 3276: the two metric sub-issues
+became the follow-up drafts
+[`request-refusal-counters`](../../drafts/request-refusal-counters/ISSUE.md) and
+[`http-request-metrics`](../../drafts/http-request-metrics/ISSUE.md); the failed-send counter of
+row U8 moved to the first of them, because it also needs a new event; the HTTP request metrics do
+not need the contract but are a new feature, so they are left out of 4.0.0 as well.
+
 ### What the decisions change in the recommendation
 
 - **Rule 1** ("`INFO`: ... the access line of a server that has one") now holds only for the REST
@@ -376,6 +402,9 @@ Each line that moves to `DEBUG` names the metric that carries its data. These do
 
 The draft [`inbound-rejection-counter`](../../drafts/inbound-rejection-counter/ISSUE.md) covers
 malformed values only, so the new EPIC has to say which of these it owns and which that draft owns.
+
+Since the decision of 2026-12-15 the new EPIC owns none of them: the follow-up drafts
+`request-refusal-counters` (rows 1 to 3 and the last) and `http-request-metrics` (rows 4 to 6) do.
 
 ## Effects on Existing Documents and Tests
 
@@ -523,7 +552,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1 | DONE | Write this specification | Inventory read at `8d788161f`; spec-only pull request 3262 |
 | T2 | DONE | Maintainer answers the open questions | Answered on 2026-12-14; recorded in [Maintainer Decisions](#maintainer-decisions-2026-12-14) and Decision History, with the A9 entry in EPIC #2411, in one pull request |
 | T3 | DONE | Run the inventory check (M1) | Run on 2026-12-14: [manual-verification-evidence.md](manual-verification-evidence.md). Nine rows confirmed, none wrong, one row added (C5). Rows that need a fault or a load were not run |
-| T4 | IN_PROGRESS | Draft the EPIC and its sub-issues | Drafted on 2026-12-14, waiting for the maintainer's review: the draft EPIC [`request-log-levels`](../../drafts/request-log-levels/EPIC.md) with eight sub-issue drafts beside it (`request-log-levels-si-1` to `si-8`): the whitelist refusal in `tracker-core` (U4, H2); the UDP error handler (U1 to U3); the UDP per-request warnings and the failed-send counter (U7, U8); the access lines of the HTTP tracker and the health check API (H1, H4, H5, C1, C2, C5); the REST API (A1 to A4); the refusal counters; the request metrics of the three HTTP services; the close-out. The EPIC has seven open questions for the maintainer. Depends on T3 |
+| T4 | IN_PROGRESS | Draft the EPIC and its sub-issues | Drafted on 2026-12-14, waiting for the maintainer's review: the draft EPIC [`request-log-levels`](../../drafts/request-log-levels/EPIC.md) with eight sub-issue drafts beside it (`request-log-levels-si-1` to `si-8`): the whitelist refusal in `tracker-core` (U4, H2); the UDP error handler (U1 to U3); the UDP per-request warnings and the failed-send counter (U7, U8); the access lines of the HTTP tracker and the health check API (H1, H4, H5, C1, C2, C5); the REST API (A1 to A4); the refusal counters; the request metrics of the three HTTP services; the close-out. The EPIC has seven open questions for the maintainer. On 2026-12-15 he answered the first: the counters are split out, so the EPIC has six sub-issues (levels only, `si-1` to `si-6`) and the two metric drafts are follow-ups (`request-refusal-counters`, `http-request-metrics`). Depends on T3 |
 | T5 | TODO | Write the ADR | The ADR file, its index row, the amended sentence in `20261125175726`, the `docs/logging.md` section; `linter all`. Reviewed together with the drafts of T4. Verified by reading each rule against the inventory rows. Depends on T4 |
 | T6 | TODO | Tell the owners of the documents that defer | A line to the session or the specification of #3205, #1448 and the `inbound-rejection-counter` draft. Depends on T5 |
 
@@ -570,6 +599,7 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2) - Pull request 3262 was merged (17:53 UTC) and a comment on issue 1166 points to this specification. Drafted the EPIC `request-log-levels` and its eight sub-issue drafts in `docs/issues/drafts/` (T4). Not approved yet; no GitHub issue created. - `docs/issues/drafts/request-log-levels/EPIC.md`, <https://github.com/torrust/torrust-tracker/issues/1166#issuecomment-7708725285>
 - 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2) - Review round 1 of pull request 3276 (CodeRabbit): the commands of section V1 of the evidence file are now complete (the full `info_hash`, the committed script path, the `curl` flags written out). What was run is unchanged. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 - 2026-12-14 18:41 UTC - Claude Code (Claude Fable 5.2) - Review round 2 of pull request 3276 (CodeRabbit) found a case the inventory missed: a scrape calls `authorize` once per info hash, so a scrape with N info hashes that are not whitelisted writes N `ERROR` lines although it succeeds. Added as row U11 (read in the code, not run); the draft SI-1 covers it. Also: the evidence file says the UDP script runs from the repository root. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
+- 2026-12-15 12:51 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's decision of 2026-12-15 (given in this session): the counters are split out of the draft EPIC and are not planned for 4.0.0. Changed the drafts to match: six sub-issues for the levels, two follow-up drafts for the metrics. Six of the EPIC's open questions remain: three moved to the follow-up drafts, three are still to answer. - `docs/issues/drafts/request-log-levels/EPIC.md`
 
 ## Acceptance Criteria
 
@@ -663,7 +693,8 @@ whitelisted, an invalid announce event) and print the replies.
 - **The interim at `DEBUG` becomes permanent.** Decision 3 lets a line leave the default output
   before its metric exists. If the counters are never built, operators keep a tracker that needs
   `debug` to show why requests are refused, and `debug` is all-or-nothing. Mitigation: the ADR lists
-  each missing metric (AC9) and the EPIC has a sub-issue for them.
+  each missing metric (AC9) and each has a follow-up draft that owns it (decision of 2026-12-15:
+  after 4.0.0, so the interim is longer than this specification first assumed).
 - **Assumption (confirmed on 2026-12-14):** the maintainer's position of 2024 still holds. The recommendation follows it; if
   he now prefers a visible line (option B or F), the inventory and the effects tables still apply
   and only the rules change.
@@ -677,6 +708,7 @@ whitelisted, an invalid announce event) and print the replies.
 | 2026-11-25 | ADR `20261125175726`, rule 7 | A failure inside the tracker writes one `ERROR` event with the request id; "bad requests and refusals keep their current logging. Their log levels are issue #1166" | Out of that ADR's scope | In force |
 | 2026-12-14 | Session of issue #3205 | The maintainer recalled a decision not to log client-caused errors; none was found recorded. He agreed that #1166 is settled as an ADR, specification first, in its own session, with no implementation | The decision exists only as a position; documents lean on it | This specification |
 | 2026-12-14 | Session of this issue, answers given one at a time | Option D for client-caused refusals, policy refusals included, with their own counters; the UDP connection-id error goes to `DEBUG`; levels go down now and the metrics follow; the access lines of the HTTP tracker and the health check API go to `DEBUG`, the REST API keeps `INFO` for authenticated requests only; U7 and U8 are in the ADR; EPIC #2411 gets entry A9; this issue delivers the plan (a draft EPIC with sub-issues) and the ADR last, no code; no wait for `da2ce7` | Logs are for detecting evident problems and metrics are for data; a line per request is noise for operators and an opening for spam; observability must not be reduced, so each moved line has, or gets, a metric | Decided. Details in [Maintainer Decisions](#maintainer-decisions-2026-12-14) |
+| 2026-12-15 | Session of this issue, answer to Open Question 1 of the draft EPIC | The counters are split out of the new EPIC: it changes log levels only, and the counters are follow-up issues after the error-event contract, not planned for 4.0.0 | 4.0.0 is taking too long; bugs go before features; a feature enters only if it is easy and would need a breaking change later, and the counters are not easy | Decided. Details in [Later decision](#later-decision-2026-12-15-the-counters-are-split-out) |
 
 ## Open Questions for the Maintainer
 

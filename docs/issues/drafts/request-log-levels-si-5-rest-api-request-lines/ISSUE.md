@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-5-rest-api-request-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 18:03"
+last-updated-utc: "2026-12-15 12:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -27,7 +27,7 @@ semantic-links:
 
 # Issue #[To be assigned] - REST API: `INFO` access lines only after authentication, `ERROR` only for tracker failures
 
-**Parent EPIC:** not created yet. Draft [`request-log-levels`](../request-log-levels/EPIC.md) - Log refused requests at DEBUG and count them. Sub-issue SI-5 of 8. `epic:` is `null` until that EPIC has a GitHub issue.
+**Parent EPIC:** not created yet. Draft [`request-log-levels`](../request-log-levels/EPIC.md) - Log refused requests at DEBUG. Sub-issue SI-5 of 6. `epic:` is `null` until that EPIC has a GitHub issue.
 
 **Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
 
@@ -63,7 +63,7 @@ Decision 5 keeps the access lines at `INFO` only for a request that passed authe
 ### Out of Scope
 
 - The status codes of API v1. A `500` for a missing token stays a `500` here.
-- A counter for refused tokens (SI-6) and requests by status (SI-7).
+- A counter for refused tokens (follow-up draft [`request-refusal-counters`](../request-refusal-counters/ISSUE.md)) and requests by status (follow-up draft [`http-request-metrics`](../http-request-metrics/ISSUE.md)). Neither is part of this EPIC.
 - What the access line contains. The redaction of #2999 is not touched.
 - The HTTP tracker and the health check API (SI-4).
 
@@ -133,6 +133,7 @@ For test-producing work, use the `write-unit-test` skill and complete the design
 Append one line per meaningful update. When an AI agent did the work, name its model after the agent.
 
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
+- 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. The counter for refused tokens and the request metrics are now follow-up drafts.
 
 ## Acceptance Criteria
 
@@ -185,7 +186,7 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 ## Risks and Trade-offs
 
 - The `request` line is written before the server knows whether the caller is authenticated. Options for the specification: write it at `DEBUG` always and keep only the `response` line at `INFO`; or write both when the response is produced. The first loses the `INFO` line of a request that never gets a response.
-- Failed logins disappear from the default log, and an operator may want to see an attack on the API port. Mitigation: the counter of SI-6; until then the line is at `DEBUG` (decision 3). The specification states this plainly in "Changes in 4.0.0".
+- Failed logins disappear from the default log, and an operator may want to see an attack on the API port. Mitigation: the counter of the follow-up draft `request-refusal-counters`, which is after 4.0.0; until then the line is at `DEBUG` (decision 3). The specification states this plainly in "Changes in 4.0.0".
 - A caller's mistake and an internal failure share the status `500`, so the classification cannot come from the status. It comes from the place that builds the response.
 
 ## Implementation Completion Review

@@ -6,10 +6,10 @@ status: draft
 priority: p3
 epic: null
 github-issue: null
-spec-path: docs/issues/drafts/request-log-levels-si-6-refusal-counters/ISSUE.md
-branch: "{issue-number}-request-log-levels-si-6-refusal-counters-spec"
+spec-path: docs/issues/drafts/request-refusal-counters/ISSUE.md
+branch: "{issue-number}-request-refusal-counters-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 18:03"
+last-updated-utc: "2026-12-15 12:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -27,15 +27,14 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Count refused requests by reason, including refusals by policy
+# Issue #[To be assigned] - Count refused requests by reason, and replies that could not be sent
 
-**Parent EPIC:** not created yet. Draft [`request-log-levels`](../request-log-levels/EPIC.md) - Log refused requests at DEBUG and count them. Sub-issue SI-6 of 8. `epic:` is `null` until that EPIC has a GitHub issue.
+**Follow-up of the draft EPIC** [`request-log-levels`](../request-log-levels/EPIC.md) (Log refused requests at DEBUG). It is not part of that EPIC and it is not planned for 4.0.0. The maintainer decided this on 2026-12-15 ([decision of 2026-12-15](../../open/1166-review-tracing-levels/ISSUE.md#later-decision-2026-12-15-the-counters-are-split-out)): the EPIC changes log levels only, and the counters are created after the error-event contract is defined. This draft was sub-issue SI-6 of the EPIC until then.
 
-**Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
+**Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
 
-- Implements: decisions 1 and 4 and the principle; three rows of "Metrics that are missing today". The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
-- Depends on: Open Question 1 of the EPIC (the error-event contract); the answer to Open Question 2 (the border with `inbound-rejection-counter`).
-- Working order and rules common to all sub-issues: [EPIC.md](../request-log-levels/EPIC.md), section Delivery Strategy.
+- Implements: decisions 1, 4 and 6 and the principle; four rows of "Metrics that are missing today". The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
+- Depends on: the error-event contract (sub-issue 1 of the draft EPIC [`generalize-error-events`](../generalize-error-events/EPIC.md)), which does not exist yet; the border with `inbound-rejection-counter` (see Open Questions).
 - Evidence of today's behavior: the [runtime check of #1166](../../open/1166-review-tracing-levels/manual-verification-evidence.md). Line numbers are those of `develop` at `8d788161f`.
 
 ## Goal
@@ -44,13 +43,14 @@ An operator reads from the metrics how many requests each server refused and why
 
 ## Background
 
-Phase 1 of the EPIC moves the lines of refused requests to `DEBUG`. The principle of the maintainer is that the data of a moved line must be in the metrics. Three kinds of data are missing (table "Metrics that are missing today" of #1166):
+The EPIC `request-log-levels` moves the lines of refused requests to `DEBUG`. The principle of the maintainer is that the data of a moved line must be in the metrics. Four kinds of data are missing (table "Metrics that are missing today" of #1166):
 
 | Data | Today |
 | --- | --- |
 | The reason of a refused UDP request | `udp_tracker_server_errors_total` has no reason label, and it does not tell a refusal from a failure of the tracker |
 | A refused HTTP tracker request, by reason | Nothing. `http_tracker_core_requests_received_total` counts requests only |
 | A refusal by policy: torrent not whitelisted, announce key, API token | Nothing |
+| A UDP reply that could not be sent (row U8) | Nothing. Its `WARN` line goes to `DEBUG` in sub-issue SI-3 of the EPIC |
 
 Decision 4 adds a reason of its own for policy refusals: they help maintainers find bugs in the application.
 
@@ -67,14 +67,15 @@ Two things constrain the design:
 - UDP tracker: refusals counted by reason, and separately from failures of the tracker.
 - HTTP tracker: refusals counted by reason.
 - REST API: refused tokens counted. The specification decides where the counter lives.
+- UDP tracker: replies that could not be sent, counted (decision 6). It is not a refusal, but it needs a new event and waits for the same contract.
 - The events that feed the counters, under the error-event contract.
 - A cardinality review before any code, like task T0 of the `inbound-rejection-counter` draft: the worst-case number of series and the size of the metrics responses.
-- Documentation of each metric, its labels and their closed values; the entries of "Changes in 4.0.0" of Phase 1 updated to name the metric.
+- Documentation of each metric, its labels and their closed values; the entries of `docs/logging.md` that the EPIC wrote for the moved lines updated to name the metric.
 
 ### Out of Scope
 
 - A counter per malformed field and the UDP/HTTP parity tests: the draft `inbound-rejection-counter`.
-- Requests by status and latency (SI-7).
+- Requests by status and latency: the follow-up draft [`http-request-metrics`](../http-request-metrics/ISSUE.md).
 - Labels with client-controlled values: the address, the peer id, the info hash, the token, the error text.
 - Banning on refusals.
 
@@ -103,7 +104,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | TODO | Settle the contract dependency with the maintainer | Open Question 1 of the EPIC answered |
+| T1 | BLOCKED | Wait for the error-event contract | The contract exists and this specification is checked against it |
 | T2 | TODO | Fix the reason set and the border with `inbound-rejection-counter` | A table in the specification |
 | T3 | TODO | Cardinality review | Approved by the maintainer before code |
 | T4 | TODO | Events and counters, one server at a time | One pull request per server |
@@ -113,7 +114,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | Task | Coherent change set | Commit policy |
 | --- | --- | --- |
-| T1 | Settle the contract dependency with the maintainer | Commit after focused validation and review. |
+| T1 | Wait for the error-event contract | Commit after focused validation and review. |
 | T2 | Fix the reason set and the border with `inbound-rejection-counter` | Commit after focused validation and review. |
 | T3 | Cardinality review | Commit after focused validation and review. |
 | T4 | Events and counters, one server at a time | Commit after focused validation and review. |
@@ -125,7 +126,7 @@ For test-producing work, use the `write-unit-test` skill and complete the design
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/request-log-levels-si-6-refusal-counters/ISSUE.md`
+- [x] Folder-style spec drafted in `docs/issues/drafts/request-refusal-counters/ISSUE.md`
 - [ ] Draft completed by the sub-issue session and approved by the maintainer
 - [ ] GitHub issue created and issue number added to this spec
 - [ ] Spec-only PR merged into `develop` before implementation
@@ -144,13 +145,15 @@ For test-producing work, use the `write-unit-test` skill and complete the design
 Append one line per meaningful update. When an AI agent did the work, name its model after the agent.
 
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
+- 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC `request-log-levels` on 2026-12-15. This draft was its sub-issue SI-6 (folder `request-log-levels-si-6-refusal-counters`) and is now a follow-up after 4.0.0, blocked on the error-event contract. It also takes the failed-send counter from SI-3 and open questions 2 and 4 of the EPIC.
 
 ## Acceptance Criteria
 
 - [ ] AC1: For each refusal the runtime check of #1166 produced (invalid action, bad connection id, torrent not whitelisted on UDP and HTTP, missing parameter, no API token), a counter with the matching reason increases by one.
 - [ ] AC2: A failure inside the tracker does not increase a refusal counter.
 - [ ] AC3: Every label has a closed value set, documented, and the worst-case series count is recorded.
-- [ ] AC4: The three rows of "Metrics that are missing today" name the new metrics.
+- [ ] AC4: A send that fails increases the failed-send counter by one.
+- [ ] AC5: The four rows of "Metrics that are missing today" name the new metrics.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -190,13 +193,22 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 | AC2 | TODO | Not yet verified |
 | AC3 | TODO | Not yet verified |
 | AC4 | TODO | Not yet verified |
+| AC5 | TODO | Not yet verified |
 
 ## Risks and Trade-offs
 
-- Blocked for a long time on the contract. Then the reason of a refusal stays at `DEBUG` only. The EPIC tracks it; it is not silently dropped.
+- Blocked for a long time on the contract. Then the reason of a refusal stays at `DEBUG` only. The close-out of the EPIC records this draft as the owner of each missing metric, and the ADR of #1166 lists them; it is not silently dropped.
+- Adding these counters after 4.0.0 may be a breaking change for readers of the metrics (a new label on `udp_tracker_server_errors_total`). The maintainer accepted this on 2026-12-15.
 - Two counters count the same malformed request (this one by cause, `inbound-rejection-counter` by field). Mitigation: the documentation of both says so; neither is summed with the other.
 - A reason set that is too fine becomes an API that is hard to change; one that is too coarse does not help find bugs. The specification justifies each value with a case of the inventory.
-- Whether these metrics are on by default is Open Question 4 of the EPIC.
+
+## Open Questions for the Maintainer
+
+They were open questions 2 and 4 of the draft EPIC. They are asked when this issue is taken, not before.
+
+1. **Who counts what, between this issue and `inbound-rejection-counter`?** Recommended: that draft keeps the per-field counter for malformed values (its ADR asks for it); this issue adds one counter per layer with a closed `reason` label, where "malformed value" is one reason among the others. The two are read for different questions (which field breaks clients; why requests are refused), so a malformed request is in both, and the documentation says so.
+2. **Are these metrics for operators or for maintainers?** Question 10 of the `inbound-rejection-counter` draft (same endpoint always on, off by default, or a separate endpoint) is still open and applies here. Recommended: decide it once, there, and this issue follows.
+3. **Is the failed-send event an "error event" under the decision of 2026-08-19?** It reports what the server did, like the existing response events, and not why a client was refused. If it is not, it could be added before the contract.
 
 ## Implementation Completion Review
 
@@ -205,10 +217,9 @@ After implementation, compare the result with this specification. Record invalid
 - Retrospective: `Not yet assessed`
 - If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this issue specification's directory.
 - If no retrospective is needed, add a concise progress-log entry explaining why the work had no material discovery.
-- Send a short final report to the EPIC coordinator: the pull request links and anything that affects another sub-issue.
 
 ## References
 
-- Parent EPIC (draft): [EPIC.md](../request-log-levels/EPIC.md)
+- The EPIC this follows (draft): [EPIC.md](../request-log-levels/EPIC.md)
 - Decisions and inventory: [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md)
 - Runtime check: [manual-verification-evidence.md](../../open/1166-review-tracing-levels/manual-verification-evidence.md)

@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-1-whitelist-refusal-without-error-line-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 18:41"
+last-updated-utc: "2026-12-15 12:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -26,7 +26,7 @@ semantic-links:
 
 # Issue #[To be assigned] - Do not log a whitelist refusal as an error in `tracker-core`
 
-**Parent EPIC:** not created yet. Draft [`request-log-levels`](../request-log-levels/EPIC.md) - Log refused requests at DEBUG and count them. Sub-issue SI-1 of 8. `epic:` is `null` until that EPIC has a GitHub issue.
+**Parent EPIC:** not created yet. Draft [`request-log-levels`](../request-log-levels/EPIC.md) - Log refused requests at DEBUG. Sub-issue SI-1 of 6. `epic:` is `null` until that EPIC has a GitHub issue.
 
 **Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
 
@@ -64,7 +64,7 @@ This sub-issue is first because it is small and because the next ones need a new
 
 - The line of the UDP error handler for the same refusal (SI-2).
 - A `DEBUG` record for the other refusals of the HTTP tracker (a missing parameter, a key): SI-4, Open Question 7 of the EPIC. This sub-issue adds it only for the whitelist refusal, whose record it removes.
-- A counter for whitelist refusals (SI-6).
+- A counter for whitelist refusals: the follow-up draft [`request-refusal-counters`](../request-refusal-counters/ISSUE.md), not part of this EPIC.
 
 ## Architectural Decisions
 
@@ -132,6 +132,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
 - 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (finding F1): the whitelist refusal keeps a `DEBUG` record in this sub-issue, so it does not depend on Open Question 7 of the EPIC.
 - 2026-12-14 18:41 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 2 of PR 3276 (finding F7): a scrape also calls `authorize` and discards its error, so the `DEBUG` record is written in `tracker-core` and covers announce and scrape on both protocols (new AC5).
+- 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. The counter for whitelist refusals is now in the follow-up draft `request-refusal-counters`.
 
 ## Acceptance Criteria
 

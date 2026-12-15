@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-4-http-tracker-and-health-check-access-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 18:03"
+last-updated-utc: "2026-12-15 12:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -27,7 +27,7 @@ semantic-links:
 
 # Issue #[To be assigned] - Move the access lines of the HTTP tracker and the health check API to `DEBUG`
 
-**Parent EPIC:** not created yet. Draft [`request-log-levels`](../request-log-levels/EPIC.md) - Log refused requests at DEBUG and count them. Sub-issue SI-4 of 8. `epic:` is `null` until that EPIC has a GitHub issue.
+**Parent EPIC:** not created yet. Draft [`request-log-levels`](../request-log-levels/EPIC.md) - Log refused requests at DEBUG. Sub-issue SI-4 of 6. `epic:` is `null` until that EPIC has a GitHub issue.
 
 **Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
 
@@ -63,7 +63,7 @@ The runtime check also found row C5: the health check API probes the HTTP tracke
 ### Out of Scope
 
 - The REST API (SI-5).
-- Counters for requests by status and latency (SI-7). Until SI-7, this data is at `DEBUG` only (decision 3).
+- Counters for requests by status and latency: the follow-up draft [`http-request-metrics`](../http-request-metrics/ISSUE.md), not part of this EPIC and not planned for 4.0.0. Until it is done, this data is at `DEBUG` only (decision 3).
 - The `latency_ms` field name (SI-19 of EPIC #2387, same blocks: the second one to land rebases).
 - The `ERROR` lines of rule 7 (rows H3 and C3) and the probe warnings (row C4): unchanged.
 - The `503` status itself (issue #2697).
@@ -134,6 +134,7 @@ For test-producing work, use the `write-unit-test` skill and complete the design
 Append one line per meaningful update. When an AI agent did the work, name its model after the agent.
 
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
+- 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. The request metrics are now the follow-up draft `http-request-metrics`.
 
 ## Acceptance Criteria
 
@@ -184,7 +185,7 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 
 ## Risks and Trade-offs
 
-- Operators who read the access lines for traffic data lose them before SI-7 adds the metric. Accepted by decision 3; the entry in "Changes in 4.0.0" says how to get them back.
+- Operators who read the access lines for traffic data lose them until the follow-up draft `http-request-metrics` adds the metric, which is after 4.0.0. Accepted by decision 3; the entry in "Changes in 4.0.0" says how to get them back.
 - Lowering `response failed` could hide a real failure of a connection. Mitigation: only classified statuses go down; the rest stays `ERROR`.
 - The same blocks are edited by EPIC #2387 (SI-19) and were hardened by #2999 (`RedactedMakeSpan`). The redaction is not touched.
 

@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-3-udp-per-request-warnings/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-3-udp-per-request-warnings-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 18:41"
+last-updated-utc: "2026-12-15 12:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -19,26 +19,25 @@ semantic-links:
     - .claude/skills/create-issue/SKILL.md
     - packages/udp-server/src/server/request_buffer.rs
     - packages/udp-server/src/server/processor.rs
-    - packages/udp-server/src/event.rs
-    - docs/architecture/events.md
+    - docs/issues/drafts/request-refusal-counters/ISSUE.md
 ---
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Report a full UDP request ring and failed sends as a state and a counter
+# Issue #[To be assigned] - Do not write a `WARN` line per request for a full UDP request ring or a failed send
 
-**Parent EPIC:** not created yet. Draft [`request-log-levels`](../request-log-levels/EPIC.md) - Log refused requests at DEBUG and count them. Sub-issue SI-3 of 8. `epic:` is `null` until that EPIC has a GitHub issue.
+**Parent EPIC:** not created yet. Draft [`request-log-levels`](../request-log-levels/EPIC.md) - Log refused requests at DEBUG. Sub-issue SI-3 of 6. `epic:` is `null` until that EPIC has a GitHub issue.
 
 **Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
 
-- Implements: decision 6; inventory rows U7 and U8; one of the missing metrics (a reply that could not be sent). The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
+- Implements: decision 6, for the log lines; inventory rows U7 and U8. The counter for a reply that could not be sent is not here: by the maintainer's [decision of 2026-12-15](../../open/1166-review-tracing-levels/ISSUE.md#later-decision-2026-12-15-the-counters-are-split-out) it is in the follow-up draft [`request-refusal-counters`](../request-refusal-counters/ISSUE.md). The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
 - Depends on: the ADR of issue #1166.
 - Working order and rules common to all sub-issues: [EPIC.md](../request-log-levels/EPIC.md), section Delivery Strategy.
 - Evidence of today's behavior: the [runtime check of #1166](../../open/1166-review-tracing-levels/manual-verification-evidence.md). Line numbers are those of `develop` at `8d788161f`.
 
 ## Goal
 
-Under load or on a broken network path, the UDP tracker does not write one `WARN` line per request: it counts, and the log shows at most the change of state.
+Under load or on a broken network path, the UDP tracker does not write one `WARN` line per request: the log shows at most the change of state.
 
 ## Background
 
@@ -55,12 +54,12 @@ Decision 6: a condition that repeats per request is a state and a counter. Under
 
 - Row U7 goes to `DEBUG`.
 - Row U8 goes to `DEBUG` and loses the payload. The line keeps the client address, the request id and the error.
-- A counter for replies that could not be sent, fed by an event like the other counters of the UDP server. The specification names the metric and its labels (closed sets).
 - Decide, in the specification, whether one `WARN` is written when the state changes (the ring fills for the first time; sends start to fail) and one `INFO` when it clears, and how the state is bounded in time so that it cannot flap once per request.
 - The entries in "Changes in 4.0.0".
 
 ### Out of Scope
 
+- A counter for replies that could not be sent. It needs a new event, so it waits for the error-event contract with the other counters: the follow-up draft [`request-refusal-counters`](../request-refusal-counters/ISSUE.md). Until then a failed send is visible at `DEBUG` only, and "Changes in 4.0.0" says so.
 - The size or the policy of the request ring.
 - Rows U9 and U10.
 - The payload of a successful send. `processor.rs:171-175` adds `?payload` to the `sent ...` record only when the `TRACE` level is enabled, so it is never written at the `debug` threshold or above. It stays as it is.
@@ -94,8 +93,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- | --- |
 | T1 | TODO | Decide the state-change lines | The design in the specification, approved by the maintainer |
 | T2 | TODO | Move the two lines to `DEBUG`; remove the payload | Tests at the level of the two functions |
-| T3 | TODO | Add the failed-send event and counter | The counter increases in a test where the send fails |
-| T4 | TODO | Document | The metric in the metrics documentation; the entries in "Changes in 4.0.0" |
+| T3 | TODO | Document | The entries in "Changes in 4.0.0", which say that a failed send has no counter yet |
 
 ## Commit Points
 
@@ -103,8 +101,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- |
 | T1 | Decide the state-change lines | Commit after focused validation and review. |
 | T2 | Move the two lines to `DEBUG`; remove the payload | Commit after focused validation and review. |
-| T3 | Add the failed-send event and counter | Commit after focused validation and review. |
-| T4 | Document | Commit after focused validation and review. |
+| T3 | Document | Commit after focused validation and review. |
 
 For test-producing work, use the `write-unit-test` skill and complete the design review it requires after each passing test increment. Use a Conventional Commit message with the narrow affected scope, and sign every commit with GPG.
 
@@ -133,11 +130,12 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
 - 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (finding F3): AC3 is about the threshold, and the payload of a successful send (written only when `TRACE` is enabled) is named as out of scope.
 - 2026-12-14 18:41 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 2 of PR 3276 (finding F8): AC3 is only about the failed-send record; the `Handling Packets` record, which carries the request payload at `DEBUG`, is named as out of scope.
+- 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. The failed-send event and counter left this draft (scope item, task T3, the second half of AC2) and are in the follow-up draft `request-refusal-counters`; the title changed with it.
 
 ## Acceptance Criteria
 
 - [ ] AC1: With the request ring full, the default log has no line per aborted request.
-- [ ] AC2: A failed send writes no line at the default threshold and increases the new counter.
+- [ ] AC2: A failed send writes no line at the default threshold.
 - [ ] AC3: The record of a failed send carries no payload, at any threshold.
 - [ ] AC4: If state-change lines are added, a test shows they are written once per change and not once per request.
 - [ ] `linter all` exits with code `0`
@@ -182,9 +180,9 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 
 ## Risks and Trade-offs
 
-- Is the failed-send event an "error event" under the decision of 2026-08-19 (draft EPIC `generalize-error-events`)? It reports what the server did, like the existing response events, and not why a client was refused. The specification asks the maintainer to confirm before adding it.
+- Between this sub-issue and the follow-up draft `request-refusal-counters`, nothing counts a failed send and the default log does not show one. Accepted by decision 3 and the decision of 2026-12-15. Mitigation: the state-change line, if the maintainer wants it, and the entry in "Changes in 4.0.0".
 - A failed send is hard to produce in a test. The specification names the seam (a socket that fails) before the implementation starts.
-- Without any line, an operator may not notice overload. Mitigation: the counters, and the state-change line if the maintainer wants it.
+- Without any line, an operator may not notice overload. Mitigation: the existing counter of aborted requests, and the state-change line if the maintainer wants it.
 
 ## Implementation Completion Review
 
