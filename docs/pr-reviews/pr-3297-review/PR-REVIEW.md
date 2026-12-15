@@ -42,8 +42,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-All rows come from CodeRabbit (`coderabbitai[bot]`), review 6356183280. F2 and F3 are two separate
-findings in one inline thread, so they share a source URL and a reply.
+All rows come from CodeRabbit (`coderabbitai[bot]`). F1 to F4 are from review 6356183280. F2 and F3 are two separate
+findings in one inline thread, so they share a source URL and a reply. F5 and F6 are from its review
+6358358388 (round 2).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -51,6 +52,8 @@ findings in one inline thread, so they share a source URL and a reply.
 | F2 | review-finding:pr-3297-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3297-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3297-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3297-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3297-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -106,10 +109,38 @@ findings in one inline thread, so they share a source URL and a reply.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4935196686
 
+### F5 - Event-5 silence rule not scoped to strict validation
+
+- PR number: 3297
+- Source review ID: 6358358388
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4935267944
+- Concern: The event-5 test, the #3205 overlap text, T4 and T9 required no reply for an invalid connection ID without naming a mode. Under `disabled`, once #3205 has landed, such a packet reaches the event check and gets the event error. Round 1 scoped D2, T4 and AC2 for F1, but not these event-5 statements.
+- Solution: The overlap text, the event-5 test, T4 and T9 of the #3295 spec now require no reply under `strict` only, and keep the event error under `disabled`.
+- Current-tree verification: Read the #3205 item of "Overlap with other open issues", the event-5 test, T4 and T9 in the #3295 spec: each names `strict` for the missing reply and `disabled` for the event error. Read the `Disabled` branch of the announce handler (`packages/udp-server/src/handlers/announce.rs`): it reports the cookie error and continues with the request.
+- Resolution reference: docs(issues): [#3295] keep the event error under disabled validation and state what the error counters count
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4935330488
+
+### F6 - The connection-ID error counter does not count scrapes
+
+- PR number: 3297
+- Source review ID: 6358358388
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4935267958
+- Concern: AC3 and M2 expected the connection-ID error counter to count an invalid scrape, but it counts announces only, and T4 left the counters unchanged. The reviewer proposed to extend the counter to scrapes.
+- Solution: The spec was corrected, not the counter. Its labels are the client software, read from the peer ID, and a scrape has no peer ID; the approved design (D3) keeps the counters as they are. The spec now says what each counter counts, AC3 and M2 expect that, T4 requires both to count also when no reply is sent, and the test strategy has a test for each request kind.
+- Current-tree verification: Read `update_all_errors_counter` and `update_connection_id_errors_counter` in `packages/udp-server/src/statistics/event/handler/error.rs`: the first counts every error event with a `request_kind` label, the second only `UdpRequestKind::Announce` with `ErrorKind::ConnectionCookie`. Read D3, T4, AC3, M2 and the test strategy in the #3295 spec: they match this.
+- Resolution reference: docs(issues): [#3295] keep the event error under disabled validation and state what the error counters count
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4935331198
+
 ## Processing Log
 
 - 2026-12-15 19:05 UTC - Started audit for review 6356183280, submitted at 2026-12-15T17:06:38Z. The fixes of F1 to F4 were already in a local commit, not pushed; no reply had been posted.
 - 2026-12-15 19:09 UTC - The fix commit is on the pull request. Replied on the three threads between 19:09:11 and 19:09:17 UTC (GitHub times) and resolved them; a GraphQL fetch afterwards showed all three resolved. The reply URLs of F1 to F4 are recorded.
+- 2026-12-15 19:16 UTC - Round 2: recorded F5 and F6 from review 6358358388, submitted at 2026-12-15T19:14:17Z. Their fix is committed; no reply had been posted.
+- 2026-12-15 19:18 UTC - The round 2 fix commit is on the pull request. Replied on the threads of F5 and F6 at 19:18:44 and 19:18:47 UTC (GitHub times) and resolved them; a GraphQL fetch afterwards showed all five threads of the pull request resolved. The reply URLs are recorded.
 
 ## Completion Rules
 
