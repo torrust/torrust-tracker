@@ -53,3 +53,4 @@ Add a row when the handled-report record is created at disclosure time.
 | Date       | Report                                                                         | Status   | Severity  |
 | ---------- | ------------------------------------------------------------------------------ | -------- | --------- |
 | 2026-09-04 | [REST API access-token timing comparison](2026-09-04_rest-api-token-timing.md) | hardened | hardening |
+| 2026-12-15 | [UDP tracker on Windows stops serving after one oversized datagram](2026-12-15_udp-receive-loop-windows-oversized-datagram.md) | fixed | high |

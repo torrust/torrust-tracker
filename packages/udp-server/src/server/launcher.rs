@@ -470,6 +470,7 @@ fn is_per_datagram_receive_error(error: &std::io::Error) -> bool {
 /// Decides whether the receive loop admits the next item, drops it, or stops with an error.
 ///
 /// See ADR `20261215114822_treat_per_datagram_udp_receive_errors_as_dropped_datagrams`.
+/// Security fix; see docs/security/analysis/reports/2026-12-15_udp-receive-loop-windows-oversized-datagram.md
 /// The end of the stream stops the loop, like any receive error that is not tied to one datagram.
 fn classify_received(next: Option<std::io::Result<RawRequest>>, local_addr: &str) -> ReceiveOutcome {
     match next {
