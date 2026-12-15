@@ -3,13 +3,13 @@ doc-type: file-test-plan
 issue: 3192
 package: torrust-tracker-http-protocol
 target-file: packages/http-protocol/src/v1/query.rs
-status: proposed
-last-updated-utc: "2026-12-14 19:16"
+status: done
+last-updated-utc: "2026-12-15 07:31"
 ---
 
 # `v1/query.rs` File Test Plan
 
-Follow the shared [guidance](README.md). Ledger row 2, slice S1. Status: **waiting for gate 1**.
+Follow the shared [guidance](README.md). Ledger row 2, slice S1. Status: **done**: the maintainer approved the record (gate 1) on 2026-12-14 and the completed file (gate 2) on 2026-12-15.
 
 ## Current State
 
@@ -74,6 +74,78 @@ would drop it. Question 2 asks the maintainer to choose.
    record would say so. It would feed arbitrary text, biased to `%`, `&`, `=`, `+`, digits and non-ASCII
    characters, through `Query::from_str`, `Announce::try_from` and `Scrape::try_from`, and format the error.
 
-## Results
+## Maintainer Decisions (Gate 1, 2026-12-14)
 
-To be written after gate 1.
+Given in this issue's implementation session on 2026-12-14 ("Approve both"): the record is approved as
+proposed, with both recommendations.
+
+1. **F7** is handed off as its own draft spec, in a separate session; it stays untested here.
+2. **The never-panics property is added** as the fuzz substitute and future-change guard, even though no mutant
+   survives the examples today.
+
+## Maintainer Decision (Gate 2, 2026-12-15)
+
+Given in this issue's implementation session on 2026-12-15 ("Approve, commit it"): the completed `query.rs`
+result is approved as applied and committed as its per-file commit.
+
+## Results (2026-12-14)
+
+Toolchains: stable Rust 1.100.1 for tests and coverage, `cargo-llvm-cov` 0.9.1, nightly rustfmt 1.12.0
+(2026-12-08).
+
+| Measure | Before | After |
+| --- | ---: | ---: |
+| Unit tests of the package (`--lib`) | 215 | 216 |
+| `query.rs` lines | 221 / 221 | 228 / 231 |
+| Package unit-only lines | 1,693 / 1,922 (88.09%) | 1,700 / 1,932 (87.99%) |
+| Package unit-only regions | 1,949 / 2,195 (88.79%) | 1,962 / 2,210 (88.78%) |
+| Package unit-only functions | 250 / 293 (85.32%) | 253 / 297 (85.19%) |
+
+The three uncovered lines (553-555) are the `shrink` of the property's generator, which `quickcheck` calls only
+after a failure. The test count rises by one: three tests were removed (the `NameValuePair` and `Query`
+`is_err()` tests, merged into one two-case `rstest`, and the duplicate `parsed_from_an_string`) and four were
+added (the two `rstest` cases, the empty-value test and the property).
+
+`quickcheck` 1.1.0 and `quickcheck_macros` 1.2.0 (the latest stable versions, already in the lockfile for four
+packages) were added as dev-dependencies with `default-features = false` for `quickcheck`, as `primitives`,
+`tracker-core` and `udp-core` do; `cargo machete --with-metadata` finds nothing unused. The `add-rust-dependency`
+skill's `cargo update -p quickcheck` downgraded `rand` from 0.10.5 to 0.8.8 for two unrelated crates in the
+lockfile; the lockfile was restored and resolved by a plain build, which adds only the two new entries (a
+`lessons.md` candidate).
+
+### Mutation Sample (4 mutants, each applied alone, the file restored and checked with `cmp`)
+
+| Mutant | New tests | Old tests |
+| --- | --- | --- |
+| Q1 the values of one name are displayed in reverse | killed by the ordered display test | **survived** (the `\|\|` accepted both orders) |
+| Q2 an invalid param is reported with an empty raw text | killed by both `rstest` cases and three message tests | killed by the three message tests |
+| Q3 an empty value reads as absent | killed by the new empty-value test and three announce tests | killed by the three announce tests only |
+| Q4 only the first value of a name is displayed | killed by the ordered display test | killed |
+
+The property was checked against a planted panic (the guard `pair.len() != 2` weakened to `> 2`, so a bare name
+indexes `pair[1]`): it fails, as do the bare-name `rstest` case and the bare `numwant` announce test. As
+decided at gate 1, it guards future changes; no mutant is killed by it alone.
+
+## Prose-First AAA Review (every added or changed test)
+
+Temporary prose per test was written and compared with the code; the code expresses it.
+
+| Test | Arrange (the one causal state) | Act | Assert (literal, independent) | Outcome |
+| --- | --- | --- | --- | --- |
+| `it_should_fail_naming_the_raw_param_that_is_not_one_name_and_one_value` (2 cases) | a valid `port` param and one bad segment | `parse::<Query>` | `InvalidParam` with that segment | clean |
+| `it_should_keep_an_empty_value_as_an_empty_string` | `ip=` | `parse` then `get_param` | `Ok(Some(""))` | clean |
+| `it_should_be_displayed::with_multiple_params` | two names | `to_string`, then parse back | each name keeps its value | clean; the parse-back replaces the `\|\|` |
+| `..._for_the_same_param_in_the_order_they_were_given` | two values of one name | `to_string` | the one literal text | clean |
+| `when_instantiated_from_a_vector` (renamed, `query1` renamed to `query`) | two values from pairs | `get_param_vec` | both values in order | clean |
+| `whatever_the_text_of_the_query::it_should_never_panic` | generated text, with or without valid mandatory params | parse as query, announce and scrape, format errors | returns | clean; the generator's pieces are listed in one constant |
+| the 6 tests renamed to `it_should_*`, and the 2 `should_*` modules renamed | unchanged | unchanged | unchanged | names only |
+
+Test smells found and fixed while writing: clippy refused the property's owned argument
+(`needless_pass_by_value`); `quickcheck` needs it owned, so the text is moved out of it instead of allowing the
+lint.
+
+## Validation
+
+`cargo test -p torrust-tracker-http-protocol` (216 unit tests and the 12 + 2 doctests passed);
+`cargo +nightly fmt --all -- --check`; `cargo clippy -p torrust-tracker-http-protocol --all-targets` (no
+warnings); `cargo machete --with-metadata`; `git diff --check`; the pre-commit gate at commit.
