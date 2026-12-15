@@ -46,7 +46,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3309-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3309-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -61,11 +61,12 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 - Current-tree verification: Read the Acceptance Criteria list, the Manual Verification Scenarios table and the Acceptance Verification table of ISSUE.md; the two representations agree and M3 cites V4.
 - Resolution reference: docs(issues): [#3303] reconcile the acceptance and manual-verification statuses
 - Follow-up PR URL: N/A
-- Reply URL: TBD
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4937579535
 
 ## Processing Log
 
 - 2026-12-15 22:06 UTC - Started audit of review 6361044882 (one finding, valid); fix committed locally before the reply.
+- 2026-12-15 22:07 UTC - Pushed the fix, replied on the thread and resolved it.
 
 ## Completion Rules
 
