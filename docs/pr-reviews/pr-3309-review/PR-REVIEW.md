@@ -36,17 +36,23 @@ deliver findings through GitHub and have no repository-artifact obligation.
   original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
   for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
   approval to decline the follow-up work.
-- When the current identity cannot resolve a thread (`viewerCanResolve` is `false`), keep the
-  disposition established from the current tree and record `Thread state=OPEN`. The reviewer or PR
-  author resolves it; permission says nothing about whether the concern was fixed.
+- Read `isResolved` first: a resolved thread is never `OPEN`. GitHub also returns
+  `viewerCanResolve=false` for a thread that is already resolved, so consult `viewerCanResolve` only
+  while `isResolved` is `false`.
+- When the current identity cannot resolve an unresolved thread (`isResolved` and `viewerCanResolve`
+  are both `false`), keep the disposition established from the current tree and record
+  `Thread state=OPEN`. The reviewer or PR author resolves it; permission says nothing about whether
+  the concern was fixed.
 
 ## Findings
 
-All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 6361044882 (round 1, head 6605be987).
+All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 6361044882 (round 1) and review 6361139913 (round 2).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3309-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3309-f2 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | OPEN |
+| F3 | review-finding:pr-3309-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -63,10 +69,37 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4937579535
 
+### F2 - Do not cite a branch commit id
+
+- PR number: 3309
+- Source review ID: 6361139913
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4937613237
+- Concern: The audit record cited the PR branch commit `6605be987` as the reviewed head; a rebase can invalidate that id.
+- Solution: Removed the commit id; the record names the review round only.
+- Current-tree verification: grep of the audit record for the id finds nothing.
+- Resolution reference: docs(pr-reviews): [#3303] align the audit record of PR 3309 with the current template
+- Follow-up PR URL: N/A
+- Reply URL: TBD
+
+### F3 - Read isResolved before viewerCanResolve
+
+- PR number: 3309
+- Source review ID: 6361139913
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4937613246
+- Concern: The Status Values and Completion Rules text copied from an older audit recorded `OPEN` whenever `viewerCanResolve` is false, although GitHub also returns false for resolved threads.
+- Solution: Replaced both static sections with the current text of `docs/templates/PR-REVIEW-TEMPLATE.md`, which reads `isResolved` first and records `OPEN` only for an unresolved thread the identity cannot resolve.
+- Current-tree verification: Compared the Status Values and Completion Rules sections with the template; they match.
+- Resolution reference: docs(pr-reviews): [#3303] align the audit record of PR 3309 with the current template
+- Follow-up PR URL: N/A
+- Reply URL: TBD
+
 ## Processing Log
 
 - 2026-12-15 22:06 UTC - Started audit of review 6361044882 (one finding, valid); fix committed locally before the reply.
 - 2026-12-15 22:07 UTC - Pushed the fix, replied on the thread and resolved it.
+- 2026-12-15 22:11 UTC - Round 2 (review 6361139913): F2 and F3 are valid; fixed in the audit record before replying.
 
 ## Completion Rules
 
@@ -77,9 +110,10 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
   duplicate, superseded, or no-change in-PR thread, reply exactly
   `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
   `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
-  approval to decline the follow-up work. When the current identity cannot resolve a thread
-  (`viewerCanResolve` is `false`), still reply, keep the disposition established from the current
-  tree, and record `Thread state=OPEN`; the reviewer or PR author resolves it.
+  approval to decline the follow-up work. When the current identity cannot resolve an
+  unresolved thread (`isResolved` and `viewerCanResolve` are both `false`), still reply, keep the
+  disposition established from the current tree, and record `Thread state=OPEN`; the reviewer or PR
+  author resolves it.
 - A consolidated PR conversation response may cover multiple review rounds only when it names
   every review ID and every finding ID with its disposition and resolution reference. Record its
   durable URL in each related row.
