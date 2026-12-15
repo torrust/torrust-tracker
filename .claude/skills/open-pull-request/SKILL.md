@@ -3,7 +3,7 @@ name: open-pull-request
 description: "Open a pull request from a feature branch with the GitHub CLI: fork base and head, title and body conventions, checks after. Use when asked to open a PR or submit a branch for review."
 metadata:
   author: torrust
-  version: "1.4"
+  version: "1.5"
 ---
 
 # Open a Pull Request
@@ -273,6 +273,13 @@ When MCP pull request management tools are available, create the PR with:
 - `head`: `<fork-owner>:<branch-name>`
 - Capture and share the resulting PR URL.
 
+## After Opening: Record the PR Number
+
+When the issue spec records the pull request (for example `related-pr`, a slice table or the progress
+log), fill in the number, commit it and push it right after opening the PR, before the reviews and
+the `ACK`. The number does not exist earlier, and a later push makes an `ACK` stale. If the commit was
+left out, push it anyway: never hold it back to protect an `ACK`.
+
 ## After Opening: Run the Review Loop
 
 Opening the pull request does not end the task. Unless the contributor said otherwise, do not stop
@@ -292,6 +299,7 @@ problem with the agent or the harness, not with the code.
 - [ ] PR targets `torrust/torrust-tracker:develop`
 - [ ] Head branch is correct
 - [ ] CI workflows started
+- [ ] The issue spec records the PR number, when it has a place for it, and that commit is pushed
 - [ ] Issue linked with the correct keyword (`Related to` for spec-only, `Closes` for implementation; `Closes` also for the closed spec of a legacy issue that is already done)
 - [ ] Title, body and branch commit messages scanned with the closing-keyword commands from [Issue Linking Rules](#issue-linking-rules); every match is an issue this PR closes
 - [ ] PR body still matches branch diff and commit history after final rebases/edits
