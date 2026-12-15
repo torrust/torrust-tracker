@@ -59,7 +59,7 @@ callsite cache. Serializing the iterations removes the failure in this program.
 
 ## V2 - Whole lib binary, before the fix
 
-- Status: `IN_PROGRESS`
+- Status: `DONE`
 - Procedure (a failure is a run whose exit status is not 0; count them and keep the output of each):
 
   ```bash
@@ -71,10 +71,40 @@ callsite cache. Serializing the iterations removes the failure in this program.
   BIN_ALL=$(cargo test --workspace --all-features -p torrust-tracker --lib --no-run --message-format=json \
     | jq -r 'select(.executable != null and .target.kind[0] == "lib") | .executable' | tail -1)
   test -x "$BIN" && test -x "$BIN_ALL"
-  fails=0; for i in $(seq 1 1000); do "$BIN" > run.txt 2>&1 || { fails=$((fails+1)); cp run.txt "fail_$i.txt"; }; done; echo "fails=$fails"
+  # one loop: LOOP names it (default_a, all_b, ...) so that parallel loops never share a file
+  run_loop() { # usage: run_loop <binary> <loop-name> <runs>
+    local fails=0
+    for i in $(seq 1 "$3"); do
+      "$1" > "run_$2.txt" 2>&1 || { fails=$((fails+1)); cp "run_$2.txt" "fail_$2_$i.txt"; }
+    done
+    echo "$2: fails=$fails of $3"
+  }
+  run_loop "$BIN" default_a 1000
   ```
 
-  Repeat with `$BIN_ALL`. Expected before the fix: about 2 failing runs in 1000, each failing
+  Repeat with `$BIN_ALL`. To save time, start several loops in parallel with different loop names
+  (for example four loops of 250 runs); each writes only its own `run_<name>.txt` and
+  `fail_<name>_<i>.txt` files. Expected before the fix: about 2 failing runs in 1000, each failing
   `bootstrap::logging::tests::it_should_write_the_debug_records_when_the_configuration_asks_for_them`
   at its assertion. Expected after the fix: 0.
-- Observed: to be recorded (the loops are running; none of the first runs failed).
+- Observed (default features, unfixed `develop` `20f3f71ff`, 4 parallel loops of 400 runs): 1 failing
+  run in 1600. It fails the target test at `src/bootstrap/logging.rs:435`; the capture holds only the
+  `info` record "Logging initialized" and no `debug` record, as a stale global maximum level
+  predicts. Output: `evidence/v2-failing-run-default-features.txt`. The all-features rate before the
+  fix is the one the issue reports from PR 3289 (2 in 1000); it was not rerun on unfixed code.
+
+## V3 - Red proof of the stress test (lock removed)
+
+- Status: `DONE`
+- Procedure: temporarily replaced the lock line of `with_exclusive_subscriber` so that nothing is
+  held, built the lib test binary and ran it 30 times.
+- Observed: the stress test fails in 30 of 30 runs, missing 54 to 82 of 80000 debug records each
+  time; the whole `bootstrap::logging` module also fails in 30 of 30 runs. Record:
+  `evidence/red-proof-without-lock.txt`. The lock was then restored.
+
+## V4 - Whole lib binary, after the fix
+
+- Status: `DONE`
+- Procedure: as V2, with the lock, as 4 parallel loops of 250 consecutive runs per feature set (1000 runs per feature set in total; the loops ran in parallel to save time).
+- Observed: default features 0 failures in 1000 runs; `--workspace --all-features` 0 failures in
+  1000 runs. The stress test and the 40 other module tests pass.

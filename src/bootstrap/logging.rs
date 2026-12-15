@@ -261,9 +261,9 @@ const fn map_to_tracing_level_filter(trace_filter: &Threshold) -> LevelFilter {
 
 #[cfg(test)]
 mod tests {
-    use std::io;
     use std::sync::atomic::{AtomicU8, AtomicUsize, Ordering};
-    use std::sync::{Arc, Mutex};
+    use std::sync::{Arc, Mutex, PoisonError};
+    use std::{io, thread};
 
     use torrust_tracker_configuration::v3_0_0::logging::{Logging, Threshold, TraceStyle};
     use tracing::Subscriber;
@@ -335,12 +335,31 @@ mod tests {
         }
     }
 
+    /// Held while a test installs a subscriber and emits records through it.
+    ///
+    /// Every `tracing` macro first compares its level with a process-global maximum level. Each
+    /// subscriber that is installed, and each level that is reloaded, rebuilds that maximum without
+    /// a lock around the whole update, so two tests that do it in parallel can leave the other
+    /// one's stale maximum behind and drop a record that it should write (issue #3303).
+    static SUBSCRIBER_LOCK: Mutex<()> = Mutex::new(());
+
+    /// Runs `scenario` with `subscriber` installed for this thread, one test at a time.
+    fn with_exclusive_subscriber<S, R>(subscriber: S, scenario: impl FnOnce() -> R) -> R
+    where
+        S: Subscriber + Send + Sync + 'static,
+    {
+        // A test that panics while it holds the lock leaves nothing behind that another one needs.
+        let _held = SUBSCRIBER_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
+
+        tracing::subscriber::with_default(subscriber, scenario)
+    }
+
     /// Runs `scenario` with a fresh subscriber of the tracker and returns what it wrote.
     fn written_by(scenario: impl FnOnce(&Controls)) -> Captured {
         let captured = Captured::default();
         let (subscriber, controls) = build(|| captured.make_writer());
 
-        tracing::subscriber::with_default(subscriber, || scenario(&controls));
+        with_exclusive_subscriber(subscriber, || scenario(&controls));
 
         captured
     }
@@ -433,6 +452,39 @@ mod tests {
 
         // Assert
         assert!(captured.text().contains("a debug record"), "written: {}", captured.text());
+    }
+
+    /// Regression test of #3303: parallel tests that lower and raise the level must not lose records.
+    #[test]
+    fn it_should_write_every_debug_record_while_other_threads_change_the_level() {
+        const THREADS: usize = 16;
+        const ROUNDS: usize = 5_000;
+
+        let missed: usize = (0..THREADS)
+            .map(|thread_index| {
+                thread::spawn(move || {
+                    (0..ROUNDS)
+                        .filter(|_| {
+                            let captured = written_by(|controls| {
+                                // Odd threads first drop to a level below `debug`, as other tests do.
+                                if thread_index % 2 == 1 {
+                                    controls.apply(&logging(Threshold::Off, TraceStyle::Full));
+                                    controls.apply(&logging(Threshold::Error, TraceStyle::Full));
+                                }
+                                controls.apply(&logging(Threshold::Debug, TraceStyle::Full));
+                                tracing::debug!("a debug record");
+                            });
+                            !captured.text().contains("a debug record")
+                        })
+                        .count()
+                })
+            })
+            .collect::<Vec<_>>()
+            .into_iter()
+            .map(|handle| handle.join().expect("the thread does not panic"))
+            .sum();
+
+        assert_eq!(missed, 0, "debug records not written: {missed} of {}", THREADS * ROUNDS);
     }
 
     #[test]
@@ -562,7 +614,7 @@ mod tests {
         let style_layers = StyleLayers::from_layers(layers, Arc::new(AtomicU8::new(active)));
         let subscriber = tracing_subscriber::registry().with(style_layers);
 
-        tracing::subscriber::with_default(subscriber, || drop(tracing::info_span!("a span")));
+        with_exclusive_subscriber(subscriber, || drop(tracing::info_span!("a span")));
 
         told.load(Ordering::Relaxed)
     }
