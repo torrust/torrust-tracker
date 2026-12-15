@@ -101,7 +101,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 - 2026-12-15 22:07 UTC - Pushed the fix, replied on the thread and resolved it.
 - 2026-12-15 22:11 UTC - Round 2 (review 6361139913): F2 and F3 are valid; fixed in the audit record before replying.
 - 2026-12-15 22:14 UTC - Pushed the round-2 fix, replied on both threads and resolved them.
-- 2026-12-15 22:17 UTC - Round 3 (review 6361203146): CodeRabbit's reply on the F2 thread is valid, the concern text of F2 still cited the id and its verification line was wrong; corrected F2 in place (no earlier log entry rewritten), then verified with the skill's commit-id check.
+- 2026-12-15 22:17 UTC - Round 3 (review 6361203146): CodeRabbit's reply on the F2 thread is valid, the concern text of F2 still cited the id and its verification line was wrong; corrected F2 in place (no earlier log entry rewritten), then verified with the skill's commit-id check. Replied on the F2 thread: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4937729554
 
 ## Completion Rules
 
