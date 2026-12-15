@@ -44,7 +44,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 All rows come from CodeRabbit (`coderabbitai[bot]`). F1 to F4 are from review 6356183280. F2 and F3 are two separate
 findings in one inline thread, so they share a source URL and a reply. F5 and F6 are from its review
-6358358388 (round 2).
+6358358388 (round 2). F7 raises F2 again, in a follow-up comment on the same thread (review
+6358438603, round 3), so its source URL is the review.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -54,6 +55,7 @@ findings in one inline thread, so they share a source URL and a reply. F5 and F6
 | F4 | review-finding:pr-3297-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3297-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3297-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3297-f7 | coderabbitai[bot] | Minor (inferred) | correctness | RE_RAISE_OF:F2 | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -135,12 +137,26 @@ findings in one inline thread, so they share a source URL and a reply. F5 and F6
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4935331198
 
+### F7 - AC2 still requires no reply for event 5 before #3205 lands
+
+- PR number: 3297
+- Source review ID: 6358438603
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#pullrequestreview-6358438603
+- Concern: The follow-up comment (https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4935336771) says that AC2 required no reply for every invalid-ID announce under `strict`, while the overlap text says that event 5 keeps the event error if #3295 lands before #3205. It asked to make AC2 conditional on #3205 or to move the validation order into #3295.
+- Solution: D2 and AC2 of the #3295 spec now apply to requests that the parser accepts, and AC2 says that event 5 is such a request only once #3205 has landed. The design text says that a request the parser refuses keeps today's answer. The validation order stays with #3205. A second commit, `docs(issues): [#3295] limit the D2 rationale to the connection-ID error path`, corrects the reason given in D2, which was too broad in the same way.
+- Current-tree verification: Read D2, the paragraph that starts "D2 applies only to a request", the #3205 overlap item and AC2 in the #3295 spec: all say that event 5 keeps the event error until #3205 lands. Read `parse_bytes` in `packages/udp-protocol/src/request.rs`: it refuses an event outside `0..=3` before any connection-ID check.
+- Resolution reference: docs(issues): [#3295] limit the silent reply to requests that the parser accepts
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4935473694
+
 ## Processing Log
 
 - 2026-12-15 19:05 UTC - Started audit for review 6356183280, submitted at 2026-12-15T17:06:38Z. The fixes of F1 to F4 were already in a local commit, not pushed; no reply had been posted.
 - 2026-12-15 19:09 UTC - The fix commit is on the pull request. Replied on the three threads between 19:09:11 and 19:09:17 UTC (GitHub times) and resolved them; a GraphQL fetch afterwards showed all three resolved. The reply URLs of F1 to F4 are recorded.
 - 2026-12-15 19:16 UTC - Round 2: recorded F5 and F6 from review 6358358388, submitted at 2026-12-15T19:14:17Z. Their fix is committed; no reply had been posted.
 - 2026-12-15 19:18 UTC - The round 2 fix commit is on the pull request. Replied on the threads of F5 and F6 at 19:18:44 and 19:18:47 UTC (GitHub times) and resolved them; a GraphQL fetch afterwards showed all five threads of the pull request resolved. The reply URLs are recorded.
+- 2026-12-15 19:29 UTC - Round 3: recorded F7 from the follow-up comment of 2026-12-15T19:19:13Z on the thread of F2 and F3. The fix commits are on the pull request; replied at 19:29:09 UTC (GitHub time). The thread was already resolved in round 1. The other two follow-up comments of CodeRabbit confirm that the spec addresses F1 and F5. Its check on the two heads pushed after round 2 was found ended with "Review rate limited", so it did not review those heads.
 
 ## Completion Rules
 
