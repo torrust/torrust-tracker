@@ -3,7 +3,7 @@ name: resolve-review-threads
 description: Resolve a pull request's review threads once their fixes are pushed. Use when marking PR suggestions or review comments as resolved.
 metadata:
   author: torrust
-  version: "1.1"
+  version: "1.2"
   semantic-links:
     related-artifacts:
       - .claude/skills/resolve-review-threads/scripts/resolve-all-unresolved-threads.sh
@@ -112,11 +112,13 @@ done
 - This resolves the review thread, not the entire review.
 - If a thread should remain open, leave it open and explain why.
 - Not every identity may resolve a thread. GitHub only lets the pull request author and users with
-  write access resolve threads. Before resolving, read `viewerCanResolve` (and `viewerCanReply`) on
-  each thread through GraphQL. When `viewerCanResolve` is `false`, still post the reply (a reply
-  needs no write access), leave the thread open, and state in the reply or the PR conversation that
-  the reviewer or PR author is expected to resolve it. Do not switch to a different identity or
-  broaden permissions to work around this unless the maintainer explicitly asks.
+  write access resolve threads. Before resolving, read `isResolved` (and `viewerCanReply`) on each thread
+  through GraphQL, and `viewerCanResolve` only for a thread that is still unresolved: GitHub also
+  returns `viewerCanResolve=false` for a thread that is already resolved. When an unresolved thread
+  has `viewerCanResolve=false`, still post the reply (a reply needs no write access), leave the
+  thread open, and state in the reply or the PR conversation that the reviewer or PR author is
+  expected to resolve it. Do not switch to a different identity or broaden permissions to work
+  around this unless the maintainer explicitly asks.
 - If you do not know the thread IDs yet, query the active PR first instead of guessing.
 
 ## Completion Checklist
@@ -124,7 +126,8 @@ done
 - [ ] All targeted threads were verified against the current branch state
 - [ ] Validation passed before resolution
 - [ ] Every thread had a reply before any batch resolution (`github-review-threads reply-status` result has `kind` `all_replied`)
-- [ ] `viewerCanResolve` was `true` for every thread resolved; threads the current identity cannot
-      resolve got a reply and were left open for the reviewer or PR author
+- [ ] `viewerCanResolve` was `true`, read while the thread was unresolved, for every thread you
+      resolved; unresolved threads the current identity cannot resolve got a reply and were left
+      open for the reviewer or PR author
 - [ ] Each resolved mutation returned `isResolved: true`
 - [ ] Any intentionally unresolved feedback is documented with reasoning
