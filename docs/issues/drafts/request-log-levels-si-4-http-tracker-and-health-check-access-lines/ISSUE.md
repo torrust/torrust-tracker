@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-4-http-tracker-and-health-check-access-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 16:54"
+last-updated-utc: "2026-12-15 17:07"
 semantic-links:
   skill-links:
     - create-issue
@@ -58,7 +58,8 @@ The runtime check also found row C5: the health check API probes the HTTP tracke
 - A `5xx` the server did not classify writes one `ERROR` line, not two: decide which of `response` and `response failed` stays, the same way in both servers.
 - The `DEBUG` response line of the HTTP tracker says that the request was refused and why (Question 7 of the EPIC, answered yes on 2026-12-15). The reason is a value of a closed list, never the client's text; the specification lists the values and the field name. A refusal is built in four places: `failure_response` (`v1/handlers/mod.rs`) and the announce, scrape and key extractors (`v1/extractors/`). The specification says how the reason reaches the layer (for example a response extension).
 - A failure inside the tracker also goes through `failure_response`. It is not a refusal: its response line does not say "refused", and its `ERROR` line of rule 7 does not change.
-- Decide whether the `DEBUG` record that SI-1 keeps for a whitelist refusal is still needed on the HTTP tracker once the response line has the reason.
+- The `DEBUG` record that SI-1 keeps for a whitelist refusal stays; the response line does not replace it. It is written in `tracker-core` for UDP and HTTP, and a scrape needs it: a scrape gives zeroed data for an info hash that is not whitelisted (`packages/tracker-core/src/scrape_handler.rs:170-190`) and succeeds, so no refusal reaches the response line. A refused HTTP announce then has both at `debug`.
+- A second scrape case has no line at any level: on a private tracker, an HTTP scrape with no key, or with a key that is unknown or expired, also succeeds with zeroed data (`packages/http-core/src/services/scrape.rs:109`). Its response line does not say "refused", because the reply is not an error. The specification proposes how this case is visible at `DEBUG` (for example a record where the key is checked).
 - Find the tests that match an access line of these two servers (the specification of #1166 did not count them) and change them.
 - The entries in "Changes in 4.0.0".
 
@@ -99,7 +100,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2 | TODO | HTTP tracker: levels of the request layer | Tests: no record at `INFO` for a good and for a refused announce |
 | T3 | TODO | Health check API: levels of the request layer | Tests: no `ERROR` for a `503` during shutdown |
 | T4 | TODO | One `ERROR` line for an unclassified `5xx` | A test that forces a `5xx` in each server |
-| T5 | TODO | HTTP tracker: the reason of a refusal in the `DEBUG` response line | Tests: one refusal from each of the four places has its reason; a good request and an internal failure have none |
+| T5 | TODO | HTTP tracker: the reason of a refusal in the `DEBUG` response line | Tests: one refusal from each of the four places has its reason; a good request and an internal failure have none. A scrape zeroed because of its key has its own record |
 | T6 | TODO | Document | The entries in "Changes in 4.0.0" |
 
 ## Commit Points
@@ -140,6 +141,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
 - 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. The request metrics are now the follow-up draft `http-request-metrics`.
 - 2026-12-15 16:54 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Question 7 of the EPIC: the `DEBUG` response line of the HTTP tracker gets the refusal and its reason. Added to the goal, the scope, task T5 (the documents are T6), AC5 and scenario M3.
+- 2026-12-15 17:07 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - Review round 4 of PR 3276 (finding F17): the whitelist record of SI-1 stays, because a scrape answered with zeroed data never reaches the response line as a refusal. Checking it found a second case, a scrape with a missing, unknown or expired key on a private tracker; it is now in the scope, task T5 and AC6.
 
 ## Acceptance Criteria
 
@@ -147,7 +149,8 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - [ ] AC2: A health check poll during shutdown writes no `ERROR` record.
 - [ ] AC3: A `5xx` that no handler classified writes exactly one `ERROR` record.
 - [ ] AC4: At `debug`, the request and response lines have the fields they have today.
-- [ ] AC5: At `debug`, the response line of a refused HTTP tracker request has its reason, a value of the closed list with nothing the client sent; the line of a good request and of a failure inside the tracker has none.
+- [ ] AC5: At `debug`, the response line of a refused HTTP tracker request has its reason, a value of the closed list with nothing the client sent; the line of a good request, of a scrape answered with zeroed data and of a failure inside the tracker has none.
+- [ ] AC6: At `debug`, an HTTP scrape answered with zeroed data because of its key leaves a record that says so.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`

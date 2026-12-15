@@ -54,6 +54,8 @@ Round 2, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 
 Round 3, on the head `docs(issues): [#1166] split the counters out of the draft EPIC request-log-levels`: CodeRabbit review 6351569930 (five inline threads, five findings, all fixed). F14 asked to clarify a point with the maintainer; decision 5 already answers it, so the fix applies that decision and the reply says so.
 
+Round 4, on the head `docs(issues): [#1166] record the answer to question 7 of the draft EPIC`: CodeRabbit review 6356187068 (one inline thread, one finding, fixed). Three CodeRabbit reviews between rounds 3 and 4 (6351679556, 6351684344, 6351700762) have no body and only acknowledge replies of round 3; they have no row. The maintainer answered Question 7 before this round, so the text that F15 asked for was replaced by the answer.
+
 Note of 2026-12-15: after both rounds, the maintainer split the counters out of the draft EPIC (recorded in the specification of #1166, "Later decision (2026-12-15)"). Three draft folders were renamed: `request-log-levels-si-7-http-request-metrics` is now `http-request-metrics`, `request-log-levels-si-8-close-out` is now `request-log-levels-si-6-close-out`, and `request-log-levels-si-6-refusal-counters` is now `request-refusal-counters`. Where a row below says SI-7 or SI-8, it means those two drafts under their names at review time; the paths in the verification commands are the current ones.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
@@ -74,6 +76,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 | F14 | review-finding:pr-3276-f14 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3276-f15 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3276-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3276-f17 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -267,7 +270,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4929808985
 - Concern: The reason of an HTTP tracker refusal (for example a missing announce parameter) is in no line today. SI-4 adds it to the `DEBUG` line only if Open Question 7 is answered yes, so "the data is at `DEBUG`" is not true for it until then.
 - Solution: Valid. The follow-up section and the observability risk of the EPIC, and the risk of a long block in `request-refusal-counters`, now say that this reason reaches `DEBUG` only if Open Question 7 is answered yes.
-- Current-tree verification: `grep -n 'Open Question 7' docs/issues/drafts/request-log-levels/EPIC.md docs/issues/drafts/request-refusal-counters/ISSUE.md` finds the three places.
+- Current-tree verification: Read at the commit of the resolution reference. Question 7 was answered yes later on 2026-12-15, so the three places now say that SI-4 adds the reason (`grep -n 'SI-4 adds' docs/issues/drafts/request-log-levels/EPIC.md`).
 - Resolution reference: docs(issues): [#1166] fix the five findings of review round 3 of PR 3276
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4929882350
@@ -284,3 +287,16 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Resolution reference: docs(issues): [#1166] fix the five findings of review round 3 of PR 3276
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4929882765
+
+### F17 - SI-4 could drop the whitelist record that a scrape needs
+
+- PR number: 3276
+- Source review ID: 6356187068
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4933461454
+- Concern: SI-4 left open whether the `DEBUG` record that SI-1 keeps for a whitelist refusal is still needed once the response line has the reason. A scrape answers zeroed data for an info hash that is not whitelisted, so its refusal never reaches the response line.
+- Solution: Valid. SI-4 now says that the record of SI-1 stays, with the reason. The check found a second case with no line at any level, an HTTP scrape with a missing, unknown or expired key on a private tracker (`packages/http-core/src/services/scrape.rs:109`); it is added to the scope, task T5 and AC6 of SI-4.
+- Current-tree verification: `grep -n 'zeroed data' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` shows the two scope entries and the two acceptance criteria.
+- Resolution reference: docs(issues): [#1166] fix the finding of review round 4 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: N/A
