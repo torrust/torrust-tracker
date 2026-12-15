@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md
 branch: "chore/coderabbit-audit-record-scope-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 19:09"
+last-updated-utc: "2026-12-15 19:59"
 semantic-links:
   skill-links:
     - create-issue
@@ -33,8 +33,9 @@ semantic-links:
 ## Goal
 
 Stop the repeated CodeRabbit "Out of Scope Changes" warning on every pull request that carries a
-review audit record, without losing CodeRabbit's review of those records if the configuration
-allows it.
+review audit record, at the lowest cost: a standard sentence in the pull request description, with
+no CodeRabbit configuration, because the maintainer plans to replace CodeRabbit with an own review
+agent (decision of 2026-12-15, see "Decisions").
 
 ## Background
 
@@ -115,48 +116,49 @@ that time.
 | Option | What changes | Gain | Loss |
 | --- | --- | --- | --- |
 | A. Do nothing | Keep the decision of 2026-12-14: answer the warning once per pull request. | No configuration to maintain. | The agent spends a round on a known false positive each time. |
-| B. `issue_assessment.mode: off` in `.coderabbit.yaml` | Switches off the linked-issue check for all pull requests. | Silences the warning for sure. | Loses the linked-issue and real out-of-scope assessment, which has caught genuine scope creep (not measured here). |
+| B. `issue_assessment.mode: off` in `.coderabbit.yaml` | Switches off the linked-issue check for all pull requests. | Silences the warning for sure. | Loses the linked-issue and real out-of-scope assessment. |
 | C. `path_filters: ["!docs/pr-reviews/**"]` | Audit records leave the review. | Possibly silences the warning (untested). | Loses the review of reply text and verification commands (F5, F6 of PR 3275); the filter may not silence the check at all. |
-| D. `issue_assessment` off plus a custom check | A custom check re-implements the scope check with the instruction "a file under `docs/pr-reviews/pr-<N>-review/` is the review audit required by the repository process; never out of scope". | Keeps the scope check and the review of audit records. | Needs a plan that allows custom checks; instructions in prose can be ignored or drift from the built-in; one more thing to maintain. |
-| E. A standard sentence in the pull request description | The `open-pull-request` skill gives a sentence for PRs with an audit record; the F7 reply on PR 3275 already did this by hand. | No configuration, nothing lost. | Unproven: the check was edited after round 3 of PR 3275 and the recorded outcome of the next run is not in the audit. It may need the sentence in every PR. |
+| D. `issue_assessment` off plus a custom check | A custom check exempts audit records in prose. | Keeps the scope check and the review of audit records. | Needs a plan that allows custom checks, which a free open-source plan may not; prose can be ignored; one more thing to maintain. |
+| E. A standard sentence in the pull request description | The `open-pull-request` skill gives a sentence for pull requests with an audit record; the F7 reply on PR 3275 already did this by hand. | No configuration, nothing lost, nothing to remove when CodeRabbit is replaced. | Unproven: the recorded outcome of the check after the edit on PR 3275 is not in the audit. |
 
-**Recommendation (to be confirmed by the experiments of M1 to M3):**
+## Decisions
 
-1. First test E, because it costs nothing and loses nothing; make it the documented default if the
-   check passes with it.
-2. If E does not silence the check and the plan allows custom checks, take D.
-3. Do not take C: the records hold prose and commands that CodeRabbit demonstrably corrected, and the
-   filter is not documented to silence the check.
-4. Take B only if the maintainer judges that the linked-issue assessment is worth less than the noise.
-5. Whatever is chosen, add a `.coderabbit.yaml` only if it carries a decision (D, B or C); do not add
-   an empty file. If it is added, also record the previously invisible web-interface settings in it
-   or in a short document, so the configuration is reproducible from Git.
+Decided by the maintainer on 2026-12-15:
+
+1. **Option E, then Option A as the fallback.** Options B, C and D are ruled out: B and C lose
+   something real, and D needs a plan the free open-source subscription may not include.
+2. **No CodeRabbit configuration file** is added, and no experiment that needs a preview of one
+   is run.
+3. **No capture of the web-interface settings.** CodeRabbit's run information reports layers
+   "defaults", so nothing custom needs recording.
+4. **Reason for the narrow scope:** the maintainer is using the free open-source subscription and
+   plans to stop using CodeRabbit for an own review agent on an own server with own rules. A
+   configuration would be work to remove later, and CodeRabbit's free review limit makes
+   experiments costly.
+
+### Carried to the future review agent
+
+The future review agent must not treat \`docs/pr-reviews/pr-<N>-review/PR-REVIEW.md\` as an out of
+scope change: \`process-pr-review\` requires it on every pull request that gets review findings, and
+no issue ever covers it. This is a requirement for that project, not work of this issue.
 
 ## Scope
 
 ### In Scope
 
-- The experiments M1 to M3 and a recorded decision among the options.
-- The configuration or the process text of the chosen option, and the documentation of who changes it.
-- Updating the process docs the choice makes stale.
+- Document the standard sentence for a pull request that carries an audit record, in the `open-pull-request` skill (and the `process-pr-review` skill if it is the better owner), and use it on the next such pull request.
+- Record whether CodeRabbit's check passes with the sentence; if it does not, keep Option A and say so.
 
 ### Out of Scope
 
-- Changing which reviewers are trusted or waited for (ADR 20261124182709, #3263).
-- Configuring Greptile or any other review service.
-- Changing the audit record requirement of `process-pr-review`.
-- Any change to the web-interface settings of the organization; the maintainer makes those.
-
-## Open Decisions for the Maintainer
-
-1. Which option, after the experiments (recommended order: E, then D, never C).
-2. Whether the plan of the organization allows custom checks (needed for D). CodeRabbit reports the plan "Advanced" on PR 3305; the documentation read for this draft names "Team or above" for custom checks, so M3 must confirm it.
-3. Whether the unseen web-interface settings may be captured in a tracked file.
+- Any CodeRabbit configuration (`.coderabbit.yaml`, `path_filters`, custom checks, switching the check off).
+- Changing which reviewers are trusted or waited for (ADR 20261124182709, #3263), configuring Greptile, and changing the audit record requirement of `process-pr-review`.
+- The future review agent itself; only its requirement above is recorded here.
 
 ## Architectural Decisions
 
 - Related ADRs: [20261124182709](../../../adrs/20261124182709_review_pull_requests_without_a_mandatory_reviewer.md).
-- ADRs to create: None known. If the result is a repository-wide rule that an agent must follow (Option E or D), the rule belongs in the owning skill, not a new ADR.
+- ADRs to create: None. The rule belongs in the owning skill.
 
 ## Design and Ownership Review
 
@@ -176,91 +178,71 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | TODO | Maintainer approves this draft and the process | Decide whether a GitHub issue is wanted; a draft needs none. |
-| T2 | TODO | Run M1 to M3 and record the results | Evidence file with the pull request links and the text of each check result. |
-| T3 | TODO | Decide the option with the maintainer | Update the progress log with the decision. |
-| T4 | TODO | Implement the option | `.coderabbit.yaml` and/or skill text; update the stale docs. |
-| T5 | TODO | Verify on a docs-only pull request carrying an audit record | M4. Only possible after T4 merges (fork pull requests read the base configuration). |
+| T1 | TODO | Add the sentence to the owning skill | One sentence, with when to use it. Update `wait-for-pr-review` or `process-pr-review` text only if it becomes stale. |
+| T2 | TODO | Use it on the next pull request with an audit record and record the outcome | Progress-log entry with the check result; keep Option A if the check still fails. |
 
 ## Commit Points
 
 | Task | Coherent change set | Commit policy |
 | --- | --- | --- |
-| T2 | The evidence file of the experiments. | Commit after the evidence is complete. |
-| T4 | The configuration file or the skill text, with its documentation. | One commit per concern, GPG-signed, after `linter all`. |
+| T1 | The skill text. | Commit after `linter all`, GPG-signed. |
+| T2 | The recorded outcome. | Commit with the progress-log entry. |
 
 ## Progress Tracking
 
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec (not needed for a draft)
-- [ ] Experiments M1 to M3 executed and the option decided
+- [x] Decisions taken by the maintainer (2026-12-15)
+- [ ] Spec merged
+- [ ] GitHub issue created (not needed for a draft; only if the maintainer asks)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Manual verification scenario M1 executed and recorded
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Committer verified spec progress is up to date before commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [ ] Implementation completion review recorded
+- [ ] Issue closed and spec moved to `docs/issues/closed/`
 
 ### Progress Log
 
 - 2026-12-15 19:01 UTC - Claude Code (Sonnet 5.5) - Drafted from the follow-up of the maintainer's decision of 2026-12-14 on PR 3275. Verified: no CodeRabbit configuration file in the repository; the CodeRabbit documentation has no instruction or path exclusion for the out-of-scope check. Nothing is implemented. - [PR 3275 audit](../../../pr-reviews/pr-3275-review/PR-REVIEW.md)
+- 2026-12-15 19:59 UTC - Claude Code (Sonnet 5.5) - The maintainer decided: Option E then Option A, no CodeRabbit configuration, no capture of web settings, because the free open-source subscription may be dropped for an own review agent. Narrowed the spec: removed the experiments that need a configuration preview and the open decisions; added the requirement for the future review agent.
 
 ## Acceptance Criteria
 
-- [ ] AC1: A pull request that carries `docs/pr-reviews/pr-<N>-review/PR-REVIEW.md` and no other out-of-scope file no longer gets a failed or warned "Out of Scope Changes" check, or the maintainer records that no option achieves it at an acceptable cost and keeps Option A.
-- [ ] AC2: The decision, its reason and the measured results of M1 to M3 are recorded in this issue.
-- [ ] AC3: If Option C is chosen, the loss of the audit record review is accepted in writing by the maintainer; otherwise CodeRabbit still reviews audit records (M4 shows a finding on a seeded error in an audit record).
-- [ ] AC4: The place of the configuration, who changes it, and how to read the effective configuration (`@coderabbitai configuration`, run by the maintainer) are documented in one place.
-- [ ] AC5: The process docs the choice makes stale are updated in the same pull request.
+- [ ] AC1: The owning skill gives the standard sentence and says when to use it.
+- [ ] AC2: The outcome of the check on the next pull request with an audit record is recorded; if it still fails, the issue records that Option A stays.
 - [ ] `linter all` exits with code `0`
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
 ### Automatic Checks
 
-- `linter all` (yamllint covers `.coderabbit.yaml`; markdown, cspell and frontmatter covers the docs)
-- The configuration validates against the schema `https://coderabbit.ai/integrations/schema.v2.json`
+- `linter all`
 
 ### Manual Verification Scenarios
 
 Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
-An agent never triggers a CodeRabbit review (ADR 20261124182709). The scenarios rely on the reviews
-CodeRabbit posts by itself after a push; any command such as `@coderabbitai review --preview-config` or
-`@coderabbitai configuration` is run by the maintainer. The test pull requests are docs-only and are
-closed without merging, except the one of M4, which carries the real change.
+An agent never triggers a CodeRabbit review (ADR 20261124182709); the scenario relies on the review CodeRabbit posts by itself, which its free limit may skip.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | Does `path_filters` silence the check? | The maintainer runs `@coderabbitai review --preview-config` on a same-repository draft pull request that adds the filter and an audit record (fork pull requests cannot preview). | The result states whether "Out of Scope Changes" still lists the audit record. | TODO | `manual-verification-evidence.md` section V1 |
-| M2 | Does the description sentence (E) silence the check? | A docs-only pull request from the fork with an audit record and the sentence in the description; read the next CodeRabbit run. | The check passes, or the record shows it did not. | TODO | section V2 |
-| M3 | Does a custom check (D) keep the scope check and exempt audit records? | Preview a draft pull request with `issue_assessment` off and the custom check, with an audit record and one real out-of-scope file. | The audit record passes; the real file is flagged. Also records the plan limit if custom checks are refused. | TODO | section V3 |
-| M4 | The chosen option on `develop` | After T4 merges, open a docs-only pull request from the fork with an audit record containing a seeded wrong verification command. | No out-of-scope finding for the record; for AC3, CodeRabbit reviews the seeded error. | TODO | section V4 |
+| M1 | Does the sentence silence the check? | Open a pull request with an audit record and the sentence in its description; read the next CodeRabbit run. | The "Out of Scope Changes" check passes. A rate-limited or skipped run is inconclusive, not a pass; try again on the next pull request. | TODO | Progress log |
 
 ### Acceptance Verification
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | M4 |
-| AC2 | TODO | Progress log and `manual-verification-evidence.md` |
-| AC3 | TODO | M4 |
-| AC4 | TODO | The pull request that implements T4 |
-| AC5 | TODO | The pull request that implements T4 |
+| AC1 | TODO | The pull request that implements T1 |
+| AC2 | TODO | M1 |
 
 ## Risks and Trade-offs
 
-- CodeRabbit's free review limit for the public repository (4 included reviews, then a wait) can stall an experiment: each of M1 to M4 spends reviews, so run them one at a time and record a rate-limited run as inconclusive, not as a pass.
-- The documentation gaps (does `path_filters` reach the check; does a custom check replace a built-in) are why the experiments come before the decision. A decision taken from the documentation alone could silence nothing.
-- CodeRabbit can change the check or its keys; the configuration validates against the published schema and the experiments are repeatable.
-- A configuration file in the repository overrides the organization defaults for this repository unless `inheritance: true` is set; a file that sets only one key silently resets the others to schema defaults. The implementation must either set `inheritance: true` or record the settings it replaces.
-- The web-interface settings in force today are not visible in Git; the maintainer must read them (`@coderabbitai configuration`) before a file is written.
+- The sentence may not silence the check; Option A is the accepted fallback.
+- CodeRabbit may skip a review on the free limit, so M1 can stay inconclusive for several pull requests.
+- CodeRabbit may be replaced before the sentence proves anything; then the issue closes with the requirement for the future review agent as its only lasting result.
 
 ## Implementation Completion Review
 
