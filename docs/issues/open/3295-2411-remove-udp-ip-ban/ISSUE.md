@@ -9,7 +9,7 @@ github-issue: 3295
 spec-path: docs/issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md
 branch: "3295-remove-udp-ip-ban-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 19:15"
+last-updated-utc: "2026-12-15 19:24"
 semantic-links:
   skill-links:
     - create-issue
@@ -97,7 +97,7 @@ The maintainer approved this design on 2026-12-15; the ADR (T1) records it. D2, 
 | ID  | Decision                                  | Recommendation                                                                                                                                             | Alternatives                                                                                                              |
 | --- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | D1  | The ban                                   | Remove it completely: service, counters, listener, cleanup job, settings and events, and the code that updates its metrics (the metrics stay at `0`, D5).                                                              | Keep it with a per-ban expiry of minutes: the lockout still works and must only be repeated.                              |
-| D2  | Answer to an invalid connection ID        | Decided by the maintainer: under `strict` validation, ignore an announce or scrape with an invalid connection ID without a reply, as BEP 15 says. Nothing is sent to an unproven address, and it is the cheapest path.        | Keep the error reply (opentracker, chihaya): helps a client with an expired ID recover sooner, but reflects 68 bytes for 36. |
+| D2  | Answer to an invalid connection ID        | Decided by the maintainer: under `strict` validation, ignore an announce or scrape that the parser accepts but that has an invalid connection ID, without a reply, as BEP 15 says. Nothing is sent to an unproven address, and it is the cheapest path.        | Keep the error reply (opentracker, chihaya): helps a client with an expired ID recover sooner, but reflects 68 bytes for 36. |
 | D3  | Per-request log line | Decided by the maintainer in #1166 (its line U1) on 2026-12-14: log at `debug`, not `WARN`. The existing error counters stay as they are, so the operator still sees the volume (see "What the error counters count" below). | A periodic summary line; not needed while the counters exist. |
 | D4  | Removed configuration keys                | Remove `max_connection_id_errors_per_ip` and `ip_bans_reset_interval_in_secs`. A file that still has them is rejected (breaking, accepted for 4.0.0).      | Accept and ignore them for a release.                                                                                     |
 | D5  | REST API v1 statistics fields             | Decided by the maintainer: keep them, always `0`, so API v1 has no breaking change. Their descriptions say why they are `0` and that they are removed in API v2. | Remove them now: rejected, breaking for API v1.                                                                            |
@@ -111,6 +111,9 @@ They stay in every format (JSON and Prometheus text) with their names and types,
 Their help text, the API documentation and the release notes say that the UDP IP ban was removed,
 that the value is therefore always `0`, and that the field is removed in the next major API version.
 The removal is added to the "v1 deprecations carried to v2" list of EPIC #144 (API v2).
+
+D2 applies only to a request that the parser accepts, because the connection ID is checked after
+parsing. A request that the parser refuses keeps today's answer; this issue does not change the parser.
 
 D2 applies only under `connection_id_validation = "strict"`. `"disabled"` keeps its meaning: the
 tracker accepts any ID, so it processes and answers the request, and it still counts the
@@ -280,11 +283,12 @@ affected scope, and sign every commit with GPG.
 - 2026-12-15 16:53 UTC - Claude Code (Claude Opus 5.5) - The maintainer approved the spec. Created GitHub issue #3295 and moved the spec from `drafts/` to `open/`. Compared it with `develop` at `22a5a7b4c`: #1166 decided the log level of D3 on 2026-12-14, so D3 now cites it, and the overlap with #1166 and #3205 is described. The code this spec describes did not change between `634d859f6` and that commit, apart from documentation.
 - 2026-12-15 17:07 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 1 (`coderabbitai[bot]`, four Minor findings, all valid): D2, T4 and AC2 now apply to `strict` only, with a test that `disabled` still answers; the overlap with #3205 says how the order of the two issues changes the result for event 5, and T4 and T9 align its AC4 and tests; T5 keeps the two ban metric families at `0`, as D5 requires.
 - 2026-12-15 19:15 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 2 (`coderabbitai[bot]`, two Minor findings, both valid): the event-5 rules name `strict` and keep the event error under `disabled`; AC3, M2, T4 and D3 now match what the two error counters count in the code (the connection-ID counter counts announces only), and the counters stay unchanged.
+- 2026-12-15 19:24 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 3 (`coderabbitai[bot]`, one point raised again, valid): D2 and AC2 apply to requests that the parser accepts, so AC2 no longer contradicts the event-5 order described in the overlap with #3205.
 
 ## Acceptance Criteria
 
 - [ ] AC1: No number of requests with an invalid connection ID from an address stops the tracker from answering a valid request from that address.
-- [ ] AC2: Under `strict` validation, an announce or scrape with an invalid connection ID gets no reply (D2), and is logged at `debug` (D3). Under `disabled`, it is still processed and answered.
+- [ ] AC2: Under `strict` validation, an announce or scrape that the parser accepts and that has an invalid connection ID gets no reply (D2), and is logged at `debug` (D3). An announce with event 5 is such a request only once #3205 has landed; until then it keeps the event error. Under `disabled`, it is still processed and answered.
 - [ ] AC3: `udp_tracker_server_errors_total` still counts every such request by request kind, and `udp_tracker_server_connection_id_errors_total` still counts every such announce.
 - [ ] AC4: The tracker keeps no state per source address for invalid connection IDs.
 - [ ] AC5: No ban service, ban event, ban job or ban setting, and no code that updates a ban metric, remains in the code, the default configuration files or the documentation, except in the ADRs and closed specs that record history and the four API v1 statistics of D5.
