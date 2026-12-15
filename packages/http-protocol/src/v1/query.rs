@@ -499,55 +499,82 @@ mod tests {
             use crate::v1::requests::announce::Announce;
             use crate::v1::requests::scrape::Scrape;
 
-            /// The mandatory announce params with valid values, so that the later parsers are reached too.
-            const VALID_ANNOUNCE_PREFIX: &str =
-                "info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&peer_id=-RC3000-000000000001&port=17548&";
+            /// An announce in which every param is valid. The generator replaces one value of it, so that each
+            /// param's own parser receives untrusted text instead of the query being refused before it.
+            const VALID_ANNOUNCE: &[(&str, &str)] = &[
+                ("info_hash", "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0"),
+                ("peer_id", "-RC3000-000000000001"),
+                ("port", "17548"),
+                ("downloaded", "0"),
+                ("uploaded", "0"),
+                ("left", "0"),
+                ("event", "started"),
+                ("compact", "1"),
+                ("numwant", "50"),
+                ("ip", "2.137.87.41"),
+            ];
 
-            /// Pieces that matter to the parsers: the param names, the separators, escapes (valid, cut and
-            /// invalid), signs, digits, letters, address characters, whitespace and non-ASCII characters.
+            const SEPARATORS: &[&str] = &["&", "=", "?"];
+
+            /// Pieces that matter to the parsers of the values: escapes (valid, cut and invalid), signs, digits,
+            /// letters, address characters, whitespace and non-ASCII characters.
             const PIECES: &[&str] = &[
-                "info_hash",
-                "peer_id",
-                "port",
-                "ip",
-                "event",
-                "compact",
-                "numwant",
-                "left",
-                "downloaded",
-                "uploaded",
-                "=",
-                "&",
-                "?",
-                "%",
-                "%4",
-                "%41",
-                "%zz",
-                "%FF",
-                "+",
-                "-",
-                "0",
-                "9",
-                "a",
-                "Z",
-                ".",
-                ":",
-                " ",
-                "\n",
-                "é",
-                "✓",
+                "%", "%4", "%41", "%zz", "%FF", "+", "-", "0", "9", "a", "Z", ".", ":", " ", "\n", "é", "✓",
             ];
 
             #[derive(Clone, Debug)]
             struct UntrustedQuery(String);
 
+            /// Text that mixes the pieces above with any character at all.
+            fn untrusted_text(g: &mut Gen) -> String {
+                let length = usize::arbitrary(g) % 40;
+
+                (0..length)
+                    .map(|_| {
+                        if bool::arbitrary(g) {
+                            (*g.choose(PIECES).unwrap()).to_string()
+                        } else {
+                            char::arbitrary(g).to_string()
+                        }
+                    })
+                    .collect()
+            }
+
+            /// Untrusted text with separators in any place, for the query parser itself.
+            fn query_without_structure(g: &mut Gen) -> String {
+                let length = usize::arbitrary(g) % 8;
+
+                (0..length)
+                    .flat_map(|_| [untrusted_text(g), (*g.choose(SEPARATORS).unwrap()).to_string()])
+                    .collect()
+            }
+
+            /// A valid announce with untrusted text as the value of one param, for the parsers of the params.
+            fn announce_with_one_untrusted_value(g: &mut Gen) -> String {
+                let (untrusted_name, _) = *g.choose(VALID_ANNOUNCE).unwrap();
+                let untrusted_value = untrusted_text(g);
+
+                VALID_ANNOUNCE
+                    .iter()
+                    .map(|&(name, valid_value)| {
+                        let value = if name == untrusted_name {
+                            &untrusted_value
+                        } else {
+                            valid_value
+                        };
+                        format!("{name}={value}")
+                    })
+                    .collect::<Vec<_>>()
+                    .join("&")
+            }
+
             impl Arbitrary for UntrustedQuery {
                 fn arbitrary(g: &mut Gen) -> Self {
-                    let prefix = if bool::arbitrary(g) { VALID_ANNOUNCE_PREFIX } else { "" };
-                    let length = usize::arbitrary(g) % 40;
-                    let pieces: String = (0..length).map(|_| *g.choose(PIECES).unwrap()).collect();
-
-                    Self(format!("{prefix}{pieces}"))
+                    if bool::arbitrary(g) {
+                        Self(query_without_structure(g))
+                    } else {
+                        Self(announce_with_one_untrusted_value(g))
+                    }
                 }
 
                 fn shrink(&self) -> Box<dyn Iterator<Item = Self>> {
