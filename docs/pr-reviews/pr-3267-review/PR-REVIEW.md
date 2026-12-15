@@ -49,6 +49,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F3 | review-finding:pr-3267-f3 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3267-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3267-f5 | coderabbitai[bot] | Minor (inferred) | maintainability | RE_RAISE_OF:F3 | FIXED | RESOLVED |
+| F6 | review-finding:pr-3267-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3267-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3267-f8 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -59,7 +62,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Reviewer finding ID: NA
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r4914368807
 - Concern: Cleanup can check that a swarm is empty and remove it after an announce added a partial seed. The announce emits `PeerAdded`; cleanup emits only `TorrentRemoved` (`packages/swarm-coordination-registry/src/swarm/registry.rs` lines 287-299). A gauge driven only by peer events then stays too high.
-- Solution: Read `Registry::remove_peerless_torrents`: the swarm lock is released between the emptiness check and the removal, so the ordering is possible by reading. It was not reproduced, and it would affect the existing `peer_role` gauges too, so it is not introduced by this feature. The spec now records it as a design constraint, a risk and an unverified point; T9 first confirms or refutes it with a test and, if it is real, waits for its fix in a separate issue. No new event is added.
+- Solution: Read `Registry::remove_peerless_torrents`: the swarm lock is released between the emptiness check and the removal, so the ordering is possible by reading. It was not reproduced, and it would affect the existing `peer_role` gauges too, so it is not introduced by this feature. The spec now records it as a design constraint, a risk and an unverified point; T9 first confirms or refutes it with a test and, if it is real, waits for its fix in a separate issue. No new event is added. Update of 2026-12-15 (finding F8): issue #3290 later reproduced the race, and the spec now says so and makes T9 depend on its fix instead of testing the ordering first.
 - Current-tree verification: Read `packages/swarm-coordination-registry/src/swarm/registry.rs` lines 281-300 and `handle_torrent_removed` in `statistics/event/handler.rs`; read the new constraint, the T9 row, the risk and the "What could not be verified" entry in the spec.
 - Resolution reference: docs(issues): address review round 1 of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
@@ -117,6 +120,45 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r4914604437
 
+### F6 - The partial-seed gauge is wrong after the statistics listener skips events
+
+- PR number: 3267
+- Source review ID: 6351379720
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r4929657092
+- Concern: A statistics listener that falls more than 65,536 events behind skips events and continues without replay. A skipped `PeerAdded` leaves the proposed gauge too low. The fix of #3290 does not cover this path. The reviewer asks the spec to define how the gauge is reconciled after event loss.
+- Solution: Confirmed by reading: the channel capacity is 65,536 and the listener logs a warning on `RecvError::Lagged` and continues. The existing `peer_role` gauges have the same limit, so it is not introduced by this feature. The spec records it as a design constraint and a risk, says the REST values are not affected, has T9 document the limit, and puts the reconciliation of all event-built gauges to the maintainer as an open question with a recommendation (a separate issue). It does not define a reconciliation for the new gauge alone: that would be a design decision the maintainer has not taken, and it would leave the new gauge inconsistent with the gauges beside it.
+- Current-tree verification: Read `CHANNEL_CAPACITY` in `packages/events/src/broadcaster.rs` and `handle_receive_error` in `packages/swarm-coordination-registry/src/statistics/event/listener.rs`; read the new constraint, risk and open question in the spec.
+- Resolution reference: docs(issues): address review round 3 of the BEP 21 partial seeds draft spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F7 - The Transmission image for M4 needs a version with the RPC field
+
+- PR number: 3267
+- Source review ID: 6351379720
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r4929657108
+- Concern: M4 reads `tracker_stats.downloader_count` over Transmission's RPC, which Transmission added in 4.1.0; the setup did not require such a version.
+- Solution: The setup now requires Transmission 4.1.0 or later and says why. The spec named no Transmission version before, so any version was allowed.
+- Current-tree verification: Read Transmission's `docs/rpc-spec.md` at commit `4c99ee734`: the 4.1.0 section lists the new `torrent_get` field `tracker_stats.downloader_count`. Read the setup list of the verification plan in the spec.
+- Resolution reference: docs(issues): address review round 3 of the BEP 21 partial seeds draft spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F8 - The F1 entry does not record the later verification
+
+- PR number: 3267
+- Source review ID: 6351379720
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r4929657120
+- Concern: The F1 entry still says the race was not reproduced and T9 tests it first, while the spec now says issue #3290 reproduced it and T9 depends on its fix. The reviewer asks for a dated update that leaves the processing log unchanged.
+- Solution: The Solution of F1 has a dated note with the later result. The processing log entries of 2026-12-14 are unchanged.
+- Current-tree verification: Read the F1 entry and the spec's constraint and T9 row.
+- Resolution reference: docs(pr-reviews): record the findings of review round 3 of PR 3267
+- Follow-up PR URL: NA
+- Reply URL: NA
+
 ## Processing Log
 
 - 2026-12-14 14:19 UTC - Started audit. Recorded round 1 (F1 to F4) from CodeRabbit review 6332316471, before any reply. The threads are `OPEN` and the reply URLs are `NA` until the fix is pushed and the replies are posted. A review from `claude[bot]` (6332158916) is on the pull request; that login is not a listed reviewer, so it was not processed and the maintainer was told.
@@ -124,6 +166,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-14 14:29 UTC - Round 2: CodeRabbit review 6332494747 answered the F3 reply and re-raised the commit gate for the final increment (F5). Fixed in the spec. The F3 thread shows as resolved; the F5 reply goes on the same thread after the push, and its URL is `NA` until then.
 - 2026-12-14 14:33 UTC - Pushed the round 2 fix and replied to F5 on the F3 thread; the thread is resolved. Recorded the reply URL.
 - 2026-12-14 14:34 UTC - Correction: the F5 entry first gave the reply comment (`discussion_r4914506048`) as its Source URL, and the validator refused it because a reply is not a thread root. The Source URL is now the review that carries the reply.
+- 2026-12-15 12:54 UTC - Round 3, after the push of 2026-12-15 that linked issue #3290 and recorded the 4.0.0 decision: CodeRabbit review 6351379720, three findings (F6 to F8). Fixed in the spec and in this record. The threads are `OPEN` and the reply URLs are `NA` until the push and the replies.
 
 ## Completion Rules
 
