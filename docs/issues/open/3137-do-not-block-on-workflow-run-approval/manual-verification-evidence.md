@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md
-last-updated-utc: "2026-12-15 16:53"
+last-updated-utc: "2026-12-15 19:04"
 ---
 
 # Manual Verification Evidence
@@ -26,8 +26,45 @@ Every output this record relies on is inline below. The script of V2 is `verify-
 ### V1 - The loop on a real fork pull request (M1)
 
 - Goal: show that the loop copied from the changed skill does not end for approval before the grace time on a real pull request from a fork, and ends with `workflow checks finished`.
-- Initial state: the implementation pull request does not exist yet. It is opened after the maintainer's review of the change.
-- Status: `TODO`
+- Initial state: the implementation pull request #3298 was opened from a fork at 17:02 UTC on 2026-12-15. Its head was the commit "docs(issues): [#3137] record the verification of the run approval wait", and its workflow runs had just been created.
+- Status: `DONE`
+
+The loop was taken out of the changed skill file with the `awk` command of `verify-approval-wait.sh`, so it is the text an agent copies. Three replacements were made with `sed`: `<PR>` became `3298`, `grace=<N>` became `grace=15`, and the three `gh` calls became calls of the wrapper that runs `gh` as the contributor account. `noted` stayed empty and `sleep 60` was not changed. Shell: `dash`; `gh version 2.76.2 (2025-07-30)`.
+
+#### Steps Performed
+
+1. 17:02:56.846 UTC: started the loop with `sh` on the file made as described above.
+2. 17:37:05.305 UTC: the loop exited with code 0. Read the last line of `.tmp/pr-checks-wait.txt`.
+3. After the exit: `gh pr checks 3298 --repo torrust/torrust-tracker --json name,bucket,workflow --jq '[.[] | select(.workflow != "")] | group_by(.bucket) | map({(.[0].bucket): length}) | add'`
+4. After step 3: `gh run list --repo torrust/torrust-tracker --commit <head> --json conclusion,name,createdAt`
+
+#### Observed Result
+
+Step 2, the whole content of `.tmp/pr-checks-wait.txt`:
+
+```text
+workflow checks finished
+```
+
+Step 3:
+
+```text
+{"pass":19,"skipping":4}
+```
+
+Step 4 (name, conclusion, creation time):
+
+```text
+Docs Lint success 2026-12-15T17:02:44Z
+Generate Coverage Reports (PR) success 2026-12-15T17:02:43Z
+OS Compatibility success 2026-12-15T17:02:43Z
+Testing success 2026-12-15T17:02:43Z
+Container success 2026-12-15T17:02:43Z
+```
+
+#### Conclusion
+
+The result meets M1 for the normal path only. The loop ran for 34 minutes, did not end for approval, and ended with `workflow checks finished` when no workflow check was pending. A single look at 17:07 UTC already showed workflow checks that had passed, so the runs did not wait past the grace time of 15 passes. Whether they waited for approval at all in the first minutes was not recorded. The approval path of the loop is shown by V2 alone, as the note of the specification foresees.
 
 ### V2 - Every branch of the approval test (M2)
 
@@ -141,4 +178,4 @@ The result meets M4. The two matches are the file names of the diff (`.claude/`)
 
 ## Failures and Follow-up
 
-None so far. V1 is open until the implementation pull request exists.
+None. V1 was recorded after the pull request was opened and its checks finished; it shows the normal path only (see its conclusion).
