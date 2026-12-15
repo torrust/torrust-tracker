@@ -231,6 +231,7 @@ cmdline
 codecov
 codegen
 codepoints
+coderabbit
 coderabbitai
 colour
 colours
