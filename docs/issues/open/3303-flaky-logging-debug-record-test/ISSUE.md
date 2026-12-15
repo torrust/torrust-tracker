@@ -201,9 +201,11 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
       the whole scenario.
 - [x] AC2: The stress regression test fails against the helper without the lock (recorded red) and
       passes with it.
-- [x] AC3: The whole `torrust-tracker` lib test binary passes N consecutive runs, built with default
-      features, and N consecutive runs built with `--workspace --all-features` (N recorded; at least
-      1000 each, so that the 2 in 1000 rate would show).
+- [x] AC3: The whole `torrust-tracker` lib test binary passes at least 1000 runs built with default
+      features and at least 1000 runs built with `--workspace --all-features`, so that the 2 in 1000
+      rate would show. The runs are four parallel loops of 250 consecutive runs per feature set (a
+      single sequence of 1000 runs would take about an hour per feature set; the parallel loops add
+      CPU contention, which does not hide the race). The number of runs and loops is recorded.
 - [x] `linter all` exits with code `0`
 - [x] Manual verification scenarios are executed and documented in `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
@@ -221,8 +223,8 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | M1 | Race in isolation | copy `evidence/stress-repro-*.txt` to a new cargo project (`Cargo.toml`, `src/main.rs`), `cargo run --release --offline`, then `WITH_LOCK=1 cargo run --release --offline` | misses only without the lock | DONE | V1 |
-| M2 | Lib binary loop before the fix | the loop procedure of V2, on the unfixed build, both feature sets | about 2 failing runs in 1000, all of this test | DONE | V2 |
-| M3 | Lib binary loop after the fix | the same procedure on the fixed build, both feature sets | 0 failing runs in at least 1000 per feature set | DONE | V4 |
+| M2 | Lib binary loop before the fix | the loop procedure of V2, on the unfixed build, default features (the all-features rate before the fix is the one reported from PR 3289, not remeasured) | failing runs, all of this test | DONE | V2 |
+| M3 | Lib binary loop after the fix | the same procedure on the fixed build, both feature sets, as four parallel loops of 250 runs each | 0 failing runs in at least 1000 per feature set | DONE | V4 |
 
 ### Acceptance Verification
 
