@@ -9,7 +9,7 @@ github-issue: 3295
 spec-path: docs/issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md
 branch: "3295-remove-udp-ip-ban-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 19:24"
+last-updated-utc: "2026-12-15 19:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -144,8 +144,10 @@ absence of a reply as a reason to retransmit, so a conforming client is not affe
   sends the event error; #3205 moves the event check after the connection-ID check. D2 silences only
   the connection-ID error, so the result depends on both: that packet gets no reply once both have
   landed, under `strict` validation. This issue does not move the event check. If it lands first, the
-  packet keeps the event error until #3205 lands, and T9 changes AC4 and the related tests in the
-  #3205 specification to "no reply" under `strict`. If #3205 lands first, T4 changes its `strict` test
+  packet keeps the event error until #3205 lands, and T9 changes the #3205 specification: AC4,
+  the "Order of the checks" design item and every other statement in it about this packet then say "no
+  reply" under `strict`, and that the ban service no longer exists. The connection-ID error itself,
+  its counters and the `udp-core` test for it stay. If #3205 lands first, T4 changes its `strict` test
   to expect no reply. In both cases the event error stays for an event-5 announce with a valid
   connection ID, and under `disabled` for one with any connection ID.
 
@@ -232,7 +234,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T6  | TODO   | Remove the cleanup job and the wiring            | `udp_ban_cleanup` gone from the application and from the jobs documentation; shutdown order still documented.   |
 | T7  | TODO   | Remove the configuration keys                    | Schema, default files, migration guide and the rejection test.                                                  |
 | T8  | TODO   | Keep the API v1 ban statistics at `0`            | `/stats` and `/metrics` list them with value `0` and the new help text; EPIC #144 lists their removal for v2.    |
-| T9  | TODO   | Update the documentation and EPIC #2411          | The documents listed in the scope; A8 closed in the inventory; if #3205 has not landed, its AC4 and test plan changed to "no reply" for an invalid connection ID under `strict`, with the event error kept under `disabled`.                                                  |
+| T9  | TODO   | Update the documentation and EPIC #2411          | The documents listed in the scope; A8 closed in the inventory; if #3205 has not landed, its AC4, its "Order of the checks" design item and its other statements about event 5 with an invalid connection ID changed to "no reply" under `strict`, with no mention of counting for the ban, and with the event error kept under `disabled`.                                                  |
 | T10 | TODO   | Final recheck and acceptance review              | M1 and M2 after the last production change, naming the commit.                                                  |
 
 Strategy: progressive, one pull request, in the order above. T4 goes before T5 so that the tracker
@@ -284,6 +286,7 @@ affected scope, and sign every commit with GPG.
 - 2026-12-15 17:07 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 1 (`coderabbitai[bot]`, four Minor findings, all valid): D2, T4 and AC2 now apply to `strict` only, with a test that `disabled` still answers; the overlap with #3205 says how the order of the two issues changes the result for event 5, and T4 and T9 align its AC4 and tests; T5 keeps the two ban metric families at `0`, as D5 requires.
 - 2026-12-15 19:15 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 2 (`coderabbitai[bot]`, two Minor findings, both valid): the event-5 rules name `strict` and keep the event error under `disabled`; AC3, M2, T4 and D3 now match what the two error counters count in the code (the connection-ID counter counts announces only), and the counters stay unchanged.
 - 2026-12-15 19:24 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 3 (`coderabbitai[bot]`, one point raised again, valid): D2 and AC2 apply to requests that the parser accepts, so AC2 no longer contradicts the event-5 order described in the overlap with #3205.
+- 2026-12-15 19:54 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 4 (`coderabbitai[bot]`, one Minor finding, valid): T9 and the overlap text now also cover the design text of #3205, not only its AC4 and test plan.
 
 ## Acceptance Criteria
 
