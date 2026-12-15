@@ -1,0 +1,337 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: task
+status: planned
+priority: p2
+epic: 2411
+github-issue: 3295
+spec-path: docs/issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md
+branch: "3295-remove-udp-ip-ban-spec"
+related-pr: null
+last-updated-utc: "2026-12-15 16:53"
+semantic-links:
+  skill-links:
+    - create-issue
+  related-artifacts:
+    - .claude/skills/create-issue/SKILL.md
+    - docs/issues/open/3295-2411-remove-udp-ip-ban/research-other-trackers.md
+    - docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md
+    - docs/issues/open/144-api-v2-correct-response-codes/EPIC.md
+    - docs/issues/open/1166-review-tracing-levels/ISSUE.md
+    - docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md
+    - packages/udp-core/docs/adrs/20260829204258_use_exact_ip_counters_for_udp_banning.md
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #3295 - Remove the UDP IP ban and ignore requests with an invalid connection ID
+
+**Parent EPIC:** #2411 - Spam and Abuse Resistance ([EPIC.md](../2411-spam-and-abuse-resistance/EPIC.md)).
+
+## Goal
+
+Remove the UDP IP-ban feature, because it can be turned against clients that did nothing, and reach
+its original purpose (broken clients must not hurt the tracker) by making a request with an invalid
+connection ID cheap to refuse. Record the reasons in an ADR.
+
+## Background
+
+### What the ban does
+
+The UDP tracker counts requests with an invalid connection ID per source IP. With the default
+configuration (`connection_id_validation = "strict"`, `max_connection_id_errors_per_ip = 10`) the
+11th such request bans the IP: `packages/udp-server/src/server/launcher.rs` then drops every
+datagram from it before parsing, `connect` included, on every UDP listener. A ban ends only when the
+`udp_ban_cleanup` job clears all counters (`ip_bans_reset_interval_in_secs`, default 86400,
+minimum 3600).
+
+### Why it was added
+
+Issue #1096 (December 2024): clients on the demo tracker did not send the connection ID they had
+received, made many requests, and each one wrote an `ERROR` log record, which hurt performance.
+
+### What is wrong with it
+
+Observation by `da2ce7` on PR #3236
+(<https://github.com/torrust/torrust-tracker/pull/3236#issuecomment-7631029067>), verified against
+`torrust/develop` at `634d859f6`:
+
+- The connection ID is the only proof that a UDP source address is real. A request with an invalid
+  ID is therefore the request whose source address is not proven, and the ban counts exactly those
+  requests against that address (`handle_event` in
+  `packages/udp-server/src/banning/event/handler.rs`).
+- A sender that can forge source addresses can ban any address with 11 small datagrams. Local
+  reproduction on a tracker built from `634d859f6`, with a loopback alias standing for the forged
+  source: a victim IP got a normal `connect` reply; 11 bad-ID scrapes with that source IP and
+  another port each got an error reply; the 12th and 13th were dropped; the victim's next `connect`
+  got no reply; another IP was unaffected. The victim never sent a bad ID.
+- The ban does not stop such a sender, who writes a different source address on each datagram.
+- The counter map keeps one entry per source IP until the reset, so the same sender can grow it
+  without bound (case A8 in EPIC #2411).
+- Clients behind one public address share one counter, so one broken client bans all of them.
+- Counting only proven addresses would not repair it: the clients of issue #1096 send IDs they never
+  received, so they never prove their address, and such a ban would not catch them.
+
+The condition for the attack is a network that lets forged source addresses out. The tracker cannot
+know whether its network filters them.
+
+### What other trackers do
+
+See [research-other-trackers.md](research-other-trackers.md). None of the five implementations read
+bans or rate-limits a source IP for invalid IDs. BEP 15 says the tracker "ignores the request if it
+doesn't match"; aquatic does that, while opentracker, chihaya and ExTracker reply with an error.
+None writes a log line above debug level for each invalid ID.
+
+### What an invalid connection ID costs today
+
+Measured on the same local tracker: a 36-byte scrape or a 98-byte announce with an invalid ID gets a
+68-byte error reply ("Invalid or expired connection id: send a new connect request"), one `WARN` log
+line, and one statistics event. The ban is what stops those replies after the 11th; without it and
+with the reply kept, a forged scrape sends the victim almost twice the bytes the sender spent.
+
+## Proposed Design
+
+The maintainer approved this design on 2026-12-15; the ADR (T1) records it. D2, D3 and D5 were decided one by one.
+
+| ID  | Decision                                  | Recommendation                                                                                                                                             | Alternatives                                                                                                              |
+| --- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| D1  | The ban                                   | Remove it completely: service, counters, listener, cleanup job, settings, events and metrics.                                                              | Keep it with a per-ban expiry of minutes: the lockout still works and must only be repeated.                              |
+| D2  | Answer to an invalid connection ID        | Decided by the maintainer: ignore the request without a reply, as BEP 15 says. Nothing is sent to an unproven address, and it is the cheapest path.        | Keep the error reply (opentracker, chihaya): helps a client with an expired ID recover sooner, but reflects 68 bytes for 36. |
+| D3  | Per-request log line | Decided by the maintainer in #1166 (its line U1) on 2026-12-14: log at `debug`, not `WARN`. The existing connection-ID error counters stay, so the operator still sees the volume. | A periodic summary line; not needed while the counters exist. |
+| D4  | Removed configuration keys                | Remove `max_connection_id_errors_per_ip` and `ip_bans_reset_interval_in_secs`. A file that still has them is rejected (breaking, accepted for 4.0.0).      | Accept and ignore them for a release.                                                                                     |
+| D5  | REST API v1 statistics fields             | Decided by the maintainer: keep them, always `0`, so API v1 has no breaking change. Their descriptions say why they are `0` and that they are removed in API v2. | Remove them now: rejected, breaking for API v1.                                                                            |
+| D6  | Limits on traffic volume                  | Not here: the shared rate-limiting design of EPIC #2411 owns them. Operator docs point to firewall limits for a network without source filtering.         | None.                                                                                                                     |
+
+D5 covers the `/stats` fields `udp_requests_banned` and `udp_banned_ips_total` and the `/metrics`
+families `udp_tracker_server_requests_banned_total` and `udp_tracker_server_ips_banned_total`,
+because both endpoints are part of API v1 (ADR
+`docs/adrs/20261105132341_define_the_stats_and_metrics_endpoints_and_require_help_and_type_in_prometheus_output.md`).
+They stay in every format (JSON and Prometheus text) with their names and types, and report `0`.
+Their help text, the API documentation and the release notes say that the UDP IP ban was removed,
+that the value is therefore always `0`, and that the field is removed in the next major API version.
+The removal is added to the "v1 deprecations carried to v2" list of EPIC #144 (API v2).
+
+`connection_id_validation = "disabled"` keeps its meaning (accept any ID); only its documentation
+changes, since it no longer needs to say that bans are not enforced.
+
+Consequence of D2 for clients: a client that sends an expired ID gets no reply and retries after its
+timeout. BEP 15 tells clients to stop using an ID one minute after receiving it and to treat the
+absence of a reply as a reason to retransmit, so a conforming client is not affected.
+
+### Overlap with other open issues
+
+- [#1166](../1166-review-tracing-levels/ISSUE.md) (log levels) decided the level of the connection-ID
+  line (D3) and plans it for the UDP follow-up of its own EPIC. Whichever work lands first makes the
+  change; the other only checks it. Its inventory also lists the `DEBUG` line for a packet dropped by
+  the ban (U6), which disappears here, and it counts the ban counters among the metrics that cover a
+  connection-ID error, which no longer holds once they stay at `0`.
+- [#3205](../3205-announce-event-paused-bep-21/ISSUE.md) (UDP announce events) specifies that a
+  packet with event 5 and an invalid connection ID is answered with the connection-ID text and counts
+  for the ban. After D2 that packet gets no reply, and there is no ban to count for.
+
+## Scope
+
+### In Scope
+
+- The ADR recording D1 to D6 and superseding
+  `packages/udp-core/docs/adrs/20260829204258_use_exact_ip_counters_for_udp_banning.md`.
+- Removing the ban: `packages/udp-core/src/services/banning.rs` and its benchmark and benchmarking
+  doc; `packages/udp-server/src/banning/`; the ban check in the launcher; the `UdpRequestBanned`
+  event and its statistics handler; the code that updates the two ban metrics (the metrics stay, at
+  `0`, see D5); the `udp_ban_cleanup` job in `src/bootstrap/jobs/udp_tracker_server.rs`; the container wiring; the
+  integration tests in `tests/banning/`.
+- Removing the two configuration keys from the v3 schema, the default configuration files in
+  `share/default/config/`, and the migration guide.
+- The behaviour for an invalid connection ID chosen in D2 and the log level chosen in D3.
+- Documentation: shared-services ADR, `docs/architecture/application-jobs.md`, package READMEs,
+  the glossary, and an operator note on source-address filtering and firewall limits.
+- Keeping the four API v1 statistics at `0` with their deprecation documented (D5), and adding their
+  removal to the "v1 deprecations carried to v2" list of EPIC #144.
+- Updating case A8 and the "Existing Controls" table of EPIC #2411.
+
+### Out of Scope
+
+- Any rate limit inside the tracker (EPIC #2411, rate-limiting design, after 4.0.0).
+- Removing the four API v1 statistics (EPIC #144, API v2).
+- Replies to other invalid requests from unproven addresses.
+- Changing how the connection ID is built or its lifetime.
+
+## Architectural Decisions
+
+- Related ADRs: `packages/udp-core/docs/adrs/20260829204258_use_exact_ip_counters_for_udp_banning.md`
+  (superseded by this work), `docs/adrs/20260727180000_shared_services_across_tracker_instances.md`
+  (names the ban service as a shared service; amended), `docs/adrs/20260727000000_events_are_objective_facts.md`.
+- ADRs to create: "Remove the UDP IP ban and ignore requests with an invalid connection ID", in root
+  `docs/adrs/` because it spans `udp-core`, `udp-server`, `configuration` and the application.
+
+## Design and Ownership Review
+
+The work removes a shared service, an event listener and an application job, so T1 must state:
+
+- which component owned each removed resource, and that nothing else waits on it at shutdown (the
+  banning listener is part of the ordered shutdown in
+  `docs/adrs/20261021184946_order_shutdown_by_event_flow_and_drain_event_listeners.md`);
+- that the request path no longer takes the ban lock, and what it does on an invalid ID.
+
+No new asynchronous resource is added.
+
+## Bug-Fix Process
+
+Not applicable as a bug fix: the defect is removed with the feature. The reproduction of the lockout
+is still run before and after (M1), as a like-for-like check.
+
+## Regression Test Strategy
+
+- A contract test in `packages/udp-server/tests/server/contract.rs`: more invalid-ID requests than
+  the old limit from one address, then a valid `connect` from the same address is answered.
+- A contract test for D2: an announce and a scrape with an invalid ID get no reply.
+- A configuration test: a file with a removed key is rejected with an error that names the key (D4).
+- REST API tests: `/stats` and `/metrics`, in JSON and Prometheus text, still list the four ban
+  statistics with value `0` after invalid-ID requests (D5).
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+| ID  | Status | Task                                             | Notes / Expected Output                                                                                         |
+| --- | ------ | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| T1  | TODO   | Write the ADR                                    | D1 to D6 decided, with the evidence of this spec; old banning ADR marked superseded.                            |
+| T2  | TODO   | Reproduce the lockout on current `develop`       | M1 run before any change; output in `manual-verification-evidence.md`.                                          |
+| T3  | TODO   | Add the contract tests                           | The tests of the strategy; the lockout test is red on current code.                                             |
+| T4  | TODO   | Apply D2 and D3 to invalid-ID requests           | No reply and the chosen log level; connection-ID error counters unchanged.                                      |
+| T5  | TODO   | Remove the ban from `udp-server` and `udp-core`  | No ban check, service, listener, event or metric left; `cargo machete` clean.                                   |
+| T6  | TODO   | Remove the cleanup job and the wiring            | `udp_ban_cleanup` gone from the application and from the jobs documentation; shutdown order still documented.   |
+| T7  | TODO   | Remove the configuration keys                    | Schema, default files, migration guide and the rejection test.                                                  |
+| T8  | TODO   | Keep the API v1 ban statistics at `0`            | `/stats` and `/metrics` list them with value `0` and the new help text; EPIC #144 lists their removal for v2.    |
+| T9  | TODO   | Update the documentation and EPIC #2411          | The documents listed in the scope; A8 closed in the inventory.                                                  |
+| T10 | TODO   | Final recheck and acceptance review              | M1 and M2 after the last production change, naming the commit.                                                  |
+
+Strategy: progressive, one pull request, in the order above. T4 goes before T5 so that the tracker
+never replies without limit to forged sources between two commits.
+
+## Commit Points
+
+| Task   | Coherent change set                              | Commit policy                                        |
+| ------ | ------------------------------------------------ | ---------------------------------------------------- |
+| T1     | ADR                                              | Commit after maintainer review.                      |
+| T2, T3 | Red contract tests and reproduction evidence     | Commit after focused validation and design review.   |
+| T4     | Invalid-ID answer and log level                  | Commit after focused validation and required review. |
+| T5     | Ban removed from the UDP packages                | Commit after focused validation and required review. |
+| T6     | Cleanup job and wiring removed                   | Commit after focused validation.                     |
+| T7     | Configuration keys removed                       | Commit after focused validation.                     |
+| T8     | API v1 ban statistics kept at `0`                | Commit after focused validation.                     |
+| T9     | Documentation and EPIC inventory                 | Commit after the linters pass.                       |
+| T10    | Final evidence and spec progress                 | Commit separately from code.                         |
+
+For test-producing work use the `write-unit-test` skill and record the prose-first
+Arrange-Act-Assert review for each increment. Use a Conventional Commit message with the narrow
+affected scope, and sign every commit with GPG.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted in `docs/issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md`
+- [x] Spec reviewed and approved by user/maintainer
+- [x] GitHub issue created and issue number added to this spec
+- [ ] Spec-only PR merged into `develop` before implementation
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Evidence-based implementation completion review recorded
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+- 2026-12-14 11:38 UTC - Claude Code (Claude Sonnet 5.5) - Draft written after verifying da2ce7's observation against `torrust/develop` (`634d859f6`) and reproducing the lockout on a local tracker.
+- 2026-12-14 19:13 UTC - Claude Code (Claude Fable 5.2) - Redrafted as a removal after the maintainer leaned towards removing the feature: read issue #1096 for the original purpose, reviewed five other trackers (research by a Claude Sonnet subagent, in `research-other-trackers.md`), measured request and reply sizes on a local tracker, and listed the affected code.
+- 2026-12-14 20:06 UTC - Claude Code (Claude Opus 5.5) - The maintainer decided D2: a request with an invalid connection ID gets no reply, as BEP 15 says. D5 and the parent EPIC are still open.
+- 2026-12-15 07:34 UTC - Claude Code (Claude Opus 5.5) - The maintainer decided D5: the API v1 ban statistics stay, always `0`, with the reason and their removal in the next major API version documented. The reference for that version is EPIC #144 (API v2), not #2734 as an earlier draft said. The parent EPIC is still open.
+- 2026-12-15 07:38 UTC - Claude Code (Claude Opus 5.5) - The maintainer made this a subissue of EPIC #2411 (spam and abuse resistance); the draft folder now carries the EPIC number.
+- 2026-12-15 16:53 UTC - Claude Code (Claude Opus 5.5) - The maintainer approved the spec. Created GitHub issue #3295 and moved the spec from `drafts/` to `open/`. Compared it with `develop` at `22a5a7b4c`: #1166 decided the log level of D3 on 2026-12-14, so D3 now cites it, and the overlap with #1166 and #3205 is described. The code this spec describes did not change between `634d859f6` and that commit, apart from documentation.
+
+## Acceptance Criteria
+
+- [ ] AC1: No number of requests with an invalid connection ID from an address stops the tracker from answering a valid request from that address.
+- [ ] AC2: A request with an invalid connection ID gets no reply (D2), and is logged at `debug` (D3).
+- [ ] AC3: The connection-ID error counters still count every such request.
+- [ ] AC4: The tracker keeps no state per source address for invalid connection IDs.
+- [ ] AC5: No ban service, ban event, ban job or ban setting, and no code that updates a ban metric, remains in the code, the default configuration files or the documentation, except in the ADRs and closed specs that record history and the four API v1 statistics of D5.
+- [ ] AC6: A configuration file that still has a removed key is rejected with an error that names the key, and the migration guide says what to do.
+- [ ] AC7: `/stats` and `/metrics` still return the four ban statistics, in JSON and Prometheus text, with their names and types and value `0`; their help text and the API documentation say why they are `0` and that they are removed in API v2; the release notes say so; EPIC #144 lists their removal.
+- [ ] AC8: The ADR records why the ban was removed, and the old banning ADR is marked superseded.
+- [ ] AC9: Case A8 of EPIC #2411 is updated.
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+- `cargo test --workspace`, because the removal crosses packages
+- `cargo machete`
+- Pre-push checks
+
+### Manual Verification Scenarios
+
+Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+
+| ID  | Scenario                                   | Human-oriented command/steps                                                                                                                                                                                                  | Expected Result                                                                                                       | Status | Evidence                                     |
+| --- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
+| M1  | No lockout of a third party                | Start a local tracker with the defaults and one UDP listener. From a victim IP (a loopback alias such as `127.0.0.2`) send a `connect`. From the same IP and another port send 13 scrapes with connection ID `0xdeadbeef`. Send the victim's `connect` again. | Before: the 12th scrape and the second `connect` get no reply. After: the second `connect` is answered.                | TODO   | `manual-verification-evidence.md` section V1 |
+| M2  | An invalid ID is cheap                     | Send one scrape and one announce with an invalid connection ID; read the tracker log at the default level and the metrics endpoint.                                                                                            | No reply; no log line at the default level; the connection-ID error counter grew by two.                       | TODO   | `manual-verification-evidence.md` section V2 |
+| M3  | An old configuration file                  | Start the tracker with a file that sets `max_connection_id_errors_per_ip`.                                                                                                                                                    | The tracker refuses to start and names the key.                                                                       | TODO   | `manual-verification-evidence.md` section V3 |
+
+Notes: a loopback alias stands for a forged source, because the tracker only sees the source
+address. Record the toolchain and runtime with every recorded command result.
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence           |
+| ----- | ---------------------- | ------------------ |
+| AC1   | TODO                   | {test/log/PR link} |
+| AC2   | TODO                   | {test/log/PR link} |
+| AC3   | TODO                   | {test/log/PR link} |
+| AC4   | TODO                   | {test/log/PR link} |
+| AC5   | TODO                   | {search output}    |
+| AC6   | TODO                   | {test/log/PR link} |
+| AC7   | TODO                   | {test/log/PR link} |
+| AC8   | TODO                   | {ADR link}         |
+| AC9   | TODO                   | {EPIC diff}        |
+
+## Risks and Trade-offs
+
+- Broken clients are no longer cut off: each of their requests is still received and checked. The
+  cost left is one decryption and one statistics event for each. If the demo shows this matters,
+  the answer is the rate-limiting design of EPIC #2411, not a per-address penalty.
+- The share of the demo's UDP traffic that the ban drops today
+  (`udp_tracker_server_requests_banned_total`) was not measured. T1 should record it if the
+  maintainer can read it, so the effect of the removal is known in advance.
+- D2 changes what clients see: an expired ID gets silence instead of an error. A client that relied
+  on the error to reconnect waits for its timeout first. The research found trackers on both sides.
+- Operators lose two settings, and the four ban statistics drop to `0`: dashboards keep working, but
+  an alert on them never fires again. The release notes and the migration guide must say so.
+- A metric that is registered but never updated may not appear in `/metrics` at all. T8 must check it
+  and, if needed, set the two families to `0` explicitly at start-up.
+
+## Implementation Completion Review
+
+- Retrospective: `Not yet assessed`
+- If needed, create `implementation-retrospective.md` from
+  `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this directory; otherwise add a progress-log
+  entry saying why none was needed.
+
+## References
+
+- Review comment: <https://github.com/torrust/torrust-tracker/pull/3236#issuecomment-7631029067>
+- Related issues: #1096 (original ban), #1453 and #2083 (its settings), #2114 (exact counters), #2411 (EPIC, case A8), #144 (EPIC, API v2)
+- Related PRs: #3236
+- Research: [research-other-trackers.md](research-other-trackers.md)
+- Parent EPIC: #2411, [EPIC.md](../2411-spam-and-abuse-resistance/EPIC.md)
