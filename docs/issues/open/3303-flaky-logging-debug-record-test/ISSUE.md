@@ -4,12 +4,12 @@ doc-type: issue
 issue-type: bug
 status: planned
 priority: p2
-epic: null
+epic: 2392
 github-issue: 3303
 spec-path: docs/issues/open/3303-flaky-logging-debug-record-test/ISSUE.md
 branch: "3303-flaky-logging-debug-record-test-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 19:11"
+last-updated-utc: "2026-12-15 19:44"
 semantic-links:
   skill-links:
     - create-issue
@@ -26,8 +26,8 @@ semantic-links:
 
 # Issue #3303 - Flaky `bootstrap::logging` test: a debug record is not written
 
-Related EPIC: #2392 - Test Isolation (related, not parent: the maintainer's rule is that a bug is a
-standalone issue; the EPIC's coordinator links it if it fits)
+Parent EPIC: #2392 - Test Isolation (`docs/issues/open/2392-test-isolation/EPIC.md`). The maintainer
+made this bug order 14 of the EPIC on 2026-12-15.
 
 ## Goal
 
@@ -188,6 +188,8 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
   reproduction to the lockfile's `tracing-core` 0.1.36 and reran it, made the lock switchable
   (`WITH_LOCK`), added the whole-binary procedure, and put every `with_default` of the module in
   the lock's scope. - `manual-verification-evidence.md`
+- 2026-12-15 19:44 UTC - Claude Code (Claude Sonnet 5.5) - Made #2392 the parent EPIC (maintainer's
+  decision in this session; the folder keeps its name, as the EPIC coordinator asked).
 
 ## Acceptance Criteria
 
