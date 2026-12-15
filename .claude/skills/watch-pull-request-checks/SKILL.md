@@ -75,11 +75,15 @@ naming any service. `--watch` waits for every check run, theirs included, so it 
 for a slow review service after CI has finished, and its exit code counts a failed review-service
 check as a failure. To wait for the workflow checks alone, poll them instead. The loop spends no
 tokens. It ends when at least one workflow check exists and none is pending, or when the workflow
-runs of the head commit wait for a maintainer's approval (see
-[When Checks Never Start](#when-checks-never-start)), or when a `gh` call fails:
+runs of a head commit that you have not told the contributor about still wait for a maintainer's
+approval after the grace time (see [When Checks Never Start](#when-checks-never-start)), or when a
+`gh` call fails:
 
 ```sh
 mkdir -p .tmp
+noted=""   # the head commit you already told the contributor about, if any
+grace=<N>  # passes to wait before telling: time for a maintainer's own automation
+seen_head=""; seen=0
 while :; do
   # Read the head on every pass, so both commands below look at the same commit even after a push.
   head=$(gh pr view <PR> --repo torrust/torrust-tracker --json headRefOid --jq .headRefOid) \
@@ -95,7 +99,12 @@ while :; do
   waiting=$(gh run list --repo torrust/torrust-tracker --commit "$head" --json conclusion \
     --jq 'any(.[]; .conclusion == "action_required")') \
     || { echo "gh run list failed; see its error above" >&2; break; }
-  [ "$waiting" = true ] && { echo "workflow runs of $head wait for a maintainer's approval"; break; }
+  if [ "$waiting" = true ] && [ "$head" != "$noted" ]; then
+    [ "$head" = "$seen_head" ] || { seen_head=$head; seen=0; }
+    seen=$((seen + 1))
+    [ "$seen" -gt "$grace" ] \
+      && { echo "workflow runs of $head wait for a maintainer's approval"; break; }
+  fi
   sleep 60
 done > .tmp/pr-checks-wait.txt 2>&1
 ```
@@ -104,11 +113,17 @@ Read the last line of the file when the loop exits. With `--json`, `gh pr checks
 the checks pass, fail or are pending. It exits non-zero with `no checks reported on the '<branch>'
 branch` when the head has no check at all, which the loop treats as "not yet"; any other non-zero
 exit is a real error, such as an expired login, denied access or a network failure. The loop then stops and keeps the error instead of retrying
-without end: fix the cause before waiting again. When the runs wait for approval, ask for it as
-"When Checks Never Start" says and run the loop again once they start. The loop reads the pull
-request's head on every pass, because `gh pr checks` always reports the current head: if someone
-pushes while it waits, the approval test follows the new commit too. `--commit` needs the full
-commit hash, which `headRefOid` is.
+without end: fix the cause before waiting again. The loop reads the pull request's head on every
+pass, because `gh pr checks` always reports the current head: if someone pushes while it waits, the
+approval test follows the new commit too. `--commit` needs the full commit hash, which `headRefOid`
+is.
+
+The loop does not end for approval at once, because a maintainer's own automation may approve the
+runs: it first waits `grace` passes for the same head commit, and a new head commit starts the count
+again. Set `grace` to a few passes; the loop makes one pass a minute. When the loop ends because the
+runs wait for approval, tell the contributor as "When Checks Never Start" says, set `noted` to that
+head commit and run the loop again at once: it then keeps waiting for that commit until its checks
+finish. So the loop ends for approval at most once per head commit.
 
 Then decide with the workflow checks alone, and list the review-service check runs that were left
 out, for the report:
