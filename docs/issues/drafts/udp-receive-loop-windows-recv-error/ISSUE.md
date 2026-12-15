@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/udp-receive-loop-windows-recv-error/ISSUE.md
 branch: "fix/udp-receive-loop-per-datagram-errors"
 related-pr: null
-last-updated-utc: "2026-12-15 13:03"
+last-updated-utc: "2026-12-15 13:50"
 semantic-links:
   skill-links:
     - create-issue
@@ -280,6 +280,7 @@ Sign every commit with GPG; Conventional Commit scope `udp-server` (code) / `doc
 - 2026-12-15 11:21 UTC - AI agent (Claude Fable 5.2) - Added the platform-behaviour workflow, the Windows listener test and the private-repository runs to the spec; replaced the manual Windows scenarios with them. Added the affected-versions table from the tagged source. - Evidence: `git show v3.0.0:src/servers/udp/server/launcher.rs`, `git show v2.3.1:src/udp/server.rs`.
 - 2026-12-15 12:38 UTC - AI agent (Claude Sonnet 5.5) - Implemented T1-T8. Red on `windows-latest` (os error 10040, listener stopped), then green after the fix; a first green attempt failed to compile on Windows (unused import under a `cfg(not(windows))` test) and was fixed. Debug-level logging, no counter. - Evidence: `manual-verification-evidence.md`, `evidence/`.
 - 2026-12-15 13:03 UTC - Maintainer - Disclosure path decided: the fix goes through the advisory's temporary private fork, to practice that process, although a public PR would be acceptable here. The agent pushes as the bot account with a plain `git push`. `da2ce7` is invited as a reviewer; his review is optional and the merge does not wait for it. Local branch renamed to `fix/udp-receive-loop-per-datagram-errors`.
+- 2026-12-15 13:50 UTC - AI agent (Claude Opus 5.5) - Rebased onto upstream `develop` (one doc-comment conflict), tests and linters green, Windows recheck of the rebased head green (run 49552590475). The maintainer pushed the branch to the private fork and opened PR #1 there. - Evidence: `manual-verification-evidence.md` V2, recheck after the rebase.
 
 ## Acceptance Criteria
 

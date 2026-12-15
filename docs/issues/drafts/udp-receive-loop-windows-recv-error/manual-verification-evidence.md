@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/drafts/udp-receive-loop-windows-recv-error/ISSUE.md
-last-updated-utc: "2026-12-15 12:38"
+last-updated-utc: "2026-12-15 13:50"
 ---
 
 # Manual Verification Evidence
@@ -76,10 +76,24 @@ test server::platform_windows::should_keep_answering_after_receiving_a_datagram_
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.01s
 ```
 
+Recheck after the rebase: the branch was rebased onto the current upstream `develop` (one
+conflict, in the `MAX_PACKET_SIZE` doc comment), the rebased head was pushed to
+`private-run-rebased`, and the job ran again.
+Run: https://github.com/josecelano-bot/windows-udp-probe/actions/runs/49552590475
+
+[`evidence/windows-run-green-rebased-49552590475.txt`](evidence/windows-run-green-rebased-49552590475.txt):
+
+```text
+Finished `test` profile [optimized + debuginfo] target(s) in 13m 48s
+test server::platform_windows::should_keep_answering_after_receiving_a_datagram_larger_than_the_receive_buffer ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.01s
+```
+
 #### Conclusion
 
-The listener keeps answering after the oversized datagram. This run is on the last production
-change (the later commits only touch the specification and this file).
+The listener keeps answering after the oversized datagram, before and after the rebase. The
+rebased run is on the last production change, on the head of the branch that was pushed to the
+advisory's private fork (the later commits only touch the specification and this file).
 
 ## Regression-Test Boundary
 
@@ -96,7 +110,7 @@ change (the later commits only touch the specification and this file).
   contract test left the `Response` import unused on Windows, and the workspace denies unused
   imports. Only a Windows build can show this. Fixed by importing `Response` inside the test; the
   rerun is V2.
-- **Build time.** The first run built with a cold cache and took 17m 27s; the last took 3m 47s
-  (sccache hit rate 97%). The job timeout of 30 minutes holds in both cases.
+- **Build time.** The first run built with a cold cache and took 17m 27s; the second took 3m 47s
+  (sccache hit rate 97%); the rebased run took 13m 48s, as the rebase changed many crates. The job timeout of 30 minutes holds in all three.
 - **Log retention.** The runs live in a private repository that the maintainer may delete; the key
   lines are kept in `evidence/`.
