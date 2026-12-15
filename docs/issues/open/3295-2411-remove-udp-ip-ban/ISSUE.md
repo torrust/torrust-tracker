@@ -9,7 +9,7 @@ github-issue: 3295
 spec-path: docs/issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md
 branch: "3295-remove-udp-ip-ban-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 17:07"
+last-updated-utc: "2026-12-15 19:15"
 semantic-links:
   skill-links:
     - create-issue
@@ -98,7 +98,7 @@ The maintainer approved this design on 2026-12-15; the ADR (T1) records it. D2, 
 | --- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | D1  | The ban                                   | Remove it completely: service, counters, listener, cleanup job, settings and events, and the code that updates its metrics (the metrics stay at `0`, D5).                                                              | Keep it with a per-ban expiry of minutes: the lockout still works and must only be repeated.                              |
 | D2  | Answer to an invalid connection ID        | Decided by the maintainer: under `strict` validation, ignore an announce or scrape with an invalid connection ID without a reply, as BEP 15 says. Nothing is sent to an unproven address, and it is the cheapest path.        | Keep the error reply (opentracker, chihaya): helps a client with an expired ID recover sooner, but reflects 68 bytes for 36. |
-| D3  | Per-request log line | Decided by the maintainer in #1166 (its line U1) on 2026-12-14: log at `debug`, not `WARN`. The existing connection-ID error counters stay, so the operator still sees the volume. | A periodic summary line; not needed while the counters exist. |
+| D3  | Per-request log line | Decided by the maintainer in #1166 (its line U1) on 2026-12-14: log at `debug`, not `WARN`. The existing error counters stay as they are, so the operator still sees the volume (see "What the error counters count" below). | A periodic summary line; not needed while the counters exist. |
 | D4  | Removed configuration keys                | Remove `max_connection_id_errors_per_ip` and `ip_bans_reset_interval_in_secs`. A file that still has them is rejected (breaking, accepted for 4.0.0).      | Accept and ignore them for a release.                                                                                     |
 | D5  | REST API v1 statistics fields             | Decided by the maintainer: keep them, always `0`, so API v1 has no breaking change. Their descriptions say why they are `0` and that they are removed in API v2. | Remove them now: rejected, breaking for API v1.                                                                            |
 | D6  | Limits on traffic volume                  | Not here: the shared rate-limiting design of EPIC #2411 owns them. Operator docs point to firewall limits for a network without source filtering.         | None.                                                                                                                     |
@@ -114,8 +114,15 @@ The removal is added to the "v1 deprecations carried to v2" list of EPIC #144 (A
 
 D2 applies only under `connection_id_validation = "strict"`. `"disabled"` keeps its meaning: the
 tracker accepts any ID, so it processes and answers the request, and it still counts the
-connection-ID error. Only its documentation and its log message change, since they no longer need to
-say that bans are not enforced.
+error in the same counters as `strict`. Only its documentation and its log message change, since they
+no longer need to say that bans are not enforced.
+
+What the error counters count, today and after this issue: `udp_tracker_server_errors_total` counts an
+invalid connection ID in an announce and in a scrape, with the label `request_kind`.
+`udp_tracker_server_connection_id_errors_total` counts it only in an announce, because its labels are
+the client software, read from the peer ID, and a scrape has no peer ID. This issue does not change
+either counter. So a scrape with an invalid ID is visible as a scrape error, but only its `debug` log
+line gives the reason.
 
 Consequence of D2 for clients: a client that sends an expired ID gets no reply and retries after its
 timeout. BEP 15 tells clients to stop using an ID one minute after receiving it and to treat the
@@ -133,10 +140,11 @@ absence of a reply as a reason to retransmit, so a conforming client is not affe
   and counts for the ban. Today the parser refuses event 5 before the connection ID is checked and
   sends the event error; #3205 moves the event check after the connection-ID check. D2 silences only
   the connection-ID error, so the result depends on both: that packet gets no reply once both have
-  landed. This issue does not move the event check. If it lands first, the packet keeps the event
-  error until #3205 lands, and T9 changes AC4 and the related tests in the #3205 specification to
-  "no reply". If #3205 lands first, T4 changes its test to expect no reply. In both cases an event-5
-  announce with a valid connection ID still gets the event error.
+  landed, under `strict` validation. This issue does not move the event check. If it lands first, the
+  packet keeps the event error until #3205 lands, and T9 changes AC4 and the related tests in the
+  #3205 specification to "no reply" under `strict`. If #3205 lands first, T4 changes its `strict` test
+  to expect no reply. In both cases the event error stays for an event-5 announce with a valid
+  connection ID, and under `disabled` for one with any connection ID.
 
 ## Scope
 
@@ -197,8 +205,12 @@ is still run before and after (M1), as a like-for-like check.
 - A contract test for D2: under `strict`, an announce and a scrape with an invalid ID get no reply.
 - A contract test for `disabled`: an announce and a scrape with an invalid ID still get their normal
   reply.
-- If #3205 has landed: an announce with event 5 and an invalid ID gets no reply, and one with event 5
-  and a valid ID gets the event error.
+- If #3205 has landed: under `strict`, an announce with event 5 and an invalid ID gets no reply, and
+  one with event 5 and a valid ID gets the event error. Under `disabled`, one with event 5 and an
+  invalid ID gets the event error.
+- A test that the counters do not change: an announce and a scrape with an invalid ID each add one to
+  `udp_tracker_server_errors_total` for their request kind, and only the announce adds one to
+  `udp_tracker_server_connection_id_errors_total`.
 - A configuration test: a file with a removed key is rejected with an error that names the key (D4).
 - REST API tests: `/stats` and `/metrics`, in JSON and Prometheus text, still list the four ban
   statistics with value `0` after invalid-ID requests (D5).
@@ -212,12 +224,12 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1  | TODO   | Write the ADR                                    | D1 to D6 decided, with the evidence of this spec; old banning ADR marked superseded.                            |
 | T2  | TODO   | Reproduce the lockout on current `develop`       | M1 run before any change; output in `manual-verification-evidence.md`.                                          |
 | T3  | TODO   | Add the contract tests                           | The tests of the strategy; the lockout test is red on current code.                                             |
-| T4  | TODO   | Apply D2 and D3 to invalid-ID requests           | Under `strict`, no reply and the `debug` level; under `disabled`, still processed and answered. Connection-ID error counters unchanged. If #3205 has landed, its test for event 5 with an invalid ID expects no reply.                                      |
+| T4  | TODO   | Apply D2 and D3 to invalid-ID requests           | Under `strict`, no reply and the `debug` level; under `disabled`, still processed and answered. Both error counters count as before, also when no reply is sent. If #3205 has landed, its test for event 5 with an invalid ID expects no reply under `strict` and the event error under `disabled`.                                      |
 | T5  | TODO   | Remove the ban from `udp-server` and `udp-core`  | No ban check, service, listener or event left, and no code that updates a ban metric. The two `/metrics` families and the two `/stats` fields stay, at `0` (D5). `cargo machete` clean.                                   |
 | T6  | TODO   | Remove the cleanup job and the wiring            | `udp_ban_cleanup` gone from the application and from the jobs documentation; shutdown order still documented.   |
 | T7  | TODO   | Remove the configuration keys                    | Schema, default files, migration guide and the rejection test.                                                  |
 | T8  | TODO   | Keep the API v1 ban statistics at `0`            | `/stats` and `/metrics` list them with value `0` and the new help text; EPIC #144 lists their removal for v2.    |
-| T9  | TODO   | Update the documentation and EPIC #2411          | The documents listed in the scope; A8 closed in the inventory; if #3205 has not landed, its AC4 and test plan changed to "no reply" for an invalid connection ID.                                                  |
+| T9  | TODO   | Update the documentation and EPIC #2411          | The documents listed in the scope; A8 closed in the inventory; if #3205 has not landed, its AC4 and test plan changed to "no reply" for an invalid connection ID under `strict`, with the event error kept under `disabled`.                                                  |
 | T10 | TODO   | Final recheck and acceptance review              | M1 and M2 after the last production change, naming the commit.                                                  |
 
 Strategy: progressive, one pull request, in the order above. T4 goes before T5 so that the tracker
@@ -267,12 +279,13 @@ affected scope, and sign every commit with GPG.
 - 2026-12-15 07:38 UTC - Claude Code (Claude Opus 5.5) - The maintainer made this a subissue of EPIC #2411 (spam and abuse resistance); the draft folder now carries the EPIC number.
 - 2026-12-15 16:53 UTC - Claude Code (Claude Opus 5.5) - The maintainer approved the spec. Created GitHub issue #3295 and moved the spec from `drafts/` to `open/`. Compared it with `develop` at `22a5a7b4c`: #1166 decided the log level of D3 on 2026-12-14, so D3 now cites it, and the overlap with #1166 and #3205 is described. The code this spec describes did not change between `634d859f6` and that commit, apart from documentation.
 - 2026-12-15 17:07 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 1 (`coderabbitai[bot]`, four Minor findings, all valid): D2, T4 and AC2 now apply to `strict` only, with a test that `disabled` still answers; the overlap with #3205 says how the order of the two issues changes the result for event 5, and T4 and T9 align its AC4 and tests; T5 keeps the two ban metric families at `0`, as D5 requires.
+- 2026-12-15 19:15 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 2 (`coderabbitai[bot]`, two Minor findings, both valid): the event-5 rules name `strict` and keep the event error under `disabled`; AC3, M2, T4 and D3 now match what the two error counters count in the code (the connection-ID counter counts announces only), and the counters stay unchanged.
 
 ## Acceptance Criteria
 
 - [ ] AC1: No number of requests with an invalid connection ID from an address stops the tracker from answering a valid request from that address.
 - [ ] AC2: Under `strict` validation, an announce or scrape with an invalid connection ID gets no reply (D2), and is logged at `debug` (D3). Under `disabled`, it is still processed and answered.
-- [ ] AC3: The connection-ID error counters still count every such request.
+- [ ] AC3: `udp_tracker_server_errors_total` still counts every such request by request kind, and `udp_tracker_server_connection_id_errors_total` still counts every such announce.
 - [ ] AC4: The tracker keeps no state per source address for invalid connection IDs.
 - [ ] AC5: No ban service, ban event, ban job or ban setting, and no code that updates a ban metric, remains in the code, the default configuration files or the documentation, except in the ADRs and closed specs that record history and the four API v1 statistics of D5.
 - [ ] AC6: A configuration file that still has a removed key is rejected with an error that names the key, and the migration guide says what to do.
@@ -300,7 +313,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID  | Scenario                                   | Human-oriented command/steps                                                                                                                                                                                                  | Expected Result                                                                                                       | Status | Evidence                                     |
 | --- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
 | M1  | No lockout of a third party                | Start a local tracker with the defaults and one UDP listener. From a victim IP (a loopback alias such as `127.0.0.2`) send a `connect`. From the same IP and another port send 13 scrapes with connection ID `0xdeadbeef`. Send the victim's `connect` again. | Before: the 12th scrape and the second `connect` get no reply. After: the second `connect` is answered.                | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | An invalid ID is cheap                     | Send one scrape and one announce with an invalid connection ID; read the tracker log at the default level and the metrics endpoint.                                                                                            | No reply; no log line at the default level; the connection-ID error counter grew by two.                       | TODO   | `manual-verification-evidence.md` section V2 |
+| M2  | An invalid ID is cheap                     | Send one scrape and one announce with an invalid connection ID; read the tracker log at the default level and the metrics endpoint.                                                                                            | No reply; no log line at the default level; `udp_tracker_server_errors_total` grew by one for `announce` and by one for `scrape`; `udp_tracker_server_connection_id_errors_total` grew by one (the announce).                       | TODO   | `manual-verification-evidence.md` section V2 |
 | M3  | An old configuration file                  | Start the tracker with a file that sets `max_connection_id_errors_per_ip`.                                                                                                                                                    | The tracker refuses to start and names the key.                                                                       | TODO   | `manual-verification-evidence.md` section V3 |
 
 Notes: a loopback alias stands for a forged source, because the tracker only sees the source
