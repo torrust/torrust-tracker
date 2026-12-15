@@ -13,13 +13,13 @@ use torrust_tracker_udp_protocol::{ConnectRequest, ConnectionId, MAX_PACKET_SIZE
 
 use crate::server::asserts::get_error_response_message;
 
-const DEFAULT_UDP_TIMEOUT: Duration = Duration::from_secs(5);
+pub const DEFAULT_UDP_TIMEOUT: Duration = Duration::from_secs(5);
 
 const fn empty_udp_datagram() -> [u8; MAX_PACKET_SIZE] {
     [0; MAX_PACKET_SIZE]
 }
 
-async fn start_ephemeral_udp_tracker() -> torrust_tracker_udp_server::testing::environment::Started {
+pub async fn start_ephemeral_udp_tracker() -> torrust_tracker_udp_server::testing::environment::Started {
     let configuration = configuration::ephemeral();
     let core_config = Arc::new(configuration.core.clone());
     let udp_tracker_config = Arc::new(
@@ -32,7 +32,7 @@ async fn start_ephemeral_udp_tracker() -> torrust_tracker_udp_server::testing::e
     torrust_tracker_udp_server::testing::environment::Started::new(&core_config, &udp_tracker_config).await
 }
 
-async fn send_connection_request(transaction_id: TransactionId, client: &UdpTrackerClient) -> ConnectionId {
+pub async fn send_connection_request(transaction_id: TransactionId, client: &UdpTrackerClient) -> ConnectionId {
     let connect_request = ConnectRequest { transaction_id };
 
     match client.send(connect_request.into()).await {
