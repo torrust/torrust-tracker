@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: in-progress
 priority: p2
 epic: null
 github-issue: 3137
 spec-path: docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md
-branch: "3137-do-not-block-on-workflow-run-approval-spec"
+branch: "3137-do-not-block-on-workflow-run-approval"
 related-pr: 3141
-last-updated-utc: "2026-12-02 18:46"
+last-updated-utc: "2026-12-15 16:53"
 semantic-links:
   skill-links:
     - create-issue
@@ -146,10 +146,10 @@ Strategy: progressive, in one implementation pull request. The two skills depend
 
 | ID  | Status | Task                                               | Notes / Expected Output                                                                                                                                        |
 | --- | ------ | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T1  | TODO   | Change the wait loop of `watch-pull-request-checks` | The loop has `noted` and `grace`, ends for approval once per head commit after the grace time, and its two paragraphs say so. Verified by M1 and M2.           |
-| T2  | TODO   | Reword "When Checks Never Start"                   | The paragraph carries the proposed text; no sentence tells the agent to ask. Version 1.2. Depends on T1 (the paragraph and the loop refer to each other).      |
-| T3  | TODO   | Reword item 2 of "Watching the Checks"             | `wait-for-pr-review` item 2 carries the proposed text. Version 1.6. Depends on T2 (it links the section).                                                       |
-| T4  | TODO   | Record the verification                            | `manual-verification-evidence.md` holds M1 to M4 with commands and output; acceptance criteria reviewed; completion review recorded. Depends on T1 to T3.      |
+| T1  | DONE   | Change the wait loop of `watch-pull-request-checks` | The loop has `noted` and `grace`, ends for approval once per head commit after the grace time, and its two paragraphs say so. Verified by M1 and M2.           |
+| T2  | DONE   | Reword "When Checks Never Start"                   | The paragraph carries the proposed text; no sentence tells the agent to ask. Version 1.2. Depends on T1 (the paragraph and the loop refer to each other).      |
+| T3  | DONE   | Reword item 2 of "Watching the Checks"             | `wait-for-pr-review` item 2 carries the proposed text. Version 1.6. Depends on T2 (it links the section).                                                       |
+| T4  | IN_PROGRESS | Record the verification                            | `manual-verification-evidence.md` holds M1 to M4 with commands and output; acceptance criteria reviewed; completion review recorded. Depends on T1 to T3.      |
 
 ## Commit Points
 
@@ -170,7 +170,7 @@ Use a Conventional Commit message with the narrow affected scope, for example `d
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec (the issue existed before the specification)
 - [x] Body of issue #3137 replaced with the body made from the approved specification
-- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -188,6 +188,8 @@ Use a Conventional Commit message with the narrow affected scope, for example `d
 - 2026-12-02 17:39 UTC - Claude Code (Claude Fable 5.2) - The maintainer replaced the body of issue #3137 with the body made from the approved specification - https://github.com/torrust/torrust-tracker/issues/3137
 - 2026-12-02 17:41 UTC - Claude Code (Claude Fable 5.2) - The maintainer chose a specification-only pull request first; branch renamed to `3137-do-not-block-on-workflow-run-approval-spec` and the specification moved to `docs/issues/open/` - this file
 - 2026-12-02 18:46 UTC - Claude Code (Claude Fable 5.2) - Opened the specification-only pull request #3141. GitHub created no workflow run at all for its first head commit in 60 minutes (no run that waits for approval either), while pull requests opened later got runs; recorded as a risk - https://github.com/torrust/torrust-tracker/pull/3141
+- 2026-12-02 22:04 UTC - Claude Code (Claude Fable 5.2) - Pull request #3141 was merged. Implemented T1 to T3 on the branch `3137-do-not-block-on-workflow-run-approval`; the verification script fails on the loop of `develop` and passes on the changed loop; M2 to M4 recorded, M1 waits for the implementation pull request - `manual-verification-evidence.md`
+- 2026-12-15 16:53 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the implementation in the agent session on 2026-12-15 ("Approve, open PR"), after reading the report of the changes, the three additions to the proposed text and the verification. Moved the branch to the current `develop` before the first commit; neither skill had changed there, and the verification script passes again - `manual-verification-evidence.md`
 
 ## Acceptance Criteria
 
@@ -217,9 +219,9 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID  | Scenario                                    | Human-oriented command/steps                                                                                                                                                                             | Expected Result                                                                                                                                         | Status | Evidence                                     |
 | --- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
 | M1  | The loop on a real fork pull request        | Copy the loop from the changed skill and run it on the implementation pull request of this issue, which comes from a fork, right after the push; if it ends for approval, run it again with `noted` set. | It does not end for approval before the grace time; with `noted` set it ends with `workflow checks finished` after the runs are approved and finish.     | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | Every branch of the approval test           | Run the disposable script below, which drives the loop copied from the skill with fixed answers in place of the `gh` calls.                                                                              | Approval before the grace time: no exit. Still waiting after it: one exit that names the head. `noted` set: no exit for it. New head: the count restarts. | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | No "ask and wait" is left                   | `grep -n -i -E 'ask (for it\|a maintainer)\|once they (start\|approve)' .claude/skills/watch-pull-request-checks/SKILL.md .claude/skills/wait-for-pr-review/SKILL.md`, then read both changed sections.     | No line about run approval matches; the sections read as the proposed text.                                                                             | TODO   | `manual-verification-evidence.md` section V3 |
-| M4  | The wording is generic                      | Read the changed lines of the diff for a tool name, an account name or a length of time.                                                                                                                 | None is found; only "contributor", "maintainer" and "a few minutes" appear.                                                                             | TODO   | `manual-verification-evidence.md` section V4 |
+| M2  | Every branch of the approval test           | Run the disposable script below, which drives the loop copied from the skill with fixed answers in place of the `gh` calls.                                                                              | Approval before the grace time: no exit. Still waiting after it: one exit that names the head. `noted` set: no exit for it. New head: the count restarts. | DONE   | `manual-verification-evidence.md` section V2 |
+| M3  | No "ask and wait" is left                   | `grep -n -i -E 'ask (for it\|a maintainer)\|once they (start\|approve)' .claude/skills/watch-pull-request-checks/SKILL.md .claude/skills/wait-for-pr-review/SKILL.md`, then read both changed sections.     | No line about run approval matches; the sections read as the proposed text.                                                                             | DONE   | `manual-verification-evidence.md` section V3 |
+| M4  | The wording is generic                      | Read the changed lines of the diff for a tool name, an account name or a length of time.                                                                                                                 | None is found; only "contributor", "maintainer" and "a few minutes" appear.                                                                             | DONE   | `manual-verification-evidence.md` section V4 |
 
 Notes:
 
