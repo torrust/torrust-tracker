@@ -3,7 +3,7 @@ name: process-pr-review
 description: "Process every pull-request review finding, from any reviewer, person or bot: fix, reply, record. Use when addressing PR review feedback, even after merge or on a replaced PR."
 metadata:
   author: torrust
-  version: "1.13"
+  version: "1.14"
   semantic-links:
     related-artifacts:
       - docs/issues/closed/2219-2003-unify-pr-review-processing/ISSUE.md
@@ -137,7 +137,8 @@ A row's reply URL exists only after replying: create the record, reply, then fil
    An audit commit pushed after a reviewer's `ACK` makes that `ACK` stale (see
    [An ACK Names One Commit](../merge-pull-request/SKILL.md#an-ack-names-one-commit)).
    Keep the commit and tell the maintainer that the head needs new `ACK`s. Never
-   rewrite history or hold back the audit record to protect an `ACK`.
+   rewrite history to protect an `ACK`, and never hold back the audit record or any other commit
+   that belongs in the pull request for that reason.
 
 ## Statements in Your Own Records
 
