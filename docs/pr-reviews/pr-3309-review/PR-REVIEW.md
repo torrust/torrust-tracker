@@ -51,8 +51,8 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3309-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
-| F2 | review-finding:pr-3309-f2 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3309-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F2 | review-finding:pr-3309-f2 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3309-f3 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -80,7 +80,7 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 - Current-tree verification: grep of the audit record for the id finds nothing.
 - Resolution reference: docs(pr-reviews): [#3303] align the audit record of PR 3309 with the current template
 - Follow-up PR URL: N/A
-- Reply URL: TBD
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4937653924
 
 ### F3 - Read isResolved before viewerCanResolve
 
@@ -93,13 +93,14 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 - Current-tree verification: Compared the Status Values and Completion Rules sections with the template; they match.
 - Resolution reference: docs(pr-reviews): [#3303] align the audit record of PR 3309 with the current template
 - Follow-up PR URL: N/A
-- Reply URL: TBD
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4937654301
 
 ## Processing Log
 
 - 2026-12-15 22:06 UTC - Started audit of review 6361044882 (one finding, valid); fix committed locally before the reply.
 - 2026-12-15 22:07 UTC - Pushed the fix, replied on the thread and resolved it.
 - 2026-12-15 22:11 UTC - Round 2 (review 6361139913): F2 and F3 are valid; fixed in the audit record before replying.
+- 2026-12-15 22:14 UTC - Pushed the round-2 fix, replied on both threads and resolved them.
 
 ## Completion Rules
 
