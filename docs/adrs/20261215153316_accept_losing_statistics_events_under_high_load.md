@@ -47,7 +47,8 @@ incremented and decremented by events can be too high or too low, and later even
 The question came back in December 2026, in the review of the draft specification for BEP 21 partial
 seeds (pull request [#3267](https://github.com/torrust/torrust-tracker/pull/3267)), which proposes
 another gauge built from events. On 2026-12-15, in the working session on that specification,
-josecelano confirmed that the decision covers gauges too and asked for this ADR.
+josecelano confirmed that the decision covers gauges too and asked for this ADR. Later the same day,
+in the session that wrote this ADR, he confirmed that it also covers the persisted download totals.
 
 ## Agreement
 
@@ -60,6 +61,11 @@ josecelano confirmed that the decision covers gauges too and asked for this ADR.
 2. This applies to every metric built from events, counters and gauges. A gauge such as
    `swarm_coordination_registry_peer_connections_total` can stay wrong until the tracker restarts.
    No reconciliation with the real state is required.
+3. It also applies to the persisted download totals. With `persistent_torrent_completed_stat`
+   enabled, a listener in `tracker-core` writes completed downloads to the database, and it handles
+   lag in the same way. Here a lost event has a longer effect: the stored total stays too low after a
+   restart too, and the stored total of a torrent is where the `downloaded` value sent to clients
+   starts from. These totals are still statistics, so the loss is accepted.
 
 The reasons:
 
@@ -69,15 +75,18 @@ The reasons:
   timeouts.
 - Even private indexes, which need more from the metrics, would accept some requests missing from the
   counters while the tracker is overloaded.
+- Under high load many things can go wrong, and making the metrics exact in that state would be
+  hard. It is not worth the effort for metrics that are not critical, and nobody asks for it. It is
+  better to keep the tracker out of that state, with a larger server or a larger channel, than to
+  compensate for lost events.
+
+### Reopening Trigger
+
+Evidence that some of these metrics are critical and must be exact, for example a user who needs
+exact download totals. The discussion is then reopened and this ADR is amended or superseded.
 
 ### Not Covered
 
-- **The persisted download totals.** With `persistent_torrent_completed_stat` enabled, a listener in
-  `tracker-core` writes completed downloads to the database. It handles lag in the same way, but the
-  effect is larger: a lost event leaves the stored total too low after a restart too, and the stored
-  total of a torrent is also where the `downloaded` value sent to clients starts from. The 2025
-  comment and the 2026 confirmation do not mention this case. This ADR describes it and does not
-  decide it.
 - **Listeners that are not statistics.** The UDP banning listener
   (`packages/udp-server/src/banning/event/listener.rs`) also continues after a lag, but there a lost
   event is a connection ID error that does not count towards a ban.
@@ -111,6 +120,8 @@ The reasons:
 - Positive: a new metric can be built from events without protection against lost events.
 - Negative: after a lag, the metrics of that listener are imprecise until the restart. A gauge can
   show peers that left, or a negative value.
+- Negative: with persisted download totals, a lost event is never recovered: the total in the
+  database and the `downloaded` value clients see stay too low.
 - Negative: the only sign of the loss is the warning in the log (`... lagged by N events`). No metric
   counts lost events. An operator who sees the warning often should read it as a sign of overload: on
   the demo tracker it still appeared at peaks with 65,536 events, and stopped when the server was made
@@ -134,7 +145,8 @@ The reasons:
 
 2026-12-15
 
-The decision dates from 2025-05-05 and was extended to gauges on 2026-12-15.
+The decision dates from 2025-05-05 and was extended to gauges and to the persisted download totals
+on 2026-12-15.
 
 ## References
 
