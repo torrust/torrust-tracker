@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: draft
+status: planned
 priority: p2
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/registry-peerless-removal-loses-announced-peer/ISSUE.md
-branch: "{issue-number}-registry-peerless-removal-loses-announced-peer"
+github-issue: 3290
+spec-path: docs/issues/open/3290-registry-peerless-removal-loses-announced-peer/ISSUE.md
+branch: "3290-registry-peerless-removal-loses-announced-peer-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 16:30"
+last-updated-utc: "2026-12-15 07:53"
 semantic-links:
   skill-links:
     - create-issue
@@ -22,12 +22,12 @@ semantic-links:
     - packages/swarm-coordination-registry/src/swarm/registry.rs
     - packages/swarm-coordination-registry/src/swarm/coordinator.rs
     - packages/swarm-coordination-registry/src/statistics/event/handler.rs
-    - docs/issues/drafts/registry-peerless-removal-loses-announced-peer/manual-verification-evidence.md
+    - docs/issues/open/3290-registry-peerless-removal-loses-announced-peer/manual-verification-evidence.md
 ---
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Peerless swarm removal can lose a peer that announces at the same time
+# Issue #3290 - Peerless swarm removal can lose a peer that announces at the same time
 
 ## Goal
 
@@ -227,7 +227,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T3  | TODO | Green and design review | T1's test and `cargo test -p torrust-tracker-swarm-coordination-registry` pass. The design-review checkpoint is done and recorded. Depends on T2. |
 | T4  | TODO | Second ordering | A temporary test confirms or refutes the double `TorrentAdded` described in "Out of Scope". The result is recorded in the evidence file. If it is real, a draft specification is written for it; nothing is fixed here. Depends on nothing. |
 | T5  | TODO | Final recheck | The stress test of evidence V2 is run again on the fixed code, after the last production change: zero peers lost, gauge equal to the peers held. Recorded in the evidence file, the temporary test reverted. Depends on T3. |
-| T6  | TODO | Tell the BEP 21 specification | The BEP 21 partial seeds specification is updated: the risk is a confirmed bug with this issue number, and T9 depends on it. Depends on the GitHub issue. |
+| T6  | TODO | Tell the BEP 21 specification | The BEP 21 partial seeds specification is updated: the risk is a confirmed bug with this issue number, and T9 depends on it. Depends on the GitHub issue (#3290, created). |
 
 ## Commit Points
 
@@ -244,10 +244,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/registry-peerless-removal-loses-announced-peer/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
-- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [x] Folder-style spec drafted in `docs/issues/open/3290-registry-peerless-removal-loses-announced-peer/ISSUE.md`
+- [x] Spec reviewed and approved by user/maintainer (ACK on PR #3273)
+- [x] GitHub issue created and issue number added to this spec (#3290)
+- [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation (#3273)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -255,12 +255,13 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
-- [ ] Spec progress is up to date before each commit
+- [x] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
 - 2026-12-14 16:30 UTC - Claude Code (Claude Fable 5.2) - Draft written. The suspicion from the review of PR #3267 was confirmed: reproduced with a held interleaving and with a stress test on `develop` at `290f4d594`. Option A alone was tried and is not enough; a prototype of option B passes. All temporary code was reverted; this pull request changes only documents. - [evidence](manual-verification-evidence.md)
+- 2026-12-15 07:53 UTC - Claude Code (Claude Sonnet 5.5) - GitHub issue #3290 created as the maintainer asked (bugs are opened, not kept as drafts); the spec moved from `drafts/` to `open/3290-registry-peerless-removal-loses-announced-peer/`. The maintainer is not starting the implementation now because other issues have higher priority. The issue Type is not set: the bot account cannot set it, so the maintainer sets Bug. - [issue](https://github.com/torrust/torrust-tracker/issues/3290)
 
 ## Acceptance Criteria
 

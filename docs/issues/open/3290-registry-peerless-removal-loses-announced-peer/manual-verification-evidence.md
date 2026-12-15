@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/drafts/registry-peerless-removal-loses-announced-peer/ISSUE.md
-last-updated-utc: "2026-12-14 16:30"
+issue-spec: docs/issues/open/3290-registry-peerless-removal-loses-announced-peer/ISSUE.md
+last-updated-utc: "2026-12-15 07:53"
 ---
 
 # Manual Verification Evidence
