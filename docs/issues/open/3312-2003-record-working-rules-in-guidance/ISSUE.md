@@ -8,8 +8,8 @@ epic: 2003
 github-issue: 3312
 spec-path: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
 branch: "3312-record-working-rules-in-guidance-spec"
-related-pr: null
-last-updated-utc: "2026-12-16 12:28"
+related-pr: 3313
+last-updated-utc: "2026-12-16 12:32"
 semantic-links:
   skill-links:
     - create-issue
@@ -158,6 +158,7 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 
 - 2026-12-16 12:08 UTC - AI assistant (Claude Code, Claude Opus 5.5) - Drafted the specification. The maintainer approved the 14 rules, their target documents, the split into three pull requests and the answer to D6 of #2982 (two pushes: the fixes first, then the audit commit) on 2026-12-16, in the session chat. Each "Today" cell was checked on `develop` at `80e90485c`.
 - 2026-12-16 12:28 UTC - AI assistant (Claude Code, Claude Opus 5.5) - The maintainer approved the specification in the session chat. Created issue #3312 and moved the specification from `docs/issues/drafts/` to `docs/issues/open/`. First result for T2: the issue was created through the REST API with `"type": "Task"` by an account without triage access; GitHub answered without an error and left the type empty.
+- 2026-12-16 12:32 UTC - AI assistant (Claude Code, Claude Opus 5.5) - Opened the spec-only pull request #3313. Second result for T2: the maintainer set the type `Task` on #3312 with `PATCH repos/torrust/torrust-tracker/issues/3312` and `type=Task`, so the same field works for an account with maintainer rights. He also linked #3312 to #2003 as a sub-issue.
 
 ## Acceptance Criteria
 
