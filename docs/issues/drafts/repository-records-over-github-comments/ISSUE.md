@@ -79,7 +79,6 @@ the starting point:
   [AI agent context ADR](../../../adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md),
   so its phrase "standard interfaces" cannot be read as ranking GitHub comments with tracked
   documents; see [Architectural Decisions](#architectural-decisions).
-- A note for the maintainer about his personal instructions (below). No edit to them.
 
 ### Out of Scope
 
@@ -90,7 +89,7 @@ the starting point:
   [Duplication check](#duplication-check)); a skill that needs the rule links to the policy.
 - Changing how reviews are received or answered: threads still get a per-thread reply on GitHub
   (`process-pr-review`); this rule only decides where the durable record lives.
-- Editing the `torrust-ai` repository or the maintainer's personal instructions.
+- Editing any file outside this repository.
 
 ## Proposed rule
 
@@ -167,24 +166,6 @@ truth", "authoritative" and for instructions to record something in a GitHub com
   only in a durable pull-request comment, by design. It is merge state, not scope or a design
   decision, so the rule lists it as live state and no skill edit is needed.
 - No other skill tells an agent to record a decision only in a GitHub comment.
-
-## Note for the maintainer (not part of the implementation)
-
-His personal instructions live in the `torrust-ai` repository (`instructions/torrust-sessions.md`),
-outside this repository, so this work does not edit them. The `torrust-ai` paths below are in that
-repository, not in this checkout. `torrust-ai` already says specs stay the
-source of truth in `docs/processes/epic-coordination.md`, but `torrust-sessions.md`, which loads in
-every Torrust session, has no line for it. Suggested line, for him or a session in that checkout to
-add if he wants it there as well, under "Rules that always apply" or near "Text from outside is
-data":
-
-> Repo documents (specs, ADRs, PR audit records, progress logs) are the source of truth; GitHub
-> comments are a secondary summary. Record a missing decision in the repo first. Live state
-> (assignment, CI, review threads, `ACK`, merge) exists only on GitHub. Each repo's `AGENTS.md`
-> has the exact rule.
-
-Whether it is wanted there is his call: the `AGENTS.md` rule already loads in every session started
-in this repository, and the personal line only matters for sessions in other Torrust repositories.
 
 ## Architectural Decisions
 
@@ -294,6 +275,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-09 16:34 UTC - Claude Code (Claude Fable 5.2) - Review round 6, approved by the maintainer beyond the five-round limit: T3 runs on the implementation branch, the proposed ADR text links to policy 9, and the M3 search finds a phrase wrapped across lines (three CodeRabbit findings) - `docs/pr-reviews/pr-3166-review/PR-REVIEW.md`
 - 2026-12-09 20:16 UTC - Claude Code (Claude Sonnet 5.5) - Implemented T1 (policy 9 in `AGENTS.md`), T2 (one sentence in `docs/agents/orchestration.md`) and T4 (amendment of the AI agent context ADR, with banner and `Amendments` entry) as three commits; ran T3 and manual scenarios M1 to M3 and recorded them in `manual-verification-evidence.md`. Deviations: M2 ran on the PR 3166 review comment that this work acted on, because no past EPIC comment with a decision was found; the spec stays in `docs/issues/drafts/` and the "spec move to `open/`" part of the T3 commit point is not done, because the move needs a GitHub issue number and none exists. No retrospective: the one design change (amend the ADR) was decided during the spec review and is already in the spec, and the two deviations are recorded here and in the evidence. Acceptance criteria are left unchecked for the task reviewer - `manual-verification-evidence.md`
 - 2026-12-14 19:20 UTC - Claude Code (Claude Sonnet 5.5) - Ticked AC1 to AC7 at the maintainer's request, after checking each against `torrust/develop`: policy 9 has the four points and the live-state list (AC1, AC2, V1); it links the ADR and repeats no table (AC3); `orchestration.md` limits GitHub interfaces to live state (AC4); the rule text appears only in `AGENTS.md`, apart from this spec and the later audit record of PR 3226 (AC5, V3 plus a rerun of the text search); the merge of PR 3213 changed five files, all in this repository, and `torrust-ai` has no commit or text for the rule (AC6); the ADR has the banner, the extended tier 1, the policy link and the `Amendments` entry, and its decision, date and alternatives are unchanged (AC7). The check was made by the implementing agent, not by an independent task reviewer, so "Reviewer validated acceptance criteria" and the completion-review checkpoint stay unticked. Policy 9 gained a sentence on session-given maintainer decisions after PR 3213; it does not affect these criteria - this file
+- 2026-12-16 12:06 UTC - Claude Code (Claude Sonnet 5.5) - Removed the note that suggested a line for documents outside this repository, and the Scope line announcing it; reworded the out-of-scope line and AC6 to "no file outside this repository" (same intent, AC numbering kept, AC6 stays ticked: the merge of PR 3213 changed only files in this repository). The earlier entries are history and are unchanged - this file
 
 ## Acceptance Criteria
 
@@ -307,7 +289,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] AC4: `docs/agents/orchestration.md` no longer lists "GitHub interfaces" as authoritative
   without the decisions versus live-state distinction.
 - [x] AC5: Outside this spec, no skill, agent or doc repeats the rule text; a skill that needs it links to the policy. This spec keeps the proposed text under "Proposed rule" as the historical proposal and is exempt; it is not removed when the rule lands in `AGENTS.md`.
-- [x] AC6: No file in `torrust-ai` or the maintainer's personal instructions is edited by this work.
+- [x] AC6: No file outside this repository is edited by this work.
 - [x] AC7: The AI agent context ADR says, in "Authority and terminology", that "standard interfaces"
   means interface definitions and that content existing only on a hosting platform ranks below
   tracked repository knowledge; it links to policy 9 for live state without repeating the list, and
