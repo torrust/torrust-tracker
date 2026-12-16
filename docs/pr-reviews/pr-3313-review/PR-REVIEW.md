@@ -50,7 +50,7 @@ F1 comes from CodeRabbit (`coderabbitai[bot]`) review 6371335594 (round 1, head 
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3313-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3313-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -65,11 +65,13 @@ F1 comes from CodeRabbit (`coderabbitai[bot]`) review 6371335594 (round 1, head 
 - Current-tree verification: Read row B2 under "Group B: issues and specifications" in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`: it names both branch forms and "the body says that no GitHub issue exists yet".
 - Resolution reference: docs(issues): [#3312] define the pull request of a draft without an issue
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r4946064356
 
 ## Processing Log
 
 - 2026-12-16 12:45 UTC - Started audit. Recorded F1 from review 6371335594; its fix was committed at 12:44 UTC.
+- 2026-12-16 12:49 UTC - The fix and this record were pushed; replied on the F1 thread.
+- 2026-12-16 12:49 UTC - `validate-audit-record.py` exited 0; resolved the F1 thread.
 
 ## Completion Rules
 
