@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: planned
 priority: p2
 epic: 2003
-github-issue: null
-spec-path: docs/issues/drafts/2003-record-working-rules-in-guidance/ISSUE.md
-branch: "chore/record-working-rules-in-guidance-spec"
+github-issue: 3312
+spec-path: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
+branch: "3312-record-working-rules-in-guidance-spec"
 related-pr: null
-last-updated-utc: "2026-12-16 12:08"
+last-updated-utc: "2026-12-16 12:28"
 semantic-links:
   skill-links:
     - create-issue
@@ -31,7 +31,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Record working rules that only agent notes hold in the repository guidance
+# Issue #3312 - Record working rules that only agent notes hold in the repository guidance
 
 **Parent EPIC:** #2003 - Overhaul: Automation Tools and AI Agent Guardrails
 
@@ -43,7 +43,7 @@ Write 14 working rules into the document that owns each of them, so that every c
 
 AI agents keep notes outside Git about how to work on this repository. `AGENTS.md` policy 7 says that such state is not a source of truth. On 2026-12-16 the notes of one agent product (Claude Code) on one workstation were compared with `develop` at `80e90485c`. Most of them repeated guidance that the repository already has, or were out of date. The 14 rules below are still valid, and the repository does not state them, states them only in part, or says something different.
 
-The maintainer approved the list of 14 rules and their target documents on 2026-12-16, in the session chat. He has not yet approved the wording below.
+The maintainer approved the list of 14 rules and their target documents on 2026-12-16, in the session chat. He approved this specification, with the proposed wording, later that day in the same session.
 
 The draft `2003-mine-ai-agent-memories` does the same work for two other stores of notes (GitHub Copilot Memory and VS Code Copilot Chat) and leaves other agent products to a follow-up. This issue is that follow-up for one store. It does not change that draft.
 
@@ -134,15 +134,15 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T4 | One commit for `process-pr-review` (C1 to C5), one for the specification of #2982 | `docs(skills)` and `docs(issues)` commits. |
 | T2, T5 | Evidence and tracking | `docs(issues)` commits. |
 
-The first two pull requests say `Related to #N`. The last one says `Closes #N`.
+The first two pull requests say `Related to #3312`. Only the last one carries the closing keyword.
 
 ## Progress Tracking
 
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/2003-record-working-rules-in-guidance/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
+- [x] Spec reviewed and approved by user/maintainer
+- [x] GitHub issue created and issue number added to this spec
 - [ ] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
@@ -157,6 +157,7 @@ The first two pull requests say `Related to #N`. The last one says `Closes #N`.
 ### Progress Log
 
 - 2026-12-16 12:08 UTC - AI assistant (Claude Code, Claude Opus 5.5) - Drafted the specification. The maintainer approved the 14 rules, their target documents, the split into three pull requests and the answer to D6 of #2982 (two pushes: the fixes first, then the audit commit) on 2026-12-16, in the session chat. Each "Today" cell was checked on `develop` at `80e90485c`.
+- 2026-12-16 12:28 UTC - AI assistant (Claude Code, Claude Opus 5.5) - The maintainer approved the specification in the session chat. Created issue #3312 and moved the specification from `docs/issues/drafts/` to `docs/issues/open/`. First result for T2: the issue was created through the REST API with `"type": "Task"` by an account without triage access; GitHub answered without an error and left the type empty.
 
 ## Acceptance Criteria
 
