@@ -1,0 +1,210 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: task
+status: draft
+priority: p2
+epic: 2003
+github-issue: null
+spec-path: docs/issues/drafts/2003-record-working-rules-in-guidance/ISSUE.md
+branch: "chore/record-working-rules-in-guidance-spec"
+related-pr: null
+last-updated-utc: "2026-12-16 12:08"
+semantic-links:
+  skill-links:
+    - create-issue
+    - open-pull-request
+    - process-pr-review
+  related-artifacts:
+    - AGENTS.md
+    - .claude/skills/create-issue/SKILL.md
+    - .claude/skills/open-pull-request/SKILL.md
+    - .claude/skills/process-pr-review/SKILL.md
+    - docs/templates/ISSUE.md
+    - docs/templates/EPIC.md
+    - docs/issues/drafts/2003-mine-ai-agent-memories/ISSUE.md
+    - docs/issues/open/2503-2278-author-self-audit-gate/ISSUE.md
+    - docs/issues/open/2980-2003-skill-wording-fixes-from-seven-pr-retrospectives/ISSUE.md
+    - docs/issues/open/2982-2278-review-round-tool/ISSUE.md
+    - docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #[To be assigned] - Record working rules that only agent notes hold in the repository guidance
+
+**Parent EPIC:** #2003 - Overhaul: Automation Tools and AI Agent Guardrails
+
+## Goal
+
+Write 14 working rules into the document that owns each of them, so that every contributor and every agent finds them in the repository.
+
+## Background
+
+AI agents keep notes outside Git about how to work on this repository. `AGENTS.md` policy 7 says that such state is not a source of truth. On 2026-12-16 the notes of one agent product (Claude Code) on one workstation were compared with `develop` at `80e90485c`. Most of them repeated guidance that the repository already has, or were out of date. The 14 rules below are still valid, and the repository does not state them, states them only in part, or says something different.
+
+The maintainer approved the list of 14 rules and their target documents on 2026-12-16, in the session chat. He has not yet approved the wording below.
+
+The draft `2003-mine-ai-agent-memories` does the same work for two other stores of notes (GitHub Copilot Memory and VS Code Copilot Chat) and leaves other agent products to a follow-up. This issue is that follow-up for one store. It does not change that draft.
+
+## Scope
+
+### In Scope
+
+The wording is a proposal. The implementation reads each passage again and may adapt the text to it, but not the rule.
+
+#### Group A: project policy, in `AGENTS.md` (Engineering Policies)
+
+| ID | Rule | Today | Proposed text |
+| -- | ---- | ----- | ------------- |
+| A1 | Bugs and security fixes first | Not stated | "**Bugs and security fixes first**: when you order work, including the sub-issues of an EPIC, a bug or a security fix goes before features and refactors. Other implementation that would overlap it waits until it is merged." |
+| A2 | Effort alone does not decide a design | Not stated | "**The right design over the quick one**: recommend the option that leaves the repository in the best state. When effort is the only reason to recommend a smaller one, say so and let the maintainer choose. Split a large design into an EPIC with small pull requests instead of shrinking it." |
+| A3 | The proper way over a fast merge | Not stated | Added to A2: "Another CI run or a second `ACK` is not a reason to leave out a commit that belongs in the pull request. The exception is an urgent pull request, such as a security fix." |
+
+#### Group B: issues and specifications
+
+| ID | Rule | Today | Change |
+| -- | ---- | ----- | ------ |
+| B1 | A spec-only pull request is merged before the implementation starts, except for a really simple task. The same holds for a new phase or a changed decision in a merged specification. | `create-issue` calls it "recommended" for "complex or high-impact issues" and "Optional Step 6". `docs/templates/ISSUE.md` repeats "Optional". | Make it the default in the Workflow Overview, in "Decide the Spec-Only PR and Name the Branch", in Step 6 and in the template checkpoint. Name the exception. |
+| B2 | A merged draft specification may stay in `docs/issues/drafts/` without a GitHub issue. | `create-issue` goes from the approved draft to "Create GitHub issue". | Say that the issue is created, and the specification moved to `open/`, only when the maintainer decides to schedule the work. |
+| B3 | Classify an issue with the GitHub issue type, not with a label. | `create-issue` has a "Label" column, and its command passes `--label`. | Replace the column and the option with the issue type. Say what to do when the account cannot set it (task T2). |
+| B4 | The last implementation pull request of an issue carries `Closes #N`. A known gap that is recorded as a follow-up does not hold the keyword back. | `open-pull-request` says "only use `Closes` when the PR fully resolves the issue" and does not cover a gap that moved to a follow-up. | Add the rule to "Issue Linking Rules". #3073 adds the form for a pull request that delivers only a part; this issue does not repeat it. |
+| B5 | A progress log is append-only. A wrong entry is corrected by a new dated entry. | Stated for the Processing Log of a review audit only. | Add the rule to the Progress Log section of `docs/templates/ISSUE.md` and `docs/templates/EPIC.md`. |
+| B6 | `last-updated-utc` and log times come from the clock (`date -u`), read right before the edit. They are never later than the commit that records them. | `process-pr-review` covers log entries of events. Nothing covers `last-updated-utc`. | Add one sentence to the same two sections. #3073 adds a pointer there; keep both in one passage. |
+
+#### Group C: pull-request reviews, in `process-pr-review`
+
+| ID | Rule | Today | Change |
+| -- | ---- | ----- | ------ |
+| C1 | Read every comment in full. One inline comment can hold several findings, and each gets its own row. | Step 2 says to split "each review body". It does not name inline comments. | Extend step 2 to inline comments. Say not to shorten comment bodies when listing them. |
+| C2 | Do not prove that text is gone with a search that the audit record itself matches. | Not stated | Add to "Statements in Your Own Records": check the file that had the text, or exclude the audit folder from the search and say so. |
+| C3 | Check text that a script wrote before it is committed or posted. | Not stated | Add to the same section: search for unfilled placeholders, read the changed lines in `git diff`, and read a pull request body back after an edit. |
+| C4 | Before a push to a pull request under review, look for an `ACK` on the current head, and tell the maintainer when the push makes it stale. | Step 9 says to tell the maintainer, but not to look first. | Add the check to step 9, with a command that lists the `ACK` comments. The push is not held back, as step 9 already says. |
+| C5 | Commit and push the audit record with its reply URLs right after the replies of a round, also when that push holds nothing else. | Step 9 says to commit the audit separately. It does not say when to push it. | Add the rule to step 9. Record it as the answer to decision D6 of #2982 (Option B, two pushes). |
+
+### Out of Scope
+
+- Every edit that #3073, #2980, #2362 and #2503 plan. The passages are close; see Coordination.
+- New checks or tools. C2 to C4 could be automated later, under EPIC #2278.
+- Changes to existing audit records, specifications or progress logs, except the record of D6 in #2982.
+- The notes themselves, and the notes of other agent products, clones or contributors.
+
+### Coordination
+
+- **#3073** edits `create-issue`, `open-pull-request`, `process-pr-review`, both templates and `AGENTS.md`. It adds no new rule, and this issue adds only new rules, so no row is planned twice. Whichever lands second reads the passages again.
+- **#2982** holds decision D6. C5 answers it, so its specification gets a progress-log entry and an updated D6 in the pull request of group C.
+- **#2503** plans that the audit record is committed, with each reply URL, before the first resolution. C5 adds the push and does not change that order.
+- **#2980** (W7 and W9) edits step 7 of `process-pr-review`. Group C does not touch step 7.
+
+## Architectural Decisions
+
+- Related ADRs: `docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md`
+- ADRs to create: None known. The changes record existing practice; they do not change the portability policy.
+
+## Design and Ownership Review
+
+Not applicable. Documentation only.
+
+## Bug-Fix Process
+
+Not applicable. Missing guidance, not a defect.
+
+## Regression Test Strategy
+
+Not applicable. Documentation only.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+| ID | Status | Task | Notes / Expected Output |
+| -- | ------ | ---- | ----------------------- |
+| T1 | TODO | Group A | A1 to A3 in `AGENTS.md`, as two policies. First pull request. |
+| T2 | TODO | Find out how an issue type is set | Which types the organization offers, the `gh` command or REST field that sets one, and whether an account without triage access can set it. Recorded in the evidence file. |
+| T3 | TODO | Group B | B1 to B6. Second pull request. B3 uses the result of T2. |
+| T4 | TODO | Group C | C1 to C5, and D6 in the specification of #2982. Third pull request. |
+| T5 | TODO | Verification and evidence | M1 and M2 recorded; the row of this issue in EPIC #2003 updated. |
+
+## Commit Points
+
+| Task | Coherent change set | Commit policy |
+| ---- | ------------------- | ------------- |
+| T1 | `AGENTS.md` | One `docs(agents)` commit. |
+| T3 | One commit for `create-issue` (B1 to B3) with the template checkpoint, one for `open-pull-request` (B4), one for the two templates (B5, B6) | `docs(skills)` and `docs(templates)` commits. |
+| T4 | One commit for `process-pr-review` (C1 to C5), one for the specification of #2982 | `docs(skills)` and `docs(issues)` commits. |
+| T2, T5 | Evidence and tracking | `docs(issues)` commits. |
+
+The first two pull requests say `Related to #N`. The last one says `Closes #N`.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted in `docs/issues/drafts/2003-record-working-rules-in-guidance/ISSUE.md`
+- [ ] Spec reviewed and approved by user/maintainer
+- [ ] GitHub issue created and issue number added to this spec
+- [ ] Spec-only PR merged into `develop` before implementation
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+- 2026-12-16 12:08 UTC - AI assistant (Claude Code, Claude Opus 5.5) - Drafted the specification. The maintainer approved the 14 rules, their target documents, the split into three pull requests and the answer to D6 of #2982 (two pushes: the fixes first, then the audit commit) on 2026-12-16, in the session chat. Each "Today" cell was checked on `develop` at `80e90485c`.
+
+## Acceptance Criteria
+
+- [ ] AC1: Each of A1 to A3, B1 to B6 and C1 to C5 is stated once, in the document its group names.
+- [ ] AC2: No passage in `AGENTS.md`, the three skills or the two templates contradicts one of the 14 rules.
+- [ ] AC3: The specification of #2982 records the answer to D6, with its date and where it was given.
+- [ ] AC4: The text names no person, account, machine or private document as the reason for a rule.
+- [ ] `linter all` exits with code `0`
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+- `cargo run --quiet --package agent-review-report-contract` after T4, which edits a file whose sentences it pins
+- Pre-push checks
+
+### Manual Verification Scenarios
+
+Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| -- | -------- | ---------------------------- | --------------- | ------ | -------- |
+| M1 | Find each rule from its document | For each ID, open the target document and read the passage and the passages around it | The rule is there once, and nothing near it says the opposite | TODO | `manual-verification-evidence.md` section V1 |
+| M2 | Run the `ACK` check of C4 | Run the documented command on a merged pull request that has `ACK` comments | It lists each `ACK` with its author and commit | TODO | `manual-verification-evidence.md` section V2 |
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence |
+| ----- | ---------------------- | -------- |
+| AC1 | TODO | |
+| AC2 | TODO | |
+| AC3 | TODO | |
+| AC4 | TODO | |
+
+## Risks and Trade-offs
+
+- **Every session loads `AGENTS.md`**, so each line there has a cost. Group A is limited to two short policies.
+- **B1 adds a pull request to more issues.** A specification is cheaper to review than its implementation, and the exception for a really simple task stays.
+- **C5 makes an `ACK` stale more often.** The "An ACK Names One Commit" section of `merge-pull-request` already accepts that cost and gives a command that keeps the second review short.
+
+## Implementation Completion Review
+
+- Retrospective: `Not yet assessed`
+
+## References
+
+- Related issues: #2003, #2278, #2362, #2503, #2980, #2982, #3073
+- Related ADRs: `docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md`
