@@ -47,6 +47,7 @@ findings in one inline thread, so they share a source URL and a reply. F5 and F6
 6358358388 (round 2). F7 raises F2 again, in a follow-up comment on the same thread (review
 6358438603, round 3), so its source URL is the review.
 F8 is from review 6359006428 (round 4).
+F9 is from review 6367615741 (round 5).
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -58,6 +59,7 @@ F8 is from review 6359006428 (round 4).
 | F6 | review-finding:pr-3297-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3297-f7 | coderabbitai[bot] | Minor (inferred) | correctness | RE_RAISE_OF:F2 | FIXED | RESOLVED |
 | F8 | review-finding:pr-3297-f8 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3297-f9 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -165,6 +167,19 @@ F8 is from review 6359006428 (round 4).
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4935888543
 
+### F9 - The no-reply check was placed in a `udp-core` test
+
+- PR number: 3297
+- Source review ID: 6367615741
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4943050782
+- Concern: If #3205 lands first, T4 changed "its `strict` test" for event 5 with an invalid connection ID to expect no reply. The test that #3205 plans for this packet is a `udp-core` unit test of the returned error, which cannot see whether the server sends a reply, and the overlap text also says that this test stays.
+- Solution: The overlap text and T4 of the #3295 spec now keep the `udp-core` test on the connection-ID error and check the missing reply in a `udp-server` contract test. The test strategy says that its event-5 tests are contract tests.
+- Current-tree verification: Read the Regression Test Strategy of the #3205 spec: its only row for event 5 with an invalid connection ID is the `udp-core` `handle_announce` test, which expects the connection cookie error. Read the #3205 overlap item, the event-5 item of the test strategy and T4 in the #3295 spec: all put the no-reply check in a `udp-server` contract test.
+- Resolution reference: docs(issues): [#3295] check the silent reply for event 5 at the udp-server level
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4943097726
+
 ## Processing Log
 
 - 2026-12-15 19:05 UTC - Started audit for review 6356183280, submitted at 2026-12-15T17:06:38Z. The fixes of F1 to F4 were already in a local commit, not pushed; no reply had been posted.
@@ -173,6 +188,8 @@ F8 is from review 6359006428 (round 4).
 - 2026-12-15 19:18 UTC - The round 2 fix commit is on the pull request. Replied on the threads of F5 and F6 at 19:18:44 and 19:18:47 UTC (GitHub times) and resolved them; a GraphQL fetch afterwards showed all five threads of the pull request resolved. The reply URLs are recorded.
 - 2026-12-15 19:29 UTC - Round 3: recorded F7 from the follow-up comment of 2026-12-15T19:19:13Z on the thread of F2 and F3. The fix commits are on the pull request; replied at 19:29:09 UTC (GitHub time). The thread was already resolved in round 1. The other two follow-up comments of CodeRabbit confirm that the spec addresses F1 and F5. Its check on the two heads pushed after round 2 was found ended with "Review rate limited", so it did not review those heads.
 - 2026-12-15 19:59 UTC - Round 4: recorded F8 from review 6359006428, submitted at 2026-12-15T19:53:24Z. The fix commits are on the pull request; replied at 19:58:47 UTC (GitHub time), ran the validation script and resolved the thread. A GraphQL fetch afterwards showed all six threads resolved.
+- 2026-12-16 08:54 UTC - Round 5: recorded F9 from review 6367615741, submitted at 2026-12-16T08:52:47Z. Its fix is committed; no reply had been posted.
+- 2026-12-16 08:57 UTC - The round 5 fix commit is on the pull request. Replied at 08:56:58 UTC (GitHub time), ran the validation script and resolved the thread. A GraphQL fetch afterwards showed all seven threads resolved. The reply URL of F9 is recorded.
 
 ## Completion Rules
 
