@@ -148,8 +148,9 @@ absence of a reply as a reason to retransmit, so a conforming client is not affe
   the "Order of the checks" design item and every other statement in it about this packet then say "no
   reply" under `strict`, and that the ban service no longer exists. The connection-ID error itself,
   its counters and the `udp-core` test for it stay. A dated answer or log entry there gets a new dated
-  correction and is not rewritten. If #3205 lands first, T4 changes its `strict` test
-  to expect no reply. In both cases the event error stays for an event-5 announce with a valid
+  correction and is not rewritten. If #3205 lands first, T4 keeps its `udp-core` test, which expects
+  the connection-ID error, and checks that no reply is sent under `strict` in a contract test of
+  `udp-server`, the only level that sees the reply. In both cases the event error stays for an event-5 announce with a valid
   connection ID, and under `disabled` for one with any connection ID.
 
 ## Scope
@@ -211,7 +212,7 @@ is still run before and after (M1), as a like-for-like check.
 - A contract test for D2: under `strict`, an announce and a scrape with an invalid ID get no reply.
 - A contract test for `disabled`: an announce and a scrape with an invalid ID still get their normal
   reply.
-- If #3205 has landed: under `strict`, an announce with event 5 and an invalid ID gets no reply, and
+- Contract tests, if #3205 has landed: under `strict`, an announce with event 5 and an invalid ID gets no reply, and
   one with event 5 and a valid ID gets the event error. Under `disabled`, one with event 5 and an
   invalid ID gets the event error.
 - A test that the counters do not change: an announce and a scrape with an invalid ID each add one to
@@ -230,7 +231,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1  | TODO   | Write the ADR                                    | D1 to D6 decided, with the evidence of this spec; old banning ADR marked superseded.                            |
 | T2  | TODO   | Reproduce the lockout on current `develop`       | M1 run before any change; output in `manual-verification-evidence.md`.                                          |
 | T3  | TODO   | Add the contract tests                           | The tests of the strategy; the lockout test is red on current code.                                             |
-| T4  | TODO   | Apply D2 and D3 to invalid-ID requests           | Under `strict`, no reply and the `debug` level; under `disabled`, still processed and answered. Both error counters count as before, also when no reply is sent. If #3205 has landed, its test for event 5 with an invalid ID expects no reply under `strict` and the event error under `disabled`.                                      |
+| T4  | TODO   | Apply D2 and D3 to invalid-ID requests           | Under `strict`, no reply and the `debug` level; under `disabled`, still processed and answered. Both error counters count as before, also when no reply is sent. If #3205 has landed, a `udp-server` contract test for event 5 with an invalid ID expects no reply under `strict` and the event error under `disabled`; the `udp-core` test of #3205 still expects the connection-ID error.                                      |
 | T5  | TODO   | Remove the ban from `udp-server` and `udp-core`  | No ban check, service, listener or event left, and no code that updates a ban metric. The two `/metrics` families and the two `/stats` fields stay, at `0` (D5). `cargo machete` clean.                                   |
 | T6  | TODO   | Remove the cleanup job and the wiring            | `udp_ban_cleanup` gone from the application and from the jobs documentation; shutdown order still documented.   |
 | T7  | TODO   | Remove the configuration keys                    | Schema, default files, migration guide and the rejection test.                                                  |
@@ -288,6 +289,7 @@ affected scope, and sign every commit with GPG.
 - 2026-12-15 19:15 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 2 (`coderabbitai[bot]`, two Minor findings, both valid): the event-5 rules name `strict` and keep the event error under `disabled`; AC3, M2, T4 and D3 now match what the two error counters count in the code (the connection-ID counter counts announces only), and the counters stay unchanged.
 - 2026-12-15 19:24 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 3 (`coderabbitai[bot]`, one point raised again, valid): D2 and AC2 apply to requests that the parser accepts, so AC2 no longer contradicts the event-5 order described in the overlap with #3205.
 - 2026-12-15 19:54 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 4 (`coderabbitai[bot]`, one Minor finding, valid): T9 and the overlap text now also cover the design text of #3205, not only its AC4 and test plan.
+- 2026-12-16 08:53 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 5 (`coderabbitai[bot]`, one Minor finding, valid): the check that event 5 with an invalid ID gets no reply is a `udp-server` contract test; the `udp-core` test of #3205 keeps the connection-ID error.
 
 ## Acceptance Criteria
 
