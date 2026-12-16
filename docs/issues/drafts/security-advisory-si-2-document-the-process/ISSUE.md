@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/security-advisory-si-2-document-the-process/ISSUE.md
 branch: "{issue-number}-{epic-number}-si-2-document-the-process"
 related-pr: null
-last-updated-utc: "2026-12-15 19:20"
+last-updated-utc: "2026-12-16 11:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -57,7 +57,7 @@ The document covers confidentiality, triage, disclosure paths, credit and the pu
 
 - Extend `docs/security/vulnerability-remediation.md` with the steps below. It stays the only source of the process.
 - Align `SECURITY.md` with the channels that are really open.
-- Add an agent skill that starts the process and points to the document, if the maintainer confirms it (see Open Questions).
+- Add an agent skill that starts the process and points to the document (decision Q1).
 - Adjust documents that would contradict the result: the security index, the handled-report catalog, and the `merge-pull-request` skill where it needs to say that it does not cover a private fork.
 
 ### Out of Scope
@@ -83,20 +83,20 @@ For each step the document says who does it, what must be true before it starts,
 
 A short table of roles and steps comes first, so that a reader sees who acts at each point. The document also says what to do if the finding becomes public before the fix is ready.
 
-## Open Questions
+## Maintainer Decisions
 
-For the maintainer, to answer in the review of this specification or at the start of the work:
+The maintainer accepted the three proposals of this specification on 2026-12-16, in the session that wrote it:
 
-| ID | Question | Proposal |
+| ID | Question | Decision |
 | --- | --- | --- |
-| Q1 | Is an agent skill wanted, or only the document? | One small skill that says when the process applies, the first rule (stop, publish nothing, tell a maintainer), and where each step is documented. A skill is found by its description when an agent meets a finding; the document is not. It repeats no step |
-| Q2 | Should `SECURITY.md` offer GitHub's private report form next to the email address? | Yes. It is already enabled, and a report there is already an advisory, so nothing is copied by hand. The alternative is to turn it off |
+| Q1 | Is an agent skill wanted, or only the document? | A skill too: one small skill that says when the process applies, the first rule (stop, publish nothing, tell a maintainer), and where each step is documented. A skill is found by its description when an agent meets a finding; the document is not. It repeats no step |
+| Q2 | Should `SECURITY.md` offer GitHub's private report form next to the email address? | Yes. It is already enabled, and a report there is already an advisory, so nothing is copied by hand. The rejected alternative was to turn it off |
 | Q3 | Must the maintainer's approval of a private fix use the `ACK <hash>` form? | Yes, recorded in the private case record, so that the approval names one exact commit as in a public pull request |
 
 ## Architectural Decisions
 
 - Related ADRs: the one SI-1 creates for the merge.
-- ADRs to create: None known. If Q1 to Q3 change a repository-wide rule, record it in an ADR.
+- ADRs to create: None known. If the decisions Q1 to Q3 change a repository-wide rule, record it in an ADR.
 
 ## Design and Ownership Review
 
@@ -116,11 +116,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | TODO | Get the answers to the open questions | Recorded in this specification |
+| T1 | DONE | Get the answers to the open questions | Recorded in Maintainer Decisions on 2026-12-16 |
 | T2 | TODO | Write the roles table and steps 1 to 7 | No dependency on SI-1. Each statement about GitHub is marked as tested or as taken from its documentation, with a date |
 | T3 | TODO | Write steps 8 to 10 | Step 8 uses SI-1's result if it exists, or the fallback with a pointer to SI-1 |
-| T4 | TODO | Align `SECURITY.md` and the related documents | No two documents give different instructions. Depends on T1 and T3 |
-| T5 | TODO | Write the skill and its index entry | Only if Q1 is answered yes. Depends on T3 |
+| T4 | TODO | Align `SECURITY.md` and the related documents | No two documents give different instructions. `SECURITY.md` offers the private report form next to the email address (Q2). Depends on T3 |
+| T5 | TODO | Write the skill and its index entry | Decided in Q1. Depends on T3 |
 | T6 | TODO | Walk through the document | Scenarios M1 to M3. Depends on T4 and T5 |
 | T7 | TODO | Replace the fallback in step 8 | Only if SI-1 finishes later. A small pull request, done before the EPIC closes |
 
@@ -152,6 +152,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 ### Progress Log
 
 - 2026-12-15 19:20 UTC - Claude Code (Claude Opus 5.5) - Drafted the specification from the gaps seen in the first use of an advisory with a private fork.
+- 2026-12-16 11:54 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's answers to Q1 to Q3, given on 2026-12-16 in the authoring session: all three proposals accepted. T1 is done.
 
 ## Acceptance Criteria
 
