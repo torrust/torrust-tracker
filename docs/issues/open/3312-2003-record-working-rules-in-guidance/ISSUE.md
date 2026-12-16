@@ -9,7 +9,7 @@ github-issue: 3312
 spec-path: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
 branch: "3312-record-working-rules-in-guidance-spec"
 related-pr: 3313
-last-updated-utc: "2026-12-16 12:32"
+last-updated-utc: "2026-12-16 12:44"
 semantic-links:
   skill-links:
     - create-issue
@@ -66,7 +66,7 @@ The wording is a proposal. The implementation reads each passage again and may a
 | ID | Rule | Today | Change |
 | -- | ---- | ----- | ------ |
 | B1 | A spec-only pull request is merged before the implementation starts, except for a really simple task. The same holds for a new phase or a changed decision in a merged specification. | `create-issue` calls it "recommended" for "complex or high-impact issues" and "Optional Step 6". `docs/templates/ISSUE.md` repeats "Optional". | Make it the default in the Workflow Overview, in "Decide the Spec-Only PR and Name the Branch", in Step 6 and in the template checkpoint. Name the exception. |
-| B2 | A merged draft specification may stay in `docs/issues/drafts/` without a GitHub issue. | `create-issue` goes from the approved draft to "Create GitHub issue". | Say that the issue is created, and the specification moved to `open/`, only when the maintainer decides to schedule the work. |
+| B2 | A merged draft specification may stay in `docs/issues/drafts/` without a GitHub issue. | `create-issue` goes from the approved draft to "Create GitHub issue". | Say that the issue is created, and the specification moved to `open/`, only when the maintainer decides to schedule the work. Say how its pull request is made without an issue: the branch is `{epic-issue-number}-{short-description}-spec` when the draft has a parent EPIC, and otherwise a name for work without an issue from `AGENTS.md` with the `-spec` suffix (`chore/{short-description}-spec`); the body says that no GitHub issue exists yet, and says `Related to #N` only for the parent EPIC or another related issue. |
 | B3 | Classify an issue with the GitHub issue type, not with a label. | `create-issue` has a "Label" column, and its command passes `--label`. | Replace the column and the option with the issue type. Say what to do when the account cannot set it (task T2). |
 | B4 | The last implementation pull request of an issue carries `Closes #N`. A known gap that is recorded as a follow-up does not hold the keyword back. | `open-pull-request` says "only use `Closes` when the PR fully resolves the issue" and does not cover a gap that moved to a follow-up. | Add the rule to "Issue Linking Rules". #3073 adds the form for a pull request that delivers only a part; this issue does not repeat it. |
 | B5 | A progress log is append-only. A wrong entry is corrected by a new dated entry. | Stated for the Processing Log of a review audit only. | Add the rule to the Progress Log section of `docs/templates/ISSUE.md` and `docs/templates/EPIC.md`. |
@@ -159,6 +159,7 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - 2026-12-16 12:08 UTC - AI assistant (Claude Code, Claude Opus 5.5) - Drafted the specification. The maintainer approved the 14 rules, their target documents, the split into three pull requests and the answer to D6 of #2982 (two pushes: the fixes first, then the audit commit) on 2026-12-16, in the session chat. Each "Today" cell was checked on `develop` at `80e90485c`.
 - 2026-12-16 12:28 UTC - AI assistant (Claude Code, Claude Opus 5.5) - The maintainer approved the specification in the session chat. Created issue #3312 and moved the specification from `docs/issues/drafts/` to `docs/issues/open/`. First result for T2: the issue was created through the REST API with `"type": "Task"` by an account without triage access; GitHub answered without an error and left the type empty.
 - 2026-12-16 12:32 UTC - AI assistant (Claude Code, Claude Opus 5.5) - Opened the spec-only pull request #3313. Second result for T2: the maintainer set the type `Task` on #3312 with `PATCH repos/torrust/torrust-tracker/issues/3312` and `type=Task`, so the same field works for an account with maintainer rights. He also linked #3312 to #2003 as a sub-issue.
+- 2026-12-16 12:44 UTC - AI assistant (Claude Code, Claude Opus 5.5) - B2 now defines the branch name and the issue reference of a pull request for a draft without an issue, after a review finding on #3313. The form follows recent pull requests of that kind (#3148, #3277, #3305, #3306).
 
 ## Acceptance Criteria
 
