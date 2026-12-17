@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-All rows come from the inline threads of review 6388664014 by `da2ce7`, an approval at the head it reviewed. Its body has no separate request.
+F1 to F8 come from the inline threads of review 6388664014 by `da2ce7`, an approval at the head it reviewed. F9 to F15 come from the inline threads of review 6389102909 by `coderabbitai[bot]`. Neither body has a separate request.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -58,6 +58,13 @@ All rows come from the inline threads of review 6388664014 by `da2ce7`, an appro
 | F6 | review-finding:pr-3306-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3306-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3306-f8 | da2ce7 | Minor | security | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3306-f9 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | OPEN |
+| F10 | review-finding:pr-3306-f10 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | OPEN |
+| F11 | review-finding:pr-3306-f11 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F12 | review-finding:pr-3306-f12 | coderabbitai[bot] | Minor | security | ORIGINAL | FIXED | OPEN |
+| F13 | review-finding:pr-3306-f13 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F14 | review-finding:pr-3306-f14 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F15 | review-finding:pr-3306-f15 | coderabbitai[bot] | Minor | security | ORIGINAL | NO_ACTION | OPEN |
 
 ## Finding Details
 
@@ -165,10 +172,102 @@ All rows come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960321378
 
+### F9 - Phase 1 can finish without a merge path for exploitable findings
+
+- PR number: 3306
+- Source review ID: 6389102909
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960468829
+- Concern: If SI-1 finds no private merge and Q4 keeps the current rule, the fallback does not cover exploitable findings, but phase 1 and AC3 of SI-2 would accept it.
+- Solution: Both now ask for a permitted path for every kind of finding, and phase 1 stays open until the maintainer resolves a missing one.
+- Current-tree verification: Read the exit criteria of phase 1 and AC3 of SI-2.
+- Resolution reference: docs(issues): require a merge path for every kind of finding
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F10 - E4 skips pairs when one ruleset blocks alone
+
+- PR number: 3306
+- Source review ID: 6389102909
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960468846
+- Concern: With one ruleset blocking alone and the other two only together, the pair was never tested and the smallest bypass could not be found.
+- Solution: E4 tests each pair of rulesets that do not block alone. E7 puts the bypass on every ruleset that blocks alone and on one member of each blocking pair.
+- Current-tree verification: Checked the E4 and E7 rows against the case in the finding: the second pair is now tested and enters E7.
+- Resolution reference: docs(issues): test the remaining pairs in SI-1 scenario E4
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F11 - The completion review has no conditions
+
+- PR number: 3306
+- Source review ID: 6389102909
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960468877
+- Concern: The section did not say when a retrospective is needed, or what to record when it is not.
+- Solution: Added both conditions, as the issue template states them, to SI-1 and also to SI-2, which had the same gap.
+- Current-tree verification: Compared both sections with `docs/templates/ISSUE.md`.
+- Resolution reference: docs(issues): say when the advisory drafts need a retrospective
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F12 - Publication without a release conflicts with the advisory-first rule
+
+- PR number: 3306
+- Source review ID: 6389102909
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960468891
+- Concern: D5, step 9 and AC4 allow publication without a release, while the existing rule releases the fix first for an exploitable finding.
+- Solution: It is the same maintainer decision as Q4, so Q4 now asks about both, and the existing rule applies until it is answered. `docs/security/vulnerability-remediation.md` is not changed here: SI-2 changes it in its implementation.
+- Current-tree verification: Compared D5, Q4, step 9, AC4 and the EPIC's delivery strategy with step 4 of `docs/security/vulnerability-remediation.md`.
+- Resolution reference: docs(issues): extend Q4 to a publication without a release
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F13 - Step 3 forbids the public branch that step 8 needs
+
+- PR number: 3306
+- Source review ID: 6389102909
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960468905
+- Concern: The branch was never to be pushed to a public fork, but the fallback opens a public pull request from it.
+- Solution: Step 3 now forbids the push only before the decision of step 7 allows it.
+- Current-tree verification: Read steps 3, 7 and 8 of SI-2 together.
+- Resolution reference: docs(issues): tie the public push of a fix to the disclosure decision
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F14 - The fallback exposes the fix before the merge
+
+- PR number: 3306
+- Source review ID: 6389102909
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960468946
+- Concern: The fix is public from the opening of the pull request, and public CI first runs there, not on `develop`.
+- Solution: Step 8 and the risk now say so. The window is stated until the publication, not only until the merge as the finding suggests, because users are told only then.
+- Current-tree verification: `.github/workflows/testing.yaml` runs on `pull_request`. Read step 8 and the risk.
+- Resolution reference: docs(issues): state how long the SI-2 fallback exposes the fix
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F15 - A progress-log entry mentions a first case
+
+- PR number: 3306
+- Source review ID: 6389102909
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960468961
+- Concern: The SI-1 log entry of 2026-12-15 19:30 UTC says that a first case existed and how its fork was read. The finding asks to rewrite it.
+- Solution: No change. The logs are append-only. The entry does not identify an advisory, its weakness or its reporter, which is what AC5 of the EPIC checks, and the text would stay in the branch history. The maintainer is told, and can decide otherwise.
+- Current-tree verification: Read the SI-1 entry of 2026-12-15 19:30 UTC against D6 and AC5 of the EPIC.
+- Resolution reference: pending
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-17 09:53 UTC - Started the audit for review 6388664014 (submitted 2026-12-17 09:43 UTC). The eight fixes are committed and not pushed yet. Replies are pending.
 - 2026-12-17 09:58 UTC - The fixes are on the pull request branch. Replied on the eight threads and resolved them; a GraphQL read afterwards showed all eight as resolved.
+- 2026-12-17 10:19 UTC - Round 2: processed review 6389102909 (submitted 2026-12-17 10:10 UTC). Six findings are fixed in commits that are not pushed yet, and F15 needs no change. Replies are pending.
 
 ## Completion Rules
 
