@@ -302,8 +302,8 @@ Review 6389802706 of `da2ce7` (`APPROVED`, round 4) holds seven inline findings 
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3298#pullrequestreview-6389802706
 - Concern: Line 25 of the pull request description named the head of the first review by its id; the commit-id check reads only files and the `open-pull-request` skill counts the description as a durable reference.
-- Solution: Edited the description: it names the head by its commit subject. The description scan for hexadecimal tokens of seven or more characters prints nothing now.
-- Current-tree verification: Ran `gh-bot pr view 3298 --json body --jq .body | grep -n -E "\b[0-9a-f]{9}\b"`: no output.
+- Solution: Edited the description: it names the head by its commit subject. The scan of the description for hexadecimal tokens of seven to forty characters prints nothing now.
+- Current-tree verification: Ran `gh-bot pr view 3298 --json body --jq .body | grep -n -E '[0-9a-f]{7,40}'`: no output (exit 1). The first verification of this entry used a pattern that matched exactly nine characters, not the range it claimed; review finding F20 caught it and the scan was repeated with the full range.
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3298#issuecomment-7804035658
 - Follow-up PR URL: N/A
 - Reply URL: N/A
