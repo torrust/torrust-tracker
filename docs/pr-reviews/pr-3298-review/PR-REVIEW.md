@@ -59,7 +59,7 @@ Review 6389323500 of `coderabbitai[bot]` (`COMMENTED`, round 3) holds one findin
 | F7 | review-finding:pr-3298-f7 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3298-f8 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3298-f9 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F10 | review-finding:pr-3298-f10 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | OPEN |
+| F10 | review-finding:pr-3298-f10 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -191,7 +191,7 @@ Review 6389323500 of `coderabbitai[bot]` (`COMMENTED`, round 3) holds one findin
 - Current-tree verification: Ran the id check (the loop over the files the branch changes, against `torrust/develop`): empty output after the fix; `grep -rn` for the abbreviated ids of the heads of this branch over `docs` and `.claude` printed nothing.
 - Resolution reference: docs(pr-reviews): [#3137] remove the branch commit ids from the audit and the progress log
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4960706764
 
 ## Processing Log
 
@@ -203,6 +203,7 @@ Review 6389323500 of `coderabbitai[bot]` (`COMMENTED`, round 3) holds one findin
 - 2026-12-17 10:17 UTC - Round 2 pushed (head subject `docs(pr-reviews): [#3137] record the second review round of the run approval pull request`), replied on the thread of F8 and F9 (one reply each), resolved it as the PR author and recorded the reply URLs; the GraphQL fetch after that shows 8 of 8 threads resolved.
 - 2026-12-17 10:26 UTC - Correction 3: the start entry above and the earlier correction named the head commit of the first review by its id, which the id check of the `open-pull-request` skill reports. I replaced the id by the commit subject in those two entries, and in the matching entries of the progress log of the specification, and changed nothing else in them; the check prints nothing now (review finding F10).
 - 2026-12-17 10:27 UTC - Round 3: review 6389323500 of `coderabbitai[bot]` (reported by the poller at 2026-12-17 10:25 UTC) holds F10; it is fixed in a signed commit, not yet pushed or replied to. Thread state stays `OPEN` until it has its reply.
+- 2026-12-17 10:30 UTC - Round 3 pushed (head subject `docs(pr-reviews): [#3137] record the third review round of the run approval pull request`), edited my reply to F8 to drop the id it quoted, replied on the thread of F10, resolved it as the PR author and recorded the reply URL; the GraphQL fetch after that shows 9 of 9 threads resolved.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
