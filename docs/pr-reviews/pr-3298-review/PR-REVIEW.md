@@ -73,7 +73,7 @@ Review 6390155356 of `coderabbitai[bot]` (`COMMENTED`, round 5) holds one findin
 | F17 | review-finding:pr-3298-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3298-f18 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F19 | review-finding:pr-3298-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F20 | review-finding:pr-3298-f20 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F20 | review-finding:pr-3298-f20 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -335,7 +335,7 @@ Review 6390155356 of `coderabbitai[bot]` (`COMMENTED`, round 5) holds one findin
 - Current-tree verification: Ran `gh-bot pr view 3298 --json body --jq .body | grep -n -E '\b[0-9a-f]{7,40}\b'`: no output (exit 1). `grep -n -F` for the nine-character pattern over the audit record and the specification folder matches nothing after the fix.
 - Resolution reference: docs(pr-reviews): [#3137] scan the description for the full range of commit ids
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4961377537
 
 ## Processing Log
 
@@ -352,6 +352,7 @@ Review 6390155356 of `coderabbitai[bot]` (`COMMENTED`, round 5) holds one findin
 - 2026-12-17 11:07 UTC - Round 4: review 6389802706 of da2ce7 (`APPROVED`, reported by the poller at 2026-12-17 10:57 UTC) holds F11 to F19; all are fixed in signed commits (F18 and F19 in the pull request description), not yet pushed or replied to. The comments of CodeRabbit of 10:29 and 10:33 UTC (reviews 6389383098 and 6389435929) are analysis logs on the threads of F8 and F10 with no finding; I replied once, on the thread of F8 and F9, and they have no row. Thread state stays `OPEN` until each thread has its reply.
 - 2026-12-17 11:11 UTC - Round 4 pushed (head subject `docs(pr-reviews): [#3137] record the fourth review round of the run approval pull request`), corrected the description (F18 and F19) and answered both in one pull-request conversation response, replied on the seven threads (F11 to F17), resolved them as the PR author and recorded the URLs; the GraphQL fetch after that shows all threads resolved. da2ce7 wrote an `ACK` on the previous head at 2026-12-17 10:57 UTC, and this push made it stale.
 - 2026-12-17 11:22 UTC - Round 5: review 6390155356 of `coderabbitai[bot]` (reported by the poller at 2026-12-17 11:20 UTC) holds F20; it is fixed in a signed commit, not yet pushed or replied to. This is the fifth round of fixes; a sixth needs the maintainer's word. Thread state stays `OPEN` until it has its reply.
+- 2026-12-17 11:25 UTC - Round 5 pushed (head subject `docs(pr-reviews): [#3137] record the fifth review round of the run approval pull request`), replied on the thread of F20, resolved it as the PR author and recorded the reply URL.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
