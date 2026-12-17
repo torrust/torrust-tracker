@@ -6,7 +6,7 @@ epic: null
 github-issue: 2993
 spec-path: docs/issues/open/2993-secrets-and-client-error-text/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-02 10:57"
+last-updated-utc: "2026-12-17 09:43"
 semantic-links:
   skill-links:
     - create-issue
@@ -169,7 +169,7 @@ SI-B, client error text (a design question):
 ### Out of Scope
 
 - Removing source locations (EPIC #2912, SI-2 to SI-7).
-- Changing authentication behaviour, key lifetimes or the REST API status codes and response shapes (EPIC #144, API v2). SI-B changes text only unless the ADR decides otherwise and says why.
+- Changing authentication behaviour, key lifetimes or the REST API status codes and response shapes (EPIC #144, API v2). SI-B changes text only unless the ADR decides otherwise and says why. One exception, added by the maintainer on 2026-12-10: removing the `token` query parameter from the REST API server is in scope, as a planned subissue (see "Left open").
 - The general error-event contract (draft `docs/issues/drafts/generalize-error-events/`).
 - The configuration-file secrets already covered by #2079, except the legacy v2 `Database.path` if SI-A decides to handle it.
 - Server-side log content other than secrets (driver text in server logs is correct and stays).
@@ -251,6 +251,7 @@ For each subissue implementation in this EPIC, the default completion policy is:
 - 2026-12-01 18:37 UTC - Claude Code (Claude Fable 5.2), SI-C session - Added SI-C (#3116) as row 3 of the Subissues table, in the review of its spec-only pull request 3118 (suggestion of `da2ce7`), and qualified AC1 and AC4 for it. The AC6 evidence and the Outcome change when SI-C is implemented.
 - 2026-12-01 20:18 UTC - Claude Code (Claude Fable 5.2), SI-C session - Updated in the implementation pull request of SI-C (#3116): SI-C is `IN_PROGRESS`, the AC6 evidence, the manual-verification checkpoint and the "Left open" list say that M6b was closed by SI-C and that M4b moved to the standalone issue #3121. AC1 stays open until the GitHub sub-issue link of #3116 exists.
 - 2026-12-02 10:57 UTC - Claude Code (Claude Sonnet 5.5), SI-C session - Pull request 3129 merged on 2026-12-02 and #3116 is closed. Row 3 is `DONE` with the archived path, and "Left open" says M6b is closed. AC1 and the manual-verification checkpoint stay open: the GitHub sub-issue link of #3116 is the maintainer's to set, and M4b went to the standalone issue #3121. The EPIC stays open.
+- 2026-12-17 09:43 UTC - Claude Code (Claude Opus 5.5), cryptography audit session (EPIC #3286) - Recorded the planned subissue that removes the `token` query parameter from the REST API server, and the matching exception in Out of Scope, as decided by the maintainer on 2026-12-10. The subissue is not filed yet, and this EPIC is not ready to close until it is done. Review of pull request #3287.
 
 ## Maintainer Decisions
 
@@ -342,7 +343,8 @@ Both phases are done. A peer key or an admin token is no longer kept in an error
 - SI-B scenario M4b (database down on MySQL or PostgreSQL) was not run on a tracker (see AC6). It moved to the standalone issue #3121, outside this EPIC, whose stopped-database test and manual run close it. SI-B scenario M6b was closed by SI-C (#3116, pull request 3129 merged on 2026-12-02).
 - The v1 statuses stay as they were (ADR rule 10). The client mistakes still answered with `500`, such as a duplicate key (`409` in v2) and admin-token failures, are inputs for API v2, EPIC #144 (recorded there by pull request 3075). Issue #3055 (a key duration above `i64::MAX` returned `500`) was of the same class; pull request 3104 fixed it (merged 2026-12-01 14:10 UTC), and such a key now gets `400`.
 - The CI tools under `src/console/ci/` that log secrets (decision 6 of 2026-11-23): the draft `docs/issues/drafts/ci-tools-keep-secrets-out-of-logs/ISSUE.md` waits for the maintainer's approval before its issue is created.
-- Closing #2993 and moving this specification to `docs/issues/closed/`.
+- Planned subissue, not filed yet: the REST API server stops accepting the admin token in the `token` query parameter and accepts only the `Authorization` header. The maintainer decided on 2026-12-10, in the working session of the cryptography audit, that it is a subissue of this EPIC and goes before the next tracker release. Input: [finding 07 of EPIC #3286](../3286-cryptography-audit-and-post-quantum-readiness/findings/07-rest-api-token-recommendations.md).
+- Closing #2993 and moving this specification to `docs/issues/closed/`, after that subissue is done.
 
 ## Risks and Trade-offs
 
