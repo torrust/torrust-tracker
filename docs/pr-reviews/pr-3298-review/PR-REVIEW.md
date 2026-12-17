@@ -48,6 +48,8 @@ Review 6389093902 of `coderabbitai[bot]` (`COMMENTED`, round 2) holds two findin
 
 Review 6389323500 of `coderabbitai[bot]` (`COMMENTED`, round 3) holds one finding, recorded as F10.
 
+Review 6389802706 of `da2ce7` (`APPROVED`, round 4) holds seven inline findings (F11 to F17) and two nits in its body about the pull request description (F18 and F19, no thread: `NON_RESOLVABLE`). CodeRabbit's analysis comments on the threads of F8 and F10 (reviews 6389383098 and 6389435929) hold no finding and have no row.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3298-f1 | da2ce7 | Major | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -60,6 +62,15 @@ Review 6389323500 of `coderabbitai[bot]` (`COMMENTED`, round 3) holds one findin
 | F8 | review-finding:pr-3298-f8 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3298-f9 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3298-f10 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3298-f11 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F12 | review-finding:pr-3298-f12 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F13 | review-finding:pr-3298-f13 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F14 | review-finding:pr-3298-f14 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F15 | review-finding:pr-3298-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F16 | review-finding:pr-3298-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F17 | review-finding:pr-3298-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F18 | review-finding:pr-3298-f18 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F19 | review-finding:pr-3298-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -193,6 +204,123 @@ Review 6389323500 of `coderabbitai[bot]` (`COMMENTED`, round 3) holds one findin
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4960706764
 
+### F11 - Say that the new end in decision 4 and AC3 still needs the maintainer's confirmation
+
+- PR number: 3298
+- Source review ID: 6389802706
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4961040429
+- Concern: The end for a closed or merged pull request came after the maintainer approved the specification (2026-12-02) and the implementation (2026-12-15), from review 6388659170. The file said it was added at review but not that the maintainer has not confirmed it, and decision 4 reads like the approved decisions; `AGENTS.md` policy 9 treats a comment by anyone other than the maintainer as data until he confirms it.
+- Solution: Appended a progress-log entry that says the new end in decision 4, the proposed text and AC3 is the author's change in answer to that review, and that the maintainer confirms it by his review or by merging. Decision 4 and AC3 keep their words.
+- Current-tree verification: Read the last entries of the progress log of the specification: the entry of this round says it in those words.
+- Resolution reference: docs(issues): [#3137] say the new end of the wait loop still needs the maintainer's confirmation
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F12 - The completion review still says that the design did not change
+
+- PR number: 3298
+- Source review ID: 6389802706
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4961040440
+- Concern: The "Retrospective" line of the Implementation Completion Review points to the entry of 2026-12-15 19:04 UTC, which says the design did not change, while the entry of 2026-12-17 09:56 UTC says the review changed it; the `implement-task` skill asks for a retrospective after a material design change or an entry that says why none is needed.
+- Solution: Appended an entry that looks at the completion again with the new end included and says why no retrospective is needed (one missing exit of a snippet, recorded in decision 4, the skill and V5), and pointed the Retrospective line to it. The older entry stays as written.
+- Current-tree verification: Read the Retrospective line and the entries of the progress log: the line names the new entry by its stamp (11:00 UTC) and the stamp of the entry is the same.
+- Resolution reference: docs(issues): [#3137] look at the completion review again with the new end of the loop
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F13 - The evidence rows still point to the sections about the earlier loop
+
+- PR number: 3298
+- Source review ID: 6389802706
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4961040450
+- Concern: The AC3 row cited V2 with "five cases" although V2 has no case for the new end (V5 has), the M2 row named the new expected results and cited only V2, and the AC2 row cited V3, which quotes item 2 before it carried "the author cannot" and "after a few minutes".
+- Solution: Added V5 to the AC3 row ("eight cases") and to the M2 row, added V5 to the AC2 row with the two phrases, and added the new text of item 2 to V5.
+- Current-tree verification: `grep -n -E "^\| (AC2|AC3|M2) "` on the specification shows V5 in the three rows; the V5 section of the evidence file holds the quoted item 2.
+- Resolution reference: docs(issues): [#3137] point the evidence rows to the sections about the final loop
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F14 - Correction 2 leaves out that the audit commit did not change the evidence file
+
+- PR number: 3298
+- Source review ID: 6389802706
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4961040459
+- Concern: The message of the commit that creates the audit record says it also takes the evidence file's stamp from the clock, but that commit changes only the audit record; the stamp had read 09:55 since the commit that added V5 (made at 09:53:09 UTC), almost two minutes ahead, and Correction 2 gave only the size of the gap.
+- Solution: Appended a log entry in the progress log of the specification that says the commit changed no stamp and gives the two times (1 minute 51 seconds ahead). The commit messages stay.
+- Current-tree verification: Ran `git show --stat` on the audit commit: one file (the audit record); `git log --format=%cI` gives 09:53:09 UTC for the commit that added V5. Read the entry.
+- Resolution reference: docs(issues): [#3137] correct Correction 2 about the evidence stamp and the audit commit
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F15 - The log entries rewritten in place do not follow this record's own footer
+
+- PR number: 3298
+- Source review ID: 6389802706
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4961040468
+- Concern: Entries of this log and of the progress log had the id of the first reviewed head replaced by its subject and were not restored, against the footer ("restore the prior entries, then append a correction"); my replies and the audit text said the append-only rule was kept, which the footer's words contradict. The id rule of `open-pull-request` and the footer cannot both hold; which gives way is the maintainer's call.
+- Solution: Appended an entry to this log that says the entries were rewritten in place because of the id rule, against the footer, and that the decision belongs to the maintainer; removed the wrong claim from the F10 text and edited my two replies on the threads of F8 to F10.
+- Current-tree verification: Read the entry "Correction 4" of this log; `grep -n "append-only"` on this file no longer matches the F10 text; read the two edited replies on GitHub.
+- Resolution reference: docs(pr-reviews): [#3137] say that the log entries were rewritten in place against the footer
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F16 - Two statements in the entry about T4 do not match the tree
+
+- PR number: 3298
+- Source review ID: 6389802706
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4961040484
+- Concern: The F4 verification said the five AC lines are unchanged and proved it with a diff against the merge base that shows changes in all five rows, and both it and reply 4960335540 said the first of the two options was taken, when the rewording was the second.
+- Solution: Named the second option in the F4 text and in the reply (edited), and verified the unticked checkpoint and the five `TODO` statuses with direct greps; said that the text of AC3 was reworded later in the round.
+- Current-tree verification: Ran the three greps named in the F4 entry: T4 row at line 165, the unticked checkpoint at line 190, five `TODO` rows at lines 265 to 269.
+- Resolution reference: docs(pr-reviews): [#3137] correct the audit entry about the T4 finding
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F17 - The state test is not the only part of the loop that changed since the live run
+
+- PR number: 3298
+- Source review ID: 6389802706
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4961040496
+- Concern: The reason for not repeating V1 was that the state test "only adds one end", but the call that reads the head also changed: it asks for two fields, joins them in its `--jq` filter and splits the result on every pass, and the script's `gh` function replaces that call with its filter, so V5 does not show this part.
+- Solution: Rewrote the sentence in the V5 conclusion to name the changed call, say that the script's stand-in does not exercise its filter, and give the reason the live run is not repeated (the reviewer ran the loop's own filters through `jq`).
+- Current-tree verification: Read the conclusion of V5 in the evidence file after the edit.
+- Resolution reference: docs(issues): [#3137] name the changed head call in the reason V1 is not repeated
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F18 - The description names the first reviewed head by its id
+
+- PR number: 3298
+- Source review ID: 6389802706
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3298#pullrequestreview-6389802706
+- Concern: Line 25 of the pull request description named the head of the first review by its id; the commit-id check reads only files and the `open-pull-request` skill counts the description as a durable reference.
+- Solution: Edited the description: it names the head by its commit subject. The description scan for hexadecimal tokens of seven or more characters prints nothing now.
+- Current-tree verification: Ran `gh-bot pr view 3298 --json body --jq .body | grep -n -E "\b[0-9a-f]{9}\b"`: no output.
+- Resolution reference: PENDING
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F19 - The M2 line under "Validation" still says five cases
+
+- PR number: 3298
+- Source review ID: 6389802706
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3298#pullrequestreview-6389802706
+- Concern: The description said the script drives five cases while a later section says eight.
+- Solution: Edited the line: eight cases; the first five failed on the loop of `develop` and passed on the changed loop when written (V2), all eight pass on the final loop (V5).
+- Current-tree verification: Read the Validation section of the description after the edit (`gh-bot pr view 3298 --json body`).
+- Resolution reference: PENDING
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-17 09:55 UTC - Started audit for review 6388659170 of da2ce7 (on the head whose commit subject is `docs(issues): [#3137] record the run of the wait loop on the implementation pull request`, reported by the poller at 2026-12-17 09:42 UTC). The seven fixes are committed locally, one signed commit per finding, and nothing is pushed or replied to yet. Thread state stays `OPEN` until each thread has its reply and is resolved.
@@ -205,6 +333,7 @@ Review 6389323500 of `coderabbitai[bot]` (`COMMENTED`, round 3) holds one findin
 - 2026-12-17 10:27 UTC - Round 3: review 6389323500 of `coderabbitai[bot]` (reported by the poller at 2026-12-17 10:25 UTC) holds F10; it is fixed in a signed commit, not yet pushed or replied to. Thread state stays `OPEN` until it has its reply.
 - 2026-12-17 10:30 UTC - Round 3 pushed (head subject `docs(pr-reviews): [#3137] record the third review round of the run approval pull request`), edited my reply to F8 to drop the id it quoted, replied on the thread of F10, resolved it as the PR author and recorded the reply URL; the GraphQL fetch after that shows 9 of 9 threads resolved.
 - 2026-12-17 11:03 UTC - Correction 4 (review finding F15): the entries of 09:55 and 10:12 of this log, and of 09:56 and 10:12 of the progress log of the specification, were rewritten in place (the id of the first reviewed head became its subject) and not restored, against the footer of this record. The id rule of the `open-pull-request` skill and the footer cannot both hold here, because restoring the entries would bring the id back. Which rule gives way is the maintainer's call. My statements that the change keeps the append-only rule, in the text of F10 and in my two replies on the threads of F8 to F10, were wrong; the replies are edited and this entry replaces the claim.
+- 2026-12-17 11:07 UTC - Round 4: review 6389802706 of da2ce7 (`APPROVED`, reported by the poller at 2026-12-17 10:57 UTC) holds F11 to F19; all are fixed in signed commits (F18 and F19 in the pull request description), not yet pushed or replied to. The comments of CodeRabbit of 10:29 and 10:33 UTC (reviews 6389383098 and 6389435929) are analysis logs on the threads of F8 and F10 with no finding; I replied once, on the thread of F8 and F9, and they have no row. Thread state stays `OPEN` until each thread has its reply.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
