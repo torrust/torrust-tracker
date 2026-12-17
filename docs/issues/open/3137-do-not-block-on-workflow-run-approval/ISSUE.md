@@ -9,7 +9,7 @@ github-issue: 3137
 spec-path: docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md
 branch: "3137-do-not-block-on-workflow-run-approval"
 related-pr: 3298
-last-updated-utc: "2026-12-17 09:56"
+last-updated-utc: "2026-12-17 10:12"
 semantic-links:
   skill-links:
     - create-issue
@@ -206,6 +206,7 @@ Use a Conventional Commit message with the narrow affected scope, for example `d
 - 2026-12-15 19:04 UTC - Claude Code (Claude Fable 5.2) - Opened the implementation pull request #3298 at 17:02 UTC and ran M1 on it: the changed loop ended with `workflow checks finished` after 34 minutes and never ended for approval (normal path only). The maintainer's `ACK` came three minutes after the pull request was opened, before M1 could finish, so the M1 record was first planned for the close-out pull request; on 2026-12-15 the maintainer said in the agent session that a commit and a push are fine and that the `ACK` will be given again, so it is recorded here - https://github.com/torrust/torrust-tracker/pull/3298
 - 2026-12-15 19:04 UTC - Claude Code (Claude Fable 5.2) - Completion review: the result matches the specification. No assumption was invalidated and the design did not change; the three sentences added to the proposed text are listed in the pull request and were read by the maintainer before the approval. No retrospective is needed. The acceptance verification table holds the evidence for each criterion and its status stays `TODO`, because the reviewer verifies the criteria, not the author - section Acceptance Verification
 - 2026-12-17 09:56 UTC - Claude Code (Claude Sonnet 5.5) - First review round of pull request #3298 (da2ce7, `CHANGES_REQUESTED`, head `76989ef84`): seven findings, all fixed in signed commits of the branch and recorded in `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`. The Major one changed the design: the wait loop now also ends when the pull request is closed or merged, so decision 4, the proposed text, AC3 and the M2 row name that end, and the script has three more cases (V5 in the evidence file). Correction 1: the completion-review entry of 2026-12-15 19:04 UTC says the pull request lists three added sentences, and the "three sentences" are four (the review counts them: two in the paragraph after the loop, the sentence ending "at most once per head commit", and the pointer in "When Checks Never Start"); that entry stays as it was written. Correction 2: the body of the audit commit of this round says the earlier stamp of the evidence file was "a few minutes ahead"; it was about a minute ahead of the clock. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
+- 2026-12-17 10:12 UTC - Claude Code (Claude Sonnet 5.5) - Correction 3: the entry of 2026-12-17 09:56 UTC names the head commit of the first review by its id (`76989ef84`). The head is `docs(issues): [#3137] record the run of the wait loop on the implementation pull request`; commit ids of this branch can change after a rebase, so cite subjects. The entry stays as written. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 

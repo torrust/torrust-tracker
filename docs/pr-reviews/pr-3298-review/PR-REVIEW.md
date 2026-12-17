@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Review 6388659170 of da2ce7 (`CHANGES_REQUESTED`, head `76989ef84`) holds seven findings, each in its own inline thread; its body is a summary and holds no finding of its own. Review 6356105278 of `claude[bot]` is not in this audit: that account is not a listed reviewer and the maintainer was told.
+Review 6388659170 of da2ce7 (`CHANGES_REQUESTED`, on the head whose commit subject is `docs(issues): [#3137] record the run of the wait loop on the implementation pull request`) holds seven findings, each in its own inline thread; its body is a summary and holds no finding of its own. Review 6356105278 of `claude[bot]` is not in this audit: that account is not a listed reviewer and the maintainer was told.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -151,6 +151,7 @@ Review 6388659170 of da2ce7 (`CHANGES_REQUESTED`, head `76989ef84`) holds seven 
 
 - 2026-12-17 09:55 UTC - Started audit for review 6388659170 of da2ce7 (head `76989ef84`, reported by the poller at 2026-12-17 09:42 UTC). The seven fixes are committed locally, one signed commit per finding, and nothing is pushed or replied to yet. Thread state stays `OPEN` until each thread has its reply and is resolved.
 - 2026-12-17 10:00 UTC - Pushed the fixes and the audit (head subject `docs(issues): [#3137] log the first review round and correct the sentence count`), corrected the pull request description (four sentences; a section on this round), replied on the seven threads (F1 to F7), resolved them as the PR author (`viewerCanResolve` was true) and recorded the reply URLs; the GraphQL fetch after that shows 7 of 7 threads resolved.
+- 2026-12-17 10:12 UTC - Correction 1: the start entry of this log and the opening paragraph of Findings named the head commit of review 6388659170 by its id (`76989ef84`), and the progress log of the specification did the same in its entry of the first review round. Commit ids of this branch can change after a rebase; the head is `docs(issues): [#3137] record the run of the wait loop on the implementation pull request`. The opening paragraph is fixed in place; the log entries stay as written and this entry and a correction in the specification log name the change (review finding F8).
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
