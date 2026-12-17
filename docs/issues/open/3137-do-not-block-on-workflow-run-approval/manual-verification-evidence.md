@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md
-last-updated-utc: "2026-12-17 11:01"
+last-updated-utc: "2026-12-17 11:05"
 ---
 
 # Manual Verification Evidence
@@ -211,7 +211,7 @@ Step 3: the first search of V3 printed nothing and exited 1. The wider search pr
 
 #### Conclusion
 
-The script covers every branch of the approval test and the new end for a closed or merged pull request, and each of the two tests fails its case when removed. M3 and M4 hold on the changed text. V1 is not repeated: its run was on the loop before the state test, and the state test only adds one end that a pull request that stays open never reaches.
+The script covers every branch of the approval test and the new end for a closed or merged pull request, and each of the two tests fails its case when removed. M3 and M4 hold on the changed text. V1 is not repeated: its run was on the loop before the state test. The state test adds one end that a pull request that stays open never reaches, and the call that reads the head changed as well: it now asks `gh pr view` for `headRefOid,state`, joins them in its `--jq` filter and splits the result on every pass. The script replaces that call together with its filter by a function that answers `<head> <state>`, so V5 does not exercise the filter; the reviewer ran the loop's own filters through `jq` and the split works, so the live run is not repeated.
 
 ## Failures and Follow-up
 
