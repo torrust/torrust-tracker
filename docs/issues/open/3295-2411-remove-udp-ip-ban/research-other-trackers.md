@@ -45,7 +45,9 @@ Source: `bep_0015.rst` in the `bittorrent/bittorrent.org` repository at `7b7b41f
 - None of the implementations read bans or rate-limits a source IP for invalid ids.
 - BEP 15 says to ignore the request. aquatic does; opentracker, chihaya and ExTracker reply with
   an error.
-- None of them writes a log line above debug level for each invalid id.
+- None of them was found to write a log line above debug level for each invalid id. Two limits apply:
+  bittorrent-tracker emits a `warning` event, which the program that embeds it may log, and the logging
+  of ExTracker was checked by search only.
 
 ## Not Verified
 

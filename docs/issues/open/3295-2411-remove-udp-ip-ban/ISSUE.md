@@ -9,7 +9,7 @@ github-issue: 3295
 spec-path: docs/issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md
 branch: "3295-remove-udp-ip-ban-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 19:54"
+last-updated-utc: "2026-12-17 11:21"
 semantic-links:
   skill-links:
     - create-issue
@@ -21,6 +21,8 @@ semantic-links:
     - docs/issues/open/1166-review-tracing-levels/ISSUE.md
     - docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md
     - packages/udp-core/docs/adrs/20260829204258_use_exact_ip_counters_for_udp_banning.md
+    - docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md
+    - docs/adrs/20260727180000_shared_services_across_tracker_instances.md
 ---
 
 <!-- skill-link: create-issue -->
@@ -66,12 +68,24 @@ Observation by `da2ce7` on PR #3236
   source: a victim IP got a normal `connect` reply; 11 bad-ID scrapes with that source IP and
   another port each got an error reply; the 12th and 13th were dropped; the victim's next `connect`
   got no reply; another IP was unaffected. The victim never sent a bad ID.
+
+The analysis for this issue adds:
+
 - The ban does not stop such a sender, who writes a different source address on each datagram.
 - The counter map keeps one entry per source IP until the reset, so the same sender can grow it
   without bound (case A8 in EPIC #2411).
 - Clients behind one public address share one counter, so one broken client bans all of them.
-- Counting only proven addresses would not repair it: the clients of issue #1096 send IDs they never
-  received, so they never prove their address, and such a ban would not catch them.
+
+The observation names three possible directions. This issue takes none of them, and T1 records why:
+
+- Count towards a ban only what a proven address did. This stops the lockout, but the ban then misses
+  its target: the clients of issue #1096 did not send the ID they had received, so their requests
+  never prove their address.
+- Bound or decay the counter, so that a ban from unproven traffic is short. The lockout still works:
+  the sender only has to repeat 11 small datagrams (the alternative of D1).
+- Document the property next to the setting, so that an operator can decide. The ban stays on by
+  default and the lockout stays possible. The operator cannot judge the risk well either, because the
+  forged datagrams come from other networks, whose filtering the operator does not control.
 
 The condition for the attack is a network that lets forged source addresses out. The tracker cannot
 know whether its network filters them.
@@ -81,23 +95,29 @@ know whether its network filters them.
 See [research-other-trackers.md](research-other-trackers.md). None of the five implementations read
 bans or rate-limits a source IP for invalid IDs. BEP 15 says the tracker "ignores the request if it
 doesn't match"; aquatic does that, while opentracker, chihaya and ExTracker reply with an error.
-None writes a log line above debug level for each invalid ID.
+None was found to write a log line above debug level for each invalid ID, with two limits:
+bittorrent-tracker emits a `warning` event, which the program that embeds it may log, and the logging
+of ExTracker was checked by search only.
 
 ### What an invalid connection ID costs today
 
 Measured on the same local tracker: a 36-byte scrape or a 98-byte announce with an invalid ID gets a
 68-byte error reply ("Invalid or expired connection id: send a new connect request"), one `WARN` log
-line, and one statistics event. The ban is what stops those replies after the 11th; without it and
+line, and four server events, which the statistics listener handles: `UdpRequestReceived`,
+`UdpRequestAccepted` (sent before the ID is checked), `UdpError` and `UdpResponseSent`. Without a reply
+(D2) the first three are left. The ban is what stops those replies after the 11th; without it and
 with the reply kept, a forged scrape sends the victim almost twice the bytes the sender spent.
 
 ## Proposed Design
 
-The maintainer approved this design on 2026-12-15; the ADR (T1) records it. D2, D3 and D5 were decided one by one.
+The maintainer approved this design on 2026-12-15, in the Claude Code session of this issue; the ADR
+(T1) records it. D2, D3 and D5 were decided one by one. The progress log says when and where each
+decision was given.
 
 | ID  | Decision                                  | Recommendation                                                                                                                                             | Alternatives                                                                                                              |
 | --- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | D1  | The ban                                   | Remove it completely: service, counters, listener, cleanup job, settings and events, and the code that updates its metrics (the metrics stay at `0`, D5).                                                              | Keep it with a per-ban expiry of minutes: the lockout still works and must only be repeated.                              |
-| D2  | Answer to an invalid connection ID        | Decided by the maintainer: under `strict` validation, ignore an announce or scrape that the parser accepts but that has an invalid connection ID, without a reply, as BEP 15 says. This path then sends nothing to an unproven address, and it is the cheapest one.        | Keep the error reply (opentracker, chihaya): helps a client with an expired ID recover sooner, but reflects 68 bytes for 36. |
+| D2  | Answer to an invalid connection ID | Decided by the maintainer: ignore the request without a reply, as BEP 15 says. This path then sends nothing to an unproven address, and it is the cheapest one. Two limits were added during the review of PR #3297 and the maintainer has not confirmed them yet: it applies only under `strict` validation, and only to an announce or scrape that the parser accepts. | Keep the error reply (opentracker, chihaya): helps a client with an expired ID recover sooner, but reflects 68 bytes for 36. |
 | D3  | Per-request log line | Decided by the maintainer in #1166 (its line U1) on 2026-12-14: log at `debug`, not `WARN`. The existing error counters stay as they are, so the operator still sees the volume (see "What the error counters count" below). | A periodic summary line; not needed while the counters exist. |
 | D4  | Removed configuration keys                | Remove `max_connection_id_errors_per_ip` and `ip_bans_reset_interval_in_secs`. A file that still has them is rejected (breaking, accepted for 4.0.0).      | Accept and ignore them for a release.                                                                                     |
 | D5  | REST API v1 statistics fields             | Decided by the maintainer: keep them, always `0`, so API v1 has no breaking change. Their descriptions say why they are `0` and that they are removed in API v2. | Remove them now: rejected, breaking for API v1.                                                                            |
@@ -129,7 +149,20 @@ line gives the reason.
 
 Consequence of D2 for clients: a client that sends an expired ID gets no reply and retries after its
 timeout. BEP 15 tells clients to stop using an ID one minute after receiving it and to treat the
-absence of a reply as a reason to retransmit, so a conforming client is not affected.
+absence of a reply as a reason to retransmit, so a conforming client is not affected while the tracker
+keeps running.
+
+A tracker restart is the exception. The key that encrypts the IDs is random for each process
+(`CookieCipher::random()` in `packages/udp-core/src/container.rs`), so every ID issued before the
+restart is invalid, even within the minute in which BEP 15 lets a client use it. Today the error tells
+that client to connect again; under D2 it waits for its timeout first. It happens once for each
+restart, and only to clients that hold an ID at that moment.
+
+D2 also replaces a decision of an accepted ADR. Section 6 of
+`docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md`
+says that every connection cookie error answers "Invalid or expired connection id: send a new connect
+request", and its table of replies repeats it. After D2 no case sends that text: `strict` sends nothing,
+and `disabled` continues with the request. T1 marks that part of the ADR as superseded.
 
 ### Overlap with other open issues
 
@@ -165,13 +198,28 @@ absence of a reply as a reason to retransmit, so a conforming client is not affe
   `0`, see D5); the `udp_ban_cleanup` job in `src/bootstrap/jobs/udp_tracker_server.rs`; the container wiring; the
   integration tests in `tests/banning/`.
 - Removing the two configuration keys from the v3 schema, the default configuration files in
-  `share/default/config/`, and the migration guide.
+  `share/default/config/`, the configuration embedded in the `manual-torrent-cleanup-e2e` skill (the
+  tracker would refuse to start with it), and the settings that the migration guide tells the reader to
+  add. The guide names them as removed. The frozen v2 schema (`packages/configuration/src/v2_0_0/`)
+  keeps its `max_connection_id_errors_per_ip`.
 - The behaviour for an invalid connection ID chosen in D2 and the log level chosen in D3.
-- Documentation: shared-services ADR, `docs/architecture/application-jobs.md`, package READMEs,
-  the glossary, and an operator note on source-address filtering and firewall limits.
+- Documentation that describes the ban as current behaviour:
+  - `docs/architecture/`: `application-jobs.md`, `events.md`, `glossary.md` and
+    `tracker-instance-architecture.md`;
+  - `docs/features/shutdown-process/task-inventory.md`, `docs/containers.md`, `docs/logging.md` and
+    `docs/benchmarking.md`;
+  - the READMEs of `udp-core` and `udp-server`, and `AGENTS.md` in `packages/`, `src/` and `tests/`;
+  - the examples that use the banning handler in the `write-unit-test` skill and in
+    `docs/testing/refactoring-patterns/prose-first-arrange-act-assert-verification.md`.
+- A dated note in each accepted ADR that relies on the ban: the shared-services ADR,
+  `docs/adrs/20261021184946_order_shutdown_by_event_flow_and_drain_event_listeners.md`,
+  `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`
+  and, on `develop`, ADR 20261215153316 (losing statistics events), which describes the banning listener.
+- An operator note on source-address filtering and firewall limits.
 - Keeping the four API v1 statistics at `0` with their deprecation documented (D5), and adding their
   removal to the "v1 deprecations carried to v2" list of EPIC #144.
-- Updating case A8 and the "Existing Controls" table of EPIC #2411.
+- Updating EPIC #2411: case A8, the evidence of case A1, the "Existing Controls" table and "Why This Is
+  Needed", which count the ban as a protection.
 - Aligning the #3205 specification or its tests with D2, whichever exists when this work lands.
 
 ### Out of Scope
@@ -185,7 +233,9 @@ absence of a reply as a reason to retransmit, so a conforming client is not affe
 
 - Related ADRs: `packages/udp-core/docs/adrs/20260829204258_use_exact_ip_counters_for_udp_banning.md`
   (superseded by this work), `docs/adrs/20260727180000_shared_services_across_tracker_instances.md`
-  (names the ban service as a shared service; amended), `docs/adrs/20260727000000_events_are_objective_facts.md`.
+  (names the ban service as a shared service; amended), `docs/adrs/20260727000000_events_are_objective_facts.md`,
+  `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md`
+  (its section 6 and its row for the connection cookie are superseded by D2).
 - ADRs to create: "Remove the UDP IP ban and ignore requests with an invalid connection ID", in root
   `docs/adrs/` because it spans `udp-core`, `udp-server`, `configuration` and the application.
 
@@ -196,7 +246,13 @@ The work removes a shared service, an event listener and an application job, so 
 - which component owned each removed resource, and that nothing else waits on it at shutdown (the
   banning listener is part of the ordered shutdown in
   `docs/adrs/20261021184946_order_shutdown_by_event_flow_and_drain_event_listeners.md`);
-- that the request path no longer takes the ban lock, and what it does on an invalid ID.
+- that the request path no longer takes the ban lock, and what it does on an invalid ID;
+- whether `connection_id_validation` stays global, and why. The shared-services ADR and the
+  documentation of the field give the shared ban service as the reason, which no longer holds. This
+  issue does not move the setting; T1 gives the reason that is left, or names the follow-up;
+- that the UDP server event bus stays always on. One of its two reasons, the banning listener, is gone
+  (comment in `packages/udp-server/src/container.rs`). Whether it can be turned off belongs to the draft
+  [optimize-event-publication-without-consumers](../../drafts/optimize-event-publication-without-consumers/ISSUE.md).
 
 No new asynchronous resource is added.
 
@@ -218,6 +274,18 @@ is still run before and after (M1), as a like-for-like check.
 - A test that the counters do not change: an announce and a scrape with an invalid ID each add one to
   `udp_tracker_server_errors_total` for their request kind, and only the announce adds one to
   `udp_tracker_server_connection_id_errors_total`.
+- Existing tests that expect a reply to an invalid ID, or the ban, and change in T4:
+  - `packages/udp-server/tests/server/contract.rs`:
+    `should_tell_the_client_to_send_a_new_connect_request_and_no_clock_value_when_the_connection_id_is_wrong`
+    becomes the no-reply test of D2; `should_ban_the_client_ip_if_it_sends_more_than_10_requests_with_a_cookie_value_not_normal`
+    is replaced by the lockout test, and the tests of the published banned-IPs total in both modes are
+    removed;
+  - the two `tests/metrics/udp_error_*_port_zero.rs` targets stay, because they are about metrics, not
+    the ban. Their helper `send_invalid_connection_id_announce` in `tests/common/udp_requests.rs` no
+    longer waits for a reply, so they wait for the counter instead;
+  - the three `tests/banning/` targets and the two `..._until_banned` helpers are removed;
+  - the unit tests of the client text in `packages/udp-server/src/error.rs` and
+    `packages/udp-server/src/handlers/error.rs`.
 - A configuration test: a file with a removed key is rejected with an error that names the key (D4).
 - REST API tests: `/stats` and `/metrics`, in JSON and Prometheus text, still list the four ban
   statistics with value `0` after invalid-ID requests (D5).
@@ -228,19 +296,22 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                             | Notes / Expected Output                                                                                         |
 | --- | ------ | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| T1  | TODO   | Write the ADR                                    | D1 to D6 decided, with the evidence of this spec; old banning ADR marked superseded.                            |
+| T1  | TODO   | Write the ADR                                    | D1 to D6 decided, with the evidence of this spec; old banning ADR marked superseded. The three directions of the observation weighed; section 6 of the ADR on client error texts (20261125175726) marked superseded; the points of the design and ownership review stated. |
 | T2  | TODO   | Reproduce the lockout on current `develop`       | M1 run before any change; output in `manual-verification-evidence.md`.                                          |
 | T3  | TODO   | Add the contract tests                           | The tests of the strategy; the lockout test is red on current code.                                             |
-| T4  | TODO   | Apply D2 and D3 to invalid-ID requests           | Under `strict`, no reply and the `debug` level; under `disabled`, still processed and answered. Both error counters count as before, also when no reply is sent. If #3205 has landed, a `udp-server` contract test for event 5 with an invalid ID expects no reply under `strict` and the event error under `disabled`; the `udp-core` test of #3205 still expects the connection-ID error.                                      |
-| T5  | TODO   | Remove the ban from `udp-server` and `udp-core`  | No ban check, service, listener or event left, and no code that updates a ban metric. The two `/metrics` families and the two `/stats` fields stay, at `0` (D5). `cargo machete` clean.                                   |
-| T6  | TODO   | Remove the cleanup job and the wiring            | `udp_ban_cleanup` gone from the application and from the jobs documentation; shutdown order still documented.   |
-| T7  | TODO   | Remove the configuration keys                    | Schema, default files, migration guide and the rejection test.                                                  |
+| T4  | TODO   | Apply D2 and D3 to invalid-ID requests           | Under `strict`, no reply and the `debug` level; under `disabled`, still processed and answered. Both error counters count as before, also when no reply is sent. If #3205 has landed, a `udp-server` contract test for event 5 with an invalid ID expects no reply under `strict` and the event error under `disabled`; the `udp-core` test of #3205 still expects the connection-ID error. The existing tests that change are listed in the test strategy; the workspace tests pass without the ban tests. |
+| T5  | TODO   | Remove the ban from `udp-server` and `udp-core`  | No ban check, service, listener or event left, and no code that updates a ban metric. The two `/metrics` families and the two `/stats` fields stay, at `0` (D5). `cargo machete` clean. Committed together with T6. |
+| T6  | TODO   | Remove the cleanup job and the wiring            | `udp_ban_cleanup` gone from the application and from the jobs documentation; shutdown order still documented. Committed together with T5. |
+| T7  | TODO   | Remove the configuration keys                    | v3 schema, default files, the `manual-torrent-cleanup-e2e` skill, migration guide and the rejection test.                                                  |
 | T8  | TODO   | Keep the API v1 ban statistics at `0`            | `/stats` and `/metrics` list them with value `0` and the new help text; EPIC #144 lists their removal for v2.    |
-| T9  | TODO   | Update the documentation and EPIC #2411          | The documents listed in the scope; A8 closed in the inventory; if #3205 has not landed, its AC4, its "Order of the checks" design item and its other statements about event 5 with an invalid connection ID changed to "no reply" under `strict`, with no mention of counting for the ban, and with the event error kept under `disabled`.                                                  |
+| T9  | TODO   | Update the documentation and EPIC #2411          | The documents and ADR notes listed in the scope; a search of the whole tree for the ban finds only what AC5 allows; A8 closed in the inventory, and A1 and the controls updated; if #3205 has not landed, its AC4, its "Order of the checks" design item and its other statements about event 5 with an invalid connection ID changed to "no reply" under `strict`, with no mention of counting for the ban, and with the event error kept under `disabled`.                                                  |
 | T10 | TODO   | Final recheck and acceptance review              | M1 and M2 after the last production change, naming the commit.                                                  |
 
 Strategy: progressive, one pull request, in the order above. T4 goes before T5 so that the tracker
-never replies without limit to forged sources between two commits.
+never replies without limit to forged sources between two commits. T5 and T6 are one commit: the
+application imports `BanService`, `PublicationOrder` and `reset_bans` from the two UDP packages and passes
+`ban_service` on (`src/bootstrap/jobs/udp_tracker_server.rs`, `src/container.rs`), so the workspace does
+not compile with T5 alone, and the pre-commit hook builds it.
 
 ## Commit Points
 
@@ -249,8 +320,7 @@ never replies without limit to forged sources between two commits.
 | T1     | ADR                                              | Commit after maintainer review.                      |
 | T2, T3 | Red contract tests and reproduction evidence     | Commit after focused validation and design review.   |
 | T4     | Invalid-ID answer and log level                  | Commit after focused validation and required review. |
-| T5     | Ban removed from the UDP packages                | Commit after focused validation and required review. |
-| T6     | Cleanup job and wiring removed                   | Commit after focused validation.                     |
+| T5, T6 | Ban, its cleanup job and its wiring removed      | Commit after focused validation and required review. |
 | T7     | Configuration keys removed                       | Commit after focused validation.                     |
 | T8     | API v1 ban statistics kept at `0`                | Commit after focused validation.                     |
 | T9     | Documentation and EPIC inventory                 | Commit after the linters pass.                       |
@@ -290,6 +360,8 @@ affected scope, and sign every commit with GPG.
 - 2026-12-15 19:24 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 3 (`coderabbitai[bot]`, one point raised again, valid): D2 and AC2 apply to requests that the parser accepts, so AC2 no longer contradicts the event-5 order described in the overlap with #3205.
 - 2026-12-15 19:54 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 4 (`coderabbitai[bot]`, one Minor finding, valid): T9 and the overlap text now also cover the design text of #3205, not only its AC4 and test plan.
 - 2026-12-16 08:53 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 5 (`coderabbitai[bot]`, one Minor finding, valid): the check that event 5 with an invalid ID gets no reply is a `udp-server` contract test; the `udp-core` test of #3205 keeps the connection-ID error.
+- 2026-12-17 11:21 UTC - Claude Code (Claude Opus 5.5) - Where the maintainer's decisions were given, which the entries above do not say: D2 (2026-12-14), D5 and the parent EPIC (2026-12-15), and the approval of the spec (2026-12-15) were all given in the Claude Code session of this issue. D3 was decided in #1166. The maintainer has not confirmed the two limits that the review of PR #3297 added to D2 (`strict` only, and only requests that the parser accepts).
+- 2026-12-17 11:21 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 6 (`da2ce7`, twelve findings, none blocking, all valid; the maintainer approved this extra round in the session of this issue on 2026-12-17): the ADR on client error texts is named and partly superseded; T5 and T6 are one commit; T4 lists the existing tests that change; AC5 has its missing exceptions; the documentation list is complete and T9 ends with a search; the event count, the effect of a restart, the observation and the analysis, and the limits of the research are corrected.
 
 ## Acceptance Criteria
 
@@ -297,11 +369,11 @@ affected scope, and sign every commit with GPG.
 - [ ] AC2: Under `strict` validation, an announce or scrape that the parser accepts and that has an invalid connection ID gets no reply (D2), and is logged at `debug` (D3). An announce with event 5 is such a request only once #3205 has landed; until then it keeps the event error. Under `disabled`, it is still processed and answered.
 - [ ] AC3: `udp_tracker_server_errors_total` still counts every such request by request kind, and `udp_tracker_server_connection_id_errors_total` still counts every such announce.
 - [ ] AC4: The tracker keeps no state per source address for invalid connection IDs.
-- [ ] AC5: No ban service, ban event, ban job or ban setting, and no code that updates a ban metric, remains in the code, the default configuration files or the documentation, except in the ADRs and closed specs that record history and the four API v1 statistics of D5.
+- [ ] AC5: No ban service, ban event, ban job or ban setting, and no code that updates a ban metric, remains in the code, the default configuration files, the skills or the documentation. The exceptions are: the ADRs, issue specs, reports and release notes that record history; the v2 configuration schema; the migration guide and the test that rejects a removed key (AC6); and the four API v1 statistics of D5.
 - [ ] AC6: A configuration file that still has a removed key is rejected with an error that names the key, and the migration guide says what to do.
 - [ ] AC7: `/stats` and `/metrics` still return the four ban statistics, in JSON and Prometheus text, with their names and types and value `0`; their help text and the API documentation say why they are `0` and that they are removed in API v2; the release notes say so; EPIC #144 lists their removal.
-- [ ] AC8: The ADR records why the ban was removed, and the old banning ADR is marked superseded.
-- [ ] AC9: Case A8 of EPIC #2411 is updated.
+- [ ] AC8: The ADR records why the ban was removed and weighs the three directions of the observation; the old banning ADR and section 6 of the ADR on client error texts are marked superseded.
+- [ ] AC9: Cases A8 and A1, "Existing Controls" and "Why This Is Needed" of EPIC #2411 no longer count the ban as a protection.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -346,13 +418,14 @@ address. Record the toolchain and runtime with every recorded command result.
 ## Risks and Trade-offs
 
 - Broken clients are no longer cut off: each of their requests is still received and checked. The
-  cost left is one decryption and one statistics event for each. If the demo shows this matters,
+  cost left is one decryption and three server events for each (received, accepted, error). If the demo shows this matters,
   the answer is the rate-limiting design of EPIC #2411, not a per-address penalty.
 - The share of the demo's UDP traffic that the ban drops today
   (`udp_tracker_server_requests_banned_total`) was not measured. T1 should record it if the
   maintainer can read it, so the effect of the removal is known in advance.
 - D2 changes what clients see: an expired ID gets silence instead of an error. A client that relied
-  on the error to reconnect waits for its timeout first. The research found trackers on both sides.
+  on the error to reconnect waits for its timeout first. After a tracker restart this also happens to
+  conforming clients, because the IDs issued before it are no longer valid. The research found trackers on both sides.
 - Operators lose two settings, and the four ban statistics drop to `0`: dashboards keep working, but
   an alert on them never fires again. The release notes and the migration guide must say so.
 - A metric that is registered but never updated may not appear in `/metrics` at all. T8 must check it
