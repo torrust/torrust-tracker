@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md
-last-updated-utc: "2026-12-17 09:55"
+last-updated-utc: "2026-12-17 11:01"
 ---
 
 # Manual Verification Evidence
@@ -204,6 +204,8 @@ PASS  the pull request is merged while its checks are pending: 2 passes, "the pu
 ```
 
 Step 2: the copy without the `waiting` test failed only "the checks are pending and no run waits" (3 passes, "workflow runs of aaa wait for a maintainer's approval"). The copy without the state test failed "the pull request is closed while its runs wait" and "the pull request is merged while its checks are pending" (21 passes, the stop of the script).
+
+Item 2 of "Watching the Checks" of `wait-for-pr-review` after the round, the words AC2 asks for in bold: "a maintainer has to approve them; **the author cannot** (see \"When Checks Never Start\" in that skill). Do not stop the loop for it and do not ask: keep the check wait and the poller running, and tell the contributor once per head commit, **after a few minutes**, which commit waits."
 
 Step 3: the first search of V3 printed nothing and exited 1. The wider search printed lines 159 and 163, which say not to ask and that the note asks for no answer, and line 178, the round limit, which is not about run approval. The V4 search printed the file headers of the diff and one added line of `wait-for-pr-review`: the word "Both" contains "bot" (`Both spend no tokens while they wait.`); no tool or account is named.
 

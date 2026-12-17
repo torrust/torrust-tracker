@@ -9,7 +9,7 @@ github-issue: 3137
 spec-path: docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md
 branch: "3137-do-not-block-on-workflow-run-approval"
 related-pr: 3298
-last-updated-utc: "2026-12-17 11:00"
+last-updated-utc: "2026-12-17 11:01"
 semantic-links:
   skill-links:
     - create-issue
@@ -239,7 +239,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID  | Scenario                                    | Human-oriented command/steps                                                                                                                                                                             | Expected Result                                                                                                                                         | Status | Evidence                                     |
 | --- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
 | M1  | The loop on a real fork pull request        | Copy the loop from the changed skill and run it on the implementation pull request of this issue, which comes from a fork, right after the push; if it ends for approval, run it again with `noted` set. | It does not end for approval before the grace time; with `noted` set it ends with `workflow checks finished` after the runs are approved and finish.     | DONE   | `manual-verification-evidence.md` section V1 |
-| M2  | Every branch of the approval test           | Run the disposable script below, which drives the loop copied from the skill with fixed answers in place of the `gh` calls.                                                                              | Approval before the grace time: no exit. Still waiting after it: one exit that names the head. `noted` set: no exit for it. New head: the count restarts. Checks pending and no run waiting: no exit. Pull request closed or merged: one exit that names the state. | DONE   | `manual-verification-evidence.md` section V2 |
+| M2  | Every branch of the approval test           | Run the disposable script below, which drives the loop copied from the skill with fixed answers in place of the `gh` calls.                                                                              | Approval before the grace time: no exit. Still waiting after it: one exit that names the head. `noted` set: no exit for it. New head: the count restarts. Checks pending and no run waiting: no exit. Pull request closed or merged: one exit that names the state. | DONE   | `manual-verification-evidence.md` sections V2 and V5 |
 | M3  | No "ask and wait" is left                   | `grep -n -i -E 'ask (for it\|a maintainer)\|once they (start\|approve)' .claude/skills/watch-pull-request-checks/SKILL.md .claude/skills/wait-for-pr-review/SKILL.md`, then read both changed sections.     | No line about run approval matches; the sections read as the proposed text.                                                                             | DONE   | `manual-verification-evidence.md` section V3 |
 | M4  | The wording is generic                      | Read the changed lines of the diff for a tool name, an account name or a length of time.                                                                                                                 | None is found; only "contributor", "maintainer" and "a few minutes" appear.                                                                             | DONE   | `manual-verification-evidence.md` section V4 |
 
@@ -262,8 +262,8 @@ Notes:
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
 | AC1   | TODO                   | Evidence V3: the search finds no text that tells an agent to ask for the approval; the three changed passages say not to ask. |
-| AC2   | TODO                   | "When Checks Never Start" of `watch-pull-request-checks` and item 2 of "Watching the Checks" of `wait-for-pr-review`, read in evidence V3. |
-| AC3   | TODO                   | Evidence V2: five cases on the loop text of the skill; V1 for the normal path on pull request #3298. |
+| AC2   | TODO                   | "When Checks Never Start" of `watch-pull-request-checks` and item 2 of "Watching the Checks" of `wait-for-pr-review`, read in evidence V3 and, with the words "the author cannot" and "after a few minutes", in V5. |
+| AC3   | TODO                   | Evidence V2: five cases on the loop text of the skill, and V5: eight cases, the end for a closed or merged pull request among them; V1 for the normal path on pull request #3298. |
 | AC4   | TODO                   | "When Checks Never Start" keeps "It is not a failure" and the ban on an empty commit or a re-run; item 2 keeps "not a failure and does not count toward the check limit" (evidence V3). |
 | AC5   | TODO                   | Evidence V4: the added lines name the contributor, a maintainer and "a few minutes"; one sentence gives the pace of the loop itself. |
 
