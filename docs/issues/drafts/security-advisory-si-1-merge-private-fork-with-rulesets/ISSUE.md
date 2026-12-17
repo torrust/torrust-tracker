@@ -74,7 +74,7 @@ The two user reports suggest that GitHub performs the merge as a push to the bra
 
 **The advisories.** Each is a draft with an obviously fake title and no real weakness. None is published and no CVE is requested: publishing would send test data to services that read advisories. A draft is closed when its scenarios end.
 
-**Reading and merging are separate.** Changing the rulesets and reloading the page does not use up an advisory, so one advisory serves several readings. Only a merge uses it up. After each ruleset change, read the applied rules back from the API, wait, and reload the page before recording, so that a delayed update is not mistaken for a result.
+**Reading and merging are separate.** Changing the rulesets and reloading the page does not use up an advisory, so one advisory serves several readings. Only a merge uses it up. After each ruleset change, read back from the API, with the maintainer's account, the applied rules and the enforcement and bypass list (`bypass_actors`) of each ruleset, wait, and reload the page before recording, so that a delayed update is not mistaken for a result.
 
 | ID | Rulesets | Bypass for the Admin role | Question |
 | --- | --- | --- | --- |
@@ -89,7 +89,9 @@ The two user reports suggest that GitHub performs the merge as a push to the bra
 
 If GitHub offers another bypass mode when the experiment runs, add it as a scenario next to E5.
 
-**Record for each reading:** date and time, the applied rules as the API returns them, the text of the page, and whether the button is shown and enabled.
+The applied rules of a branch do not show a bypass, and E5 to E7 differ only in it, so a reading without the bypass lists is not evidence.
+
+**Record for each reading:** date and time, the applied rules as the API returns them, the enforcement and the bypass list of each ruleset, the text of the page, and whether the button is shown and enabled.
 
 **Record for each merge:** the commits that appear on the branch, their parents, author and committer, whether the original signatures survive and whether GitHub verifies the new commit, the state of the private pull request, the workflows that start in the public repository, and what becomes visible in public before publication.
 
