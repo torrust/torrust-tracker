@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/security-advisory-si-2-document-the-process/ISSUE.md
 branch: "{issue-number}-{epic-number}-si-2-document-the-process"
 related-pr: null
-last-updated-utc: "2026-12-16 11:54"
+last-updated-utc: "2026-12-17 09:53"
 semantic-links:
   skill-links:
     - create-issue
@@ -162,6 +162,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 - 2026-12-15 19:20 UTC - Claude Code (Claude Opus 5.5) - Drafted the specification from the gaps seen in the first use of an advisory with a private fork.
 - 2026-12-16 11:54 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's answers to Q1 to Q3, given on 2026-12-16 in the authoring session: all three proposals accepted. T1 is done.
+- 2026-12-17 09:53 UTC - Claude Code (Claude Opus 5.5) - Processed the review of da2ce7: the root `AGENTS.md` is added to the documents to align, and Q4 (which findings the fallback covers) is open, so T1 is in progress again and not done as the previous entry says.
 
 ## Acceptance Criteria
 

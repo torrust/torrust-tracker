@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/security-advisory-process/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-15 19:20"
+last-updated-utc: "2026-12-17 09:53"
 semantic-links:
   skill-links:
     - create-issue
@@ -133,6 +133,7 @@ For each subissue implementation in this EPIC, the default completion policy is:
 ### Progress Log
 
 - 2026-12-15 19:20 UTC - Claude Code (Claude Opus 5.5) - Drafted the EPIC and the SI-1 and SI-2 specifications from the maintainer's decisions of 2026-12-15 and the experience of the first advisory with a private fork. No GitHub issue is created until the maintainer asks for it.
+- 2026-12-17 09:53 UTC - Claude Code (Claude Opus 5.5) - Processed the review of da2ce7 on the specification pull request: the account of one case is removed from the three drafts, and the fallback is limited to what the existing disclosure rule accepts until the maintainer answers Q4 of SI-2.
 
 ## Acceptance Criteria
 
