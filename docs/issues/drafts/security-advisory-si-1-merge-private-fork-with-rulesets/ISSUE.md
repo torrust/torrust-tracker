@@ -48,7 +48,7 @@ What is known, with its source and how sure it is:
 
 The two user reports suggest that GitHub performs the merge as a push to the branch, so that a bypass for pull requests does not apply. This is a hypothesis.
 
-[`docs/github-rulesets.md`](../../../github-rulesets.md) forbids disabling a ruleset to merge a pull request, after a disabled ruleset went unnoticed for months (#2507). It does not say anything about a bypass actor. An "always" bypass for administrators, even a short one, opens the same kind of gap, so it needs an explicit decision.
+[`docs/github-rulesets.md`](../../../github-rulesets.md) forbids disabling a ruleset to merge a pull request, after a disabled ruleset went unnoticed for months (#2507). Its policy does not mention bypass actors, although its table records them: none for the three rulesets above. An "always" bypass for administrators, even a short one, opens the same kind of gap, so it needs an explicit decision.
 
 ## Scope
 
