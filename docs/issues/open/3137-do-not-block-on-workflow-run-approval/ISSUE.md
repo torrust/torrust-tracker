@@ -122,7 +122,7 @@ The paragraph after the loop replaces "When the runs wait for approval, ask for 
 
 The item keeps its number, 2:
 
-> If no check starts and the runs say `action_required`, a maintainer has to approve them (see "When Checks Never Start" in that skill). Do not stop the loop for it and do not ask: keep the check wait and the poller running, and tell the contributor once per head commit which commit waits. This is not a failure and does not count toward the check limit.
+> If no check starts and the runs say `action_required`, a maintainer has to approve them; the author cannot (see "When Checks Never Start" in that skill). Do not stop the loop for it and do not ask: keep the check wait and the poller running, and tell the contributor once per head commit, after a few minutes, which commit waits. This is not a failure and does not count toward the check limit.
 
 ## Questions Resolved at Review
 
