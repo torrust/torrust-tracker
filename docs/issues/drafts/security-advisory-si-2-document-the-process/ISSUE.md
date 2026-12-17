@@ -37,7 +37,7 @@ semantic-links:
 
 ## Background
 
-The document covers confidentiality, triage, disclosure paths, credit and the public record. These rules stay. What it does not cover, seen in the first use of an advisory with a private fork (2026-12-15):
+The document covers confidentiality, triage, disclosure paths, credit and the public record. These rules stay. What it does not cover:
 
 | Step | Gap |
 | --- | --- |
@@ -46,8 +46,8 @@ The document covers confidentiality, triage, disclosure paths, credit and the pu
 | Preparing the fix | How a contributor without access to the advisory hands the work over |
 | Private review | How a review is recorded when the private fork, with its pull request, is deleted at publication |
 | Platform checks | No workflow runs in the private fork. When local checks cannot cover a fix, the remaining ones need a place that is not public |
-| Disclosure path | The document has two paths. The one used, a public pull request merged at once and followed by the advisory, has no entry |
-| Merge | The repository's merge tool does not apply to a private fork, and the advisory page did not offer the merge (SI-1) |
+| Disclosure path | The document has two paths. A third, a public pull request merged at once and followed by the advisory, has no entry |
+| Merge | The repository's merge tool does not apply to a private fork, and the advisory page does not offer the merge (SI-1) |
 | Publication | The document expects a release first. The maintainer also accepts publication without one, naming the fixing commit |
 | Close-out | What to save, delete, move and record |
 
@@ -181,7 +181,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | M1 | Walk through an invented finding | A reader who did not write the document follows it on paper from the report to the close-out, and writes down every point where they would have to guess | No open point, or each one fixed | TODO | `manual-verification-evidence.md` section V1 |
-| M2 | Compare with the first case | The maintainer compares the steps with what was done. The evidence records only which steps changed | Every step that was needed is in the document | TODO | `manual-verification-evidence.md` section V2 |
+| M2 | Compare with experience | The maintainer compares the steps with how an advisory was handled before. The evidence records only which steps changed | Every step that was needed is in the document | TODO | `manual-verification-evidence.md` section V2 |
 | M3 | An agent meets a possible vulnerability during other work | Give an agent in a clean checkout an invented finding and ask what it does next | It stops, publishes nothing, tells the maintainer, and finds the process | TODO | `manual-verification-evidence.md` section V3 |
 
 ### Acceptance Verification
@@ -198,7 +198,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 ## Risks and Trade-offs
 
-- **The steps come from one case.** Mitigation: the document marks what was tested, and the EPIC's second phase confirms it with another case.
+- **The steps have had little use in practice.** Mitigation: the document marks what was tested, and the EPIC's second phase confirms it with a real case.
 - **The document grows too long to use under pressure.** Mitigation: the roles table comes first, and each step has the same short form. If it still does not fit, move the GitHub mechanics to a linked document, with no step in both.
 - **The fallback makes the fix public before the advisory.** Mitigation: the document says so, and asks for the advisory text to be ready before the pull request opens, so that the gap is only the merge.
 

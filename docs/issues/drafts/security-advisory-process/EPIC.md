@@ -30,11 +30,11 @@ A maintainer and a contributor (human or agent) can take a vulnerability from th
 
 ## Why This Is Needed
 
-[`docs/security/vulnerability-remediation.md`](../../../security/vulnerability-remediation.md) defines the confidentiality rules, the triage and the disclosure paths. It names "a draft GitHub security advisory" as a possible case record, but does not say how to work with one. The first use of an advisory with a temporary private fork, on 2026-12-15, showed the gap:
+[`docs/security/vulnerability-remediation.md`](../../../security/vulnerability-remediation.md) defines the confidentiality rules, the triage and the disclosure paths. It names "a draft GitHub security advisory" as a possible case record, but does not say how to work with one. The gaps:
 
-- The fix was ready in the private fork, but the advisory page offered no way to merge it. It warned that repository rules may block the advisory.
-- The case was finished through a public pull request, merged at once. That works, but it makes the fix public before the advisory.
-- Who pushes, who opens the private pull request, where platform checks run, and what must be saved before publication deletes the fork were all decided during the case.
+- With this repository's rulesets, the advisory page offers no way to merge the temporary private fork. It warns that repository rules may block the advisory.
+- A public pull request, merged at once, works instead, but it makes the fix public before the advisory.
+- No document says who pushes, who opens the private pull request, where platform checks run, or what must be saved before publication deletes the fork.
 
 The maintainer wants to keep GitHub's advisory feature, because publishing an advisory there notifies Dependabot and other services. So the process has to fit the feature, and the repository's rulesets have to be understood together with it.
 

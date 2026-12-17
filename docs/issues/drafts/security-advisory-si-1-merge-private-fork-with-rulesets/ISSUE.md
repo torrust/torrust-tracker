@@ -40,8 +40,8 @@ What is known, with its source and how sure it is:
 
 | Statement | Source | Confidence |
 | --- | --- | --- |
-| With rulesets 87085 (creation, pull request, deletion), 25068452 (force push) and 94133 (signed commits) active and without bypass actors, the page warned that the advisory may be blocked by repository rules and showed no merge button. The private pull request targeted `develop`, the fork's default branch. It was open, not a draft, and reported as `MERGEABLE` and `CLEAN` | Observed in this repository, 2026-12-15 | Observed once |
-| With 87085 disabled for a short time, the warning listed only the force-push and signed-commit rules, and there was still no button | Observed in this repository, 2026-12-15 | Observed once. It does not show that 87085 is harmless, because the other two stayed active |
+| With rulesets 87085 (creation, pull request, deletion), 25068452 (force push) and 94133 (signed commits) active and without bypass actors, the page warns that the advisory may be blocked by repository rules and shows no merge button, for an open private pull request that targets `develop`, the fork's default branch, and is reported as `MERGEABLE` and `CLEAN` | Observed in this repository | Observed once |
+| With 87085 disabled, the warning lists only the force-push and signed-commit rules, and there is still no button | Observed in this repository | Observed once. It does not show that 87085 is harmless, because the other two stayed active |
 | GitHub does not enforce the target branch's protection rules on this merge, runs no status checks in the fork, merges all its open pull requests together, and accepts only one that targets the fork's default branch | [GitHub documentation](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/collaborating-in-a-temporary-private-fork-to-resolve-a-repository-security-vulnerability), read 2026-12-15 | Documented. It speaks of protection rules, not of rulesets, and the observation above does not fit a reading that includes rulesets |
 | An Admin bypass limited to pull requests did not enable the button; an Admin bypass in "always" mode did, and was removed after the merge | [Selene-project issue 967](https://github.com/ydafy/Selene-project/issues/967) | One user's report, for a ruleset that also required status checks |
 | The pull-request-only bypass did not clearly solve it, and a repository used a public pull request instead | [GitHub community discussion 211176](https://github.com/orgs/community/discussions/211176) | User reports. No answer from GitHub staff |
@@ -104,7 +104,7 @@ The options the ADR compares. The experiment may remove some or add others:
 | --- | --- | --- |
 | A. Temporary bypass, only on the blocking rulesets, removed right after the merge and read back | Keeps GitHub's private merge. Small window | Relies on a person to remove it, the failure of #2507. Needs a checked procedure |
 | B. Permanent "always" bypass for administrators | Nothing to remember | An administrator can push to `develop` by mistake at any time |
-| C. Public pull request, merged at once, then publication | No ruleset change. Already used once | The fix is public before the advisory, for minutes or longer |
+| C. Public pull request, merged at once, then publication | No ruleset change. Works with the current rulesets | The fix is public before the advisory, for minutes or longer |
 | D. Change the rulesets so that the private merge is allowed without a bypass | No exception to manage | Possible only if the cause is a rule that can be dropped or narrowed |
 
 ## Design and Ownership Review
