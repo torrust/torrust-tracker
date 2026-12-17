@@ -46,13 +46,13 @@ Review 6388659170 of da2ce7 (`CHANGES_REQUESTED`, head `76989ef84`) holds seven 
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3298-f1 | da2ce7 | Major | correctness | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3298-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3298-f3 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3298-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3298-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3298-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3298-f7 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3298-f1 | da2ce7 | Major | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3298-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3298-f3 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3298-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3298-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3298-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3298-f7 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -67,7 +67,7 @@ Review 6388659170 of da2ce7 (`CHANGES_REQUESTED`, head `76989ef84`) holds seven 
 - Current-tree verification: Ran `sh docs/issues/open/3137-do-not-block-on-workflow-run-approval/verify-approval-wait.sh`: eight `PASS` lines, exit 0. On a copy of the skill without the line `[ "$state" = OPEN ] || ...` the two new cases fail (21 passes, the stop of the script). `grep -n state .claude/skills/watch-pull-request-checks/SKILL.md` shows the `--json headRefOid,state` call (line 89), `state=${view#* }` (line 92) and the test (line 101).
 - Resolution reference: docs(watch-pull-request-checks): [#3137] end the wait loop when the pull request is closed or merged
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4960334238
 
 ### F2 - Item 2 does not say "after a few minutes" or that the author cannot approve
 
@@ -80,7 +80,7 @@ Review 6388659170 of da2ce7 (`CHANGES_REQUESTED`, head `76989ef84`) holds seven 
 - Current-tree verification: Read item 2 in `.claude/skills/wait-for-pr-review/SKILL.md` (lines 235 to 239): it contains "the author cannot" and "after a few minutes"; `grep -n -E "cannot|after a few minutes" .claude/skills/wait-for-pr-review/SKILL.md` matches lines 236 and 238 among others.
 - Resolution reference: docs(wait-for-pr-review): [#3137] say in item 2 that the author cannot approve and when to tell
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4960334734
 
 ### F3 - No case drives the loop while nothing waits for approval
 
@@ -93,7 +93,7 @@ Review 6388659170 of da2ce7 (`CHANGES_REQUESTED`, head `76989ef84`) holds seven 
 - Current-tree verification: Ran the script: the sixth case prints `PASS  the checks are pending and no run waits: 5 passes, "workflow checks finished"`. On a copy of the skill whose test reads `if [ "$head" != "$noted" ]; then` (without `waiting`) the sixth case fails with 3 passes and "workflow runs of aaa wait for a maintainer's approval"; no other case fails.
 - Resolution reference: test(issues): [#3137] drive the wait loop while no run waits for approval
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4960335164
 
 ### F4 - T4 is DONE, but part of its output is still open in the same file
 
@@ -106,7 +106,7 @@ Review 6388659170 of da2ce7 (`CHANGES_REQUESTED`, head `76989ef84`) holds seven 
 - Current-tree verification: `grep -n "T4  |" docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md` shows the new wording in the row at line 165; the checkpoint and the five AC lines are unchanged (`git diff 22a5a7b4c -- docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md` shows no change to them in this round).
 - Resolution reference: docs(issues): [#3137] say what T4 produced about the acceptance criteria
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4960335540
 
 ### F5 - Three counts in the specification do not match the files they describe
 
@@ -119,7 +119,7 @@ Review 6388659170 of da2ce7 (`CHANGES_REQUESTED`, head `76989ef84`) holds seven 
 - Current-tree verification: Counted from the files: the loop block of `watch-pull-request-checks` has 30 lines (`awk` over its `sh` blocks), the script prints eight `PASS` lines, and `grep -n -E "eight cases|19 to 30" docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md` matches lines 250 and 269. I did not recount the four added sentences myself beyond finding the two in the paragraph after the loop, the one ending "at most once per head commit" and the pointer in "When Checks Never Start" in the skill.
 - Resolution reference: docs(issues): [#3137] correct the counts the specification gives for the loop and the script
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4960335974
 
 ### F6 - "At most once per head commit" holds only while the branch does not go back to an earlier commit
 
@@ -132,7 +132,7 @@ Review 6388659170 of da2ce7 (`CHANGES_REQUESTED`, head `76989ef84`) holds seven 
 - Current-tree verification: Read line 129 of `.claude/skills/watch-pull-request-checks/SKILL.md` and the next line: the sentence carries the condition.
 - Resolution reference: docs(watch-pull-request-checks): [#3137] say the once per head limit holds while the branch moves forward
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4960336334
 
 ### F7 - Say that a loop that is already running follows a new push
 
@@ -145,11 +145,12 @@ Review 6388659170 of da2ce7 (`CHANGES_REQUESTED`, head `76989ef84`) holds seven 
 - Current-tree verification: Read lines 233 and 234 of `.claude/skills/wait-for-pr-review/SKILL.md`: the sentence is in item 1.
 - Resolution reference: docs(wait-for-pr-review): [#3137] say a running check wait follows a new push
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4960336766
 
 ## Processing Log
 
 - 2026-12-17 09:55 UTC - Started audit for review 6388659170 of da2ce7 (head `76989ef84`, reported by the poller at 2026-12-17 09:42 UTC). The seven fixes are committed locally, one signed commit per finding, and nothing is pushed or replied to yet. Thread state stays `OPEN` until each thread has its reply and is resolved.
+- 2026-12-17 10:00 UTC - Pushed the fixes and the audit (head subject `docs(issues): [#3137] log the first review round and correct the sentence count`), corrected the pull request description (four sentences; a section on this round), replied on the seven threads (F1 to F7), resolved them as the PR author (`viewerCanResolve` was true) and recorded the reply URLs; the GraphQL fetch after that shows 7 of 7 threads resolved.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
