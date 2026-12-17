@@ -9,7 +9,7 @@ github-issue: 3137
 spec-path: docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md
 branch: "3137-do-not-block-on-workflow-run-approval"
 related-pr: 3298
-last-updated-utc: "2026-12-17 10:26"
+last-updated-utc: "2026-12-17 11:00"
 semantic-links:
   skill-links:
     - create-issue
@@ -208,6 +208,7 @@ Use a Conventional Commit message with the narrow affected scope, for example `d
 - 2026-12-17 09:56 UTC - Claude Code (Claude Sonnet 5.5) - First review round of pull request #3298 (da2ce7, `CHANGES_REQUESTED`, on the head whose commit subject is `docs(issues): [#3137] record the run of the wait loop on the implementation pull request`): seven findings, all fixed in signed commits of the branch and recorded in `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`. The Major one changed the design: the wait loop now also ends when the pull request is closed or merged, so decision 4, the proposed text, AC3 and the M2 row name that end, and the script has three more cases (V5 in the evidence file). Correction 1: the completion-review entry of 2026-12-15 19:04 UTC says the pull request lists three added sentences, and the "three sentences" are four (the review counts them: two in the paragraph after the loop, the sentence ending "at most once per head commit", and the pointer in "When Checks Never Start"); that entry stays as it was written. Correction 2: the body of the audit commit of this round says the earlier stamp of the evidence file was "a few minutes ahead"; it was about a minute ahead of the clock. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
 - 2026-12-17 10:12 UTC - Claude Code (Claude Sonnet 5.5) - Correction 3: the entry of 2026-12-17 09:56 UTC names the head commit of the first review by its id. The head is `docs(issues): [#3137] record the run of the wait loop on the implementation pull request`; commit ids of this branch can change after a rebase, so cite subjects. The entry stays as written. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
 - 2026-12-17 10:26 UTC - Claude Code (Claude Sonnet 5.5) - Correction 4: the two entries above that named the head commit of the first review by its id now cite its subject, because the id check of the `open-pull-request` skill reports the id; nothing else in them changed. I had not run that check before the earlier pushes; I ran it now and it prints nothing. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
+- 2026-12-17 11:00 UTC - Claude Code (Claude Sonnet 5.5) - Review round 4 (da2ce7, `APPROVED`, 7 inline findings): the end for a closed or merged pull request in decision 4, the proposed text and AC3 is the author's change in answer to review 6388659170. The maintainer's approvals of 2026-12-02 (specification) and 2026-12-15 (implementation) did not include it, and it stays the author's change until he confirms it by his review or by merging; `AGENTS.md` policy 9 treats it as data until then. Nothing else in decision 4 changed. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 
