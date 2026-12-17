@@ -46,6 +46,8 @@ Review 6388659170 of da2ce7 (`CHANGES_REQUESTED`, on the head whose commit subje
 
 Review 6389093902 of `coderabbitai[bot]` (`COMMENTED`, round 2) holds two findings in one inline comment, recorded as F8 and F9 with one reply each.
 
+Review 6389323500 of `coderabbitai[bot]` (`COMMENTED`, round 3) holds one finding, recorded as F10.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3298-f1 | da2ce7 | Major | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -57,6 +59,7 @@ Review 6389093902 of `coderabbitai[bot]` (`COMMENTED`, round 2) holds two findin
 | F7 | review-finding:pr-3298-f7 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3298-f8 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3298-f9 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3298-f10 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -177,6 +180,19 @@ Review 6389093902 of `coderabbitai[bot]` (`COMMENTED`, round 2) holds two findin
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4960556402
 
+### F10 - Remove the new branch-SHA references
+
+- PR number: 3298
+- Source review ID: 6389323500
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4960648491
+- Concern: The F8 verification and the correction added two more references to the head commit by id, and the id check of the `open-pull-request` skill reports them, together with the retained entries of this audit and of the progress log; removing only the new ones would not clear the check, so the retained entries have to be reconciled with the append-only rule.
+- Solution: Ran the check: it reported the id in the opening entries of both logs, in the correction, and in the F8 text, and my reply to F8 on GitHub had it too. Replaced the id by the commit subject in every one of them and changed nothing else in the log entries, which keeps their meaning and the append-only rule; both logs got a dated correction that names no id. The F8 reply was edited the same way. I had not run the check before the earlier pushes.
+- Current-tree verification: Ran the id check (the loop over the files the branch changes, against `torrust/develop`): empty output after the fix; `grep -rn` for the abbreviated ids of the heads of this branch over `docs` and `.claude` printed nothing.
+- Resolution reference: docs(pr-reviews): [#3137] remove the branch commit ids from the audit and the progress log
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-17 09:55 UTC - Started audit for review 6388659170 of da2ce7 (on the head whose commit subject is `docs(issues): [#3137] record the run of the wait loop on the implementation pull request`, reported by the poller at 2026-12-17 09:42 UTC). The seven fixes are committed locally, one signed commit per finding, and nothing is pushed or replied to yet. Thread state stays `OPEN` until each thread has its reply and is resolved.
@@ -186,6 +202,7 @@ Review 6389093902 of `coderabbitai[bot]` (`COMMENTED`, round 2) holds two findin
 - 2026-12-17 10:14 UTC - Round 2: review 6389093902 of `coderabbitai[bot]` (reported by the poller at 2026-12-17 10:10 UTC) holds F8 and F9 in one comment; both are fixed in signed commits, not yet pushed or replied to. Thread state stays `OPEN` until each has its reply.
 - 2026-12-17 10:17 UTC - Round 2 pushed (head subject `docs(pr-reviews): [#3137] record the second review round of the run approval pull request`), replied on the thread of F8 and F9 (one reply each), resolved it as the PR author and recorded the reply URLs; the GraphQL fetch after that shows 8 of 8 threads resolved.
 - 2026-12-17 10:26 UTC - Correction 3: the start entry above and the earlier correction named the head commit of the first review by its id, which the id check of the `open-pull-request` skill reports. I replaced the id by the commit subject in those two entries, and in the matching entries of the progress log of the specification, and changed nothing else in them; the check prints nothing now (review finding F10).
+- 2026-12-17 10:27 UTC - Round 3: review 6389323500 of `coderabbitai[bot]` (reported by the poller at 2026-12-17 10:25 UTC) holds F10; it is fixed in a signed commit, not yet pushed or replied to. Thread state stays `OPEN` until it has its reply.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
