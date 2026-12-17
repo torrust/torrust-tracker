@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/security-advisory-si-2-document-the-process/ISSUE.md
 branch: "{issue-number}-{epic-number}-si-2-document-the-process"
 related-pr: null
-last-updated-utc: "2026-12-17 10:19"
+last-updated-utc: "2026-12-17 10:25"
 semantic-links:
   skill-links:
     - create-issue
@@ -126,8 +126,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | IN_PROGRESS | Get the answers to the open questions | Q1 to Q3 are answered. Q4 is open |
-| T2 | TODO | Write the roles table and steps 1 to 7 | No dependency on SI-1. Each statement about GitHub is marked as tested or as taken from its documentation, with a date |
-| T3 | TODO | Write steps 8 to 10 | Step 8 uses SI-1's result if it exists, or the fallback with a pointer to SI-1. The fallback covers the findings that Q4 allows. Depends on T1 |
+| T2 | TODO | Write the roles table and steps 1 to 6 | No dependency on SI-1 or on Q4. Each statement about GitHub is marked as tested or as taken from its documentation, with a date |
+| T3 | TODO | Write steps 7 to 10 | Step 8 uses SI-1's result if it exists, or the fallback with a pointer to SI-1. Steps 7 to 9 follow the answer to Q4. Depends on T1 |
 | T4 | TODO | Align `SECURITY.md`, the root `AGENTS.md` and the related documents | No two documents give different instructions. `SECURITY.md` offers the private report form next to the email address (Q2). Depends on T3 |
 | T5 | TODO | Write the skill and its index entry | Decided in Q1. Depends on T3 |
 | T6 | TODO | Walk through the document | Scenarios M1 to M3. Depends on T4 and T5 |
@@ -137,8 +137,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | Task | Coherent change set | Commit policy |
 | --- | --- | --- |
-| T2 | Roles and steps 1 to 7 | Commit after focused validation and review |
-| T3 | Steps 8 to 10 | Commit after focused validation and review |
+| T2 | Roles and steps 1 to 6 | Commit after focused validation and review |
+| T3 | Steps 7 to 10 | Commit after focused validation and review |
 | T4 | `SECURITY.md`, `AGENTS.md` and related documents | Commit after focused validation and review |
 | T5 | Skill and index | Commit after the skill checks pass |
 
@@ -164,6 +164,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-16 11:54 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's answers to Q1 to Q3, given on 2026-12-16 in the authoring session: all three proposals accepted. T1 is done.
 - 2026-12-17 09:53 UTC - Claude Code (Claude Opus 5.5) - Processed the review of da2ce7: the root `AGENTS.md` is added to the documents to align, and Q4 (which findings the fallback covers) is open, so T1 is in progress again and not done as the previous entry says.
 - 2026-12-17 10:19 UTC - Claude Code (Claude Opus 5.5) - Processed the review of CodeRabbit: AC3 and AC4 cover every kind of finding, Q4 also asks about a publication without a release, step 3 allows the public push after the decision of step 7, the exposure of the fallback is stated, and the conditions for a retrospective are added.
+- 2026-12-17 10:25 UTC - Claude Code (Claude Opus 5.5) - Processed the second review of da2ce7: step 7 moves from T2 to T3, because it needs the answer to Q4.
 
 ## Acceptance Criteria
 
