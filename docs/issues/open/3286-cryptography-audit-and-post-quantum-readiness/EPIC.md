@@ -6,7 +6,7 @@ epic: null
 github-issue: 3286
 spec-path: docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-14 20:06"
+last-updated-utc: "2026-12-17 09:43"
 semantic-links:
   skill-links:
     - create-issue
@@ -87,11 +87,11 @@ author's proposal, not a decision.
 
 Decided by the maintainer on 2026-12-10. The next tracker release is not delayed by this audit.
 
-Source of the decisions: every decision that this draft attributes to the maintainer was given
-on 2026-12-10 in the working session between the maintainer and the agent that wrote the draft
-(Claude Code). That conversation has no public URL, so this draft is the first durable record
-of them. The maintainer's review of pull request #3217 is where they can be confirmed or
-corrected.
+Source of the decisions: the decisions that this EPIC attributes to the maintainer were given in
+the working session between the maintainer and the agent that wrote the draft (Claude Code), on
+2026-12-10 unless the text gives another date. That conversation has no public URL, so this file
+is the first durable record of them. The maintainer accepted the draft in pull request #3217,
+which merged on 2026-12-11. Later corrections go in this file.
 
 Publication: the findings are public on purpose. On 2026-12-10, asked about finding 01, the
 maintainer gave this criterion: the tracker code is public, and only vulnerabilities that are
@@ -231,8 +231,7 @@ answered:
 ### Workflow Checkpoints
 
 - [x] Preliminary inventory and findings drafted in `docs/issues/drafts/`
-- [x] Findings reviewed by the maintainer, one at a time
-- [x] Draft merged (pull request #3217)
+- [x] Draft accepted by the maintainer and merged (pull request #3217)
 - [x] GitHub epic issue created and issue number added to this spec (#3286)
 - [ ] Subissues created as work starts on each finding
 
@@ -292,6 +291,13 @@ the model that produced them.
   eleven findings are handled in public. - [Release Plan](#release-plan)
 - 2026-12-14 20:06 UTC - Claude Code (Opus 5.5) - Created the GitHub issue #3286 at the maintainer's request
   and moved the spec from `docs/issues/drafts/` to `docs/issues/open/`. - [Subissues](#subissues)
+- 2026-12-17 09:43 UTC - Claude Code (Claude Opus 5.5) - Applied the review by `da2ce7` of pull request #3287.
+  Corrections: the maintainer's request of 2026-12-14 to create the GitHub issue was given in the
+  same working session as the earlier decisions. The checkpoint "Findings reviewed by the
+  maintainer, one at a time" said more than the record shows and was replaced: the maintainer
+  decided findings 01, 03, 07 and 10 individually, and kept the others in this EPIC as a group.
+  Recorded the planned subissue of finding 07 in the specification of EPIC #2993. -
+  [Release Plan](#release-plan)
 
 ## Acceptance Criteria
 
