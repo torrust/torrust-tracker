@@ -1,0 +1,190 @@
+---
+semantic-links:
+  skill-links:
+    - process-pr-review
+  related-artifacts:
+    - .claude/skills/process-pr-review/SKILL.md
+---
+
+<!-- skill-link: process-pr-review -->
+
+# PR #3306 Review Audit
+
+Source: pull-request reviews and inline review threads for https://github.com/torrust/torrust-tracker/pull/3306.
+
+## Ownership
+
+The PR author owns this tracked audit record. Reviewers, including repository review agents,
+deliver findings through GitHub and have no repository-artifact obligation.
+
+- Post-merge workflow approval: N/A
+
+## Status Values
+
+- Relationship: `ORIGINAL`, `RE_RAISE_OF:<FindingId>`
+- Disposition: `FIXED`, `NO_ACTION`, `SUPERSEDED`, `FOLLOW_UP`
+- Thread state: `OPEN`, `RESOLVED`, `NON_RESOLVABLE`, `SUPERSEDED`. `OPEN` applies prospectively
+  to audits created or updated for approved follow-up work; historical audits remain valid without
+  bulk migration.
+- Severity: `Blocker`, `Major`, `Minor`, `Nit`, `Suggestion`; append `(inferred)` when derived
+  from free prose.
+- Reviewer: the author's GitHub login, for example `da2ce7` or `coderabbitai[bot]`; `unknown`
+  when GitHub shows no author
+- Category: `link-integrity`, `formatting`, `metadata`, `testing`, `correctness`,
+  `documentation`, `maintainability`, `security`, `other`
+- An outdated thread whose concern was fixed is `FIXED`/`RESOLVED`, even when GitHub marks the
+  original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
+  for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work.
+- Read `isResolved` first: a resolved thread is never `OPEN`. GitHub also returns
+  `viewerCanResolve=false` for a thread that is already resolved, so consult `viewerCanResolve` only
+  while `isResolved` is `false`.
+- When the current identity cannot resolve an unresolved thread (`isResolved` and `viewerCanResolve`
+  are both `false`), keep the disposition established from the current tree and record
+  `Thread state=OPEN`. The reviewer or PR author resolves it; permission says nothing about whether
+  the concern was fixed.
+
+## Findings
+
+All rows come from the inline threads of review 6388664014 by `da2ce7`, an approval at the head it reviewed. Its body has no separate request.
+
+| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1 | review-finding:pr-3306-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F2 | review-finding:pr-3306-f2 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F3 | review-finding:pr-3306-f3 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F4 | review-finding:pr-3306-f4 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F5 | review-finding:pr-3306-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F6 | review-finding:pr-3306-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3306-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3306-f8 | da2ce7 | Minor | security | ORIGINAL | FIXED | OPEN |
+
+## Finding Details
+
+### F1 - The drafts date and describe one specific case
+
+- PR number: 3306
+- Source review ID: 6388664014
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960117723
+- Concern: D6 allows no detail of a specific advisory, but the background of all three drafts dated the first use and told how it went.
+- Solution: Took the stricter of the two options offered, because the maintainer's brief asked for no details of any specific advisory. The gaps stay; the date and the story are removed. Earlier progress-log entries still say that a first case existed, because the logs are append-only.
+- Current-tree verification: Searched the three drafts for `2026-12-15`, `first case`, `first use` and `used once`: what remains is the dates of documentation and API reads, of the maintainer's decisions, and progress-log entries.
+- Resolution reference: docs(issues): remove the account of one case from the advisory drafts
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F2 - The test commits must satisfy ruleset 94133 on their own
+
+- PR number: 3306
+- Source review ID: 6388664014
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960117738
+- Concern: Unsigned test commits could make 94133 block in E3 for a reason that has nothing to do with how the advisory page merges.
+- Solution: The repository paragraph of the experiment design now requires, for every private pull request, only commits with a signature that GitHub verifies, with the reason.
+- Current-tree verification: Read "The repository" paragraph in the SI-1 draft.
+- Resolution reference: docs(issues): require verified signatures on the SI-1 test commits
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F3 - E7 has no input when only a combination blocks
+
+- PR number: 3306
+- Source review ID: 6388664014
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960117752
+- Concern: E7 named only the rulesets found by E3, while E4 runs exactly when E3 finds none.
+- Solution: E7 now uses the rulesets that E3 or E4 found to block and, for a pair, tries one member at a time first.
+- Current-tree verification: Read the E7 row in the SI-1 draft.
+- Resolution reference: docs(issues): let SI-1 scenario E7 use a blocking pair found by E4
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F4 - The record of a reading leaves out the bypass setting
+
+- PR number: 3306
+- Source review ID: 6388664014
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960117762
+- Concern: E5 to E7 differ only in the bypass, which the applied rules of a branch do not show.
+- Solution: The read-back after each ruleset change and the record of each reading now include the enforcement and the bypass list of each ruleset, read with the maintainer's account.
+- Current-tree verification: Read the "Reading and merging are separate" and "Record for each reading" paragraphs in the SI-1 draft.
+- Resolution reference: docs(issues): record the bypass lists in each SI-1 reading
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F5 - T7 can delete the test repository before M2 runs
+
+- PR number: 3306
+- Source review ID: 6388664014
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960117773
+- Concern: The clean-up depended only on T4, M2 needs the ADR of T5, and no task ran M2.
+- Solution: M2 is now task T7, which depends on T5. The clean-up is T8 and depends on T7. The commit points and the note under the scenarios agree.
+- Current-tree verification: Read the implementation plan, the commit points and the note under the manual scenarios in the SI-1 draft.
+- Resolution reference: docs(issues): run SI-1 scenario M2 before the test repository is deleted
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F6 - The rulesets document does say something about bypass actors
+
+- PR number: 3306
+- Source review ID: 6388664014
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960117784
+- Concern: The draft said that `docs/github-rulesets.md` does not say anything about a bypass actor, but its table has a Bypass column.
+- Solution: The sentence now says that the policy does not mention bypass actors, although the table records them.
+- Current-tree verification: Compared the sentence with the Policy section and the Bypass column of `docs/github-rulesets.md`.
+- Resolution reference: docs(issues): state exactly what the rulesets document says about bypasses
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F7 - The documents to adjust leave out the root AGENTS.md
+
+- PR number: 3306
+- Source review ID: 6388664014
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960117800
+- Concern: Its security rule tells everyone to report by email, so it would contradict the private report form, and the AC6 check would not notice.
+- Solution: The root `AGENTS.md` is in the scope, the related artifacts, T4, its commit point, AC5 and the AC6 check.
+- Current-tree verification: `grep -rnlE 'info@nautilus-cyberneering' --include='*.md' .` lists the root `AGENTS.md` and one closed specification.
+- Resolution reference: docs(issues): add the root AGENTS.md to the documents SI-2 aligns
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F8 - The fallback conflicts with a disclosure rule that the draft keeps
+
+- PR number: 3306
+- Source review ID: 6388664014
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960117811
+- Concern: The existing document accepts a public pull request as disclosure only for low-severity hardening gaps with no demonstrated exploit. The fallback had no such limit.
+- Solution: Which findings the fallback covers is the maintainer's decision, so it is recorded as open question Q4 with a proposal. Until it is answered, the existing rule applies; the EPIC says the same for a case that arrives early.
+- Current-tree verification: Compared step 8, Q4 and the EPIC's delivery strategy with step 4 of `docs/security/vulnerability-remediation.md`.
+- Resolution reference: docs(issues): ask which findings the SI-2 fallback covers
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+## Processing Log
+
+- 2026-12-17 09:53 UTC - Started the audit for review 6388664014 (submitted 2026-12-17 09:43 UTC). The eight fixes are committed and not pushed yet. Replies are pending.
+
+## Completion Rules
+
+- Re-derive the reply claim against the current tree before replying or resolving a thread.
+- Reply on every resolvable thread before resolving it.
+- For an outdated thread whose concern was fixed, record `Disposition=FIXED` and
+  `Thread state=RESOLVED`, even if GitHub marks the thread outdated after the push. For a
+  duplicate, superseded, or no-change in-PR thread, reply exactly
+  `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
+  `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work. When the current identity cannot resolve an
+  unresolved thread (`isResolved` and `viewerCanResolve` are both `false`), still reply, keep the
+  disposition established from the current tree, and record `Thread state=OPEN`; the reviewer or PR
+  author resolves it.
+- A consolidated PR conversation response may cover multiple review rounds only when it names
+  every review ID and every finding ID with its disposition and resolution reference. Record its
+  durable URL in each related row.
+- Cite a fix by its unique Conventional Commit subject or durable reply URL, never by a branch SHA
+  that can change after a rebase.
+- Refresh review threads using GraphQL and confirm that no unresolved actionable thread remains.
