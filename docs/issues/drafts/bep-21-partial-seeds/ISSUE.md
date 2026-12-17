@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/bep-21-partial-seeds/ISSUE.md
 branch: "bep-21-partial-seeds-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 15:31"
+last-updated-utc: "2026-12-17 09:43"
 semantic-links:
   skill-links:
     - create-issue
@@ -202,12 +202,20 @@ for it. BEP 21 does not ask for more, and this issue does not change it.
 
 | Option | What | Pros | Cons |
 | ------ | ---- | ---- | ---- |
-| 2A | `incomplete` keeps counting partial seeds. `SwarmMetadata` gains `downloaders`, kept by the coordinator like the other counters. The HTTP scrape reply always carries the key | The wording of BEP 21. Every existing consumer sees the numbers it sees today: scrape `incomplete`, announce `incomplete`, UDP `leechers`, REST `leechers` | A new public field in a published type: every `SwarmMetadata { .. }` literal changes (many tests and the benchmark package) |
+| 2A | `incomplete` keeps counting partial seeds. `SwarmMetadata` gains `downloaders`, kept by the coordinator like the other counters. The HTTP scrape reply always carries the key | The wording of BEP 21. Every existing consumer sees the numbers it sees today: scrape `incomplete`, announce `incomplete`, UDP `leechers`, REST `leechers` | A new public field in a published type: every `SwarmMetadata { .. }` literal and every call to the derived positional `SwarmMetadata::new` changes (library code, many tests and the benchmark package). All the fields are `u32`, so a call with the arguments in the wrong order still compiles |
 | 2B | `incomplete` stops counting partial seeds | "Leechers" would mean "wants data" everywhere | Against the BEP: a client that computes `incomplete - downloaders` gets zero partial seeds. Changes what existing consumers see |
 | 2C | No new counter; the scrape handler counts by reading the peers | No change to `SwarmMetadata` | A scrape becomes a walk over every peer of every scraped torrent |
 
-**Recommendation: 2A.** What it means for existing consumers: nothing changes for them. A reader
-that ignores the new key reads the same reply as today.
+**Recommendation: 2A.** What it means for existing consumers: the numbers they read today do not
+change. A reader that ignores the new key reads the same reply as today.
+
+One known reader does not ignore it: this project's own. `parse_bencoded_file` in
+`packages/http-protocol/src/v1/responses/scrape/deserialization.rs` returns `InvalidFileField` for
+any key other than the three, and release 3.0.0 has the same check. `torrust-tracker-client` uses
+it for its `scrape` command and for the HTTP scrape of its checker. T6 makes the new key known, but
+a client or checker built before T6 fails on every HTTP scrape of a tracker that returns
+`downloaders`. The 4.0.0 release notes must say to update the client together with the tracker
+(T10).
 
 Details under 2A:
 
@@ -314,7 +322,9 @@ Issue #3205 amends it first; this issue amends what #3205 leaves:
 ### 8. Smaller questions
 
 1. **A setting to turn the feature off?** Recommendation: no. BEP 21 says a tracker that supports
-   the extension MUST add the field, and a reader that does not know the key ignores it.
+   the extension MUST add the field, and a reader that looks keys up by name ignores one it does
+   not know. The exception is this project's own reader before T6 (question 2): it is fixed by
+   updating the client, not by a setting.
 2. **The announce reply.** Recommendation: unchanged. BEP 21 says nothing about it, and no client
    read looks for a downloader count there.
 3. **The README list "Implemented BitTorrent Enhancement Proposals".** Recommendation: add BEP 21
@@ -409,7 +419,7 @@ What would change these decisions later, and where to record it:
 
 Design constraints, under the recommended options:
 
-- The wire types do not change in this issue. `http-protocol` keeps `Event::Paused` and
+- The announce wire types do not change in this issue. `http-protocol` keeps `Event::Paused` and
   `udp-core` keeps accepting 4, as #3205 leaves them.
 - Only the conversions to the domain change, and the two protocols must agree (rule 7 of the #2842
   ADR). Over HTTP it is the arm for `Event::Paused` in `http-core`. Over UDP, under option 9A, it
@@ -417,8 +427,13 @@ Design constraints, under the recommended options:
   conversion loses it.
 - `is_seeder()` does not change. A partial seed is never a seeder and a seeder is never a partial
   seed.
-- The coordinator moves `downloaders` in the same three places where it moves `complete` and
-  `incomplete` (insert, update, removal), so the counters cannot drift apart.
+- The coordinator moves `downloaders` in the same three functions where it moves `complete` and
+  `incomplete` (insert, update, removal). On update it needs a comparison of its own, outside the
+  existing role check: `update_metadata_on_update` moves the counters only when
+  `previous_announce.role() != new_announce.role()`, and a partial seed and a downloader are both
+  `Leecher`, so a change between them does not pass that check. `update_peer_connection_gauges`
+  (`packages/swarm-coordination-registry/src/statistics/event/handler.rs`) has the same check, so
+  the gauge of T9 needs its own comparison too.
 - The domain events of the swarm registry (`PeerAdded`, `PeerUpdated`, `PeerRemoved`) already
   carry the peers. The metric of question 4 is derived from them; no new event is expected. If
   one is needed, it follows
@@ -479,15 +494,15 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1  | TODO | Record the maintainer's answers | A row per question in the Decision History; the plan, the scope and the acceptance criteria adjusted to them. | Review of this spec | The rows exist; no criterion still says "as question N is answered" |
 | T2  | TODO | Write the BEP 21 ADR | `docs/adrs/<timestamp>_...md` from `docs/templates/ADR.md`, with the alternatives of questions 1 to 5 and 9, and its row in the ADR index. | T1, #3205 merged | `linter all`; maintainer review |
 | T3  | TODO | Domain: the partial-seed state | `AnnounceEvent::Paused`, `Peer::is_partial_seed()`, the serializer of the event. The same commit adds the arm to every exhaustive match on the event outside `primitives`, so the workspace builds: `Coordinator::handle_announcement` (`Paused` inserts or updates the peer, like `None`) and the benchmark helper `packages/http-core/benches/helpers/util.rs`; the compiler names any other. Unit tests for the three kinds of peer, including `paused` with `left = 0`. | T1 | `cargo test -p torrust-tracker-primitives`, and `cargo check --workspace --all-targets` (stable Rust toolchain), because the package test does not build the other packages or the benchmarks |
-| T4  | TODO | Domain: the `downloaders` counter | `SwarmMetadata.downloaders`, `partial_seeds()`, the aggregate type; the coordinator moves the counter on insert, update and removal. Unit tests for every transition between the three kinds, for removal by `stopped` and by inactivity, and for the invariant. | T3 | `cargo test -p torrust-tracker-primitives -p torrust-tracker-swarm-coordination-registry` |
-| T5  | TODO | Map the wire values to the state | `http-core` maps `Event::Paused` and `udp-core` maps event 4 to the partial-seed event. Over UDP the raw number is read before the `udp-protocol` conversion, which sends 4 to `None` (question 9); the rustdoc of that conversion says so. The mapping tables of both gain the case; the UDP table gains 0 next to 4, so that the two stay apart. A parity test: the same peer state over both protocols gives the same swarm counters. | T4, #3205 merged | `cargo test -p torrust-tracker-http-core -p torrust-tracker-udp-core`, and the parity test |
-| T6  | TODO | HTTP scrape reply | `downloaders` in the reply type and in the bencoded body (key order: `complete`, `downloaded`, `downloaders`, `incomplete`); optional `downloaders` in `File`. Unit tests of the encoding and of reading a reply with and without the key; a contract test against a running server. | T5 | `cargo test -p torrust-tracker-http-protocol -p torrust-tracker-http-core -p torrust-tracker-axum-http-server` |
+| T4  | TODO | Domain: the `downloaders` counter | `SwarmMetadata.downloaders`, `partial_seeds()`, the aggregate type; the coordinator moves the counter on insert, update and removal. Unit tests for every transition between the three kinds, for removal by `stopped` and by inactivity, and for the invariant. The comparison on update is outside the role check (see the design constraints). The same commit updates every `SwarmMetadata` literal and every positional `SwarmMetadata::new` call in the workspace; the order of the arguments is checked by hand, because the compiler cannot. | T3 | `cargo test -p torrust-tracker-primitives -p torrust-tracker-swarm-coordination-registry`, and `cargo check --workspace --all-targets` (stable Rust toolchain), because the package tests do not build the other packages |
+| T5  | TODO | Map the wire values to the state | `http-core` maps `Event::Paused` and `udp-core` maps event 4 to the partial-seed event. Over UDP the raw number is read before the `udp-protocol` conversion, which sends 4 to `None` (question 9); the rustdoc of that conversion says so. The tests of #3205 already have both cases and expect the domain `None`: this task changes those two expectations, so their failure is expected and is not a regression. The UDP test gains 0 next to 4, so that the two stay apart. A parity test: the same peer state over both protocols gives the same swarm counters. | T4, #3205 merged | `cargo test -p torrust-tracker-http-core -p torrust-tracker-udp-core`, and the parity test |
+| T6  | TODO | HTTP scrape reply | `downloaders` in the reply type and in the bencoded body (key order: `complete`, `downloaded`, `downloaders`, `incomplete`); optional `downloaders` in `File`. `File` is also what the `scrape` command of `torrust-tracker-client` prints, so an absent key is skipped when it is serialized and does not print as `null`. Unit tests of the encoding, of reading a reply with and without the key, and of the JSON of `File` in both cases; a contract test against a running server. | T5 | `cargo test -p torrust-tracker-http-protocol -p torrust-tracker-http-core -p torrust-tracker-axum-http-server -p torrust-tracker-client` |
 | T7  | TODO | UDP scrape reply stays as it is | A contract test: with a partial seed in the swarm, the UDP reply is 12 bytes per torrent and `leechers` counts the partial seed. `tests/scrape/protocol_parity.rs` gains a partial seed and still compares the three shared numbers. | T5 | `cargo test -p torrust-tracker-udp-server`; `cargo test --test scrape-protocol-parity` |
-| T8  | TODO | REST API | `partial_seeds` in the torrent resource, the torrent list and the global stats (JSON and Prometheus forms). The peer `event` documents the value `Paused`. | T4 | `cargo test -p torrust-tracker-rest-api-protocol -p torrust-tracker-axum-rest-api-server` and the REST API contract tests |
-| T9  | TODO | Metric | The partial-seed gauge, moved by the swarm events. Unit tests of the handler for add, update in both directions and removal. T9 waits for the fix of the swarm-removal bug (issue #3290, see the design constraints). | T4; the fix of issue #3290 | `cargo test -p torrust-tracker-swarm-coordination-registry`; the metric is in the metrics endpoint |
-| T10 | TODO | Documents | Rustdoc of the changed types; `axum-http-server` crate docs (announce `event`, scrape reply); README list of BEPs; `torrust-tracker-client` output shows `downloaders` when present. | T6, T8 | `cargo doc` builds for the packages; `linter all` |
+| T8  | TODO | REST API | `partial_seeds` in the torrent resource, the torrent list and the global stats (JSON and Prometheus forms). The new field has `#[serde(default)]` in `Stats`, `Torrent` and `ListItem`, like the fields added to `Stats` later, so a program built with the new types still reads the reply of an older tracker (as 0); a test for each type reads a reply without the field. The conversions are in `rest-api-runtime-adapter`. The peer `event` documents the value `Paused`. | T4 | `cargo test -p torrust-tracker-rest-api-protocol -p torrust-tracker-rest-api-runtime-adapter -p torrust-tracker-axum-rest-api-server` and the REST API contract tests |
+| T9  | TODO | Metric | The partial-seed gauge, moved by the swarm events. The update needs its own comparison, outside the role check (see the design constraints). Unit tests of the handler for add, update in both directions and removal. Scenario M6 is run with this task. T9 waits for the fix of the swarm-removal bug (issue #3290, see the design constraints). | T4; the fix of issue #3290 | `cargo test -p torrust-tracker-swarm-coordination-registry`; the metric is in the metrics endpoint |
+| T10 | TODO | Documents | Rustdoc of the changed types; `axum-http-server` crate docs (announce `event`, scrape reply); README list of BEPs; a line for the 4.0.0 release notes that says to update `torrust-tracker-client` together with the tracker (question 2). | T6, T8 | `cargo doc` builds for the packages; `linter all` |
 | T11 | TODO | Amend the #2842 ADR | The inventory row, the register row and the Amendments line of question 7. | T2, T5 | `linter all`; maintainer review |
-| T12 | TODO | Real-client capture | Scenarios M2 to M5 in containers, recorded in `manual-verification-evidence.md` with the images, their digests and the client versions. | T6, T8, T9; the maintainer's permission to pull and run the images | The evidence file has the sections with the observed output |
+| T12 | TODO | Real-client capture | Scenarios M2 to M5 in containers, recorded in `manual-verification-evidence.md` with the images, their digests and the client versions. | T6, T8; the maintainer's permission to pull and run the images | The evidence file has the sections with the observed output |
 | T13 | TODO | Acceptance review and completion review | Each criterion checked against observed behavior; the retrospective, or the reason none is needed. | All | The Acceptance Verification table is filled |
 
 Proposed pull requests under option 6A: T2 to T5 (domain and mapping), T6 and T7 (scrape), T8 and
@@ -546,6 +561,7 @@ the push and the pull request. The earlier local commits stay as they are.
 - 2026-12-15 12:41 UTC - Claude Code (Claude Fable 5.2) - Update to the 14:19 entry: the swarm-removal ordering is no longer a possible bug. Issue #3290 confirmed and reproduced it; the constraint, the risk, T9 and the unverified list now say so, and T9 depends on its fix. Recorded the maintainer's decision that the feature is included in 4.0.0 without `#[non_exhaustive]`. - [issue #3290](../../open/3290-registry-peerless-removal-loses-announced-peer/ISSUE.md)
 - 2026-12-15 12:54 UTC - Claude Code (Claude Fable 5.2) - Review round 3 of the spec pull request (CodeRabbit, three findings): the event-loss limit of the gauge is a design constraint, a risk and an open question; M4 needs Transmission 4.1.0 or later; the audit record has a dated note on its first finding. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 - 2026-12-15 15:31 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's decision on lost statistics events: the limit is accepted for gauges too, so the open question of review round 3 is closed; the constraint and the risk say so. The decision existed since 2025-05-05 only as a comment in issue #1449; a separate session records it in an ADR. - [issue #1449](https://github.com/torrust/torrust-tracker/issues/1449#issuecomment-2851485982)
+- 2026-12-17 09:43 UTC - Claude Code (Claude Opus 5.5) - Review by da2ce7 of the spec pull request (approved, with minor findings): the project's own strict scrape reader is named as an exception; the counter and the gauge need a comparison outside the role check; T4 checks the whole workspace; T5 changes two expectations of #3205; the client output moves from T10 to T6; the REST fields have a default; M6 reads the gauge, and T12 no longer depends on T9. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 
 ## Acceptance Criteria
 
@@ -576,7 +592,7 @@ The criteria assume the recommended options. T1 rewrites the ones the maintainer
 ### Automatic Checks
 
 - `linter all`
-- `cargo test -p torrust-tracker-primitives -p torrust-tracker-swarm-coordination-registry -p torrust-tracker-http-protocol -p torrust-tracker-http-core -p torrust-tracker-udp-core -p torrust-tracker-udp-server -p torrust-tracker-axum-http-server -p torrust-tracker-rest-api-protocol -p torrust-tracker-axum-rest-api-server` (stable Rust toolchain)
+- `cargo test -p torrust-tracker-primitives -p torrust-tracker-swarm-coordination-registry -p torrust-tracker-http-protocol -p torrust-tracker-http-core -p torrust-tracker-udp-core -p torrust-tracker-udp-server -p torrust-tracker-axum-http-server -p torrust-tracker-rest-api-protocol -p torrust-tracker-rest-api-runtime-adapter -p torrust-tracker-axum-rest-api-server -p torrust-tracker-client` (stable Rust toolchain)
 - `cargo test --test scrape-protocol-parity` (stable Rust toolchain)
 - `cargo test --workspace` once before each pull request, because the new `SwarmMetadata` field touches many packages (stable Rust toolchain)
 - Pre-push checks
@@ -614,7 +630,8 @@ M2 to M5 use real clients in containers, as the maintainer asked for issue #3205
 | M2  | qBittorrent becomes a partial seed, HTTP tracker | Add the torrent with one file set to "do not download"; wait until the other file is complete; read the packet capture and the tracker log, then scrape | The announces carry `event=paused`; scrape shows the peer in `incomplete` and not in `downloaders` | TODO | section V2 |
 | M3  | qBittorrent becomes a partial seed, UDP tracker | The same with the UDP announce URL | The announces carry event 4; the HTTP scrape of the same torrent shows the same counts as M2 | TODO | section V3 |
 | M4  | Transmission, HTTP and UDP | The same with Transmission, once per protocol. Then read `tracker_stats.downloader_count` over Transmission's RPC | HTTP: `event=paused`, counted as a partial seed, and the RPC shows the tracker's `downloaders`. UDP: an ordinary event, counted as a downloader (the known limit) | TODO | section V4 |
-| M5  | Leaving the state | In the qBittorrent of M2, select the second file again; later let it complete | After selecting: `downloaders` up by one. After completing: `complete` up by one, `incomplete` down by one | TODO | section V5 |
+| M5  | Leaving the state | In the qBittorrent of M2, select the second file again; later let it complete | After selecting: `downloaders` up by one. After completing: `complete` up by one, `incomplete` and `downloaders` down by one | TODO | section V5 |
+| M6  | The gauge follows the state | On a locally run tracker, the announces of M1; read the partial-seed gauge and the `peer_role` gauges from the metrics endpoint. Then announce the HTTP partial seed again with no event, read them again, send `stopped` for the UDP one, and read them once more | The gauge shows 2, then 1, then 0. `peer_role="leecher"` shows 3, then 3, then 2 | TODO | section V6 |
 
 Notes:
 
@@ -666,9 +683,11 @@ Notes:
   A client bug that only shows when the key is present is possible. Mitigation: the capture runs
   both client families against the new reply.
 - **A reader with a strict scrape parser.** rTorrent, aria2 and BiglyBT were not read for this.
-  Mitigation: bencoded dictionaries are read by key; T12 may add one of them to the capture if the
-  maintainer wants; a setting to turn the key off (question 8.1) is the fallback if a real client
-  breaks.
+  This project's own reader is strict: a `torrust-tracker-client` built before T6 fails on every
+  HTTP scrape of a tracker with this feature (question 2). Mitigation: for our client, T6 and a
+  line in the 4.0.0 release notes. For the others, readers usually look keys up by name; T12 may
+  add one of them to the capture if the maintainer wants, and a setting to turn the key off
+  (question 8.1) is the fallback if a real client breaks.
 - **Transmission over UDP is counted as a downloader.** `downloaders` is then too high for swarms
   with Transmission partial seeds on UDP trackers. Mitigation: none in the tracker; documented.
 - **The state rides on the last event (option 1A).** A client that sends `paused` once and then
