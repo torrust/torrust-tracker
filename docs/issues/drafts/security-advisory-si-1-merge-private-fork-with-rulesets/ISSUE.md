@@ -223,6 +223,8 @@ M2 is task T7 and runs before T8 deletes the repository. If the choice is option
 ## Implementation Completion Review
 
 - Retrospective: `Not yet assessed`
+- If the work finds something that changes the plan or is worth reusing, create `implementation-retrospective.md` in this folder from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md`.
+- If not, say in the progress log why no retrospective was needed.
 
 ## References
 
