@@ -50,7 +50,7 @@ F8 is from review 6359006428 (round 4).
 F9 is from review 6367615741 (round 5).
 
 F10 to F21 come from `da2ce7`, review 6388637318 (round 6), which approved the pull request. F21 is in the
-review body and has no thread.
+review body and has no thread. F22 to F25 are from its review 6390621555 (round 7), which also approved.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -75,6 +75,10 @@ review body and has no thread.
 | F19 | review-finding:pr-3297-f19 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F20 | review-finding:pr-3297-f20 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F21 | review-finding:pr-3297-f21 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F22 | review-finding:pr-3297-f22 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F23 | review-finding:pr-3297-f23 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F24 | review-finding:pr-3297-f24 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F25 | review-finding:pr-3297-f25 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -351,6 +355,58 @@ review body and has no thread.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#issuecomment-7804420903
 
+### F22 - One more existing test expects a reply to an invalid connection ID
+
+- PR number: 3297
+- Source review ID: 6390621555
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961652702
+- Concern: A processor test of `udp-server` sends a scrape with connection ID `0` under `strict` and waits for `UdpResponseSent`. It fails once D2 sends no reply, and the list of tests that change did not name it.
+- Solution: The list names it. The test keeps its purpose with a request that has a valid ID and fails later, and a new test checks that an invalid ID publishes `UdpError` and no `UdpResponseSent`.
+- Current-tree verification: Read the test in `packages/udp-server/src/server/processor.rs`: it asserts an error-kind `UdpResponseSent` for that scrape. Read the test strategy of the #3295 spec.
+- Resolution reference: docs(issues): [#3295] record the confirmed limits of D2 and complete the test and ADR changes
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961740489
+
+### F23 - The metrics-disabled target has nothing to wait for
+
+- PR number: 3297
+- Source review ID: 6390621555
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961652711
+- Concern: The round 6 text said that both metrics targets wait for the counter, but the disabled one asserts that the counter does not change, so it could pass before the tracker handled the datagram.
+- Solution: The test strategy says what this target waits for: the `UdpError` event on the bus, then the connection counter after a `connect` to the enabled listener. T4 must show that it fails with the filtering reverted.
+- Current-tree verification: Read `tests/metrics/udp_error_disabled_port_zero.rs`: it compares the counter before and after. Read `packages/udp-server/src/statistics/event/listener.rs`: one loop receives the events and awaits the handling of each before the next. The new form of the test was not written or run.
+- Resolution reference: docs(issues): [#3295] record the confirmed limits of D2 and complete the test and ADR changes
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961740892
+
+### F24 - The form of the ADR changes does not follow the ADR maintenance rule
+
+- PR number: 3297
+- Source review ID: 6390621555
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961652724
+- Concern: The spec asked for dated notes and for a section "marked superseded", which are not the forms of ADR 20261211161701. The `Banned IP` row of the ADR on client error texts was not named.
+- Solution: The scope, T1, T9 and AC8 use the forms of that rule: `Superseded by`, `Partly superseded by` with the replaced parts, and an entry in `## Amendments` with a banner. The `Banned IP` row is named.
+- Current-tree verification: Read the status and patch rules in `.claude/skills/create-adr/SKILL.md`, and the two rows in the table of ADR 20261125175726. Searched the #3295 spec for the old wording: none is left outside the quoted history.
+- Resolution reference: docs(issues): [#3295] record the confirmed limits of D2 and complete the test and ADR changes
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961741231
+
+### F25 - A few documents that describe the ban are still not named
+
+- PR number: 3297
+- Source review ID: 6390621555
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961652731
+- Concern: ADR 20260727000000, two documents on the shutdown process and the index row of the shared-services ADR were not named.
+- Solution: The scope names them. `questions.md` is a resolved record, so it stays as history, and AC5 has resolved question records as an exception.
+- Current-tree verification: Read the ban lines of the four files and the frontmatter of `questions.md` (`status: resolved`). Read the scope and AC5 of the #3295 spec.
+- Resolution reference: docs(issues): [#3295] record the confirmed limits of D2 and complete the test and ADR changes
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961741682
+
 ## Processing Log
 
 - 2026-12-15 19:05 UTC - Started audit for review 6356183280, submitted at 2026-12-15T17:06:38Z. The fixes of F1 to F4 were already in a local commit, not pushed; no reply had been posted.
@@ -363,6 +419,8 @@ review body and has no thread.
 - 2026-12-16 08:57 UTC - The round 5 fix commit is on the pull request. Replied at 08:56:58 UTC (GitHub time), ran the validation script and resolved the thread. A GraphQL fetch afterwards showed all seven threads resolved. The reply URL of F9 is recorded.
 - 2026-12-17 11:24 UTC - Round 6: recorded F10 to F21 from review 6388637318, submitted at 2026-12-17T09:41:25Z. Five rounds of fixes were already done, so the maintainer was asked first; he approved this round on 2026-12-17 in the Claude Code session of issue #3295. The fix is committed; no reply had been posted.
 - 2026-12-17 11:27 UTC - The round 6 fix commit is on the pull request. Replied on the eleven threads between 11:26:35 and 11:26:55 UTC and answered F21 in a conversation comment at 11:26:56 UTC (GitHub times), ran the validation script and resolved the threads. A GraphQL fetch afterwards showed all 18 threads resolved. The reply URLs of F10 to F21 are recorded.
+- 2026-12-17 11:54 UTC - Round 7: recorded F22 to F25 from review 6390621555, submitted at 2026-12-17T11:49:31Z. The maintainer approved this extra round on 2026-12-17 in the Claude Code session of issue #3295. The fix is committed; no reply had been posted.
+- 2026-12-17 11:57 UTC - The round 7 fix commit is on the pull request. Replied on the four threads between 11:56:55 and 11:57:01 UTC (GitHub times), ran the validation script and resolved them. A GraphQL fetch afterwards showed all 22 threads resolved. The reply URLs of F22 to F25 are recorded.
 
 ## Completion Rules
 
