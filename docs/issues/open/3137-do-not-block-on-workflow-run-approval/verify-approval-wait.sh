@@ -24,16 +24,18 @@ awk '
 ' "$skill" > "$work/loop-from-skill.sh"
 [ -s "$work/loop-from-skill.sh" ] || { echo "no wait loop found in $skill" >&2; exit 1; }
 
-# One line of a scenario is one pass of the loop: <head> <checks> <waiting>.
+# One line of a scenario is one pass of the loop: <head> <checks> <waiting> [<state>].
 #   <checks>  none = `gh pr checks` reports no check; true or false = its "ready" answer
 #   <waiting> the answer of `gh run list`: do the runs of the head say `action_required`?
+#   <state>   the state of the pull request; OPEN when the line leaves it out
 # The last line repeats when the loop makes more passes than the scenario has lines.
 # shellcheck disable=SC2329 # called by `gh` below
 field() {
   pass=$(cat "$work/pass")
   lines=$(wc -l < "$work/scenario")
   [ "$pass" -le "$lines" ] || pass=$lines
-  awk -v line="$pass" -v column="$1" 'NR == line { print $column }' "$work/scenario"
+  awk -v line="$pass" -v column="$1" -v default_value="${2:-}" \
+    'NR == line { print (NF >= column ? $column : default_value) }' "$work/scenario"
 }
 
 # shellcheck disable=SC2329 # called by the loop, which is sourced in `run_case`
@@ -44,7 +46,7 @@ gh() {
       echo "$pass" > "$work/pass"
       # A loop that should have ended is stopped here, as a failed `gh` call.
       [ "$pass" -le 20 ] || { echo "the scenario ran past 20 passes" >&2; return 1; }
-      field 1
+      echo "$(field 1) $(field 4 OPEN)"
       ;;
     "pr checks")
       checks=$(field 2)
@@ -130,6 +132,17 @@ aaa false false
 aaa false false
 aaa false false
 aaa true false
+EOF
+
+run_case "the pull request is closed while its runs wait" "aaa" 3 "the pull request is CLOSED" << 'EOF'
+aaa none true
+aaa none true
+aaa none true CLOSED
+EOF
+
+run_case "the pull request is merged while its checks are pending" "" 2 "the pull request is MERGED" << 'EOF'
+aaa false false
+aaa false false MERGED
 EOF
 
 exit "$failed"

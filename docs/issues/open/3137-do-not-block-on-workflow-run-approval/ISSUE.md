@@ -68,7 +68,7 @@ Issue #3137 was opened on 2026-12-02 without a specification. The maintainer dec
 1. **The agent states, it does not ask.** The note about a waiting head commit goes to the contributor the agent works for, as a plain statement that asks for no answer and offers no choice. The skills already use "the contributor" for that person. A contributor who is not a maintainer can pass the note on.
 2. **One note per head commit.** A new push can need a new approval, so a new head commit can get a new note. The same head commit never gets a second one.
 3. **Time for a maintainer's automation, without a number in the prose.** The prose says "a few minutes". The loop needs a number, so it takes it from a variable the contributor sets (`grace`, counted in passes of the loop), with a comment that says what it is for. See the first resolved question below.
-4. **The loop still ends to let the agent write the note, once per head commit.** In a harness that tells the agent when a background command exits, the exit is what makes the agent write the note. The agent then starts the loop again with that head commit named in a variable (`noted`), and the loop no longer ends for the approval of that commit: it waits until the workflow checks finish, a new head commit waits past the grace time, or a `gh` call fails.
+4. **The loop still ends to let the agent write the note, once per head commit.** In a harness that tells the agent when a background command exits, the exit is what makes the agent write the note. The agent then starts the loop again with that head commit named in a variable (`noted`), and the loop no longer ends for the approval of that commit: it waits until the workflow checks finish, a new head commit waits past the grace time, the pull request is closed or merged, or a `gh` call fails.
 5. **Unchanged rules stay in the text.** Waiting for approval is not a failure, does not count toward the check limit, and is never worked around with an empty commit or a re-run. Batching fixes into one push stays recommended.
 6. **Both skills get a new minor version** (`watch-pull-request-checks` 1.1 to 1.2, `wait-for-pr-review` 1.5 to 1.6), because the behavior they describe changes.
 
@@ -82,14 +82,27 @@ The implementation may adjust wording and wrapping to fit each file. The meaning
 
 ### `watch-pull-request-checks`, the wait loop
 
-The sentence that introduces the loop says when it ends: when at least one workflow check exists and none is pending, or when the runs of a head commit that you have not told the contributor about still wait for approval after the grace time, or when a `gh` call fails.
+The sentence that introduces the loop says when it ends: when at least one workflow check exists and none is pending, or when the runs of a head commit that you have not told the contributor about still wait for approval after the grace time, or when the pull request is closed or merged, or when a `gh` call fails.
 
-The loop gets two variables before `while`, and its approval test changes. The rest of the loop stays as it is:
+The loop gets two variables before `while`, its approval test changes, and it reads the state of the pull request with the head. The rest of the loop stays as it is. (The state test was added at review, see the progress log.)
 
 ```sh
 noted=""   # the head commit you already told the contributor about, if any
 grace=<N>  # passes to wait before telling: time for a maintainer's own automation
 seen_head=""; seen=0
+```
+
+```sh
+  view=$(gh pr view <PR> --repo torrust/torrust-tracker --json headRefOid,state \
+    --jq '"\(.headRefOid) \(.state)"') \
+    || { echo "gh pr view failed; see its error above" >&2; break; }
+  head=${view% *}; state=${view#* }
+```
+
+and, after the line that ends the loop when the checks finished:
+
+```sh
+  [ "$state" = OPEN ] || { echo "the pull request is $state"; break; }
 ```
 
 ```sh
@@ -197,7 +210,7 @@ Use a Conventional Commit message with the narrow affected scope, for example `d
 
 - [ ] AC1: Neither skill tells an agent to ask a maintainer, or anyone, for the approval of workflow runs, or to wait for an answer before it goes on.
 - [ ] AC2: Both skills say that a maintainer approves the runs and the author cannot, that the agent keeps waiting for checks and reviews, and that it tells the contributor once per head commit, after a few minutes, which commit waits.
-- [ ] AC3: The wait loop does not end for approval before the grace time, ends for it at most once per head commit, and, started again with `noted` set to that commit, waits until the workflow checks finish.
+- [ ] AC3: The wait loop does not end for approval before the grace time, ends for it at most once per head commit, and, started again with `noted` set to that commit, waits until the workflow checks finish or the pull request is closed or merged.
 - [ ] AC4: The text still says that waiting for approval is not a failure, does not count toward the check limit, and is not worked around with an empty commit or a re-run.
 - [ ] AC5: The changed text names only the contributor and the maintainer roles: no tool, account or length of time that belongs to one maintainer's setup.
 - [ ] `linter all` exits with code `0`
@@ -221,7 +234,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID  | Scenario                                    | Human-oriented command/steps                                                                                                                                                                             | Expected Result                                                                                                                                         | Status | Evidence                                     |
 | --- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
 | M1  | The loop on a real fork pull request        | Copy the loop from the changed skill and run it on the implementation pull request of this issue, which comes from a fork, right after the push; if it ends for approval, run it again with `noted` set. | It does not end for approval before the grace time; with `noted` set it ends with `workflow checks finished` after the runs are approved and finish.     | DONE   | `manual-verification-evidence.md` section V1 |
-| M2  | Every branch of the approval test           | Run the disposable script below, which drives the loop copied from the skill with fixed answers in place of the `gh` calls.                                                                              | Approval before the grace time: no exit. Still waiting after it: one exit that names the head. `noted` set: no exit for it. New head: the count restarts. | DONE   | `manual-verification-evidence.md` section V2 |
+| M2  | Every branch of the approval test           | Run the disposable script below, which drives the loop copied from the skill with fixed answers in place of the `gh` calls.                                                                              | Approval before the grace time: no exit. Still waiting after it: one exit that names the head. `noted` set: no exit for it. New head: the count restarts. Checks pending and no run waiting: no exit. Pull request closed or merged: one exit that names the state. | DONE   | `manual-verification-evidence.md` section V2 |
 | M3  | No "ask and wait" is left                   | `grep -n -i -E 'ask (for it\|a maintainer)\|once they (start\|approve)' .claude/skills/watch-pull-request-checks/SKILL.md .claude/skills/wait-for-pr-review/SKILL.md`, then read both changed sections.     | No line about run approval matches; the sections read as the proposed text.                                                                             | DONE   | `manual-verification-evidence.md` section V3 |
 | M4  | The wording is generic                      | Read the changed lines of the diff for a tool name, an account name or a length of time.                                                                                                                 | None is found; only "contributor", "maintainer" and "a few minutes" appear.                                                                             | DONE   | `manual-verification-evidence.md` section V4 |
 

@@ -76,8 +76,8 @@ for a slow review service after CI has finished, and its exit code counts a fail
 check as a failure. To wait for the workflow checks alone, poll them instead. The loop spends no
 tokens. It ends when at least one workflow check exists and none is pending, or when the workflow
 runs of a head commit that you have not told the contributor about still wait for a maintainer's
-approval after the grace time (see [When Checks Never Start](#when-checks-never-start)), or when a
-`gh` call fails:
+approval after the grace time (see [When Checks Never Start](#when-checks-never-start)), or when the
+pull request is closed or merged, or when a `gh` call fails:
 
 ```sh
 mkdir -p .tmp
@@ -86,8 +86,10 @@ grace=<N>  # passes to wait before telling: time for a maintainer's own automati
 seen_head=""; seen=0
 while :; do
   # Read the head on every pass, so both commands below look at the same commit even after a push.
-  head=$(gh pr view <PR> --repo torrust/torrust-tracker --json headRefOid --jq .headRefOid) \
+  view=$(gh pr view <PR> --repo torrust/torrust-tracker --json headRefOid,state \
+    --jq '"\(.headRefOid) \(.state)"') \
     || { echo "gh pr view failed; see its error above" >&2; break; }
+  head=${view% *}; state=${view#* }
   if ! ready=$(gh pr checks <PR> --repo torrust/torrust-tracker --json bucket,workflow \
     --jq '[.[] | select(.workflow != "")] | length > 0 and all(.bucket != "pending")' \
     2> .tmp/pr-checks-error.txt); then
@@ -96,6 +98,7 @@ while :; do
     ready=false   # no check exists yet: see whether the runs wait for approval
   fi
   [ "$ready" = true ] && { echo "workflow checks finished"; break; }
+  [ "$state" = OPEN ] || { echo "the pull request is $state"; break; }
   waiting=$(gh run list --repo torrust/torrust-tracker --commit "$head" --json conclusion \
     --jq 'any(.[]; .conclusion == "action_required")') \
     || { echo "gh run list failed; see its error above" >&2; break; }
@@ -109,7 +112,7 @@ while :; do
 done > .tmp/pr-checks-wait.txt 2>&1
 ```
 
-Read the last line of the file when the loop exits. With `--json`, `gh pr checks` exits `0` whether
+Read the last line of the file when the loop exits; if it says the pull request is closed or merged, there is nothing left to wait for. With `--json`, `gh pr checks` exits `0` whether
 the checks pass, fail or are pending. It exits non-zero with `no checks reported on the '<branch>'
 branch` when the head has no check at all, which the loop treats as "not yet"; any other non-zero
 exit is a real error, such as an expired login, denied access or a network failure. The loop then stops and keeps the error instead of retrying
