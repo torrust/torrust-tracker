@@ -123,7 +123,8 @@ runs: it first waits `grace` passes for the same head commit, and a new head com
 again. Set `grace` to a few passes; the loop makes one pass a minute. When the loop ends because the
 runs wait for approval, tell the contributor as "When Checks Never Start" says, set `noted` to that
 head commit and run the loop again at once: it then keeps waiting for that commit until its checks
-finish. So the loop ends for approval at most once per head commit.
+finish. So the loop ends for approval at most once per head commit, unless the branch goes back to
+a commit that is no longer in `noted`.
 
 Then decide with the workflow checks alone, and list the review-service check runs that were left
 out, for the report:
