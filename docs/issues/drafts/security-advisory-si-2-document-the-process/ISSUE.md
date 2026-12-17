@@ -79,7 +79,7 @@ For each step the document says who does it, what must be true before it starts,
 6. **Check on other platforms.** When local checks are not enough, use a private repository that the maintainer creates or approves. What to run there, which triggered workflows to cancel, the cost of hosted minutes, and which log lines to keep before it is deleted.
 7. **Choose the disclosure path.** The existing paths, plus the public pull request merged at once. For each: when it fits, how long the fix is public before users are told, and who decides.
 8. **Merge.** The result of SI-1. Until it exists, the fallback, for the findings that Q4 allows: when everything is ready, including the advisory text, the contributor opens the public pull request, the maintainer merges it with the normal merge tool, and publication follows. What to check on `develop` afterwards, because public CI runs on the fix for the first time.
-9. **Publish.** With a release: the patched version. Without one: the patched version stays empty and the description names the fixing commit on `develop`. The document states the cost of the second: Dependabot may alert users who have no fixed version to move to. Credit and CVE follow the existing rules. Publication deletes the private fork, so a checklist of what to save comes before it.
+9. **Publish.** With a release: the patched version. Without one, for the findings that Q4 allows: the patched version stays empty and the description names the fixing commit on `develop`. The document states the cost of the second: Dependabot may alert users who have no fixed version to move to. Credit and CVE follow the existing rules. Publication deletes the private fork, so a checklist of what to save comes before it.
 10. **Close out.** The handled-report record, the specification moved to its final place without confidentiality notes, the test repository deleted, the reporter told, and the lessons brought back to the document.
 
 A short table of roles and steps comes first, so that a reader sees who acts at each point. The document also says what to do if the finding becomes public before the fix is ready.
@@ -98,7 +98,7 @@ One question is open, for the maintainer to answer before T3:
 
 | ID | Question | Proposal |
 | --- | --- | --- |
-| Q4 | Which findings does the fallback of step 8 cover? Today `docs/security/vulnerability-remediation.md` accepts a public pull request as disclosure only for low-severity hardening gaps with no demonstrated exploit, and keeps an exploitable finding private until the release | Also exploitable findings, but only when the private merge is not possible, the advisory text is ready, and the maintainer decides it for that case. The existing rule is changed in the same pull request |
+| Q4 | Which findings may become public before a release, through the fallback of step 8 or the publication without a release of step 9? Today `docs/security/vulnerability-remediation.md` accepts a public pull request as disclosure only for low-severity hardening gaps with no demonstrated exploit, and keeps an exploitable finding private until the fix is released. The EPIC's D5 allows publication without a release, but does not say whether that includes exploitable findings | Also exploitable findings, when the advisory text is ready and the maintainer decides it for that case. The fallback also needs that the private merge is not possible. The existing rule is changed in the same pull request |
 
 Until Q4 is answered, the existing rule applies without change.
 
@@ -169,7 +169,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [ ] AC1: `docs/security/vulnerability-remediation.md` covers the ten steps, each with its role, its precondition and its result.
 - [ ] AC2: The document says what a contributor without access to the advisory does and does not do, and why the account is not invited.
 - [ ] AC3: The merge step gives, for every kind of finding, exploitable ones included, a permitted path that works with the rulesets in force and disables none.
-- [ ] AC4: The publication step covers publishing with and without a release, and has a checklist of what to save first.
+- [ ] AC4: The publication step covers publishing with and without a release, says which findings may use each, agrees with the disclosure paths of the same document, and has a checklist of what to save first.
 - [ ] AC5: `SECURITY.md` names exactly the channels that are open, and the root `AGENTS.md` does not contradict it.
 - [ ] AC6: No step is described in two places; other documents and the skill link to it.
 - [ ] AC7: No changed file names or hints at a specific advisory, or refers to a personal environment.
