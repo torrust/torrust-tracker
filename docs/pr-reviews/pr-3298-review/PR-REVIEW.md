@@ -50,6 +50,8 @@ Review 6389323500 of `coderabbitai[bot]` (`COMMENTED`, round 3) holds one findin
 
 Review 6389802706 of `da2ce7` (`APPROVED`, round 4) holds seven inline findings (F11 to F17) and two nits in its body about the pull request description (F18 and F19, no thread: `NON_RESOLVABLE`). CodeRabbit's analysis comments on the threads of F8 and F10 (reviews 6389383098 and 6389435929) hold no finding and have no row.
 
+Review 6390155356 of `coderabbitai[bot]` (`COMMENTED`, round 5) holds one finding, recorded as F20.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3298-f1 | da2ce7 | Major | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -71,6 +73,7 @@ Review 6389802706 of `da2ce7` (`APPROVED`, round 4) holds seven inline findings 
 | F17 | review-finding:pr-3298-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3298-f18 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F19 | review-finding:pr-3298-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F20 | review-finding:pr-3298-f20 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -321,6 +324,19 @@ Review 6389802706 of `da2ce7` (`APPROVED`, round 4) holds seven inline findings 
 - Follow-up PR URL: N/A
 - Reply URL: N/A
 
+### F20 - Scan the full range claimed by F18
+
+- PR number: 3298
+- Source review ID: 6390155356
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4961323816
+- Concern: The verification of F18 claimed a scan of the description for hexadecimal tokens of seven or more characters, but its expression matched exactly nine, so a token of seven, eight or ten characters would have passed.
+- Solution: Repeated the scan with the range seven to forty (the range of the id check of the `open-pull-request` skill) and corrected the F18 entry to say so, including that the first pattern was wrong. Swept the audit and the specification files for the same pattern: no other match.
+- Current-tree verification: Ran `gh-bot pr view 3298 --json body --jq .body | grep -n -E '\b[0-9a-f]{7,40}\b'`: no output (exit 1). `grep -n -F` for the nine-character pattern over the audit record and the specification folder matches nothing after the fix.
+- Resolution reference: docs(pr-reviews): [#3137] scan the description for the full range of commit ids
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-17 09:55 UTC - Started audit for review 6388659170 of da2ce7 (on the head whose commit subject is `docs(issues): [#3137] record the run of the wait loop on the implementation pull request`, reported by the poller at 2026-12-17 09:42 UTC). The seven fixes are committed locally, one signed commit per finding, and nothing is pushed or replied to yet. Thread state stays `OPEN` until each thread has its reply and is resolved.
@@ -335,6 +351,7 @@ Review 6389802706 of `da2ce7` (`APPROVED`, round 4) holds seven inline findings 
 - 2026-12-17 11:03 UTC - Correction 4 (review finding F15): the entries of 09:55 and 10:12 of this log, and of 09:56 and 10:12 of the progress log of the specification, were rewritten in place (the id of the first reviewed head became its subject) and not restored, against the footer of this record. The id rule of the `open-pull-request` skill and the footer cannot both hold here, because restoring the entries would bring the id back. Which rule gives way is the maintainer's call. My statements that the change keeps the append-only rule, in the text of F10 and in my two replies on the threads of F8 to F10, were wrong; the replies are edited and this entry replaces the claim.
 - 2026-12-17 11:07 UTC - Round 4: review 6389802706 of da2ce7 (`APPROVED`, reported by the poller at 2026-12-17 10:57 UTC) holds F11 to F19; all are fixed in signed commits (F18 and F19 in the pull request description), not yet pushed or replied to. The comments of CodeRabbit of 10:29 and 10:33 UTC (reviews 6389383098 and 6389435929) are analysis logs on the threads of F8 and F10 with no finding; I replied once, on the thread of F8 and F9, and they have no row. Thread state stays `OPEN` until each thread has its reply.
 - 2026-12-17 11:11 UTC - Round 4 pushed (head subject `docs(pr-reviews): [#3137] record the fourth review round of the run approval pull request`), corrected the description (F18 and F19) and answered both in one pull-request conversation response, replied on the seven threads (F11 to F17), resolved them as the PR author and recorded the URLs; the GraphQL fetch after that shows all threads resolved. da2ce7 wrote an `ACK` on the previous head at 2026-12-17 10:57 UTC, and this push made it stale.
+- 2026-12-17 11:22 UTC - Round 5: review 6390155356 of `coderabbitai[bot]` (reported by the poller at 2026-12-17 11:20 UTC) holds F20; it is fixed in a signed commit, not yet pushed or replied to. This is the fifth round of fixes; a sixth needs the maintainer's word. Thread state stays `OPEN` until it has its reply.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
