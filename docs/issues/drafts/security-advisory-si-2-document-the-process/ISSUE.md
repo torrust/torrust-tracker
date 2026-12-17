@@ -38,7 +38,7 @@ semantic-links:
 
 ## Background
 
-The document covers confidentiality, triage, disclosure paths, credit and the public record. These rules stay. What it does not cover:
+The document covers confidentiality, triage, disclosure paths, credit and the public record. These rules stay, unless the answer to Q4 changes the one on disclosure paths. What it does not cover:
 
 | Step | Gap |
 | --- | --- |
@@ -78,7 +78,7 @@ For each step the document says who does it, what must be true before it starts,
 5. **Review privately.** Who is invited, how the contributor receives the findings and answers them, and how the review and the maintainer's approval of one exact commit are recorded outside the fork.
 6. **Check on other platforms.** When local checks are not enough, use a private repository that the maintainer creates or approves. What to run there, which triggered workflows to cancel, the cost of hosted minutes, and which log lines to keep before it is deleted.
 7. **Choose the disclosure path.** The existing paths, plus the public pull request merged at once. For each: when it fits, how long the fix is public before users are told, and who decides.
-8. **Merge.** The result of SI-1. Until it exists, the fallback: when everything is ready, including the advisory text, the contributor opens the public pull request, the maintainer merges it with the normal merge tool, and publication follows. What to check on `develop` afterwards, because public CI runs on the fix for the first time.
+8. **Merge.** The result of SI-1. Until it exists, the fallback, for the findings that Q4 allows: when everything is ready, including the advisory text, the contributor opens the public pull request, the maintainer merges it with the normal merge tool, and publication follows. What to check on `develop` afterwards, because public CI runs on the fix for the first time.
 9. **Publish.** With a release: the patched version. Without one: the patched version stays empty and the description names the fixing commit on `develop`. The document states the cost of the second: Dependabot may alert users who have no fixed version to move to. Credit and CVE follow the existing rules. Publication deletes the private fork, so a checklist of what to save comes before it.
 10. **Close out.** The handled-report record, the specification moved to its final place without confidentiality notes, the test repository deleted, the reporter told, and the lessons brought back to the document.
 
@@ -94,10 +94,18 @@ The maintainer accepted the three proposals of this specification on 2026-12-16,
 | Q2 | Should `SECURITY.md` offer GitHub's private report form next to the email address? | Yes. It is already enabled, and a report there is already an advisory, so nothing is copied by hand. The rejected alternative was to turn it off |
 | Q3 | Must the maintainer's approval of a private fix use the `ACK <hash>` form? | Yes, recorded in the private case record, so that the approval names one exact commit as in a public pull request |
 
+One question is open, for the maintainer to answer before T3:
+
+| ID | Question | Proposal |
+| --- | --- | --- |
+| Q4 | Which findings does the fallback of step 8 cover? Today `docs/security/vulnerability-remediation.md` accepts a public pull request as disclosure only for low-severity hardening gaps with no demonstrated exploit, and keeps an exploitable finding private until the release | Also exploitable findings, but only when the private merge is not possible, the advisory text is ready, and the maintainer decides it for that case. The existing rule is changed in the same pull request |
+
+Until Q4 is answered, the existing rule applies without change.
+
 ## Architectural Decisions
 
 - Related ADRs: the one SI-1 creates for the merge.
-- ADRs to create: None known. If the decisions Q1 to Q3 change a repository-wide rule, record it in an ADR.
+- ADRs to create: None known. If the decisions Q1 to Q4 change a repository-wide rule, record it in an ADR.
 
 ## Design and Ownership Review
 
@@ -117,9 +125,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | DONE | Get the answers to the open questions | Recorded in Maintainer Decisions on 2026-12-16 |
+| T1 | IN_PROGRESS | Get the answers to the open questions | Q1 to Q3 are answered. Q4 is open |
 | T2 | TODO | Write the roles table and steps 1 to 7 | No dependency on SI-1. Each statement about GitHub is marked as tested or as taken from its documentation, with a date |
-| T3 | TODO | Write steps 8 to 10 | Step 8 uses SI-1's result if it exists, or the fallback with a pointer to SI-1 |
+| T3 | TODO | Write steps 8 to 10 | Step 8 uses SI-1's result if it exists, or the fallback with a pointer to SI-1. The fallback covers the findings that Q4 allows. Depends on T1 |
 | T4 | TODO | Align `SECURITY.md`, the root `AGENTS.md` and the related documents | No two documents give different instructions. `SECURITY.md` offers the private report form next to the email address (Q2). Depends on T3 |
 | T5 | TODO | Write the skill and its index entry | Decided in Q1. Depends on T3 |
 | T6 | TODO | Walk through the document | Scenarios M1 to M3. Depends on T4 and T5 |

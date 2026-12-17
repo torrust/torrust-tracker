@@ -95,7 +95,7 @@ More sub-issues are added when a case shows a gap that these two do not cover.
 
 The order is by risk: SI-1 answers the question nobody can answer from the documentation, and SI-2 writes down the rest. They can run in parallel, because SI-2 documents the known fallback (a public pull request merged at once) until SI-1 has a result.
 
-A real case that arrives before the EPIC is complete does not wait for it. It follows the current `vulnerability-remediation.md` and the fallback.
+A real case that arrives before the EPIC is complete does not wait for it. It follows the current `vulnerability-remediation.md`, and uses the fallback only where that document accepts a public pull request as disclosure, until the maintainer answers Q4 of SI-2.
 
 For each subissue implementation in this EPIC, the default completion policy is:
 
