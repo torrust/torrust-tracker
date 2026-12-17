@@ -78,7 +78,7 @@ For each step the document says who does it, what must be true before it starts,
 5. **Review privately.** Who is invited, how the contributor receives the findings and answers them, and how the review and the maintainer's approval of one exact commit are recorded outside the fork.
 6. **Check on other platforms.** When local checks are not enough, use a private repository that the maintainer creates or approves. What to run there, which triggered workflows to cancel, the cost of hosted minutes, and which log lines to keep before it is deleted.
 7. **Choose the disclosure path.** The existing paths, plus the public pull request merged at once. For each: when it fits, how long the fix is public before users are told, and who decides.
-8. **Merge.** The result of SI-1. Until it exists, the fallback, for the findings that Q4 allows: when everything is ready, including the advisory text, the contributor opens the public pull request, the maintainer merges it with the normal merge tool, and publication follows. What to check on `develop` afterwards, because public CI runs on the fix for the first time.
+8. **Merge.** The result of SI-1. Until it exists, the fallback, for the findings that Q4 allows: when everything is ready, including the advisory text, the contributor opens the public pull request, the maintainer merges it with the normal merge tool, and publication follows. Public CI runs on the fix for the first time on that pull request, so the fix is public while the checks run. The step says which checks to wait for, and what to check on `develop` afterwards.
 9. **Publish.** With a release: the patched version. Without one, for the findings that Q4 allows: the patched version stays empty and the description names the fixing commit on `develop`. The document states the cost of the second: Dependabot may alert users who have no fixed version to move to. Credit and CVE follow the existing rules. Publication deletes the private fork, so a checklist of what to save comes before it.
 10. **Close out.** The handled-report record, the specification moved to its final place without confidentiality notes, the test repository deleted, the reporter told, and the lessons brought back to the document.
 
@@ -210,7 +210,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 - **The steps have had little use in practice.** Mitigation: the document marks what was tested, and the EPIC's second phase confirms it with a real case.
 - **The document grows too long to use under pressure.** Mitigation: the roles table comes first, and each step has the same short form. If it still does not fit, move the GitHub mechanics to a linked document, with no step in both.
-- **The fallback makes the fix public before the advisory.** Mitigation: the document says so, and asks for the advisory text to be ready before the pull request opens, so that the gap is only the merge.
+- **The fallback makes the fix public before the advisory.** Mitigation: the document says so, and asks for the advisory text to be ready before the pull request opens, so that the gap is no longer than the pull request's checks, the merge and the publication.
 
 ## Implementation Completion Review
 
