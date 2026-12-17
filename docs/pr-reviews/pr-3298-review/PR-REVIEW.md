@@ -44,6 +44,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 Review 6388659170 of da2ce7 (`CHANGES_REQUESTED`, on the head whose commit subject is `docs(issues): [#3137] record the run of the wait loop on the implementation pull request`) holds seven findings, each in its own inline thread; its body is a summary with no actionable assertion, so no finding row comes from it. Review 6356105278 of `claude[bot]` has no row either, for its content: its body only says that the automated review is disabled for a pull request from a fork and that a maintainer can comment to run a one-time review, and it has no inline comment (read on 2026-12-17).
 
+Review 6389093902 of `coderabbitai[bot]` (`COMMENTED`, round 2) holds two findings in one inline comment, recorded as F8 and F9 with one reply each.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3298-f1 | da2ce7 | Major | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -53,6 +55,8 @@ Review 6388659170 of da2ce7 (`CHANGES_REQUESTED`, on the head whose commit subje
 | F5 | review-finding:pr-3298-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3298-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3298-f7 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3298-f8 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | OPEN |
+| F9 | review-finding:pr-3298-f9 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -147,12 +151,39 @@ Review 6388659170 of da2ce7 (`CHANGES_REQUESTED`, on the head whose commit subje
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4960336766
 
+### F8 - Replace the PR-branch commit ID with its subject
+
+- PR number: 3298
+- Source review ID: 6389093902
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4960462455
+- Concern: The opening paragraph of Findings (line 45) and the start entry of the Processing Log (line 152) named the head commit of review 6388659170 by its id; a rebase can invalidate an id and the repository rule is that no durable reference cites a PR-branch commit by id.
+- Solution: The opening paragraph now cites the head by its Conventional Commit subject. The start entry of the log is a log entry and stays as written; the log gets a dated correction (Correction 1) and the progress log of the specification got the same, because its entry of the first review round had the same id. The two correction entries name the id once, to say what was wrong, as the correction of PR 3291 did.
+- Current-tree verification: `git grep -n -E '76989ef' -- docs .claude` matches only the two entries that were corrected and the two corrections that name the id; the opening paragraph holds none (read at line 45).
+- Resolution reference: docs(pr-reviews): [#3137] cite the head commit of the first review by its subject
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F9 - Use the review content to decide whether to record a finding
+
+- PR number: 3298
+- Source review ID: 6389093902
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4960462455
+- Concern: The audit gave the account of review 6356105278 (not a listed reviewer) as the reason it has no finding row, although the workflow processes every author; the reason must be the content, or a later audit could skip actionable feedback. The body of review 6388659170 should state that it has no actionable assertion.
+- Solution: Read review 6356105278 (a notice that the automated review is disabled for pull requests from a fork, and no inline comment) and stated that content as the reason. The opening paragraph now also says the body of review 6388659170 has no actionable assertion. The maintainer's instruction for this session not to process reviews from unlisted accounts is separate; it was reported to him on 2026-12-15.
+- Current-tree verification: Ran `gh-bot api repos/torrust/torrust-tracker/pulls/3298/reviews/6356105278` and its `/comments`: the body is the notice, the comment list is empty. Read the paragraph at line 45 of this file after the edit.
+- Resolution reference: docs(pr-reviews): [#3137] give the content of each review as the reason it has no finding row
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-17 09:55 UTC - Started audit for review 6388659170 of da2ce7 (head `76989ef84`, reported by the poller at 2026-12-17 09:42 UTC). The seven fixes are committed locally, one signed commit per finding, and nothing is pushed or replied to yet. Thread state stays `OPEN` until each thread has its reply and is resolved.
 - 2026-12-17 10:00 UTC - Pushed the fixes and the audit (head subject `docs(issues): [#3137] log the first review round and correct the sentence count`), corrected the pull request description (four sentences; a section on this round), replied on the seven threads (F1 to F7), resolved them as the PR author (`viewerCanResolve` was true) and recorded the reply URLs; the GraphQL fetch after that shows 7 of 7 threads resolved.
 - 2026-12-17 10:12 UTC - Correction 1: the start entry of this log and the opening paragraph of Findings named the head commit of review 6388659170 by its id (`76989ef84`), and the progress log of the specification did the same in its entry of the first review round. Commit ids of this branch can change after a rebase; the head is `docs(issues): [#3137] record the run of the wait loop on the implementation pull request`. The opening paragraph is fixed in place; the log entries stay as written and this entry and a correction in the specification log name the change (review finding F8).
 - 2026-12-17 10:13 UTC - Correction 2: the opening paragraph of Findings gave the account of review 6356105278 as the reason it has no row; the workflow processes every author, so the reason is its content (a notice with no actionable assertion), which the paragraph now states. The maintainer's instruction for the session not to process reviews from accounts outside his list is a separate matter and was reported to him on 2026-12-15 (review finding F9).
+- 2026-12-17 10:14 UTC - Round 2: review 6389093902 of `coderabbitai[bot]` (reported by the poller at 2026-12-17 10:10 UTC) holds F8 and F9 in one comment; both are fixed in signed commits, not yet pushed or replied to. Thread state stays `OPEN` until each has its reply.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
