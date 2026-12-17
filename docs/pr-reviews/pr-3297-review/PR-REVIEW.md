@@ -42,12 +42,15 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-All rows come from CodeRabbit (`coderabbitai[bot]`). F1 to F4 are from review 6356183280. F2 and F3 are two separate
+F1 to F9 come from CodeRabbit (`coderabbitai[bot]`). F1 to F4 are from review 6356183280. F2 and F3 are two separate
 findings in one inline thread, so they share a source URL and a reply. F5 and F6 are from its review
 6358358388 (round 2). F7 raises F2 again, in a follow-up comment on the same thread (review
 6358438603, round 3), so its source URL is the review.
 F8 is from review 6359006428 (round 4).
 F9 is from review 6367615741 (round 5).
+
+F10 to F21 come from `da2ce7`, review 6388637318 (round 6), which approved the pull request. F21 is in the
+review body and has no thread.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -60,6 +63,18 @@ F9 is from review 6367615741 (round 5).
 | F7 | review-finding:pr-3297-f7 | coderabbitai[bot] | Minor (inferred) | correctness | RE_RAISE_OF:F2 | FIXED | RESOLVED |
 | F8 | review-finding:pr-3297-f8 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3297-f9 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3297-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3297-f11 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3297-f12 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3297-f13 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3297-f14 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3297-f15 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3297-f16 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3297-f17 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3297-f18 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3297-f19 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3297-f20 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F21 | review-finding:pr-3297-f21 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -180,6 +195,162 @@ F9 is from review 6367615741 (round 5).
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4943097726
 
+### F10 - An accepted ADR still requires the reply that D2 removes
+
+- PR number: 3297
+- Source review ID: 6388637318
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4960096140
+- Concern: Section 6 of `docs/adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md` and its table of replies require the connection-ID error text, and the spec did not name that ADR or the contract test that pins the text.
+- Solution: The design text, the related ADRs, T1 and AC8 of the #3295 spec name the ADR and have T1 mark that part as superseded. The test strategy names the contract test and says what it becomes.
+- Current-tree verification: Read section 6 and the connection-cookie row of the table in that ADR: both give the text. Read the contract test in `packages/udp-server/tests/server/contract.rs`: it asserts the text. Read the places named above in the #3295 spec.
+- Resolution reference: docs(issues): [#3295] complete the plan for the ADR, tests, wiring and documents that the ban removal changes
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961387898
+
+### F11 - T5 cannot be committed before T6
+
+- PR number: 3297
+- Source review ID: 6388637318
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4960096151
+- Concern: The application imports the ban types, so the workspace does not compile with T5 alone. T4 did not list the existing tests that expect a reply to an invalid connection ID, among them two metrics tests that must be kept.
+- Solution: T5 and T6 are one commit in the tasks, the strategy text and the commit points. The test strategy lists the tests that change in T4, and keeps the two metrics targets.
+- Current-tree verification: Read the imports in `src/bootstrap/jobs/udp_tracker_server.rs` and the `ban_service` field in `src/container.rs`; the pre-commit hook has the step `cargo test --doc --workspace`. Read `tests/common/udp_requests.rs`: the helpers expect a reply. The compile failure itself was not run.
+- Resolution reference: docs(issues): [#3295] complete the plan for the ADR, tests, wiring and documents that the ban removal changes
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961388220
+
+### F12 - AC5 cannot be met as written
+
+- PR number: 3297
+- Source review ID: 6388637318
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4960096160
+- Concern: AC5 allowed no ban setting in the code or the documentation, but the frozen v2 schema keeps its key and AC6 needs the migration guide to name the removed keys.
+- Solution: AC5 lists the v2 schema, the migration guide and the rejection test as exceptions, and the scope says that the v2 schema keeps its key.
+- Current-tree verification: Read `packages/configuration/src/v2_0_0/udp_tracker.rs`: it has `max_connection_id_errors_per_ip`. Read AC5, AC6 and the In Scope list of the #3295 spec.
+- Resolution reference: docs(issues): [#3295] complete the plan for the ADR, tests, wiring and documents that the ban removal changes
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961388617
+
+### F13 - The documentation list misses places that the removal makes wrong
+
+- PR number: 3297
+- Source review ID: 6388637318
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4960096169
+- Concern: The scope did not name the `manual-torrent-cleanup-e2e` skill, six documents, two ADRs and two parts of EPIC #2411 that describe the ban or set its keys.
+- Solution: The scope names all of them, and others that a search for the ban found: three `AGENTS.md` files, the `write-unit-test` skill, a testing pattern and the shutdown ADR. T7 covers the skill configuration, and T9 ends with a search of the whole tree.
+- Current-tree verification: Searched the tracked Markdown files for the ban and its keys, and read the matching lines: each named document has one. Read ADR 20261215153316 on `develop`, which is not in this branch. Read the scope, T7, T9 and AC9 in the #3295 spec.
+- Resolution reference: docs(issues): [#3295] complete the plan for the ADR, tests, wiring and documents that the ban removal changes
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961388917
+
+### F14 - The cost of an invalid connection ID is understated
+
+- PR number: 3297
+- Source review ID: 6388637318
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4960096183
+- Concern: The spec counted one statistics event for a request with an invalid ID. The tracker publishes four, and three are left after D2.
+- Solution: The background section names the four events and says which three are left, and the risk says three.
+- Current-tree verification: Read where the events are sent: `UdpRequestReceived` in `packages/udp-server/src/server/launcher.rs`, `UdpRequestAccepted` and `UdpError` in the announce and scrape handlers, `UdpResponseSent` in `packages/udp-server/src/server/processor.rs`. The statistics handlers have a module for each.
+- Resolution reference: docs(issues): [#3295] complete the plan for the ADR, tests, wiring and documents that the ban removal changes
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961389233
+
+### F15 - A conforming client is affected after a tracker restart
+
+- PR number: 3297
+- Source review ID: 6388637318
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4960096193
+- Concern: The spec said that a conforming client is not affected by D2, but the cookie key is random for each process, so every ID issued before a restart is invalid.
+- Solution: The consequence of D2 and the risks describe the restart.
+- Current-tree verification: Read `packages/udp-core/src/container.rs`: it builds the cipher with `CookieCipher::random()`. Read both places in the #3295 spec.
+- Resolution reference: docs(issues): [#3295] complete the plan for the ADR, tests, wiring and documents that the ban removal changes
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961389672
+
+### F16 - The recorded decisions do not say where they were given
+
+- PR number: 3297
+- Source review ID: 6388637318
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4960096201
+- Concern: The entries for D2, D5, the parent EPIC and the approval gave only a date, and the D2 cell attributed to the maintainer two limits that were added during the review.
+- Solution: A dated log entry says where each decision was given. The D2 cell and that entry say that the maintainer has not confirmed the two limits yet.
+- Current-tree verification: Read the D2 cell, the text above the decision table and the log entry in the #3295 spec.
+- Resolution reference: docs(issues): [#3295] complete the plan for the ADR, tests, wiring and documents that the ban removal changes
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961390083
+
+### F17 - Analysis presented as part of the cited observation
+
+- PR number: 3297
+- Source review ID: 6388637318
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4960096211
+- Concern: The list introduced as the observation of `da2ce7` also held the analysis of the spec, and one of the three directions that the observation names was not weighed.
+- Solution: The background section separates the observation from the analysis and weighs the three directions. T1 and AC8 require the ADR to do so.
+- Current-tree verification: Read the comment https://github.com/torrust/torrust-tracker/pull/3236#issuecomment-7631029067 and the section "What is wrong with it" of the #3295 spec: the three directions match.
+- Resolution reference: docs(issues): [#3295] complete the plan for the ADR, tests, wiring and documents that the ban removal changes
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961390414
+
+### F18 - A research conclusion says more than the evidence
+
+- PR number: 3297
+- Source review ID: 6388637318
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4960096217
+- Concern: The conclusion on per-request logging did not mention the `warning` event of bittorrent-tracker or that ExTracker was checked by search only.
+- Solution: The research document and the #3295 spec state both limits.
+- Current-tree verification: Read the summary table, the conclusions and "Not Verified" in `research-other-trackers.md`, and the section on other trackers in the #3295 spec.
+- Resolution reference: docs(issues): [#3295] complete the plan for the ADR, tests, wiring and documents that the ban removal changes
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961390772
+
+### F19 - The update time in the frontmatter is older than the last change
+
+- PR number: 3297
+- Source review ID: 6388637318
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4960096225
+- Concern: `last-updated-utc` was not changed with the round 5 fix.
+- Solution: The field has the time of this change.
+- Current-tree verification: Compared the field with the last progress-log entry of the #3295 spec: both say 2026-12-17 11:21.
+- Resolution reference: docs(issues): [#3295] complete the plan for the ADR, tests, wiring and documents that the ban removal changes
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961391197
+
+### F20 - Two other design choices give the ban as their reason
+
+- PR number: 3297
+- Source review ID: 6388637318
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4960096234
+- Concern: `connection_id_validation` is global, and the UDP server event bus is always on, partly because of the ban.
+- Solution: The design and ownership review of the #3295 spec requires T1 to say whether the setting stays global and why, and leaves the event bus to the draft `optimize-event-publication-without-consumers`.
+- Current-tree verification: Read the shared-services ADR, the documentation of the field in `packages/configuration/src/v3_0_0/udp_tracker_server.rs` and the comment in `packages/udp-server/src/container.rs`: they give the ban as a reason.
+- Resolution reference: docs(issues): [#3295] complete the plan for the ADR, tests, wiring and documents that the ban removal changes
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961391555
+
+### F21 - The description omits the audit record
+
+- PR number: 3297
+- Source review ID: 6388637318
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#pullrequestreview-6388637318
+- Concern: The pull request description said that only `docs/issues/` is touched, but the branch also adds the audit record.
+- Solution: The description lists the audit record. This is a change on GitHub only.
+- Current-tree verification: Read the description back from the GitHub API after the change.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3297#issuecomment-7804420903
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#issuecomment-7804420903
+
 ## Processing Log
 
 - 2026-12-15 19:05 UTC - Started audit for review 6356183280, submitted at 2026-12-15T17:06:38Z. The fixes of F1 to F4 were already in a local commit, not pushed; no reply had been posted.
@@ -190,6 +361,8 @@ F9 is from review 6367615741 (round 5).
 - 2026-12-15 19:59 UTC - Round 4: recorded F8 from review 6359006428, submitted at 2026-12-15T19:53:24Z. The fix commits are on the pull request; replied at 19:58:47 UTC (GitHub time), ran the validation script and resolved the thread. A GraphQL fetch afterwards showed all six threads resolved.
 - 2026-12-16 08:54 UTC - Round 5: recorded F9 from review 6367615741, submitted at 2026-12-16T08:52:47Z. Its fix is committed; no reply had been posted.
 - 2026-12-16 08:57 UTC - The round 5 fix commit is on the pull request. Replied at 08:56:58 UTC (GitHub time), ran the validation script and resolved the thread. A GraphQL fetch afterwards showed all seven threads resolved. The reply URL of F9 is recorded.
+- 2026-12-17 11:24 UTC - Round 6: recorded F10 to F21 from review 6388637318, submitted at 2026-12-17T09:41:25Z. Five rounds of fixes were already done, so the maintainer was asked first; he approved this round on 2026-12-17 in the Claude Code session of issue #3295. The fix is committed; no reply had been posted.
+- 2026-12-17 11:27 UTC - The round 6 fix commit is on the pull request. Replied on the eleven threads between 11:26:35 and 11:26:55 UTC and answered F21 in a conversation comment at 11:26:56 UTC (GitHub times), ran the validation script and resolved the threads. A GraphQL fetch afterwards showed all 18 threads resolved. The reply URLs of F10 to F21 are recorded.
 
 ## Completion Rules
 
