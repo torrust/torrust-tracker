@@ -133,7 +133,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T4 | TODO | Write the evidence | `manual-verification-evidence.md` with facts separated from conclusions. Depends on T3 |
 | T5 | TODO | Write the ADR | The options with the measured costs. The maintainer chooses. Depends on T4 |
 | T6 | TODO | Update `docs/github-rulesets.md` | The policy covers bypass actors, and names the decision. Depends on T5 |
-| T7 | TODO | Clean up | The drafts are closed and the maintainer deletes the repository, after the evidence is committed. Depends on T4 |
+| T7 | TODO | Run M2 in the test repository | The chosen path, followed as the ADR words it, is recorded in the evidence. Depends on T5 |
+| T8 | TODO | Clean up | The drafts are closed and the maintainer deletes the repository, after the evidence of T4 and T7 is committed. Depends on T7 |
 
 ## Commit Points
 
@@ -143,8 +144,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T4 | Evidence | Commit when all scenarios are recorded |
 | T5 | ADR and its index entry | Commit after the maintainer's decision |
 | T6 | `docs/github-rulesets.md` | Commit with or after the ADR |
+| T7 | Evidence of M2 | Commit before T8 deletes the repository |
 
-T2, T3 and T7 change nothing in this repository.
+T2, T3 and T8 change nothing in this repository.
 
 ## Progress Tracking
 
@@ -196,7 +198,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | M2 | The chosen path from start to end in the test repository | Follow the steps as the ADR words them, with a new draft advisory | The fix reaches the branch and the rules read back as before | TODO | `manual-verification-evidence.md` section V2 |
 | M3 | The live rulesets are unchanged | Run the two commands of "Checking for Drift" before and after the experiment; the maintainer also compares the bypass lists | Same output and same lists | TODO | `manual-verification-evidence.md` section V3 |
 
-M2 runs before T7. If the choice is option C, M2 is the public pull request path in the test repository.
+M2 is task T7 and runs before T8 deletes the repository. If the choice is option C, M2 is the public pull request path in the test repository.
 
 ### Acceptance Verification
 
