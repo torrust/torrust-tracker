@@ -230,7 +230,8 @@ them first:
    [Review-Service Check Runs](../watch-pull-request-checks/SKILL.md#review-service-check-runs),
    which leaves out review services' own check runs; `gh pr checks <PR> --watch --fail-fast`, as
    [`watch-pull-request-checks`](../watch-pull-request-checks/SKILL.md) describes, also waits for
-   them. Both spend no tokens while they wait.
+   them. Both spend no tokens while they wait. A loop that is still running follows a new push, because
+   it reads the head on every pass: do not start a second one, which writes the same files.
 2. If no check starts and the runs say `action_required`, a maintainer has to approve them (see
    "When Checks Never Start" in that skill). Do not stop the loop for it and do not ask: keep the
    check wait and the poller running, and tell the contributor once per head commit which commit
