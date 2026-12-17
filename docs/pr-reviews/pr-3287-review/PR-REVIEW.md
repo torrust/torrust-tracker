@@ -49,6 +49,13 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F3 | review-finding:pr-3287-f3 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3287-f4 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3287-f5 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3287-f6 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3287-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3287-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3287-f9 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3287-f10 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3287-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3287-f12 | da2ce7 | Nit | other | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -117,6 +124,97 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4919885963
 
+### F6 - The findings-reviewed checkpoint has no source
+
+- PR number: 3287
+- Source review ID: 6388634821
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4960094182
+- Concern: The EPIC ticked "Findings reviewed by the maintainer, one at a time", but the record shows individual decisions only for findings 01, 03, 07 and 10.
+- Solution: The checkpoint now says that the draft was accepted by the maintainer and merged in pull request #3217. A dated log entry records the correction.
+- Current-tree verification: The Workflow Checkpoints list holds one line for the acceptance and merge of the draft, and the last log entry of the EPIC says which findings were decided individually and which were kept as a group.
+- Resolution reference: docs(issues): [#3286] say where the maintainer's decisions were given and what was reviewed
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4960215765
+
+### F7 - The maintainer's request of 2026-12-14 has no place
+
+- PR number: 3287
+- Source review ID: 6388634821
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4960094205
+- Concern: The log entry about the creation of issue #3286 gave the date of the request but not where it was given, and the source paragraph placed every decision on 2026-12-10.
+- Solution: A new log entry names the working session, and the source paragraph says 2026-12-10 unless the text gives another date.
+- Current-tree verification: The Release Plan source paragraph and the last log entry both name the working session; the entry of 2026-12-14 is unchanged.
+- Resolution reference: docs(issues): [#3286] say where the maintainer's decisions were given and what was reviewed
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4960216160
+
+### F8 - The specification of EPIC #2993 does not expect the planned subissue
+
+- PR number: 3287
+- Source review ID: 6388634821
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4960094216
+- Concern: That specification excluded changes of authentication behaviour and listed nothing open that would stop its closing, so it could be closed before the subissue of finding 07 was filed.
+- Solution: Its Out of Scope section names the exception, and its "Left open" list holds the planned subissue and makes the closing step wait for it.
+- Current-tree verification: The "Left open" list of the #2993 specification has the planned subissue with a link to finding 07, followed by the closing step "after that subissue is done".
+- Resolution reference: docs(issues): [#2993] record the planned subissue that removes the token query parameter
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4960216487
+
+### F9 - The pull request description does not match this record
+
+- PR number: 3287
+- Source review ID: 6388634821
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4960094235
+- Concern: The generated summary in the description gave an older number of findings, and the list of changes did not name this record.
+- Solution: The count was removed from the description, and the list of changes names this record and the note in the #2993 specification.
+- Current-tree verification: The description on GitHub was edited: the list of changes names both files, and the summary gives no count.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4960216872
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4960216872
+
+### F10 - The last-updated field of the EPIC is older than its last edit
+
+- PR number: 3287
+- Source review ID: 6388634821
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4960094244
+- Concern: The field was not updated by the commit that changed the Subissues section.
+- Solution: The field was set to the time of this edit.
+- Current-tree verification: The field holds the same time as the last log entry of the EPIC.
+- Resolution reference: docs(issues): [#3286] say where the maintainer's decisions were given and what was reviewed
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4960217268
+
+### F11 - The Release Plan sends corrections to a merged pull request
+
+- PR number: 3287
+- Source review ID: 6388634821
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4960094253
+- Concern: The source paragraph said that the decisions can be confirmed or corrected in pull request #3217, which had merged.
+- Solution: The paragraph is in the past tense and says that later corrections go in the EPIC file.
+- Current-tree verification: The source paragraph says that the draft was accepted in #3217, which merged on 2026-12-11, and that later corrections go in this file.
+- Resolution reference: docs(issues): [#3286] say where the maintainer's decisions were given and what was reviewed
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4960217720
+
+### F12 - Requests for the validator's result have no answer
+
+- PR number: 3287
+- Source review ID: 6388634821
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4960094270
+- Concern: Comments 4919753040 and 4919903365 asked for confirmation that the validation script passed; neither was answered or logged.
+- Solution: The result was posted on both threads, and the log names both comments.
+- Current-tree verification: A reply on each thread gives the result at the reviewed head: 5 rows and no failure.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4960219057
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3287#discussion_r4960219057
+
 ## Processing Log
 
 - 2026-12-14 20:18 UTC - Started audit. Review 6338789073 by `coderabbitai[bot]` holds one finding, F1.
@@ -131,6 +229,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-14 20:39 UTC - Third round: review 6339094656 by `coderabbitai[bot]` holds two findings, F4 and
   F5. Correction: the `Current-tree verification` field of F2 was rewritten in place for F4. F5
   was already fixed by the correction entry above. Review 6339079845 withdrew F3's concern.
+- 2026-12-17 09:50 UTC - Fourth round: review 6388634821 by `da2ce7` (approved) holds seven findings, F6 to F12.
+  Comments 4919753040 (review 6339014647) and 4919903365 (review 6339196157) by
+  `coderabbitai[bot]` accepted the fixes of F2 and F4 and asked for the validator's result; it is
+  now posted on both threads.
 
 ## Completion Rules
 
