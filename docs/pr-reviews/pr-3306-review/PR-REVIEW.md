@@ -50,14 +50,14 @@ All rows come from the inline threads of review 6388664014 by `da2ce7`, an appro
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 | review-finding:pr-3306-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3306-f2 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3306-f3 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3306-f4 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3306-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3306-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3306-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F8 | review-finding:pr-3306-f8 | da2ce7 | Minor | security | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3306-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3306-f2 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3306-f3 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3306-f4 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3306-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3306-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3306-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3306-f8 | da2ce7 | Minor | security | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -72,7 +72,7 @@ All rows come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - Current-tree verification: Searched the three drafts for `2026-12-15`, `first case`, `first use` and `used once`: what remains is the dates of documentation and API reads, of the maintainer's decisions, and progress-log entries.
 - Resolution reference: docs(issues): remove the account of one case from the advisory drafts
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960318793
 
 ### F2 - The test commits must satisfy ruleset 94133 on their own
 
@@ -85,7 +85,7 @@ All rows come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - Current-tree verification: Read "The repository" paragraph in the SI-1 draft.
 - Resolution reference: docs(issues): require verified signatures on the SI-1 test commits
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960319127
 
 ### F3 - E7 has no input when only a combination blocks
 
@@ -98,7 +98,7 @@ All rows come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - Current-tree verification: Read the E7 row in the SI-1 draft.
 - Resolution reference: docs(issues): let SI-1 scenario E7 use a blocking pair found by E4
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960319526
 
 ### F4 - The record of a reading leaves out the bypass setting
 
@@ -111,7 +111,7 @@ All rows come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - Current-tree verification: Read the "Reading and merging are separate" and "Record for each reading" paragraphs in the SI-1 draft.
 - Resolution reference: docs(issues): record the bypass lists in each SI-1 reading
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960319926
 
 ### F5 - T7 can delete the test repository before M2 runs
 
@@ -124,7 +124,7 @@ All rows come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - Current-tree verification: Read the implementation plan, the commit points and the note under the manual scenarios in the SI-1 draft.
 - Resolution reference: docs(issues): run SI-1 scenario M2 before the test repository is deleted
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960320265
 
 ### F6 - The rulesets document does say something about bypass actors
 
@@ -137,7 +137,7 @@ All rows come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - Current-tree verification: Compared the sentence with the Policy section and the Bypass column of `docs/github-rulesets.md`.
 - Resolution reference: docs(issues): state exactly what the rulesets document says about bypasses
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960320675
 
 ### F7 - The documents to adjust leave out the root AGENTS.md
 
@@ -150,7 +150,7 @@ All rows come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - Current-tree verification: `grep -rnlE 'info@nautilus-cyberneering' --include='*.md' .` lists the root `AGENTS.md` and one closed specification.
 - Resolution reference: docs(issues): add the root AGENTS.md to the documents SI-2 aligns
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960321056
 
 ### F8 - The fallback conflicts with a disclosure rule that the draft keeps
 
@@ -163,11 +163,12 @@ All rows come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - Current-tree verification: Compared step 8, Q4 and the EPIC's delivery strategy with step 4 of `docs/security/vulnerability-remediation.md`.
 - Resolution reference: docs(issues): ask which findings the SI-2 fallback covers
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960321378
 
 ## Processing Log
 
 - 2026-12-17 09:53 UTC - Started the audit for review 6388664014 (submitted 2026-12-17 09:43 UTC). The eight fixes are committed and not pushed yet. Replies are pending.
+- 2026-12-17 09:58 UTC - The fixes are on the pull request branch. Replied on the eight threads and resolved them; a GraphQL read afterwards showed all eight as resolved.
 
 ## Completion Rules
 
