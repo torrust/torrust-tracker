@@ -247,7 +247,7 @@ Notes:
 
 ### Disposable Verification Scripts
 
-- Path: `verify-approval-wait.sh` in this specification's folder. It defines a shell function that answers in place of the three `gh` calls of the loop, inside the script's own shell (nothing is put on `PATH`), shortens the sleep, and runs the loop text copied from the skill through the four cases of M2.
+- Path: `verify-approval-wait.sh` in this specification's folder. It defines a shell function that answers in place of the three `gh` calls of the loop, inside the script's own shell (nothing is put on `PATH`), shortens the sleep, and runs the loop text copied from the skill through the eight cases of M2.
 - Why temporary automation and not a maintained Rust test: the loop is a snippet in a skill, not code the repository builds or ships, so there is no crate to hold a test for it. Its approval path cannot be produced on demand on GitHub, because it depends on when a maintainer approves.
 - Owner: the session that implements this issue keeps the script with the specification as evidence; it is archived with the folder when the issue closes.
 - Language: POSIX shell, the language of the snippet under test.
@@ -266,7 +266,7 @@ Notes:
 
 - **Nobody approves and the agent waits without end.** Today the agent stops and asks; after the change it waits. The note per head commit is what tells the contributor. A harness with its own time limit still applies it. Accepted: an agent that waits costs no tokens, and an agent that asks blocks a person.
 - **The note is missed.** It is a plain statement in the agent's output, so a contributor who is away can miss it. The waiting runs stay visible on the pull request, which is where a maintainer looks.
-- **The loop grows.** Five more lines in a snippet agents copy, and the loop now keeps a little state (a count per head commit). `AGENTS.md` prefers Rust when logic is stateful or worth testing on its own (Engineering Policy 3). The snippet stays shell here because the change is small; a Rust tool that waits for checks would be its own issue. Mitigation: M2 runs every branch, and the lines are plain shell arithmetic.
+- **The loop grows.** The block grows from 19 to 30 lines in a snippet agents copy, and the loop now keeps a little state (a count per head commit). `AGENTS.md` prefers Rust when logic is stateful or worth testing on its own (Engineering Policy 3). The snippet stays shell here because the change is small; a Rust tool that waits for checks would be its own issue. Mitigation: M2 runs every branch, and the lines are plain shell arithmetic.
 - **A harness without exit notifications.** There the agent reads the output file when it looks; the behavior is the same, only later.
 - **A head commit with no workflow run at all.** When GitHub creates no run for a head commit, there is neither a check nor a run that says `action_required`, so the loop waits without a word, before and after this change. It happened on the first head commit of pull request #3141. Left out of this issue: it is not about approval, and what an agent may do then (wait, tell the contributor, push the next real change) is its own question.
 - **Assumption:** `gh run list --commit <sha> --json conclusion` keeps reporting `action_required` for runs that wait for approval, as the loop already assumes since issue #3037.
