@@ -55,8 +55,8 @@ Review 6389093902 of `coderabbitai[bot]` (`COMMENTED`, round 2) holds two findin
 | F5 | review-finding:pr-3298-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3298-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3298-f7 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
-| F8 | review-finding:pr-3298-f8 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | OPEN |
-| F9 | review-finding:pr-3298-f9 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3298-f8 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3298-f9 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -162,7 +162,7 @@ Review 6389093902 of `coderabbitai[bot]` (`COMMENTED`, round 2) holds two findin
 - Current-tree verification: `git grep -n -E '76989ef' -- docs .claude` matches only the two entries that were corrected and the two corrections that name the id; the opening paragraph holds none (read at line 45).
 - Resolution reference: docs(pr-reviews): [#3137] cite the head commit of the first review by its subject
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4960555992
 
 ### F9 - Use the review content to decide whether to record a finding
 
@@ -175,7 +175,7 @@ Review 6389093902 of `coderabbitai[bot]` (`COMMENTED`, round 2) holds two findin
 - Current-tree verification: Ran `gh-bot api repos/torrust/torrust-tracker/pulls/3298/reviews/6356105278` and its `/comments`: the body is the notice, the comment list is empty. Read the paragraph at line 45 of this file after the edit.
 - Resolution reference: docs(pr-reviews): [#3137] give the content of each review as the reason it has no finding row
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4960556402
 
 ## Processing Log
 
@@ -184,6 +184,7 @@ Review 6389093902 of `coderabbitai[bot]` (`COMMENTED`, round 2) holds two findin
 - 2026-12-17 10:12 UTC - Correction 1: the start entry of this log and the opening paragraph of Findings named the head commit of review 6388659170 by its id (`76989ef84`), and the progress log of the specification did the same in its entry of the first review round. Commit ids of this branch can change after a rebase; the head is `docs(issues): [#3137] record the run of the wait loop on the implementation pull request`. The opening paragraph is fixed in place; the log entries stay as written and this entry and a correction in the specification log name the change (review finding F8).
 - 2026-12-17 10:13 UTC - Correction 2: the opening paragraph of Findings gave the account of review 6356105278 as the reason it has no row; the workflow processes every author, so the reason is its content (a notice with no actionable assertion), which the paragraph now states. The maintainer's instruction for the session not to process reviews from accounts outside his list is a separate matter and was reported to him on 2026-12-15 (review finding F9).
 - 2026-12-17 10:14 UTC - Round 2: review 6389093902 of `coderabbitai[bot]` (reported by the poller at 2026-12-17 10:10 UTC) holds F8 and F9 in one comment; both are fixed in signed commits, not yet pushed or replied to. Thread state stays `OPEN` until each has its reply.
+- 2026-12-17 10:17 UTC - Round 2 pushed (head subject `docs(pr-reviews): [#3137] record the second review round of the run approval pull request`), replied on the thread of F8 and F9 (one reply each), resolved it as the PR author and recorded the reply URLs; the GraphQL fetch after that shows 8 of 8 threads resolved.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
