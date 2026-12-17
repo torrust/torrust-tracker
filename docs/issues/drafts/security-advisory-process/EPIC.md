@@ -107,7 +107,7 @@ For each subissue implementation in this EPIC, the default completion policy is:
 ### Phase 1: Understand and document
 
 - Outcome: SI-1 has tested answers and a maintainer decision; SI-2's document covers every step, with the fallback for the merge.
-- Exit criteria: both pull requests are merged, and the merge step names either the tested private merge or the fallback as the normal path.
+- Exit criteria: both pull requests are merged, and the merge step names a permitted path for every kind of finding, exploitable ones included: the tested private merge, or the fallback where the disclosure rule allows it. If one kind has no path, the phase stays open until the maintainer resolves it.
 
 ### Phase 2: Confirm in practice
 

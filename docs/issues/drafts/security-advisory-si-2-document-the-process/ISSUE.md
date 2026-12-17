@@ -168,7 +168,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 - [ ] AC1: `docs/security/vulnerability-remediation.md` covers the ten steps, each with its role, its precondition and its result.
 - [ ] AC2: The document says what a contributor without access to the advisory does and does not do, and why the account is not invited.
-- [ ] AC3: The merge step gives one path that works with the current rulesets and disables none.
+- [ ] AC3: The merge step gives, for every kind of finding, exploitable ones included, a permitted path that works with the rulesets in force and disables none.
 - [ ] AC4: The publication step covers publishing with and without a release, and has a checklist of what to save first.
 - [ ] AC5: `SECURITY.md` names exactly the channels that are open, and the root `AGENTS.md` does not contradict it.
 - [ ] AC6: No step is described in two places; other documents and the skill link to it.
