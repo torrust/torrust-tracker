@@ -23,6 +23,7 @@ semantic-links:
     - docs/security/vulnerability-remediation.md
     - docs/security/analysis/reports/README.md
     - SECURITY.md
+    - AGENTS.md
 ---
 
 <!-- skill-link: create-issue -->
@@ -58,7 +59,7 @@ The document covers confidentiality, triage, disclosure paths, credit and the pu
 - Extend `docs/security/vulnerability-remediation.md` with the steps below. It stays the only source of the process.
 - Align `SECURITY.md` with the channels that are really open.
 - Add an agent skill that starts the process and points to the document (decision Q1).
-- Adjust documents that would contradict the result: the security index, the handled-report catalog, and the `merge-pull-request` skill where it needs to say that it does not cover a private fork.
+- Adjust documents that would contradict the result: the security rule of the root [`AGENTS.md`](../../../../AGENTS.md), which names only the email address, the security index, the handled-report catalog, and the `merge-pull-request` skill where it needs to say that it does not cover a private fork.
 
 ### Out of Scope
 
@@ -119,7 +120,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1 | DONE | Get the answers to the open questions | Recorded in Maintainer Decisions on 2026-12-16 |
 | T2 | TODO | Write the roles table and steps 1 to 7 | No dependency on SI-1. Each statement about GitHub is marked as tested or as taken from its documentation, with a date |
 | T3 | TODO | Write steps 8 to 10 | Step 8 uses SI-1's result if it exists, or the fallback with a pointer to SI-1 |
-| T4 | TODO | Align `SECURITY.md` and the related documents | No two documents give different instructions. `SECURITY.md` offers the private report form next to the email address (Q2). Depends on T3 |
+| T4 | TODO | Align `SECURITY.md`, the root `AGENTS.md` and the related documents | No two documents give different instructions. `SECURITY.md` offers the private report form next to the email address (Q2). Depends on T3 |
 | T5 | TODO | Write the skill and its index entry | Decided in Q1. Depends on T3 |
 | T6 | TODO | Walk through the document | Scenarios M1 to M3. Depends on T4 and T5 |
 | T7 | TODO | Replace the fallback in step 8 | Only if SI-1 finishes later. A small pull request, done before the EPIC closes |
@@ -130,7 +131,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- |
 | T2 | Roles and steps 1 to 7 | Commit after focused validation and review |
 | T3 | Steps 8 to 10 | Commit after focused validation and review |
-| T4 | `SECURITY.md` and related documents | Commit after focused validation and review |
+| T4 | `SECURITY.md`, `AGENTS.md` and related documents | Commit after focused validation and review |
 | T5 | Skill and index | Commit after the skill checks pass |
 
 ## Progress Tracking
@@ -160,7 +161,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [ ] AC2: The document says what a contributor without access to the advisory does and does not do, and why the account is not invited.
 - [ ] AC3: The merge step gives one path that works with the current rulesets and disables none.
 - [ ] AC4: The publication step covers publishing with and without a release, and has a checklist of what to save first.
-- [ ] AC5: `SECURITY.md` names exactly the channels that are open.
+- [ ] AC5: `SECURITY.md` names exactly the channels that are open, and the root `AGENTS.md` does not contradict it.
 - [ ] AC6: No step is described in two places; other documents and the skill link to it.
 - [ ] AC7: No changed file names or hints at a specific advisory, or refers to a personal environment.
 - [ ] `linter all` exits with code `0`
@@ -193,7 +194,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | AC3 | TODO | SI-1's ADR, or the fallback |
 | AC4 | TODO | Diff and M2 |
 | AC5 | TODO | Diff and the repository's setting |
-| AC6 | TODO | Search for the step names across `docs/` and `.claude/skills/` |
+| AC6 | TODO | Search for the step names and the reporting channels across `docs/`, `.claude/skills/`, `SECURITY.md` and the root `AGENTS.md` |
 | AC7 | TODO | Read of the full diff |
 
 ## Risks and Trade-offs
