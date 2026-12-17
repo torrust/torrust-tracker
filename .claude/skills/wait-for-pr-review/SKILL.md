@@ -232,10 +232,11 @@ them first:
    [`watch-pull-request-checks`](../watch-pull-request-checks/SKILL.md) describes, also waits for
    them. Both spend no tokens while they wait. A loop that is still running follows a new push, because
    it reads the head on every pass: do not start a second one, which writes the same files.
-2. If no check starts and the runs say `action_required`, a maintainer has to approve them (see
-   "When Checks Never Start" in that skill). Do not stop the loop for it and do not ask: keep the
-   check wait and the poller running, and tell the contributor once per head commit which commit
-   waits. This is not a failure and does not count toward the check limit.
+2. If no check starts and the runs say `action_required`, a maintainer has to approve them; the
+   author cannot (see "When Checks Never Start" in that skill). Do not stop the loop for it and do
+   not ask: keep the check wait and the poller running, and tell the contributor once per head
+   commit, after a few minutes, which commit waits. This is not a failure and does not count toward
+   the check limit.
 3. If a check failed, first see whether it is a workflow check: a review service's own check run
    (no workflow) is not a failure, even though `--watch --fail-fast` stops on it (see
    [Review-Service Check Runs](../watch-pull-request-checks/SKILL.md#review-service-check-runs)).
