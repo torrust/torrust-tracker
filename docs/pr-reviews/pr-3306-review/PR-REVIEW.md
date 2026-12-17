@@ -65,7 +65,7 @@ F1 to F8 come from the inline threads of review 6388664014 by `da2ce7`, an appro
 | F13 | review-finding:pr-3306-f13 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3306-f14 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3306-f15 | coderabbitai[bot] | Minor | security | ORIGINAL | NO_ACTION | SUPERSEDED |
-| F16 | review-finding:pr-3306-f16 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F16 | review-finding:pr-3306-f16 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -275,7 +275,7 @@ F1 to F8 come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - Current-tree verification: Read the implementation plan, the commit points and the sentence that introduces Q4 in SI-2.
 - Resolution reference: docs(issues): write step 7 of SI-2 after the answer to Q4
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960701174
 
 ## Processing Log
 
@@ -284,6 +284,7 @@ F1 to F8 come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - 2026-12-17 10:19 UTC - Round 2: processed review 6389102909 (submitted 2026-12-17 10:10 UTC). Six findings are fixed in commits that are not pushed yet, and F15 needs no change. Replies are pending.
 - 2026-12-17 10:25 UTC - The round 2 fixes are on the pull request branch, and the seven threads of round 2 have a reply and are resolved.
 - 2026-12-17 10:25 UTC - Round 3: processed review 6389249188 (submitted 2026-12-17 10:20 UTC, on the head before the round 2 push). Its one finding is fixed in a commit that is not pushed yet. The reply is pending.
+- 2026-12-17 10:29 UTC - The round 3 fix is on the pull request branch. Replied on its thread and resolved it; a GraphQL read afterwards showed all 16 threads as resolved.
 
 ## Completion Rules
 
