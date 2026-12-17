@@ -81,10 +81,10 @@ The two user reports suggest that GitHub performs the merge as a push to the bra
 | E1 | None | None | Does the merge work at all, and what does it produce? |
 | E2 | All three | None | Is the problem reproduced? If not, stop and find the difference first |
 | E3 | One at a time: 87085, 25068452, 94133 | None | Which ruleset blocks? |
-| E4 | Pairs, only if E3 blocks nothing | None | Is it a combination? |
+| E4 | Each pair of rulesets that do not block alone in E3 | None | Does a combination block too? |
 | E5 | All three | Pull requests only | Is this narrower bypass enough? |
 | E6 | All three | Always | Does the reported workaround work here? |
-| E7 | All three | Always, only on the rulesets that E3 or E4 found to block. For a pair, on one member at a time first | What is the smallest bypass? |
+| E7 | All three | Always, on every ruleset that blocks alone in E3 and on one member of each pair that blocks in E4, trying each member. If nothing smaller than all three blocks, on one ruleset at a time first | What is the smallest bypass? |
 | E8 | 87085 split by rule, only if E3 shows that it blocks | Always, on one rule at a time | Is one rule the cause, so that the others can stay without a bypass? |
 
 If GitHub offers another bypass mode when the experiment runs, add it as a scenario next to E5.
