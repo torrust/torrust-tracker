@@ -124,4 +124,12 @@ aaa none true
 bbb none true
 EOF
 
+run_case "the checks are pending and no run waits" "" 5 "workflow checks finished" << 'EOF'
+aaa false false
+aaa false false
+aaa false false
+aaa false false
+aaa true false
+EOF
+
 exit "$failed"
