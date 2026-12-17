@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 to F8 come from the inline threads of review 6388664014 by `da2ce7`, an approval at the head it reviewed. F9 to F15 come from the inline threads of review 6389102909 by `coderabbitai[bot]`. Neither body has a separate request.
+F1 to F8 come from the inline threads of review 6388664014 by `da2ce7`, an approval at the head it reviewed. F9 to F15 come from the inline threads of review 6389102909 by `coderabbitai[bot]`. F16 comes from the inline thread of review 6389249188 by `da2ce7`. No body has a separate request: the third one comments on the CodeRabbit findings F9 to F15, which were already in progress.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -58,13 +58,14 @@ F1 to F8 come from the inline threads of review 6388664014 by `da2ce7`, an appro
 | F6 | review-finding:pr-3306-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3306-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3306-f8 | da2ce7 | Minor | security | ORIGINAL | FIXED | RESOLVED |
-| F9 | review-finding:pr-3306-f9 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | OPEN |
-| F10 | review-finding:pr-3306-f10 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | OPEN |
-| F11 | review-finding:pr-3306-f11 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F12 | review-finding:pr-3306-f12 | coderabbitai[bot] | Minor | security | ORIGINAL | FIXED | OPEN |
-| F13 | review-finding:pr-3306-f13 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F14 | review-finding:pr-3306-f14 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F15 | review-finding:pr-3306-f15 | coderabbitai[bot] | Minor | security | ORIGINAL | NO_ACTION | OPEN |
+| F9 | review-finding:pr-3306-f9 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3306-f10 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3306-f11 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3306-f12 | coderabbitai[bot] | Minor | security | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3306-f13 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3306-f14 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3306-f15 | coderabbitai[bot] | Minor | security | ORIGINAL | NO_ACTION | SUPERSEDED |
+| F16 | review-finding:pr-3306-f16 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -183,7 +184,7 @@ F1 to F8 come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - Current-tree verification: Read the exit criteria of phase 1 and AC3 of SI-2.
 - Resolution reference: docs(issues): require a merge path for every kind of finding
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960636088
 
 ### F10 - E4 skips pairs when one ruleset blocks alone
 
@@ -196,7 +197,7 @@ F1 to F8 come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - Current-tree verification: Checked the E4 and E7 rows against the case in the finding: the second pair is now tested and enters E7.
 - Resolution reference: docs(issues): test the remaining pairs in SI-1 scenario E4
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960636477
 
 ### F11 - The completion review has no conditions
 
@@ -209,7 +210,7 @@ F1 to F8 come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - Current-tree verification: Compared both sections with `docs/templates/ISSUE.md`.
 - Resolution reference: docs(issues): say when the advisory drafts need a retrospective
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960636831
 
 ### F12 - Publication without a release conflicts with the advisory-first rule
 
@@ -222,7 +223,7 @@ F1 to F8 come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - Current-tree verification: Compared D5, Q4, step 9, AC4 and the EPIC's delivery strategy with step 4 of `docs/security/vulnerability-remediation.md`.
 - Resolution reference: docs(issues): extend Q4 to a publication without a release
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960637193
 
 ### F13 - Step 3 forbids the public branch that step 8 needs
 
@@ -235,7 +236,7 @@ F1 to F8 come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - Current-tree verification: Read steps 3, 7 and 8 of SI-2 together.
 - Resolution reference: docs(issues): tie the public push of a fix to the disclosure decision
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960637578
 
 ### F14 - The fallback exposes the fix before the merge
 
@@ -248,7 +249,7 @@ F1 to F8 come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - Current-tree verification: `.github/workflows/testing.yaml` runs on `pull_request`. Read step 8 and the risk.
 - Resolution reference: docs(issues): state how long the SI-2 fallback exposes the fix
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960637948
 
 ### F15 - A progress-log entry mentions a first case
 
@@ -259,7 +260,20 @@ F1 to F8 come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - Concern: The SI-1 log entry of 2026-12-15 19:30 UTC says that a first case existed and how its fork was read. The finding asks to rewrite it.
 - Solution: No change. The logs are append-only. The entry does not identify an advisory, its weakness or its reporter, which is what AC5 of the EPIC checks, and the text would stay in the branch history. The maintainer is told, and can decide otherwise.
 - Current-tree verification: Read the SI-1 entry of 2026-12-15 19:30 UTC against D6 and AC5 of the EPIC.
-- Resolution reference: pending
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960638303
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960638303
+
+### F16 - T2 needs the answer to Q4 too
+
+- PR number: 3306
+- Source review ID: 6389249188
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3306#discussion_r4960587895
+- Concern: T2 writes step 7, which must say when the public pull request merged at once fits and who decides, but only T3 waits for the answer to Q4.
+- Solution: Step 7 moves to T3, which depends on T1. T2 writes steps 1 to 6. The commit points agree.
+- Current-tree verification: Read the implementation plan, the commit points and the sentence that introduces Q4 in SI-2.
+- Resolution reference: docs(issues): write step 7 of SI-2 after the answer to Q4
 - Follow-up PR URL: N/A
 - Reply URL: pending
 
@@ -268,6 +282,8 @@ F1 to F8 come from the inline threads of review 6388664014 by `da2ce7`, an appro
 - 2026-12-17 09:53 UTC - Started the audit for review 6388664014 (submitted 2026-12-17 09:43 UTC). The eight fixes are committed and not pushed yet. Replies are pending.
 - 2026-12-17 09:58 UTC - The fixes are on the pull request branch. Replied on the eight threads and resolved them; a GraphQL read afterwards showed all eight as resolved.
 - 2026-12-17 10:19 UTC - Round 2: processed review 6389102909 (submitted 2026-12-17 10:10 UTC). Six findings are fixed in commits that are not pushed yet, and F15 needs no change. Replies are pending.
+- 2026-12-17 10:25 UTC - The round 2 fixes are on the pull request branch, and the seven threads of round 2 have a reply and are resolved.
+- 2026-12-17 10:25 UTC - Round 3: processed review 6389249188 (submitted 2026-12-17 10:20 UTC, on the head before the round 2 push). Its one finding is fixed in a commit that is not pushed yet. The reply is pending.
 
 ## Completion Rules
 
