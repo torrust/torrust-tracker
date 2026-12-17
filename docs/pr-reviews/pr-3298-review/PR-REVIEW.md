@@ -109,8 +109,8 @@ Review 6389323500 of `coderabbitai[bot]` (`COMMENTED`, round 3) holds one findin
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4960113896
 - Concern: The expected output of T4 included "acceptance criteria reviewed", but the checkpoint "Acceptance criteria reviewed after implementation and updated with evidence" is not ticked and AC1 to AC5 are `TODO`, because the reviewer verifies them.
-- Solution: Took the first of the two options of the review: T4 stays `DONE` and its output now says "evidence recorded for each acceptance criterion", which is what was done. The criteria stay `TODO` and the checkpoint stays unticked.
-- Current-tree verification: `grep -n "T4  |" docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md` shows the new wording in the row at line 165; the checkpoint and the five AC lines are unchanged (`git diff 22a5a7b4c -- docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md` shows no change to them in this round).
+- Solution: Took the second of the two options of the review, to reword the output (the first was to leave T4 `IN_PROGRESS`): T4 stays `DONE` and its output now says "evidence recorded for each acceptance criterion", which is what was done. The criteria stay `TODO` and the checkpoint stays unticked.
+- Current-tree verification: `grep -n "T4  |"` on the specification shows the new wording in the row at line 165; `grep -n -E "^- \[ \] Acceptance criteria reviewed after"` still matches the unticked checkpoint (line 190); `grep -n -E "^\| AC[1-5] +\| TODO"` matches the five rows of the acceptance table, so all five statuses are still `TODO`. The text of AC3 was reworded in a later commit of the round (F1), which is not part of this finding.
 - Resolution reference: docs(issues): [#3137] say what T4 produced about the acceptance criteria
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4960335540
