@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/security-advisory-si-1-merge-private-fork-with-rulesets/ISSUE.md
 branch: "{issue-number}-{epic-number}-si-1-merge-private-fork-with-rulesets"
 related-pr: null
-last-updated-utc: "2026-12-17 09:53"
+last-updated-utc: "2026-12-17 10:19"
 semantic-links:
   skill-links:
     - create-issue
@@ -169,6 +169,7 @@ T2, T3 and T8 change nothing in this repository.
 - 2026-12-15 19:20 UTC - Claude Code (Claude Opus 5.5) - Drafted the specification. Read the GitHub documentation and the two user reports, and read back the three live rulesets and the rules that apply to `develop`: they match `docs/github-rulesets.md`. The bypass lists are not visible without administration rights, so "no bypass actors" comes from that document and the maintainer.
 - 2026-12-15 19:30 UTC - Claude Code (Claude Opus 5.5) - Removed a wrong statement and the scenario built on it: the private fork's default branch was `develop`, not `main`. The session that handled the first case read it from the fork itself with `git ls-remote`. The scenarios are renumbered.
 - 2026-12-17 09:53 UTC - Claude Code (Claude Opus 5.5) - Processed the review of da2ce7: test commits need verified signatures, E7 also uses a pair found by E4, each reading records the bypass lists, and M2 is now task T7, before the clean-up (T8).
+- 2026-12-17 10:19 UTC - Claude Code (Claude Opus 5.5) - Processed the review of CodeRabbit: E4 tests every pair of rulesets that do not block alone, E7 follows from it, and the conditions for a retrospective are stated.
 
 ## Acceptance Criteria
 
