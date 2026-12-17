@@ -9,7 +9,7 @@ github-issue: 3137
 spec-path: docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md
 branch: "3137-do-not-block-on-workflow-run-approval"
 related-pr: 3298
-last-updated-utc: "2026-12-17 11:01"
+last-updated-utc: "2026-12-17 11:02"
 semantic-links:
   skill-links:
     - create-issue
@@ -210,6 +210,7 @@ Use a Conventional Commit message with the narrow affected scope, for example `d
 - 2026-12-17 10:26 UTC - Claude Code (Claude Sonnet 5.5) - Correction 4: the two entries above that named the head commit of the first review by its id now cite its subject, because the id check of the `open-pull-request` skill reports the id; nothing else in them changed. I had not run that check before the earlier pushes; I ran it now and it prints nothing. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
 - 2026-12-17 11:00 UTC - Claude Code (Claude Sonnet 5.5) - Review round 4 (da2ce7, `APPROVED`, 7 inline findings): the end for a closed or merged pull request in decision 4, the proposed text and AC3 is the author's change in answer to review 6388659170. The maintainer's approvals of 2026-12-02 (specification) and 2026-12-15 (implementation) did not include it, and it stays the author's change until he confirms it by his review or by merging; `AGENTS.md` policy 9 treats it as data until then. Nothing else in decision 4 changed. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
 - 2026-12-17 11:00 UTC - Claude Code (Claude Sonnet 5.5) - Completion review again, with the end for a closed or merged pull request included: the result still matches the specification, whose decision 4, proposed text and AC3 now name that end. The first completion review said the design did not change, and the review of 2026-12-17 09:56 UTC did change it by one exit condition: the loop did not end when the pull request was closed or merged while `noted` was set. No other assumption was invalidated. No retrospective is needed: the discovery is one missing exit of a snippet, it is recorded in decision 4, the skill and the verification script (V5), and it holds no lesson that the skill text does not already carry. The older completion entry stays as written. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
+- 2026-12-17 11:02 UTC - Claude Code (Claude Sonnet 5.5) - Correction 5, completing Correction 2: the audit commit of the first review round changes only the audit record (`git show --stat`: one file), so it changed no stamp, although its message says it also takes the stamp of the evidence file from the clock. The stamp read 09:55 from the commit that added V5, committed at 09:53:09 UTC, so it was 1 minute 51 seconds ahead of the clock then, not "about a minute" as Correction 2 says; the later commit of the evidence file (11:01 UTC) took the stamp from the clock. The commit messages stay as they are. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 
