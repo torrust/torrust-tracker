@@ -162,7 +162,7 @@ Strategy: progressive, in one implementation pull request. The two skills depend
 | T1  | DONE   | Change the wait loop of `watch-pull-request-checks` | The loop has `noted` and `grace`, ends for approval once per head commit after the grace time, and its two paragraphs say so. Verified by M1 and M2.           |
 | T2  | DONE   | Reword "When Checks Never Start"                   | The paragraph carries the proposed text; no sentence tells the agent to ask. Version 1.2. Depends on T1 (the paragraph and the loop refer to each other).      |
 | T3  | DONE   | Reword item 2 of "Watching the Checks"             | `wait-for-pr-review` item 2 carries the proposed text. Version 1.6. Depends on T2 (it links the section).                                                       |
-| T4  | DONE        | Record the verification                            | `manual-verification-evidence.md` holds M1 to M4 with commands and output; acceptance criteria reviewed; completion review recorded. Depends on T1 to T3.      |
+| T4  | DONE        | Record the verification                            | `manual-verification-evidence.md` holds M1 to M4 with commands and output; evidence recorded for each acceptance criterion; completion review recorded. Depends on T1 to T3.      |
 
 ## Commit Points
 
