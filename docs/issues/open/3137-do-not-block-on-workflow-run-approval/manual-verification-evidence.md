@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md
-last-updated-utc: "2026-12-15 19:04"
+last-updated-utc: "2026-12-17 09:55"
 ---
 
 # Manual Verification Evidence
@@ -175,6 +175,41 @@ The result meets M3. Lines 155 and 159 are the new text, which says not to ask. 
 #### Conclusion
 
 The result meets M4. The two matches are the file names of the diff (`.claude/`), not text of the skills. The added lines name "the contributor", "a maintainer" and "a few minutes". One added sentence says that the loop makes one pass a minute: that is the `sleep 60` of the loop itself, which is not changed, and not a length of a maintainer's setup.
+
+### V5 - The checks again after the review of da2ce7 (M2, M3, M4)
+
+- Goal: repeat V2 to V4 on the loop and the script as they are after the fixes of the first review round of the pull request, which added the state of the pull request to the loop and three cases to the script.
+- Initial state: the branch with the fix commits of that round, nothing uncommitted. V2 to V4 above stay as recorded; they describe the loop before the round.
+- Status: `DONE`
+
+#### Steps Performed
+
+1. 09:52:53.040 to 09:52:53.775 UTC on 2026-12-17, Linux 7.0.0-48-generic: `sh docs/issues/open/3137-do-not-block-on-workflow-run-approval/verify-approval-wait.sh`, then `shellcheck` on it.
+2. The same script on two copies of the skill with one change each: the `[ "$waiting" = true ]` test removed from the approval test, and the line that ends the loop on a state other than `OPEN` removed.
+3. The searches of V3 and of V4 again. V4 compares with the merge base `22a5a7b4c`: `git diff -U0 22a5a7b4c -- .claude/skills | grep '^+' | grep -n -i -E 'gatekeeper|bot|[0-9]+ ?(min|minutes|seconds|hours)|josecelano|claude|copilot'`.
+
+#### Observed Result
+
+Step 1 printed eight `PASS` lines, exited 0, and `shellcheck` printed nothing:
+
+```text
+PASS  the runs are approved before the grace time ends: 3 passes, "workflow checks finished"
+PASS  the runs still wait after the grace time: 3 passes, "workflow runs of aaa wait for a maintainer's approval"
+PASS  the waiting head commit is already noted: 6 passes, "workflow checks finished"
+PASS  a new head commit restarts the count: 5 passes, "workflow checks finished"
+PASS  a new head commit after a noted one waits past the grace time: 7 passes, "workflow runs of bbb wait for a maintainer's approval"
+PASS  the checks are pending and no run waits: 5 passes, "workflow checks finished"
+PASS  the pull request is closed while its runs wait: 3 passes, "the pull request is CLOSED"
+PASS  the pull request is merged while its checks are pending: 2 passes, "the pull request is MERGED"
+```
+
+Step 2: the copy without the `waiting` test failed only "the checks are pending and no run waits" (3 passes, "workflow runs of aaa wait for a maintainer's approval"). The copy without the state test failed "the pull request is closed while its runs wait" and "the pull request is merged while its checks are pending" (21 passes, the stop of the script).
+
+Step 3: the first search of V3 printed nothing and exited 1. The wider search printed lines 159 and 163, which say not to ask and that the note asks for no answer, and line 178, the round limit, which is not about run approval. The V4 search printed the file headers of the diff and one added line of `wait-for-pr-review`: the word "Both" contains "bot" (`Both spend no tokens while they wait.`); no tool or account is named.
+
+#### Conclusion
+
+The script covers every branch of the approval test and the new end for a closed or merged pull request, and each of the two tests fails its case when removed. M3 and M4 hold on the changed text. V1 is not repeated: its run was on the loop before the state test, and the state test only adds one end that a pull request that stays open never reaches.
 
 ## Failures and Follow-up
 
