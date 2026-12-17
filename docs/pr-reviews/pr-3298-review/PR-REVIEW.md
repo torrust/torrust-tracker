@@ -62,13 +62,13 @@ Review 6389802706 of `da2ce7` (`APPROVED`, round 4) holds seven inline findings 
 | F8 | review-finding:pr-3298-f8 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3298-f9 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3298-f10 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
-| F11 | review-finding:pr-3298-f11 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F12 | review-finding:pr-3298-f12 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F13 | review-finding:pr-3298-f13 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F14 | review-finding:pr-3298-f14 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F15 | review-finding:pr-3298-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F16 | review-finding:pr-3298-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F17 | review-finding:pr-3298-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F11 | review-finding:pr-3298-f11 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3298-f12 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3298-f13 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3298-f14 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3298-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3298-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3298-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3298-f18 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F19 | review-finding:pr-3298-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
@@ -215,7 +215,7 @@ Review 6389802706 of `da2ce7` (`APPROVED`, round 4) holds seven inline findings 
 - Current-tree verification: Read the last entries of the progress log of the specification: the entry of this round says it in those words.
 - Resolution reference: docs(issues): [#3137] say the new end of the wait loop still needs the maintainer's confirmation
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4961210077
 
 ### F12 - The completion review still says that the design did not change
 
@@ -228,7 +228,7 @@ Review 6389802706 of `da2ce7` (`APPROVED`, round 4) holds seven inline findings 
 - Current-tree verification: Read the Retrospective line and the entries of the progress log: the line names the new entry by its stamp (11:00 UTC) and the stamp of the entry is the same.
 - Resolution reference: docs(issues): [#3137] look at the completion review again with the new end of the loop
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4961210499
 
 ### F13 - The evidence rows still point to the sections about the earlier loop
 
@@ -241,7 +241,7 @@ Review 6389802706 of `da2ce7` (`APPROVED`, round 4) holds seven inline findings 
 - Current-tree verification: `grep -n -E "^\| (AC2|AC3|M2) "` on the specification shows V5 in the three rows; the V5 section of the evidence file holds the quoted item 2.
 - Resolution reference: docs(issues): [#3137] point the evidence rows to the sections about the final loop
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4961210861
 
 ### F14 - Correction 2 leaves out that the audit commit did not change the evidence file
 
@@ -254,7 +254,7 @@ Review 6389802706 of `da2ce7` (`APPROVED`, round 4) holds seven inline findings 
 - Current-tree verification: Ran `git show --stat` on the audit commit: one file (the audit record); `git log --format=%cI` gives 09:53:09 UTC for the commit that added V5. Read the entry.
 - Resolution reference: docs(issues): [#3137] correct Correction 2 about the evidence stamp and the audit commit
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4961211332
 
 ### F15 - The log entries rewritten in place do not follow this record's own footer
 
@@ -267,7 +267,7 @@ Review 6389802706 of `da2ce7` (`APPROVED`, round 4) holds seven inline findings 
 - Current-tree verification: Read the entry "Correction 4" of this log; `grep -n "append-only"` on this file no longer matches the F10 text; read the two edited replies on GitHub.
 - Resolution reference: docs(pr-reviews): [#3137] say that the log entries were rewritten in place against the footer
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4961211739
 
 ### F16 - Two statements in the entry about T4 do not match the tree
 
@@ -280,7 +280,7 @@ Review 6389802706 of `da2ce7` (`APPROVED`, round 4) holds seven inline findings 
 - Current-tree verification: Ran the three greps named in the F4 entry: T4 row at line 165, the unticked checkpoint at line 190, five `TODO` rows at lines 265 to 269.
 - Resolution reference: docs(pr-reviews): [#3137] correct the audit entry about the T4 finding
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4961212100
 
 ### F17 - The state test is not the only part of the loop that changed since the live run
 
@@ -293,7 +293,7 @@ Review 6389802706 of `da2ce7` (`APPROVED`, round 4) holds seven inline findings 
 - Current-tree verification: Read the conclusion of V5 in the evidence file after the edit.
 - Resolution reference: docs(issues): [#3137] name the changed head call in the reason V1 is not repeated
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3298#discussion_r4961212504
 
 ### F18 - The description names the first reviewed head by its id
 
@@ -304,7 +304,7 @@ Review 6389802706 of `da2ce7` (`APPROVED`, round 4) holds seven inline findings 
 - Concern: Line 25 of the pull request description named the head of the first review by its id; the commit-id check reads only files and the `open-pull-request` skill counts the description as a durable reference.
 - Solution: Edited the description: it names the head by its commit subject. The description scan for hexadecimal tokens of seven or more characters prints nothing now.
 - Current-tree verification: Ran `gh-bot pr view 3298 --json body --jq .body | grep -n -E "\b[0-9a-f]{9}\b"`: no output.
-- Resolution reference: PENDING
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3298#issuecomment-7804035658
 - Follow-up PR URL: N/A
 - Reply URL: N/A
 
@@ -317,7 +317,7 @@ Review 6389802706 of `da2ce7` (`APPROVED`, round 4) holds seven inline findings 
 - Concern: The description said the script drives five cases while a later section says eight.
 - Solution: Edited the line: eight cases; the first five failed on the loop of `develop` and passed on the changed loop when written (V2), all eight pass on the final loop (V5).
 - Current-tree verification: Read the Validation section of the description after the edit (`gh-bot pr view 3298 --json body`).
-- Resolution reference: PENDING
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3298#issuecomment-7804035658
 - Follow-up PR URL: N/A
 - Reply URL: N/A
 
@@ -334,6 +334,7 @@ Review 6389802706 of `da2ce7` (`APPROVED`, round 4) holds seven inline findings 
 - 2026-12-17 10:30 UTC - Round 3 pushed (head subject `docs(pr-reviews): [#3137] record the third review round of the run approval pull request`), edited my reply to F8 to drop the id it quoted, replied on the thread of F10, resolved it as the PR author and recorded the reply URL; the GraphQL fetch after that shows 9 of 9 threads resolved.
 - 2026-12-17 11:03 UTC - Correction 4 (review finding F15): the entries of 09:55 and 10:12 of this log, and of 09:56 and 10:12 of the progress log of the specification, were rewritten in place (the id of the first reviewed head became its subject) and not restored, against the footer of this record. The id rule of the `open-pull-request` skill and the footer cannot both hold here, because restoring the entries would bring the id back. Which rule gives way is the maintainer's call. My statements that the change keeps the append-only rule, in the text of F10 and in my two replies on the threads of F8 to F10, were wrong; the replies are edited and this entry replaces the claim.
 - 2026-12-17 11:07 UTC - Round 4: review 6389802706 of da2ce7 (`APPROVED`, reported by the poller at 2026-12-17 10:57 UTC) holds F11 to F19; all are fixed in signed commits (F18 and F19 in the pull request description), not yet pushed or replied to. The comments of CodeRabbit of 10:29 and 10:33 UTC (reviews 6389383098 and 6389435929) are analysis logs on the threads of F8 and F10 with no finding; I replied once, on the thread of F8 and F9, and they have no row. Thread state stays `OPEN` until each thread has its reply.
+- 2026-12-17 11:11 UTC - Round 4 pushed (head subject `docs(pr-reviews): [#3137] record the fourth review round of the run approval pull request`), corrected the description (F18 and F19) and answered both in one pull-request conversation response, replied on the seven threads (F11 to F17), resolved them as the PR author and recorded the URLs; the GraphQL fetch after that shows all threads resolved. da2ce7 wrote an `ACK` on the previous head at 2026-12-17 10:57 UTC, and this push made it stale.
 
 Append entries only. If an entry was rewritten in place, restore the prior entries, then append a correction that names the rewritten content; do not rewrite the record again.
 
