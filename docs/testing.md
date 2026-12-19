@@ -59,7 +59,7 @@ package-level tests, as supported by [EPIC #1347](https://github.com/torrust/tor
 | Container E2E                                 | The tracker must be exercised as the built container artifact with project-controlled clients.                   | The image builds and tracker behavior works through its network boundary.                              | Interoperability with a production BitTorrent client or every database backend.             | [`e2e_tests_runner`](../packages/e2e-tools/README.md#binaries)                                                     | [E2E tools usage](../packages/e2e-tools/README.md); [container workflow](../.github/workflows/container.yaml)                                     |
 | Container plus qBittorrent E2E                | Compatibility must be demonstrated against a real BitTorrent client and configured database backend.             | The containerized tracker interoperates with qBittorrent for the selected backend.                     | Isolated package behavior or exhaustive coverage of all failure paths.                      | [`qbittorrent_e2e_runner`](../packages/e2e-tools/README.md#binaries)                                               | [E2E tools usage](../packages/e2e-tools/README.md); [container workflow](../.github/workflows/container.yaml)                                     |
 | Database compatibility                        | A persistence change affects MySQL or PostgreSQL driver behavior or supported-version compatibility.             | The selected tracker-core database-driver scenarios work against the workflow's version matrix.        | Complete tracker container behavior or SQLite behavior not covered by the scenario.         | [Database compatibility workflow](../.github/workflows/db-compatibility.yaml)                                      | [Database compatibility workflow](../.github/workflows/db-compatibility.yaml); [package testing guidance](../packages/AGENTS.md#testing-packages) |
-| Manual verification                           | Automated evidence cannot fully demonstrate a user- or environment-facing outcome.                               | The recorded scenario worked in the reviewed environment.                                              | Repeatable coverage across inputs, platforms, and future changes.                           | [Manual HTTP completion E2E procedure](../.claude/skills/manual-http-download-completion-e2e/SKILL.md) | [Issue-specification workflow](issues/README.md); the applicable [testing skill](../.claude/skills/README.md#testing)                                  |
+| Manual verification                           | A scope changes runtime-observable behavior.                                                                     | The recorded scenario worked in the reviewed environment.                                              | Repeatable coverage across inputs, platforms, and future changes.                           | [Manual HTTP completion E2E procedure](../.claude/skills/manual-http-download-completion-e2e/SKILL.md) | [Issue-specification workflow](issues/README.md); the applicable [testing skill](../.claude/skills/README.md#testing)                                  |
 
 ## Validation Ownership
 
@@ -100,8 +100,8 @@ must not substitute for one another.
 | Disposable verification script | Temporary issue-local automation that efficiently drives or captures a concrete verification scenario.                             | The script, its automatic-test rationale, and its removal/retention owner in the issue specification. Python additionally requires a recorded reason Rust is unsuitable. |
 
 Automatic tests should absorb durable product-behavior checks from disposable
-scripts when practical. Manual verification remains necessary after automated
-tests pass because it verifies how a person actually uses the finished artifact.
+scripts when practical. For runtime changes, manual verification remains necessary even
+when tests pass because it verifies how a person actually uses the finished artifact.
 It routinely exposes integration and usability gaps that tests written by the
 implementer do not, such as "how am I supposed to use this?" moments, unclear
 error messages, or missing documentation.
@@ -123,6 +123,37 @@ Each example produces evidence that is a recording of what really happened:
 the exact commands, their output, and the relevant tracker log lines.
 
 For the operational requirements, see [root integration-test guidance](../tests/AGENTS.md#test-implementation-language) and the issue template's [manual verification and disposable script sections](templates/ISSUE.md#manual-verification-scenarios).
+
+### Manual Verification Applicability
+
+Apply the [authoring rule](../.claude/skills/create-issue/SKILL.md#manual-verification-applicability)
+to each scope in each issue or epic subissue. Substitute evidence supports a decision about
+unchanged runtime behavior. It never counts as an executed manual scenario.
+
+| Change                                             | Expected decision                                              | Evidence                                                                                      |
+| -------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Correct an ADR explanation                         | Eligible if only explanatory text changes                      | Reviewed documentation diff and link-check results                                            |
+| Extract a test-only fixture helper                 | Eligible if production code and runtime behavior are unchanged | Fixture diff and affected test results                                                        |
+| Extract a private helper                           | Eligible after confirming observable behavior is preserved     | Before-and-after control-flow review and regression test results                              |
+| Change the HTTP announce response                  | Refuse even if tests pass or the tracker cannot start          | Actual announce request, response and relevant logs, or `BLOCKED` until execution is possible |
+| Update documentation and change UDP error handling | Assess the two scopes separately                               | Approved documentation record and actual UDP error reproduction evidence                      |
+
+To test the [issue](templates/ISSUE.md#acceptance-verification) and
+[epic](templates/EPIC.md#acceptance-verification) templates, draft each case above. Try the
+mixed case both within one issue and across two subissues. Verify that the documentation
+scope needs no placeholder scenario and that its approval cannot cover the UDP change.
+Remove approval, substitute results or independent review in turn and check that each omission
+keeps the criterion `TODO`. Then add a runtime change to an approved scope and verify that it
+requires a scenario again. A blocked scenario must never appear as `Executed`.
+
+**Completed example (fictional).** The following references illustrate entries in an issue log.
+
+- Scope: ADR 12, explanation of the existing timeout only.
+- Reason: Only prose changed. The timeout value and implementation are unchanged.
+- Substitute evidence: Diff review (log entry 4, prose only) and link check (entry 5, no broken links).
+- Maintainer approval: Lee approved non-applicability for that paragraph in entry 6.
+- Independent task review: Sam checked the final diff and entries 4–6 in entry 7 and confirmed
+  the approval covers the full change and no runtime behavior changed.
 
 ## Advisory External Link Monitoring
 

@@ -139,7 +139,7 @@ with the narrow affected scope, and sign every commit with GPG.
 - [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Run applicable scenarios and collect substitute evidence for each approved scope
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -161,7 +161,7 @@ the model that produced them.
 - [ ] AC2: {Behavior/outcome that must be true}
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] MV: Every scope has passing scenario evidence or approved, independently reviewed non-applicability
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 - [ ] Documentation is updated when behavior/workflow changes
 
@@ -175,7 +175,25 @@ Define verification before implementation starts and execute it before closing t
 - Relevant tests for changed components
 - Pre-push checks (when applicable)
 
+### Manual Verification Applicability
+
+Assess each scope separately. For every scope with no runtime-observable change, copy and fill
+in this record. Leave outstanding results, approval and review pending until supplied.
+
+- Exact scope: {files or work covered}
+- Reason: {why runtime-observable behavior is unchanged}
+- Substitute evidence: {named checks or reviews and links to results}
+- Maintainer approval: {name and link to explicit decision}
+- Independent task review: {reviewer and conclusion against the final diff}
+
+A proposal stays pending until explicitly approved. Labels, passing tests, cost or inability to
+run a scenario do not justify exclusion. A later runtime change invalidates approval for the
+affected scope and requires scenarios.
+
 ### Manual Verification Scenarios
+
+Omit placeholder rows if proposals cover the entire issue. For mixed work, keep rows with steps
+and expected results for every runtime change alongside the separate records above.
 
 Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
@@ -186,7 +204,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 Notes:
 
-- Manual verification is mandatory even when automated tests pass. It is a
+- Every runtime change requires manual verification even when automated tests pass. It is a
   real human-oriented use of the feature or reproduction of the bug fix, not a
   simulated result and not merely running automated tests.
 - Every recorded validation command result must identify the toolchain or
@@ -197,6 +215,7 @@ Notes:
   `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` when executing these
   scenarios. Record actual prerequisites, actions, commands, program output,
   relevant tracker logs, and outcomes there.
+- If execution is impossible, mark the scenario `BLOCKED` until it can run.
 - If a scenario fails, record the failure and diagnosis in the progress log before proceeding.
 
 ### Disposable Verification Scripts
@@ -218,10 +237,15 @@ automatic tests when practical, then remove the disposable script.
 
 ### Acceptance Verification
 
-| AC ID | Status (`TODO`/`DONE`) | Evidence           |
-| ----- | ---------------------- | ------------------ |
-| AC1   | TODO                   | {test/log/PR link} |
-| AC2   | TODO                   | {test/log/PR link} |
+Record the manual verification (MV) outcome by scope in the evidence cell. Include both
+outcomes for mixed work. Keep MV `TODO` while any scenario is blocked, failed or outstanding,
+or any substitute results, explicit approval or independent confirmation are missing.
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence                                                                                       |
+| ----- | ---------------------- | ---------------------------------------------------------------------------------------------- |
+| AC1   | TODO                   | {test/log/PR link}                                                                             |
+| AC2   | TODO                   | {test/log/PR link}                                                                             |
+| MV    | TODO                   | {scope}: `Executed` {scenario evidence} or `Approved non-applicability` {reviewed record link} |
 
 ## Risks and Trade-offs
 
