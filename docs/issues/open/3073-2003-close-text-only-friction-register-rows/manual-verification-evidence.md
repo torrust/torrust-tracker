@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
-last-updated-utc: "2026-12-11 12:29"
+last-updated-utc: "2026-12-21 23:20"
 ---
 
 # Manual Verification Evidence
@@ -422,3 +422,24 @@ The earlier dated checks above remain evidence for the trees and dates they name
 | `AGENTS.md:169` | `AGENTS.md:180` |
 
 The rebase changes no row label or planned file family. The 72 `Friction:` labels still occur once each, and their bases were checked against the current passages or their named revisions. The branch still changes the same 34 files allowed by the specification. The rebased tree and this evidence update need the repository checks on the node; the older results do not cover them. M3 and T16 remain in progress for reviewer judgment of the recorded comment-selection limits.
+
+## Later base and citation locations
+
+The 52 published commits were replayed onto `develop` `80e90485ce632e936a1e39e505bc36701514be36` in their original order with their messages unchanged. In `.claude/skills/resolve-review-threads/SKILL.md`, the checklist conflict was resolved by retaining the branch's reply check for a single thread or batch and `develop`'s rule to read resolution state before interpreting permission. The skill keeps `develop`'s `metadata.version` value of `1.2`. The other files changed on both sides merged without conflict: the review skill and template retain the new resolved-thread and post-merge approval guidance, `AGENTS.md` and the package guide retain the MSRV policy, and the test guide retains its new examples alongside the fixture inventory.
+
+The preceding dated results and the 11 December base statement remain historical. At this branch head, use this map for unqualified `Basis:` and evidence citations whose passages moved after that statement. The earlier location map still explains its original citations; where a destination there moved again, this map gives its current line. Revision-qualified citations retain their named revision.
+
+| Earlier citation | Current passage |
+| ---------------- | --------------- |
+| `.claude/skills/process-pr-review/SKILL.md:147` | `.claude/skills/process-pr-review/SKILL.md:149` |
+| `.claude/skills/process-pr-review/SKILL.md:272` | `.claude/skills/process-pr-review/SKILL.md:277` |
+| `.claude/skills/process-pr-review/SKILL.md:337` | `.claude/skills/process-pr-review/SKILL.md:342` |
+| `.claude/skills/process-pr-review/SKILL.md:394` | `.claude/skills/process-pr-review/SKILL.md:399` |
+| `docs/templates/PR-REVIEW-TEMPLATE.md:120` | `docs/templates/PR-REVIEW-TEMPLATE.md:124` |
+| `docs/templates/PR-REVIEW-TEMPLATE.md:126` | `docs/templates/PR-REVIEW-TEMPLATE.md:130` |
+| `Cargo.toml:224` | `Cargo.toml:233` |
+| `.github/workflows/testing.yaml:187` | `.github/workflows/testing.yaml:228` |
+| `AGENTS.md:169` | `AGENTS.md:183` |
+| `AGENTS.md:180` | `AGENTS.md:183` |
+
+The 72 row labels and their bases remain present, and the changed-file set remains the same 34 paths. The current text checks and the repository checks on the node still need to cover this rebased tree. M3 and T16 remain in progress for reviewer judgment of the recorded comment-selection limits.
