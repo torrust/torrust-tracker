@@ -96,14 +96,14 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 | F28 | review-finding:pr-3276-f28 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F29 | review-finding:pr-3276-f29 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F30 | review-finding:pr-3276-f30 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
-| F31 | review-finding:pr-3276-f31 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F32 | review-finding:pr-3276-f32 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F33 | review-finding:pr-3276-f33 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F34 | review-finding:pr-3276-f34 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
-| F35 | review-finding:pr-3276-f35 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
-| F36 | review-finding:pr-3276-f36 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F37 | review-finding:pr-3276-f37 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
-| F38 | review-finding:pr-3276-f38 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | OPEN |
+| F31 | review-finding:pr-3276-f31 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F32 | review-finding:pr-3276-f32 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F33 | review-finding:pr-3276-f33 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F34 | review-finding:pr-3276-f34 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F35 | review-finding:pr-3276-f35 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F36 | review-finding:pr-3276-f36 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F37 | review-finding:pr-3276-f37 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F38 | review-finding:pr-3276-f38 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -508,7 +508,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'invalid event, matched' docs/issues/drafts/request-log-levels-si-2-udp-refusals-at-debug/ISSUE.md` finds the strategy.
 - Resolution reference: docs(issues): [#1166] fix the findings of review round 7 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020805888
 
 ### F32 - An assertion by request id does not see response failed
 
@@ -521,7 +521,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'setup_capturing_every_level' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md` finds both.
 - Resolution reference: docs(issues): [#1166] fix the findings of review round 7 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020806339
 
 ### F33 - SI-5 needs the timeout design of SI-4 while the EPIC says that none needs another
 
@@ -534,7 +534,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'share a piece of design' docs/issues/drafts/request-log-levels/EPIC.md` and `grep -n 'outlives that future' docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md` find the text.
 - Resolution reference: docs(issues): [#1166] fix the findings of review round 7 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020806866
 
 ### F34 - No record at WARN decides the question that T1 of SI-3 leaves open
 
@@ -547,7 +547,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'at most one record' docs/issues/drafts/request-log-levels-si-3-udp-per-request-warnings/ISSUE.md` finds the strategy.
 - Resolution reference: docs(issues): [#1166] fix the findings of review round 7 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020807394
 
 ### F35 - The plans have no task for the green run and the recheck
 
@@ -560,7 +560,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -c '^| TG ' docs/issues/drafts/request-log-levels-si-*/ISSUE.md` prints 2 for SI-1 to SI-5 and 0 for SI-6.
 - Resolution reference: docs(issues): [#1166] fix the findings of review round 7 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020807843
 
 ### F36 - The pre-commit hook does not run the regression test
 
@@ -573,7 +573,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -c 'so that every commit passes its tests' docs/issues/drafts/request-log-levels-si-*/ISSUE.md` prints 1 for SI-1 to SI-5.
 - Resolution reference: docs(issues): [#1166] fix the findings of review round 7 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020808347
 
 ### F37 - Two stamps do not match the last log entry
 
@@ -586,7 +586,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'last-updated-utc' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` matches the time of its last log entry.
 - Resolution reference: docs(issues): [#1166] fix the findings of review round 7 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020808883
 
 ### F38 - The span of send_response also records the decoded request
 
@@ -599,4 +599,4 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'opt_req_kind' docs/issues/drafts/request-log-levels-si-3-udp-per-request-warnings/ISSUE.md` finds the scope item.
 - Resolution reference: docs(issues): [#1166] fix the findings of review round 7 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020809357
