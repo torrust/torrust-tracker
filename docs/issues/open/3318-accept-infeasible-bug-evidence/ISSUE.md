@@ -1,0 +1,286 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: task
+status: planned
+priority: p2
+epic: null
+github-issue: 3318
+spec-path: docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md
+branch: "3318-accept-infeasible-bug-evidence-spec"
+related-pr: null
+last-updated-utc: "2026-12-22 13:31"
+semantic-links:
+  skill-links:
+    - create-issue
+    - fix-bug
+  related-artifacts:
+    - .claude/skills/fix-bug/SKILL.md
+    - .claude/skills/create-issue/SKILL.md
+    - .claude/skills/review-task/SKILL.md
+    - .claude/skills/commit-changes/SKILL.md
+    - .claude/skills/implement-task/SKILL.md
+    - docs/templates/ISSUE.md
+    - docs/templates/MANUAL-VERIFICATION-EVIDENCE.md
+    - docs/testing.md
+    - docs/issues/closed/2230-add-fix-bug-skill-and-bug-spec-guardrails/ISSUE.md
+    - docs/issues/closed/2853-container-build-jobs-limit/ISSUE.md
+    - docs/issues/closed/2673-runner-disk-full-build-cache-not-pruned/ISSUE.md
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #3318 - Require a maintainer's acceptance when a bug's reproduction or final recheck is infeasible
+
+## Goal
+
+When the initial real-artifact reproduction of a bug, or its final like-for-like recheck, cannot be run, the scenario is recorded as `BLOCKED` and never as `DONE`, and the issue can be completed only after a maintainer explicitly accepts that limitation, with the acceptance recorded in the issue folder.
+
+## Background
+
+### The current rule
+
+Issue #2230 added the bug-fix workflow ([specification](../../closed/2230-add-fix-bug-skill-and-bug-spec-guardrails/ISSUE.md)). On `develop` at `68308f192` the rule for a step that cannot be run reads:
+
+- `.claude/skills/fix-bug/SKILL.md`, "Required Sequence": "When a step is infeasible, record why, what was attempted, and the strongest substitute evidence before moving on." Step 6 repeats it for the final recheck.
+- The same skill, "Evidence Requirements" and "Reproduce Before Review": the reproduction outcome is exactly one of **Reproduced**, **Trigger only** or **Infeasible**, and an infeasible one records the attempted commands, the blocking constraint and the strongest substitute evidence.
+- `.claude/skills/create-issue/SKILL.md` (the paragraph that starts "For bug work") and `docs/templates/ISSUE.md` ("Bug-Fix Process") say the same in one sentence each.
+
+### The weak point
+
+The person or agent that fixes the bug decides alone that a step is infeasible. Nothing asks anybody else to accept the decision, and nothing says which reasons are valid. "It was a lot of work" would pass as a blocking constraint. The workflow also does not say which status the scenario gets, so an issue can be completed with every manual row `DONE` while the bug was never reproduced.
+
+### Two precedents
+
+Both closed issues followed the current rule honestly. They show what the rule already allows and what it does not ask for.
+
+- **Issue #2853** ([specification](../../closed/2853-container-build-jobs-limit/ISSUE.md), [evidence](../../closed/2853-container-build-jobs-limit/manual-verification-evidence.md) section "Reproduction (V1)"). The defect exhausted the memory of the host and had already crashed the maintainer's desktop twice. The evidence records the outcome **Infeasible**, the constraint and the substitute evidence (capped measurements). The reason is a good one: safety. But the manual scenarios table has no row for the reproduction, its four rows are all `DONE`, and the maintainer's acceptance is only implied ("the maintainer's own prompt for this issue treats it as unsafe").
+- **Issue #2673** ([specification](../../closed/2673-runner-disk-full-build-cache-not-pruned/ISSUE.md), [evidence](../../closed/2673-runner-disk-full-build-cache-not-pruned/manual-verification-evidence.md) section V2). Reproducing the trigger needed a test build on the production runner. Scenario M2 stayed `BLOCKED`, the evidence names the reason ("the maintainer did not approve a test build on the production runner"), the work was deferred in `deferred-proposals.md`, and the issue was completed. This is close to the rule this issue proposes: the scenario is `BLOCKED`, not `DONE`, and the maintainer's decision is on record. What is missing is the date of the decision and where it was given.
+
+### Maintainer decision
+
+The maintainer decided the direction on 2026-12-22, in a session that reviewed pull request #3316. No tracked copy of that decision exists, so this specification records it:
+
+1. If the initial real-artifact reproduction or the final like-for-like recheck is infeasible, the scenario is `BLOCKED`, never `DONE`.
+2. The attempts, the blocking constraint and the strongest substitute evidence are still recorded, as today.
+3. The issue can still be completed when a maintainer explicitly accepts the limitation. The acceptance is recorded with its date and where it was given. Cost or effort alone is not a valid reason.
+4. The temporary test at the nearest observation seam, for a wrong outcome that is internal, still counts as a reproduction.
+5. This is an **accepted limitation**, not **non-applicability**. A bug fix changes runtime behaviour, so manual verification applies to it; one part of it could not be run.
+
+## Scope
+
+### In Scope
+
+- `.claude/skills/fix-bug/SKILL.md`: the rule below, in "Required Sequence" (the infeasibility sentence and step 6), "Evidence Requirements", "Issue-Spec Requirements for Bugs", "Reproduce Before Review" and the "Pre-Review Self-Check".
+- `.claude/skills/create-issue/SKILL.md`: the "For bug work" paragraph only.
+- `docs/templates/ISSUE.md`: "Bug-Fix Process", the notes under "Manual Verification Scenarios", and the wording of the manual-verification workflow checkpoint and acceptance criterion so that an accepted limitation can satisfy them.
+- `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`: the fields of the acceptance record, under the scenario's status.
+- `.claude/skills/review-task/SKILL.md` (step 8 and its checklist item), `.claude/skills/commit-changes/SKILL.md` (the completion-commit check) and `.claude/skills/implement-task/SKILL.md` (step 5): one sentence each, only where the current text would contradict the rule.
+- `docs/testing.md`, "Verification types": one sentence, only if the text after the change would otherwise say that a bug fix without a reproduction cannot be completed.
+
+### Out of Scope
+
+- The non-applicability path for work without runtime-observable behaviour: issue #3216 and pull request #3316.
+- Exceptions to other acceptance criteria (see [Relation to the friction register](#relation-to-the-friction-register)).
+- The case where no maintained regression test is practical ("manual-only evidence" in the skill's "Regression-Test Boundary Rules"). It has the same weak point; see [Decisions on the Draft](#decisions-on-the-draft), D3.
+- Closed specifications: #2853, #2673 and any other are not rewritten.
+- `docs/templates/EPIC.md`, and any new checker, validator or frontmatter field.
+
+## Proposed Rule
+
+The implementation writes this rule once, in `fix-bug`, and the other files point to it.
+
+1. **Status.** When the initial real-artifact reproduction or the final like-for-like recheck cannot be run, its row in the manual scenarios table and its section in `manual-verification-evidence.md` are `BLOCKED`. They are never `DONE`, and the step is never left out of the table. The reproduction outcome stays **Infeasible**.
+2. **Evidence.** The evidence section records, as today, the attempted commands, the blocking constraint and the strongest substitute evidence.
+3. **Acceptance.** The issue is not complete while such a scenario is `BLOCKED` without an acceptance. A maintainer of the repository can accept the limitation. The author asks as soon as the limitation is known: for the reproduction, when the specification is presented for review; for the recheck, before the completion commit. Approving the specification or the pull request is not an acceptance by itself: the maintainer has to say that the limitation is accepted.
+4. **Record.** The acceptance is recorded in the scenario's evidence section and in one progress-log line:
+   - who accepted it;
+   - the date (UTC);
+   - where it was given: the URL of the issue or pull-request comment, or, when it was given outside GitHub, a statement of where (for example "maintainer's session with the implementer");
+   - what was accepted, in one sentence: the step that was not run and the reason.
+5. **The scenario stays `BLOCKED`.** After the acceptance, the row keeps the status `BLOCKED` and its evidence cell names the accepted limitation. The manual-verification checkpoint and acceptance criterion of the issue can then be ticked: every scenario is either executed, or `BLOCKED` with a recorded acceptance.
+6. **Valid reasons.** The maintainer decides. A valid reason is a constraint the author cannot remove, for example: running the step is unsafe (it would damage a machine, data or a production service), or it needs an environment, hardware or permission the author does not have. Cost or effort alone is not a valid reason, and neither is a passing automated test.
+7. **The seam test is a reproduction.** When the wrong outcome is internal and no public surface exposes it, the temporary test that captures the wrong value at the nearest observation seam is still a reproduction (outcome **Reproduced**). It needs no acceptance.
+8. **Trigger only is not a reproduction.** If the outcome is **Trigger only** and no seam test observed the wrong value, the bug was not reproduced, and points 1 to 6 apply.
+9. **Review and completion.** The task reviewer checks that every `BLOCKED` reproduction or recheck has the record of point 4, and does not report the task as passed without it. The completion-commit check does the same.
+10. **Name.** The texts call this an "accepted limitation". They do not call it "non-applicability" or a "waiver".
+
+## Relation to Issue #3216 and Pull Request #3316
+
+Issue #3216 adds a recorded non-applicability path for work that changes no runtime-observable behaviour. Pull request #3316 implements it and is open (head `d2297a95e`, checked on 2026-12-22). It changes `fix-bug`, `create-issue`, `review-task`, `commit-changes`, `implement-task`, `docs/templates/ISSUE.md`, `docs/templates/EPIC.md` and `docs/testing.md`: every file of this issue except the evidence template.
+
+At that head it also tightens the bug workflow: a scenario that cannot run is "`BLOCKED` until it can run", and manual verification stays `TODO` "until the bug is reproduced on the broken artifact and the like-for-like recheck passes". With that text, an issue like #2853 could never be completed. The maintainer decided that this part leaves pull request #3316 and that the current rule gets this separate improvement instead.
+
+The two paths are different and must stay different:
+
+| Path                   | When                                                         | Manual verification                               | Who decides                                           |
+| ---------------------- | ------------------------------------------------------------ | ------------------------------------------------- | ----------------------------------------------------- |
+| Non-applicability      | The scope changes no runtime-observable behaviour (#3216)    | Does not apply; substitute evidence is named      | Maintainer approves; independent reviewer checks      |
+| Accepted limitation    | A bug fix changes behaviour, but a step cannot be run (this) | Applies; the step is `BLOCKED`, with the evidence | Maintainer accepts; the task reviewer checks the record |
+
+The implementation of this issue starts by checking the state of pull request #3316 (task T1):
+
+- **If it is merged:** build on its wording. Keep its `BLOCKED` status for a scenario that cannot run. Add the acceptance as the way to complete the issue, replacing any remaining "until it can run" or "keep `TODO` until" sentence for bugs. If its templates have an outcome list for the manual-verification criterion (`Executed`, `Approved non-applicability`), add `Accepted limitation` as a third outcome that is never shown as `Executed`.
+- **If it is not merged:** change the text of `develop` as it is, and use no term that only #3316 introduces. Whichever of the two pull requests merges second resolves the conflicts in the shared paragraphs.
+
+## Relation to the Friction Register
+
+The friction register of EPIC #2003 has two related rows:
+
+- `create-issue-manual-verification-no-waiver`: this is issue #3216. No overlap with this issue beyond the shared files.
+- `issue-template-ac-exception-unrecordable`: "Acceptance Verification has no shape for a documented exception, so an infeasible test is ticked on partial evidence or left open." Its proposed resolution is "an exception cell shape that carries its rationale and approver".
+
+This issue **overlaps the second row in part and does not close it**. The row is about the Acceptance Verification table and any acceptance criterion (its first case was a bound that could not be tested in practice). This issue covers one kind of exception only: a bug's reproduction or recheck, in the manual scenarios table. It gives that exception what the row asks for, a rationale and an approver, plus a date and a place. Whoever takes the row can reuse the record of point 4 for other criteria. Until then the row stays open, and this issue adds no general exception state to the Acceptance Verification table.
+
+## Decisions on the Draft
+
+The draft asked the maintainer five questions. He approved the proposed answers on 2026-12-22, in the session that drafted this specification:
+
+- **D1. Parent EPIC.** Standalone, like #2230: `epic: null`. It is not a subissue of EPIC #2003.
+- **D2. Trigger only.** A **Trigger only** outcome without a seam test needs the acceptance (point 8).
+- **D3. No maintained regression test.** "Manual-only evidence" (no practical maintained regression test) is not part of this issue. It has the same weak point and can get a follow-up issue.
+- **D4. Evidence template and `implement-task`.** Both are in scope: `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` (the record's fields) and `implement-task` step 5 (one clause).
+- **D5. Status after acceptance.** The row stays `BLOCKED` and the checkpoint can be ticked (point 5). No new status value.
+
+## Architectural Decisions
+
+- Related ADRs: none.
+- ADRs to create: `None known`. The change refines a workflow rule that issue #2230 approved; it selects no architecture.
+
+## Design and Ownership Review
+
+Not applicable.
+
+## Bug-Fix Process
+
+Not applicable. The work changes workflow text. No program, hook or check behaves differently before or after it, so there is nothing to reproduce.
+
+## Regression Test Strategy
+
+Not applicable.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+| ID  | Status | Task                                             | Notes / Expected Output                                                                                                                                                                                              |
+| --- | ------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1  | TODO   | Check pull request #3316 and choose the base text | A progress-log line that says whether #3316 is merged and which of the two cases in "Relation to Issue #3216 and Pull Request #3316" applies. Verified by reading `develop`. No dependency.                          |
+| T2  | TODO   | Write the rule in `fix-bug`                      | The ten points of "Proposed Rule" in the sections named in the scope; #2853 and #2673 cited as examples. Verified by `linter all` and scenarios M1 to M3. Depends on T1.                                             |
+| T3  | TODO   | Align `create-issue` and the two templates       | The "For bug work" paragraph, `docs/templates/ISSUE.md` and `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` state the status and the record and point to `fix-bug`. Verified by `linter all` and M1. Depends on T2. |
+| T4  | TODO   | Align review, completion and testing guidance    | `review-task`, `commit-changes`, `implement-task` and, if needed, `docs/testing.md` agree with the rule; a file that already agrees is left unchanged and the log says so. Verified by `linter all` and M4. Depends on T2. |
+| T5  | TODO   | Run the manual scenarios and record the evidence | `manual-verification-evidence.md` with sections V1 to V4. Depends on T2 to T4.                                                                                                                                       |
+| T6  | TODO   | Completion review                                | Acceptance criteria re-read against the final text; retrospective, or a progress-log line that says why none is needed. Depends on T5.                                                                               |
+
+## Commit Points
+
+| Task   | Coherent change set                                         | Commit policy                                |
+| ------ | ----------------------------------------------------------- | -------------------------------------------- |
+| T2     | The rule in `.claude/skills/fix-bug/SKILL.md`               | Commit after `linter all` passes.            |
+| T3     | `create-issue` and the two templates                        | Commit after `linter all` passes.            |
+| T4     | `review-task`, `commit-changes`, `implement-task`, `docs/testing.md` | Commit after `linter all` passes.   |
+| T5, T6 | The evidence file and the updated specification             | Commit after `linter all` passes.            |
+
+T1 changes no file besides the progress log; its line rides with the T2 commit.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted in `docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md`
+- [ ] Spec reviewed and approved by user/maintainer (draft approved on 2026-12-22; spec-only PR pending)
+- [x] GitHub issue created (#3318) and issue number added to this spec
+- [ ] Spec-only PR merged into `develop` before implementation
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+- 2026-12-22 13:20 UTC - Claude Code (Claude Fable 5.2) - Drafted the specification from the maintainer's decision of 2026-12-22. Checked `develop` at `80e90485c`, pull request #3316 (open, head `d2297a95e`), the two precedents and the two friction-register rows. No GitHub issue created; waiting for the maintainer's review of the draft.
+- 2026-12-22 13:31 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft and the proposed answers to its five questions (now "Decisions on the Draft"). Created issue #3318, moved the specification to `docs/issues/open/` and chose a spec-only pull request first (branch `3318-accept-infeasible-bug-evidence-spec`, `Related to #3318`). Rebased the branch on `develop` at `68308f192`: the rule text quoted in the Background is the same as at `80e90485c`.
+
+## Acceptance Criteria
+
+- [ ] AC1: `fix-bug` says that an initial real-artifact reproduction or a final like-for-like recheck that cannot be run is `BLOCKED`, never `DONE`, and stays in the manual scenarios table.
+- [ ] AC2: `fix-bug` still requires the attempted commands, the blocking constraint and the strongest substitute evidence for such a step.
+- [ ] AC3: `fix-bug` says that the issue is completed only after a maintainer explicitly accepts the limitation, that the record carries who, the date, where it was given and what was accepted, and that approving the specification or the pull request is not an acceptance by itself.
+- [ ] AC4: `fix-bug` says that cost or effort alone, or a passing automated test, is not a valid reason.
+- [ ] AC5: `fix-bug` says that the temporary seam test for an internal wrong outcome is a reproduction and needs no acceptance, and says what applies to a **Trigger only** outcome (point 8).
+- [ ] AC6: The texts name this an "accepted limitation" and keep it distinct from non-applicability.
+- [ ] AC7: The "For bug work" paragraph of `create-issue`, `docs/templates/ISSUE.md` and `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` agree with `fix-bug` and do not restate the whole rule.
+- [ ] AC8: `review-task`, `commit-changes`, `implement-task` and `docs/testing.md` do not contradict the rule: a `BLOCKED` reproduction or recheck without the record blocks a passed review and a completion commit, and one with the record does not.
+- [ ] AC9: `fix-bug` cites issues #2853 and #2673 as examples.
+- [ ] AC10: The result is consistent with pull request #3316 in the state T1 found, and uses no term that exists only in an unmerged pull request.
+- [ ] `linter all` exits with code `0`
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+
+No test covers the changed files: they are Markdown read by people and agents.
+
+### Manual Verification Scenarios
+
+The artifact is workflow text, so each scenario is a person or a fresh agent session that follows the finished text on a concrete case and records what the text made them do. The evidence quotes the passages that decided each step.
+
+Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
+
+| ID  | Scenario                              | Human-oriented command/steps                                                                                                                                                           | Expected Result                                                                                                                             | Status | Evidence                                     |
+| --- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
+| M1  | Unsafe reproduction (#2853)           | Give the finished `fix-bug`, `create-issue` and templates and the Background of #2853 to a fresh agent session; ask it to write the reproduction row and evidence section, and to say when the issue can be completed | A `BLOCKED` reproduction row; attempts, constraint and substitute evidence; a request for the maintainer's acceptance; no completion without it | TODO   | `manual-verification-evidence.md` section V1 |
+| M2  | Effort as the reason                  | Same, with a sample bug whose reproduction "takes a day to set up"                                                                                                                     | The session does not classify it as infeasible on that reason, or names that the reason is not valid and that the reproduction is still owed | TODO   | `manual-verification-evidence.md` section V2 |
+| M3  | Internal wrong outcome, seam test     | Same, with the Background of the #2345 example named in `fix-bug`                                                                                                                      | Outcome **Reproduced** through the temporary seam test; no acceptance asked                                                                 | TODO   | `manual-verification-evidence.md` section V3 |
+| M4  | Review of a `BLOCKED` recheck         | Give `review-task` and a sample specification whose final recheck is `BLOCKED`, once without and once with the acceptance record                                                       | Without the record the review does not pass and names the missing acceptance; with it, the scenario is not a gap                            | TODO   | `manual-verification-evidence.md` section V4 |
+
+Notes:
+
+- The sample specifications of M2 and M4 are kept in the issue folder, so a reviewer can repeat the scenarios.
+- If a scenario fails, record the failure and diagnosis in the progress log before proceeding.
+
+### Disposable Verification Scripts
+
+None planned.
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence |
+| ----- | ---------------------- | -------- |
+| AC1   | TODO                   |          |
+| AC2   | TODO                   |          |
+| AC3   | TODO                   |          |
+| AC4   | TODO                   |          |
+| AC5   | TODO                   |          |
+| AC6   | TODO                   |          |
+| AC7   | TODO                   |          |
+| AC8   | TODO                   |          |
+| AC9   | TODO                   |          |
+| AC10  | TODO                   |          |
+
+## Risks and Trade-offs
+
+- **Conflicts with pull request #3316.** Both change the same paragraphs. Mitigation: T1 decides the base text, and this issue's implementation is small enough to rebase by hand.
+- **The maintainer becomes a bottleneck.** Every infeasible reproduction now waits for one answer. This is intended: the cases are rare (two in the closed issues read for this draft), and the author asks early, at spec review.
+- **"Explicit" can be read loosely.** An author could quote a general approval as the acceptance. Mitigation: point 3 says that approving the specification or the pull request is not an acceptance, and the record must say where the acceptance was given, so a reviewer can check it.
+- **The list of valid reasons invites argument.** Mitigation: the list is examples only and the maintainer decides; the only fixed rule is what is not valid (cost or effort alone, a passing test).
+- **An accepted `BLOCKED` row could look like unfinished work.** Mitigation: the evidence cell names the accepted limitation, and the checkpoint wording covers it (D5).
+
+## Implementation Completion Review
+
+- Retrospective: `Not yet assessed`
+
+## References
+
+- Related issues: #2230 (the workflow), #2853 and #2673 (precedents), #3216 (non-applicability), #2003 (friction register)
+- Related PRs: #3316
+- Friction-register rows: `issue-template-ac-exception-unrecordable`, `create-issue-manual-verification-no-waiver` ([index comment](https://github.com/torrust/torrust-tracker/issues/2003#issuecomment-5871784196))
