@@ -162,6 +162,10 @@ git add .claude/skills/
 git commit -S -m "docs(skills): add {skill-name} skill"
 ```
 
+Adding, removing or materially changing a skill is one of the events that start a review under the
+[review cadence](../../../docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md#review-cadence)
+of the AI-agent governance ADR; that section says what the review record holds.
+
 ## Directory Layout
 
 ```text
