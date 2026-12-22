@@ -9,7 +9,7 @@ github-issue: 3326
 spec-path: docs/issues/open/3326-rustls-deprecated-apis/ISSUE.md
 branch: "3326-rustls-deprecated-apis"
 related-pr: null
-last-updated-utc: "2026-12-22 17:58"
+last-updated-utc: "2026-12-22 18:35"
 semantic-links:
   skill-links:
     - create-issue
@@ -177,6 +177,12 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   taplo 0.10.0, yamllint 1.37.1, ShellCheck 0.11.0 and lychee 0.24.2. The workspace tests of the
   pre-push hook: `cargo +stable`, the same stable toolchain. Its format, check and documentation
   steps: `cargo +nightly` (`rustc 1.102.0-nightly (3839a756d 2026-12-08)`).
+- 2026-12-22 18:35 UTC - Claude Code (Claude Fable 5.2) - The maintainer confirmed the update to `rustls` 0.23.49
+  with the three tiers in view: he was told that clients that list `secp384r1` but not the hybrid
+  group move from `X25519` to `secp384r1`, with one extra round trip in TLS 1.3 and more server
+  CPU, neither measured. He answered "Keep the update" on 2026-12-22, in the chat of his working
+  session with Claude Code. The chat has no public URL. Setting the group order in first-party
+  code stays with finding 02.
 
 ## Acceptance Criteria
 
