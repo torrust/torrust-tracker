@@ -82,18 +82,18 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 | F16 | review-finding:pr-3276-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3276-f17 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3276-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F19 | review-finding:pr-3276-f19 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F20 | review-finding:pr-3276-f20 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F21 | review-finding:pr-3276-f21 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F22 | review-finding:pr-3276-f22 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F23 | review-finding:pr-3276-f23 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F24 | review-finding:pr-3276-f24 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F25 | review-finding:pr-3276-f25 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F26 | review-finding:pr-3276-f26 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F27 | review-finding:pr-3276-f27 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F28 | review-finding:pr-3276-f28 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F29 | review-finding:pr-3276-f29 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F30 | review-finding:pr-3276-f30 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F19 | review-finding:pr-3276-f19 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3276-f20 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F21 | review-finding:pr-3276-f21 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F22 | review-finding:pr-3276-f22 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F23 | review-finding:pr-3276-f23 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F24 | review-finding:pr-3276-f24 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F25 | review-finding:pr-3276-f25 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F26 | review-finding:pr-3276-f26 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F27 | review-finding:pr-3276-f27 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F28 | review-finding:pr-3276-f28 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F29 | review-finding:pr-3276-f29 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F30 | review-finding:pr-3276-f30 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -342,7 +342,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'AC7' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` and `grep -n 'AC5' docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md` show the criteria; `grep -n '^| H5 ' docs/issues/open/1166-review-tracing-levels/ISSUE.md` shows the corrected row.
 - Resolution reference: docs(issues): [#1166] fix the five minor findings of review round 6 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020385434
 
 ### F20 - The failed-send line has no client address and no request id to keep
 
@@ -355,7 +355,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'gains the client address' docs/issues/drafts/request-log-levels-si-3-udp-per-request-warnings/ISSUE.md` finds the scope item; `grep -n 'AC3:'` on the same file shows the criterion.
 - Resolution reference: docs(issues): [#1166] fix the five minor findings of review round 6 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020385908
 
 ### F21 - Two ERROR lines cannot carry the request id that AC2 of the EPIC asks for
 
@@ -368,7 +368,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'The line that stays carries the request id' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` and `grep -n 'Row U9' docs/issues/drafts/request-log-levels-si-2-udp-refusals-at-debug/ISSUE.md` find the scope items.
 - Resolution reference: docs(issues): [#1166] fix the five minor findings of review round 6 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020386442
 
 ### F22 - The exception for an authenticated REST API request has two readings
 
@@ -381,7 +381,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -rn 'below .500' docs/issues/drafts/request-log-levels docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines` shows only the description of today's code in the background of SI-5.
 - Resolution reference: docs(issues): [#1166] fix the five minor findings of review round 6 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020386988
 
 ### F23 - The bug sections say Not applicable where the parent specification promises them
 
@@ -394,7 +394,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -c '^| TR ' docs/issues/drafts/request-log-levels-si-*/ISSUE.md` prints 2 for SI-1 to SI-5 and 0 for SI-6.
 - Resolution reference: docs(issues): [#1166] fix the five minor findings of review round 6 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020387614
 
 ### F24 - The section on request levels has two owners
 
@@ -407,7 +407,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'section on request levels' docs/issues/drafts/request-log-levels/EPIC.md` finds the Out of Scope item; `git grep -n '^### Levels' develop -- docs/logging.md` finds the table on an up-to-date `develop`.
 - Resolution reference: docs(issues): [#1166] fix five nits of review round 6 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020388112
 
 ### F25 - SI-2 and SI-3 touch the same package
 
@@ -420,7 +420,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'none needs the result of another' docs/issues/drafts/request-log-levels/EPIC.md` finds the text.
 - Resolution reference: docs(issues): [#1166] fix five nits of review round 6 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020388625
 
 ### F26 - Row U11 is missing from the rows SI-1 implements
 
@@ -433,7 +433,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n '^- Implements' docs/issues/drafts/request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md` shows the three rows.
 - Resolution reference: docs(issues): [#1166] fix five nits of review round 6 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020389107
 
 ### F27 - The verification table of SI-4 stops at AC4
 
@@ -446,7 +446,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n '^| AC' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` shows seven rows.
 - Resolution reference: docs(issues): [#1166] fix five nits of review round 6 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020389563
 
 ### F28 - A task for after 4.0.0 writes into Changes in 4.0.0
 
@@ -459,7 +459,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n '^| T5 ' docs/issues/drafts/http-request-metrics/ISSUE.md docs/issues/drafts/request-refusal-counters/ISSUE.md` shows the two tasks.
 - Resolution reference: docs(issues): [#1166] fix five nits of review round 6 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020390020
 
 ### F29 - A verification command of F3 no longer finds AC3
 
@@ -472,7 +472,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: Read the verification entry of F3 in this record.
 - Resolution reference: docs(pr-reviews): [#1166] record review round 6 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020390482
 
 ### F30 - The reason for leaving out review 6336690255 is not a rule of the workflow
 
@@ -485,4 +485,4 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: Read the paragraph of round 1 in this record.
 - Resolution reference: docs(pr-reviews): [#1166] record review round 6 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020391002
