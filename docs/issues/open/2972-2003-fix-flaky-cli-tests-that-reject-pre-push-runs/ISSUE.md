@@ -9,7 +9,7 @@ github-issue: 2972
 spec-path: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
 branch: "2972-fix-flaky-cli-tests-that-reject-pre-push-runs"
 related-pr: null
-last-updated-utc: "2026-12-03 15:44"
+last-updated-utc: "2026-12-22 18:17"
 semantic-links:
   skill-links:
     - create-issue
@@ -25,6 +25,7 @@ semantic-links:
     - .claude/skills/wait-for-pr-review/tool/src/main.rs
     - contrib/dev-tools/checks/shipped-features-check/tests/cli.rs
     - contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs
+    - contrib/dev-tools/checks/frontmatter-validator/tests/cli.rs
     - contrib/dev-tools/git/hooks/pre-push.sh
     - docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md
     - docs/issues/closed/2822-2003-wait-for-pr-review-gh-option/manual-verification-evidence.md
@@ -41,7 +42,8 @@ semantic-links:
 ## Goal
 
 Make the CLI tests of the developer tools that have failed a pre-push run and passed on retry
-deterministic. There are up to four such tests today.
+deterministic. Four were reported (F1 to F4). The analysis of 2026-12-22 found that most of them are
+symptoms of one shared fixture problem, so the goal covers every test that uses those fixtures.
 
 ## Background
 
@@ -53,6 +55,9 @@ Several agent sessions reported that one of these tests failed in a pre-push run
 it was run again. **Nobody has reproduced any of these failures in isolation, and the cause of
 none of them is known.** Everything below that is called a hypothesis is a guess from reading the
 test code. It is not a finding.
+
+That paragraph describes 2026-12-03. The section "Analysis of 2026-12-22" below has what is known
+since then.
 
 Classification: `bug`, because a test that fails without a change in the code is broken behaviour
 of the test suite.
@@ -150,14 +155,82 @@ These are facts read from the code on `develop` at `939c3dd79`. They are not cau
 - H3 (F4): two fixtures get the same root name, or a root is left over from an earlier run, and
   two `git init` calls meet in one directory.
 
+### Analysis of 2026-12-22
+
+The code facts above were compared with `develop` at `6c4ab494d` and still hold. Two facts were
+missing: the identity lookup of the poller is bounded by `min(10 s, --timeout-seconds / 4)`, which is
+10 seconds in F1; and the poller installs its signal handlers before it writes `wait_started`, so F1
+cannot fail because the signal came before the handler.
+
+**Recorded failures.** The pre-push hook writes one log per step, outside the tree. The logs still
+present on the maintainer's machine hold ten failures of these test files. "WPR" is
+`wait-for-pr-review`.
+
+| Log time (UTC)   | Tool                     | Test                                                                                                   | Assertion output                                   |
+| ---------------- | ------------------------ | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| 2026-11-26 16:02 | WPR                      | `it_should_report_a_null_login_when_the_lookup_fails_and_still_print_the_result`                       | exit code `Some(1)`, expected `Some(0)`            |
+| 2026-12-02 17:56 | WPR                      | `it_should_end_a_stalled_lookup_at_its_own_bound_and_still_print_the_result`                           | exit code `Some(1)`, expected `Some(0)`            |
+| 2026-12-10 12:41 | `clippy-allow-reasons`   | F4                                                                                                     | `Git command failed`; `git` error quoted below     |
+| 2026-12-11 12:40 | WPR                      | `it_should_leave_stdout_empty_and_exit_one_when_an_api_request_fails`                                  | kind `gh_unavailable`, expected `gh_api_error`     |
+| 2026-12-11 17:54 | `shipped-features-check` | F2                                                                                                     | the `runtime_error` message does not name `b`      |
+| 2026-12-14 11:03 | WPR                      | `it_should_report_the_command_in_wait_started_and_the_login_in_gh_identity` (F3)                       | `gh_login` is `Null`, expected `"some-account"`    |
+| 2026-12-14 18:24 | WPR                      | `it_should_report_an_already_merged_pull_request_immediately`                                          | exit code `Some(1)`, expected `Some(0)`            |
+| 2026-12-15 18:56 | WPR                      | `it_should_report_a_reviewer_no_list_names_and_skip_the_authors_own_review_when_no_reviewer_is_given`  | exit code `Some(1)`, expected `Some(0)`            |
+| 2026-12-16 12:11 | WPR                      | `it_should_leave_stdout_empty_and_exit_one_when_an_api_request_fails`                                  | kind `gh_unavailable`, expected `gh_api_error`     |
+| 2026-12-22 17:26 | WPR                      | `it_should_run_to_a_result_when_the_timeout_is_the_maximum`                                            | exit code `Some(1)`, expected `Some(0)`            |
+
+**F3 is identified** as
+`it_should_report_the_command_in_wait_started_and_the_login_in_gh_identity`. It is the only test with
+`gh_identity` in its name, and the log of 2026-12-14 shows it failing in a pre-push run. That this is
+also the failure reported on 2026-12-02 is likely, not proved: that log is gone.
+
+**H1 is very likely the cause of F1, F2 and F3.**
+
+- `gh_unavailable` is the kind the poller reports only when it cannot start the command.
+- 30 rounds of the WPR `cli` test binary (`--test-threads=64`, 32 CPUs, no other load) on 2026-12-15
+  had one failing round:
+  `it_should_kill_a_hung_gh_call_at_the_deadline_without_a_signal_and_exit_one_before_the_baseline`
+  got `gh_unavailable`, expected `deadline_exceeded`.
+- A probe outside the tree did what the fixtures do: 32 threads, each 200 times, wrote a script, made
+  it executable and started it. Between 147 and 793 of 6,400 starts failed with `Text file busy
+  (os error 26)` (four runs). With a symbolic link to one existing script instead of a written one,
+  0 of 19,200 starts failed (three runs). With a process-wide lock around "write" and "start", 0 of
+  19,200 failed (three runs).
+- Not yet shown: the error text from the real tests, because they do not print the reason that the
+  poller reports. F1 itself is in none of the logs and did not fail in the 30 rounds; that it has the
+  same cause is an inference from the shared fixture.
+
+The mechanism: while one test thread has the script open for writing, another thread forks a child.
+The child holds a copy of the open file until it executes its own program. If the script is started in
+that time, the kernel refuses with "Text file busy".
+
+**H3 is very likely the cause of F4**, in its first form (two fixtures with one name). The log of
+2026-12-10 has the error of `git`:
+
+```text
+fatal: cannot copy '/usr/share/git-core/templates/description' to '/tmp/clippy-allow-reasons-<process id>-1796906492355090730/.git/description': File exists
+```
+
+A leftover folder would need the same process id and the same nanosecond. A probe that started ten
+threads and let each read the clock once, as the ten tests of the binary do, got two equal
+nanosecond values in 1 of 90,108 rounds. So the collision is possible and rare; the test itself was
+not made to fail.
+
+**One more fixture has the H1 pattern.** `commit_through_the_validator_hook` in
+`contrib/dev-tools/checks/frontmatter-validator/tests/cli.rs` writes a Git hook, makes it executable
+and lets `git commit` start it at once. No failure of it is recorded.
+
 ## Scope
 
 ### In Scope
 
-- Find out which test F3 is.
+- Find out which test F3 is (done, see the analysis above).
 - Reproduce each of F1 to F4 and record the failure output.
 - Find and fix the cause of each, in the test or in the tool, following the `fix-bug` skill.
 - For F4, the two changes the EPIC finding proposes (see above).
+- Every test that uses the fake `gh` of `wait-for-pr-review`, because the fix is in the fixture they
+  share.
+- The hook fixture of `frontmatter-validator`, because it has the same cause.
 - A check, after the fixes, that the same reproduction no longer fails.
 
 ### Out of Scope
@@ -173,9 +246,19 @@ These are facts read from the code on `develop` at `939c3dd79`. They are not cau
 - Related ADRs: none known.
 - ADRs to create: `None known`.
 
-### Open Decisions
+### Decisions
 
-The maintainer has not decided these. Each has a recommendation.
+The maintainer decided D1 to D5 on 2026-12-22, in the implementation session: he accepted each
+recommendation. The options are kept for the record. The hook fixture of `frontmatter-validator` was
+found after his answer: it is proposed here, and merging this specification accepts it.
+
+| ID  | Decision                                                                                          |
+| --- | ------------------------------------------------------------------------------------------------- |
+| D1  | Option A, and option B only if A does not show the failure.                                       |
+| D2  | Option A.                                                                                         |
+| D3  | Option B: one pull request for H1 (F1, F2, F3), then one for F4.                                   |
+| D4  | Option A: executable scripts in the tree, reached through a symbolic link.                        |
+| D5  | F1 waits for an event (the fake has logged `api user`), not for a fixed time.                     |
 
 **D1. How to reproduce.**
 
@@ -201,6 +284,28 @@ The maintainer has not decided these. Each has a recommendation.
 - Recommendation: B. The four items are independent unless H1 is true, and a small pull request is
   easier to review. If H1 explains F1, F2 and F3, they share one pull request.
 
+**D4. How to remove the cause H1.**
+
+- Option A: keep the fake `gh` and the fake `cargo` in the tree as executable files. A test links to
+  the file from its temporary directory, so the fake still finds its data next to `$0`. No test
+  process ever has the script open for writing, so the cause is gone. A comment at the fixture says
+  why a test must not write a script and start it. The same is done for the `frontmatter-validator`
+  hook if its content, which names the built binary, can be made constant (for example by an
+  environment variable); if not, the design review of T5 chooses for it.
+- Option B: a process-wide lock around writing a script and starting a process. It works in the
+  probe, but every later start of a process in the test binary must take the lock too, and nothing
+  reports a forgotten one.
+- Rejected: starting the command again after "Text file busy". In the tool it would change shipped
+  behaviour for a test problem; in the tests it is the retry that AC6 forbids.
+- Recommendation: A.
+
+**D5. The fixed 500 ms wait of F1.**
+
+- Option A: keep it.
+- Option B: wait, with a deadline, until the `calls` file of the fake contains `api user`. Then the
+  lookup is known to be running when the signal is sent, also on a loaded machine.
+- Recommendation: B.
+
 ## Design and Ownership Review
 
 The work touches test fixtures that own child processes and temporary directories. Before a
@@ -222,7 +327,7 @@ Follow `.claude/skills/fix-bug/SKILL.md` for each of F1 to F4, in this order:
 1. Analysis and local hypothesis (H1 to H3 above are starting points).
 2. Reproduction against the real test binary, recorded in issue-local
    `manual-verification-evidence.md` with the command, the toolchain, the number of rounds and the
-   failure output. Reproduction outcome today: **not attempted** for any of the four. This
+   failure output. Reproduction outcome on 2026-12-03: **not attempted** for any of the four. This
    specification was written to synchronize the repository with GitHub, and nobody implements now.
    The reproduction is the first task of each item.
 3. Regression-test boundary (see below).
@@ -250,8 +355,8 @@ each other unless H1 is true. Each stream follows the `fix-bug` order.
 
 | ID  | Status | Task                                                    | Notes / Expected Output                                                                                                                                                                         |
 | --- | ------ | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T1  | TODO   | Decide D1, D2 and D3 with the maintainer                | The three decisions are recorded in this specification.                                                                                                                                         |
-| T2  | TODO   | F3: find out which test "gh_identity" is                | The test name, with its source (the session's report or a new failing run), is recorded here. If it cannot be found, F3 is closed as not identified and the reason is recorded.                 |
+| T1  | DONE   | Decide D1 to D5 with the maintainer                       | The three decisions are recorded in this specification.                                                                                                                                         |
+| T2  | DONE   | F3: find out which test "gh_identity" is                | The test name, with its source (the session's report or a new failing run), is recorded here. If it cannot be found, F3 is closed as not identified and the reason is recorded.                 |
 | T3  | TODO   | F1: reproduce the `SIGTERM` lookup test failure         | Command, rounds, failures and the failure output in `manual-verification-evidence.md`, or the infeasibility record.                                                                             |
 | T4  | TODO   | F1: design review of the fix                            | The cause is named. The fix is compared with at least one alternative. The ownership points of the Design and Ownership Review are written down.                                                |
 | T5  | TODO   | F1: fix and recheck                                     | The loop of T3 runs again with no failure. Evidence recorded.                                                                                                                                   |
@@ -267,6 +372,18 @@ each other unless H1 is true. Each stream follows the `fix-bug` order.
 | T15 | TODO   | F4: fix and recheck                                     | As T5, with the loop of T12.                                                                                                                                                                    |
 | T16 | TODO   | Update the EPIC record                                  | The EPIC finding `clippy-allow-reasons-cli-test-flake` names #2972 as its owner and its register row is updated when F4 is done.                                                                |
 | T17 | TODO   | Final verification                                      | `linter all` exits `0`. The pre-push hook passes. Acceptance criteria reviewed.                                                                                                                 |
+
+With decision D3, T3 to T11 are one work stream and one pull request, in this order:
+
+1. Make the affected tests print the diagnostics of the tool when they fail (AC4). This is a commit
+   of its own, before any fix, so the reproduction rounds show the error text.
+2. Run the reproduction loops (T3, T6, T9). They must show `Text file busy` in a real test. If they
+   show another cause, stop and correct this specification.
+3. Do one design review (T4, T7, T10) and one fix of the fixtures (T5, T8, T11), which includes D5 and
+   the hook fixture of `frontmatter-validator`.
+4. Run the same loops again.
+
+T12 to T16 are the second pull request.
 
 Two outcomes that this plan allows change the tasks of an item:
 
@@ -323,6 +440,7 @@ GPG.
 ### Progress Log
 
 - 2026-12-03 13:27 UTC - AI assistant (Claude Code, Claude Fable 5.2, EPIC #2003 coordinator session) - Specification written after the GitHub issue, which was filed on 2026-11-19 without one, to synchronize the repository with GitHub. Not yet reviewed by the maintainer. Claims checked on `develop` at `939c3dd79`.
+- 2026-12-22 18:17 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Compared the specification with `develop` at `6c4ab494d` and added the analysis: ten recorded failures, F3 identified, H1 and H3 supported by probes. The maintainer accepted the recommendations D1 to D5 on 2026-12-22 in the session. Scope now covers every test that shares the H1 fixtures and the hook fixture of `frontmatter-validator` (a proposal, not part of his answer); AC4 widened, AC8 and AC9 added. T1 and T2 are done. No test or tool is changed yet.
 
 ## Acceptance Criteria
 
@@ -334,14 +452,18 @@ GPG.
 - [ ] AC3: For each reproduced failure, the cause is named and the fix removes that cause. The
       same loop, with the same load and at least the same number of rounds, runs after the fix with
       no failure.
-- [ ] AC4: For each failure that was not reproduced, the test now reports the command it ran and
-      the error text when it fails (decision D2).
+- [ ] AC4: Each of F1 to F4, reproduced or not, now reports the command it ran and the error text
+      when it fails (decision D2).
 - [ ] AC5: The `git` helper of `contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs`
       reports the command and its stderr when a `git` command fails, and a fixture root that
       already exists is reported as an error that names the path.
 - [ ] AC6: No test was removed, ignored or given a retry to make it pass.
 - [ ] AC7: The EPIC finding `clippy-allow-reasons-cli-test-flake` names #2972 as its owner and
       its state matches the result of F4.
+- [ ] AC8: No test of `wait-for-pr-review`, `shipped-features-check` or `frontmatter-validator`
+      writes a script and then starts it (decision D4), or the evidence names the exception and why
+      it is safe.
+- [ ] AC9: F1 sends its signal after an observed event, not after a fixed time (decision D5).
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -358,6 +480,7 @@ Define verification before implementation starts and execute it before closing t
 - `cargo test -p wait-for-pr-review`
 - `cargo test -p shipped-features-check`
 - `cargo test -p clippy-allow-reasons`
+- `cargo test -p frontmatter-validator`
 - The pre-push hook: `./contrib/dev-tools/git/hooks/pre-push.sh`
 
 ### Manual Verification Scenarios
@@ -420,6 +543,8 @@ a failure rate and does not assert a behaviour.
 | AC5   | TODO                   |          |
 | AC6   | TODO                   |          |
 | AC7   | TODO                   |          |
+| AC8   | TODO                   |          |
+| AC9   | TODO                   |          |
 
 ## Risks and Trade-offs
 
