@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/request-log-levels/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-22 16:51"
+last-updated-utc: "2026-12-22 16:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -194,9 +194,10 @@ Rules common to all sub-issues:
   tracker writes one `ERROR` line. This closes case A9 of EPIC #2411 for the log.
 - Order: SI-1 first (small, and it designs the test assertion the others need). Then SI-2 and SI-3
   for UDP, where the flooding risk is. Then SI-4 and SI-5. After SI-1, the four can run in
-  parallel, because none needs the result of another. SI-2 and SI-3 both change
-  `packages/udp-server`, and all four add entries to `docs/logging.md`, so whichever lands second
-  rebases.
+  parallel, because none waits for another. Two pairs share a piece of design, and the first of
+  each pair to land makes it: how the request id reaches `send_response` (SI-2 and SI-3), and how a
+  timed-out request is logged (SI-4 and SI-5). SI-2 and SI-3 both change `packages/udp-server`,
+  and all four add entries to `docs/logging.md`, so whichever lands second rebases.
 - Exit criteria: the runtime check of #1166 (scenario M1), repeated, shows no record at `INFO` or
   above for the refused requests, except the `INFO` access records of an authenticated REST API
   request (decision 5), and one `ERROR` record for a forced internal failure.
@@ -295,6 +296,7 @@ the model that produced them.
 - 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the exception for an authenticated REST API request has one reading, "whatever its status, unless the tracker failed", in the goal, the exit criteria and SI-5 (finding F22); AC2 says what a timeout is (finding F19); row U9 gains the request id (finding F21). - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 - 2026-12-22 16:23 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the section on request levels in `docs/logging.md` belongs to issue #1166 only, and the level table it joins is on `develop` (finding F24); the reason why SI-2 to SI-5 can run in parallel is corrected (finding F25).
 - 2026-12-22 16:51 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - The maintainer pointed out that many timeouts in a short time can be a malfunction and not only load, and decided that detecting it is a future improvement that must not hold back 4.0.0. The reason in AC2 is corrected, and the follow-up draft `repeated-request-timeout-warning` is added.
+- 2026-12-22 16:54 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 7 of PR 3276 (da2ce7): the text on parallel work names the two pieces of design that sub-issues share (F33).
 
 ## Acceptance Criteria
 

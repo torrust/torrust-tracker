@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-5-rest-api-request-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 16:51"
+last-updated-utc: "2026-12-22 16:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -56,7 +56,7 @@ Decision 5 keeps the access lines at `INFO` only for a request that passed authe
 - A `500` that is the caller's mistake (rows A2 and A3) writes no `ERROR`. When the caller is authenticated (a key that already exists, a whitelist route while the whitelist is disabled) its access lines stay at `INFO`, although the status is `500`: the exception of decision 5 depends on who failed, not on the status. The specification lists each place API v1 builds a `500`, with its class.
 - A failure inside the tracker writes exactly one `ERROR` event, the rule-7 one; the layer does not repeat it (row A4).
 - A `5xx` the server did not classify writes one `ERROR` line, with the request id. Today `response` has the request id and `response failed` does not.
-- A request over the handler timeout has no `response` line today, for the same reason as in the HTTP tracker (SI-4): `TimeoutLayer` is outside `TraceLayer` (`packages/axum-rest-api-server/src/routes.rs:151-157`). It writes one record with the status `408` and the request id: at `INFO` when the request had passed authentication, at `DEBUG` otherwise, and never at `ERROR` (SI-4 gives the reason). The specification uses the design of SI-4. The signal for many timeouts in a short time is the follow-up draft [`repeated-request-timeout-warning`](../repeated-request-timeout-warning/ISSUE.md), after 4.0.0.
+- A request over the handler timeout has no `response` line today, for the same reason as in the HTTP tracker (SI-4): `TimeoutLayer` is outside `TraceLayer` (`packages/axum-rest-api-server/src/routes.rs:151-157`). It writes one record with the status `408` and the request id: at `INFO` when the request had passed authentication, at `DEBUG` otherwise, and never at `ERROR` (SI-4 gives the reason). It needs the same design as SI-4, and the first of the two to land makes it. One part is only needed here: authentication is the innermost layer (`routes.rs:72`) and the timeout drops its future, so a mark on the request or on the response never reaches the `408`. The specification proposes something that outlives that future (for example a flag shared through the request extensions). The signal for many timeouts in a short time is the follow-up draft [`repeated-request-timeout-warning`](../repeated-request-timeout-warning/ISSUE.md), after 4.0.0.
 - The access lines of a route that needs no token (the health check route the health check API probes) are at `DEBUG` (Question 6 of the EPIC, answered yes on 2026-12-15). External monitoring systems call this route too.
 - Read the 29 assertions of the contract tests that match an `ERROR` line (`authentication.rs` 5, `context/auth_key.rs` 11, `context/whitelist.rs` 7, `context/torrent.rs` 4, `context/stats.rs` 2) and decide each: caller's mistake (no `ERROR` line for its request id) or internal failure (exactly the rule-7 line).
 - The entries in "Changes in 4.0.0".
@@ -92,6 +92,8 @@ The work changes levels by a decision, but what it changes is a defect in substa
 
 The contract tests of the REST API: the 29 assertions that match an `ERROR` line today. For a caller's mistake each one becomes an absence assertion (SI-1) for its request id; it fails today because the line exists. For an internal failure it becomes "exactly one `ERROR` record", which fails today because there are three.
 
+The tests capture every level (`logging::setup_capturing_every_level`, in the `tests/request_logging.rs` binary of the package): `response failed` has no `request_id` of its own, and the span that has it is at `INFO`, so with the `WARN` threshold of `logging::setup()` an assertion by request id does not see that line. It would pass while one `ERROR` line stays. The alternative is to match `response failed` in another way; the specification decides.
+
 ## Implementation Plan
 
 Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
@@ -103,6 +105,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | TR | TODO | Regression test, seen red before the fix | A request with no token fails because of its `ERROR` lines; an internal failure fails because it has three |
 | T3 | TODO | Apply the levels | Tests: authenticated request at `INFO`; no token at `DEBUG` only; internal failure with one `ERROR` |
 | T4 | TODO | Change the 29 assertions | Each one asserts absence or the rule-7 line |
+| TG | TODO | Green run and recheck | TR passes; the manual scenarios are repeated on the build of the last production change, both recorded in `manual-verification-evidence.md` |
 | T5 | TODO | Document | The entries in "Changes in 4.0.0" |
 
 ## Commit Points
@@ -111,9 +114,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- |
 | T1 | List every `500` of API v1 with its class | Commit after focused validation and review. |
 | T2 | Design how the layer learns that the request authenticated | Commit after focused validation and review. |
-| TR | Regression test | Run it red and record the run; commit it with the fix that makes it green, because a failing test cannot pass the commit gate. |
+| TR | Regression test | Run it red and record the run; commit it with the fix that makes it green, so that every commit passes its tests. |
 | T3 | Apply the levels | Commit after focused validation and review. |
 | T4 | Change the 29 assertions | Commit after focused validation and review. |
+| TG | Green run and recheck | Commit the evidence. |
 | T5 | Document | Commit after focused validation and review. |
 
 For test-producing work, use the `write-unit-test` skill and complete the design review it requires after each passing test increment. Use a Conventional Commit message with the narrow affected scope, and sign every commit with GPG.
@@ -145,6 +149,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-15 16:19 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Question 6 of the EPIC: the access lines of the public health route go to `DEBUG`. The scope already said so; it is now decided.
 - 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the `INFO` lines of an authenticated request do not depend on the status, only on whether the tracker failed (finding F22); the timeout has AC5 (finding F19); the one `ERROR` line of a `5xx` carries the request id (finding F21); the bug sections link `fix-bug` and name the regression test (finding F23), with task TR before the fix.
 - 2026-12-22 16:51 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - The maintainer pointed out that many timeouts in a short time can be a malfunction and not only load, and decided that detecting it is a future improvement that must not hold back 4.0.0. The signal is in the follow-up draft `repeated-request-timeout-warning`. No criterion of this draft changes.
+- 2026-12-22 16:54 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 7 of PR 3276 (da2ce7): the tests capture every level, because `response failed` has no request id of its own (F32); the timeout design is shared with SI-4, and the mark of an authenticated request has to outlive the dropped future (F33). The plan has a task for the green run and the recheck (F35), and the reason for committing the test with its fix is corrected (F36).
 
 ## Acceptance Criteria
 

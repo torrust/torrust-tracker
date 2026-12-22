@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-3-udp-per-request-warnings/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-3-udp-per-request-warnings-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 16:21"
+last-updated-utc: "2026-12-22 16:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -54,7 +54,7 @@ Decision 6: a condition that repeats per request is a state and a counter. Under
 
 - Row U7 goes to `DEBUG`.
 - Row U8 goes to `DEBUG` and loses the payload. Today its fields are the error, `bytes_count` and the payload: the client address is only in the span, which the default `json` style does not write, and the request id is nowhere. The line keeps the error and `bytes_count` and gains the client address and the request id. The request id has to be passed from `handle_packet` to `send_response`, the same change that SI-2 needs for row U9: the first of the two to land makes it.
-- The span of `send_response` (`#[instrument(skip(self))]`, `processor.rs:123`) also records `response`, the decoded reply, and the text styles (`full`, `pretty`, `compact`) print the span with the line. The span skips it, so that the reply does not come back through the span.
+- The span of `send_response` (`#[instrument(skip(self))]`, `processor.rs:123`) also records `response`, the decoded reply, and the text styles (`full`, `pretty`, `compact`) print the span with the line. The span skips it, so that the reply does not come back through the span. The span also records `opt_req_kind`, which for an announce holds the whole decoded request (`packages/udp-server/src/event.rs:75`), with the peer id and the info hash. The span skips it too, or records only the kind of the request.
 - Decide, in the specification, whether one `WARN` is written when the state changes (the ring fills for the first time; sends start to fail) and one `INFO` when it clears, and how the state is bounded in time so that it cannot flap once per request.
 - The entries in "Changes in 4.0.0".
 
@@ -89,7 +89,7 @@ The work changes levels by a decision, but what it changes is a defect in substa
 
 ## Regression Test Strategy
 
-A test at the level of the two functions: the ring aborts a request, and a send fails, with no record at `WARN` in either case. The specification names the seam of the failed send (a socket that fails). Both fail today because the `WARN` line exists.
+A test at the level of the two functions: the ring aborts several requests, and several sends fail, with at most one record at `WARN` in each case. That fits both answers to T1 (a state-change line or none). The specification names the seam of the failed send (a socket that fails). Both fail today because there is one `WARN` line per request.
 
 ## Implementation Plan
 
@@ -98,8 +98,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | TODO | Decide the state-change lines | The design in the specification, approved by the maintainer |
-| TR | TODO | Regression test, seen red before the fix | An aborted request and a failed send each fail because of the `WARN` line |
+| TR | TODO | Regression test, seen red before the fix | Several aborted requests and several failed sends each fail because of one `WARN` line per request |
 | T2 | TODO | Move the two lines to `DEBUG`; remove the payload | Tests at the level of the two functions |
+| TG | TODO | Green run and recheck | TR passes; the manual scenarios are repeated on the build of the last production change, both recorded in `manual-verification-evidence.md` |
 | T3 | TODO | Document | The entries in "Changes in 4.0.0", which say that a failed send has no counter yet |
 
 ## Commit Points
@@ -107,8 +108,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Task | Coherent change set | Commit policy |
 | --- | --- | --- |
 | T1 | Decide the state-change lines | Commit after focused validation and review. |
-| TR | Regression test | Run it red and record the run; commit it with the fix that makes it green, because a failing test cannot pass the commit gate. |
+| TR | Regression test | Run it red and record the run; commit it with the fix that makes it green, so that every commit passes its tests. |
 | T2 | Move the two lines to `DEBUG`; remove the payload | Commit after focused validation and review. |
+| TG | Green run and recheck | Commit the evidence. |
 | T3 | Document | Commit after focused validation and review. |
 
 For test-producing work, use the `write-unit-test` skill and complete the design review it requires after each passing test increment. Use a Conventional Commit message with the narrow affected scope, and sign every commit with GPG.
@@ -140,12 +142,13 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-14 18:41 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 2 of PR 3276 (finding F8): AC3 is only about the failed-send record; the `Handling Packets` record, which carries the request payload at `DEBUG`, is named as out of scope.
 - 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. The failed-send event and counter left this draft (scope item, task T3, the second half of AC2) and are in the follow-up draft `request-refusal-counters`; the title changed with it.
 - 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the failed-send line gains the client address and the request id, which it does not have today, and the span no longer records the reply (finding F20); the bug sections link `fix-bug` and name the regression test (finding F23), with task TR before the fix.
+- 2026-12-22 16:54 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 7 of PR 3276 (da2ce7): the regression test and AC2 fit both answers to T1 (F34); the span does not print the decoded request either (F38). The plan has a task for the green run and the recheck (F35), and the reason for committing the test with its fix is corrected (F36).
 
 ## Acceptance Criteria
 
 - [ ] AC1: With the request ring full, the default log has no line per aborted request.
-- [ ] AC2: A failed send writes no line at the default threshold.
-- [ ] AC3: The record of a failed send has the client address, the request id and the error, and no payload and no decoded reply, in its own fields or in those of its span, at any threshold and in every style.
+- [ ] AC2: The default log has no line per failed send.
+- [ ] AC3: The record of a failed send has the client address, the request id and the error, and no payload, no decoded request and no decoded reply, in its own fields or in those of its span, at any threshold and in every style.
 - [ ] AC4: If state-change lines are added, a test shows they are written once per change and not once per request.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass

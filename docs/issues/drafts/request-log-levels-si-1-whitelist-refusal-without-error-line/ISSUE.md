@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-1-whitelist-refusal-without-error-line-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 16:23"
+last-updated-utc: "2026-12-22 16:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -100,6 +100,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2 | TODO | Design the absence assertion | The helper, with a test of the helper that fails when the line exists |
 | TR | TODO | Regression test, seen red before the fix | The HTTP and UDP tests fail because the `ERROR` line of `authorize` is there |
 | T3 | TODO | Remove `err` from `authorize` and change the two HTTP tests | The two tests pass with the absence assertion |
+| TG | TODO | Green run and recheck | TR passes; the manual scenarios are repeated on the build of the last production change, both recorded in `manual-verification-evidence.md` |
 | T4 | TODO | Document | The entry in "Changes in 4.0.0" |
 
 ## Commit Points
@@ -108,8 +109,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- |
 | T1 | Search `instrument` attributes with `err` | Commit after focused validation and review. |
 | T2 | Design the absence assertion | Commit after focused validation and review. |
-| TR | Regression test | Run it red and record the run; commit it with the fix that makes it green, because a failing test cannot pass the commit gate. |
+| TR | Regression test | Run it red and record the run; commit it with the fix that makes it green, so that every commit passes its tests. |
 | T3 | Remove `err` from `authorize` and change the two HTTP tests | Commit after focused validation and review. |
+| TG | Green run and recheck | Commit the evidence. |
 | T4 | Document | Commit after focused validation and review. |
 
 For test-producing work, use the `write-unit-test` skill and complete the design review it requires after each passing test increment. Use a Conventional Commit message with the narrow affected scope, and sign every commit with GPG.
@@ -143,6 +145,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-15 16:54 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Question 7 of the EPIC: SI-4 adds the reason of the other HTTP tracker refusals. The scope of this sub-issue does not change.
 - 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the bug sections link `fix-bug` and name the regression test (finding F23), with task TR before the fix.
 - 2026-12-22 16:23 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): row U11 is named among the rows this draft implements (finding F26).
+- 2026-12-22 16:54 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 7 of PR 3276 (da2ce7). The plan has a task for the green run and the recheck (F35), and the reason for committing the test with its fix is corrected (F36).
 
 ## Acceptance Criteria
 

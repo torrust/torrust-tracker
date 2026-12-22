@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-2-udp-refusals-at-debug/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-2-udp-refusals-at-debug-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 16:21"
+last-updated-utc: "2026-12-22 16:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -91,7 +91,7 @@ The work changes levels by a decision, but what it changes is a defect in substa
 
 ## Regression Test Strategy
 
-An integration test in `packages/udp-server/tests/server/contract.rs`: a packet with an invalid action, matched by the transaction id the test chose, and no record at `WARN` or `ERROR` for it (the assertion SI-1 adds). It fails today because the `ERROR` line exists. The classification of each variant is a unit test of the error handler.
+An integration test in `packages/udp-server/tests/server/contract.rs`: an announce with an invalid event, matched by the transaction id the test chose, and no record at `WARN` or `ERROR` for it (the assertion SI-1 adds). It fails today because the `ERROR` line exists. A packet with an invalid action is a second case and is matched by the client address, whose port the test knows: the parser returns that error without a transaction id (`packages/udp-protocol/src/request.rs:162`), so its line has none and an assertion by transaction id would pass before the fix. The classification of each variant is a unit test of the error handler.
 
 ## Implementation Plan
 
@@ -103,6 +103,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | TR | TODO | Regression test, seen red before the fix | A refused packet fails the absence assertion because of its `ERROR` line |
 | T2 | TODO | Classify in the error handler and log by class | Tests for one refusal and one internal failure; row U9 has the client address and the request id |
 | T3 | TODO | Move the connection-id line to `DEBUG` | `contract.rs:498` asserts no `WARN` line for its transaction id |
+| TG | TODO | Green run and recheck | TR passes; the manual scenarios are repeated on the build of the last production change, both recorded in `manual-verification-evidence.md` |
 | T4 | TODO | Document | The entries in "Changes in 4.0.0"; a note for issues #1448 and #3205 |
 
 ## Commit Points
@@ -110,9 +111,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Task | Coherent change set | Commit policy |
 | --- | --- | --- |
 | T1 | List the error variants with their class | Commit after focused validation and review. |
-| TR | Regression test | Run it red and record the run; commit it with the fix that makes it green, because a failing test cannot pass the commit gate. |
+| TR | Regression test | Run it red and record the run; commit it with the fix that makes it green, so that every commit passes its tests. |
 | T2 | Classify in the error handler and log by class | Commit after focused validation and review. |
 | T3 | Move the connection-id line to `DEBUG` | Commit after focused validation and review. |
+| TG | Green run and recheck | Commit the evidence. |
 | T4 | Document | Commit after focused validation and review. |
 
 For test-producing work, use the `write-unit-test` skill and complete the design review it requires after each passing test increment. Use a Conventional Commit message with the narrow affected scope, and sign every commit with GPG.
@@ -143,6 +145,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (finding F2): AC2 and M2 count the refusal record only, not every `DEBUG` record of the request.
 - 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. The `reason` label is now in the follow-up draft `request-refusal-counters`.
 - 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): row U9 gains the client address and the request id (finding F21); the bug sections link `fix-bug` and name the regression test (finding F23), with task TR before the fix.
+- 2026-12-22 16:54 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 7 of PR 3276 (da2ce7): the regression test uses a packet whose line has a transaction id, or matches the client address (F31). The plan has a task for the green run and the recheck (F35), and the reason for committing the test with its fix is corrected (F36).
 
 ## Acceptance Criteria
 

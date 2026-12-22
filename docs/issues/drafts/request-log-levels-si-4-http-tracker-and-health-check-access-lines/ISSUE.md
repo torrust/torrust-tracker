@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-4-http-tracker-and-health-check-access-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 16:51"
+last-updated-utc: "2026-12-22 16:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -54,7 +54,7 @@ The runtime check also found row C5: the health check API probes the HTTP tracke
 ### In Scope
 
 - HTTP tracker: the `request` and `response` lines at `DEBUG` for every status the server classifies (`200`, `404`).
-- HTTP tracker: a request over the 5 s handler timeout writes one `DEBUG` record with the status `408` and the request id. Today it has no `response` line at all: `TimeoutLayer` is outside `TraceLayer` (`packages/axum-http-server/src/v1/routes.rs:155-161`), so when it fires the inner request is dropped, `on_response` never runs and `HandleErrorLayer` builds the `408` outside the trace layer (read in the layer order, not run). `DEBUG` and not `ERROR`, because the condition repeats per request (decision 6) and one timeout does not say what is wrong. It is a symptom with several possible causes: load, but also a fault, such as a slow query on a table without an index while the server is idle. Many timeouts in a short time are therefore a signal of malfunction, and the follow-up draft [`repeated-request-timeout-warning`](../repeated-request-timeout-warning/ISSUE.md), which is after 4.0.0, turns them into one `WARN` line. The specification says how the record is written (for example with the timeout inside the trace layer) and where it gets the request id, which is also set inside the timeout layer today. The health check API has no timeout layer.
+- HTTP tracker: a request over the 5 s handler timeout writes one `DEBUG` record with the status `408` and the request id. Today it has no `response` line at all: `TimeoutLayer` is outside `TraceLayer` (`packages/axum-http-server/src/v1/routes.rs:155-161`), so when it fires the inner request is dropped, `on_response` never runs and `HandleErrorLayer` builds the `408` outside the trace layer (read in the layer order, not run). `DEBUG` and not `ERROR`, because the condition repeats per request (decision 6) and one timeout does not say what is wrong. It is a symptom with several possible causes: load, but also a fault, such as a slow query on a table without an index while the server is idle. Many timeouts in a short time are therefore a signal of malfunction, and the follow-up draft [`repeated-request-timeout-warning`](../repeated-request-timeout-warning/ISSUE.md), which is after 4.0.0, turns them into one `WARN` line. The specification says how the record is written (for example with the timeout inside the trace layer) and where it gets the request id, which is also set inside the timeout layer today. The health check API has no timeout layer. The REST API needs the same design (SI-5): the first of the two to land makes it.
 - Health check API: the `request` and `response` lines at `DEBUG`, including the `503` of a tracker that is shutting down.
 - A `5xx` the server did not classify writes one `ERROR` line, not two: decide which of `response` and `response failed` stays, the same way in both servers. The line that stays carries the request id; today only `response` has it.
 - The `DEBUG` response line of the HTTP tracker says that the request was refused and why (Question 7 of the EPIC, answered yes on 2026-12-15). The reason is a value of a closed list, never the client's text; the specification lists the values and the field name. A refusal is built in four places: `failure_response` (`v1/handlers/mod.rs`) and the announce, scrape and key extractors (`v1/extractors/`). The specification says how the reason reaches the layer (for example a response extension).
@@ -96,6 +96,8 @@ The work changes levels by a decision, but what it changes is a defect in substa
 
 An integration test of each server with the absence assertion of SI-1: no `ERROR` record for a health check request answered `503` during shutdown, and no record at `INFO` for a refused announce with the request id or the info hash the test chose. Both fail today because the lines exist.
 
+The tests capture every level (`logging::setup_capturing_every_level`, in the `tests/request_logging.rs` binary of the package): the access lines are at `INFO`, and `response failed` has the request id only in its span, which is at `INFO` too. With the `WARN` threshold of `logging::setup()` neither is seen by an assertion on the request id.
+
 ## Implementation Plan
 
 Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
@@ -108,6 +110,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T3 | TODO | Health check API: levels of the request layer | Tests: no `ERROR` for a `503` during shutdown |
 | T4 | TODO | One `ERROR` line for an unclassified `5xx` | A test that forces a `5xx` in each server |
 | T5 | TODO | HTTP tracker: the reason of a refusal in the `DEBUG` response line | Tests: one refusal from each of the four places has its reason; a good request and an internal failure have none. A scrape zeroed because of its key has its own record |
+| TG | TODO | Green run and recheck | TR passes; the manual scenarios are repeated on the build of the last production change, both recorded in `manual-verification-evidence.md` |
 | T6 | TODO | Document | The entries in "Changes in 4.0.0" |
 
 ## Commit Points
@@ -115,11 +118,12 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Task | Coherent change set | Commit policy |
 | --- | --- | --- |
 | T1 | Find the tests that match these lines | Commit after focused validation and review. |
-| TR | Regression test | Run it red and record the run; commit it with the fix that makes it green, because a failing test cannot pass the commit gate. |
+| TR | Regression test | Run it red and record the run; commit it with the fix that makes it green, so that every commit passes its tests. |
 | T2 | HTTP tracker: levels of the request layer | Commit after focused validation and review. |
 | T3 | Health check API: levels of the request layer | Commit after focused validation and review. |
 | T4 | One `ERROR` line for an unclassified `5xx` | Commit after focused validation and review. |
 | T5 | HTTP tracker: the reason of a refusal in the `DEBUG` response line | Commit after focused validation and review. |
+| TG | Green run and recheck | Commit the evidence. |
 | T6 | Document | Commit after focused validation and review. |
 
 For test-producing work, use the `write-unit-test` skill and complete the design review it requires after each passing test increment. Use a Conventional Commit message with the narrow affected scope, and sign every commit with GPG.
@@ -154,6 +158,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): a request over the handler timeout has no response line today, so it is a scope item of its own with AC7 (finding F19); the one `ERROR` line of a `5xx` carries the request id (finding F21); the bug sections link `fix-bug` and name the regression test (finding F23), with task TR before the fix.
 - 2026-12-22 16:23 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the verification table has rows for AC5, AC6 and AC7 (finding F27).
 - 2026-12-22 16:51 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - The maintainer pointed out that many timeouts in a short time can be a malfunction and not only load, and decided that detecting it is a future improvement that must not hold back 4.0.0. The reason for the `DEBUG` level of the `408` record is corrected; the signal is in the follow-up draft `repeated-request-timeout-warning`. No criterion of this draft changes.
+- 2026-12-22 16:54 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 7 of PR 3276 (da2ce7): the tests capture every level (F32); the timeout design is shared with SI-5 (F33). The plan has a task for the green run and the recheck (F35), and the reason for committing the test with its fix is corrected (F36).
 
 ## Acceptance Criteria
 
