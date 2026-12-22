@@ -9,7 +9,7 @@ github-issue: 3323
 spec-path: docs/issues/open/3323-3321-si-2-document-the-process/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-22 17:25"
+last-updated-utc: "2026-12-22 17:29"
 semantic-links:
   skill-links:
     - create-issue
@@ -168,6 +168,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 16:28 UTC - Claude Code (Claude Opus 5.6) - The specification pull request #3306 was merged. Created the issue #3323 on the maintainer's instruction of 2026-12-22, and moved this specification to `docs/issues/open/`. The implementation branch is `3323-3321-si-2-document-the-process`. Q4 is still open.
 - 2026-12-22 17:05 UTC - Claude Code (Claude Opus 5.6) - Processed the review of da2ce7 on pull request #3324: the maintainer gave the instruction of 2026-12-22 to create this issue in the authoring session. The entry of 16:28 UTC does not say where.
 - 2026-12-22 17:25 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's answer to Q4, given on 2026-12-22 in the authoring session: the proposal is accepted. Exploitable findings may also become public before a release, when the maintainer decides it for that case and the advisory text is ready; the fallback also needs that the private merge is not possible. T1 is done.
+- 2026-12-22 17:29 UTC - Claude Code (Claude Fable 5.2) - The maintainer confirmed on 2026-12-22, in the authoring session, the sentence on a case that arrives before the rule is rewritten: such a case follows Q4.
 
 ## Acceptance Criteria
 
