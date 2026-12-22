@@ -9,7 +9,7 @@ github-issue: 3322
 spec-path: docs/issues/open/3322-3321-si-1-merge-private-fork-with-rulesets/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-22 17:05"
+last-updated-utc: "2026-12-22 17:41"
 semantic-links:
   skill-links:
     - create-issue
@@ -88,6 +88,8 @@ The two user reports suggest that GitHub performs the merge as a push to the bra
 | E8 | 87085 split by rule, only if E3 shows that it blocks | The narrowest mode that worked in E5 or E6, on one rule at a time | Is one rule the cause, so that the others can stay without a bypass? |
 
 If GitHub offers another bypass mode when the experiment runs, add it as a scenario next to E5.
+
+If neither E5 nor E6 shows the button, no bypass mode qualifies. E7 is then skipped, and the evidence records that no tested bypass works. E8 is still read, without a bypass: one rule of 87085 is removed at a time, because option D needs to know whether a single rule is the cause.
 
 The applied rules of a branch do not show a bypass, and E5 to E7 differ only in it, so a reading without the bypass lists is not evidence.
 
@@ -173,6 +175,7 @@ T2, T3 and T8 change nothing in this repository.
 - 2026-12-22 16:28 UTC - Claude Code (Claude Opus 5.6) - The specification pull request #3306 was merged. Created the issue #3322 on the maintainer's instruction of 2026-12-22, and moved this specification to `docs/issues/open/`. The implementation branch is `3322-3321-si-1-merge-private-fork-with-rulesets`.
 - 2026-12-22 17:04 UTC - Claude Code (Claude Opus 5.6) - Processed the review of da2ce7 on pull request #3324: E7 and E8 use the narrowest bypass mode that worked in E5 or E6, and AC2 also covers a block that is not reproduced.
 - 2026-12-22 17:05 UTC - Claude Code (Claude Opus 5.6) - Processed the review of da2ce7 on pull request #3324: the maintainer gave the instruction of 2026-12-22 to create this issue in the authoring session. The entry of 16:28 UTC does not say where.
+- 2026-12-22 17:41 UTC - Claude Code (Claude Fable 5.2) - Processed the second review of CodeRabbit on pull request #3324: the experiment says what E7 and E8 do when neither E5 nor E6 shows the merge button.
 
 ## Acceptance Criteria
 
