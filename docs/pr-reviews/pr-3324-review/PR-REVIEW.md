@@ -46,11 +46,14 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review has no inline thread.
+F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review has no inline thread. F2 to F4 come from the inline threads of review 6464660364 by `da2ce7`, an approval at the head it reviewed. Its body has one more suggestion, for after the merge: point the issue bodies to the specifications in `open/`. It asks for no change in this pull request.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 | review-finding:pr-3324-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F2 | review-finding:pr-3324-f2 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3324-f3 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3324-f4 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -67,12 +70,55 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-7959162430
 
+### F2 - Two outcomes of the SI-1 experiment leave AC2 without an answer
+
+- PR number: 3324
+- Source review ID: 6464660364
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5020857899
+- Concern: E7 and E8 read only the Always bypass mode, so a sufficient pull-request-only bypass would be reported as wider than needed. AC2 has no branch for a block that is not reproduced in E2.
+- Solution: E7 and E8 use the narrowest mode that worked in E5 or E6. AC2 also accepts that the block was not reproduced, with the difference named.
+- Current-tree verification: Read the scenario table and AC2 in the SI-1 specification after the change.
+- Resolution reference: docs(issues): cover two more outcomes of the SI-1 experiment
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5020947975
+
+### F3 - The SI-2 note leaves out the wait for Q4
+
+- PR number: 3324
+- Source review ID: 6464660364
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5020857915
+- Concern: The subissues table says that everything except the merge step can start at once, but steps 7 to 10 wait for the answer to Q4.
+- Solution: The note says that steps 1 to 6 can start at once and that steps 7 to 10 wait for Q4.
+- Current-tree verification: Compared the note with the task table of the SI-2 specification: T3 writes steps 7 to 10 and depends on T1, which is open until Q4 is answered.
+- Resolution reference: docs(issues): say in EPIC 3321 which SI-2 steps wait for Q4
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5020948412
+
+### F4 - The log entries do not say where the instruction was given
+
+- PR number: 3324
+- Source review ID: 6464660364
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5020857923
+- Concern: Policy 9 of the root `AGENTS.md` asks for the date and the place of an instruction given in a session. The entries in SI-1 and SI-2 give only the date.
+- Solution: Appended an entry to each file that names the authoring session. The earlier entries are unchanged.
+- Current-tree verification: Read the last progress-log entry of both specifications.
+- Resolution reference: docs(issues): record where the SI-1 and SI-2 instruction was given
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5020948864
+
 ## Processing Log
 
 - 2026-12-22 16:36 UTC - Fixed F1 in a signed commit.
 - 2026-12-22 16:39 UTC - Pushed the fix.
 - 2026-12-22 16:39 UTC - Replied to review 6464205682 in the pull request conversation.
 - 2026-12-22 16:39 UTC - Late start: created this record from the template sections after the reply to F1 was posted, not before it.
+- 2026-12-22 17:05 UTC - Fixed F2 to F4 in three signed commits.
+- 2026-12-22 17:08 UTC - Pushed the fixes.
+- 2026-12-22 17:08 UTC - Replied to F2 to F4 on their threads.
+- 2026-12-22 17:08 UTC - Resolved the three threads.
 
 ## Completion Rules
 
