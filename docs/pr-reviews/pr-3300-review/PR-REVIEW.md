@@ -87,7 +87,7 @@ the inline threads of da2ce7's approving review 6388671482.
 - Current-tree verification: The table in `percent-encoding.md` marks P2, P5, P6 and P14 as surviving the whole package, and P15 and P16 as not run.
 - Resolution reference: docs(issues): [#3192] correct the S1 records after review round 2
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-4960123773
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5021697591
 
 ### F3 - The announce record counts ten `is_err()`-only tests
 
@@ -100,7 +100,7 @@ the inline threads of da2ce7's approving review 6388671482.
 - Current-tree verification: Listed the `is_err()` assertions of `announce.rs` at the old merge base: eight `..._param_is_invalid` tests and the missing-param test.
 - Resolution reference: test(http-protocol): [#3192] expect only the prefix of a malformed query failure reason
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-4960123805
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5021698234
 
 ### F4 - The spec frontmatter does not record the PR or the started work
 
@@ -113,7 +113,7 @@ the inline threads of da2ce7's approving review 6388671482.
 - Current-tree verification: `in-progress` is one of the values in `docs/skills/semantic-skill-link-convention.md`.
 - Resolution reference: docs(issues): [#3192] correct the S1 records after review round 2
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-4960123818
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5021698613
 
 ### F5 - The info-hash length test asserts no byte count
 
@@ -126,7 +126,7 @@ the inline threads of da2ce7's approving review 6388671482.
 - Current-tree verification: Two mutants that swap the source variant are each killed by the matching test. `cargo test -p torrust-tracker-http-protocol --lib`: 224 passed.
 - Resolution reference: test(http-protocol): [#3192] assert whether a wrong-length info-hash is too short or too long
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-4960123838
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5021698982
 
 ### F6 - The spec excludes the process edits made in this PR
 
@@ -139,7 +139,7 @@ the inline threads of da2ce7's approving review 6388671482.
 - Current-tree verification: The entry matches the progress-log entry of 2026-12-15 21:33 UTC.
 - Resolution reference: docs(issues): [#3192] correct the S1 records after review round 2
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-4960123850
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5021699349
 
 ### F7 - The percent-encoding record miscounts tests and a text length
 
@@ -152,7 +152,7 @@ the inline threads of da2ce7's approving review 6388671482.
 - Current-tree verification: The table lists 3 + 2 + 2 + 1 + 1 tests; `invalid percent-encoded peer id` is 31 bytes long and the info-hash text 32.
 - Resolution reference: test(http-protocol): [#3192] assert whether a wrong-length info-hash is too short or too long
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-4960123868
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5021699786
 
 ### F8 - The coverage note cites a PR that added no scrape tests
 
@@ -165,7 +165,7 @@ the inline threads of da2ce7's approving review 6388671482.
 - Current-tree verification: The merge diffs of these three PRs each add tests to `v1/requests/scrape.rs`.
 - Resolution reference: docs(issues): [#3192] correct the S1 records after review round 2
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-4960123881
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5021700259
 
 ### F9 - A new test pins text that the empty-segment spec will change
 
@@ -178,7 +178,7 @@ the inline threads of da2ce7's approving review 6388671482.
 - Current-tree verification: Two mutants (a changed prefix, a dropped parse error) are both killed by this test.
 - Resolution reference: test(http-protocol): [#3192] expect only the prefix of a malformed query failure reason
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-4960123901
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5021700718
 
 ### F10 - The findings have no `lessons.md` row
 
@@ -191,7 +191,7 @@ the inline threads of da2ce7's approving review 6388671482.
 - Current-tree verification: F6 needs no row: the register says it has no owner and only restricts the property. The issue and PR states were read from GitHub on 2026-12-22.
 - Resolution reference: docs(issues): [#3192] correct the S1 records after review round 2
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-4960123914
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5021701124
 
 ### F11 - The ownership list names work that has merged
 
@@ -204,7 +204,7 @@ the inline threads of da2ce7's approving review 6388671482.
 - Current-tree verification: The issue states were read from GitHub on 2026-12-22.
 - Resolution reference: docs(issues): [#3192] correct the S1 records after review round 2
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-4960123932
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5021701587
 
 ### F12 - The query record is older than its last section
 
@@ -217,7 +217,7 @@ the inline threads of da2ce7's approving review 6388671482.
 - Current-tree verification: Read the frontmatter of the changed records.
 - Resolution reference: docs(issues): [#3192] correct the S1 records after review round 2
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-4960123952
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5021702014
 
 ### F13 - Say how the new rule meets decisions that already weigh pipeline cost
 
@@ -230,13 +230,14 @@ the inline threads of da2ce7's approving review 6388671482.
 - Current-tree verification: The ADR `20261013161419_stop_requiring_pull_request_rebases.md` accepts CI cost as a reason to skip an optional rebase.
 - Resolution reference: docs(agents): keep recorded pipeline-cost decisions out of the right-option rule
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-4960123963
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5021702367
 
 ## Processing Log
 
 - 2026-12-15 19:53 UTC - Started audit. Verified F1 against the current tree and fixed it locally. The `claude[bot]` review 6356467707 only says that automated review is disabled for forks; it has no finding.
 - 2026-12-15 19:58 UTC - Pushed the round 1 commits, then replied to F1 in a PR comment.
 - 2026-12-22 17:53 UTC - Round 2: da2ce7's approving review 6388671482 of 2026-12-17 has 12 inline findings (F2 to F13). Rebased on `torrust/develop` to resolve a conflict in the `open-pull-request` skill. All 12 hold against the current tree and are fixed locally.
+- 2026-12-22 18:04 UTC - Pushed the round 2 commits, corrected the PR description, replied to F2 to F13 on their threads and resolved the 12 threads.
 
 ## Completion Rules
 
