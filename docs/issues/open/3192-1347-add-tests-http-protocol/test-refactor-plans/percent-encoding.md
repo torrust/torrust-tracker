@@ -4,7 +4,7 @@ issue: 3192
 package: torrust-tracker-http-protocol
 target-file: packages/http-protocol/src/percent_encoding.rs
 status: done
-last-updated-utc: "2026-12-15 14:10"
+last-updated-utc: "2026-12-22 17:51"
 ---
 
 # `percent_encoding.rs` File Test Plan
@@ -31,9 +31,9 @@ Follow the shared [guidance](README.md). Ledger row 3, slice S1. Status: **done*
 | `it_should_decode_lower_and_upper_case_hexadecimal_escapes_alike`, `it_should_not_reject_a_well_formed_escape_at_the_very_end_of_the_value` | clean | No change. |
 | `malformed_percent_escape` (2 `rstest`s, 6 cases each) | clean | Owned by the F1 fix; asserts the variant. No change. |
 | `it_should_fail_decoding_an_invalid_percent_encoded_info_hash` | refactor | `is_err()` only, on text with spaces that fails only because it decodes to 32 bytes: the name says "invalid percent-encoded", the cause is the length. Replace by an `rstest` that asserts `InvalidLength` for 0, 19 and 21 bytes. |
-| `it_should_fail_decoding_an_invalid_percent_encoded_peer_id` | refactor | Same: `is_err()` on the same 32-byte text. Replace by an `rstest` that asserts `NotEnoughBytes { actual }` and `TooManyBytes { actual }` for 0, 19 and 21 bytes. |
+| `it_should_fail_decoding_an_invalid_percent_encoded_peer_id` | refactor | Same: `is_err()` on a similar text of 31 bytes. Replace by an `rstest` that asserts `NotEnoughBytes { actual }` and `TooManyBytes { actual }` for 0, 19 and 21 bytes. |
 
-All eight existing test names already use `it_should_*`: no rename.
+All nine existing test names already use `it_should_*`: no rename.
 
 ## Coverage And Decision Analysis
 
@@ -145,7 +145,8 @@ the tests of this module.
 
 P11 is equivalent: the second hex digit of an escape is never `%`, so skipping two or three bytes ends in the same
 state. P2 survives the old package because the decoder does not read `+` as a space, so the unescaped `+`
-round-trips; it is the contract test of question 3 that kills it. P5, P6 and P14 survive the whole package today.
+round-trips; it is the contract test of question 3 that kills it. P2, P5, P6 and P14 survive the old tests of the whole
+package; P15 and P16 were not run against it, so at least four mutants do.
 The table was measured on the final tests (the escape-set test uses an independent expected string built byte by
 byte, and the same mutants were re-run on it).
 
@@ -163,6 +164,23 @@ Temporary prose per test was written and compared with the code; the code expres
 
 Smell found and fixed while writing: a first version of the escape test walked the encoded text with a `while`
 loop and `assert!`s in it; it was replaced by one equality against the expected text.
+
+## Review Round 2 (PR #3300, 2026-12-22)
+
+The info-hash length test asserted only `InvalidLength(_)`, so it did not say whether the value was too short or too
+long. It is now two tests: `it_should_fail_decoding_an_info_hash_shorter_than_20_bytes_as_too_short` (0 and 19
+bytes) and `it_should_fail_decoding_an_info_hash_longer_than_20_bytes_as_too_long` (21 bytes). Each asserts the
+variant of the source error. The byte count is not asserted: it exists only inside the message text of the
+`torrust-info-hash` crate, which this package does not own. The peer id tests do assert the count.
+
+| Mutant | Result | Killed by |
+| --- | --- | --- |
+| R1 a short info-hash is reported as too long | killed | both cases of the too-short test |
+| R2 a long info-hash is reported as too short | killed | the too-long test |
+
+Prose-first review of both tests: Arrange is one text of plain letters whose length is the only cause, Act is
+`percent_decode_info_hash`, Assert is the literal variant; clean. The file is now at 106 / 106 lines, 139 / 139
+regions and 18 / 18 functions; the package still has 224 unit tests.
 
 ## Validation
 

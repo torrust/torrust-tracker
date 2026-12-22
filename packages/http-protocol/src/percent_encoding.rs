@@ -171,7 +171,7 @@ mod tests {
     use std::str::FromStr;
 
     use rstest::rstest;
-    use torrust_info_hash::InfoHash;
+    use torrust_info_hash::{ConversionError, InfoHash};
     use torrust_peer_id::PeerId;
 
     use crate::percent_encoding::{
@@ -205,13 +205,30 @@ mod tests {
     #[rstest]
     #[case::empty("")]
     #[case::one_byte_short("aaaaaaaaaaaaaaaaaaa")]
-    #[case::one_byte_long("aaaaaaaaaaaaaaaaaaaaa")]
-    fn it_should_fail_decoding_an_info_hash_that_is_not_20_bytes_long(#[case] raw_info_hash: &str) {
+    fn it_should_fail_decoding_an_info_hash_shorter_than_20_bytes_as_too_short(#[case] raw_info_hash: &str) {
         let result = percent_decode_info_hash(raw_info_hash);
 
         assert!(
-            matches!(result, Err(InfoHashDecodeError::InvalidLength(_))),
-            "an info_hash of the wrong length {raw_info_hash:?} must be rejected as such, got {result:?}"
+            matches!(
+                result,
+                Err(InfoHashDecodeError::InvalidLength(ConversionError::NotEnoughBytes { .. }))
+            ),
+            "got {result:?}"
+        );
+    }
+
+    #[test]
+    fn it_should_fail_decoding_an_info_hash_longer_than_20_bytes_as_too_long() {
+        let one_byte_long = "aaaaaaaaaaaaaaaaaaaaa";
+
+        let result = percent_decode_info_hash(one_byte_long);
+
+        assert!(
+            matches!(
+                result,
+                Err(InfoHashDecodeError::InvalidLength(ConversionError::TooManyBytes { .. }))
+            ),
+            "got {result:?}"
         );
     }
 
