@@ -72,15 +72,15 @@ F21 to F29 are the nine inline findings of da2ce7's review 6466380341 (`APPROVED
 | F18 | review-finding:pr-3277-f18 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3277-f19 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | RESOLVED |
 | F20 | review-finding:pr-3277-f20 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F21 | review-finding:pr-3277-f21 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F22 | review-finding:pr-3277-f22 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F23 | review-finding:pr-3277-f23 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F24 | review-finding:pr-3277-f24 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F25 | review-finding:pr-3277-f25 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F26 | review-finding:pr-3277-f26 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | OPEN |
-| F27 | review-finding:pr-3277-f27 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F28 | review-finding:pr-3277-f28 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F29 | review-finding:pr-3277-f29 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F21 | review-finding:pr-3277-f21 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F22 | review-finding:pr-3277-f22 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F23 | review-finding:pr-3277-f23 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F24 | review-finding:pr-3277-f24 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F25 | review-finding:pr-3277-f25 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F26 | review-finding:pr-3277-f26 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | RESOLVED |
+| F27 | review-finding:pr-3277-f27 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F28 | review-finding:pr-3277-f28 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F29 | review-finding:pr-3277-f29 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -355,7 +355,7 @@ F21 to F29 are the nine inline findings of da2ce7's review 6466380341 (`APPROVED
 - Current-tree verification: The last paragraph of `D2`, AC2, AC3 and the T4 row.
 - Resolution reference: docs(issues): [#2003] accept only done or a marker as the status of a verification-table row
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5022510141
 
 ### F22 - Point the related artifact of the M1 copy at the copy
 
@@ -368,7 +368,7 @@ F21 to F29 are the nine inline findings of da2ce7's review 6466380341 (`APPROVED
 - Current-tree verification: The M1 row of Manual Verification Scenarios.
 - Resolution reference: docs(issues): [#2003] point the related artifact of the m1 copy at the copy
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5022510568
 
 ### F23 - Name what the CI step compares on a push
 
@@ -381,7 +381,7 @@ F21 to F29 are the nine inline findings of da2ce7's review 6466380341 (`APPROVED
 - Current-tree verification: The T3 row of the Implementation Plan and AC5.
 - Resolution reference: docs(issues): [#2003] run the ci step of the guard on pull requests only
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5022510978
 
 ### F24 - Name the CI step in the exception of D8
 
@@ -394,7 +394,7 @@ F21 to F29 are the nine inline findings of da2ce7's review 6466380341 (`APPROVED
 - Current-tree verification: Option (a) of `D8`; the draft's entry under Drafts Awaiting Issues in `docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md`.
 - Resolution reference: docs(issues): [#2003] name the ci step in the exception that d8 asks for
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5022511403
 
 ### F25 - Say where the maintainer gave the request and the approval
 
@@ -407,7 +407,7 @@ F21 to F29 are the nine inline findings of da2ce7's review 6466380341 (`APPROVED
 - Current-tree verification: The Parent EPIC paragraph and the paragraph before the quotation in Background; the round 5 entry of the Processing Log of this record.
 - Resolution reference: docs(issues): [#2003] say where the maintainer gave the request and the approval
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5022511729
 
 ### F26 - List every case T1 has to decide
 
@@ -420,7 +420,7 @@ F21 to F29 are the nine inline findings of da2ce7's review 6466380341 (`APPROVED
 - Current-tree verification: The T1 and T4 rows of the Implementation Plan.
 - Resolution reference: docs(issues): [#2003] list every case t1 decides and move who ticks an epic's criteria to t4
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5022512085
 
 ### F27 - Say that no field records a specification closed as not planned
 
@@ -433,7 +433,7 @@ F21 to F29 are the nine inline findings of da2ce7's review 6466380341 (`APPROVED
 - Current-tree verification: The first two paragraphs of `D7` and the section-names item of Risks and Trade-offs.
 - Resolution reference: docs(issues): [#2003] say that no field records a spec closed as not planned and drop the old done condition
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5022512478
 
 ### F28 - Log the changes of the review rounds in the progress logs
 
@@ -446,7 +446,7 @@ F21 to F29 are the nine inline findings of da2ce7's review 6466380341 (`APPROVED
 - Current-tree verification: The last line of the Progress Log of the draft; the entry after the one of 2026-12-14 18:50 UTC in the EPIC's log.
 - Resolution reference: docs(issues): [#2003] log the changes of rounds 4 and 5 in the guard draft and the epic
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5022512874
 
 ### F29 - Use the comment URL as the reference of the description fix
 
@@ -459,7 +459,7 @@ F21 to F29 are the nine inline findings of da2ce7's review 6466380341 (`APPROVED
 - Current-tree verification: The detail of F20 in this record.
 - Resolution reference: docs(pr-reviews): [#2003] record round 5 in the review audit of PR #3277
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5022513309
 
 ## Processing Log
 
@@ -473,3 +473,4 @@ F21 to F29 are the nine inline findings of da2ce7's review 6466380341 (`APPROVED
 - 2026-12-22 17:43 UTC - Round 4. Review 6388631927 (da2ce7, `APPROVED`, submitted 2026-12-17 09:41 UTC on the head commit `docs(pr-reviews): [#2003] record the replies of round 3 in the review audit of PR #3277`) has ten findings, recorded as F11 to F20. It arrived after the watch on this pull request had ended on 2026-12-16 and was first read on 2026-12-22, when the maintainer pointed at it. Each of F11 to F19 is fixed in its own commit, not yet pushed; a further commit rewords two sentences about who asked for the guard and updates the timestamps. The threads are open and have no reply, so the rows say `OPEN` and the reply URLs say `N/A`; the description change of F20 is made with the push. `ACK` comments for the round 3 head exist from josecelano (2026-12-15 and 2026-12-17) and da2ce7 (2026-12-17); the push makes them stale.
 - 2026-12-22 18:15 UTC - Round 4 pushed at 18:13 UTC (head `docs(pr-reviews): [#2003] record round 4 in the review audit of PR #3277`), with the maintainer's word of the same day to push although it makes the `ACK` comments stale. The description was rewritten after the push (F20). Replied on the nine threads of F11 to F19 and resolved them, and answered F20 in a PR conversation comment; the rows now say `RESOLVED` (F20 `NON_RESOLVABLE`) and carry the reply URLs. The resolution reference of F20 now names the commit that records the description change, because the change itself is not in the repository.
 - 2026-12-22 19:05 UTC - Round 5. Review 6466380341 (da2ce7, `APPROVED`, submitted 2026-12-22 18:45 UTC on the head commit `docs(pr-reviews): [#2003] record the replies of round 4 in the review audit of PR #3277`) has nine inline findings, recorded as F21 to F29. F21 to F28 are each fixed in their own commit; F29 is fixed in this record (the resolution reference of F20 is now the comment URL). Not yet pushed: the threads are open and have no reply, so the rows say `OPEN` and the reply URLs say `N/A`. `ACK` comments for the round 4 head exist from josecelano (18:22 UTC) and da2ce7 (18:45 UTC); the push makes them stale. The maintainer chose to fix these findings in this pull request before the merge; he said so on 2026-12-22 in a working session with the AI assistant that wrote this pull request, not in a GitHub comment. Addition to the entry of 18:15 UTC, for F25: the maintainer's word to push round 4 was given the same way, in that session on 2026-12-22.
+- 2026-12-22 19:10 UTC - Round 5 pushed (head `docs(pr-reviews): [#2003] record round 5 in the review audit of PR #3277`). The description was updated after the push for the changed rule (table rows, pull requests only, the two halves of D8) and the count of findings. Replied on the nine threads of F21 to F29 and resolved them; the rows now say `RESOLVED` and carry the reply URLs. This is the fifth round of fixes on this pull request.
