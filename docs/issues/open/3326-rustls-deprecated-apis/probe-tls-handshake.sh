@@ -26,20 +26,26 @@ for _ in $(seq 1 50); do
 done
 echo "   listener on $https_port: $(ss -ltnpH "sport = :$https_port" | grep -o 'pid=[0-9]*')"
 
-probe() { # label, groups (empty: the OpenSSL defaults)
-    local label=$1 groups=$2
-    local args=(-connect "127.0.0.1:$https_port" -CAfile "$cert" -tls1_3)
+probe() { # label, groups (empty: the OpenSSL defaults), TLS version flag (default: -tls1_3)
+    local label=$1 groups=$2 version=${3:--tls1_3}
+    local args=(-connect "127.0.0.1:$https_port" -CAfile "$cert" "$version")
     if [ -n "$groups" ]; then
         args+=(-groups "$groups")
     fi
     echo "-- $label ($(stamp)): openssl s_client ${args[*]}"
-    openssl s_client "${args[@]}" </dev/null 2>/dev/null |
-        grep -E 'Negotiated TLS1.3 group|Temp Key|^New, |^Verify return code' | sort -u
+    local output
+    output=$(openssl s_client "${args[@]}" -msg </dev/null 2>/dev/null)
+    echo "$output" | grep -E 'Negotiated TLS1.3 group|Temp Key|^New, |^Verify return code' | sort -u
+    # A second ClientHello means that the server answered the first with a HelloRetryRequest.
+    echo "ClientHello messages sent: $(echo "$output" | grep -c '^>>>.*ClientHello')"
 }
 
 probe "P1 classical first, hybrid offered" "X25519:X25519MLKEM768"
 probe "P2 classical only" "X25519"
 probe "P3 OpenSSL defaults" ""
+probe "P5 no hybrid, secp384r1 last" "X25519:P-256:P-384"
+probe "P6 no hybrid, secp384r1 last, TLS 1.2" "X25519:P-256:P-384" -tls1_2
+probe "P7 no hybrid, no secp384r1" "X25519:P-256"
 
 echo "-- P4 announce ($(stamp)): curl --cacert <ca-cert> https://127.0.0.1:$https_port/announce?..."
 curl -s --cacert "$cert" -w '\nhttp_code=%{http_code}\n' \

@@ -9,7 +9,7 @@ github-issue: 3326
 spec-path: docs/issues/open/3326-rustls-deprecated-apis/ISSUE.md
 branch: "3326-rustls-deprecated-apis"
 related-pr: null
-last-updated-utc: "2026-12-22 16:54"
+last-updated-utc: "2026-12-22 17:30"
 semantic-links:
   skill-links:
     - create-issue
@@ -44,12 +44,21 @@ enables that feature of `rustls`, and no production code selects a provider. Onl
 `[dev-dependencies]` of the four Axum server crates enable `ring`.
 
 The lockfile update also changes how the shipped server negotiates TLS. In `rustls` 0.23.47 the
-server takes the first group of the client's list that it supports. In 0.23.49 it prefers a
-post-quantum hybrid group (`X25519MLKEM768`) whenever the client offers one, and the hybrid group
-is first in the `aws-lc-rs` default list. This comes from reading the `rustls` source
-(`src/server/hs.rs`, `NamedGroup::rank`), and manual verification M2 confirmed it on a running
-tracker. Clients that offer
-the hybrid group may now negotiate it where they got a classical group before.
+server takes the first group of the client's list that it supports. In 0.23.49 it ranks the groups
+in three tiers and takes the best tier among the groups the client lists, in TLS 1.2 and 1.3
+(`NamedGroup::rank` in `src/msgs/enums.rs`, `choose_suite_and_kx_group` in `src/server/hs.rs`):
+
+1. The groups with a post-quantum component, such as `X25519MLKEM768`.
+2. `secp384r1`, `secp521r1` and `X448`. Of these, the `aws-lc-rs` provider supports `secp384r1`.
+3. The other groups, such as `X25519` and `secp256r1`.
+
+Inside a tier, the client's order still decides. Two kinds of client are affected:
+
+- A client that offers the hybrid group after a classical one now gets the hybrid group.
+- A client that lists `secp384r1` but not the hybrid group now gets `secp384r1`, where it got
+  `X25519` or `secp256r1` if it listed them first.
+
+Manual verifications M2 and M3 observed both cases on a running tracker.
 
 This task is related to
 [finding 02](../../drafts/cryptography-audit-and-post-quantum-readiness/findings/02-tls-provider-implicit-and-hybrid-not-preferred.md)
@@ -149,6 +158,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   the client offers it after `X25519`, which it did not with 0.23.47. No retrospective: see
   [Implementation Completion Review](#implementation-completion-review). -
   [manual-verification-evidence.md](manual-verification-evidence.md)
+- 2026-12-22 17:30 UTC - Claude Code (Claude Opus 5.6) - Correction, after the review by `da2ce7` of pull request
+  #3327: the entries above name only the hybrid group, but `rustls` 0.23.49 ranks the groups in
+  three tiers. A client without the hybrid group that lists `secp384r1` moves to that group. Added
+  M3 and ran it on both binaries. The approval recorded above was given on the narrower
+  description. - [manual-verification-evidence.md](manual-verification-evidence.md)
 
 ## Acceptance Criteria
 
@@ -175,11 +189,12 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ----------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------- | ------ | -------------------------------------------- |
 | M1  | A TLS tracker still serves after the update | Run the tracker with a TLS certificate and send an HTTPS announce to the HTTP tracker | The handshake succeeds and the tracker answers | DONE   | `manual-verification-evidence.md` section V1 |
 | M2  | The negotiated group after the update     | Connect with `openssl s_client` (OpenSSL 3.5 or later), offering `X25519:X25519MLKEM768`, then `X25519` only | `X25519MLKEM768`, then `X25519`         | DONE   | `manual-verification-evidence.md` section V2 |
+| M3  | The negotiated group without the hybrid   | Connect with `openssl s_client` to the binaries before and after the update, offering `X25519:P-256:P-384` in TLS 1.3 and 1.2, then `X25519:P-256` | After the update, `secp384r1` when it is listed, and `X25519` when it is not | DONE   | `manual-verification-evidence.md` section V3 |
 
 ### Disposable Verification Scripts
 
 [probe-tls-handshake.sh](probe-tls-handshake.sh) starts a tracker binary, records the key exchange
-group of three handshakes and sends one HTTPS announce. It automates M1 and M2 so the same steps
+group of several handshakes and sends one HTTPS announce. It automates M1, M2 and M3 so the same steps
 run against the binary before and after the update. It is not a maintained test: the maintained
 test of the preferred group belongs to finding 02, which also pins it. It is Bash because it only
 drives `openssl` and `curl`. It stays in this folder with the evidence and is never run by CI.
@@ -195,17 +210,22 @@ drives `openssl` and `curl`. It stays in this folder with the evidence and is ne
 ## Risks and Trade-offs
 
 - The new `rustls` release changes the TLS library of the shipped binary too, not only the tests.
-  It also changes the preferred key exchange group. A hybrid handshake is larger, and a client
-  that offers the hybrid group without sending its key share pays one extra round trip. M1 and M2
-  cover the behaviour; the cost is not measured.
+  It also changes the preferred key exchange group, in the three tiers that
+  [Background](#background) describes. M2 and M3 cover the behaviour.
+- In TLS 1.3, a client pays one extra round trip (a `HelloRetryRequest`) when the group the server
+  prefers is not one it sent a key share for. That reaches clients that offer the hybrid group
+  without its key share, and clients without the hybrid group that list `secp384r1` and send a key
+  share only for another group, such as `X25519`. The hybrid handshake is also larger. The time
+  and size costs are not measured.
 - `ring` stays in the dependency graph through third-party crates, so `rustls` may still have both
   providers enabled in a workspace test build. The tests keep installing a provider explicitly.
 
 ## Implementation Completion Review
 
 - Retrospective: not needed. The implementation followed the plan. The one discovery, that the
-  update changes the preferred key exchange group, was made while drafting and is in
-  [Background](#background); the verification problems are in the evidence file.
+  update changes the preferred key exchange group, was made while drafting, and the review of pull
+  request #3327 completed it. It is in [Background](#background); the verification problems are in
+  the evidence file.
 
 ## References
 

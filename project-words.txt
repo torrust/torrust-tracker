@@ -37,6 +37,7 @@ Dijke
 Dmqcd
 Dockerfiles
 EADDRINUSE
+ECDH
 EINTR
 EINVAL
 ESRCH
@@ -578,6 +579,7 @@ savepath
 scanf
 sccache
 schemars
+secp
 sendmsg
 sendto
 serde
