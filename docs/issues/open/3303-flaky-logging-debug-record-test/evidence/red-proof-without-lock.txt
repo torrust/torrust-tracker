@@ -1,3 +1,5 @@
-stress test, lock removed, 30 runs: 30 failures
-73 of 80000;63 of 80000;62 of 80000;65 of 80000;72 of 80000;76 of 80000;79 of 80000;72 of 80000;67 of 80000;69 of 80000;86 of 80000;72 of 80000;84 of 80000;59 of 80000;59 of 80000;60 of 80000;82 of 80000;59 of 80000;78 of 80000;66 of 80000;69 of 80000;71 of 80000;83 of 80000;79 of 80000;79 of 80000;54 of 80000;78 of 80000;74 of 80000;86 of 80000;67 of 80000;
-logging module, lock removed, 30 runs: 30 failures
+stress test alone, lock removed, 30 runs: 30 failures
+missed debug records per run:
+58 of 80000;83 of 80000;65 of 80000;84 of 80000;81 of 80000;72 of 80000;96 of 80000;66 of 80000;88 of 80000;85 of 80000;62 of 80000;57 of 80000;59 of 80000;68 of 80000;77 of 80000;77 of 80000;79 of 80000;60 of 80000;72 of 80000;72 of 80000;67 of 80000;74 of 80000;65 of 80000;66 of 80000;78 of 80000;70 of 80000;77 of 80000;83 of 80000;70 of 80000;73 of 80000
+bootstrap::logging module (41 tests), lock removed, 30 runs: 30 failed runs, each with one failed test,
+it_should_write_every_debug_record_while_other_threads_change_the_level

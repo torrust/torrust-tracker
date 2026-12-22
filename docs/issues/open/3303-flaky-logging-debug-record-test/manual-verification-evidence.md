@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3303-flaky-logging-debug-record-test/ISSUE.md
-last-updated-utc: "2026-12-15 19:11"
+last-updated-utc: "2026-12-22 19:12"
 ---
 
 # Manual Verification Evidence
@@ -9,7 +9,8 @@ last-updated-utc: "2026-12-15 19:11"
 ## Environment and Prerequisites
 
 - Date (UTC): 2026-12-15
-- Artifact under test: `develop` at `20f3f71ff` (merge of #3302), unmodified.
+- Artifact under test: V1 and V2 use `develop` at `20f3f71ff` (merge of #3302), unmodified. V3 and
+  V4 name their code in their own sections.
 - Toolchain: `cargo 1.100.1 (2026-11-05)`, `rustc 1.100.1 (2026-11-25)`, Linux, 32 CPUs,
   other sessions' loops running at the same time.
 - Dependency versions (`Cargo.lock`): `tracing` 0.1.44, `tracing-subscriber` 0.3.23, `tracing-core` 0.1.36.
@@ -96,15 +97,59 @@ callsite cache. Serializing the iterations removes the failure in this program.
 ## V3 - Red proof of the stress test (lock removed)
 
 - Status: `DONE`
-- Procedure: temporarily replaced the lock line of `with_exclusive_subscriber` so that nothing is
-  held, built the lib test binary and ran it 30 times.
-- Observed: the stress test fails in 30 of 30 runs, missing 54 to 82 of 80000 debug records each
-  time; the whole `bootstrap::logging` module also fails in 30 of 30 runs. Record:
-  `evidence/red-proof-without-lock.txt`. The lock was then restored.
+- Code: the build of the commit "test(logging): [#3303] take the subscriber lock in every test that
+  installs one", with one line of `src/bootstrap/logging/test_support.rs` replaced and not committed:
+
+  ```diff
+  -    let _held = SUBSCRIBER_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
+  +    let _held = &SUBSCRIBER_LOCK; let _ = PoisonError::<()>::into_inner;
+  ```
+
+- Commands (`BIN` is obtained as in V2, default features), each run 30 times, then the line restored:
+
+  ```bash
+  "$BIN" --exact bootstrap::logging::tests::it_should_write_every_debug_record_while_other_threads_change_the_level
+  "$BIN" bootstrap::logging
+  ```
+
+- Observed: the stress test alone fails in 30 of 30 runs, missing 57 to 96 of 80000 debug records
+  each time. The `bootstrap::logging` module fails in 30 of 30 runs, and in every one the only failed
+  test is the stress test (40 of 41 pass). Record: `evidence/red-proof-without-lock.txt`.
+- The same proof on the first version of the fix, with the lock inside `logging.rs`, also failed 30
+  of 30 runs, missing 54 to 86 records.
 
 ## V4 - Whole lib binary, after the fix
 
 - Status: `DONE`
-- Procedure: as V2, with the lock, as 4 parallel loops of 250 consecutive runs per feature set (1000 runs per feature set in total; the loops ran in parallel to save time).
+- Code: the unmodified build of the commit "test(logging): [#3303] take the subscriber lock in every
+  test that installs one".
+- Procedure: the `run_loop` of V2, as 4 parallel loops of 250 consecutive runs per feature set
+  (1000 runs per feature set in total; the loops ran in parallel to save time), default features
+  first, then `--workspace --all-features`.
 - Observed: default features 0 failures in 1000 runs; `--workspace --all-features` 0 failures in
-  1000 runs. The stress test and the 40 other module tests pass.
+  1000 runs. Each run passes all 248 tests of the lib binary.
+- What this shows: little by itself. At the V2 rate (1 in 1600), 1000 runs without the fix are all
+  clean about 54% of the time. The proof of the fix is V3.
+
+## V5 - A reload against a subscriber without a level hint
+
+- Status: `DONE`. Outcome: **Reproduced**. Added after the review of PR 3309.
+- Goal: show that a test that reloads its level can also drop a record of a test whose subscriber
+  has no level hint, such as the tests of `record.rs`.
+- Why it can happen: `tracing-core` 0.1.36 `callsite.rs` rebuilds under a lock of the dispatcher
+  list, except when the process has at most one dispatcher, where it takes
+  no lock and reads only the current thread's default subscriber. A reload of the only subscriber
+  can therefore compute `off`, and store it after another thread has installed its subscriber and
+  stored `trace`.
+- Steps: copy `evidence/stress-repro-Cargo.toml.txt` to `Cargo.toml` and
+  `evidence/cross-module-repro-main.rs.txt` to `src/main.rs` of a new cargo project. One thread
+  builds a subscriber with a reload layer and reloads it to `off`, 200 000 times; a second thread
+  installs a subscriber without a level hint, emits `tracing::info!` and checks its capture,
+  200 000 times. Then `cargo build --release --offline`, `./target/release/repro` three times, and
+  `WITH_LOCK=1 ./target/release/repro` three times.
+- Observed:
+
+```text
+no lock:   misses=4, 5 and 9 of 200000
+with lock: misses=0, 0 and 0 of 200000
+```

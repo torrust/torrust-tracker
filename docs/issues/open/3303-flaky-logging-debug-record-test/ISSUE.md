@@ -9,7 +9,7 @@ github-issue: 3303
 spec-path: docs/issues/open/3303-flaky-logging-debug-record-test/ISSUE.md
 branch: "3303-flaky-logging-debug-record-test-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 19:44"
+last-updated-utc: "2026-12-22 19:12"
 semantic-links:
   skill-links:
     - create-issue
@@ -20,6 +20,7 @@ semantic-links:
     - docs/issues/closed/3171-2392-flaky-udp-listener-release-test/manual-verification-evidence.md
     - .claude/skills/fix-bug/SKILL.md
     - src/bootstrap/logging.rs
+    - src/bootstrap/logging/test_support.rs
 ---
 
 <!-- skill-link: create-issue -->
@@ -54,7 +55,7 @@ V3 and V4), never when run alone. The failure line is the assertion
    returns before it reaches any subscriber.
 2. That value is recomputed by `tracing_core::callsite::rebuild_interest_cache()`
    (`callsite.rs`, `Callsites::rebuild_interest`): it reads the maximum level hint of every
-   subscriber that exists in the process, then, later and without a lock that spans the two steps,
+   subscriber that exists in the process, then, later and with no exclusive lock over the two steps,
    stores the result with `LevelFilter::set_max`.
 3. `reload::Handle::reload` (`tracing-subscriber` `reload.rs`, `modify`) calls that function after it
    changes the level, and so does every `Dispatch::new` (every `with_default`).
@@ -92,11 +93,12 @@ or the global default subscriber (none is installed in the lib test binary: `ins
 
 ### In Scope
 
-- Serialize every test of `src/bootstrap/logging.rs` that installs a scoped subscriber with
-  `with_default` (the `written_by` helper and `layers_told_about_a_new_span`) with one test-only
-  lock, so that no two of them rebuild the callsite cache at the same time.
-- Route every `with_default` of the module through one helper that takes the lock, so a new test
-  of the module gets it without knowing why.
+- Serialize every test of the `torrust-tracker` lib test binary that installs a scoped subscriber
+  with `with_default` (in `src/bootstrap/logging.rs`, `src/bootstrap/logging/record.rs` and
+  `src/bootstrap/app.rs`) with one test-only lock, so that no two of them rebuild the callsite
+  cache at the same time.
+- Route every `with_default` of the binary through one test-support helper that takes the lock
+  (`src/bootstrap/logging/test_support.rs`), so a new test gets it without knowing why.
 - A regression test that stresses the interleaving from several threads.
 - Repeated-run evidence for the whole lib test binary, with default features and with
   `--workspace --all-features`.
@@ -104,9 +106,6 @@ or the global default subscriber (none is installed in the lib test binary: `ins
 ### Out of Scope
 
 - Reporting the race to `tokio-rs/tracing` (a follow-up, not needed for the fix).
-- Serializing tests of other modules: their subscribers have no level hint, which makes the
-  maximum level `trace`, so a stale store from their rebuild cannot lower it below `debug`.
-  Recorded as an assumption below and checked by the repeated runs.
 - Any change to production code.
 
 ## Architectural Decisions
@@ -116,8 +115,8 @@ or the global default subscriber (none is installed in the lib test binary: `ins
 
 ## Design and Ownership Review
 
-Not applicable beyond this: the `written_by` helper owns the lock and the scoped subscriber; the
-guard is dropped when the helper returns, also when the scenario panics (a poisoned lock is
+Not applicable beyond this: the `with_exclusive_subscriber` helper owns the lock and the scoped
+subscriber; the guard is dropped when the helper returns, also when the scenario panics (a poisoned lock is
 recovered, so one failing test does not fail the others with a poisoned-lock error).
 
 ## Bug-Fix Process
@@ -151,15 +150,15 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- | --- |
 | T1 | DONE | Find the cause | Reproduction in isolation and source evidence (V1). |
 | T2 | DONE | Add the stress regression test and prove it red | Red runs against the code without the lock, recorded. |
-| T3 | DONE | Add the lock to `written_by` | Stress test and module tests green. |
-| T4 | DONE | Recheck the whole binary | N consecutive runs of the lib binary, default features and `--workspace --all-features`, 0 failures. |
+| T3 | DONE | Add the lock to every test that installs a subscriber | Stress test and module tests green. |
+| T4 | DONE | Recheck the whole binary | Four parallel loops of 250 consecutive runs of the lib binary per feature set, default features and `--workspace --all-features`, 0 failures. |
 
 ## Commit Points
 
 | Task | Coherent change set | Commit policy |
 | --- | --- | --- |
 | T2 | The stress test, written against the helper without the lock | Commit after focused validation. |
-| T3 | The lock in `written_by` | Commit after the green run. |
+| T3 | The lock in the test helpers | Commit after the green run. |
 | T4 | Evidence update | Commit after the loops. |
 
 Sign every commit with GPG; Conventional Commit messages with the `logging` scope.
@@ -194,18 +193,25 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
 - 2026-12-15 21:48 UTC - Claude Code (Claude Sonnet 5.5) - Implemented: one process-wide lock in the module's test
   helpers, the stress regression test (red 30 of 30 without the lock), and 0 failures in 1000 runs
   of the lib binary per feature set. - `src/bootstrap/logging.rs`, `manual-verification-evidence.md`
+- 2026-12-22 18:43 UTC - Claude Code (Claude Sonnet 5.6) - Review of PR 3309 (changes requested): the lock
+  moved to a test-support helper used by every test of the lib binary that installs a subscriber,
+  after reproducing the second direction of the race (V5). V3 and V4 were rerun on that code, and
+  the loops are now described as a weak recheck. - `src/bootstrap/logging/test_support.rs`,
+  `manual-verification-evidence.md`
 
 ## Acceptance Criteria
 
-- [ ] AC1: Every test of `src/bootstrap/logging.rs` that builds a subscriber holds the lock for
-      the whole scenario.
+- [ ] AC1: Every test of the lib test binary that installs a subscriber holds the lock for the
+      whole scenario.
 - [ ] AC2: The stress regression test fails against the helper without the lock (recorded red) and
       passes with it.
 - [ ] AC3: The whole `torrust-tracker` lib test binary passes at least 1000 runs built with default
-      features and at least 1000 runs built with `--workspace --all-features`, so that the 2 in 1000
-      rate would show. The runs are four parallel loops of 250 consecutive runs per feature set (a
-      single sequence of 1000 runs would take about an hour per feature set; the parallel loops add
-      CPU contention, which does not hide the race). The number of runs and loops is recorded.
+      features and at least 1000 runs built with `--workspace --all-features`, as four parallel loops
+      of 250 consecutive runs per feature set. The number of runs and loops is recorded. These loops
+      are a weak recheck, not the proof of the fix: at the rate measured before the fix (1 in 1600,
+      V2) 1000 runs without the fix are all clean about 54% of the time (about 14% at 2 in 1000),
+      and a 95% chance of seeing one failure needs about 4800 runs. The proof is the stress test
+      (AC2).
 - [x] `linter all` exits with code `0`
 - [x] Manual verification scenarios are executed and documented in `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
@@ -230,7 +236,7 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
 
 | AC ID | Status | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | `src/bootstrap/logging.rs` (`with_exclusive_subscriber`, used by `written_by` and `layers_told_about_a_new_span`) |
+| AC1 | TODO | `src/bootstrap/logging/test_support.rs` (`with_exclusive_subscriber`); no other `with_default` call is left in `src/` |
 | AC2 | TODO | V3 |
 | AC3 | TODO | V4 |
 
@@ -238,8 +244,11 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
 
 - The cause is in a dependency (tracing-core). Serializing the tests is a workaround of a test-only
   exposure; production runs one subscriber and is not affected. Reporting it upstream is a follow-up.
-- Assumption: only this module's tests lower the global maximum level through a rebuild; the loops of
-  T4 check it. If a failure remains, the lock moves to a shared test-support helper.
+- The first version locked only the tests of `src/bootstrap/logging.rs`, on the assumption that a
+  subscriber without a level hint cannot be harmed. That covered one direction only (review of
+  PR 3309, V5): while a test's subscriber is the only one, its reload rebuilds the maximum without
+  any lock, and can store its stale value after a test without a level hint installed its own.
+- A new test that calls `with_default` directly is not covered; nothing enforces the helper.
 - The stress test cannot force the interleaving; its red proof is statistical.
 
 ## Implementation Completion Review
