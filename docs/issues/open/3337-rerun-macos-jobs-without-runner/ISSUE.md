@@ -9,7 +9,7 @@ github-issue: 3337
 spec-path: docs/issues/open/3337-rerun-macos-jobs-without-runner/ISSUE.md
 branch: "3337-rerun-macos-jobs-without-runner-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 21:19"
+last-updated-utc: "2026-12-22 21:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -289,13 +289,17 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   check before the request, package release named as the largest risk of the token, four more test
   cases, read-only report mode, M3 before T6, rates split by event, and T9 taken over from #3202.
   - docs/pr-reviews/pr-3338-review/PR-REVIEW.md
+- 2026-12-22 21:20 UTC - Claude Code (Claude Opus 5.6) - Changed the spec after the second review of PR #3338: rule 3 names
+  jobs that were not acquired, four more test cases, M5 for the attempt check, and the order of M3
+  in AC2. - docs/pr-reviews/pr-3338-review/PR-REVIEW.md
 
 ## Acceptance Criteria
 
 - [ ] AC1: Of at least 40 consecutive executed OS Compatibility runs (`pull_request` and `push`,
       superseded runs left out) after the re-run is enabled, at most 2 (5 %) end red because a macOS
       job was not acquired, without any manual re-run.
-- [ ] AC2: A run with any other failed job is never re-run automatically.
+- [ ] AC2: A run with any other failed job is never re-run automatically, and M3 was recorded before
+      the `rerun` job was added.
 - [ ] AC3: A run is re-run automatically at most once.
 - [ ] AC4: A run of an old pull-request head is not re-run, and no request is sent when the run has a
       newer attempt than the one judged.
