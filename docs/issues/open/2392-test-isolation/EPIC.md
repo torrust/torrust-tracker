@@ -6,7 +6,7 @@ epic: null
 github-issue: 2392
 spec-path: docs/issues/open/2392-test-isolation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-15 17:33"
+last-updated-utc: "2026-12-22 20:23"
 semantic-links:
   skill-links:
     - create-issue
@@ -25,6 +25,7 @@ semantic-links:
     - docs/issues/open/2943-2392-figment-jail-process-environment/ISSUE.md
     - docs/issues/closed/3171-2392-flaky-udp-listener-release-test/ISSUE.md
     - docs/issues/closed/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md
+    - docs/issues/open/3303-flaky-logging-debug-record-test/ISSUE.md
     - docs/issues/open/1840-improve-pr-workflow-performance-epic/EPIC.md
     - docs/issues/closed/2386-1840-self-hosted-runner-minimum-capacity/ISSUE.md
     - docs/issues/closed/2132-add-sigterm-to-main/native-shutdown-test-plan.md
@@ -113,14 +114,15 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | 3 | #2395 - Use dynamic host ports in the E2E runner | `docs/issues/open/2395-2392-e2e-runner-dynamic-host-ports/ISSUE.md` | TODO | Task. Removes fixed E2E host ports. Independent of orders 1 and 2. |
 | 4 | #2396 - Use a unique tracker image tag per CI run | `docs/issues/open/2396-2392-e2e-unique-tracker-image-tag/ISSUE.md` | TODO | Task. Prevents one run from testing another run's image. Latent today (one runner instance per server). Independent of order 3. |
 | 5 | #1419 - Allow multiple integration tests at the main app level | `docs/issues/closed/1419-allow-multiple-integration-tests-at-main-app-level/ISSUE.md` | DONE | Existing issue, linked as a subissue. R8, AC8a and R9 completed; PRs #2961, #2971, #2983. |
-| 6 | #2906 - Let two runs of the fixed-port metrics test share a machine | `docs/issues/open/2906-2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md` | TODO | Bug (#2394 D1, P2). `tests/metrics/fixed_ports.rs` binds `0.0.0.0:17091`-`17094`, so two runs on one machine collide (20 of 20 paired runs had one failure). The proposed fix uses the loopback helper beyond the 9 #2393 tests, which needs a maintainer decision before implementation starts (the Decisions section limits the helper to those 9 tests). |
-| 7 | #2907 - Remove the temporary TOML and PEM files tests leave behind | `docs/issues/closed/2907-2392-remove-leaked-test-temporary-files/ISSUE.md` | DONE | Bug (#2394 D2, F2). Narrowed on 2026-11-17 to the `test_config_*.toml` and PEM files that tests leave in the system temporary directory. The `data_*.db` files, 301 of the 303 files one full run leaves, moved to orders 9 and 10. PR #2938 moved the two TOML tests into a `TempDir` and made the TLS helper return a `NamedTempFile`; after it, a full run leaves 0 TOML and 0 PEM files (V2). Found during the work: 18 `figment::Jail` tests in `packages/configuration/src/lib.rs` call `clear_env()`, which removes `TMPDIR` from the whole process while they run, so leaked-file counts are lower bounds (no issue yet). |
+| 6 | #2906 - Let two runs of the fixed-port metrics test share a machine | `docs/issues/open/2906-2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md` | TODO | Bug (#2394 D1, P2). `tests/metrics/fixed_ports.rs` binds `0.0.0.0:17091`-`17094`, so two runs on one machine collide (20 of 20 paired runs had one failure). The proposed fix uses the loopback helper beyond the #2393 tests, which needs a maintainer decision before implementation starts (the Decisions section limits the helper to those tests). |
+| 7 | #2907 - Remove the temporary TOML and PEM files tests leave behind | `docs/issues/closed/2907-2392-remove-leaked-test-temporary-files/ISSUE.md` | DONE | Bug (#2394 D2, F2). Narrowed on 2026-11-17 to the `test_config_*.toml` and PEM files that tests leave in the system temporary directory. The `data_*.db` files, 301 of the 303 files one full run leaves, moved to orders 9 and 10. PR #2938 moved the two TOML tests into a `TempDir` and made the TLS helper return a `NamedTempFile`; after it, a full run leaves 0 TOML and 0 PEM files (V2). Found during the work: 18 `figment::Jail` tests in `packages/configuration/src/lib.rs` call `clear_env()`, which removes `TMPDIR` from the whole process while they run, so leaked-file counts are lower bounds (tracked by #2943, order 11). |
 | 8 | #2908 - Tear down the qBittorrent E2E stack when it fails to start | `docs/issues/open/2908-2392-compose-cleanup-after-failed-start/ISSUE.md` | TODO | Bug (#2394 D3, C9). A failed `docker compose up` leaves the stack running on the Docker host. Touches the qBittorrent E2E runner, like order 4. |
 | 9 | #2924 - Add a guard-owned SQLite test database | `docs/issues/closed/2924-2392-sqlite-test-database-guard/ISSUE.md` | DONE | Bug, split from order 7. Adds to the test helpers a guard that owns the SQLite database's directory and a factory that returns a configuration with its guard, next to the existing `ephemeral*()` functions; converts the helpers outside `tracker-core` that build the database path themselves. PR #2923 (#2902) fixes `tracker-core` with the same shape. Done with PRs #3011 (spec), #3029 (guard, factory and the `http-core` conversion) and #3035 (close-out). |
-| 10 | #2925 - Move tests to the guard-owned SQLite database and default to no database | `docs/issues/closed/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md` | DONE | Bug, split from order 7. Moves the tests that need persistence to order 9's factory, one pull request per package, then removes the database from `ephemeral*()`. Owns the check that a fresh `TMPDIR` is empty after the suite. Depends on order 9. Done on 2026-12-02: PRs #3067 (spec), #3082, #3088, #3100, #3108, #3113, #3117 and the close-out #3131 are merged; the full suite on a fresh `TMPDIR` leaves 0 entries (V1 left 249). `tracker-core` keeps its own `EphemeralConfiguration` wrappers; no issue owns adopting the shared guard there. The maintainer accepted the T2 migration pattern on 2026-12-02 17:35 UTC, after merging it in #3082 and the later package pull requests. The maintainer closes GitHub issue #2925. |
+| 10 | #2925 - Move tests to the guard-owned SQLite database and default to no database | `docs/issues/closed/2925-2392-migrate-tests-to-guarded-sqlite-database/ISSUE.md` | DONE | Bug, split from order 7. Moves the tests that need persistence to order 9's factory, one pull request per package, then removes the database from `ephemeral*()`. Owns the check that a fresh `TMPDIR` is empty after the suite. Depends on order 9. Done on 2026-12-02: PRs #3067 (spec), #3082, #3088, #3100, #3108, #3113, #3117 and the close-out #3131 are merged; the full suite on a fresh `TMPDIR` leaves 0 entries (V1 left 249). `tracker-core` keeps its own `EphemeralConfiguration` wrappers; no issue owns adopting the shared guard there. The maintainer accepted the T2 migration pattern on 2026-12-02 17:35 UTC, after merging it in #3082 and the later package pull requests. GitHub issue #2925 was closed on 2026-12-02. |
 | 11 | #2943 - Keep `figment::Jail` tests from changing the environment other tests see | `docs/issues/open/2943-2392-figment-jail-process-environment/ISSUE.md` | TODO | Bug, found by #2907. The `Jail` tests of `packages/configuration` clear and set the process environment and change the current directory while tests of the same binary that do not use `Jail` run. The order 2 audit classified this resource (G2) as isolated; this issue corrects that row and rechecks G1. The maintainer chooses the design in its T2. Independent of the other orders. |
 | 12 | #3171 - Fix the flaky UDP listener release test | `docs/issues/closed/3171-2392-flaky-udp-listener-release-test/ISSUE.md` | DONE | Bug. `app::tests::it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails` failed 7 of 300 whole-binary runs with `AddrInUse`, never alone. T1 supports, without a direct observation, that a child process of a concurrent `tracker_checker` test holds an inherited copy of the socket for a moment. Fixed in PR 3289: an abandoned startup now returns and logs how its started components stopped, and three tests assert those outcomes instead of rebinding the port. Independent of the other orders. |
 | 13 | #2986 - Replace the fixed listener-start sleep in the tracker-core `TestEnv` | `docs/issues/closed/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md` | DONE | Task. Removes the 100 ms sleep in `TestEnv::run_jobs`: the listeners subscribe before they are spawned, so buffered events reach them. Proved by a test that publishes right after `started()` and by repeated runs. Linked as a subissue by the maintainer on 2026-12-11. |
+| 14 | #3303 - Fix the flaky `bootstrap::logging` debug-record test | `docs/issues/open/3303-flaky-logging-debug-record-test/ISSUE.md` | TODO | Bug, found by the repeated runs of order 12. `bootstrap::logging::tests::it_should_write_the_debug_records_when_the_configuration_asks_for_them` failed 2 of 1000 runs of the lib test binary built with `--workspace --all-features`. The likely cause is process-global state (rule 5): `tracing` keeps one maximum level per process, and tests that run in parallel each reload it. The order 2 audit (G3) covers the global subscriber and the captured-log buffer, not this level. Gates AC2. Independent of the other orders. |
 
 ## Delivery Strategy
 
@@ -133,14 +135,18 @@ other and of the E2E orders. Order 8 touches the qBittorrent E2E runner and belo
 Order 7 was split: it keeps the TOML and PEM files, and orders 9 and 10 take the SQLite files, in
 that order (10 depends on 9). Order 7 is independent of both. Orders 9 and 10 gate AC2 as well.
 Order 11 was found while order 7 was implemented. It is independent of every other order. It does
-not gate AC2 today, because no test has been seen to fail from it; if its T1 finds one, this
-section and AC2 are updated.
-Order 12 (#3171) is a reliability bug in one test, not a shared resource: the reserved address is
-still held shortly after startup returns, so it is in scope because it makes the suite fail
-intermittently, the symptom this EPIC removes. It is independent of every other order and does
-not gate AC2 beyond the existing rule that the suite runs repeatedly without such failures. If its
-T1 shows the fix needs changes to the shutdown ordering, #1488's Out of Scope entry applies and
-this section is updated.
+not gate AC2 today, because no test has been seen to fail from it. Its resource is process-global
+too, so nextest runs cannot show it: the repeated `cargo test` runs that AC2 asks for are the first
+that could. If they or its T1 find a failure, this section and AC2 are updated.
+Order 12 (#3171) made the suite fail intermittently, the symptom this EPIC removes. Its T1 supports,
+without a direct observation, that the socket was shared with a child process of a concurrent test
+of the same binary. The fix did not change the shutdown ordering, so #1488 was not involved.
+Order 14 (#3303) is a test that depends on process-global `tracing` state which other tests of the
+same process change. It fails only where tests share one process, not under nextest,
+which runs each test in its own process. Such runs are, for example, the `cargo test` runs of the
+pre-push hook, of `testing.yaml` and of `deployment.yaml`, which runs on `releases/v*` branches and
+gates publishing, and the `cargo llvm-cov` runs of `coverage.yaml` and `generate_coverage_pr.yaml`. AC2 covers both suites, so order 14 gates it. It is
+independent of every other order.
 
 Test isolation rules (apply to every subissue):
 
@@ -199,8 +205,14 @@ For each subissue implementation in this EPIC, the default completion policy is:
 ### Phase 4 - Document and close
 
 - Outcome: the test isolation rules are documented for contributors (for example in
-  `docs/testing.md` and the `write-unit-test` skill). #1419 closed on 2026-11-21; its remaining
-  work (R8, AC8a and R9) was done under this EPIC, and none is deferred to another issue.
+  `docs/testing.md` and the `write-unit-test` skill), with the lesson of #3171. In a binary that
+  starts child processes, a released address can stay in use for a moment, because a child may
+  still hold an inherited copy of the socket. A test there that uses an address after its release,
+  by rebinding it or by expecting nothing to answer on it, waits for that under a deadline. When the
+  contract is that something happens before a call returns, waiting would accept a late result, so
+  the test asserts what the call reports instead, as the #3171 tests assert that the UDP tracker
+  ended as `Cancelled`. No subissue owns this documentation yet. #1419 closed on 2026-11-21; its
+  remaining work (R8, AC8a and R9) was done under this EPIC, and none is deferred to another issue.
 - Exit criteria: all subissues are done or explicitly handed off.
 
 ## Decisions
@@ -224,7 +236,8 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 - 2026-11-15 (maintainer, #2393 T5): one shared test helper in `torrust-tracker-test-helpers`
   returns a random loopback address in `127.0.0.0/8`. It chooses an IP address, not a port, so it
   does not contradict the "no new port helper" decision; only the 9 restored tests use it, and they
-  are ignored off Linux. The #2393 spec's Architectural Decisions section has the details.
+  are ignored off Linux. The #2393 spec's Architectural Decisions section has the details. Since
+  PR #3289 (#3171) 8 of them remain: tests of the startup outcomes replaced the ninth.
 - 2026-11-17 (maintainer, #2907 T2): the temporary-file work is split into focused subissues of
   this EPIC, with no nested EPIC, so that each pull request is easy to review. #2907 keeps the
   TOML and PEM files; the SQLite files go to two new subissues, #2924 and #2925 (orders 9 and 10).
@@ -366,12 +379,18 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 - 2026-12-11 13:28 UTC - Claude Code (Claude Opus 5.5) - Order 13: added #2986 (replace the fixed listener-start sleep in the tracker-core `TestEnv`), linked by the maintainer on 2026-12-11. Its parent was checked on GitHub. Implementation T1 and T2 are in PR 3220.
 - 2026-12-11 18:19 UTC - Claude Code (Claude Sonnet 5.5) - Order 13 (#2986) is DONE: PRs 3220 and 3229 merged (the sleep is gone from `TestEnv::run_jobs`, guarded by a test, 800 repeated runs passed); its spec moved to `docs/issues/closed/`.
 - 2026-12-15 17:33 UTC - Claude Code (Claude Fable 5.2) - Order 12 (#3171) is DONE: PR 3289 merged on 2026-12-15 (an abandoned startup reports how its started components stopped; the port-rebind test was replaced by three tests of those outcomes; 0 failures of them in 2 x 1000 runs); the spec moved to `closed/`.
+- 2026-12-15 19:35 UTC - Claude Code (Claude Opus 5.5), EPIC #2392 coordinator - Checked the EPIC and the open subissue specs against the code on `develop` at the maintainer's request. Added order 14 (#3303), which gates AC2, at the maintainer's decision ("Yes, with #3303"); AC1 is TODO until it is linked. Updated the stale text of orders 6, 7, 10 and 12, the count of tests that use the loopback helper, the AC2 and AC5 evidence, and the Phase 4 outcome. The details of #2396, #2906, #2943 and #3171 are in their specs.
+- 2026-12-22 18:59 UTC - Claude Code (Claude Opus 5.5) - Review of PR #3307 by da2ce7. AC2 now also asks for repeated full `cargo test --workspace --all-features` runs, the suite in which order 14 fails, at the maintainer's decision given in a Claude Code session on 2026-12-22; its evidence says those runs are not recorded yet. Order 14's paragraph names that suite. AC4 says why it stays DONE although the inventory does not list the `tracing` maximum level. Order 14 no longer points at PR #3304: its spec is on `develop` and is listed in `related-artifacts`. Correction to the entry of 2026-12-15 19:35 UTC: the maintainer's "Yes, with #3303" was given in a Claude Code session on 2026-12-15, in answer to the proposal to open one spec-only PR with the fixes, in which #3303 becomes order 14 and AC2 waits for it too.
+- 2026-12-22 19:37 UTC - Claude Code (Claude Opus 5.5) - Second review of PR #3307 by da2ce7. The order 14 paragraph now lists every run where tests share one process, adding the `cargo test` run of `deployment.yaml` and the `cargo llvm-cov` run of `coverage.yaml`. The order 11 paragraph says that the repeated `cargo test` runs of AC2 are the first that could show its resource, and the AC2 evidence says that no subissue owns those runs yet.
+- 2026-12-22 19:52 UTC - Claude Code (Claude Opus 5.5) - CodeRabbit review of PR #3307: the Phase 4 outcome now says that the #3171 lesson covers only tests that rebind an address, and that a test of a contract that holds before a call returns asserts that contract, as the #3171 tests do.
+- 2026-12-22 20:23 UTC - Claude Code (Claude Opus 5.5) - Third review of PR #3307 by da2ce7. The #3171 lesson in Phase 4 now also covers tests that expect a released address to be dead, and names what the #3171 tests prove (the `Cancelled` outcome). The order 14 paragraph lists its runs as examples and adds the `cargo llvm-cov` run of `generate_coverage_pr.yaml`; the entry of 19:37 UTC said it listed every run.
 
 ## Acceptance Criteria
 
-- [x] AC1: All required subissues are created and linked, and #1419 is linked as an existing
+- [ ] AC1: All required subissues are created and linked, and #1419 is linked as an existing
   subissue.
-- [ ] AC2: The full nextest suite runs repeatedly without failures caused by shared resources.
+- [ ] AC2: The full nextest suite and the full `cargo test --workspace --all-features` run both run
+  repeatedly without failures caused by shared resources.
 - [ ] AC3: Two E2E runs on one Docker host run concurrently, and each tests its own image.
 - [x] AC4: The shared-resource audit is complete; every finding is isolated, a documented
   deliberate exception, or tracked by a subissue.
@@ -383,11 +402,11 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1 | DONE | GitHub sub-issues of #2392 (checked on 2026-11-26): #2393, #2394, #2395, #2396, #1419; the audit added #2906, #2907 and #2908; the split of #2907 added #2924 and #2925; #2907 then found #2943 (order 11). The maintainer linked #2924, #2925 and #2943 and closed #2394. The maintainer linked order 12 (#3171) on 2026-12-09; its parent was checked on GitHub the same day. The maintainer linked order 13 (#2986) on 2026-12-11; its parent was checked on GitHub the same day. |
-| AC2 | TODO | Order 1 `manual-verification-evidence.md` (V6: 150 of 150 full-suite runs passed with no #2393 test ignored, after PR #2874). The order 2 audit found two more shared resources that make the suite fail: fixed ports that collide across concurrent runs (order 6) and leaked temporary files that fill the disk (order 7, split into orders 7, 9 and 10). Orders 7, 9 and 10 are done (PRs #2938, #3029 and #3131). Order 10 is done (PR #3131). Stays TODO until order 6 is done. |
+| AC1 | TODO | Waits for the maintainer to link order 14 (#3303). GitHub sub-issues of #2392 (checked on 2026-11-26): #2393, #2394, #2395, #2396, #1419; the audit added #2906, #2907 and #2908; the split of #2907 added #2924 and #2925; #2907 then found #2943 (order 11). The maintainer linked #2924, #2925 and #2943 and closed #2394. The maintainer linked order 12 (#3171) on 2026-12-09; its parent was checked on GitHub the same day. The maintainer linked order 13 (#2986) on 2026-12-11; its parent was checked on GitHub the same day. |
+| AC2 | TODO | Order 1 `manual-verification-evidence.md` (V6: 150 of 150 full-suite runs passed with no #2393 test ignored, after PR #2874). The order 2 audit found two more shared resources that make the suite fail: fixed ports that collide across concurrent runs (order 6) and leaked temporary files that fill the disk (order 7, split into orders 7, 9 and 10). Orders 7, 9 and 10 are done (PRs #2938, #3029 and #3131). Orders 12 and 13, found later, are done (PRs #3289, #3220 and #3229). The 1000-run recheck of order 12 found another flaky test, order 14. The V6 runs are nextest runs; the repeated `cargo test --workspace --all-features` runs that AC2 also asks for since 2026-12-22 are not recorded yet. Stays TODO until orders 6 and 14 are done and both suites have been rerun. No subissue owns the reruns yet: #3303 reruns only the `torrust-tracker` lib test binary, and #2906 one integration-test binary. |
 | AC3 | TODO | Orders 3 and 4 `manual-verification-evidence.md` |
-| AC4 | DONE | Order 2 `inventory.md`: 38 findings: isolated (28), a deliberate exception (1), or tracked by a subissue (5 covered by orders 1, 3 and 4; 3 new problems, orders 6 to 8; and G2, order 11). The inventory itself still counts G2 as isolated (29) until order 11 corrects its row. |
-| AC5 | TODO | Documentation PR |
+| AC4 | DONE | Order 2 `inventory.md`: 38 findings: isolated (28), a deliberate exception (1), or tracked by a subissue (5 covered by orders 1, 3 and 4; 3 new problems, orders 6 to 8; and G2, order 11). The inventory itself still counts G2 as isolated (29) until order 11 corrects its row. The inventory does not list the process-wide `tracing` maximum level of order 14 (its finding G3 covers the global subscriber and the captured-log buffer); AC4 stays DONE because order 14 now tracks it. |
+| AC5 | TODO | Documentation PR of Phase 4; no subissue owns it yet |
 
 ## Risks and Trade-offs
 
@@ -402,8 +421,9 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
   rules are the real guarantee.
 - **Lost coverage while tests are ignored.** Resolved: #2393 T9 restored the 9 tracker release
   tests, which prove that a server releases its socket after a stop, a drop or a failure, on a
-  unique loopback address picked at random. They run on Linux and are conservatively ignored on
-  other systems: macOS and the BSDs configure only `127.0.0.1`, and CI runs no tests off Linux.
+  unique loopback address picked at random (PR #3289 later replaced one of them).
+  They run on Linux and are conservatively ignored on other systems: macOS and the BSDs configure
+  only `127.0.0.1`, and CI runs no tests off Linux.
 
 ## References
 

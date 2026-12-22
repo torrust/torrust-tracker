@@ -9,7 +9,7 @@ github-issue: 2943
 spec-path: docs/issues/open/2943-2392-figment-jail-process-environment/ISSUE.md
 branch: "2943-2392-figment-jail-process-environment-spec"
 related-pr: null
-last-updated-utc: "2026-11-18 15:43"
+last-updated-utc: "2026-12-15 19:35"
 semantic-links:
   skill-links:
     - create-issue
@@ -22,6 +22,7 @@ semantic-links:
     - docs/issues/closed/2907-2392-remove-leaked-test-temporary-files/ISSUE.md
     - docs/issues/closed/2394-2392-audit-shared-test-resources/inventory.md
     - packages/configuration/src/lib.rs
+    - packages/configuration/src/secret_options.rs
     - packages/configuration/src/v2_0_0/mod.rs
     - packages/configuration/src/v3_0_0/mod.rs
     - src/bootstrap/config.rs
@@ -69,6 +70,10 @@ files.
 | `packages/configuration/src/lib.rs` | 18 | 18 | 11 |
 | `packages/configuration/src/v2_0_0/mod.rs` | 8 | 0 | 1 |
 | `packages/configuration/src/v3_0_0/mod.rs` | 25 | 0 | 2 |
+
+On 2026-12-15 the same commands found four files and 54 calls: `lib.rs` has 19 calls, 19
+`clear_env()` and 11 `set_env()`, and `packages/configuration/src/secret_options.rs`, added to the
+list, has 2, 2 and 1. The other two files are unchanged. The numbers below are those of the draft.
 
 The first column counts the calls only, not the `reason` text of the `#[allow]` attribute above
 each call, which also names the function. Of the 51 calls, 50 are in `#[test]` functions and one
@@ -243,6 +248,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   Copilot's review 5963262753: added task T3, the regression check with its recorded red run
   before the fix (the old T3 to T5 are now T4 to T6), and corrected option B, because an
   integration-test target cannot reach `pub(crate)` items.
+- 2026-12-15 19:35 UTC - Claude Code (Claude Opus 5.5), EPIC #2392 coordinator - Checked the spec against `develop`: the gap is still there, and `Jail` is now used in a fourth file, `packages/configuration/src/secret_options.rs`. Added the current counts next to the drafting ones.
 
 ## Acceptance Criteria
 

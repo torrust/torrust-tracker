@@ -9,7 +9,7 @@ github-issue: 2906
 spec-path: docs/issues/open/2906-2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md
 branch: "2392-audit-follow-up-issues-spec"
 related-pr: null
-last-updated-utc: "2026-11-17 15:52"
+last-updated-utc: "2026-12-15 19:35"
 semantic-links:
   skill-links:
     - create-issue
@@ -22,6 +22,7 @@ semantic-links:
     - docs/issues/closed/2394-2392-audit-shared-test-resources/inventory.md
     - docs/issues/closed/2393-2392-test-port-allocation-races/ISSUE.md
     - tests/metrics/fixed_ports.rs
+    - tests/AGENTS.md
     - packages/test-helpers/src/random.rs
 ---
 
@@ -77,7 +78,7 @@ Where it can happen:
   review of PR #2891 but left this approach open, to be decided before T2 (see Architectural
   Decisions). If chosen, it would bind the four fixed ports on a random loopback address from
   `torrust_tracker_test_helpers::random::loopback_ipv4()` (#2393) instead of `0.0.0.0`, so two
-  runs would use different addresses with the same ports. It would be Linux only, like the nine
+  runs would use different addresses with the same ports. It would be Linux only, like the
   #2393 tests that use the helper, so the test would be ignored off Linux.
 - Document in the test why the ports are fixed and how concurrent runs avoid each other.
 
@@ -91,10 +92,13 @@ Where it can happen:
 
 - Related ADRs: none.
 - ADRs to create: none expected.
-- Using `loopback_ipv4()` here extends the helper beyond the nine #2393 tests. The EPIC records
-  that only those nine use it. Approving the draft did not approve the extension: before T2 starts,
-  the maintainer approves it or picks another option (for example deleting the test if `metrics-port-zero` already covers the same
-  contract, after the disable-first decision of 2026-11-14).
+- Using `loopback_ipv4()` here extends the helper beyond the #2393 tests (nine at first, eight
+  since PR #3289). The EPIC records that only those tests use it. Approving the
+  draft did not approve the extension: before T2 starts, the maintainer approves it or picks another
+  option (for example deleting the test if `metrics-port-zero` already covers the same contract,
+  after the disable-first decision of 2026-11-14).
+- If the test is deleted, `tests/AGENTS.md` changes too: it names `tests/metrics/fixed_ports.rs` as
+  the canonical pattern for a new integration-test binary.
 
 ## Design and Ownership Review
 
@@ -183,6 +187,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   T2 (da2ce7's review of PR #2910, F1).
 - 2026-11-17 15:52 UTC - Claude Code (Claude Opus 5.5), EPIC #2392 coordinator - Scope now
   describes the candidate approach in the conditional (Copilot's review of PR #2910).
+- 2026-12-15 19:35 UTC - Claude Code (Claude Opus 5.5), EPIC #2392 coordinator - Checked the spec against `develop`: the problem and the line references still hold. Updated the count of #2393 tests that use the loopback helper (PR #3289 replaced one) and recorded that deleting the test would also change `tests/AGENTS.md`.
 
 ## Acceptance Criteria
 
