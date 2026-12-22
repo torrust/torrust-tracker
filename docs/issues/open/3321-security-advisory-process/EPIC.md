@@ -6,7 +6,7 @@ epic: null
 github-issue: 3321
 spec-path: docs/issues/open/3321-security-advisory-process/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-22 16:36"
+last-updated-utc: "2026-12-22 17:05"
 semantic-links:
   skill-links:
     - create-issue
@@ -87,7 +87,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Order | Issue | Local Spec | Status | Notes |
 | --- | --- | --- | --- | --- |
 | 1 | #3322 - SI-1: Find out how to merge an advisory's private fork with the repository's rulesets | [`3322-3321-si-1-merge-private-fork-with-rulesets/ISSUE.md`](../3322-3321-si-1-merge-private-fork-with-rulesets/ISSUE.md) | TODO | No dependency. Needs a maintainer's account and clicks |
-| 2 | #3323 - SI-2: Document the security advisory process from report to close-out | [`3323-3321-si-2-document-the-process/ISSUE.md`](../3323-3321-si-2-document-the-process/ISSUE.md) | TODO | Only its merge step depends on SI-1; the rest can start at once |
+| 2 | #3323 - SI-2: Document the security advisory process from report to close-out | [`3323-3321-si-2-document-the-process/ISSUE.md`](../3323-3321-si-2-document-the-process/ISSUE.md) | TODO | Only its merge step depends on SI-1. Steps 1 to 6 can start at once; steps 7 to 10 wait for Q4 |
 
 More sub-issues are added when a case shows a gap that these two do not cover.
 
@@ -137,6 +137,7 @@ For each subissue implementation in this EPIC, the default completion policy is:
 - 2026-12-17 10:19 UTC - Claude Code (Claude Opus 5.5) - Processed the review of CodeRabbit: phase 1 needs a permitted merge path for every kind of finding, and Q4 of SI-2 also covers a publication without a release.
 - 2026-12-22 16:28 UTC - Claude Code (Claude Opus 5.6) - The specification pull request #3306 was merged. On the maintainer's instruction of 2026-12-22, given in the authoring session, created the issues #3321 (this EPIC), #3322 (SI-1) and #3323 (SI-2), and moved the three specifications to `docs/issues/open/`. Q4 of SI-2 is still open.
 - 2026-12-22 16:36 UTC - Claude Code (Claude Opus 5.6) - Processed the review of CodeRabbit: unticked the acceptance criterion about created and linked subissues, because the author of the work does not tick a criterion. A reviewer ticks it after checking it.
+- 2026-12-22 17:05 UTC - Claude Code (Claude Opus 5.6) - Processed the review of da2ce7 on pull request #3324: the note of SI-2 in the subissues table says that its steps 7 to 10 wait for Q4.
 
 ## Acceptance Criteria
 
