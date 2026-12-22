@@ -286,8 +286,9 @@ An agent never triggers a CodeRabbit review (ADR 20261124182709); the scenario r
   explanation of the check. Save it before the next push: CodeRabbit edits its summary comment in
   place, and after a rate-limited push the comment still shows the result of an earlier commit.
   Whoever processes the reviews of that pull request saves it as a comment on issue #3339, as
-  `process-pr-review` says, and names the reviewed commit by its subject. T2 copies it into
-  `manual-verification-evidence.md`.
+  `process-pr-review` says, names the reviewed commit by its subject and says whether the description
+  had the sentence. After a failure, the comment also says that the trial has ended. T2 copies the
+  comments into `manual-verification-evidence.md`.
 - **If the wording of the sentence changes** during the trial, the count starts again. This does not
   apply after a failure, which means Option A.
 - **What three passes mean:** "not flagged in three runs", not proof that the sentence works. Few audit
