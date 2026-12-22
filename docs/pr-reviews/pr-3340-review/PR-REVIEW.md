@@ -63,7 +63,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 | F10 | review-finding:pr-3340-f10 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3340-f11 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3340-f12 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
-| F13 | review-finding:pr-3340-f13 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | OPEN |
+| F13 | review-finding:pr-3340-f13 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -234,7 +234,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'its record is pushed before it is opened' .claude/skills/process-pr-review/SKILL.md` prints `1`.
 - Resolution reference: `docs(skills): open a post-merge follow-up with the audit-record sentence`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5024896741
 
 ## Processing Log
 
@@ -245,6 +245,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - 2026-12-22 21:58 UTC - Claude Code (Opus 5.6). Round 3: review 6469209138, findings F9 to F12, all valid; the fixes are committed and not yet pushed. F9 to F11 are fixed by removing the trial paragraph that F3, F6 and F7 had added, so the verifications of F1, F3, F6 and F7 were updated.
 - 2026-12-22 22:01 UTC - Claude Code (Opus 5.6). Edited the pull request description, pushed the round 3 fixes, replied on the four threads, resolved them and recorded the reply URLs.
 - 2026-12-22 22:34 UTC - Claude Code (Opus 5.6). Round 4: review 6469432229 by `coderabbitai[bot]`, finding F13, valid; the fix is committed and not yet pushed.
+- 2026-12-22 22:37 UTC - Claude Code (Opus 5.6). Pushed the round 4 fix, replied on the thread of F13, resolved it and recorded the reply URL.
 
 ## Completion Rules
 
