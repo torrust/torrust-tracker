@@ -17,6 +17,8 @@ semantic-links:
     - process-pr-review
     - catalog-security-vulnerabilities
     - triage-github-security-findings
+    - cleanup-completed-issues
+    - reopen-issue
   related-artifacts:
     - AGENTS.md
     - .claude/skills/create-issue/SKILL.md
@@ -24,6 +26,8 @@ semantic-links:
     - .claude/skills/process-pr-review/SKILL.md
     - .claude/skills/catalog-security-vulnerabilities/SKILL.md
     - .claude/skills/triage-github-security-findings/SKILL.md
+    - .claude/skills/cleanup-completed-issues/SKILL.md
+    - .claude/skills/reopen-issue/SKILL.md
     - .github/labels.json
     - docs/templates/ISSUE.md
     - docs/templates/EPIC.md
@@ -79,7 +83,7 @@ The wording is a proposal. The implementation reads each passage again and may a
 | B3 | Classify an issue with the GitHub issue type, not with a label. | `create-issue` has a "Label" column, and its command passes `--label`. | Replace the column and the option with the issue type. Say what to do when the account cannot set it (task T2). `catalog-security-vulnerabilities` ("Open a GitHub issue with the `security` and `bug` labels") and `triage-github-security-findings` ("Apply `Security` and the appropriate issue-type and priority labels") follow the same rule: the type `Bug` or `Task` replaces the type label. The `Security` label and the priority labels stay, because no issue type replaces them. The `EPIC` label stays too, because the organization offers only the types `Task`, `Bug` and `Feature`. `.github/labels.json` does not list it, and the label workflow applies that file with `delete-other-labels: true`, so add `EPIC` to the file. |
 | B4 | The last implementation pull request of an issue carries `Closes #N`. A known gap that is recorded as a follow-up does not hold the keyword back. | `open-pull-request` says "only use `Closes`/`Fixes`/`Resolves` when the PR fully resolves the issue" and does not cover a gap that moved to a follow-up. | Amend that sentence, and the one that refers to it after the diff check, so that a pull request also resolves the issue when each known gap is recorded as a follow-up. Say where: in a specification that is updated, in a new draft, or in an issue created with its open specification, and not only in a GitHub comment or issue body (EPIC #2003, "The specifications in git are the source of truth", 2026-12-02). |
 | B5 | A progress log is append-only. A wrong entry is corrected by a new dated entry. | Stated for the Processing Log of a review audit only. | Add the rule to the Progress Log section of `docs/templates/ISSUE.md` and `docs/templates/EPIC.md`. |
-| B6 | `last-updated-utc` and log times come from the clock (`date -u`), read right before the edit. A log entry about an event whose time Git, the command output or GitHub gives (a push, a reply, a resolution) takes that time instead. A decision given in a session has no such source, so it takes `date -u` when it is recorded. No time is later than the commit that records it. | "Statements in Your Own Records" in `process-pr-review` covers the entries about events, also in specification progress logs, and `docs/templates/ISSUE.md` points to it. Nothing covers `last-updated-utc` or the other entries. | Add one sentence to the same two sections, next to the pointer of `docs/templates/ISSUE.md`, and add that pointer to `docs/templates/EPIC.md`. This agrees with "Reviews Submitted After Merge" in `process-pr-review`, which takes the time of an approval from `date -u`. |
+| B6 | `last-updated-utc` and log times come from the clock (`date -u`), read right before the edit. A log entry about an event whose time Git, the command output or GitHub gives (a push, a reply, a resolution) takes that time instead. A decision given in a session has no such source, so it takes `date -u` when it is recorded. No time is later than the commit that records it. | "Statements in Your Own Records" in `process-pr-review` covers the entries about events, also in specification progress logs, and `docs/templates/ISSUE.md` points to it. For `last-updated-utc`, `cleanup-completed-issues` asks for the "current date" and `reopen-issue` for the "current time"; no general rule covers the field or the other entries. | Add one sentence to the same two sections, next to the pointer of `docs/templates/ISSUE.md`, and add that pointer to `docs/templates/EPIC.md`. Align `cleanup-completed-issues` and `reopen-issue`: the field takes the date and the time. This agrees with "Reviews Submitted After Merge" in `process-pr-review`, which takes the time of an approval from `date -u`. |
 
 #### Group C: pull-request reviews, in `process-pr-review`
 
@@ -145,7 +149,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Task | Coherent change set | Commit policy |
 | ---- | ------------------- | ------------- |
 | T1 | `AGENTS.md` | One `docs(agents)` commit. |
-| T3 | One commit for `create-issue` (B1 to B3) with the template checkpoint, one for the two security skills (B3), one for `.github/labels.json` (B3), one for `open-pull-request` (B4), one for the two templates (B5, B6) | `docs(skills)` and `docs(templates)` commits. |
+| T3 | One commit for `create-issue` (B1 to B3) with the template checkpoint, one for the two security skills (B3), one for `.github/labels.json` (B3), one for `open-pull-request` (B4), one for the two templates (B5, B6), one for `cleanup-completed-issues` and `reopen-issue` (B6) | `docs(skills)` and `docs(templates)` commits. |
 | T4 | One commit for `process-pr-review` (C1 to C5), one for the specification of #2982 | `docs(skills)` and `docs(issues)` commits. |
 | T2, T5 | Evidence and tracking | `docs(issues)` commits. |
 
