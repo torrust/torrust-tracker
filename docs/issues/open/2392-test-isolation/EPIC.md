@@ -6,7 +6,7 @@ epic: null
 github-issue: 2392
 spec-path: docs/issues/open/2392-test-isolation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-22 18:59"
+last-updated-utc: "2026-12-22 19:37"
 semantic-links:
   skill-links:
     - create-issue
@@ -135,15 +135,17 @@ other and of the E2E orders. Order 8 touches the qBittorrent E2E runner and belo
 Order 7 was split: it keeps the TOML and PEM files, and orders 9 and 10 take the SQLite files, in
 that order (10 depends on 9). Order 7 is independent of both. Orders 9 and 10 gate AC2 as well.
 Order 11 was found while order 7 was implemented. It is independent of every other order. It does
-not gate AC2 today, because no test has been seen to fail from it; if its T1 finds one, this
-section and AC2 are updated.
+not gate AC2 today, because no test has been seen to fail from it. Its resource is process-global
+too, so nextest runs cannot show it: the repeated `cargo test` runs that AC2 asks for are the first
+that could. If they or its T1 find a failure, this section and AC2 are updated.
 Order 12 (#3171) made the suite fail intermittently, the symptom this EPIC removes. Its T1 supports,
 without a direct observation, that the socket was shared with a child process of a concurrent test
 of the same binary. The fix did not change the shutdown ordering, so #1488 was not involved.
 Order 14 (#3303) is a test that depends on process-global `tracing` state which other tests of the
-same process change. It fails only where tests share one process: the
-`cargo test --workspace --all-features` run of the pre-push hook and of `testing.yaml`, not nextest,
-which runs each test in its own process. AC2 covers both suites, so order 14 gates it. It is
+same process change. It fails only where tests share one process, not under nextest,
+which runs each test in its own process. Such runs are the `cargo test` runs of the pre-push hook,
+of `testing.yaml` and of `deployment.yaml`, which runs on `releases/v*` branches and gates
+publishing, and the `cargo llvm-cov` run of `coverage.yaml`. AC2 covers both suites, so order 14 gates it. It is
 independent of every other order.
 
 Test isolation rules (apply to every subissue):
@@ -376,6 +378,7 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 - 2026-12-15 17:33 UTC - Claude Code (Claude Fable 5.2) - Order 12 (#3171) is DONE: PR 3289 merged on 2026-12-15 (an abandoned startup reports how its started components stopped; the port-rebind test was replaced by three tests of those outcomes; 0 failures of them in 2 x 1000 runs); the spec moved to `closed/`.
 - 2026-12-15 19:35 UTC - Claude Code (Claude Opus 5.5), EPIC #2392 coordinator - Checked the EPIC and the open subissue specs against the code on `develop` at the maintainer's request. Added order 14 (#3303), which gates AC2, at the maintainer's decision ("Yes, with #3303"); AC1 is TODO until it is linked. Updated the stale text of orders 6, 7, 10 and 12, the count of tests that use the loopback helper, the AC2 and AC5 evidence, and the Phase 4 outcome. The details of #2396, #2906, #2943 and #3171 are in their specs.
 - 2026-12-22 18:59 UTC - Claude Code (Claude Opus 5.5) - Review of PR #3307 by da2ce7. AC2 now also asks for repeated full `cargo test --workspace --all-features` runs, the suite in which order 14 fails, at the maintainer's decision given in a Claude Code session on 2026-12-22; its evidence says those runs are not recorded yet. Order 14's paragraph names that suite. AC4 says why it stays DONE although the inventory does not list the `tracing` maximum level. Order 14 no longer points at PR #3304: its spec is on `develop` and is listed in `related-artifacts`. Correction to the entry of 2026-12-15 19:35 UTC: the maintainer's "Yes, with #3303" was given in a Claude Code session on 2026-12-15, in answer to the proposal to open one spec-only PR with the fixes, in which #3303 becomes order 14 and AC2 waits for it too.
+- 2026-12-22 19:37 UTC - Claude Code (Claude Opus 5.5) - Second review of PR #3307 by da2ce7. The order 14 paragraph now lists every run where tests share one process, adding the `cargo test` run of `deployment.yaml` and the `cargo llvm-cov` run of `coverage.yaml`. The order 11 paragraph says that the repeated `cargo test` runs of AC2 are the first that could show its resource, and the AC2 evidence says that no subissue owns those runs yet.
 
 ## Acceptance Criteria
 
@@ -395,7 +398,7 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
 | AC1 | TODO | Waits for the maintainer to link order 14 (#3303). GitHub sub-issues of #2392 (checked on 2026-11-26): #2393, #2394, #2395, #2396, #1419; the audit added #2906, #2907 and #2908; the split of #2907 added #2924 and #2925; #2907 then found #2943 (order 11). The maintainer linked #2924, #2925 and #2943 and closed #2394. The maintainer linked order 12 (#3171) on 2026-12-09; its parent was checked on GitHub the same day. The maintainer linked order 13 (#2986) on 2026-12-11; its parent was checked on GitHub the same day. |
-| AC2 | TODO | Order 1 `manual-verification-evidence.md` (V6: 150 of 150 full-suite runs passed with no #2393 test ignored, after PR #2874). The order 2 audit found two more shared resources that make the suite fail: fixed ports that collide across concurrent runs (order 6) and leaked temporary files that fill the disk (order 7, split into orders 7, 9 and 10). Orders 7, 9 and 10 are done (PRs #2938, #3029 and #3131). Orders 12 and 13, found later, are done (PRs #3289, #3220 and #3229). The 1000-run recheck of order 12 found another flaky test, order 14. The V6 runs are nextest runs; the repeated `cargo test --workspace --all-features` runs that AC2 also asks for since 2026-12-22 are not recorded yet. Stays TODO until orders 6 and 14 are done and both suites have been rerun. |
+| AC2 | TODO | Order 1 `manual-verification-evidence.md` (V6: 150 of 150 full-suite runs passed with no #2393 test ignored, after PR #2874). The order 2 audit found two more shared resources that make the suite fail: fixed ports that collide across concurrent runs (order 6) and leaked temporary files that fill the disk (order 7, split into orders 7, 9 and 10). Orders 7, 9 and 10 are done (PRs #2938, #3029 and #3131). Orders 12 and 13, found later, are done (PRs #3289, #3220 and #3229). The 1000-run recheck of order 12 found another flaky test, order 14. The V6 runs are nextest runs; the repeated `cargo test --workspace --all-features` runs that AC2 also asks for since 2026-12-22 are not recorded yet. Stays TODO until orders 6 and 14 are done and both suites have been rerun. No subissue owns the reruns yet: #3303 reruns only the `torrust-tracker` lib test binary, and #2906 one integration-test binary. |
 | AC3 | TODO | Orders 3 and 4 `manual-verification-evidence.md` |
 | AC4 | DONE | Order 2 `inventory.md`: 38 findings: isolated (28), a deliberate exception (1), or tracked by a subissue (5 covered by orders 1, 3 and 4; 3 new problems, orders 6 to 8; and G2, order 11). The inventory itself still counts G2 as isolated (29) until order 11 corrects its row. The inventory does not list the process-wide `tracing` maximum level of order 14 (its finding G3 covers the global subscriber and the captured-log buffer); AC4 stays DONE because order 14 now tracks it. |
 | AC5 | TODO | Documentation PR of Phase 4; no subissue owns it yet |
