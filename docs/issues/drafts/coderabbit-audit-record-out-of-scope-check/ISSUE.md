@@ -214,10 +214,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Folder-style spec drafted in `docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md`
 - [x] Decisions taken by the maintainer (2026-12-15)
 - [ ] Spec merged
-- [ ] GitHub issue created (not needed for a draft; only if the maintainer asks)
+- [ ] GitHub issue created and spec moved to `docs/issues/open/`, after the maintainer approves and before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`)
-- [ ] Manual verification scenario M1 executed and recorded
+- [ ] Manual verification scenario M1 executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Implementation completion review recorded
 - [ ] Issue closed and spec moved to `docs/issues/closed/`
@@ -226,6 +226,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 - 2026-12-15 19:01 UTC - Claude Code (Sonnet 5.5) - Drafted from the follow-up of the maintainer's decision of 2026-12-14 on PR 3275. Verified: no CodeRabbit configuration file in the repository; the CodeRabbit documentation has no instruction or path exclusion for the out-of-scope check. Nothing is implemented. - [PR 3275 audit](../../../pr-reviews/pr-3275-review/PR-REVIEW.md)
 - 2026-12-15 19:59 UTC - Claude Code (Sonnet 5.5) - The maintainer decided: Option E then Option A, no CodeRabbit configuration, no capture of web settings, because the free open-source subscription may be dropped for an own review agent. Narrowed the spec: removed the experiments that need a configuration preview and the open decisions; added the requirement for the future review agent.
+- 2026-12-22 17:51 UTC - Claude Code (Sonnet 5.6) - Review 6388660976 of PR 3305: recorded the failed trial of the description sentence, which the earlier text called unrecorded; the maintainer kept Option E with new wording (session chat); moved its owner to `process-pr-review`; added the success rule; restored the `create-issue` parts (evidence file, retrospective condition, issue before implementation) that the narrowing of 2026-12-15 removed without saying so.
 
 ## Acceptance Criteria
 
@@ -255,7 +256,7 @@ An agent never triggers a CodeRabbit review (ADR 20261124182709); the scenario r
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
 | AC1 | TODO | The pull request that implements T1 |
-| AC2 | TODO | M1 |
+| AC2 | TODO | M1, `manual-verification-evidence.md` |
 
 ## Risks and Trade-offs
 
@@ -266,6 +267,9 @@ An agent never triggers a CodeRabbit review (ADR 20261124182709); the scenario r
 ## Implementation Completion Review
 
 - Retrospective: `Not yet assessed`
+- Create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` for a
+  reusable lesson, a material design change or a deviation from the plan; otherwise add a progress-log
+  entry that says why none is needed.
 
 ## References
 
