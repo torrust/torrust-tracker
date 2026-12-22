@@ -76,6 +76,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F24 | review-finding:pr-3267-f24 | da2ce7 | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F25 | review-finding:pr-3267-f25 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F26 | review-finding:pr-3267-f26 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F27 | review-finding:pr-3267-f27 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F28 | review-finding:pr-3267-f28 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F29 | review-finding:pr-3267-f29 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -417,6 +420,45 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5020303521
 
+### F27 - T9 does not depend on T5, which scenario M6 needs
+
+- PR number: 3267
+- Source review ID: 6464144421
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5020454545
+- Concern: T9 depends on T4 and the fix of issue #3290, but M6, which is run with T9, needs T5: before T5 a paused announce over either protocol is stored as `None`, so no peer is a partial seed and M6 times out.
+- Solution: T9 now depends on T5 (which depends on T4) and the fix of issue #3290, and its notes say why M6 needs T5.
+- Current-tree verification: Read the Depends-on column of T5 and T9 and the M6 row in the specification.
+- Resolution reference: docs(issues): address review round 7 of the BEP 21 partial seeds draft spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F28 - "The 4.0.0 `tracker_client`" names a client version that does not exist
+
+- PR number: 3267
+- Source review ID: 6464144421
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5020454564
+- Concern: The client package is versioned on its own (`version = "0.1.0"` in `console/tracker-client/Cargo.toml`), so the release-note line cannot say "the 4.0.0 `tracker_client`"; it must say how an operator gets the matching client.
+- Solution: Question 2 and T10 now say the client is the `tracker_client` built from the tracker's 4.0.0 tag, package `torrust-tracker-client` in `console/tracker-client`, and that the note names the tag, not a client version.
+- Current-tree verification: Read `version = "0.1.0"` in `console/tracker-client/Cargo.toml` and `version = "3.0.0-develop"` in the root `Cargo.toml`.
+- Resolution reference: docs(issues): address review round 7 of the BEP 21 partial seeds draft spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F29 - Remove the commit ids from the F23 text
+
+- PR number: 3267
+- Source review ID: 6464144421
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#pullrequestreview-6464144421
+- Concern: The F23 concern and its dated correction in the processing log repeat `93949de67` and `3754fd7b4`; the reviewer asks to call them the first and second heads instead.
+- Solution: No change. The correction exists to map each commit id that the earlier entries use to its unique commit subject, review and ACK URLs; without the ids the mapping has nothing to map, and "the first head" would be ambiguous. The F23 concern quotes the ids to say what was wrong. The correction is also a processing-log entry, which is not rewritten. Neither text uses an id as a reference.
+- Current-tree verification: Read the F23 entry and the processing-log correction of 2026-12-22 14:02 UTC.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3267#pullrequestreview-6464144421
+- Follow-up PR URL: NA
+- Reply URL: NA
+
 ## Processing Log
 
 - 2026-12-14 14:19 UTC - Started audit. Recorded round 1 (F1 to F4) from CodeRabbit review 6332316471, before any reply. The threads are `OPEN` and the reply URLs are `NA` until the fix is pushed and the replies are posted. A review from `claude[bot]` (6332158916) is on the pull request; that login is not a listed reviewer, so it was not processed and the maintainer was told.
@@ -434,6 +476,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-22 14:07 UTC - Pushed round 5, then replied on the three threads (F20 to F22) and answered F23, which has no thread, with a pull request comment. A GraphQL listing afterwards shows the three threads resolved by `coderabbitai[bot]`, not by this session, and no unresolved thread. Recorded the reply URLs and the thread states. The ACK of josecelano on the round 4 head is now stale.
 - 2026-12-22 16:16 UTC - Round 6: da2ce7 review 6461872622 approved the head ACKed in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7954119901 ("docs(pr-reviews): record the replies of review round 5 of PR 3267") and ACKed it in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7954640010, with three findings (F24 to F26). Five rounds of fixes were used, so the session asked; the maintainer said in the session to fix them. Fixed in the spec and in this record. The threads are `OPEN` and the reply URLs are `NA` until the push and the replies.
 - 2026-12-22 16:22 UTC - Pushed round 6 ("docs(pr-reviews): record the findings of review round 6 of PR 3267"), then replied on the three threads and resolved them; a GraphQL listing afterwards shows no unresolved thread. Recorded the reply URLs and the thread states. The ACKs of josecelano and da2ce7 on the round 5 head are now stale.
+- 2026-12-22 16:46 UTC - Round 7: CodeRabbit review 6464144421 on the round 6 head ("docs(pr-reviews): record the replies of review round 6 of PR 3267"): two inline findings (F27, F28) and one in the review body (F29). Six rounds of fixes were used, so the session asked; the maintainer said in the session to do a seventh. F27 and F28 are fixed in the spec; F29 needs no change. The threads are `OPEN` and the reply URLs are `NA` until the push and the replies.
 
 ## Completion Rules
 
