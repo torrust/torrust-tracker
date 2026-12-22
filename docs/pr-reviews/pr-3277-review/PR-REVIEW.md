@@ -48,6 +48,8 @@ F4 to F7 are the four findings of CodeRabbit's review 6337885853 (`COMMENTED`), 
 
 F8 to F10 are the three inline findings of CodeRabbit's review 6338135991 (`COMMENTED`), in the order of its body. The review gives no finding IDs.
 
+F11 to F20 are the ten findings of da2ce7's review 6388631927 (`APPROVED`): nine inline comments in their order (F11 to F19), then the one finding its body gives outside the diff (F20), which has no thread and is answered in one PR conversation comment. The review gives no finding IDs.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3277-f1 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -60,6 +62,16 @@ F8 to F10 are the three inline findings of CodeRabbit's review 6338135991 (`COMM
 | F8 | review-finding:pr-3277-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3277-f9 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3277-f10 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3277-f11 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F12 | review-finding:pr-3277-f12 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F13 | review-finding:pr-3277-f13 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F14 | review-finding:pr-3277-f14 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F15 | review-finding:pr-3277-f15 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F16 | review-finding:pr-3277-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F17 | review-finding:pr-3277-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F18 | review-finding:pr-3277-f18 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | OPEN |
+| F19 | review-finding:pr-3277-f19 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | OPEN |
+| F20 | review-finding:pr-3277-f20 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -193,6 +205,136 @@ F8 to F10 are the three inline findings of CodeRabbit's review 6338135991 (`COMM
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4919142706
 
+### F11 - Ask whether the work may go ahead of the EPIC's architecture decision
+
+- PR number: 3277
+- Source review ID: 6388631927
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4960091825
+- Concern: The EPIC entry says the draft is not a Scope exception, and the EPIC keeps new checks out of scope until its design decision is approved. None of D1 to D7 asks whether the work may go ahead of that decision, so an implementer would start T2 once they are answered.
+- Solution: A new decision D8 asks it, with the options to go ahead as an approved exception or to wait. T1, AC1, the ADR line and the EPIC entry name D1 to D8.
+- Current-tree verification: The section `D8` and the T1 row in `docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md`; the draft's entry under Drafts Awaiting Issues in `docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md`.
+- Resolution reference: docs(issues): [#2003] ask whether the acceptance-criteria guard may go ahead of the epic's architecture decision
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F12 - Base the rule of D7 on something a specification can carry today
+
+- PR number: 3277
+- Source review ID: 6388631927
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4960091847
+- Concern: D7 recommends exempting any closed status other than `done`. No such status exists: the validator accepts six values and reports a closed specification that is not `done`, and every archive sets `done`, also for a specification closed as not planned such as #2846.
+- Solution: D7 now states that and offers two options: check every archived specification and mark the unmet criteria with the marker of D3 (recommended, no schema change), or a new frontmatter field or value. AC2 and T4 no longer limit the check to a `done` specification.
+- Current-tree verification: The first paragraph and the two options of `D7`, AC2 and the T4 row in the same file.
+- Resolution reference: docs(issues): [#2003] base the closed-without-done rule of d7 on something a spec can carry today
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F13 - Name the verification-table rows in AC2 and AC3
+
+- PR number: 3277
+- Source review ID: 6388631927
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4960091859
+- Concern: D2 also refuses a `TODO` row of the `Acceptance Verification` table, but AC2 and AC3 speak only of boxes, so a specification with every box ticked and a `TODO` row passes under AC3 and fails under D2.
+- Solution: AC2 and AC3 now name the table rows.
+- Current-tree verification: AC2 and AC3 in the same file.
+- Resolution reference: docs(issues): [#2003] name the verification-table rows in ac2 and ac3 of the guard draft
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F14 - Put the marker at the end of the list item when a criterion wraps
+
+- PR number: 3277
+- Source review ID: 6388631927
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4960091870
+- Concern: D3 and D7 say the line ends with the marker. Most criteria wrap over several lines, so a check that reads only the line with the box would refuse a marker at the end of the criterion.
+- Solution: D3 and D7 now say the marker ends the list item, whatever line that is, and the rule table of T1 lists the wrapped case.
+- Current-tree verification: D3 option (a), the second paragraph of D7 and the T1 row in the same file.
+- Resolution reference: docs(issues): [#2003] put the marker at the end of the list item, also when a criterion wraps
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F15 - Keep the closed folder in the baseline of M1 and give M3 its own branch
+
+- PR number: 3277
+- Source review ID: 6388631927
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4960091882
+- Concern: The baseline of M1 removes the closed #3175 folder, which the Background links to, so the link check would fail and the baseline commit would be refused. The first option of M3 returns to that state.
+- Solution: M1 now uses a copy of the folder under another name and leaves the real closed folder in place. M3 uses a second scratch branch.
+- Current-tree verification: The M1 and M3 rows of Manual Verification Scenarios in the same file.
+- Resolution reference: docs(issues): [#2003] keep the closed folder in the baseline of m1 and give m3 its own branch
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F16 - Date the state of the #3175 folder
+
+- PR number: 3277
+- Source review ID: 6388631927
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4960091891
+- Concern: The paragraph about the missing task review is not dated, and it is no longer true on `develop`: PR #3271 ticked the criteria and added the reply file. The first Out of Scope item still calls the repair pending.
+- Solution: The paragraph is dated to the measured commit and says that PR #3271 made the repair. The Out of Scope item says the same.
+- Current-tree verification: The paragraph after the list of unticked boxes in Background and the first Out of Scope item in the same file.
+- Resolution reference: docs(issues): [#2003] date the state of the 3175 folder and say that its repair has landed
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F17 - Name the two documents that already place the review before the pull request
+
+- PR number: 3277
+- Source review ID: 6388631927
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4960091905
+- Concern: The `review-task` row of the table reads as if no document required the review before the pull request. The `create-issue` skill and the `orchestrator` agent do.
+- Solution: The row names both, and T4 says the new text stays in step with them.
+- Current-tree verification: The `review-task` row of the table under Why Nothing Caught It and the T4 row in the same file.
+- Resolution reference: docs(issues): [#2003] name the two documents that already place the review before the pull request
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F18 - Say what the CI step compares on a push
+
+- PR number: 3277
+- Source review ID: 6388631927
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4960091918
+- Concern: `docs-lint.yaml` also runs on `push` and its checkout fetches one commit, so a diff against the base needs history and has no base on a push.
+- Solution: T3 now says what the step compares on a pull request and on a push, and that it does not fall back to `develop`.
+- Current-tree verification: The T3 row of the Implementation Plan in the same file.
+- Resolution reference: docs(issues): [#2003] say what the ci step of the guard compares on a pull request and on a push
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F19 - Say whether an archived EPIC specification is checked
+
+- PR number: 3277
+- Source review ID: 6388631927
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4960091927
+- Concern: A primary specification can be an `EPIC.md`, which has both checked sections and the table, but the task review covers one task and not an EPIC.
+- Solution: The rule table of T1 lists the archived EPIC case, with who ticks its criteria.
+- Current-tree verification: The T1 row of the Implementation Plan in the same file.
+- Resolution reference: docs(issues): [#2003] add the archived epic case to the rule table of t1 of the guard draft
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F20 - Add the validation section and the audit record to the pull request description
+
+- PR number: 3277
+- Source review ID: 6388631927
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#pullrequestreview-6388631927
+- Concern: The description has no validation section and does not list the audit record, and its summary of the check predates the legacy marker and the verification-table rule. The merge tool copies the description into the merge commit.
+- Solution: The description is rewritten with the current summary of the check, the eight decisions, the files touched including this record, and the validation performed.
+- Current-tree verification: The description of the pull request on GitHub, updated with the round 4 push.
+- Resolution reference: N/A (pull request description; no repository change)
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-14 19:07 UTC - Started audit. Review 6337619096 (coderabbitai[bot], `COMMENTED`, submitted 2026-12-14 19:03 UTC on the head commit `docs(issues): [#2003] draft the spec of a check for acceptance criteria before a spec is archived`) has three inline findings, recorded as F1 to F3. Each is fixed in its own commit, not yet pushed; the threads are open and have no reply yet, so the rows say `OPEN` and the reply URLs say `N/A`. Review 6337493313 by `claude[bot]` (18:56 UTC) carries no finding: its body only says that automated review is disabled for a pull request from a fork. Comment 7710360591 by `coderabbitai[bot]` (18:56 UTC) is its summary and carries no finding.
@@ -202,3 +344,4 @@ F8 to F10 are the three inline findings of CodeRabbit's review 6338135991 (`COMM
 - 2026-12-14 19:39 UTC - Addition to the round 2 entries: review 6337977756 (coderabbitai[bot], `COMMENTED`, submitted 19:25 UTC on the round 1 head) was not listed there. It is one reply (comment 4918884327) in the resolved thread of F3 and says that the closed #3175 folder must be removed before the move of M1. That is the concern of F7, which the round 2 commit `docs(issues): [#2003] remove the closed copy first in the baseline of m1 of the guard draft` fixes; it gets no row of its own and is answered in that thread with the round 3 replies.
 - 2026-12-14 19:39 UTC - Round 3. Review 6338135991 (coderabbitai[bot], `COMMENTED`, submitted 19:35 UTC on the head commit `docs(pr-reviews): [#2003] record the replies of round 2 in the review audit of PR #3277`, pushed at 19:30 UTC) has three inline findings, recorded as F8 to F10. Each is fixed in its own commit, not yet pushed; the threads are open and have no reply, so the rows say `OPEN` and the reply URLs say `N/A`.
 - 2026-12-14 19:45 UTC - Round 3 pushed at 19:45 UTC (head `docs(pr-reviews): [#2003] record round 3 in the review audit of PR #3277`): the three fix commits, a timestamp commit and this record. A first push attempt at 19:41 UTC did not update the branch; its output was not kept, and the second attempt succeeded with no change. Replied on the three threads of F8 to F10 after the push and resolved them; the rows now say `RESOLVED` and carry the reply URLs. Answered comment 4918884327 in the thread of F3 with https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4919143157; that thread stays resolved.
+- 2026-12-22 17:43 UTC - Round 4. Review 6388631927 (da2ce7, `APPROVED`, submitted 2026-12-17 09:41 UTC on the head commit `docs(pr-reviews): [#2003] record the replies of round 3 in the review audit of PR #3277`) has ten findings, recorded as F11 to F20. It arrived after the watch on this pull request had ended on 2026-12-16 and was first read on 2026-12-22, when the maintainer pointed at it. Each of F11 to F19 is fixed in its own commit, not yet pushed; a further commit rewords two sentences about who asked for the guard and updates the timestamps. The threads are open and have no reply, so the rows say `OPEN` and the reply URLs say `N/A`; the description change of F20 is made with the push. `ACK` comments for the round 3 head exist from josecelano (2026-12-15 and 2026-12-17) and da2ce7 (2026-12-17); the push makes them stale.
