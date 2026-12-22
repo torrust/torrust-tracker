@@ -50,6 +50,7 @@ F1 to F5 come from the inline threads of review 6465092882 by `da2ce7`, which re
 F6 and F7 come from the inline threads of review 6465540463 by `coderabbitai[bot]`, and F8 to F10 from its body.
 F11 to F13 come from the inline threads of review 6466483754 by `coderabbitai[bot]`, and F14 and F15 from its body.
 F16 to F18 come from the inline threads of review 6466626176 by `da2ce7`, an approval at the head it reviewed.
+F19 and F20 come from the inline threads of review 6467183865 by `da2ce7`, also an approval.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -71,6 +72,8 @@ F16 to F18 come from the inline threads of review 6466626176 by `da2ce7`, an app
 | F16 | review-finding:pr-3327-f16 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3327-f17 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3327-f18 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3327-f19 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3327-f20 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -308,6 +311,32 @@ F16 to F18 come from the inline threads of review 6466626176 by `da2ce7`, an app
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5022552815
 
+### F19 - An announce answered with an HTTP error does not stop the probe script
+
+- PR number: 3327
+- Source review ID: 6467183865
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5022872773
+- Concern: `curl` exits with 0 for any HTTP answer, so an announce that the tracker answers with HTTP 500 prints the code and the script exits with 0. The evidence says that the script stops on a failed announce.
+- Solution: The announce uses `--fail-with-body`. The evidence says that a `failure reason` in an HTTP 200 answer still does not stop the script.
+- Current-tree verification: Ran a copy of the script whose announce goes to a path that the tracker answers with HTTP 404: exit code 1. Ran the script with both binaries: exit code 0 and `http_code=200`.
+- Resolution reference: docs(issues): [#3326] stop the TLS probe script on an HTTP error and say why a probe failed
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5023258155
+
+### F20 - A failed probe does not say why
+
+- PR number: 3327
+- Source review ID: 6467183865
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5022872789
+- Concern: A refused connection, a closed connection and an unknown group print the same line, because the error output of `openssl` is discarded, and exit code 124 comes from `timeout`, not from `openssl`.
+- Solution: A failed probe prints the last five lines of the error output of `openssl`. The message names the time limit for exit code 124 and a missing command for 127.
+- Current-tree verification: Ran a copy of the script with an unknown group in P2: it printed the `SSL_CONF_cmd` message of `openssl` and exited with 1.
+- Resolution reference: docs(issues): [#3326] stop the TLS probe script on an HTTP error and say why a probe failed
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5023258539
+
 ## Processing Log
 
 - 2026-12-22 17:45 UTC - Started audit. Late start: the replies to F2 to F5 were posted at 17:39, before this
@@ -327,6 +356,10 @@ F16 to F18 come from the inline threads of review 6466626176 by `da2ce7`, an app
   resolved. No unresolved thread remains. `da2ce7` posted an `ACK` at 19:02 for the head that the
   review covers. The push of the third round landed in the same minute, so that `ACK` does not
   name the current head.
+- 2026-12-22 20:10 UTC - Recorded review 6467183865: F19 and F20 fixed, pushed and answered, and their threads
+  resolved. No unresolved thread remains. `da2ce7` had posted an `ACK` at 19:37 for the head that
+  the review covers. The maintainer was told that a push makes it stale and answered "Push the
+  fix" in his working session, so the current head needs a new `ACK`.
 
 ## Completion Rules
 
