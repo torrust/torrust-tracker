@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: draft
+status: planned
 priority: p2
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/rerun-macos-jobs-without-runner/ISSUE.md
-branch: "{issue-number}-rerun-macos-jobs-without-runner"
+github-issue: 3337
+spec-path: docs/issues/open/3337-rerun-macos-jobs-without-runner/ISSUE.md
+branch: "3337-rerun-macos-jobs-without-runner-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 18:10"
+last-updated-utc: "2026-12-22 20:09"
 semantic-links:
   skill-links:
     - create-issue
@@ -26,7 +26,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Re-run macOS jobs automatically when GitHub finds no runner
+# Issue #3337 - Re-run macOS jobs automatically when GitHub finds no runner
 
 Follow-up of issue #3202 (option 4 of its proposed fix).
 
@@ -148,14 +148,17 @@ stops without any failed check. This happened to the coverage upload for more th
 | Decide in an inline script in the workflow | The `implement-workflow` skill asks for decisions in a tested tool. |
 | Intel macOS runners | GitHub's notice names only arm64 capacity. Not tested: availability and remaining lifetime of those images are unknown. |
 
-## Open Questions for the Maintainer
+## Decisions of the Maintainer
+
+The maintainer approved this specification and both recommendations below on 2026-12-22, in the
+Claude Code session that wrote it.
 
 1. **Dependabot branches.** The workflow has no branch filter on `push`, so each Dependabot pull
    request runs twice: once for `push` (two macOS jobs) and once for `pull_request` (one). Limiting
    `push` to `develop`, `main` and `releases/**/*`, as `container.yaml` does, removes those two
-   jobs. Recommendation: include it here as T5.
-2. **Fate of issue #3202.** Its AC1 is not met. Recommendation: close it with that result recorded,
-   and let this issue carry the target.
+   jobs. Decision: include it here as T5.
+2. **Fate of issue #3202.** Its AC1 is not met. Decision: close it with that result recorded, and
+   let this issue carry the target.
 
 ## Architectural Decisions
 
@@ -211,7 +214,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2 | TODO | Write the decision tests. | Red output recorded in the evidence file. |
 | T3 | TODO | Implement the decision. | Tests green. |
 | T4 | TODO | Add the workflow, first in report-only mode: it prints the decision and does not re-run. | Permissions as in Security. |
-| T5 | TODO | Limit `push` to `develop`, `main` and `releases/**/*`, if approved. | See Open Questions. |
+| T5 | TODO | Limit `push` to `develop`, `main` and `releases/**/*`. | Approved, see Decisions of the Maintainer. |
 | T6 | TODO | Read the report-only decisions on real runs, then enable the re-run in a second pull request. | At least one correct "re-run" and one correct "no re-run" decision. |
 | T7 | TODO | Measure and record the result. | AC1. |
 | T8 | TODO | Write the ADR and document the behavior for contributors. | |
@@ -231,8 +234,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/rerun-macos-jobs-without-runner/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
+- [x] Spec reviewed and approved by user/maintainer
+- [x] GitHub issue created and issue number added to this spec
 - [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
@@ -254,6 +257,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   `actions: write`, after a security question from the maintainer in the spec review.
 - 2026-12-22 18:10 UTC - Claude Code (Claude Opus 5.6) - Aligned the permissions with issues #2495 and #2496, at
   the maintainer's request, and added the workflow-name test because of issue #3069.
+- 2026-12-22 20:09 UTC - Claude Code (Claude Opus 5.6) - The maintainer approved the spec and both recommendations in
+  this session. Created issue #3337 (type Bug) and moved the spec to `docs/issues/open/` for the
+  spec-only PR. - https://github.com/torrust/torrust-tracker/issues/3337
 
 ## Acceptance Criteria
 

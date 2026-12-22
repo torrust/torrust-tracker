@@ -9,7 +9,7 @@ github-issue: 3202
 spec-path: docs/issues/open/3202-macos-ci-runner-not-acquired/ISSUE.md
 branch: "3202-macos-ci-runner-not-acquired"
 related-pr: null
-last-updated-utc: "2026-12-22 17:23"
+last-updated-utc: "2026-12-22 20:09"
 semantic-links:
   skill-links:
     - create-issue
@@ -145,7 +145,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T3 | DONE | Add `timeout-minutes` (option 3). | 30 minutes: the longest successful job from 2026-12-01 to 2026-12-09 took 10 minutes (Windows); queue time does not count. |
 | T4 | DONE | Check whether any required status check names a removed job. | If a required check is "Build on macos-latest (nightly)", the maintainer updates the branch rules before merge. |
 | T5 | DONE | Measure for the acceptance window and record the result. | `manual-verification-evidence.md`, same method as the baseline. |
-| T6 | IN_PROGRESS | If AC1 fails, write the follow-up for option 4. | AC1 failed. Draft: `docs/issues/drafts/rerun-macos-jobs-without-runner/ISSUE.md`. |
+| T6 | DONE | If AC1 fails, write the follow-up for option 4. | AC1 failed. Follow-up: issue #3337, `docs/issues/open/3337-rerun-macos-jobs-without-runner/ISSUE.md`. |
 
 ## Commit Points
 
@@ -195,6 +195,9 @@ Every commit is GPG-signed and uses a Conventional Commit message (`ci(os-compat
   attempts failed (target: at most 2). Every manual re-run that was not superseded got a runner.
   Started T6, the draft for an automatic re-run.
   - [manual-verification-evidence.md](manual-verification-evidence.md)
+- 2026-12-22 20:09 UTC - Claude Code (Claude Opus 5.6) - T6 done: issue #3337 created. The maintainer decided in this
+  session to close this issue with AC1 recorded as not met; issue #3337 carries the target.
+  - https://github.com/torrust/torrust-tracker/issues/3337
 
 ## Acceptance Criteria
 

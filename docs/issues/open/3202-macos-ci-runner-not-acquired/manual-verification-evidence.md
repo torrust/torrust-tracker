@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3202-macos-ci-runner-not-acquired/ISSUE.md
-last-updated-utc: "2026-12-22 17:23"
+last-updated-utc: "2026-12-22 20:09"
 ---
 
 # Manual Verification Evidence
@@ -131,4 +131,4 @@ The job lists match the adopted options and the build command is unchanged.
 
 V1 failed. Fewer jobs do not change the chance that GitHub finds a runner for one job. A re-run
 does recover it, so the follow-up is an automatic re-run (option 4):
-`docs/issues/drafts/rerun-macos-jobs-without-runner/ISSUE.md`.
+issue #3337, `docs/issues/open/3337-rerun-macos-jobs-without-runner/ISSUE.md`.
