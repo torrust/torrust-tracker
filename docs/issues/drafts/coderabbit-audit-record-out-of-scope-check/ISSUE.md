@@ -121,7 +121,7 @@ only redirect stubs since #2866.
 | B. `issue_assessment.mode: off` in `.coderabbit.yaml` | Switches off the linked-issue check for all pull requests. | Silences the warning for sure. | Loses the linked-issue and real out-of-scope assessment. |
 | C. `path_filters: ["!docs/pr-reviews/**"]` | Audit records leave the review. | Possibly silences the warning (untested). | Loses the review of reply text and verification commands (F5, F6 of PR 3275); the filter may not silence the check at all. |
 | D. `issue_assessment` off plus a custom check | A custom check exempts audit records in prose. | Keeps the scope check and the review of audit records. | Needs a plan that allows custom checks, which a free open-source plan may not; prose can be ignored; one more thing to maintain. |
-| E. A standard sentence in the pull request description | `process-pr-review` gives a sentence that the author adds to the description when the audit record is created. | No configuration, nothing lost, nothing to remove when CodeRabbit is replaced. | A first wording, added by hand on PR 3275, did not pass the next run (see "The trial on PR 3275"). |
+| E. A standard sentence in the pull request description | `process-pr-review` gives a sentence that the author adds to the description when the audit record is created. | No configuration, nothing lost. Only the sentence in the skill has to go when CodeRabbit is replaced. | A first wording, added by hand on PR 3275, did not pass the next run (see "The trial on PR 3275"). |
 
 ## The trial on PR 3275
 
@@ -168,7 +168,7 @@ no issue ever covers it. This is a requirement for that project, not work of thi
 ### In Scope
 
 - Document the proposed sentence in the `process-pr-review` skill, at the point where it creates the audit record: the author edits the pull request description before pushing the record, so the next run sees both. `open-pull-request` is not the owner: no pull request opens with a record, and it forbids describing changes that are not in the diff.
-- Record whether CodeRabbit's check passes with the sentence, over three completed runs; the first failure means Option A.
+- Try the sentence as "How the trial is counted" says and record the outcome. On a failure, remove the sentence from the skill again and keep Option A.
 
 ### Out of Scope
 
@@ -200,7 +200,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | TODO | Add the sentence to `process-pr-review` | The sentence, and when to add it: after creating the record, before pushing it. |
-| T2 | TODO | Use it on later pull requests that get an audit record and record each outcome | Evidence entry per completed run; stop at three passes or the first failure. |
+| T2 | TODO | Use it on later pull requests that get an audit record and record each outcome | One evidence entry per run, counted as "How the trial is counted" says; stop at three passes or the first failure. On a failure, remove the sentence from `process-pr-review` and record that Option A stays. |
 
 ## Commit Points
 
@@ -234,7 +234,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 ## Acceptance Criteria
 
 - [ ] AC1: `process-pr-review` gives the sentence and says to add it to the description before pushing the audit record.
-- [ ] AC2: The outcome is recorded: three completed runs without a failed check mean success; the first failure means the issue records that Option A stays.
+- [ ] AC2: The outcome is recorded, counted as "How the trial is counted" says: "not flagged in three runs", or, at the first failure, the sentence is removed from `process-pr-review` and the issue records that Option A stays.
 - [ ] `linter all` exits with code `0`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
@@ -252,7 +252,22 @@ An agent never triggers a CodeRabbit review (ADR 20261124182709); the scenario r
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | Does the sentence silence the check? | On a pull request with a linked issue that gets review findings: create the audit record, add the sentence to the description, push the record, read the next CodeRabbit run. Repeat on later pull requests. | The "Out of Scope Changes" check does not fail in three completed runs. A rate-limited or skipped run does not count. | TODO | `manual-verification-evidence.md` |
+| M1 | Does the sentence silence the check? | On a pull request with a linked issue that gets review findings: create the audit record, add the sentence to the description, push the record, read the run. Repeat on later pull requests. | No failure in three runs, counted as below. | TODO | `manual-verification-evidence.md` |
+
+#### How the trial is counted
+
+- **A run** is the first review CodeRabbit completes after the push that adds the audit record, on a
+  pull request that has a linked issue and carries the sentence. Each pull request gives at most one
+  run. A rate-limited or skipped review is not a run. Pull requests opened before T1 merges do not
+  count, PR 3305 included.
+- **A failure** is a run whose "Out of Scope Changes" check fails and names the audit record. Another
+  failed check, or this check failing only because of another file, is not a failure of the trial.
+- **Evidence of a pass** is the URL of the CodeRabbit review or comment and its quoted text that shows
+  the result of the "Out of Scope Changes" check. If nothing in it shows that result, the run is
+  inconclusive and does not count.
+- **What three passes mean:** "not flagged in three runs", not proof that the sentence works. Few audit
+  records mention the check, so most runs may pass without it. A later flag that names the audit
+  record reopens the question.
 
 ### Acceptance Verification
 
@@ -265,7 +280,7 @@ An agent never triggers a CodeRabbit review (ADR 20261124182709); the scenario r
 
 - The sentence may not silence the check; Option A is the accepted fallback.
 - CodeRabbit may skip a review on the free limit, so M1 can stay inconclusive for several pull requests.
-- CodeRabbit may be replaced before the sentence proves anything; then the issue closes with the requirement for the future review agent as its only lasting result.
+- CodeRabbit may be replaced before the sentence proves anything; then the sentence is removed from `process-pr-review`, and the requirement for the future review agent is the only lasting result.
 
 ## Implementation Completion Review
 
