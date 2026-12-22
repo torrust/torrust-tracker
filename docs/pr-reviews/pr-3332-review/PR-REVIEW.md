@@ -66,6 +66,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F16 | review-finding:pr-3332-f16 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3332-f17 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3332-f18 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3332-f19 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3332-f20 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -303,6 +305,32 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5023901255>
 
+### F19 - Run the loops before the fix to the same length, also when the error appears early
+
+- PR number: 3332
+- Source review ID: 6468746862
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5024142512>
+- Concern: The rates of F2 and F3 rest on one failure each. If the true rate is a third of that, the loop after the fix passes about 1 time in 10 without any fix.
+- Solution: "Regression Test Strategy" now asks T3, T6 and T9 to run to the numbers of the table in every case, also when `Text file busy` appears early. One run covers the three tasks, and the numbers for the loop after the fix are calculated from all recorded rounds.
+- Current-tree verification: Read the paragraph together with the plan and "The cause is not shown". At a third of the rate the loop expects 7/3 failures, and e^(-7/3) is about 0.1.
+- Resolution reference: `docs(issues): [#2972] run the loops before the fix to the full length`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5024214091>
+
+### F20 - Exit status 101 alone does not show that a test failed
+
+- PR number: 3332
+- Source review ID: 6468746862
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5024142526>
+- Concern: The test harness may also exit with 101 for an error of its own, and the script then counted a failed round without any panic text.
+- Solution: A failed round now also needs a line that starts with `test result: FAILED`; without it the loop stops and the script exits 1.
+- Current-tree verification: Ran the script with a stand-in binary that exits 101 and prints nothing: the loop stopped and the script exited 1. The earlier stand-in cases were run again. `shellcheck` passes.
+- Resolution reference: `docs(issues): [#2972] require the result line for a failed round in the loop`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5024214468>
+
 ## Processing Log
 
 - 2026-12-22 19:03 UTC - Triaged review 6466458775 of `da2ce7` (approved, ten inline findings) and committed the fixes locally; drafted this record.
@@ -318,6 +346,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-22 21:01 UTC - Committed the fixes in two commits.
 - 2026-12-22 21:05 UTC - Confirmed the two fix commits as the head of the pull request and replied on the four threads.
 - 2026-12-22 21:05 UTC - Resolved the four threads.
+- 2026-12-22 21:27 UTC - Triaged review 6468746862 of `da2ce7` (approved, two inline findings, F19 and F20).
+- 2026-12-22 21:29 UTC - Committed the fixes in two commits.
+- 2026-12-22 21:33 UTC - Confirmed the two fix commits as the head of the pull request and replied on the two threads.
+- 2026-12-22 21:33 UTC - Resolved the two threads.
 
 ## Completion Rules
 
