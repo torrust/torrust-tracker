@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
 related-pr: 3262
-last-updated-utc: "2026-12-14 16:27"
+last-updated-utc: "2026-12-22 16:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -141,7 +141,7 @@ request and do not say that it was refused.
 | H2 | `packages/tracker-core/src/whitelist/authorization.rs:48` (the same `err` as U4) | `ERROR` | `TorrentNotWhitelisted`. Confirmed by `packages/axum-http-server/tests/server/v1/contract/configured_as_whitelisted.rs:42` and `:132` | client | None |
 | H3 | `packages/axum-http-server/src/v1/handlers/mod.rs:26` | `ERROR` | "the request failed inside the tracker", with the request id (rule 7 of the client error text ADR) | tracker | None |
 | H4 | `packages/axum-http-server/src/v1/routes.rs:117` (`response`) and `:144` (`response failed`) | `ERROR`, twice | A response with a `5xx` status. No handler of the HTTP tracker builds one (the only statuses in `src/` are `200` and the `408` of the timeout layer, `routes.rs:159`), so these lines need a failure outside the handlers | tracker | None |
-| H5 | H1 lines with `status_code=408` or `404` | `INFO` | A request over the 5 s handler timeout; an unknown path | tracker (load); client | None |
+| H5 | The H1 lines of a `404`; only the `request` line of a `408` | `INFO` | An unknown path; a request over the 5 s handler timeout. The timeout layer is outside the trace layer (`routes.rs:155-161`), so its `408` never gets a `response` line and nothing says that the request timed out (corrected on 2026-12-22, read in the code) | client; tracker (load or a fault, such as a slow query) | None |
 
 #### REST API
 
@@ -170,6 +170,12 @@ Added by the runtime check of 2026-12-14 ([evidence](manual-verification-evidenc
 | ID | Location | Level | Case | Cause | Counted |
 | --- | --- | --- | --- | --- | --- |
 | C5 | The access lines H1 and A1 of the probed servers | `INFO`, two per probed server | The health check API probes the HTTP tracker and the REST API over HTTP, so one poll of the health check writes six `INFO` records: two of its own and two on each probed server | lifecycle (the tracker's own probe) | None |
+
+Added by the review of pull request 3276 on 2026-12-14 (read in the code, not run):
+
+| ID | Location | Level | Case | Cause | Counted |
+| --- | --- | --- | --- | --- | --- |
+| U11 | `packages/tracker-core/src/whitelist/authorization.rs:48`, called by `packages/tracker-core/src/scrape_handler.rs:171` | `ERROR`, one per info hash | A scrape, on UDP or HTTP, with info hashes that are not whitelisted. The scrape succeeds with zeroed data, and the `err` of `authorize` still logs each refusal | client | None |
 
 #### Not in the inventory
 
@@ -340,6 +346,32 @@ Stated by the maintainer while answering question 5, condensed from his words:
 | 8 | This issue delivers **the plan and the ADR, not the code**, in this order: these answers; the runtime check M1; a draft EPIC with its sub-issue drafts; the ADR last. All code and counters go in the new EPIC. This issue is not the EPIC | **Yes.** The recommendation wrote the ADR before the drafts and named two follow-up issues |
 | 9 | **Yes, proceed** without waiting for `da2ce7`. He can review the pull requests | No |
 
+### Later decision (2026-12-15): the counters are split out
+
+Given by the maintainer in the session of this issue on 2026-12-15, as the answer to Open Question 1
+of the draft EPIC [`request-log-levels`](../../drafts/request-log-levels/EPIC.md) (do the refusal
+counters wait for the error-event contract?).
+
+- **The work is split.** The new EPIC changes log levels only. The counters are created in
+  follow-up issues, after the error-event contract is defined (draft EPIC
+  [`generalize-error-events`](../../drafts/generalize-error-events/EPIC.md)).
+- **The counters are not planned for 4.0.0.** His reason: the release of 4.0.0 is taking too long,
+  so he limits what enters it. Bugs go before new features. A new feature enters only when it is
+  easy to implement and leaving it out would need a breaking change later. The counters may need a
+  breaking change later, but they are not easy to implement.
+- This narrows decisions 1, 4 and 6 for the EPIC: the lines move to `DEBUG` now, and "counted" is
+  the follow-up. Decision 3 and the principle already allow a line to leave the default log before
+  its metric exists.
+- It differs from the draft's recommendation, which was to write the contract together with the
+  refusal counters inside the EPIC.
+
+The session applied it like this, for his review in pull request 3276: the two metric sub-issues
+became the follow-up drafts
+[`request-refusal-counters`](../../drafts/request-refusal-counters/ISSUE.md) and
+[`http-request-metrics`](../../drafts/http-request-metrics/ISSUE.md); the failed-send counter of
+row U8 moved to the first of them, because it also needs a new event; the HTTP request metrics do
+not need the contract but are a new feature, so they are left out of 4.0.0 as well.
+
 ### What the decisions change in the recommendation
 
 - **Rule 1** ("`INFO`: ... the access line of a server that has one") now holds only for the REST
@@ -371,6 +403,9 @@ Each line that moves to `DEBUG` names the metric that carries its data. These do
 The draft [`inbound-rejection-counter`](../../drafts/inbound-rejection-counter/ISSUE.md) covers
 malformed values only, so the new EPIC has to say which of these it owns and which that draft owns.
 
+Since the decision of 2026-12-15 the new EPIC owns none of them: the follow-up drafts
+`request-refusal-counters` (rows 1 to 3 and the last) and `http-request-metrics` (rows 4 to 6) do.
+
 ## Effects on Existing Documents and Tests
 
 ### Documents that defer to this issue
@@ -380,7 +415,7 @@ malformed values only, so the new EPIC has to say which of these it owns and whi
 | ADR [`20261125175726`](../../../adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md), rule 7 | "Bad requests and refusals keep their current logging. Their log levels are issue #1166." | Amended in place (per [`20261211161701`](../../../adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md)): the sentence points to the new ADR. Rule 7 itself is kept and reused |
 | ADR [`20261111170611`](../../../adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md), rule 5 | Count rejections; "a rate-limited log" where a metric is not feasible | No change. The new ADR links it |
 | Draft [`inbound-rejection-counter`](../../drafts/inbound-rejection-counter/ISSUE.md) | "Logging changes" are out of scope. Its client-family design says "a maintainer who needs the version has the existing request logs" | Stays out of scope. That sentence has to be rechecked when the draft is completed: after the decision the UDP line is at `DEBUG` |
-| EPIC [#2387](../2387-review-tracker-lifecycle-logs/EPIC.md) and its drafts SI-2, SI-14 and SI-19 | "Levels of request-handling logs ... Issue #1166 covers them"; D9 covers lifecycle lines only | No conflict: the new ADR takes D9's table as its base. SI-2 writes the level table of `docs/logging.md`; whichever of the two lands second adds its rows to the other's table |
+| EPIC [#2387](../2387-review-tracker-lifecycle-logs/EPIC.md) and its drafts SI-2, SI-14 and SI-19 | "Levels of request-handling logs ... Issue #1166 covers them"; D9 covers lifecycle lines only | No conflict: the new ADR takes D9's table as its base. The level table that SI-2 planned for `docs/logging.md` is on `develop` (checked on 2026-12-22), so this issue adds the request levels next to it |
 | Issue #3205, specification [`3205-announce-event-paused-bep-21`](../3205-announce-event-paused-bep-21/ISSUE.md) | Carries the refused UDP event number in the error value, adds no line, leaves the level to #1166 | The number is then in a `DEBUG` line and in the error event. Its Open Question about reading the number from logs needs `debug` or a counter; its owner is told when the decision is made |
 | Issue #1448 (GitHub only; EPIC #3194 plans its copied spec) | `Invalid announce event` and `Invalid action` noise at `ERROR` | The decision is its answer. It can close with the code change, not with the ADR |
 | Specification [`1447`](../../closed/1447-change-logging-threshold-connection-id-error/ISSUE.md) (closed) | Connection-id errors at `WARN`, because "the log remains the primary observability channel" | Reversed for U1 if Open Question 2 is answered "yes". The closed spec is history and is not edited; the new ADR says so |
@@ -517,7 +552,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1 | DONE | Write this specification | Inventory read at `8d788161f`; spec-only pull request 3262 |
 | T2 | DONE | Maintainer answers the open questions | Answered on 2026-12-14; recorded in [Maintainer Decisions](#maintainer-decisions-2026-12-14) and Decision History, with the A9 entry in EPIC #2411, in one pull request |
 | T3 | DONE | Run the inventory check (M1) | Run on 2026-12-14: [manual-verification-evidence.md](manual-verification-evidence.md). Nine rows confirmed, none wrong, one row added (C5). Rows that need a fault or a load were not run |
-| T4 | TODO | Draft the EPIC and its sub-issues | Drafts in `docs/issues/drafts/`: the EPIC; the UDP tracker and `tracker-core` (U1 to U4, U7, U8, H2); the request layers of the three Axum servers (H1, H4, A1 to A4, C1, C2); the counters of "Metrics that are missing today". Each with its test changes, and the order with EPIC #2387 SI-19 and the `inbound-rejection-counter` draft. Verified by the maintainer's review. Depends on T3 |
+| T4 | IN_PROGRESS | Draft the EPIC and its sub-issues | Drafted on 2026-12-14, waiting for the maintainer's review: the draft EPIC [`request-log-levels`](../../drafts/request-log-levels/EPIC.md) with eight sub-issue drafts beside it (`request-log-levels-si-1` to `si-8`): the whitelist refusal in `tracker-core` (U4, H2); the UDP error handler (U1 to U3); the UDP per-request warnings and the failed-send counter (U7, U8); the access lines of the HTTP tracker and the health check API (H1, H4, H5, C1, C2, C5); the REST API (A1 to A4); the refusal counters; the request metrics of the three HTTP services; the close-out. The EPIC has seven open questions for the maintainer. On 2026-12-15 he answered the first: the counters are split out, so the EPIC has six sub-issues (levels only, `si-1` to `si-6`) and the two metric drafts are follow-ups (`request-refusal-counters`, `http-request-metrics`). Depends on T3 |
 | T5 | TODO | Write the ADR | The ADR file, its index row, the amended sentence in `20261125175726`, the `docs/logging.md` section; `linter all`. Reviewed together with the drafts of T4. Verified by reading each rule against the inventory rows. Depends on T4 |
 | T6 | TODO | Tell the owners of the documents that defer | A line to the session or the specification of #3205, #1448 and the `inbound-rejection-counter` draft. Depends on T5 |
 
@@ -542,7 +577,7 @@ decision, then the ADR text, then the follow-up scopes).
 - [x] Folder-style spec written in `docs/issues/open/1166-review-tracing-levels/ISSUE.md` (the issue exists, so it did not pass through `drafts/`)
 - [ ] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue exists (#1166, 2024-12-26)
-- [ ] Spec-only PR merged into `develop` before the ADR
+- [x] Spec-only PR merged into `develop` before the ADR (pull request 3262, 2026-12-14)
 - [x] Open questions answered and recorded
 - [x] Inventory checked on a running tracker (M1)
 - [ ] EPIC and sub-issue specifications drafted
@@ -561,15 +596,25 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-14 15:54 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's answers to the nine open questions (given one at a time in this session on 2026-12-14) in Maintainer Decisions and Decision History; changed the scope and the plan to decision 8 (runtime check, draft EPIC with sub-issues, ADR last); added entry A9 to EPIC 2411 (decision 7). The spec pull request 3262 has the maintainer's `ACK` on its head, so these changes are in a second pull request. - `docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md`
 - 2026-12-14 15:58 UTC - Claude Code (Claude Fable 5.2) - Ran M1 on a tracker built from `develop` `8d788161f` with the default threshold: rows U1, U2, U4, H1, H2, A1, A2, C1 and C2 behave as the inventory says. Found row C5: one health check poll writes six `INFO` records, because its probes go through the access lines of the HTTP tracker and the REST API. T3 done. - `manual-verification-evidence.md` section V1
 - 2026-12-14 16:27 UTC - Claude Code (Claude Fable 5.2) - Correction to the entry of 15:54: the decisions, the EPIC 2411 entry and the M1 evidence are not in a second pull request. The maintainer chose to have them pushed to pull request 3262, which makes his `ACK` on its earlier head stale. - PR 3262
+- 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2) - Pull request 3262 was merged (17:53 UTC) and a comment on issue 1166 points to this specification. Drafted the EPIC `request-log-levels` and its eight sub-issue drafts in `docs/issues/drafts/` (T4). Not approved yet; no GitHub issue created. - `docs/issues/drafts/request-log-levels/EPIC.md`, <https://github.com/torrust/torrust-tracker/issues/1166#issuecomment-7708725285>
+- 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2) - Review round 1 of pull request 3276 (CodeRabbit): the commands of section V1 of the evidence file are now complete (the full `info_hash`, the committed script path, the `curl` flags written out). What was run is unchanged. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
+- 2026-12-14 18:41 UTC - Claude Code (Claude Fable 5.2) - Review round 2 of pull request 3276 (CodeRabbit) found a case the inventory missed: a scrape calls `authorize` once per info hash, so a scrape with N info hashes that are not whitelisted writes N `ERROR` lines although it succeeds. Added as row U11 (read in the code, not run); the draft SI-1 covers it. Also: the evidence file says the UDP script runs from the repository root. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
+- 2026-12-15 12:51 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's decision of 2026-12-15 (given in this session): the counters are split out of the draft EPIC and are not planned for 4.0.0. Changed the drafts to match: six sub-issues for the levels, two follow-up drafts for the metrics. Six of the EPIC's open questions remain: three moved to the follow-up drafts, three are still to answer. - `docs/issues/drafts/request-log-levels/EPIC.md`
+- 2026-12-15 13:04 UTC - Claude Code (Claude Opus 5.5) - Review round 3 of pull request 3276 (CodeRabbit, finding F16): AC6 accepts the two follow-up drafts as the owners of the missing metrics, after the decision of 2026-12-15. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
+- 2026-12-15 16:19 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's answer to Open Question 6 of the draft EPIC (given in this session): the access lines of the public health route of the REST API go to `DEBUG`. Question 7 is still to answer. - `docs/issues/drafts/request-log-levels/EPIC.md`
+- 2026-12-15 16:54 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's answer to Open Question 7 of the draft EPIC (given in this session): the `DEBUG` response line of the HTTP tracker gets the reason of a refusal (SI-4). No question of the draft EPIC is open. - `docs/issues/drafts/request-log-levels/EPIC.md`
+- 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6) - Review round 6 of pull request 3276 (da2ce7, finding F19) corrected row H5: a request over the handler timeout has no `response` line, because the timeout layer is outside the trace layer. Read in the code, not run. The drafts SI-1 to SI-5 now carry the `fix-bug` sections that this specification promises (finding F23). - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
+- 2026-12-22 16:51 UTC - Claude Code (Claude Opus 5.6) - The maintainer pointed out that many timeouts in a short time can be a malfunction and not only load, and decided that detecting it is a future improvement that must not hold back 4.0.0. Recorded in the Decision History; new draft. - `docs/issues/drafts/repeated-request-timeout-warning/ISSUE.md`
+- 2026-12-22 16:54 UTC - Claude Code (Claude Opus 5.6) - Recorded that the maintainer confirmed three points of review round 6 of pull request 3276 (Decision History). The entry of 16:21 did not say that the row about EPIC #2387 in "Documents that defer to this issue" also changed on 2026-12-22: the level table of `docs/logging.md` is on `develop` (finding F37 of review round 7).
 
 ## Acceptance Criteria
 
 - [x] AC1: The maintainer's answer to each open question is recorded in Decision History with its date.
 - [ ] AC2: A root ADR states, for a request refused because of the client, for a failure inside the tracker and for an expected state, at which level each of the four servers logs it and whether it logs it at all; each rule names its reason and the alternatives of this specification it rejects.
-- [ ] AC3: Every row of the inventory (U1 to U10, H1 to H5, A1 to A4, C1 to C5) is either changed by a rule of the ADR, kept by a rule of the ADR, or named in the ADR as outside it.
+- [ ] AC3: Every row of the inventory (U1 to U11, H1 to H5, A1 to A4, C1 to C5) is either changed by a rule of the ADR, kept by a rule of the ADR, or named in the ADR as outside it.
 - [ ] AC4: Rule 7 of ADR `20261125175726` no longer defers to issue #1166: its sentence links the new ADR, with an amendment entry.
 - [ ] AC5: `docs/logging.md` says what each level means for a request and how to see the line of a refused request.
-- [ ] AC6: A draft EPIC exists with a draft sub-issue for each code change and each missing metric the decisions ask for, with the tests each one changes.
+- [ ] AC6: A draft EPIC exists with a draft sub-issue for each code change the decisions ask for, with the tests each one changes, and each missing metric has a draft that owns it: since the decision of 2026-12-15, the follow-up drafts `request-refusal-counters` and `http-request-metrics`.
 - [ ] AC7: The owners of #3205, #1448 and the `inbound-rejection-counter` draft were told the decision, and the progress log records it.
 - [ ] AC8: EPIC #2411 has an inventory entry for log flooding.
 - [ ] AC9: The ADR lists every metric that is still missing for a line it moves out of the default output.
@@ -654,7 +699,8 @@ whitelisted, an invalid announce event) and print the replies.
 - **The interim at `DEBUG` becomes permanent.** Decision 3 lets a line leave the default output
   before its metric exists. If the counters are never built, operators keep a tracker that needs
   `debug` to show why requests are refused, and `debug` is all-or-nothing. Mitigation: the ADR lists
-  each missing metric (AC9) and the EPIC has a sub-issue for them.
+  each missing metric (AC9) and each has a follow-up draft that owns it (decision of 2026-12-15:
+  after 4.0.0, so the interim is longer than this specification first assumed).
 - **Assumption (confirmed on 2026-12-14):** the maintainer's position of 2024 still holds. The recommendation follows it; if
   he now prefers a visible line (option B or F), the inventory and the effects tables still apply
   and only the rules change.
@@ -668,6 +714,12 @@ whitelisted, an invalid announce event) and print the replies.
 | 2026-11-25 | ADR `20261125175726`, rule 7 | A failure inside the tracker writes one `ERROR` event with the request id; "bad requests and refusals keep their current logging. Their log levels are issue #1166" | Out of that ADR's scope | In force |
 | 2026-12-14 | Session of issue #3205 | The maintainer recalled a decision not to log client-caused errors; none was found recorded. He agreed that #1166 is settled as an ADR, specification first, in its own session, with no implementation | The decision exists only as a position; documents lean on it | This specification |
 | 2026-12-14 | Session of this issue, answers given one at a time | Option D for client-caused refusals, policy refusals included, with their own counters; the UDP connection-id error goes to `DEBUG`; levels go down now and the metrics follow; the access lines of the HTTP tracker and the health check API go to `DEBUG`, the REST API keeps `INFO` for authenticated requests only; U7 and U8 are in the ADR; EPIC #2411 gets entry A9; this issue delivers the plan (a draft EPIC with sub-issues) and the ADR last, no code; no wait for `da2ce7` | Logs are for detecting evident problems and metrics are for data; a line per request is noise for operators and an opening for spam; observability must not be reduced, so each moved line has, or gets, a metric | Decided. Details in [Maintainer Decisions](#maintainer-decisions-2026-12-14) |
+| 2026-12-15 | Session of this issue, answer to Open Question 1 of the draft EPIC | The counters are split out of the new EPIC: it changes log levels only, and the counters are follow-up issues after the error-event contract, not planned for 4.0.0 | 4.0.0 is taking too long; bugs go before features; a feature enters only if it is easy and would need a breaking change later, and the counters are not easy | Decided. Details in [Later decision](#later-decision-2026-12-15-the-counters-are-split-out) |
+| 2026-12-15 | Session of this issue, answer to Open Question 5 of the draft EPIC | The EPIC of the level changes is in 4.0.0; its sub-issues keep `p2` | It should be an easy change | Decided. Recorded in the draft EPIC, Open Questions |
+| 2026-12-15 | Session of this issue, answer to Open Question 6 of the draft EPIC | The access lines of the public health route of the REST API go to `DEBUG` | The route needs no token (decision 5), and the health check API and external monitoring systems call it all the time (the old demo's hosting provider did it every minute), which is noise in the log | Decided. Recorded in the draft EPIC, Open Questions |
+| 2026-12-15 | Session of this issue, answer to Open Question 7 of the draft EPIC | The `DEBUG` response line of the HTTP tracker says that a request was refused and why | A refused request answers `200`, so its lines look like those of a good request; without the reason, the detail of a refusal is not at `DEBUG` either | Decided. Recorded in the draft EPIC, Open Questions |
+| 2026-12-22 | Session of this issue, on three points of review round 6 of pull request 3276 | Confirmed: a timed-out request writes one record below `WARN` (`DEBUG`, or `INFO` for an authenticated REST API request); an authenticated REST API request keeps its `INFO` lines whatever its status, unless the tracker failed; the UDP reply lines (U8, U9) gain the request id | He agreed with the three points as the session explained them | Decided. Recorded in the drafts SI-2 to SI-5 |
+| 2026-12-22 | Session of this issue, about the level of a request timeout in the drafts | One timeout stays below `WARN`. A line that detects many timeouts in a short time is a future improvement, after 4.0.0, with its own draft [`repeated-request-timeout-warning`](../../drafts/repeated-request-timeout-warning/ISSUE.md) | Many timeouts in a short time can mean that something is not working, and not only high load (his example: new tables without indexes give slow queries on an idle server); but the improvement must not stop the release of 4.0.0 | Decided. Recorded in the draft EPIC, follow-up section |
 
 ## Open Questions for the Maintainer
 
