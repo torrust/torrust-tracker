@@ -241,8 +241,9 @@ its maintained test, the implementer of that work decides whether to remove it.
 - In TLS 1.3, a client pays one extra round trip (a `HelloRetryRequest`) when the group the server
   prefers is not one it sent a key share for. That reaches clients that offer the hybrid group
   without its key share, and clients without the hybrid group that list `secp384r1` and send a key
-  share only for another group, such as `X25519`. The hybrid handshake is also larger. The time
-  and size costs are not measured.
+  share only for another group, such as `X25519`. The hybrid handshake is also larger, and a
+  `secp384r1` key exchange is expected to cost the server more CPU than an `X25519` one. The time,
+  size and CPU costs are not measured.
 - The outbound HTTPS clients change too, such as the tracker's own HTTPS health check and the client
   tools. With 0.23.49 their first TLS 1.3 message carries key shares for `X25519MLKEM768` and
   `secp384r1` (`PostQuantumAndClassical` in `src/client/client_conn.rs`); with 0.23.47 it carried
