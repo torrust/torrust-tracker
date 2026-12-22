@@ -1,6 +1,6 @@
 ---
 doc-type: external-evidence
-issue-spec: docs/issues/drafts/bep-21-partial-seeds/ISSUE.md
+issue-spec: docs/issues/open/3329-bep-21-partial-seeds/ISSUE.md
 last-updated-utc: "2026-12-14 14:03"
 ---
 
@@ -15,7 +15,7 @@ with it? This decides how much of the benefit of the feature is real.
 
 What clients **send** (`event=paused`, UDP event 4) and what other trackers do is not repeated
 here. It is in the evidence of issue #3205:
-[external-evidence.md](../../open/3205-announce-event-paused-bep-21/external-evidence.md).
+[external-evidence.md](../3205-announce-event-paused-bep-21/external-evidence.md).
 
 ## Method and limits
 
