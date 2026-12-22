@@ -510,7 +510,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T9  | TODO | Metric | The partial-seed gauge, moved by the swarm events. The update needs its own comparison, outside the role check (see the design constraints). Unit tests of the handler for add, update in both directions and removal. Scenario M6 is run with this task; it needs T5, because before T5 a paused announce is stored as `None` and no peer is a partial seed. T9 waits for the fix of the swarm-removal bug (issue #3290, see the design constraints). | T5; the fix of issue #3290 | `cargo test -p torrust-tracker-swarm-coordination-registry`; the metric is in the metrics endpoint |
 | T10 | TODO | Documents | Rustdoc of the changed types; `axum-http-server` crate docs (announce `event`, scrape reply); README list of BEPs; a line for the 4.0.0 release notes that says to replace the client together with the tracker (question 2): users of 3.0.0 replace its `http_tracker_client` and `tracker_checker` with the `tracker_client` built from the tracker's 4.0.0 tag (package `torrust-tracker-client` in `console/tracker-client`; the package has its own version, so the note names the tag, not a client version), users of a `develop` build rebuild `tracker_client` from that tag. The tracker release process collects only MSRV raises for its notes, so the line is kept until the release in the breaking-changes list of `console/tracker-client/README.md`, and the pull request description of T10 asks the maintainer to copy it into the 4.0.0 release notes. | T6, T8 | `cargo doc` builds for the packages; `linter all` |
 | T11 | TODO | Amend the #2842 ADR | The inventory row, the register row and the Amendments line of question 7. | T2, T5 | `linter all`; maintainer review |
-| T12 | TODO | Real-client capture | Scenarios M2 to M5 in containers, recorded in `manual-verification-evidence.md` with the images, their digests and the client versions. | T6, T8; the maintainer's permission to pull and run the images | The evidence file has the sections with the observed output |
+| T12 | TODO | Manual scenarios and real-client capture | Scenario M1 on a locally run tracker, and scenarios M2 to M5 in containers, recorded in `manual-verification-evidence.md`; for M2 to M5 with the images, their digests and the client versions. | T6, T8; for M2 to M5, the maintainer's permission to pull and run the images | The evidence file has sections V1 to V5 with the observed output |
 | T13 | TODO | Acceptance review and completion review | Each criterion checked against observed behavior; the retrospective, or the reason none is needed. | All | The Acceptance Verification table is filled |
 
 Proposed pull requests under option 6A: T2 to T5 (domain and mapping), T6 and T7 (scrape), T8
@@ -576,6 +576,7 @@ the push and the pull request. The earlier local commits stay as they are.
 - 2026-12-22 14:02 UTC - Claude Code (Claude Opus 5.5) - Review round 5 of the spec pull request (CodeRabbit): M1 gives each of its four peers its own announced port, and M6 reuses them and polls the metrics endpoint with a 10-second limit for each value. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 - 2026-12-22 16:14 UTC - Claude Code (Claude Opus 5.5) - Review round 6 of the spec pull request (da2ce7, approved with minor findings): T9 is a pull request of its own, so only the close-out waits for issue #3290; the release-note line names the 3.0.0 `http_tracker_client` and `tracker_checker` and is kept in the client README until the release; M1 names the probe's fixed port 6882 and info hash. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 - 2026-12-22 16:45 UTC - Claude Code (Claude Opus 5.5) - Review round 7 of the spec pull request (CodeRabbit): T9 depends on T5, which scenario M6 needs; the release-note line names the client built from the tracker's 4.0.0 tag, since the client package has its own version. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
+- 2026-12-22 17:21 UTC - Claude Code (Claude Opus 5.5) - Review round 8 of the spec pull request (da2ce7, approved with minor findings): T12 runs scenario M1 as well; the risk of issue #3290 says a late fix delays 4.0.0 only if the release is held for the gauge, which is the maintainer's choice. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 
 ## Acceptance Criteria
 
@@ -715,7 +716,10 @@ Notes:
   Mitigation: the feature lands in 4.0.0 (decided, see the Decision History).
 - **A swarm removed while a peer is added leaves the peer gauges too high.** Confirmed and
   reproduced in issue #3290; it affects the existing `peer_role` gauges too. Mitigation: T9
-  depends on the fix of #3290. If that fix is late, T9 is late, and with it the 4.0.0 target.
+  depends on the fix of #3290. If that fix is late, only T9 and the close-out wait for it. What
+  needs the major version is the new event variant and the new field, which do not wait for T9, and
+  the gauge is additive (option 4B); so a late fix delays 4.0.0 only if the release is held for the
+  gauge, which is the maintainer's choice.
 - **Lost events leave the gauge wrong.** A statistics listener that lags by more than 65,536
   events skips them, and the partial-seed gauge is then wrong until a restart, like the existing
   `peer_role` gauges. Accepted by the maintainer (see the Decision History). Mitigation: none; the
