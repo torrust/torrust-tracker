@@ -9,7 +9,7 @@ github-issue: 3337
 spec-path: docs/issues/open/3337-rerun-macos-jobs-without-runner/ISSUE.md
 branch: "3337-rerun-macos-jobs-without-runner-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 21:18"
+last-updated-utc: "2026-12-22 21:19"
 semantic-links:
   skill-links:
     - create-issue
@@ -329,6 +329,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | M2 | Re-run on `develop` | Same, for a `push` run. | One automatic re-run. | TODO | `manual-verification-evidence.md` section V2 |
 | M3 | Real failure, before T6 | Read the decision for a run with a compile error, for example in a fork. | The decision is "no re-run"; the run stays red. | TODO | `manual-verification-evidence.md` section V3 |
 | M4 | Failure rate | Repeat the measurement of issue #3202. | AC1 holds. | TODO | `manual-verification-evidence.md` section V4 |
+| M5 | Old decision | After an automatic re-run, re-run only the `rerun` job by hand. | It stops at the attempt check and sends no request. | TODO | `manual-verification-evidence.md` section V5 |
 
 ### Disposable Verification Scripts
 
@@ -341,7 +342,7 @@ None planned.
 | AC1 | TODO | M4 |
 | AC2 | TODO | Tests, M3 |
 | AC3 | TODO | Tests, M1 |
-| AC4 | TODO | Tests, workflow review |
+| AC4 | TODO | Tests, M5 |
 | AC5 | TODO | Workflow review |
 | AC6 | TODO | Test output |
 | AC7 | TODO | Code Scanning after merge |
