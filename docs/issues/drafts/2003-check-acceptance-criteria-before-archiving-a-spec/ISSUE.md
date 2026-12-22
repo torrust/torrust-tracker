@@ -182,10 +182,21 @@ Either way it is Rust with unit tests, as engineering policy 3 asks for logic wo
 ### D7: A Specification Closed Without Being Done
 
 A specification can be archived as obsolete, duplicate or not planned. Its criteria were never
-met. T1 reads how such specifications are recorded today (the `status` values the schema allows)
-and proposes the rule. The recommendation to start from: the check applies when `status` is
-`done`; any other closed status is exempt and must name the reason in the frontmatter or the
-progress log.
+met. Nothing in a specification says so today: the validator accepts six `status` values
+(`draft`, `planned`, `in-progress`, `blocked`, `in-review`, `done`) and reports any closed
+specification that is not `done`, and `cleanup-completed-issues` sets `done` on every archive. A
+specification closed as not planned, such as #2846, is `done` with its criteria left open. So the
+rule cannot rest on `status`.
+
+- **(a) Check every archived specification, and mark the criteria (recommended).** The check
+  applies whatever the `status` is, so a specification archived with a forgotten `in-progress`
+  is noticed too. In a specification closed without being done, each criterion and checkpoint
+  that was not met stays unticked and carries the marker of D3 with the reason, for example
+  `(not applicable: closed as not planned)`. It needs no schema change. The archiver writes the
+  markers from the maintainer's closing decision; no task review is required.
+- **(b) A new frontmatter field or value** that records how the specification was closed (for
+  example `resolution: not-planned`), which exempts it from the check. It is shorter to write, but
+  it changes the frontmatter schema and its validator, and it must be coordinated with #2264.
 
 A legacy issue that is already done is a second case (`create-issue`, "Legacy Issues"): its
 specification is added to `docs/issues/closed/` with `status: done` in a spec-only pull request
@@ -261,7 +272,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1  | TODO   | Record the decisions and fix the rule            | D1 to D8 answered by the maintainer and recorded here; with D8 (b), T2 and T3 become `BLOCKED`. The exact rule written as a table of cases (ticked, unticked, marked not applicable, `Acceptance Verification` row, closed status). The home of D4 confirmed after reading `frontmatter-validator`. No code yet.          |
 | T2  | TODO   | Implement the check with unit tests              | The check as a library function plus its command-line mode. It reports every unsettled line with file, line number and the fix. Unit tests cover each case of the T1 table. Uses the `write-unit-test` skill. Depends on T1.                                                    |
 | T3  | TODO   | Wire the check into the pre-commit gate and CI   | A step in `contrib/dev-tools/git/hooks/pre-commit.sh` (staged changes) and a step in `.github/workflows/docs-lint.yaml` (the PR diff against its base). Both select only specifications added to or renamed into `docs/issues/closed/`. Depends on T2.                          |
-| T4  | TODO   | Update the skills and the template               | `open-pull-request`: before a PR with a closing keyword, the task review is recorded and the reviewer has ticked the criteria. Exception, kept from the current skill: the spec-only `Closes #N` PR of a legacy issue that is already done has no task review; its rule is D7. `cleanup-completed-issues`: the archiver does not tick acceptance criteria; on unsettled ones in a `done` specification it stops and runs the task review. A specification closed without being done follows the rule of D7 instead and needs no task review. A box with a valid marker (D3, or the legacy marker of D7) is settled: the archiver leaves it as it is. `review-task` and `implement-task`: name where the review sits in the sequence. `docs/templates/ISSUE.md`: the marker of D3. Depends on T1. |
+| T4  | TODO   | Update the skills and the template               | `open-pull-request`: before a PR with a closing keyword, the task review is recorded and the reviewer has ticked the criteria. Exception, kept from the current skill: the spec-only `Closes #N` PR of a legacy issue that is already done has no task review; its rule is D7. `cleanup-completed-issues`: the archiver does not tick acceptance criteria; on unsettled ones it stops and runs the task review. A specification closed without being done follows the rule of D7 instead: the archiver settles its boxes as D7 says, and no task review is needed. A box with a valid marker (D3, or the legacy marker of D7) is settled: the archiver leaves it as it is. `review-task` and `implement-task`: name where the review sits in the sequence. `docs/templates/ISSUE.md`: the marker of D3. Depends on T1. |
 | T5  | TODO   | Manual verification                              | M1 to M3 executed against the finished check and recorded in `manual-verification-evidence.md`. Depends on T3.                                                                                                                                                                 |
 | T6  | TODO   | Completion review                                | Result compared with this specification; retrospective or progress-log entry.                                                                                                                                                                                                    |
 
@@ -306,7 +317,7 @@ Conventional Commit message with the narrow affected scope, and sign every commi
 
 - [ ] AC1: The decisions D1 to D8 are answered by the maintainer and recorded in this
       specification before any code is written.
-- [ ] AC2: A change that adds to `docs/issues/closed/`, or renames into it, a `done` specification
+- [ ] AC2: A change that adds to `docs/issues/closed/`, or renames into it, a specification
       with an unsettled box in a checked section fails the check, and the output names the file,
       the line and how to settle it.
 - [ ] AC3: The same change passes when every box in the checked sections is ticked or carries a
