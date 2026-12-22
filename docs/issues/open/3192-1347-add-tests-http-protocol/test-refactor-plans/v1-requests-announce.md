@@ -4,7 +4,7 @@ issue: 3192
 package: torrust-tracker-http-protocol
 target-file: packages/http-protocol/src/v1/requests/announce.rs
 status: done
-last-updated-utc: "2026-12-14 19:12"
+last-updated-utc: "2026-12-22 17:51"
 ---
 
 # `v1/requests/announce.rs` File Test Plan
@@ -29,7 +29,7 @@ approved plan, and the deviations found after the rebase are in [Amendments](#am
 
 | Tests | Verdict | Smells and planned change |
 | --- | --- | --- |
-| The 9 `it_should_fail_if_the_<param>_param_is_invalid` and the missing-param test | refactor | They assert only `is_err()`, so they pass when the query fails for any other reason. The missing-param test checks three cases in one test. Change: assert the variant and the param name (`MissingParam`, `InvalidParam`, `InvalidInfoHashParam`, `InvalidPeerIdParam`); split the missing-param test into an `rstest` with three cases. The `numwant` test is already precise. |
+| The 9 `it_should_fail_if_the_<param>_param_is_invalid` and the missing-param test | refactor | Nine of these ten (all but `numwant`) assert only `is_err()`, so they pass when the query fails for any other reason. The missing-param test checks three cases in one test. Change: assert the variant and the param name (`MissingParam`, `InvalidParam`, `InvalidInfoHashParam`, `InvalidPeerIdParam`); split the missing-param test into an `rstest` with three cases. The `numwant` test is already precise. |
 | `should_*` names (7 tests, lines 671-746) | refactor (names only) | Rename to `it_should_*`; add the AAA markers where the Act is hidden in a chain. Bodies unchanged. |
 | `describing_a_rejected_query`, `when_a_number_of_bytes_param_is_parsed` | clean | Precise variant and literal text. |
 | `it_should_preserve_all_peer_ip_parameter_states`, the `ip` encoding tests | clean (kept) | Owned by #3175 for the policy, but they pin the parser's classification, which #3175 does not change. |
@@ -140,6 +140,18 @@ query inline, so the one causal param is visible in the Arrange, the Act is `Ann
 
 Test smells found and fixed while writing: a first draft of the `+` test used 19 `%2B` escapes and a `+`, which
 hid the one causal byte among escapes; it was rewritten with 19 `a`.
+
+## Review Round 2 (PR #3300, 2026-12-22)
+
+`it_should_give_a_malformed_query_the_failure_reason_of_an_invalid_request` no longer writes out the text of
+`ParseQueryError::InvalidParam`, because the merged draft spec for empty query segments (finding F7) changes that
+text. It now expects the prefix `Invalid request:`, a space and the parse error's own text, which is all that this
+conversion owns; `query.rs` tests the text itself.
+
+| Mutant | Result | Killed by |
+| --- | --- | --- |
+| M3 query `failure reason` prefix changed (re-run) | killed | this test |
+| M3b the query `failure reason` drops the parse error | killed | this test |
 
 ## Validation
 

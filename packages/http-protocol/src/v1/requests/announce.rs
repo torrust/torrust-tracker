@@ -1203,13 +1203,11 @@ mod tests {
             #[test]
             fn it_should_give_a_malformed_query_the_failure_reason_of_an_invalid_request() {
                 let error = "info_hash=a=b".parse::<Query>().unwrap_err();
+                let reason = error.to_string();
 
                 let response = responses::error::Error::from(error);
 
-                assert_eq!(
-                    response.failure_reason,
-                    "Invalid request: malformed query param info_hash=a=b"
-                );
+                assert_eq!(response.failure_reason, format!("Invalid request: {reason}"));
             }
 
             #[test]
