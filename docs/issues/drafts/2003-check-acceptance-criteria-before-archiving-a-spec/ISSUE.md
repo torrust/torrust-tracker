@@ -138,10 +138,13 @@ before the specification is archived.
 - **(c) Every box in the file.** Too wide: specifications use boxes in other sections for other
   purposes.
 
-The check also verifies the `Acceptance Verification` table when the specification has one: no row
-with the status `TODO`, except a row whose Evidence cell carries a valid marker (the one of D3, or
-the legacy marker of D7 in a legacy copy). Such a row keeps `TODO`, so `DONE` always means
-"verified", like a tick. This is part of the recommendation, because the table and the boxes say
+The check also verifies the `Acceptance Verification` table when the specification has one: the
+status of every row is exactly `DONE`, except a row whose Evidence cell carries a valid marker
+(the one of D3, or the legacy marker of D7 in a legacy copy). A marked row keeps `TODO`, so `DONE`
+always means "verified", like a tick. Any other word in the status cell is refused, also one that
+sounds settled: closed specifications show `PASS`, `Met`, `DROPPED`, `NOT PLANNED` and others,
+because the `review-task` skill classifies criteria as `PASS`, `FAIL` or `PENDING` and authors
+copy those words into the table. T4 tells the task reviewer to write `DONE` there. This is part of the recommendation, because the table and the boxes say
 the same thing in two places.
 
 ### D3: How a Criterion That Does Not Apply Is Marked
@@ -276,7 +279,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1  | TODO   | Record the decisions and fix the rule            | D1 to D8 answered by the maintainer and recorded here; with D8 (b), T2 and T3 become `BLOCKED`. The exact rule written as a table of cases (ticked, unticked, marked not applicable, a marker at the end of a list item that wraps over several lines, `Acceptance Verification` row, closed without being done, an archived `EPIC.md` with who ticks its criteria, since the task review covers one task and not an EPIC). The home of D4 confirmed after reading `frontmatter-validator`. No code yet.          |
 | T2  | TODO   | Implement the check with unit tests              | The check as a library function plus its command-line mode. It reports every unsettled line with file, line number and the fix. Unit tests cover each case of the T1 table. Uses the `write-unit-test` skill. Depends on T1.                                                    |
 | T3  | TODO   | Wire the check into the pre-commit gate and CI   | A step in `contrib/dev-tools/git/hooks/pre-commit.sh` (staged changes) and a step in `.github/workflows/docs-lint.yaml`. T3 states what that step compares on each event: on `pull_request`, the diff against the merge base, which needs history (the job's checkout fetches a single commit today); on `push`, the commits of the push. It does not fall back to `develop` as the base, which the EPIC records as breaking on fork pushes. Both select only specifications added to or renamed into `docs/issues/closed/`. Depends on T2.                          |
-| T4  | TODO   | Update the skills and the template               | `open-pull-request`: before a PR with a closing keyword, the task review is recorded and the reviewer has ticked the criteria. Exception, kept from the current skill: the spec-only `Closes #N` PR of a legacy issue that is already done has no task review; its rule is D7. `cleanup-completed-issues`: the archiver does not tick acceptance criteria; on unsettled ones it stops and runs the task review. A specification closed without being done follows the rule of D7 instead: the archiver settles its boxes as D7 says, and no task review is needed. A box with a valid marker (D3, or the legacy marker of D7) is settled: the archiver leaves it as it is. `review-task` and `implement-task`: name where the review sits in the sequence, in step with what `create-issue` and the `orchestrator` agent already say about the final pre-PR review. `docs/templates/ISSUE.md`: the marker of D3. Depends on T1. |
+| T4  | TODO   | Update the skills and the template               | `open-pull-request`: before a PR with a closing keyword, the task review is recorded and the reviewer has ticked the criteria. Exception, kept from the current skill: the spec-only `Closes #N` PR of a legacy issue that is already done has no task review; its rule is D7. `cleanup-completed-issues`: the archiver does not tick acceptance criteria; on unsettled ones it stops and runs the task review. A specification closed without being done follows the rule of D7 instead: the archiver settles its boxes as D7 says, and no task review is needed. A box with a valid marker (D3, or the legacy marker of D7) is settled: the archiver leaves it as it is. `review-task`: the task reviewer writes `DONE`, and no other word, in the status cell of a verified row of the `Acceptance Verification` table. `review-task` and `implement-task`: name where the review sits in the sequence, in step with what `create-issue` and the `orchestrator` agent already say about the final pre-PR review. `docs/templates/ISSUE.md`: the marker of D3. Depends on T1. |
 | T5  | TODO   | Manual verification                              | M1 to M3 executed against the finished check and recorded in `manual-verification-evidence.md`. Depends on T3.                                                                                                                                                                 |
 | T6  | TODO   | Completion review                                | Result compared with this specification; retrospective or progress-log entry.                                                                                                                                                                                                    |
 
@@ -322,12 +325,12 @@ Conventional Commit message with the narrow affected scope, and sign every commi
 - [ ] AC1: The decisions D1 to D8 are answered by the maintainer and recorded in this
       specification before any code is written.
 - [ ] AC2: A change that adds to `docs/issues/closed/`, or renames into it, a specification
-      with an unsettled box in a checked section, or an unsettled row in its `Acceptance
-      Verification` table (D2), fails the check, and the output names the file, the line and how to
+      with an unsettled box in a checked section, or a row of its `Acceptance
+      Verification` table that is neither `DONE` nor marked (D2), fails the check, and the output names the file, the line and how to
       settle it.
 - [ ] AC3: The same change passes when every box in the checked sections is ticked or carries a
       valid marker with a reason (the not-applicable marker of D3, or the legacy marker of D7), and
-      every row of the `Acceptance Verification` table is `DONE` or carries a valid marker in its
+      every row of the `Acceptance Verification` table is exactly `DONE` or carries a valid marker in its
       Evidence cell.
 - [ ] AC4: A change that only modifies a specification already under `docs/issues/closed/` is not
       checked (if D5 is answered (a)).
