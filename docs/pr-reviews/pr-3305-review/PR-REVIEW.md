@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs(issues): narrow the CodeRabbit audit-record spec to the PR description sentence`. Its body repeats F8 and makes no other request. F11 to F15 come from review 6466300708 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 1 of PR 3305`; its body repeats F13, F14 and F15 and makes no other request. Review 6358270877 by `claude[bot]` and the comment of `coderabbitai[bot]` (review limit reached) hold no finding and have no row.
+F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs(issues): narrow the CodeRabbit audit-record spec to the PR description sentence`. Its body repeats F8 and makes no other request. F11 to F15 come from review 6466300708 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 1 of PR 3305`; its body repeats F13, F14 and F15 and makes no other request. F16 to F19 come from review 6466581877 by `coderabbitai[bot]`: F16 and F17 are inline, F18 and F19 are in its body. Review 6358270877 by `claude[bot]` and the summary comment of `coderabbitai[bot]` hold no finding and have no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -61,6 +61,10 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 | F13 | review-finding:pr-3305-f13 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3305-f14 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3305-f15 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3305-f16 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F17 | review-finding:pr-3305-f17 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F18 | review-finding:pr-3305-f18 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F19 | review-finding:pr-3305-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -259,12 +263,65 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022252240
 
+### F16 - The counted review may not contain the audit record
+
+- PR number: 3305
+- Source review ID: 6466581877
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022379317
+- Concern: A review of the earlier head can finish after the push of the audit record. The rule would count its passing check and skip the later review that did see the record.
+- Solution: A run is now the first completed review whose reviewed commit contains the audit record, and the text says that a review of an earlier commit does not count.
+- Current-tree verification: `grep -c 'whose reviewed commit contains the audit record' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
+- Resolution reference: `docs(issues): count only reviews of a commit that contains the audit record`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F17 - The F15 summary gives the merge of T1 as the cutoff, not the opening of the pull request
+
+- PR number: 3305
+- Source review ID: 6466581877
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022379329
+- Concern: The Solution of F15 said that a run counts after T1 merges, while the specification excludes every pull request opened before that merge.
+- Solution: The Solution of F15 now says that the pull request is opened after T1 merges, as the specification does.
+- Current-tree verification: `grep -c 'on a pull request opened after T1 merges' docs/pr-reviews/pr-3305-review/PR-REVIEW.md` counts the F15 line; read it there.
+- Resolution reference: `docs(pr-reviews): correct the F6 command and the F15 summary in the audit of PR 3305`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F18 - The bug-fix sections do not say why the workflow does not apply
+
+- PR number: 3305
+- Source review ID: 6466581877
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#pullrequestreview-6466581877
+- Concern: The draft calls the flag a false positive but marks the bug-fix and regression-test sections as not applicable, without the mapping to the `fix-bug` workflow.
+- Solution: Both sections give the reason (the behavior belongs to an external service) and name what does apply: the recorded reproduction, M1 as the recheck and substitute evidence, and a new count if the sentence changes.
+- Current-tree verification: `grep -c '^Not applicable in full' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
+- Resolution reference: `docs(issues): say which parts of the bug-fix workflow apply to the false positive`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F19 - The recorded output of the F6 command lacks the line number
+
+- PR number: 3305
+- Source review ID: 6466581877
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#pullrequestreview-6466581877
+- Concern: The verification of F6 used `grep -n`, which prints `7:epic: 2003`, not the recorded `epic: 2003`.
+- Solution: The command no longer uses `-n`, so it prints what the record says.
+- Current-tree verification: `grep '^epic:' docs/issues/open/3263-2003-reviewer-allowlist-for-pr-review/ISSUE.md` prints `epic: 2003`.
+- Resolution reference: `docs(pr-reviews): correct the F6 command and the F15 summary in the audit of PR 3305`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-22 17:56 UTC - Started audit. Claude Code (Opus 5.6). Round 1: review 6388660976, findings F1 to F10, all valid; the fixes are committed and not yet pushed.
 - 2026-12-22 18:01 UTC - Claude Code (Opus 5.6). The round 1 fixes are pushed and the pull request description is edited (F8). Replied on the ten threads, resolved them and recorded the reply URLs. Corrected the verification command of F9, which the installed `grep` rejected.
 - 2026-12-22 18:45 UTC - Claude Code (Opus 5.6). Round 2: review 6466300708, findings F11 to F15, all valid; the fixes are committed and not yet pushed.
 - 2026-12-22 18:49 UTC - Claude Code (Opus 5.6). The round 2 fixes are pushed and the success rule in the pull request description is updated. Replied on the five threads, resolved them and recorded the reply URLs. Corrected the count in the verification of F15.
+- 2026-12-22 19:04 UTC - Claude Code (Opus 5.6). Round 3: review 6466581877 by `coderabbitai[bot]`, findings F16 to F19, all valid; the fixes are committed and not yet pushed. The verification command of F6 and the Solution of F15 were corrected in their detail entries (F19, F17).
 
 ## Completion Rules
 
