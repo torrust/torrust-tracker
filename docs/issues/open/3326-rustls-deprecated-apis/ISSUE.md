@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-progress
+status: in-review
 priority: p2
 epic: null
 github-issue: 3326
 spec-path: docs/issues/open/3326-rustls-deprecated-apis/ISSUE.md
 branch: "3326-rustls-deprecated-apis"
 related-pr: null
-last-updated-utc: "2026-12-22 16:44"
+last-updated-utc: "2026-12-22 16:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -47,7 +47,8 @@ The lockfile update also changes how the shipped server negotiates TLS. In `rust
 server takes the first group of the client's list that it supports. In 0.23.49 it prefers a
 post-quantum hybrid group (`X25519MLKEM768`) whenever the client offers one, and the hybrid group
 is first in the `aws-lc-rs` default list. This comes from reading the `rustls` source
-(`src/server/hs.rs`, `NamedGroup::rank`); it has not been observed at runtime. Clients that offer
+(`src/server/hs.rs`, `NamedGroup::rank`), and manual verification M2 confirmed it on a running
+tracker. Clients that offer
 the hybrid group may now negotiate it where they got a classical group before.
 
 This task is related to
@@ -107,8 +108,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                              | Notes / Expected Output                                              |
 | --- | ------ | --------------------------------- | -------------------------------------------------------------------- |
-| T1  | TODO   | Move the test code to `aws-lc-rs` | No deprecated `rustls` call is left; tests pass on the current lock  |
-| T2  | TODO   | Update `rustls` in `Cargo.lock`   | `cargo check --workspace --all-targets` passes with `-D warnings`    |
+| T1  | DONE   | Move the test code to `aws-lc-rs` | No deprecated `rustls` call is left; tests pass on the current lock  |
+| T2  | DONE   | Update `rustls` in `Cargo.lock`   | `cargo check --workspace --all-targets` passes with `-D warnings`    |
 
 ## Commit Points
 
@@ -124,11 +125,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Folder-style spec drafted in `docs/issues/open/3326-rustls-deprecated-apis/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Implementation completed
-- [ ] Automatic verification completed
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Implementation completion review recorded
+- [x] Implementation completed
+- [x] Automatic verification completed
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
@@ -143,6 +144,11 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   not as a subissue of #3286, on the advice of the session that coordinates that EPIC.
 - 2026-12-22 16:44 UTC - Claude Code (Claude Sonnet 5.6) - The maintainer approved the spec and decided that it
   lands before 4.0.0. Created issue #3326.
+- 2026-12-22 16:54 UTC - Claude Code (Claude Fable 5.2) - Implemented T1 and T2. The tests of the four Axum
+  server crates pass with `rustls` 0.23.49. Ran M1 and M2: the server chooses `X25519MLKEM768` when
+  the client offers it after `X25519`, which it did not with 0.23.47. No retrospective: see
+  [Implementation Completion Review](#implementation-completion-review). -
+  [manual-verification-evidence.md](manual-verification-evidence.md)
 
 ## Acceptance Criteria
 
@@ -167,16 +173,24 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Scenario                                  | Human-oriented command/steps                                                                 | Expected Result                        | Status | Evidence                                     |
 | --- | ----------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------- | ------ | -------------------------------------------- |
-| M1  | A TLS tracker still serves after the update | Run the tracker with a TLS certificate and send an HTTPS announce to the HTTP tracker | The handshake succeeds and the tracker answers | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | The negotiated group after the update     | Connect with `openssl s_client` (OpenSSL 3.5 or later), offering `X25519:X25519MLKEM768`, then `X25519` only | `X25519MLKEM768`, then `X25519`         | TODO   | `manual-verification-evidence.md` section V2 |
+| M1  | A TLS tracker still serves after the update | Run the tracker with a TLS certificate and send an HTTPS announce to the HTTP tracker | The handshake succeeds and the tracker answers | DONE   | `manual-verification-evidence.md` section V1 |
+| M2  | The negotiated group after the update     | Connect with `openssl s_client` (OpenSSL 3.5 or later), offering `X25519:X25519MLKEM768`, then `X25519` only | `X25519MLKEM768`, then `X25519`         | DONE   | `manual-verification-evidence.md` section V2 |
+
+### Disposable Verification Scripts
+
+[probe-tls-handshake.sh](probe-tls-handshake.sh) starts a tracker binary, records the key exchange
+group of three handshakes and sends one HTTPS announce. It automates M1 and M2 so the same steps
+run against the binary before and after the update. It is not a maintained test: the maintained
+test of the preferred group belongs to finding 02, which also pins it. It is Bash because it only
+drives `openssl` and `curl`. It stays in this folder with the evidence and is never run by CI.
 
 ### Acceptance Verification
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO                   |          |
-| AC2   | TODO                   |          |
-| AC3   | TODO                   |          |
+| AC1   | DONE                   | `cargo check --workspace --all-targets` (stable Rust toolchain, `rustc 1.100.1`) finished with no warning; a search of the Rust sources for `crypto::ring`, `ClientConfig::builder()` and `ServerConfig::builder()` found nothing |
+| AC2   | DONE                   | `Cargo.lock` has `rustls` 0.23.49, the latest 0.23 release on 2026-12-22 |
+| AC3   | DONE                   | No `Cargo.toml` in the workspace has a `rustls` or `tokio-rustls` line with the `ring` feature |
 
 ## Risks and Trade-offs
 
@@ -189,7 +203,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: not needed. The implementation followed the plan. The one discovery, that the
+  update changes the preferred key exchange group, was made while drafting and is in
+  [Background](#background); the verification problems are in the evidence file.
 
 ## References
 
