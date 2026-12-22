@@ -51,6 +51,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F1 | review-finding:pr-3330-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3330-f2 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3330-f3 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3330-f4 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -93,10 +94,24 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3330#discussion_r5022265406
 
+### F4 - The #3205 note says #3329 must change the `udp-protocol` conversion
+
+- PR number: 3330
+- Source review ID: 6466487734
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3330#pullrequestreview-6466487734
+- Concern: The note in the #3205 specification on where `paused` becomes "no event" says the feature issue (#3329) "must change both on UDP", naming the `udp-protocol` conversion as one of the two places; but #3329 recommends option 9A, under which `udp-protocol` does not change, and the same note says that representation is left open. An implementer reading both specifications cannot tell which UDP change is required.
+- Solution: The note keeps the HTTP place and the two UDP places, and now says that whether #3329 changes the `udp-protocol` conversion too, or only the domain mapping, is its design question 9 (recommendation 9A, not yet decided). A progress-log entry of the #3205 specification records the correction.
+- Current-tree verification: Read the note in `docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md` against question 9 and the summary of recommendations of `docs/issues/open/3329-bep-21-partial-seeds/ISSUE.md`.
+- Resolution reference: docs(issues): address review round 2 of the BEP 21 spec move
+- Follow-up PR URL: NA
+- Reply URL: NA
+
 ## Processing Log
 
 - 2026-12-22 18:45 UTC - Started audit. Recorded round 1 (F1 to F3) from da2ce7 review 6466347053, which approved the first head ("docs(issues): [#3329] move the BEP 21 partial seeds spec to open") and ACKed it. The maintainer has said in the session that minor findings and nits are fixed at once rather than in a later edit, so the three are fixed now. The threads are `OPEN` and the reply URLs are `NA` until the push and the replies. A review from `claude[bot]` (6465755421) only says that fork pull requests are not reviewed automatically; that login is not a listed reviewer, so it was not processed. CodeRabbit posted only a rate-limit notice.
 - 2026-12-22 18:50 UTC - Pushed round 1 ("docs(pr-reviews): record the findings of review round 1 of PR 3330"), then replied on the three threads and resolved them; a GraphQL listing afterwards shows no unresolved thread. Recorded the reply URLs and the thread states. The ACK of da2ce7 on the first head is now stale.
+- 2026-12-22 18:58 UTC - Round 2: CodeRabbit review 6466487734 on the round 1 findings head ("docs(pr-reviews): record the findings of review round 1 of PR 3330"): one finding in the review body (F4), on the text F3 changed. Fixed in the #3205 specification. The finding has no thread; the reply URL is `NA` until the push and the reply.
 
 ## Completion Rules
 
