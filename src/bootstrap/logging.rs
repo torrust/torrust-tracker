@@ -21,6 +21,8 @@
 //! fields of a span are neither missing nor repeated. The style is applied once.
 mod record;
 mod report;
+#[cfg(test)]
+pub(crate) mod test_support;
 
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::{Arc, OnceLock};
@@ -262,7 +264,7 @@ const fn map_to_tracing_level_filter(trace_filter: &Threshold) -> LevelFilter {
 #[cfg(test)]
 mod tests {
     use std::sync::atomic::{AtomicU8, AtomicUsize, Ordering};
-    use std::sync::{Arc, Mutex, PoisonError};
+    use std::sync::{Arc, Mutex};
     use std::{io, thread};
 
     use torrust_tracker_configuration::v3_0_0::logging::{Logging, Threshold, TraceStyle};
@@ -273,6 +275,7 @@ mod tests {
     use tracing_subscriber::fmt::writer::BoxMakeWriter;
     use tracing_subscriber::layer::{Context, SubscriberExt as _};
 
+    use super::test_support::with_exclusive_subscriber;
     use super::{COMPACT, Controls, FULL, STYLE_NOT_APPLIED, StyleLayers, build, configure, map_to_tracing_level_filter};
 
     /// The bytes that the subscriber of a test writes.
@@ -333,25 +336,6 @@ mod tests {
             trace_filter,
             trace_style,
         }
-    }
-
-    /// Held while a test installs a subscriber and emits records through it.
-    ///
-    /// Every `tracing` macro first compares its level with a process-global maximum level. Each
-    /// subscriber that is installed, and each level that is reloaded, rebuilds that maximum without
-    /// a lock around the whole update, so two tests that do it in parallel can leave the other
-    /// one's stale maximum behind and drop a record that it should write (issue #3303).
-    static SUBSCRIBER_LOCK: Mutex<()> = Mutex::new(());
-
-    /// Runs `scenario` with `subscriber` installed for this thread, one test at a time.
-    fn with_exclusive_subscriber<S, R>(subscriber: S, scenario: impl FnOnce() -> R) -> R
-    where
-        S: Subscriber + Send + Sync + 'static,
-    {
-        // A test that panics while it holds the lock leaves nothing behind that another one needs.
-        let _held = SUBSCRIBER_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
-
-        tracing::subscriber::with_default(subscriber, scenario)
     }
 
     /// Runs `scenario` with a fresh subscriber of the tracker and returns what it wrote.
@@ -460,6 +444,8 @@ mod tests {
         const THREADS: usize = 16;
         const ROUNDS: usize = 5_000;
 
+        // Arrange: each thread repeats the scenario of a test that changes the level
+        // Act
         let missed: usize = (0..THREADS)
             .map(|thread_index| {
                 thread::spawn(move || {
@@ -484,6 +470,7 @@ mod tests {
             .map(|handle| handle.join().expect("the thread does not panic"))
             .sum();
 
+        // Assert
         assert_eq!(missed, 0, "debug records not written: {missed} of {}", THREADS * ROUNDS);
     }
 
