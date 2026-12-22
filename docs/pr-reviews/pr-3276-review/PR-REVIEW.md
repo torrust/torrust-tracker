@@ -62,6 +62,8 @@ Round 6, on the head `docs(pr-reviews): [#1166] record the reply of review round
 
 Round 7, on the head `docs(pr-reviews): [#1166] record the replies of review round 6 of PR 3276`: da2ce7 review 6464489869 (approved, eight inline threads, eight findings: three Minor, four Nit and one Suggestion, all fixed). The body of the review adds that the description did not mention rows U9 and H5; it was updated.
 
+Round 8, on the head `docs(pr-reviews): [#1166] record the replies of review round 7 of PR 3276`: da2ce7 review 6464971861 (approved, five inline threads, five findings: four Nit and one Suggestion, all fixed). The maintainer had approved that head and, asked in the session of issue #1166 on 2026-12-22, chose to fix them in this pull request.
+
 Note of 2026-12-15: after both rounds, the maintainer split the counters out of the draft EPIC (recorded in the specification of #1166, "Later decision (2026-12-15)"). Three draft folders were renamed: `request-log-levels-si-7-http-request-metrics` is now `http-request-metrics`, `request-log-levels-si-8-close-out` is now `request-log-levels-si-6-close-out`, and `request-log-levels-si-6-refusal-counters` is now `request-refusal-counters`. Where a row below says SI-7 or SI-8, it means those two drafts under their names at review time; the paths in the verification commands are the current ones.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
@@ -104,6 +106,11 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 | F36 | review-finding:pr-3276-f36 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F37 | review-finding:pr-3276-f37 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F38 | review-finding:pr-3276-f38 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | RESOLVED |
+| F39 | review-finding:pr-3276-f39 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
+| F40 | review-finding:pr-3276-f40 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F41 | review-finding:pr-3276-f41 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
+| F42 | review-finding:pr-3276-f42 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
+| F43 | review-finding:pr-3276-f43 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -600,3 +607,68 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Resolution reference: docs(issues): [#1166] fix the findings of review round 7 of PR 3276
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020809357
+
+### F39 - SI-5 does not say which tests run with every level captured
+
+- PR number: 3276
+- Source review ID: 6464971861
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5021116948
+- Concern: The 29 assertions are in the `integration` binary, which has the `WARN` subscriber, and a binary has only one, so they cannot capture every level.
+- Solution: Valid; read in `packages/test-helpers/src/logging.rs` and `tests/database_failure.rs`. The two regression tests go in the binaries that capture every level, and the 29 assertions check only the lines with their own request id.
+- Current-tree verification: `grep -n 'database_failure.rs' docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md` finds the strategy.
+- Resolution reference: docs(issues): [#1166] fix the findings of review round 8 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F40 - The EPIC still says that SI-3 is independent of SI-2
+
+- PR number: 3276
+- Source review ID: 6464971861
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5021116957
+- Concern: The note in the table contradicted the delivery strategy, which names the design the two share.
+- Solution: Valid. The notes of SI-3, SI-4 and SI-5 name what each shares.
+- Current-tree verification: `grep -c 'Independent of SI-2' docs/issues/drafts/request-log-levels/EPIC.md` prints 0.
+- Resolution reference: docs(issues): [#1166] fix the findings of review round 8 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F41 - Two risks say that every timeout is at DEBUG
+
+- PR number: 3276
+- Source review ID: 6464971861
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5021116962
+- Concern: The `408` of an authenticated REST API request is at `INFO` (AC5 of SI-5).
+- Solution: Valid. The risk of the EPIC and that of `repeated-request-timeout-warning` name the `INFO` case.
+- Current-tree verification: `grep -n 'among the access lines' docs/issues/drafts/request-log-levels/EPIC.md docs/issues/drafts/repeated-request-timeout-warning/ISSUE.md` finds both.
+- Resolution reference: docs(issues): [#1166] fix the findings of review round 8 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F42 - The warning names only the service
+
+- PR number: 3276
+- Source review ID: 6464971861
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5021116970
+- Concern: A tracker can have several HTTP listeners and the state is separate for each, so the line has to say which one.
+- Solution: Valid. The scope, AC1 and AC3 speak of the listener and its `service_binding`.
+- Current-tree verification: `grep -n 'service_binding' docs/issues/drafts/repeated-request-timeout-warning/ISSUE.md` finds them.
+- Resolution reference: docs(issues): [#1166] fix the findings of review round 8 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F43 - Nothing notices the end of the condition on an idle server
+
+- PR number: 3276
+- Source review ID: 6464971861
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5021116981
+- Concern: If only requests update the state, the `INFO` line may never be written. The draft also names no place for the state.
+- Solution: Accepted. The scope asks for a timer or a task for each listener, the design review section applies and is part of T1, and `packages/axum-server` is named as the place that already holds shared request code.
+- Current-tree verification: `grep -n 'timer or a task' docs/issues/drafts/repeated-request-timeout-warning/ISSUE.md` finds the scope item.
+- Resolution reference: docs(issues): [#1166] fix the findings of review round 8 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
