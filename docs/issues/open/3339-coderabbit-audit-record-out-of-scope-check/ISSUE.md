@@ -205,7 +205,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | TODO | Add the sentence to `process-pr-review` | The sentence, and when to add it: after creating the record, before pushing it. |
+| T1 | DONE | Add the sentence to `process-pr-review` | The sentence, and when to add it: after creating the record, before pushing it. |
 | T2 | TODO | Use it on later pull requests that get an audit record and record each outcome | One evidence entry per run, counted as "How the trial is counted" says; stop at three passes or the first failure. On a failure, remove the sentence from `process-pr-review` and record that Option A stays. |
 
 ## Commit Points
@@ -239,6 +239,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 19:00 UTC - Claude Code (Opus 5.6) - Review 6466581877 of PR 3305 (CodeRabbit): a run must be a review of a commit that contains the audit record. The same run listed the out-of-scope check as passed although it was skipped, so the evidence of a pass now needs the explanation text; it also showed that the out-of-scope part is reported as its own check, which the settings table denied.
 - 2026-12-22 19:38 UTC - Claude Code (Opus 5.6) - Review 6467132555 of PR 3305: rewrote how the trial is counted. A skipped check is not a run, an inconclusive review uses nothing up, any flag that names the audit record ends the trial, the evidence names the reviewed commit, and a changed sentence restarts the count. The bug-fix sections say plainly that the workflow does not apply. These rules are the author's proposal.
 - 2026-12-22 20:28 UTC - Claude Code (Opus 5.6) - The draft merged with pull request 3305. The maintainer confirmed the counting rules and the start of the implementation in the session chat (decision 6). Created issue #3339 and moved the spec to `docs/issues/open/`.
+- 2026-12-22 20:29 UTC - Claude Code (Opus 5.6) - T1: added the sentence to `process-pr-review` (version 1.14), after the creation of the record and before its push, with an item in the completion checklist. T2 starts when T1 merges.
 
 ## Acceptance Criteria
 

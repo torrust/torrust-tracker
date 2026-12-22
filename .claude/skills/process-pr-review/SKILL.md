@@ -3,7 +3,7 @@ name: process-pr-review
 description: "Process every pull-request review finding, from any reviewer, person or bot: fix, reply, record. Use when addressing PR review feedback, even after merge or on a replaced PR."
 metadata:
   author: torrust
-  version: "1.13"
+  version: "1.14"
   semantic-links:
     related-artifacts:
       - docs/issues/closed/2219-2003-unify-pr-review-processing/ISSUE.md
@@ -54,6 +54,12 @@ Start this workflow, and create the audit record `PR-REVIEW.md` from
 reply or a fix arrives, before the first reply. If a reply was already posted
 without it, create the record now from the template and log the late start in the Processing Log.
 A row's reply URL exists only after replying: create the record, reply, then fill in the reply URLs.
+
+After you create the record and before you push it, add this sentence to the pull request description,
+with the record's real path. It tells an automated scope check why the file is in the diff (on trial,
+issue #3339):
+
+> The review audit `docs/pr-reviews/pr-<N>-review/PR-REVIEW.md` is in scope of this pull request: the repository's `process-pr-review` workflow requires it on every pull request with review findings, whatever issue the pull request links.
 
 1. **Fetch the source of truth.** Use `fetch-review-threads`' GitHub CLI-backed Rust tool to
    collect all threads, including resolved and outdated threads. Also fetch each
@@ -394,6 +400,7 @@ audit detail before resolving the finding.
 - [ ] GraphQL data collected for all review threads
 - [ ] Review bodies split into independent findings
 - [ ] Re-raises mapped to their original finding before action
+- [ ] The sentence about the audit record is in the pull request description
 - [ ] Every action verified against the current tree, validated, and committed
 - [ ] `scripts/validate-audit-record.py` exits `0` against the committed audit
 - [ ] The PR-branch commit-id check in [`open-pull-request`](../open-pull-request/SKILL.md)
