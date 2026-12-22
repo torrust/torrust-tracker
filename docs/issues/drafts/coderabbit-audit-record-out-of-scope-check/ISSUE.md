@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md
 branch: "chore/coderabbit-audit-record-scope-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 17:56"
+last-updated-utc: "2026-12-22 18:43"
 semantic-links:
   skill-links:
     - create-issue
@@ -148,8 +148,10 @@ specification:
 3. **No capture of the web-interface settings.** CodeRabbit's run information reports layers
    "defaults", so nothing custom needs recording.
 4. **Option E stays first after the trial on PR 3275** (decided on 2026-12-22, in the same session
-   chat, once the failed run was pointed out in review), with the new wording and the success rule of
-   AC2.
+   chat, once the failed run was pointed out in review), with a new wording and this rule: three
+   completed runs with no failure mean success, and the first failure means Option A. How a run and a
+   failure are counted (see "How the trial is counted") is the author's proposal, not part of the
+   decision.
 5. **Reason for the narrow scope:** the maintainer is using the free open-source subscription and
    plans to stop using CodeRabbit for an own review agent on an own server with own rules. A
    configuration would be work to remove later, and CodeRabbit's free review limit makes
@@ -227,6 +229,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-15 19:01 UTC - Claude Code (Sonnet 5.5) - Drafted from the follow-up of the maintainer's decision of 2026-12-14 on PR 3275. Verified: no CodeRabbit configuration file in the repository; the CodeRabbit documentation has no instruction or path exclusion for the out-of-scope check. Nothing is implemented. - [PR 3275 audit](../../../pr-reviews/pr-3275-review/PR-REVIEW.md)
 - 2026-12-15 19:59 UTC - Claude Code (Sonnet 5.5) - The maintainer decided: Option E then Option A, no CodeRabbit configuration, no capture of web settings, because the free open-source subscription may be dropped for an own review agent. Narrowed the spec: removed the experiments that need a configuration preview and the open decisions; added the requirement for the future review agent.
 - 2026-12-22 17:51 UTC - Claude Code (Sonnet 5.6) - Review 6388660976 of PR 3305: recorded the failed trial of the description sentence, which the earlier text called unrecorded; the maintainer kept Option E with new wording (session chat); moved its owner to `process-pr-review`; added the success rule; restored the `create-issue` parts (evidence file, retrospective condition, issue before implementation) that the narrowing of 2026-12-15 removed without saying so.
+- 2026-12-22 18:43 UTC - Claude Code (Opus 5.6) - Correction of the entry of 17:51 UTC, after review 6466300708 of PR 3305: the success rule is part of the maintainer's decision of 2026-12-22, not only an addition of the author. The question put to the maintainer in the session chat proposed Option E with a new wording, "3 completed runs with no failure" as success and Option A at the first failure, and the maintainer chose it.
 
 ## Acceptance Criteria
 
