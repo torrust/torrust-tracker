@@ -51,7 +51,7 @@ F6 and F7 come from the inline threads of review 6465540463 by `coderabbitai[bot
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 | review-finding:pr-3327-f1 | da2ce7 | Major | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3327-f1 | da2ce7 | Major | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3327-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3327-f3 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3327-f4 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
@@ -71,7 +71,7 @@ F6 and F7 come from the inline threads of review 6465540463 by `coderabbitai[bot
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5021212437
 - Concern: `rustls` 0.23.49 ranks the groups in three tiers, so a client that lists `secp384r1` but not the hybrid group moves from `X25519` to `secp384r1`, with an extra round trip in TLS 1.3 when it sent no key share for it. The spec, the evidence and the pull request description named only the hybrid group. The maintainer should confirm the update with this in view.
-- Solution: The Background and Risks sections, the evidence and the pull request description describe the three tiers. The probe script has three new probes, P5 to P7, and counts `ClientHello` messages. The disposition covers the documentation. The confirmation by the maintainer is pending, so the thread stays open.
+- Solution: The Background and Risks sections, the evidence and the pull request description describe the three tiers. The probe script has three new probes, P5 to P7, and counts `ClientHello` messages. The maintainer then confirmed the update with the three tiers in view; the progress log of the spec records it.
 - Current-tree verification: Read `NamedGroup::rank` in `rustls` 0.23.49. Ran `probe-tls-handshake.sh` with both binaries: for `X25519:P-256:P-384`, 0.23.47 chose `X25519` and 0.23.49 chose `secp384r1`, in TLS 1.3 and 1.2 (section V3 of the evidence).
 - Resolution reference: docs(issues): [#3326] describe the three key exchange tiers of rustls 0.23.49
 - Follow-up PR URL: N/A
@@ -204,6 +204,9 @@ F6 and F7 come from the inline threads of review 6465540463 by `coderabbitai[bot
   finding 02 and GitHub reported a conflict. The commit subjects did not change.
 - 2026-12-22 18:03 UTC - Recorded review 6465540463: F6 to F10 fixed, pushed and answered. The threads of F6 and
   F7 were resolved after the replies.
+- 2026-12-22 18:38 UTC - F1: the maintainer confirmed the update. The confirmation was recorded in the spec and
+  pushed, a second reply was posted on the thread, and the thread was resolved. No unresolved
+  thread remains.
 
 ## Completion Rules
 
