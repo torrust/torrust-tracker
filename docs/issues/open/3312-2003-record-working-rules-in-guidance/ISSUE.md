@@ -91,7 +91,7 @@ The wording is a proposal. The implementation reads each passage again and may a
 | -- | ---- | ----- | ------ |
 | C1 | Read every comment in full. One inline comment can hold several findings, and each gets its own row. | Step 2 says to split "each review body". It does not name inline comments. | Extend step 2 to inline comments. Say not to shorten comment bodies when listing them. |
 | C2 | Do not prove that text is gone with a search that the audit record itself matches. | Not stated | Add to "Statements in Your Own Records": check the file that had the text, or exclude the audit folder from the search and say so. |
-| C3 | Check text that a script wrote before it is committed or posted. | Not stated | Add to the same section: search for unfilled placeholders, read the changed lines in `git diff`, and read a pull request body back after an edit. |
+| C3 | Check text that a script wrote before it is committed or posted. | In part. Step 6 says to recheck the pull request body against the diff and the history after each push. The other two checks are not stated. | Add to "Statements in Your Own Records": search for unfilled placeholders, and read the changed lines in `git diff`. Extend the sentence of step 6, so that the body is also read back after an edit without a push. |
 | C4 | Before a push to a pull request under review, look for an `ACK` on the current head, and tell the maintainer when the push makes it stale. | Step 9 says to tell the maintainer, but not to look first. | Add the check to step 6, before the push of the fixes, with a command that lists the `ACK`s from the comments and from the review bodies, because the merge tool reads both. Step 9 refers to it for the push of the audit record. The push is not held back, as step 9 already says. |
 | C5 | Commit and push the audit record with its reply URLs right after the replies of a round, also when that push holds nothing else. | Step 9 says to commit the audit separately. It does not say when to push it. | Add the rule to step 9. Record it as the answer to decision D6 of #2982 (Option B, two pushes). |
 
@@ -106,7 +106,7 @@ The wording is a proposal. The implementation reads each passage again and may a
 
 The implementation of each group reads its passages again on the latest `develop`. Where another issue below lands second, it does the same.
 
-- **#3073** is implemented: PR #3130 was merged on 2026-12-22. It edited `create-issue`, `open-pull-request`, `process-pr-review`, both templates and `AGENTS.md`, and added no new rule. The "Today" cells of B4 and B6 were read again after that merge.
+- **#3073** is implemented: PR #3130 was merged on 2026-12-22. It edited `create-issue`, `open-pull-request`, `process-pr-review`, both templates and `AGENTS.md`, and added no new rule. The "Today" cells of B4, B6 and C3 were corrected after that merge.
 - **#2982** holds decision D6. C5 answers it, so its specification gets a progress-log entry and an updated D6 in the pull request of group C.
 - **#2503** adds sentences to steps 5, 7 and 9 of `process-pr-review`; C4 and C5 edit step 9. It also plans that the audit record is committed, with each reply URL, before the first resolution. C5 adds the push and does not change that order. Its "Derive log events from Git and GitHub timestamps" rule agrees with B6.
 - **#2980** edits steps 5, 7 and 9 of `process-pr-review` (W9) and the reply sentence of step 7 (W7). C4 and C5 edit step 9.
