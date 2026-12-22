@@ -9,6 +9,7 @@ semantic-links:
     - docs/adrs/20261118045443_errors_do_not_record_source_locations.md
     - docs/adrs/20260822094338_adopt_secrecy_for_sensitive_values.md
     - docs/adrs/20260727000000_events_are_objective_facts.md
+    - docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md
     - "issue #3000"
     - "issue #2993"
     - "issue #144"
@@ -17,6 +18,8 @@ semantic-links:
 <!-- skill-link: create-adr -->
 
 # Tell clients what they can act on and keep failure detail on the server
+
+> Amended: see [Amendments](#amendments).
 
 ## Scope
 
@@ -168,7 +171,8 @@ the reply. An operator who
 gets a request id from a user finds the event by it. Non-secret driver text belongs in this event;
 a secret never does (SI-A).
 
-Bad requests and refusals keep their current logging. Their log levels are issue #1166.
+The log levels of bad requests and refusals are set by
+[Choose the Log Level of a Request by Who Has to Act](20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md).
 
 ### 8. Event payloads
 
@@ -356,6 +360,13 @@ failed: <join error>`.
 ## Date
 
 2026-11-25
+
+## Amendments
+
+- 2026-12-22, [issue #1166](https://github.com/torrust/torrust-tracker/issues/1166): the last sentence of
+  rule 7 no longer says that bad requests and refusals keep their current logging. It links the ADR
+  that sets their levels. The rule itself (one `ERROR` event per internal failure) is unchanged, and
+  that ADR reuses it.
 
 ## References
 
