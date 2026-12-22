@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: in-review
 priority: p2
 epic: null
 github-issue: 3137
 spec-path: docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md
-branch: "3137-do-not-block-on-workflow-run-approval-spec"
-related-pr: 3141
-last-updated-utc: "2026-12-02 18:46"
+branch: "3137-do-not-block-on-workflow-run-approval"
+related-pr: 3298
+last-updated-utc: "2026-12-17 11:02"
 semantic-links:
   skill-links:
     - create-issue
@@ -68,7 +68,7 @@ Issue #3137 was opened on 2026-12-02 without a specification. The maintainer dec
 1. **The agent states, it does not ask.** The note about a waiting head commit goes to the contributor the agent works for, as a plain statement that asks for no answer and offers no choice. The skills already use "the contributor" for that person. A contributor who is not a maintainer can pass the note on.
 2. **One note per head commit.** A new push can need a new approval, so a new head commit can get a new note. The same head commit never gets a second one.
 3. **Time for a maintainer's automation, without a number in the prose.** The prose says "a few minutes". The loop needs a number, so it takes it from a variable the contributor sets (`grace`, counted in passes of the loop), with a comment that says what it is for. See the first resolved question below.
-4. **The loop still ends to let the agent write the note, once per head commit.** In a harness that tells the agent when a background command exits, the exit is what makes the agent write the note. The agent then starts the loop again with that head commit named in a variable (`noted`), and the loop no longer ends for the approval of that commit: it waits until the workflow checks finish, a new head commit waits past the grace time, or a `gh` call fails.
+4. **The loop still ends to let the agent write the note, once per head commit.** In a harness that tells the agent when a background command exits, the exit is what makes the agent write the note. The agent then starts the loop again with that head commit named in a variable (`noted`), and the loop no longer ends for the approval of that commit: it waits until the workflow checks finish, a new head commit waits past the grace time, the pull request is closed or merged, or a `gh` call fails.
 5. **Unchanged rules stay in the text.** Waiting for approval is not a failure, does not count toward the check limit, and is never worked around with an empty commit or a re-run. Batching fixes into one push stays recommended.
 6. **Both skills get a new minor version** (`watch-pull-request-checks` 1.1 to 1.2, `wait-for-pr-review` 1.5 to 1.6), because the behavior they describe changes.
 
@@ -82,14 +82,27 @@ The implementation may adjust wording and wrapping to fit each file. The meaning
 
 ### `watch-pull-request-checks`, the wait loop
 
-The sentence that introduces the loop says when it ends: when at least one workflow check exists and none is pending, or when the runs of a head commit that you have not told the contributor about still wait for approval after the grace time, or when a `gh` call fails.
+The sentence that introduces the loop says when it ends: when at least one workflow check exists and none is pending, or when the runs of a head commit that you have not told the contributor about still wait for approval after the grace time, or when the pull request is closed or merged, or when a `gh` call fails.
 
-The loop gets two variables before `while`, and its approval test changes. The rest of the loop stays as it is:
+The loop gets two variables before `while`, its approval test changes, and it reads the state of the pull request with the head. The rest of the loop stays as it is. (The state test was added at review, see the progress log.)
 
 ```sh
 noted=""   # the head commit you already told the contributor about, if any
 grace=<N>  # passes to wait before telling: time for a maintainer's own automation
 seen_head=""; seen=0
+```
+
+```sh
+  view=$(gh pr view <PR> --repo torrust/torrust-tracker --json headRefOid,state \
+    --jq '"\(.headRefOid) \(.state)"') \
+    || { echo "gh pr view failed; see its error above" >&2; break; }
+  head=${view% *}; state=${view#* }
+```
+
+and, after the line that ends the loop when the checks finished:
+
+```sh
+  [ "$state" = OPEN ] || { echo "the pull request is $state"; break; }
 ```
 
 ```sh
@@ -109,7 +122,7 @@ The paragraph after the loop replaces "When the runs wait for approval, ask for 
 
 The item keeps its number, 2:
 
-> If no check starts and the runs say `action_required`, a maintainer has to approve them (see "When Checks Never Start" in that skill). Do not stop the loop for it and do not ask: keep the check wait and the poller running, and tell the contributor once per head commit which commit waits. This is not a failure and does not count toward the check limit.
+> If no check starts and the runs say `action_required`, a maintainer has to approve them; the author cannot (see "When Checks Never Start" in that skill). Do not stop the loop for it and do not ask: keep the check wait and the poller running, and tell the contributor once per head commit, after a few minutes, which commit waits. This is not a failure and does not count toward the check limit.
 
 ## Questions Resolved at Review
 
@@ -146,10 +159,10 @@ Strategy: progressive, in one implementation pull request. The two skills depend
 
 | ID  | Status | Task                                               | Notes / Expected Output                                                                                                                                        |
 | --- | ------ | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T1  | TODO   | Change the wait loop of `watch-pull-request-checks` | The loop has `noted` and `grace`, ends for approval once per head commit after the grace time, and its two paragraphs say so. Verified by M1 and M2.           |
-| T2  | TODO   | Reword "When Checks Never Start"                   | The paragraph carries the proposed text; no sentence tells the agent to ask. Version 1.2. Depends on T1 (the paragraph and the loop refer to each other).      |
-| T3  | TODO   | Reword item 2 of "Watching the Checks"             | `wait-for-pr-review` item 2 carries the proposed text. Version 1.6. Depends on T2 (it links the section).                                                       |
-| T4  | TODO   | Record the verification                            | `manual-verification-evidence.md` holds M1 to M4 with commands and output; acceptance criteria reviewed; completion review recorded. Depends on T1 to T3.      |
+| T1  | DONE   | Change the wait loop of `watch-pull-request-checks` | The loop has `noted` and `grace`, ends for approval once per head commit after the grace time, and its two paragraphs say so. Verified by M1 and M2.           |
+| T2  | DONE   | Reword "When Checks Never Start"                   | The paragraph carries the proposed text; no sentence tells the agent to ask. Version 1.2. Depends on T1 (the paragraph and the loop refer to each other).      |
+| T3  | DONE   | Reword item 2 of "Watching the Checks"             | `wait-for-pr-review` item 2 carries the proposed text. Version 1.6. Depends on T2 (it links the section).                                                       |
+| T4  | DONE        | Record the verification                            | `manual-verification-evidence.md` holds M1 to M4 with commands and output; evidence recorded for each acceptance criterion; completion review recorded. Depends on T1 to T3.      |
 
 ## Commit Points
 
@@ -170,15 +183,15 @@ Use a Conventional Commit message with the narrow affected scope, for example `d
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec (the issue existed before the specification)
 - [x] Body of issue #3137 replaced with the body made from the approved specification
-- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
-- [ ] Spec progress is up to date before each commit
+- [x] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
@@ -188,12 +201,22 @@ Use a Conventional Commit message with the narrow affected scope, for example `d
 - 2026-12-02 17:39 UTC - Claude Code (Claude Fable 5.2) - The maintainer replaced the body of issue #3137 with the body made from the approved specification - https://github.com/torrust/torrust-tracker/issues/3137
 - 2026-12-02 17:41 UTC - Claude Code (Claude Fable 5.2) - The maintainer chose a specification-only pull request first; branch renamed to `3137-do-not-block-on-workflow-run-approval-spec` and the specification moved to `docs/issues/open/` - this file
 - 2026-12-02 18:46 UTC - Claude Code (Claude Fable 5.2) - Opened the specification-only pull request #3141. GitHub created no workflow run at all for its first head commit in 60 minutes (no run that waits for approval either), while pull requests opened later got runs; recorded as a risk - https://github.com/torrust/torrust-tracker/pull/3141
+- 2026-12-02 22:04 UTC - Claude Code (Claude Fable 5.2) - Pull request #3141 was merged. Implemented T1 to T3 on the branch `3137-do-not-block-on-workflow-run-approval`; the verification script fails on the loop of `develop` and passes on the changed loop; M2 to M4 recorded, M1 waits for the implementation pull request - `manual-verification-evidence.md`
+- 2026-12-15 16:53 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the implementation in the agent session on 2026-12-15 ("Approve, open PR"), after reading the report of the changes, the three additions to the proposed text and the verification. Moved the branch to the current `develop` before the first commit; neither skill had changed there, and the verification script passes again - `manual-verification-evidence.md`
+- 2026-12-15 19:04 UTC - Claude Code (Claude Fable 5.2) - Opened the implementation pull request #3298 at 17:02 UTC and ran M1 on it: the changed loop ended with `workflow checks finished` after 34 minutes and never ended for approval (normal path only). The maintainer's `ACK` came three minutes after the pull request was opened, before M1 could finish, so the M1 record was first planned for the close-out pull request; on 2026-12-15 the maintainer said in the agent session that a commit and a push are fine and that the `ACK` will be given again, so it is recorded here - https://github.com/torrust/torrust-tracker/pull/3298
+- 2026-12-15 19:04 UTC - Claude Code (Claude Fable 5.2) - Completion review: the result matches the specification. No assumption was invalidated and the design did not change; the three sentences added to the proposed text are listed in the pull request and were read by the maintainer before the approval. No retrospective is needed. The acceptance verification table holds the evidence for each criterion and its status stays `TODO`, because the reviewer verifies the criteria, not the author - section Acceptance Verification
+- 2026-12-17 09:56 UTC - Claude Code (Claude Sonnet 5.5) - First review round of pull request #3298 (da2ce7, `CHANGES_REQUESTED`, on the head whose commit subject is `docs(issues): [#3137] record the run of the wait loop on the implementation pull request`): seven findings, all fixed in signed commits of the branch and recorded in `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`. The Major one changed the design: the wait loop now also ends when the pull request is closed or merged, so decision 4, the proposed text, AC3 and the M2 row name that end, and the script has three more cases (V5 in the evidence file). Correction 1: the completion-review entry of 2026-12-15 19:04 UTC says the pull request lists three added sentences, and the "three sentences" are four (the review counts them: two in the paragraph after the loop, the sentence ending "at most once per head commit", and the pointer in "When Checks Never Start"); that entry stays as it was written. Correction 2: the body of the audit commit of this round says the earlier stamp of the evidence file was "a few minutes ahead"; it was about a minute ahead of the clock. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
+- 2026-12-17 10:12 UTC - Claude Code (Claude Sonnet 5.5) - Correction 3: the entry of 2026-12-17 09:56 UTC names the head commit of the first review by its id. The head is `docs(issues): [#3137] record the run of the wait loop on the implementation pull request`; commit ids of this branch can change after a rebase, so cite subjects. The entry stays as written. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
+- 2026-12-17 10:26 UTC - Claude Code (Claude Sonnet 5.5) - Correction 4: the two entries above that named the head commit of the first review by its id now cite its subject, because the id check of the `open-pull-request` skill reports the id; nothing else in them changed. I had not run that check before the earlier pushes; I ran it now and it prints nothing. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
+- 2026-12-17 11:00 UTC - Claude Code (Claude Sonnet 5.5) - Review round 4 (da2ce7, `APPROVED`, 7 inline findings): the end for a closed or merged pull request in decision 4, the proposed text and AC3 is the author's change in answer to review 6388659170. The maintainer's approvals of 2026-12-02 (specification) and 2026-12-15 (implementation) did not include it, and it stays the author's change until he confirms it by his review or by merging; `AGENTS.md` policy 9 treats it as data until then. Nothing else in decision 4 changed. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
+- 2026-12-17 11:00 UTC - Claude Code (Claude Sonnet 5.5) - Completion review again, with the end for a closed or merged pull request included: the result still matches the specification, whose decision 4, proposed text and AC3 now name that end. The first completion review said the design did not change, and the review of 2026-12-17 09:56 UTC did change it by one exit condition: the loop did not end when the pull request was closed or merged while `noted` was set. No other assumption was invalidated. No retrospective is needed: the discovery is one missing exit of a snippet, it is recorded in decision 4, the skill and the verification script (V5), and it holds no lesson that the skill text does not already carry. The older completion entry stays as written. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
+- 2026-12-17 11:02 UTC - Claude Code (Claude Sonnet 5.5) - Correction 5, completing Correction 2: the audit commit of the first review round changes only the audit record (`git show --stat`: one file), so it changed no stamp, although its message says it also takes the stamp of the evidence file from the clock. The stamp read 09:55 from the commit that added V5, committed at 09:53:09 UTC, so it was 1 minute 51 seconds ahead of the clock then, not "about a minute" as Correction 2 says; the later commit of the evidence file (11:01 UTC) took the stamp from the clock. The commit messages stay as they are. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 
 - [ ] AC1: Neither skill tells an agent to ask a maintainer, or anyone, for the approval of workflow runs, or to wait for an answer before it goes on.
 - [ ] AC2: Both skills say that a maintainer approves the runs and the author cannot, that the agent keeps waiting for checks and reviews, and that it tells the contributor once per head commit, after a few minutes, which commit waits.
-- [ ] AC3: The wait loop does not end for approval before the grace time, ends for it at most once per head commit, and, started again with `noted` set to that commit, waits until the workflow checks finish.
+- [ ] AC3: The wait loop does not end for approval before the grace time, ends for it at most once per head commit, and, started again with `noted` set to that commit, waits until the workflow checks finish or the pull request is closed or merged.
 - [ ] AC4: The text still says that waiting for approval is not a failure, does not count toward the check limit, and is not worked around with an empty commit or a re-run.
 - [ ] AC5: The changed text names only the contributor and the maintainer roles: no tool, account or length of time that belongs to one maintainer's setup.
 - [ ] `linter all` exits with code `0`
@@ -216,10 +239,10 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario                                    | Human-oriented command/steps                                                                                                                                                                             | Expected Result                                                                                                                                         | Status | Evidence                                     |
 | --- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | The loop on a real fork pull request        | Copy the loop from the changed skill and run it on the implementation pull request of this issue, which comes from a fork, right after the push; if it ends for approval, run it again with `noted` set. | It does not end for approval before the grace time; with `noted` set it ends with `workflow checks finished` after the runs are approved and finish.     | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | Every branch of the approval test           | Run the disposable script below, which drives the loop copied from the skill with fixed answers in place of the `gh` calls.                                                                              | Approval before the grace time: no exit. Still waiting after it: one exit that names the head. `noted` set: no exit for it. New head: the count restarts. | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | No "ask and wait" is left                   | `grep -n -i -E 'ask (for it\|a maintainer)\|once they (start\|approve)' .claude/skills/watch-pull-request-checks/SKILL.md .claude/skills/wait-for-pr-review/SKILL.md`, then read both changed sections.     | No line about run approval matches; the sections read as the proposed text.                                                                             | TODO   | `manual-verification-evidence.md` section V3 |
-| M4  | The wording is generic                      | Read the changed lines of the diff for a tool name, an account name or a length of time.                                                                                                                 | None is found; only "contributor", "maintainer" and "a few minutes" appear.                                                                             | TODO   | `manual-verification-evidence.md` section V4 |
+| M1  | The loop on a real fork pull request        | Copy the loop from the changed skill and run it on the implementation pull request of this issue, which comes from a fork, right after the push; if it ends for approval, run it again with `noted` set. | It does not end for approval before the grace time; with `noted` set it ends with `workflow checks finished` after the runs are approved and finish.     | DONE   | `manual-verification-evidence.md` section V1 |
+| M2  | Every branch of the approval test           | Run the disposable script below, which drives the loop copied from the skill with fixed answers in place of the `gh` calls.                                                                              | Approval before the grace time: no exit. Still waiting after it: one exit that names the head. `noted` set: no exit for it. New head: the count restarts. Checks pending and no run waiting: no exit. Pull request closed or merged: one exit that names the state. | DONE   | `manual-verification-evidence.md` sections V2 and V5 |
+| M3  | No "ask and wait" is left                   | `grep -n -i -E 'ask (for it\|a maintainer)\|once they (start\|approve)' .claude/skills/watch-pull-request-checks/SKILL.md .claude/skills/wait-for-pr-review/SKILL.md`, then read both changed sections.     | No line about run approval matches; the sections read as the proposed text.                                                                             | DONE   | `manual-verification-evidence.md` section V3 |
+| M4  | The wording is generic                      | Read the changed lines of the diff for a tool name, an account name or a length of time.                                                                                                                 | None is found; only "contributor", "maintainer" and "a few minutes" appear.                                                                             | DONE   | `manual-verification-evidence.md` section V4 |
 
 Notes:
 
@@ -230,7 +253,7 @@ Notes:
 
 ### Disposable Verification Scripts
 
-- Path: `verify-approval-wait.sh` in this specification's folder. It defines a shell function that answers in place of the three `gh` calls of the loop, inside the script's own shell (nothing is put on `PATH`), shortens the sleep, and runs the loop text copied from the skill through the four cases of M2.
+- Path: `verify-approval-wait.sh` in this specification's folder. It defines a shell function that answers in place of the three `gh` calls of the loop, inside the script's own shell (nothing is put on `PATH`), shortens the sleep, and runs the loop text copied from the skill through the eight cases of M2.
 - Why temporary automation and not a maintained Rust test: the loop is a snippet in a skill, not code the repository builds or ships, so there is no crate to hold a test for it. Its approval path cannot be produced on demand on GitHub, because it depends on when a maintainer approves.
 - Owner: the session that implements this issue keeps the script with the specification as evidence; it is archived with the folder when the issue closes.
 - Language: POSIX shell, the language of the snippet under test.
@@ -239,17 +262,17 @@ Notes:
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO                   |          |
-| AC2   | TODO                   |          |
-| AC3   | TODO                   |          |
-| AC4   | TODO                   |          |
-| AC5   | TODO                   |          |
+| AC1   | TODO                   | Evidence V3: the search finds no text that tells an agent to ask for the approval; the three changed passages say not to ask. |
+| AC2   | TODO                   | "When Checks Never Start" of `watch-pull-request-checks` and item 2 of "Watching the Checks" of `wait-for-pr-review`, read in evidence V3 and, with the words "the author cannot" and "after a few minutes", in V5. |
+| AC3   | TODO                   | Evidence V2: five cases on the loop text of the skill, and V5: eight cases, the end for a closed or merged pull request among them; V1 for the normal path on pull request #3298. |
+| AC4   | TODO                   | "When Checks Never Start" keeps "It is not a failure" and the ban on an empty commit or a re-run; item 2 keeps "not a failure and does not count toward the check limit" (evidence V3). |
+| AC5   | TODO                   | Evidence V4: the added lines name the contributor, a maintainer and "a few minutes"; one sentence gives the pace of the loop itself. |
 
 ## Risks and Trade-offs
 
 - **Nobody approves and the agent waits without end.** Today the agent stops and asks; after the change it waits. The note per head commit is what tells the contributor. A harness with its own time limit still applies it. Accepted: an agent that waits costs no tokens, and an agent that asks blocks a person.
 - **The note is missed.** It is a plain statement in the agent's output, so a contributor who is away can miss it. The waiting runs stay visible on the pull request, which is where a maintainer looks.
-- **The loop grows.** Five more lines in a snippet agents copy, and the loop now keeps a little state (a count per head commit). `AGENTS.md` prefers Rust when logic is stateful or worth testing on its own (Engineering Policy 3). The snippet stays shell here because the change is small; a Rust tool that waits for checks would be its own issue. Mitigation: M2 runs every branch, and the lines are plain shell arithmetic.
+- **The loop grows.** The block grows from 19 to 30 lines in a snippet agents copy, and the loop now keeps a little state (a count per head commit). `AGENTS.md` prefers Rust when logic is stateful or worth testing on its own (Engineering Policy 3). The snippet stays shell here because the change is small; a Rust tool that waits for checks would be its own issue. Mitigation: M2 runs every branch, and the lines are plain shell arithmetic.
 - **A harness without exit notifications.** There the agent reads the output file when it looks; the behavior is the same, only later.
 - **A head commit with no workflow run at all.** When GitHub creates no run for a head commit, there is neither a check nor a run that says `action_required`, so the loop waits without a word, before and after this change. It happened on the first head commit of pull request #3141. Left out of this issue: it is not about approval, and what an agent may do then (wait, tell the contributor, push the next real change) is its own question.
 - **Assumption:** `gh run list --commit <sha> --json conclusion` keeps reporting `action_required` for runs that wait for approval, as the loop already assumes since issue #3037.
@@ -258,7 +281,7 @@ Notes:
 
 After implementation, compare the result with this specification. Record invalidated assumptions, material design changes, unexpected validation findings, and reusable lessons.
 
-- Retrospective: `Not yet assessed`
+- Retrospective: not needed; see the progress-log entry of 2026-12-17 11:00 UTC, which looks at the completion again with the new end of the wait loop included (the first entry, of 2026-12-15 19:04 UTC, says the design did not change).
 - If needed, create `implementation-retrospective.md` from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this specification's directory.
 - If no retrospective is needed, add a concise progress-log entry explaining why the work had no material discovery.
 - When an independent reviewer receives this folder-style specification, it writes its result as a JSON reply file in the `agent-replies/` folder of the specification, named `<agent>-<subject>-r<round>.json` and validated against `docs/schemas/agent-reply-v1.schema.json`.
@@ -266,5 +289,5 @@ After implementation, compare the result with this specification. Record invalid
 ## References
 
 - Related issues: #3137, #3037 (made the wait loop end when the runs wait for approval)
-- Related PRs: #3141 (specification only)
+- Related PRs: #3141 (specification only), #3298 (implementation)
 - Related ADRs: `docs/adrs/20261124182709_review_pull_requests_without_a_mandatory_reviewer.md`

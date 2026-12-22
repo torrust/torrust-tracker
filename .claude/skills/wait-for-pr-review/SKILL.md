@@ -3,7 +3,7 @@ name: wait-for-pr-review
 description: Wait for reviews from any reviewer with a deterministic Rust poller that spends no tokens, then run the review loop. Use when waiting for a review of an opened or updated PR.
 metadata:
   author: torrust
-  version: "1.5"
+  version: "1.6"
   semantic-links:
     related-artifacts:
       - .claude/skills/wait-for-pr-review/tool/Cargo.toml
@@ -230,10 +230,13 @@ them first:
    [Review-Service Check Runs](../watch-pull-request-checks/SKILL.md#review-service-check-runs),
    which leaves out review services' own check runs; `gh pr checks <PR> --watch --fail-fast`, as
    [`watch-pull-request-checks`](../watch-pull-request-checks/SKILL.md) describes, also waits for
-   them. Both spend no tokens while they wait.
-2. If no check starts and the runs say `action_required`, a maintainer has to approve them (see
-   "When Checks Never Start" in that skill). Ask for it and wait; this is not a failure and does not
-   count toward the check limit.
+   them. Both spend no tokens while they wait. A loop that is still running follows a new push, because
+   it reads the head on every pass: do not start a second one, which writes the same files.
+2. If no check starts and the runs say `action_required`, a maintainer has to approve them; the
+   author cannot (see "When Checks Never Start" in that skill). Do not stop the loop for it and do
+   not ask: keep the check wait and the poller running, and tell the contributor once per head
+   commit, after a few minutes, which commit waits. This is not a failure and does not count toward
+   the check limit.
 3. If a check failed, first see whether it is a workflow check: a review service's own check run
    (no workflow) is not a failure, even though `--watch --fail-fast` stops on it (see
    [Review-Service Check Runs](../watch-pull-request-checks/SKILL.md#review-service-check-runs)).
