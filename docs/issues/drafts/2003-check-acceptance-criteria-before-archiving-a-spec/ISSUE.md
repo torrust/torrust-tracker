@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
 branch: "2003-acceptance-criteria-guard-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 17:41"
+last-updated-utc: "2026-12-22 19:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -326,6 +326,7 @@ Conventional Commit message with the narrow affected scope, and sign every commi
 ### Progress Log
 
 - 2026-12-14 18:48 UTC - AI assistant (Claude Code, Claude Fable 5.2, EPIC #2003 coordinator session) - Drafted this specification at the maintainer's request, after the #3175 session reported that its specification was archived with unticked acceptance criteria. The numbers in Background were measured on `develop` at `3cdbe509a`.
+- 2026-12-22 19:03 UTC - AI assistant (Claude Code, Claude Fable 5.2) - Changed the draft after two reviews by da2ce7 on PR #3277 (reviews 6388631927 and 6466380341): added D8 (may the work go ahead of the EPIC's architecture decision, hook and CI step); D7 no longer rests on `status` and recommends checking every archived specification; a table row passes only as `DONE` or with a marker; the marker ends the list item; the CI step runs on pull requests only; M1 uses a copy of the #3175 folder; T1 lists more cases and T4 covers who ticks an EPIC's criteria. No decision is answered yet.
 
 ## Acceptance Criteria
 
