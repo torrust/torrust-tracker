@@ -8,6 +8,7 @@ metadata:
     related-artifacts:
       - docs/logging.md
       - docs/adrs/20261214173840_define_the_lifecycle_logging_convention.md
+      - docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md
       - docs/adrs/20260826124959_use_explicit_identifiers_for_test_log_assertions.md
 ---
 
@@ -20,6 +21,9 @@ does not repeat them:
   [Define the lifecycle logging convention](../../../docs/adrs/20261214173840_define_the_lifecycle_logging_convention.md).
 - The reference (the four addresses, targets, canonical fields, value formats, spans, levels, the
   allowed warnings and the catalogue of lifecycle lines): [`docs/logging.md`](../../../docs/logging.md).
+- The level of a line caused by a **request** (a refusal, an internal failure, an access line) is not
+  a lifecycle level: see "Levels of request lines" in the same page and its ADR,
+  [Choose the Log Level of a Request by Who Has to Act](../../../docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md).
 - Tests that match log text use explicit identifiers:
   [the ADR](../../../docs/adrs/20260826124959_use_explicit_identifiers_for_test_log_assertions.md).
 

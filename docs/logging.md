@@ -253,7 +253,7 @@ code inside a span is an open point of SI-12.
 | `TRACE` | one line per event |
 
 A clean start and a clean stop log no `WARN` and no `ERROR`, except the warnings of the next list.
-The level of request-handling logs is outside this convention (issue #1166).
+The level of a line caused by a request is in [Levels of request lines](#levels-of-request-lines).
 
 Warnings a clean run may log, because the configuration asks for them:
 
@@ -325,6 +325,47 @@ these lines, with the source of each, is the inventory
 A startup that fails reports the failure itself with a `startup_failure` record and exits with `1` or
 `2` (see [Exit codes](#exit-codes)). The lifecycle lines logged before the failure stay in the log: a
 UDP bind failure follows the `Starting` line of that service.
+
+## Levels of request lines
+
+The level of a line that a request causes says who has to act. The rules, their reasons and the level
+of each line are in the ADR
+[Choose the Log Level of a Request by Who Has to Act](adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md).
+
+| Level | Meaning for a request |
+| ----- | --------------------- |
+| `ERROR` | the tracker failed: look at it. One line per failed request, with the request id the client was told |
+| `WARN` | the tracker continues correctly, but the operator should know, for example a health check that cannot reach its service. Never one refused request |
+| `INFO` | the access lines of an authenticated REST API request: the record of an administrative action |
+| `DEBUG` | the detail of one request: why it was refused, and the access lines of the other services |
+| `TRACE` | the detail inside one request, and packets discarded without a reply |
+
+**This is the target state.** The code does not follow it yet: today a refused UDP request, a
+whitelist refusal and a REST API call with no token write `WARN` or `ERROR` lines, and every HTTP
+request writes two `INFO` lines. The draft EPIC `request-log-levels` (under `docs/issues/`) changes
+them for 4.0.0. Each of its pull requests adds the lines it moves to
+[Changes in 4.0.0](#changes-in-400), and the last one removes this paragraph.
+
+### See why a request was refused
+
+The client is told the reason in the reply. To see it on the server, set the threshold to `debug` and
+restart the tracker:
+
+```toml
+[logging]
+trace_filter = "debug"
+```
+
+Then select the records by a value you know, such as the request id, the info hash or the client
+address:
+
+```bash
+grep -F '<value>' tracker.log | jq -c 'select(.level == "DEBUG")'
+```
+
+`trace_filter` is one level for the whole process, so `debug` turns on every other `DEBUG` line too.
+On a busy tracker that is a large volume: go back to `info` when you have finished. How many requests
+are refused is in the metrics, not in the log.
 
 ## Changes in 4.0.0
 
