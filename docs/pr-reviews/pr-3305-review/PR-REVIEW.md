@@ -46,16 +46,16 @@ All rows come from review 6388660976 by `da2ce7`, an approval of the head `docs(
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 | review-finding:pr-3305-f1 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3305-f2 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3305-f3 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3305-f4 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3305-f5 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3305-f6 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3305-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F8 | review-finding:pr-3305-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F9 | review-finding:pr-3305-f9 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | OPEN |
-| F10 | review-finding:pr-3305-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3305-f1 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3305-f2 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3305-f3 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3305-f4 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3305-f5 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3305-f6 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3305-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3305-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3305-f9 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3305-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -70,7 +70,7 @@ All rows come from review 6388660976 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c '^## The trial on PR 3275$' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`; `gh-bot api repos/torrust/torrust-tracker/pulls/3275/reviews/6336985729 --jq .submitted_at` prints `2026-12-14T18:23:56Z`.
 - Resolution reference: `docs(issues): record the failed trial of the description sentence and set its owner and success rule`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5021655905
 
 ### F2 - `open-pull-request` runs before any audit record exists
 
@@ -83,7 +83,7 @@ All rows come from review 6388660976 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: Read the In Scope list, T1, AC1 and M1 of the specification: each names `process-pr-review` or the order record, description, push.
 - Resolution reference: `docs(issues): record the failed trial of the description sentence and set its owner and success rule`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5021656413
 
 ### F3 - One passing run would not show that the sentence worked
 
@@ -96,7 +96,7 @@ All rows come from review 6388660976 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: On `develop` on 2026-12-22, `git grep -l -i 'out of scope changes' torrust/develop -- 'docs/pr-reviews/*/PR-REVIEW.md'` lists the records of PRs 3041, 3061, 3078, 3245 and 3275; AC2 and M1 state the three runs.
 - Resolution reference: `docs(issues): record the failed trial of the description sentence and set its owner and success rule`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5021656851
 
 ### F4 - The fallback is not what the cited decision records
 
@@ -109,7 +109,7 @@ All rows come from review 6388660976 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'once per pull request' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `0`.
 - Resolution reference: `docs(issues): describe the fallback as the current process and say where decisions were given`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5021657271
 
 ### F5 - The decisions do not say where they were given
 
@@ -122,7 +122,7 @@ All rows come from review 6388660976 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: Read the first line of the Decisions section and its item 4.
 - Resolution reference: `docs(issues): describe the fallback as the current process and say where decisions were given`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5021657713
 
 ### F6 - Three statements in the check of the process docs are wrong
 
@@ -135,7 +135,7 @@ All rows come from review 6388660976 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -n '^epic:' docs/issues/open/3263-2003-reviewer-allowlist-for-pr-review/ISSUE.md` prints `epic: 2003`; `grep -c 'github/skills/dev' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `0`.
 - Resolution reference: `docs(issues): correct the process-doc statements and drop text about removed experiments`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5021658069
 
 ### F7 - The checkpoints no longer match `create-issue`
 
@@ -148,7 +148,7 @@ All rows come from review 6388660976 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `manual-verification-evidence.md` is in the checkpoint, M1 and the acceptance table; the completion review names `implementation-retrospective.md`; the checkpoint puts the GitHub issue before implementation.
 - Resolution reference: `docs(issues): restore the evidence, retrospective and issue steps of the spec`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5021658470
 
 ### F8 - The pull request description is out of date with the decision
 
@@ -159,9 +159,9 @@ All rows come from review 6388660976 by `da2ce7`, an approval of the head `docs(
 - Concern: The description says a custom check comes second and that decisions are open, and it lacks the files touched and the validation performed.
 - Solution: The description is rewritten: it states the decisions, the files touched and the validation. The change is outside the repository tree.
 - Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/3305 --jq '.body|contains("open decisions")'` prints `false`.
-- Resolution reference: N/A
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5021658944
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5021658944
 
 ### F9 - The path renders without `<N>`
 
@@ -171,10 +171,10 @@ All rows come from review 6388660976 by `da2ce7`, an approval of the head `docs(
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r4960115428
 - Concern: Escaped backticks show as literal characters, and GitHub drops `<N>` as an HTML tag.
 - Solution: The backslashes are removed on both lines.
-- Current-tree verification: `grep -c '[\]' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `0`.
+- Current-tree verification: `grep -cF '\' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `0`.
 - Resolution reference: `docs(issues): render the audit record path of the requirement for the future agent`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5021659383
 
 ### F10 - Some text still describes the removed experiments
 
@@ -187,11 +187,12 @@ All rows come from review 6388660976 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'must be tested' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `0`; `grep -c 'while experiments run' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `0`.
 - Resolution reference: `docs(issues): correct the process-doc statements and drop text about removed experiments`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5021659773
 
 ## Processing Log
 
 - 2026-12-22 17:56 UTC - Started audit. Claude Code (Opus 5.6). Round 1: review 6388660976, findings F1 to F10, all valid; the fixes are committed and not yet pushed.
+- 2026-12-22 18:01 UTC - Claude Code (Opus 5.6). The round 1 fixes are pushed and the pull request description is edited (F8). Replied on the ten threads, resolved them and recorded the reply URLs. Corrected the verification command of F9, which the installed `grep` rejected.
 
 ## Completion Rules
 
