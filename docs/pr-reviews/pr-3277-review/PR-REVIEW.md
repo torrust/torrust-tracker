@@ -62,15 +62,15 @@ F11 to F20 are the ten findings of da2ce7's review 6388631927 (`APPROVED`): nine
 | F8 | review-finding:pr-3277-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3277-f9 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3277-f10 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
-| F11 | review-finding:pr-3277-f11 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F12 | review-finding:pr-3277-f12 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F13 | review-finding:pr-3277-f13 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F14 | review-finding:pr-3277-f14 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F15 | review-finding:pr-3277-f15 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F16 | review-finding:pr-3277-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F17 | review-finding:pr-3277-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F18 | review-finding:pr-3277-f18 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | OPEN |
-| F19 | review-finding:pr-3277-f19 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | OPEN |
+| F11 | review-finding:pr-3277-f11 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3277-f12 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3277-f13 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3277-f14 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3277-f15 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3277-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3277-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3277-f18 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3277-f19 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | RESOLVED |
 | F20 | review-finding:pr-3277-f20 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
@@ -216,7 +216,7 @@ F11 to F20 are the ten findings of da2ce7's review 6388631927 (`APPROVED`): nine
 - Current-tree verification: The section `D8` and the T1 row in `docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md`; the draft's entry under Drafts Awaiting Issues in `docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md`.
 - Resolution reference: docs(issues): [#2003] ask whether the acceptance-criteria guard may go ahead of the epic's architecture decision
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5021831482
 
 ### F12 - Base the rule of D7 on something a specification can carry today
 
@@ -229,7 +229,7 @@ F11 to F20 are the ten findings of da2ce7's review 6388631927 (`APPROVED`): nine
 - Current-tree verification: The first paragraph and the two options of `D7`, AC2 and the T4 row in the same file.
 - Resolution reference: docs(issues): [#2003] base the closed-without-done rule of d7 on something a spec can carry today
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5021831912
 
 ### F13 - Name the verification-table rows in AC2 and AC3
 
@@ -242,7 +242,7 @@ F11 to F20 are the ten findings of da2ce7's review 6388631927 (`APPROVED`): nine
 - Current-tree verification: AC2 and AC3 in the same file.
 - Resolution reference: docs(issues): [#2003] name the verification-table rows in ac2 and ac3 of the guard draft
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5021832354
 
 ### F14 - Put the marker at the end of the list item when a criterion wraps
 
@@ -255,7 +255,7 @@ F11 to F20 are the ten findings of da2ce7's review 6388631927 (`APPROVED`): nine
 - Current-tree verification: D3 option (a), the second paragraph of D7 and the T1 row in the same file.
 - Resolution reference: docs(issues): [#2003] put the marker at the end of the list item, also when a criterion wraps
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5021832809
 
 ### F15 - Keep the closed folder in the baseline of M1 and give M3 its own branch
 
@@ -268,7 +268,7 @@ F11 to F20 are the ten findings of da2ce7's review 6388631927 (`APPROVED`): nine
 - Current-tree verification: The M1 and M3 rows of Manual Verification Scenarios in the same file.
 - Resolution reference: docs(issues): [#2003] keep the closed folder in the baseline of m1 and give m3 its own branch
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5021833210
 
 ### F16 - Date the state of the #3175 folder
 
@@ -281,7 +281,7 @@ F11 to F20 are the ten findings of da2ce7's review 6388631927 (`APPROVED`): nine
 - Current-tree verification: The paragraph after the list of unticked boxes in Background and the first Out of Scope item in the same file.
 - Resolution reference: docs(issues): [#2003] date the state of the 3175 folder and say that its repair has landed
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5021833570
 
 ### F17 - Name the two documents that already place the review before the pull request
 
@@ -294,7 +294,7 @@ F11 to F20 are the ten findings of da2ce7's review 6388631927 (`APPROVED`): nine
 - Current-tree verification: The `review-task` row of the table under Why Nothing Caught It and the T4 row in the same file.
 - Resolution reference: docs(issues): [#2003] name the two documents that already place the review before the pull request
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5021833937
 
 ### F18 - Say what the CI step compares on a push
 
@@ -307,7 +307,7 @@ F11 to F20 are the ten findings of da2ce7's review 6388631927 (`APPROVED`): nine
 - Current-tree verification: The T3 row of the Implementation Plan in the same file.
 - Resolution reference: docs(issues): [#2003] say what the ci step of the guard compares on a pull request and on a push
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5021834362
 
 ### F19 - Say whether an archived EPIC specification is checked
 
@@ -320,7 +320,7 @@ F11 to F20 are the ten findings of da2ce7's review 6388631927 (`APPROVED`): nine
 - Current-tree verification: The T1 row of the Implementation Plan in the same file.
 - Resolution reference: docs(issues): [#2003] add the archived epic case to the rule table of t1 of the guard draft
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5021834723
 
 ### F20 - Add the validation section and the audit record to the pull request description
 
@@ -331,9 +331,9 @@ F11 to F20 are the ten findings of da2ce7's review 6388631927 (`APPROVED`): nine
 - Concern: The description has no validation section and does not list the audit record, and its summary of the check predates the legacy marker and the verification-table rule. The merge tool copies the description into the merge commit.
 - Solution: The description is rewritten with the current summary of the check, the eight decisions, the files touched including this record, and the validation performed.
 - Current-tree verification: The description of the pull request on GitHub, updated with the round 4 push.
-- Resolution reference: N/A (pull request description; no repository change)
+- Resolution reference: docs(pr-reviews): [#2003] record round 4 in the review audit of PR #3277
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#issuecomment-7962333314
 
 ## Processing Log
 
@@ -345,3 +345,4 @@ F11 to F20 are the ten findings of da2ce7's review 6388631927 (`APPROVED`): nine
 - 2026-12-14 19:39 UTC - Round 3. Review 6338135991 (coderabbitai[bot], `COMMENTED`, submitted 19:35 UTC on the head commit `docs(pr-reviews): [#2003] record the replies of round 2 in the review audit of PR #3277`, pushed at 19:30 UTC) has three inline findings, recorded as F8 to F10. Each is fixed in its own commit, not yet pushed; the threads are open and have no reply, so the rows say `OPEN` and the reply URLs say `N/A`.
 - 2026-12-14 19:45 UTC - Round 3 pushed at 19:45 UTC (head `docs(pr-reviews): [#2003] record round 3 in the review audit of PR #3277`): the three fix commits, a timestamp commit and this record. A first push attempt at 19:41 UTC did not update the branch; its output was not kept, and the second attempt succeeded with no change. Replied on the three threads of F8 to F10 after the push and resolved them; the rows now say `RESOLVED` and carry the reply URLs. Answered comment 4918884327 in the thread of F3 with https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4919143157; that thread stays resolved.
 - 2026-12-22 17:43 UTC - Round 4. Review 6388631927 (da2ce7, `APPROVED`, submitted 2026-12-17 09:41 UTC on the head commit `docs(pr-reviews): [#2003] record the replies of round 3 in the review audit of PR #3277`) has ten findings, recorded as F11 to F20. It arrived after the watch on this pull request had ended on 2026-12-16 and was first read on 2026-12-22, when the maintainer pointed at it. Each of F11 to F19 is fixed in its own commit, not yet pushed; a further commit rewords two sentences about who asked for the guard and updates the timestamps. The threads are open and have no reply, so the rows say `OPEN` and the reply URLs say `N/A`; the description change of F20 is made with the push. `ACK` comments for the round 3 head exist from josecelano (2026-12-15 and 2026-12-17) and da2ce7 (2026-12-17); the push makes them stale.
+- 2026-12-22 18:15 UTC - Round 4 pushed at 18:13 UTC (head `docs(pr-reviews): [#2003] record round 4 in the review audit of PR #3277`), with the maintainer's word of the same day to push although it makes the `ACK` comments stale. The description was rewritten after the push (F20). Replied on the nine threads of F11 to F19 and resolved them, and answered F20 in a PR conversation comment; the rows now say `RESOLVED` (F20 `NON_RESOLVABLE`) and carry the reply URLs. The resolution reference of F20 now names the commit that records the description change, because the change itself is not in the repository.
