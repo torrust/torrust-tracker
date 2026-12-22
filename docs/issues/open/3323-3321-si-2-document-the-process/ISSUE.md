@@ -9,7 +9,7 @@ github-issue: 3323
 spec-path: docs/issues/open/3323-3321-si-2-document-the-process/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-22 17:42"
+last-updated-utc: "2026-12-22 18:45"
 semantic-links:
   skill-links:
     - create-issue
@@ -102,6 +102,8 @@ The maintainer accepted the proposal for the fourth question on 2026-12-22, in t
 
 The rule in `docs/security/vulnerability-remediation.md` is rewritten in T3, in the same pull request as steps 7 to 9, so that the document never states both. Until that pull request is merged, the document still states the old rule, and a case that arrives earlier follows Q4, which needs the maintainer's decision for that case anyway.
 
+The existing rule also has two conditions for a public pull request as disclosure: the maintainers judge the added risk negligible, and the reporter agrees. For an exploitable finding under Q4, the maintainer's decision for the case replaces the first one, which such a finding cannot meet. The reporter is told beforehand and can object, but their agreement is not required (maintainer decision, 2026-12-22, in the authoring session). Both conditions stay as they are for a low-severity finding. T3 writes the rule this way.
+
 ## Architectural Decisions
 
 - Related ADRs: the one SI-1 creates for the merge.
@@ -170,6 +172,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 17:25 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's answer to Q4, given on 2026-12-22 in the authoring session: the proposal is accepted. Exploitable findings may also become public before a release, when the maintainer decides it for that case and the advisory text is ready; the fallback also needs that the private merge is not possible. T1 is done.
 - 2026-12-22 17:29 UTC - Claude Code (Claude Fable 5.2) - The maintainer confirmed on 2026-12-22, in the authoring session, the sentence on a case that arrives before the rule is rewritten: such a case follows Q4.
 - 2026-12-22 17:42 UTC - Claude Code (Claude Fable 5.2) - Processed the second review of CodeRabbit on pull request #3324: T2 also adds a note to `docs/security/vulnerability-remediation.md` that points to decision Q4, because nothing on the path from `SECURITY.md` leads to it until T3 rewrites the rule. The document itself is not changed in a specification pull request.
+- 2026-12-22 18:45 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-22, given in the authoring session, on the two conditions of the existing rule. For an exploitable finding under Q4 the maintainer's decision for the case replaces the judgment that the risk is negligible, and the reporter is told beforehand and can object, but need not agree.
 
 ## Acceptance Criteria
 
