@@ -9,7 +9,7 @@ github-issue: 3322
 spec-path: docs/issues/open/3322-3321-si-1-merge-private-fork-with-rulesets/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-22 17:59"
+last-updated-utc: "2026-12-22 18:00"
 semantic-links:
   skill-links:
     - create-issue
@@ -130,8 +130,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | TODO | Prepare the experiment | Ruleset definitions copied from the live ones, with their differences listed; the exact commands; the observation sheet. The maintainer approves it before anything is created |
-| T2 | TODO | Create the repository and run E1 and E2 | Done when E2 reproduces the warning, or the difference is explained. Depends on T1 |
-| T3 | TODO | Run E3 to E8 | Every scenario has a reading, or a reason why it was not needed. Depends on T2 |
+| T2 | TODO | Create the repository and run E1 and E2 | A difference that can be removed in the test repository is removed, and E2 is repeated. Done when E2 reproduces the warning, or the difference is explained and cannot be removed. Depends on T1 |
+| T3 | TODO | Run E3 to E8 | Every scenario has a reading, or a reason why it was not needed. If E2 never reproduced the block, E3 to E8 are not run and are recorded as not needed. Depends on T2 |
 | T4 | TODO | Write the evidence | `manual-verification-evidence.md` with facts separated from conclusions. Depends on T3 |
 | T5 | TODO | Write the ADR | The options with the measured costs. The maintainer chooses. Depends on T4 |
 | T6 | TODO | Update `docs/github-rulesets.md` | The policy covers bypass actors, and names the decision. Depends on T5 |
@@ -178,6 +178,7 @@ T2, T3 and T8 change nothing in this repository.
 - 2026-12-22 17:41 UTC - Claude Code (Claude Fable 5.2) - Processed the second review of CodeRabbit on pull request #3324: the experiment says what E7 and E8 do when neither E5 nor E6 shows the merge button.
 - 2026-12-22 17:59 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of CodeRabbit on pull request #3324: E7 and E8 choose among every bypass mode tested, including one added next to E5.
 - 2026-12-22 17:59 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of CodeRabbit on pull request #3324: when no bypass mode works, E8 is read only if E3 shows that 87085 blocks, as its row says.
+- 2026-12-22 18:00 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of CodeRabbit on pull request #3324: T2 and T3 say what happens when E2 does not reproduce the block.
 
 ## Acceptance Criteria
 
