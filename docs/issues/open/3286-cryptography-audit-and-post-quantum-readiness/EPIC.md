@@ -54,17 +54,17 @@ used (S1, S3, S6). The tracker had none.
 The advisory (S3) orders six actions, quick and wide-reaching ones first. Those that apply to the
 tracker match findings of this EPIC:
 
-- Inventory where cryptography is used and which algorithms each system uses: the
+- Action 1, inventory where cryptography is used and which algorithms each system uses: the
   [inventory](cryptography-inventory.md).
-- Move TLS servers to TLS 1.3, enable post-quantum settings where available, configure a hybrid
+- Action 2, move TLS servers to TLS 1.3, enable post-quantum settings where available, configure a hybrid
   key exchange according to RFC 10024, remove weaker curves and deprecated Diffie-Hellman
   groups, and keep TLS 1.2 only where TLS 1.3 is not possible:
   [finding 03](findings/03-minimum-tls-version-not-decided.md) and
   [finding 02](findings/02-tls-provider-implicit-and-hybrid-not-preferred.md). No finding
   removes curves or groups yet; finding 02 records it as an open point.
-- Root certificates of RSA 3072 bits or P-384, with 2048 bits only for legacy support:
+- Action 3, root certificates of RSA 3072 bits or P-384, with 2048 bits only for legacy support:
   [finding 06](findings/06-documentation-recommends-rsa-2048-certificates.md).
-- After an upgrade, use only the approved profile and do not leave classical defaults in place.
+- Action 5, after an upgrade use only the approved profile and do not leave classical defaults in place.
   The advisory does not define the approved profile beyond its appendix, which lists CNSA 2.0
   and, as an interim choice, CNSA 1.0. If it means CNSA 2.0, the hybrid group of finding 02 does
   not meet it either. The action also goes further than finding 02, which prefers the hybrid
@@ -72,13 +72,13 @@ tracker match findings of this EPIC:
   that fallback is the author's proposal, not a decision: a public tracker serves clients it does
   not control. The maintainer decides it when the specification for finding 02 is written.
 
-The other actions are not listed above. Standing up post-quantum certificate authorities, and
-isolating and monitoring systems that cannot be upgraded, are for the organizations that run
-infrastructure, not for the tracker's code. Reissuing certificates is finding 06; re-signing
-software does not apply yet, because the tracker signs nothing
-([finding 10](findings/10-build-and-release-supply-chain.md)). Updating software to enable
-post-quantum options is, for the tracker, keeping `rustls` and `aws-lc-rs` current (see the
-[Watch List](#watch-list)).
+The rest of the advisory is not listed above. Action 3 is mainly about standing up post-quantum
+certificate authorities, and action 6 about isolating and monitoring systems that cannot be
+upgraded: both are for the organizations that run infrastructure, not for the tracker's code.
+Action 4, reissuing certificates, is finding 06; re-signing software does not apply yet, because
+the tracker signs nothing ([finding 10](findings/10-build-and-release-supply-chain.md)). The
+software updates of action 5 are, for the tracker, keeping `rustls` and `aws-lc-rs` current
+(see the [Watch List](#watch-list)).
 
 Its appendix restates the CNSA 2.0 parameters (ML-KEM-1024, ML-DSA-87, AES-256, SHA-384), which
 this EPIC leaves out of scope (see [Out of Scope](#out-of-scope)). The advisory does not say which
