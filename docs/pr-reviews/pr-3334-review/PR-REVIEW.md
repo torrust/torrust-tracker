@@ -71,7 +71,7 @@ F1 to F6 come from the six inline threads of review 6467056902 by `da2ce7`, an a
 - Current-tree verification: Read the #3069 and #3058 rows of the scope table and the second Risks bullet of the sub-issue spec, and the note of both copies.
 - Resolution reference: docs(issues): [#3333] explain why the finished #3069 and #3058 specs are in open
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F1
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3334#discussion_r5023494083
 
 ### F2 - The decision on #2941 has a date but not where it was given
 
@@ -84,7 +84,7 @@ F1 to F6 come from the six inline threads of review 6467056902 by `da2ce7`, an a
 - Current-tree verification: Read the "Maintainer decision on #2941" paragraph of the sub-issue spec.
 - Resolution reference: docs(issues): [#3333] record where the decision on #2941 was given
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F2
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3334#discussion_r5023494420
 
 ### F3 - The `Implementation Completion Review` section is missing
 
@@ -97,7 +97,7 @@ F1 to F6 come from the six inline threads of review 6467056902 by `da2ce7`, an a
 - Current-tree verification: `grep -n "Implementation Completion Review"` on the sub-issue spec.
 - Resolution reference: docs(issues): [#3333] add the implementation completion review section
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F3
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3334#discussion_r5023494752
 
 ### F4 - The bot is the author of #2941
 
@@ -110,7 +110,7 @@ F1 to F6 come from the six inline threads of review 6467056902 by `da2ce7`, an a
 - Current-tree verification: Read the Notes section of the sub-issue spec; `gh-bot api repos/torrust/torrust-tracker/issues/2941 --jq .user.login` returns `josecelano-bot`.
 - Resolution reference: docs(issues): [#3333] correct the reason the batch does not edit #2941
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F4
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3334#discussion_r5023495141
 
 ### F5 - The scan of the opened pull request is not in the progress log
 
@@ -123,7 +123,7 @@ F1 to F6 come from the six inline threads of review 6467056902 by `da2ce7`, an a
 - Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/3334` title and body and `git log torrust/develop..HEAD` against the closing-keyword pattern: no match; `grep -c "^Related to #"` on the body: 7. Read the progress log.
 - Resolution reference: docs(issues): [#3333] record the scan of the opened pull request
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F5
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3334#discussion_r5023495521
 
 ### F6 - The validator has no non-strict mode, so the first run may have checked nothing
 
@@ -136,7 +136,7 @@ F1 to F6 come from the six inline threads of review 6467056902 by `da2ce7`, an a
 - Current-tree verification: Ran the validator on the seven folders (exit 0) and, with `branch` blanked in one spec, on that folder (exit 1, "`branch` must not be empty").
 - Resolution reference: docs(issues): [#3333] correct the frontmatter validator evidence
 - Follow-up PR URL: N/A
-- Reply URL: PENDING_F6
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3334#discussion_r5023495948
 
 ### F7 - The description has no validation performed
 
@@ -147,7 +147,7 @@ F1 to F6 come from the six inline threads of review 6467056902 by `da2ce7`, an a
 - Concern: `open-pull-request` asks for the validation performed, and the description has none.
 - Solution: Added a "Validation" section to the PR description with the commands that ran and their results.
 - Current-tree verification: Read the description with `gh-bot api repos/torrust/torrust-tracker/pulls/3334 --jq .body` after the edit.
-- Resolution reference: PENDING_F7_URL
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3334#issuecomment-7966591707
 - Follow-up PR URL: N/A
 - Reply URL: N/A
 
@@ -155,6 +155,8 @@ F1 to F6 come from the six inline threads of review 6467056902 by `da2ce7`, an a
 
 - 2026-12-22 20:24 UTC - Started audit after da2ce7's review (19:29 UTC) and the ACKs of da2ce7 and the maintainer on `05aa2ff01`; the maintainer chose to fix the findings. No reply had been posted yet.
 - 2026-12-22 20:24 UTC - Edited the PR description to add the validation performed (F7); its durable reference is the PR conversation response posted after the push.
+- 2026-12-22 20:30 UTC - Pushed head `a4e5d710f` (six fix commits and the audit start); replied on the six inline threads and posted the PR conversation response (F7); recorded the reply URLs. The ACKs on `05aa2ff01` are stale; the maintainer needs to ACK the new head.
+- 2026-12-22 20:31 UTC - Resolved the six threads and refreshed the thread data: no unresolved thread; `validate-audit-record.py --pr-number 3334` reports `failures: 0`.
 
 ## Completion Rules
 
