@@ -9,7 +9,7 @@ github-issue: 3339
 spec-path: docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md
 branch: "3339-coderabbit-audit-record-out-of-scope-check"
 related-pr: null
-last-updated-utc: "2026-12-22 21:29"
+last-updated-utc: "2026-12-22 21:57"
 semantic-links:
   skill-links:
     - create-issue
@@ -121,7 +121,7 @@ only redirect stubs since #2866.
 | B. `issue_assessment.mode: off` in `.coderabbit.yaml` | Switches off the linked-issue check for all pull requests. | Silences the warning for sure. | Loses the linked-issue and real out-of-scope assessment. |
 | C. `path_filters: ["!docs/pr-reviews/**"]` | Audit records leave the review. | Possibly silences the warning (untested). | Loses the review of reply text and verification commands (F5, F6 of PR 3275); the filter may not silence the check at all. |
 | D. `issue_assessment` off plus a custom check | A custom check exempts audit records in prose. | Keeps the scope check and the review of audit records. | Needs a plan that allows custom checks, which a free open-source plan may not; prose can be ignored; one more thing to maintain. |
-| E. A standard sentence in the pull request description | `process-pr-review` gives a sentence that the author adds to the description when the audit record is created. | No configuration, nothing lost. Only the sentence in the skill has to go when CodeRabbit is replaced. | A first wording, added by hand on PR 3275, did not pass the next run (see "The trial on PR 3275"). |
+| E. A standard sentence in the pull request description | `process-pr-review` gives a sentence that the author adds to the description when the audit record is created. | No configuration, nothing lost. Only the text that T1 added to the skill has to go when CodeRabbit is replaced. | A first wording, added by hand on PR 3275, did not pass the next run (see "The trial on PR 3275"). |
 
 ## The trial on PR 3275
 
@@ -206,7 +206,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | DONE | Add the sentence to `process-pr-review` | The sentence, and when to add it: after creating the record, before pushing it. |
-| T2 | TODO | Use it on later pull requests that get an audit record and record each outcome | One evidence entry per run, counted as "How the trial is counted" says; stop at three passes or the first failure. At the end, remove the trial paragraph and its checklist item from `process-pr-review`. On a failure, also remove the sentence, the text about when to add it and its checklist item, and record that Option A stays. In both cases keep the instruction to keep the file and answer `NO_ACTION`, without its part about the sentence after a failure. |
+| T2 | TODO | Use it on later pull requests that get an audit record and record each outcome | One evidence entry per run, counted as "How the trial is counted" says; stop at three passes or the first failure. Whoever works on this issue collects the evidence and changes `process-pr-review` at the end. After three passes, remove only the words "on trial" with the issue number, and "because that flag can end the trial"; the agent still tells the maintainer about a flag. On a failure, remove the sentence, the text about when to add it and its checklist item, keep the instruction to keep the file and answer `NO_ACTION`, and record that Option A stays. |
 
 ## Commit Points
 
@@ -242,6 +242,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 20:29 UTC - Claude Code (Opus 5.6) - T1: added the sentence to `process-pr-review` (version 1.14), after the creation of the record and before its push, with an item in the completion checklist. T2 starts when T1 merges.
 - 2026-12-22 21:00 UTC - Claude Code (Opus 5.6) - Review 6468313403 of PR 3340: `process-pr-review` now says which description gets the sentence, what to do when the record is already pushed or is flagged anyway, and who saves the evidence of a run (a comment on issue #3339, which T2 copies into the evidence file). Updated the stale-text section, which described the skill before T1.
 - 2026-12-22 21:29 UTC - Claude Code (Opus 5.6) - Review 6468743906 of PR 3340: the flag rule of `process-pr-review` covers a description with and without the sentence and only a failed check; the agent reads the summary comment to find passing runs, and a comment on issue #3339 announces the end of the trial. T2 now names what is removed from the skill at the end and what stays.
+- 2026-12-22 21:57 UTC - Claude Code (Opus 5.6) - Review 6469209138 of PR 3340: removed the request to save the evidence as comments on issue #3339, which the entries of 21:00 and 21:29 UTC describe. GitHub keeps every version of the summary comment, so T2 reads the evidence there. T2 names what leaves the skill after three passes and after a failure.
 
 ## Acceptance Criteria
 
