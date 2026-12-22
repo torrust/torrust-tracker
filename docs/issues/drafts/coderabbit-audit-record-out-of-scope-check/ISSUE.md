@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md
 branch: "chore/coderabbit-audit-record-scope-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 19:37"
+last-updated-utc: "2026-12-22 19:38"
 semantic-links:
   skill-links:
     - create-issue
@@ -236,7 +236,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ## Acceptance Criteria
 
-- [ ] AC1: `process-pr-review` gives the sentence and says to add it to the description before pushing the audit record.
+- [ ] AC1: T1 added the sentence to `process-pr-review`, with the instruction to add it to the description before pushing the audit record.
 - [ ] AC2: The outcome is recorded, counted as "How the trial is counted" says: "not flagged in three runs", or, at the first failure, the sentence is removed from `process-pr-review` and the issue records that Option A stays.
 - [ ] `linter all` exits with code `0`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
