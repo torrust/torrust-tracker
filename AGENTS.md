@@ -83,9 +83,10 @@ When acting as an assistant in this repository:
 - Ask a clarifying question instead of making a random choice when the decision matters.
 - Choose the right option before the fast one. First decide which option leaves the repository
   correct and complete, then state its cost. Another CI run, another `ACK` or more agent work is not
-  a reason to choose a lesser option or to defer work that belongs in the current change. Only real
-  urgency, such as a security patch, justifies a shortcut: say so, and record what is left to do.
-  Recorded decisions that already weigh this cost, such as optional rebases, still stand.
+  a reason to choose a lesser option or to defer work that belongs in the current change. Decisions
+  the maintainer has recorded that already weigh this cost, such as making rebases optional, still
+  stand. Only real urgency, such as a security patch, justifies a shortcut: say so, and record what
+  is left to do.
 - Before starting a task or process that has no documented repository workflow and no verified
   repository precedent, stop after read-only investigation, identify the gap, and ask the
   maintainer for explicit approval of the proposed process. Do not create a branch, edit files,
