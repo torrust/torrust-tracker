@@ -106,11 +106,11 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 | F36 | review-finding:pr-3276-f36 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F37 | review-finding:pr-3276-f37 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F38 | review-finding:pr-3276-f38 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | RESOLVED |
-| F39 | review-finding:pr-3276-f39 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
-| F40 | review-finding:pr-3276-f40 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F41 | review-finding:pr-3276-f41 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
-| F42 | review-finding:pr-3276-f42 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
-| F43 | review-finding:pr-3276-f43 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | OPEN |
+| F39 | review-finding:pr-3276-f39 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F40 | review-finding:pr-3276-f40 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F41 | review-finding:pr-3276-f41 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F42 | review-finding:pr-3276-f42 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F43 | review-finding:pr-3276-f43 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -619,7 +619,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'database_failure.rs' docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md` finds the strategy.
 - Resolution reference: docs(issues): [#1166] fix the findings of review round 8 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5021224540
 
 ### F40 - The EPIC still says that SI-3 is independent of SI-2
 
@@ -632,7 +632,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -c 'Independent of SI-2' docs/issues/drafts/request-log-levels/EPIC.md` prints 0.
 - Resolution reference: docs(issues): [#1166] fix the findings of review round 8 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5021224962
 
 ### F41 - Two risks say that every timeout is at DEBUG
 
@@ -645,7 +645,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'among the access lines' docs/issues/drafts/request-log-levels/EPIC.md docs/issues/drafts/repeated-request-timeout-warning/ISSUE.md` finds both.
 - Resolution reference: docs(issues): [#1166] fix the findings of review round 8 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5021225373
 
 ### F42 - The warning names only the service
 
@@ -658,7 +658,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'service_binding' docs/issues/drafts/repeated-request-timeout-warning/ISSUE.md` finds them.
 - Resolution reference: docs(issues): [#1166] fix the findings of review round 8 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5021225777
 
 ### F43 - Nothing notices the end of the condition on an idle server
 
@@ -671,4 +671,4 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Current-tree verification: `grep -n 'timer or a task' docs/issues/drafts/repeated-request-timeout-warning/ISSUE.md` finds the scope item.
 - Resolution reference: docs(issues): [#1166] fix the findings of review round 8 of PR 3276
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5021226198
