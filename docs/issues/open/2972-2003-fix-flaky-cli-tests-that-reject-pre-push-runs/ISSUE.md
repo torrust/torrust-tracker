@@ -9,7 +9,7 @@ github-issue: 2972
 spec-path: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
 branch: "2972-fix-flaky-cli-tests-that-reject-pre-push-runs"
 related-pr: null
-last-updated-utc: "2026-12-22 20:59"
+last-updated-utc: "2026-12-22 21:27"
 semantic-links:
   skill-links:
     - create-issue
@@ -391,9 +391,11 @@ does nothing, such a loop still passes about 1 time in 1,100. With the rates of 
 | `shipped-features-check` | F2: 1 of 471         | 3,300                |
 | `clippy-allow-reasons`   | 4 of 6,031           | 10,600               |
 
-At the recorded pace these take from about 10 minutes to about an hour. The rates rest on few failures,
-so when T3, T6 and T9 give new ones, the numbers are calculated again from all recorded rounds before
-the fix, and written down before the loop starts. F1 has no rate of its own; it shares the binary, the
+At the recorded pace these take from about 10 minutes to about an hour. The rates of F2 and F3 rest on
+one failure each and can be far off. For that reason the loops before the fix (T3, T6 and T9) also run
+to the numbers of this table, in every case, also when `Text file busy` appears early; one run covers
+the three tasks. The numbers for the loop after the fix are then calculated again from all recorded
+rounds before the fix, and written down before that loop starts. F1 has no rate of its own; it shares the binary, the
 fixture and the loop of F3.
 
 When the cause is at a seam that a unit test can reach (for example the helper that creates a
@@ -503,6 +505,7 @@ GPG.
 - 2026-12-22 19:01 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the review of `da2ce7` on PR #3332. Added `manual-verification-evidence.md` with the probe sources; F4 is reproduced in the unchanged test binary. Corrected what the recorded failures prove for H1, the reason and the deadline of D5, and the plan (T18, T19, commit points). Named the short time budgets as a cause that this issue does not remove.
 - 2026-12-22 20:21 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the second review of `da2ce7` on PR #3332. Kept the reproduction loop as `evidence/loop.sh` and ran it: F4 failed again and F3 failed for the first time in a loop. T12 is done. The loop after a fix now needs three times the rounds. D5 applies in every case, and the points added after the maintainer's answer are listed under "Decisions".
 - 2026-12-22 20:59 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the third review of `da2ce7` on PR #3332 and rebased on `develop`. `evidence/loop.sh` now counts only failed tests; in the run that checked it, F2 failed for the first time in a loop, so F2, F3 and F4 are reproduced. The length of each loop follows from its failure rate, "The cause is not shown" has a minimum effort and no longer closes F2 and F3, and M1 to M4 use one loop.
+- 2026-12-22 21:27 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the fourth review of `da2ce7` on PR #3332: the loops before the fix also run to the full length, and `evidence/loop.sh` counts a failed round only with the result line of the test harness.
 
 ## Acceptance Criteria
 
