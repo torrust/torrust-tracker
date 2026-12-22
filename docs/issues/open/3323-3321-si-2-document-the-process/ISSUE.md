@@ -9,7 +9,7 @@ github-issue: 3323
 spec-path: docs/issues/open/3323-3321-si-2-document-the-process/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-22 20:03"
+last-updated-utc: "2026-12-22 20:04"
 semantic-links:
   skill-links:
     - create-issue
@@ -77,7 +77,7 @@ For each step the document says who does it, what must be true before it starts,
 4. **Open the private fork and its pull request.** The maintainer creates the fork, pushes the contributor's branch and opens the pull request. An external-contributor account is not invited, with the reason. The branch is rebased onto the current `develop` first, and the checks are repeated on the result.
 5. **Review privately.** Who is invited, how the contributor receives the findings and answers them, and how the review and the maintainer's approval of one exact commit are recorded outside the fork.
 6. **Check on other platforms.** When local checks are not enough, use a private repository that the maintainer creates or approves. What to run there, which triggered workflows to cancel, the cost of hosted minutes, and which log lines to keep before it is deleted.
-7. **Choose the disclosure path.** The existing paths, plus the public pull request merged at once. For each: when it fits, how long the fix is public before users are told, and who decides.
+7. **Choose the disclosure path.** The existing paths, plus the public pull request merged at once. For each: when it fits, how long the fix is public before users are told, and who decides. For an exploitable finding that becomes public before a release, the step also says how the reporter is told and can object.
 8. **Merge.** The result of SI-1. Until it exists, the fallback, under the conditions of Q4: when everything is ready, including the advisory text, the contributor opens the public pull request, the maintainer merges it with the normal merge tool, and publication follows. Public CI runs on the fix for the first time on that pull request, so the fix is public while the checks run. The step says which checks to wait for, and what to check on `develop` afterwards.
 9. **Publish.** With a release: the patched version. Without one, under the conditions of Q4: the patched version stays empty and the description names the fixing commit on `develop`. The document states the cost of the second: Dependabot may alert users who have no fixed version to move to. Credit and CVE follow the existing rules. Publication deletes the private fork, so a checklist of what to save comes before it.
 10. **Close out.** The handled-report record, the specification moved to its final place without confidentiality notes, the test repository deleted, the reporter told, and the lessons brought back to the document.
@@ -103,6 +103,8 @@ The maintainer accepted the proposal for the fourth question on 2026-12-22, in t
 The rule in `docs/security/vulnerability-remediation.md` is rewritten in T3, in the same pull request as steps 7 to 9, so that the document never states both. Until that pull request is merged, the document still states the old rule, and a case that arrives earlier follows Q4, which needs the maintainer's decision for that case anyway.
 
 The existing rule also has two conditions for a public pull request as disclosure: the maintainers judge the added risk negligible, and the reporter agrees. For an exploitable finding under Q4, the maintainer's decision for the case replaces the first one, which such a finding cannot meet. The reporter is told beforehand and can object, but their agreement is not required (maintainer decision, 2026-12-22, in the authoring session). Both conditions stay as they are for a low-severity hardening gap with no demonstrated exploit. T3 writes the rule this way.
+
+How the reporter objects (maintainer decision, 2026-12-22, in the authoring session): the maintainer who owns the case tells the reporter before publishing and names a time to answer, set for the case. The maintainer weighs an objection and decides. The objection and the answer to it are recorded in the private case record before publishing.
 
 ## Architectural Decisions
 
@@ -176,6 +178,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 18:48 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of da2ce7 on pull request #3324: T3 owns the ADR for the change of the disclosure rule decided in Q4.
 - 2026-12-22 20:02 UTC - Claude Code (Claude Fable 5.2) - Processed the fourth review of CodeRabbit on pull request #3324: the two conditions of the existing rule stay for a low-severity hardening gap with no demonstrated exploit, the words of the document.
 - 2026-12-22 20:03 UTC - Claude Code (Claude Fable 5.2) - Processed the fourth reviews of CodeRabbit and da2ce7 on pull request #3324: the confidentiality boundary is the second rule that Q4 changes, T3 rewrites it, and the ADR covers the reporter's part.
+- 2026-12-22 20:04 UTC - Claude Code (Claude Fable 5.2) - Processed the fourth review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-22, given in the authoring session, on how a reporter objects: the maintainer who owns the case tells the reporter and names a time to answer, weighs an objection and decides, and records both in the private case record before publishing. Step 7 and the new AC8 carry it.
 
 ## Acceptance Criteria
 
@@ -186,6 +189,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [ ] AC5: `SECURITY.md` names exactly the channels that are open, and the root `AGENTS.md` does not contradict it.
 - [ ] AC6: No step is described in two places; other documents and the skill link to it.
 - [ ] AC7: No changed file names or hints at a specific advisory, or refers to a personal environment.
+- [ ] AC8: The document says how the reporter is told and can object before an exploitable finding becomes public without their agreement, and which reports that rule covers.
 - [ ] `linter all` exits with code `0`
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
@@ -218,6 +222,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | AC5 | TODO | Diff and the repository's setting |
 | AC6 | TODO | Search for the step names and the reporting channels across `docs/`, `.claude/skills/`, `SECURITY.md` and the root `AGENTS.md` |
 | AC7 | TODO | Read of the full diff |
+| AC8 | TODO | Diff and M1 |
 
 ## Risks and Trade-offs
 
