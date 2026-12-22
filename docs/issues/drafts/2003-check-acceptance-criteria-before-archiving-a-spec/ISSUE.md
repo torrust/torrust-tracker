@@ -39,7 +39,8 @@ semantic-links:
 
 **Parent EPIC:** #2003 - Overhaul: Automation Tools and AI Agent Guardrails. The maintainer asked
 on 2026-12-14 for a guard for this gap and approved drafting this specification as a subissue
-of #2003.
+of #2003. Both were given in working sessions with AI assistants, not in a GitHub comment: the
+request in the session that worked on #3175, the approval in the session that wrote this draft.
 
 ## Goal
 
@@ -64,7 +65,8 @@ At that commit the archived folder has no `agent-replies/` folder and no
 PR #3271 (merge commit `7a97efbe8`) recorded the task review in
 `agent-replies/task-reviewer-pr3248-r1.json` and ticked the criteria and checkpoints.
 
-The maintainer's words of 2026-12-14, said while the #3175 case was handled: "We should avoid that to
+The maintainer's words of 2026-12-14, said in a working session with the AI assistant that
+worked on #3175, not in a GitHub comment: "We should avoid that to
 happen in the future. For example, before opening a PR we should check if acceptance criteria has
 been ticked."
 
