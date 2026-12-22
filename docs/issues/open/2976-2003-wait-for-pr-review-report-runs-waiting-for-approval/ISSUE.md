@@ -9,7 +9,7 @@ github-issue: 2976
 spec-path: docs/issues/open/2976-2003-wait-for-pr-review-report-runs-waiting-for-approval/ISSUE.md
 branch: "2976-wait-for-pr-review-report-runs-waiting-for-approval"
 related-pr: null
-last-updated-utc: "2026-12-22 20:36"
+last-updated-utc: "2026-12-22 21:07"
 semantic-links:
   skill-links:
     - create-issue
@@ -57,7 +57,7 @@ The GitHub issue was filed on 2026-11-19 from session notes, without a specifica
 
 ### Issue #3137 changes the same behavior
 
-Issue #3137 is open and planned. Its specification is `docs/issues/closed/3137-do-not-block-on-workflow-run-approval/ISSUE.md`. It is not implemented yet. It changes the shell loop and the text of both skills:
+Issue #3137 is done: pull request #3298 implemented it and was merged on 2026-12-22. When this specification was written, the issue was open and planned. Its specification is `docs/issues/closed/3137-do-not-block-on-workflow-run-approval/ISSUE.md`. It changed the shell loop and the text of both skills:
 
 - The loop waits a grace time (variable `grace`), then ends once per head commit so the agent can tell the contributor.
 - Started again with that head commit in the variable `noted`, the loop no longer ends for the approval of that commit. It waits until the workflow checks finish.
