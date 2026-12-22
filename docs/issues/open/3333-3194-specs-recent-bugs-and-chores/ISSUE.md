@@ -38,8 +38,11 @@ The EPIC lists eight issues for this batch. #2986 and #3095 gained a folder in `
 (`2986-2392-replace-testenv-listener-start-sleep` and `3095-peerkey-expiry-by-construction`), so they are skipped and no
 duplicate is written; their content is not reviewed here.
 
-**Maintainer decision on #2941 (2026-12-22):** #2941 is included in this batch and not deferred, on condition that its
-spec is only a copy of the issue body. Its issue body says the specification is written with the implementation pull
+**Maintainer decision on #2941 (2026-12-22, given in the coordinator session of EPIC #3194 and relayed by it to this
+session):** #2941 is included in this batch and not deferred, on condition that its
+spec is only a copy of the issue body. His words: "I think we can include that issue in the batch and not defer the batch
+2, as long as the issue spec for 2941 is only copying from the issue body? We can then modify the text to say the issue
+specs has already been included." Its issue body says the specification is written with the implementation pull
 request; that sentence is stale once this batch merges. The AC1 exception of the EPIC for a deferred #2941 does not
 apply to this batch.
 
