@@ -9,7 +9,7 @@ github-issue: 3322
 spec-path: docs/issues/open/3322-3321-si-1-merge-private-fork-with-rulesets/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-22 18:46"
+last-updated-utc: "2026-12-22 20:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -130,8 +130,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | TODO | Prepare the experiment | Ruleset definitions copied from the live ones, with their differences listed; the exact commands; the observation sheet. The maintainer approves it before anything is created |
-| T2 | TODO | Create the repository and run E1 and E2 | If E1 shows no button without any ruleset, stop: no later scenario can then name a ruleset as the cause, and the evidence records it. A difference that can be removed in the test repository is removed, and E2 is repeated. Done when E2 reproduces the warning, or the difference is explained and cannot be removed. Depends on T1 |
-| T3 | TODO | Run E3 to E8 | Every scenario has a reading, or a reason why it was not needed. If T2 stopped after E1, or E2 never reproduced the block, E3 to E8 are not run and are recorded as not needed. Depends on T2 |
+| T2 | TODO | Create the repository and run E1 and E2 | If E1 shows no button without any ruleset, stop: no later scenario can then name a ruleset as the cause. The evidence records the result, T2 is set to `BLOCKED`, AC1 and AC2 stay open with that reason, and the maintainer decides how the issue goes on. A difference that can be removed in the test repository is removed, and E2 is repeated. Done when E2 reproduces the warning, or the difference is explained and cannot be removed. Depends on T1 |
+| T3 | TODO | Run E3 to E8 | Every scenario has a reading, or a reason why it was not needed. If T2 stopped after E1, T3 waits for the maintainer's decision. If E2 never reproduced the block, E3 to E8 are not run and are recorded as not needed. Depends on T2 |
 | T4 | TODO | Write the evidence | `manual-verification-evidence.md` with facts separated from conclusions. Depends on T3 |
 | T5 | TODO | Write the ADR | The options with the measured costs. The maintainer chooses. Depends on T4 |
 | T6 | TODO | Update `docs/github-rulesets.md` | The policy covers bypass actors, and names the decision. Depends on T5 |
@@ -181,6 +181,7 @@ T2, T3 and T8 change nothing in this repository.
 - 2026-12-22 18:00 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of CodeRabbit on pull request #3324: T2 and T3 say what happens when E2 does not reproduce the block.
 - 2026-12-22 18:46 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of da2ce7 on pull request #3324: T2 stops when E1 shows no button, and E8 is read when 87085 blocks alone or together with other rulesets.
 - 2026-12-22 18:46 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of da2ce7 on pull request #3324: AC2 speaks of the tested bypasses, because the configuration without rulesets may allow the merge.
+- 2026-12-22 20:03 UTC - Claude Code (Claude Fable 5.2) - Processed the fourth review of CodeRabbit on pull request #3324: a stop after E1 sets T2 to `BLOCKED`, leaves AC1 and AC2 open with that reason, and goes to the maintainer.
 
 ## Acceptance Criteria
 
