@@ -52,7 +52,7 @@ thiserror = "2.0.12"
 
 [dev-dependencies]
 rand = "0.10"
-serde_bencode = "0"
+serde_bencode = "0.2.5"
 serde_bytes = "0"
 rustls = { version = "0.23", default-features = false, features = [ "ring" ] }
 sqlx = { version = "0.8", features = [ "runtime-tokio-native-tls", "sqlite" ] }

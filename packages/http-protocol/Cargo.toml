@@ -25,7 +25,7 @@ hex = "0"
 multimap = "0"
 percent-encoding = "2"
 serde = { version = "1", features = [ "derive" ] }
-serde_bencode = "0"
+serde_bencode = "0.2.5"
 serde_bytes = "0"
 thiserror = "2"
 torrust-clock = "3.0.0"
