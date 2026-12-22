@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
-last-updated-utc: "2026-12-22 20:21"
+last-updated-utc: "2026-12-22 20:59"
 ---
 
 # Manual Verification Evidence
@@ -23,11 +23,11 @@ when they are.
 | ID  | Outcome          | Basis                                                                                                       |
 | --- | ---------------- | ----------------------------------------------------------------------------------------------------------- |
 | F1  | Trigger only     | R1: the fake command failed to start in another test of the binary. F1 itself did not fail.                 |
-| F2  | Infeasible so far | R1: 324 rounds with no failure. Substitute evidence: the recorded pre-push failure and R2.                  |
+| F2  | Reproduced       | R1, fourth run: F2 failed in 1 of 147 rounds, with the assertion of its recorded pre-push failure.          |
 | F3  | Reproduced       | R1, third run: F3 failed in 1 of 28 rounds, with the output of its recorded pre-push failure.               |
-| F4  | Reproduced       | R1: 4 of 4,186 rounds failed, three of them with the `git` error "File exists". F4 itself failed in two rounds. |
+| F4  | Reproduced       | R1: 4 of 6,031 rounds failed, three of them with the `git` error "File exists". F4 itself failed in two rounds. |
 
-What prevents a full observation for F1, and hides the reason of the F3 failure: the tests do not print the diagnostics of the tool, so
+What prevents a full observation for F1, and hides the reason of the F2 and F3 failures: the tests do not print the diagnostics of the tool, so
 the reason why the command did not start is lost. Task T18 adds that output, and T3, T6 and T9 then
 repeat the attempts.
 
@@ -108,6 +108,31 @@ thread 'it_should_report_the_command_in_wait_started_and_the_login_in_gh_identit
   left: Null
  right: "some-account"
 ```
+
+In that run the script counted every exit status other than 0 as a failed round. The panics above show
+that each counted round was a failed test. The script now counts only exit status 101, stops a loop on
+any other result, and ends the loops when it is interrupted. This was checked with stand-in binaries
+that pass, fail, do not exist, run no test, exit 3 and kill their loop, and with a `TERM` signal.
+
+Fourth run, with the changed script and the same command for 60 seconds, 2026-12-22 20:58 UTC (load
+average 4 before the start). The failure is F2:
+
+```text
+clippy-allow-reasons: rounds=1845 failed=0
+shipped-features-check: rounds=147 failed=1
+wait-for-pr-review: rounds=19 failed=0
+--- round 44
+thread 'it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output' panicked at contrib/dev-tools/checks/shipped-features-check/tests/cli.rs:226:5:
+assertion failed: records[0]["message"].as_str().unwrap().contains("`b`")
+```
+
+Totals of the four runs:
+
+| Test binary              | Rounds | Failed | Failures by test                                      |
+| ------------------------ | ------ | ------ | --------------------------------------------------- |
+| `wait-for-pr-review`     | 105    | 3      | F3 once, two other tests once each (`gh_unavailable`) |
+| `shipped-features-check` | 471    | 1      | F2 once                                             |
+| `clippy-allow-reasons`   | 6,031  | 4      | F4 twice, another test three times                  |
 
 ### R2 - Probe: starting a script that was just written
 

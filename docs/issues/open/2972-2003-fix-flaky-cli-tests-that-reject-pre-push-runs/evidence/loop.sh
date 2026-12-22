@@ -2,6 +2,10 @@
 # Repeats the `cli` test binary of each package for a number of seconds, all packages at the same
 # time, so that the loops load each other. Counts the rounds that fail and prints their panics.
 #
+# A round fails only when the test harness reports failed tests (exit status 101). Any other result,
+# for example a binary that does not start or runs no test, ends that loop without a count, and the
+# script exits 1. An interrupt ends all loops; a round that is running then ends by itself.
+#
 # Usage, from the repository root: bash loop.sh <seconds> <empty output directory> <package>...
 set -euo pipefail
 
@@ -17,13 +21,23 @@ locate() {
 }
 
 repeat() {
-    local package=$1 binary=$2 directory=$3 rounds=0 failed=0
+    local package=$1 binary=$2 directory=$3 rounds=0 failed=0 status
     local end=$((SECONDS + seconds))
     cd "$directory"
     : >"$output/$package.failures"
     while [ "$SECONDS" -lt "$end" ]; do
         rounds=$((rounds + 1))
-        if ! "$binary" --test-threads=64 >"$output/$package.last" 2>&1; then
+        status=0
+        "$binary" --test-threads=64 >"$output/$package.last" 2>&1 || status=$?
+        if [ "$status" -eq 0 ]; then
+            if ! grep -qE '^test result: ok\. [1-9]' "$output/$package.last"; then
+                echo "$package: round $rounds ran no test, loop stopped" >&2
+                return 1
+            fi
+        elif [ "$status" -ne 101 ]; then
+            echo "$package: round $rounds ended with exit status $status, loop stopped" >&2
+            return 1
+        else
             failed=$((failed + 1))
             {
                 echo "--- round $rounds"
@@ -40,11 +54,18 @@ declare -A located
 for package in "$@"; do
     located[$package]=$(locate "$package")
 done
+loops=()
+trap 'kill "${loops[@]}" 2>/dev/null; echo "interrupted" >&2; exit 130' INT TERM
 for package in "$@"; do
     IFS=$'\t' read -r binary directory <<<"${located[$package]}"
     repeat "$package" "$binary" "$directory" &
+    loops+=("$!")
 done
-wait
+result=0
+for loop in "${loops[@]}"; do
+    wait "$loop" || result=1
+done
 for package in "$@"; do
     cat "$output/$package.failures"
 done
+exit "$result"
