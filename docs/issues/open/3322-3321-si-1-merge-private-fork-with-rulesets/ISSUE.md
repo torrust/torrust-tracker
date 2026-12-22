@@ -9,7 +9,7 @@ github-issue: 3322
 spec-path: docs/issues/open/3322-3321-si-1-merge-private-fork-with-rulesets/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-22 18:00"
+last-updated-utc: "2026-12-22 18:46"
 semantic-links:
   skill-links:
     - create-issue
@@ -85,11 +85,11 @@ The two user reports suggest that GitHub performs the merge as a push to the bra
 | E5 | All three | Pull requests only | Is this narrower bypass enough? |
 | E6 | All three | Always | Does the reported workaround work here? |
 | E7 | All three | The narrowest tested mode that worked, on every ruleset that blocks alone in E3 and on one member of each pair that blocks in E4, trying each member. If nothing smaller than all three blocks, on one ruleset at a time first | What is the smallest bypass? |
-| E8 | 87085 split by rule, only if E3 shows that it blocks | The narrowest tested mode that worked, on one rule at a time | Is one rule the cause, so that the others can stay without a bypass? |
+| E8 | 87085 split by rule, only if it blocks, alone or together with other rulesets | The narrowest tested mode that worked, on one rule at a time | Is one rule the cause, so that the others can stay without a bypass? |
 
 If GitHub offers another bypass mode when the experiment runs, add it as a scenario next to E5. E7 and E8 choose among every mode tested, not only those of E5 and E6.
 
-If no tested mode shows the button, no bypass mode qualifies. E7 is then skipped, and the evidence records that no tested bypass works. If E3 shows that 87085 blocks, E8 is still read, without a bypass: one rule of 87085 is removed at a time, because option D needs to know whether a single rule is the cause.
+If no tested mode shows the button, no bypass mode qualifies. E7 is then skipped, and the evidence records that no tested bypass works. If 87085 blocks, alone or together with other rulesets, E8 is still read, without a bypass and with those other rulesets active: one rule of 87085 is removed at a time, because option D needs to know whether a single rule is the cause.
 
 The applied rules of a branch do not show a bypass, and E5 to E7 differ only in it, so a reading without the bypass lists is not evidence.
 
@@ -130,8 +130,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | TODO | Prepare the experiment | Ruleset definitions copied from the live ones, with their differences listed; the exact commands; the observation sheet. The maintainer approves it before anything is created |
-| T2 | TODO | Create the repository and run E1 and E2 | A difference that can be removed in the test repository is removed, and E2 is repeated. Done when E2 reproduces the warning, or the difference is explained and cannot be removed. Depends on T1 |
-| T3 | TODO | Run E3 to E8 | Every scenario has a reading, or a reason why it was not needed. If E2 never reproduced the block, E3 to E8 are not run and are recorded as not needed. Depends on T2 |
+| T2 | TODO | Create the repository and run E1 and E2 | If E1 shows no button without any ruleset, stop: no later scenario can then name a ruleset as the cause, and the evidence records it. A difference that can be removed in the test repository is removed, and E2 is repeated. Done when E2 reproduces the warning, or the difference is explained and cannot be removed. Depends on T1 |
+| T3 | TODO | Run E3 to E8 | Every scenario has a reading, or a reason why it was not needed. If T2 stopped after E1, or E2 never reproduced the block, E3 to E8 are not run and are recorded as not needed. Depends on T2 |
 | T4 | TODO | Write the evidence | `manual-verification-evidence.md` with facts separated from conclusions. Depends on T3 |
 | T5 | TODO | Write the ADR | The options with the measured costs. The maintainer chooses. Depends on T4 |
 | T6 | TODO | Update `docs/github-rulesets.md` | The policy covers bypass actors, and names the decision. Depends on T5 |
@@ -179,6 +179,7 @@ T2, T3 and T8 change nothing in this repository.
 - 2026-12-22 17:59 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of CodeRabbit on pull request #3324: E7 and E8 choose among every bypass mode tested, including one added next to E5.
 - 2026-12-22 17:59 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of CodeRabbit on pull request #3324: when no bypass mode works, E8 is read only if E3 shows that 87085 blocks, as its row says.
 - 2026-12-22 18:00 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of CodeRabbit on pull request #3324: T2 and T3 say what happens when E2 does not reproduce the block.
+- 2026-12-22 18:46 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of da2ce7 on pull request #3324: T2 stops when E1 shows no button, and E8 is read when 87085 blocks alone or together with other rulesets.
 
 ## Acceptance Criteria
 
