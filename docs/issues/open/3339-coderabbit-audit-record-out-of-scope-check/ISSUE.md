@@ -9,7 +9,7 @@ github-issue: 3339
 spec-path: docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md
 branch: "3339-coderabbit-audit-record-out-of-scope-check"
 related-pr: null
-last-updated-utc: "2026-12-22 21:00"
+last-updated-utc: "2026-12-22 21:29"
 semantic-links:
   skill-links:
     - create-issue
@@ -172,7 +172,7 @@ no issue ever covers it. This is a requirement for that project, not work of thi
 ### In Scope
 
 - Document the proposed sentence in the `process-pr-review` skill, at the point where it creates the audit record: the author edits the pull request description before pushing the record, so the next run sees both. `open-pull-request` is not the owner: no pull request opens with a record, and it forbids describing changes that are not in the diff.
-- Try the sentence as "How the trial is counted" says and record the outcome. On a failure, remove the sentence from the skill again and keep Option A.
+- Try the sentence as "How the trial is counted" says and record the outcome. At the end, remove from the skill what T2 names; on a failure, that includes the sentence, and Option A stays.
 
 ### Out of Scope
 
@@ -206,14 +206,14 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | DONE | Add the sentence to `process-pr-review` | The sentence, and when to add it: after creating the record, before pushing it. |
-| T2 | TODO | Use it on later pull requests that get an audit record and record each outcome | One evidence entry per run, counted as "How the trial is counted" says; stop at three passes or the first failure. On a failure, remove the sentence from `process-pr-review` and record that Option A stays. |
+| T2 | TODO | Use it on later pull requests that get an audit record and record each outcome | One evidence entry per run, counted as "How the trial is counted" says; stop at three passes or the first failure. At the end, remove the trial paragraph and its checklist item from `process-pr-review`. On a failure, also remove the sentence, the text about when to add it and its checklist item, and record that Option A stays. In both cases keep the instruction to keep the file and answer `NO_ACTION`, without its part about the sentence after a failure. |
 
 ## Commit Points
 
 | Task | Coherent change set | Commit policy |
 | --- | --- | --- |
 | T1 | The skill text. | Commit after `linter all`, GPG-signed. |
-| T2 | The evidence of each run in `manual-verification-evidence.md` and, on a failure, the removal of the sentence. | Commit with the progress-log entry on a branch of this issue, never on the pull request under test: the evidence file is outside the issue linked there and could itself fail the check. |
+| T2 | The evidence of each run in `manual-verification-evidence.md` and the removal from `process-pr-review` that T2 describes. | Commit with the progress-log entry on a branch of this issue, never on the pull request under test: the evidence file is outside the issue linked there and could itself fail the check. |
 
 ## Progress Tracking
 
@@ -241,11 +241,12 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 20:28 UTC - Claude Code (Opus 5.6) - The draft merged with pull request 3305. The maintainer confirmed the counting rules and the start of the implementation in the session chat (decision 6). Created issue #3339 and moved the spec to `docs/issues/open/`.
 - 2026-12-22 20:29 UTC - Claude Code (Opus 5.6) - T1: added the sentence to `process-pr-review` (version 1.14), after the creation of the record and before its push, with an item in the completion checklist. T2 starts when T1 merges.
 - 2026-12-22 21:00 UTC - Claude Code (Opus 5.6) - Review 6468313403 of PR 3340: `process-pr-review` now says which description gets the sentence, what to do when the record is already pushed or is flagged anyway, and who saves the evidence of a run (a comment on issue #3339, which T2 copies into the evidence file). Updated the stale-text section, which described the skill before T1.
+- 2026-12-22 21:29 UTC - Claude Code (Opus 5.6) - Review 6468743906 of PR 3340: the flag rule of `process-pr-review` covers a description with and without the sentence and only a failed check; the agent reads the summary comment to find passing runs, and a comment on issue #3339 announces the end of the trial. T2 now names what is removed from the skill at the end and what stays.
 
 ## Acceptance Criteria
 
 - [ ] AC1: T1 added the sentence to `process-pr-review`, with the instruction to add it to the description before pushing the audit record.
-- [ ] AC2: The outcome is recorded, counted as "How the trial is counted" says: "not flagged in three runs", or, at the first failure, the sentence is removed from `process-pr-review` and the issue records that Option A stays.
+- [ ] AC2: The outcome is recorded, counted as "How the trial is counted" says: "not flagged in three runs", or, at the first failure, the sentence is removed from `process-pr-review` as T2 says and the issue records that Option A stays.
 - [ ] `linter all` exits with code `0`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
@@ -306,7 +307,7 @@ An agent never triggers a CodeRabbit review (ADR 20261124182709); the scenario r
 
 - The sentence may not silence the check; Option A is the accepted fallback.
 - CodeRabbit may skip a review on the free limit, so M1 can stay inconclusive for several pull requests.
-- CodeRabbit may be replaced before the sentence proves anything; then the sentence is removed from `process-pr-review`, and the requirement for the future review agent is the only lasting result.
+- CodeRabbit may be replaced before the sentence proves anything; then everything T1 added to `process-pr-review` is removed, and the requirement for the future review agent is the only lasting result.
 
 ## Implementation Completion Review
 
