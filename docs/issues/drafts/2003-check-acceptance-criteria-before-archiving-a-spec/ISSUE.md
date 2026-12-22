@@ -59,8 +59,10 @@ criterion unticked. The work was done and merged in PR #3232 and PR #3248. Measu
   implementation completion review recorded" and "Reviewer validated acceptance criteria and
   updated checkboxes".
 
-The archived folder has no `agent-replies/` folder and no `agent-review-reports.md`, so no task
-review is recorded for the issue.
+At that commit the archived folder has no `agent-replies/` folder and no
+`agent-review-reports.md`, so no task review is recorded for the issue. The repair landed later:
+PR #3271 (merge commit `7a97efbe8`) recorded the task review in
+`agent-replies/task-reviewer-pr3248-r1.json` and ticked the criteria and checkpoints.
 
 The maintainer's words, relayed by the #3175 session on 2026-12-14: "We should avoid that to
 happen in the future. For example, before opening a PR we should check if acceptance criteria has
@@ -101,7 +103,7 @@ agent remembering it. The EPIC's first design principle is to maximize determini
 
 ### Out of Scope
 
-- Repairing the specification of #3175: its own session does that.
+- Repairing the specification of #3175: PR #3271 did that.
 - Cleaning the specifications already in `docs/issues/closed/` (decision D5).
 - Checking that the evidence behind a ticked box is true. That stays the task reviewer's
   judgement; the check only refuses the unreviewed state.
