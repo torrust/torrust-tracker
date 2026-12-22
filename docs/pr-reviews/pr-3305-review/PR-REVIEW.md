@@ -56,11 +56,11 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 | F8 | review-finding:pr-3305-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3305-f9 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3305-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
-| F11 | review-finding:pr-3305-f11 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F12 | review-finding:pr-3305-f12 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | OPEN |
-| F13 | review-finding:pr-3305-f13 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F14 | review-finding:pr-3305-f14 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F15 | review-finding:pr-3305-f15 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F11 | review-finding:pr-3305-f11 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3305-f12 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3305-f13 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3305-f14 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3305-f15 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -205,7 +205,7 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 - Current-tree verification: Read item 4 of the Decisions section and the progress-log entry that starts with "Correction of the entry of 17:51 UTC".
 - Resolution reference: `docs(issues): say that the success rule is part of the decision of 2026-12-22`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022250421
 
 ### F12 - Three passes are likely even if the sentence does nothing
 
@@ -218,7 +218,7 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 - Current-tree verification: Read the last item of "How the trial is counted" and AC2.
 - Resolution reference: `docs(issues): define how the trial is counted and remove the sentence when it fails`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022250835
 
 ### F13 - Nothing removes the sentence if the trial fails
 
@@ -231,7 +231,7 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 - Current-tree verification: `grep -c 'nothing to remove' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `0`; T2, AC2 and the last risk name the removal.
 - Resolution reference: `docs(issues): define how the trial is counted and remove the sentence when it fails`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022251319
 
 ### F14 - The commit point of T2 leaves out the evidence file and where it is committed
 
@@ -244,7 +244,7 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 - Current-tree verification: Read the T2 row of the Commit Points table.
 - Resolution reference: `docs(issues): name the evidence file and its branch in the commit point of the trial`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022251779
 
 ### F15 - A run and a failed run are not defined the same way everywhere
 
@@ -254,16 +254,17 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022143806
 - Concern: The text does not settle whether one pull request can give several runs, whether a linked issue is needed, whether PR 3305 counts, which failure ends the trial, or what to quote for a pass.
 - Solution: "How the trial is counted", below M1, defines a run (at most one for each pull request, with a linked issue, after T1 merges, so PR 3305 does not count), a failure (the check fails and names the audit record) and the evidence of a pass. The scope, T2, AC2 and M1 point to it.
-- Current-tree verification: `grep -c 'How the trial is counted' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `6`.
+- Current-tree verification: `grep -c 'How the trial is counted' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `5`.
 - Resolution reference: `docs(issues): define how the trial is counted and remove the sentence when it fails`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022252240
 
 ## Processing Log
 
 - 2026-12-22 17:56 UTC - Started audit. Claude Code (Opus 5.6). Round 1: review 6388660976, findings F1 to F10, all valid; the fixes are committed and not yet pushed.
 - 2026-12-22 18:01 UTC - Claude Code (Opus 5.6). The round 1 fixes are pushed and the pull request description is edited (F8). Replied on the ten threads, resolved them and recorded the reply URLs. Corrected the verification command of F9, which the installed `grep` rejected.
 - 2026-12-22 18:45 UTC - Claude Code (Opus 5.6). Round 2: review 6466300708, findings F11 to F15, all valid; the fixes are committed and not yet pushed.
+- 2026-12-22 18:49 UTC - Claude Code (Opus 5.6). The round 2 fixes are pushed and the success rule in the pull request description is updated. Replied on the five threads, resolved them and recorded the reply URLs. Corrected the count in the verification of F15.
 
 ## Completion Rules
 
