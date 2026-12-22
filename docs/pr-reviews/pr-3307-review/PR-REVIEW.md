@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, an approval at the head it reviewed. The review body has no separate request.
+F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, and F7 to F10 from the inline threads of review 6467147272 by `da2ce7`; both are approvals at the head they reviewed. Neither body has a separate request.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -56,6 +56,10 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, an appro
 | F4 | review-finding:pr-3307-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3307-f5 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3307-f6 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3307-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3307-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F9 | review-finding:pr-3307-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F10 | review-finding:pr-3307-f10 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -137,10 +141,63 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, an appro
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5022479245
 
+### F7 - The description says the audit excluded both tools, but it lists only one
+
+- PR number: 3307
+- Source review ID: 6467147272
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5022844187
+- Concern: The pull request description said both developer tools stay out "as the #2394 audit decided", but the inventory excludes only `check-qbittorrent-e2e-compose.sh`; the merge tool copies the description into the merge commit.
+- Solution: Edited the description: the compose check stays out as the audit decided, and `run-testing-baseline.sh`, which the audit does not list, and the other tools stay out as tools of the same kind, at the maintainer's decision of 2026-12-22. The question he answered named both scripts, so a dated #2396 log entry now records the decision for the second as well.
+- Current-tree verification: Read the pull request description through the API after the edit, and the newest Progress Log entry of the #2396 spec.
+- Resolution reference: pending
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F8 - More than two developer tools use a fixed tag
+
+- PR number: 3307
+- Source review ID: 6467147272
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5022844204
+- Concern: "Two developer tools" read as the full list, but `run-container-baseline.sh`, `docker-build.sh` and `docker-run-local.sh` also use fixed tags.
+- Solution: The background now calls the two tools examples and names the other three with their tags.
+- Current-tree verification: Searched the three scripts for their tags: `torrust-tracker:local` in the container baseline and `torrust-tracker:release` in the other two; read the background paragraph of the #2396 spec.
+- Resolution reference: docs(issues): [#2392] address the second review of the EPIC sync
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F9 - Order 14 can also fail in two other workflows
+
+- PR number: 3307
+- Source review ID: 6467147272
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5022844217
+- Concern: The order 14 paragraph named only the pre-push hook and `testing.yaml`, while `deployment.yaml` runs the same `cargo test` on release branches and `coverage.yaml` runs `cargo llvm-cov`.
+- Solution: The paragraph now lists the `cargo test` runs of the pre-push hook, `testing.yaml` and `deployment.yaml` (release branches, which gate publishing) and the `cargo llvm-cov` run of `coverage.yaml`.
+- Current-tree verification: Searched `deployment.yaml` and `coverage.yaml` for those commands and read the order 14 paragraph of the EPIC spec.
+- Resolution reference: docs(issues): [#2392] address the second review of the EPIC sync
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
+### F10 - Two places could follow the wider AC2 further
+
+- PR number: 3307
+- Source review ID: 6467147272
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5022844234
+- Concern: The order 11 paragraph gave a reason that nextest runs cannot test, and no subissue plans the reruns AC2 now waits for.
+- Solution: The order 11 paragraph now says that its resource is process-global and that the repeated `cargo test` runs of AC2 are the first that could show it. The AC2 evidence says no subissue owns those reruns yet, and what #3303 and #2906 rerun.
+- Current-tree verification: Read the order 11 paragraph and the AC2 evidence row of the EPIC spec.
+- Resolution reference: docs(issues): [#2392] address the second review of the EPIC sync
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-22 19:00 UTC - Started the audit for review 6388666551 (submitted 2026-12-17 09:43 UTC). The maintainer answered the two questions of F1 and F2 in this session. The fixes are committed and not pushed yet; replies are pending.
 - 2026-12-22 19:07 UTC - The fixes are on the pull request branch, rebased on `develop`. Replied on the six threads; they are resolved after this record is pushed.
+- 2026-12-22 19:38 UTC - Round 2: processed review 6467147272 (submitted 2026-12-22 19:35 UTC). F7 is fixed in the pull request description; F8 to F10 are fixed in a commit that is not pushed yet. Replies are pending.
 
 ## Completion Rules
 
