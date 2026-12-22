@@ -47,7 +47,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(skills): explain the audit record in the pull request description`; its body summarizes the same four and makes no other request. Review 6467994201 by `claude[bot]` and the comment of `coderabbitai[bot]` (review limit reached) hold no finding and have no row.
+F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(skills): explain the audit record in the pull request description`; its body summarizes the same four and makes no other request. F5 to F8 come from review 6468743906 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 1 of PR 3340`; its body summarizes them and makes no other request. Review 6467994201 by `claude[bot]` and the comment of `coderabbitai[bot]` (review limit reached) hold no finding and have no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -55,6 +55,10 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 | F2 | review-finding:pr-3340-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3340-f3 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3340-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3340-f5 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F6 | review-finding:pr-3340-f6 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3340-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3340-f8 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -66,7 +70,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5023806498
 - Concern: The paragraph covers prevention only. Earlier records answer such a flag in two ways, and only the specification says that the first flag ends the trial.
 - Solution: The skill says to keep the file and the sentence, answer `NO_ACTION` and tell the maintainer, because the first such flag ends the trial. It also says that a finding about the record's content is processed like any other.
-- Current-tree verification: `grep -c 'the first such flag ends the trial' .claude/skills/process-pr-review/SKILL.md` prints `1`.
+- Current-tree verification: `grep -c 'because this skill requires the file' .claude/skills/process-pr-review/SKILL.md` prints `1`. F5 and F6 later rewrote this text; the comment that ends the trial is in the paragraph after it.
 - Resolution reference: `docs(skills): say what to do when the scope check still flags the audit record`
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5023906349
@@ -92,7 +96,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5023806515
 - Concern: The runs happen on other pull requests, whose agents follow `process-pr-review`, and that skill does not ask them to save the result before the service overwrites it.
 - Solution: Whoever processes the reviews saves the evidence as a comment on issue #3339 before the next push. The specification says the same, and that T2 copies it into the evidence file.
-- Current-tree verification: `grep -c 'comment on issue #3339' .claude/skills/process-pr-review/SKILL.md docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints a count of at least `1` for each file.
+- Current-tree verification: Read the trial paragraph of `.claude/skills/process-pr-review/SKILL.md` and the item "Evidence of a run" in the specification: both name a comment on issue #3339.
 - Resolution reference: `docs(skills): name who saves the evidence of the audit-record trial`
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5023907115
@@ -110,10 +114,63 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5023907436
 
+### F5 - The rule for a flag does not cover a description without the sentence, and also fits a passing check
+
+- PR number: 3340
+- Source review ID: 6468743906
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5024140414
+- Concern: With the record pushed before the sentence exists, the answer to a flag is open again. "Still names the record" also fits a passing explanation, so an agent could report the end of the trial by mistake.
+- Solution: The rule applies when the check fails because of the record. It says what to do with and without the sentence: do not reword it, or add it before the next push. The answer is `NO_ACTION` in both cases.
+- Current-tree verification: `grep -c 'check fails because of the record' .claude/skills/process-pr-review/SKILL.md` prints `1`.
+- Resolution reference: `docs(skills): cover a scope-check flag with and without the sentence`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F6 - Nothing on issue #3339 says that the trial has ended
+
+- PR number: 3340
+- Source review ID: 6468743906
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5024140432
+- Concern: An agent that reads that the flag ends the trial can skip the evidence comment, and an agent on another pull request cannot learn that the trial is over.
+- Solution: The trial runs until a comment on issue #3339 says that it has ended. The comment is written also for a failure, and then says so.
+- Current-tree verification: `grep -c 'says that it has ended' .claude/skills/process-pr-review/SKILL.md` prints `1`.
+- Resolution reference: `docs(skills): look for passing runs of the trial and announce its end`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F7 - Nothing prompts the agent to look for a passing run
+
+- PR number: 3340
+- Source review ID: 6468743906
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5024140446
+- Concern: A clean run can leave only the summary comment, which CodeRabbit edits in place, and the poller compares creation times. No step or checklist item mentions the evidence.
+- Solution: The agent reads the summary comment before each push and before it reports the pull request as ready. A checklist item asks for it, and the saved comment says whether the description had the sentence.
+- Current-tree verification: `grep -c 'summary comment is read' .claude/skills/process-pr-review/SKILL.md` prints `1`.
+- Resolution reference: `docs(skills): look for passing runs of the trial and announce its end`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F8 - The removal after a failure covers only the sentence
+
+- PR number: 3340
+- Source review ID: 6468743906
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5024140457
+- Concern: The skill now also has text about a flag, about the evidence and a checklist item that depend on the sentence, and Option A still needs the instruction to keep the file.
+- Solution: T2 names what is removed at the end of the trial, what is also removed after a failure, and that the instruction to keep the file and answer `NO_ACTION` stays. The scope, the commit point, AC2 and the risk follow it.
+- Current-tree verification: Read row T2 of the implementation plan in `docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md`.
+- Resolution reference: `docs(issues): name what leaves the skill when the trial ends`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-22 21:01 UTC - Claude Code (Opus 5.6). Started audit. Round 1: review 6468313403, findings F1 to F4, all valid; the fixes are committed and not yet pushed.
 - 2026-12-22 21:05 UTC - Claude Code (Opus 5.6). Added the sentence about this record to the pull request description, then pushed the round 1 fixes. Replied on the four threads, resolved them and recorded the reply URLs.
+- 2026-12-22 21:30 UTC - Claude Code (Opus 5.6). Round 2: review 6468743906, findings F5 to F8, all valid; the fixes are committed and not yet pushed. The verifications of F1 and F3 were updated, because this round rewrote the text they quoted.
 
 ## Completion Rules
 
