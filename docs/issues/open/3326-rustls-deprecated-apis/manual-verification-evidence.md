@@ -69,7 +69,9 @@ and which process listens on the HTTPS port.
 
 V1 and V2 ran the first version of the script, which makes three handshakes and one announce. V3
 ran the second version, which adds probes P5 to P7 and the count of `ClientHello` messages. V4 ran
-the current version, which also has time limits and stops on a failure. The probes are:
+the third version, which also has time limits and stops on a failure. The script changed once more
+after V4, as the last entries of [Failures and Follow-up](#failures-and-follow-up) say; the part
+that makes the handshakes did not change. The probes are:
 
 - P1: the client offers `X25519` first and `X25519MLKEM768` second.
 - P2: the client offers `X25519` only.
@@ -293,7 +295,7 @@ hybrid group first, then `secp384r1`, then `X25519`. In TLS 1.3 the clients of P
 extra round trip that they did not pay before. Some wall-clock times of the 0.23.49 run are out of
 order; the uptime values, which are monotonic, are in order.
 
-### V4 - The same probes with the current version of the script
+### V4 - The same probes with the third version of the script
 
 - Goal: repeat V3 with the version of the script that the review of pull request #3327 hardened,
   and keep a transcript whose two clocks agree.
