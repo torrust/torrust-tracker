@@ -16,7 +16,7 @@ semantic-links:
     - process-pr-review
     - wait-for-pr-review
   related-artifacts:
-    - .github/skills/dev/planning/create-issue/SKILL.md
+    - .claude/skills/create-issue/SKILL.md
     - .claude/skills/process-pr-review/SKILL.md
     - .claude/skills/wait-for-pr-review/SKILL.md
     - .claude/skills/watch-pull-request-checks/SKILL.md
@@ -66,10 +66,10 @@ records them. The run information CodeRabbit posted on this draft's own pull req
 configuration source "Auto", no configuration file applied, layers "defaults", review profile
 "CHILL", plan "Advanced". The same comment reports that the free review limit for the public
 repository was used up (4 included reviews, the next one available after about 33 minutes), so
-CodeRabbit reviews are a scarce resource while experiments run.
+a verification run can be skipped for that reason.
 
 **What the CodeRabbit documentation offers** (read on 2026-12-15 from `docs.coderabbit.ai`; "doc"
-marks an explicit statement, "inferred" marks a conclusion that must be tested):
+marks an explicit statement, "inferred" marks an untested conclusion):
 
 | Setting | What it does | Fit for this problem |
 | --- | --- | --- |
@@ -81,7 +81,7 @@ marks an explicit statement, "inferred" marks a conclusion that must be tested):
 So the answer to the central question is: **no documented setting makes the out-of-scope check ignore
 `docs/pr-reviews/**` while the files are still reviewed.** The documented choices are to switch the
 check off, to replace it with a custom check, or to exclude the files from the whole review (and
-possibly from the check, which is undocumented and must be tested).
+possibly from the check, which is undocumented and was not tested).
 
 **What the review of audit records is worth.** An audit record holds reply text and verification
 commands. CodeRabbit found real errors in the record of PR 3275: F5 (a wrong reason for leaving the
@@ -104,15 +104,14 @@ and where each setting comes from.
 
 ### Stale-text check of the process docs
 
-The process docs that mention CodeRabbit need no change for a configuration file alone: `wait-for-pr-review`
-and `watch-pull-request-checks` say only that a review service's check run does not gate readiness and
-that an agent never triggers a review; the ADR and `process-pr-review` name `coderabbitai[bot]` as an
-example reviewer. They go stale only if the chosen option changes how an agent answers a finding
-(Option E) or removes a review (Option C), and the implementation must then update them in the same
-pull request. The EPIC-less issue #3263 lists "configuring CodeRabbit or Greptile" as out of scope, so
-nothing there conflicts. Both `.github/skills/` and `.claude/skills/` hold copies of skills during
-the migration of #2904; the implementation edits whichever one the repository treats as canonical at
-that time.
+Option E makes one process doc stale: `process-pr-review` has no step that edits the pull request
+description when it creates the record, and the implementation adds it. `wait-for-pr-review` and
+`watch-pull-request-checks` say only that a review service's check run does not gate readiness and
+that an agent never triggers a review, so they stay correct. ADR 20261124182709 names the service and
+one of its commands; the bot's login is an example reviewer in `process-pr-review` and the review
+audit template. Issue #3263, a sub-issue of EPIC #2003, lists "configuring CodeRabbit or Greptile" as
+out of scope, so nothing there conflicts. Skills live in `.claude/skills/`; `.github/skills/` holds
+only redirect stubs since #2866.
 
 ## Options
 
