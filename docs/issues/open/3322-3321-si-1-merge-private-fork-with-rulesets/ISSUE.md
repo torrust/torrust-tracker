@@ -9,7 +9,7 @@ github-issue: 3322
 spec-path: docs/issues/open/3322-3321-si-1-merge-private-fork-with-rulesets/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-22 16:28"
+last-updated-utc: "2026-12-22 17:04"
 semantic-links:
   skill-links:
     - create-issue
@@ -84,8 +84,8 @@ The two user reports suggest that GitHub performs the merge as a push to the bra
 | E4 | Each pair of rulesets that do not block alone in E3 | None | Does a combination block too? |
 | E5 | All three | Pull requests only | Is this narrower bypass enough? |
 | E6 | All three | Always | Does the reported workaround work here? |
-| E7 | All three | Always, on every ruleset that blocks alone in E3 and on one member of each pair that blocks in E4, trying each member. If nothing smaller than all three blocks, on one ruleset at a time first | What is the smallest bypass? |
-| E8 | 87085 split by rule, only if E3 shows that it blocks | Always, on one rule at a time | Is one rule the cause, so that the others can stay without a bypass? |
+| E7 | All three | The narrowest mode that worked in E5 or E6, on every ruleset that blocks alone in E3 and on one member of each pair that blocks in E4, trying each member. If nothing smaller than all three blocks, on one ruleset at a time first | What is the smallest bypass? |
+| E8 | 87085 split by rule, only if E3 shows that it blocks | The narrowest mode that worked in E5 or E6, on one rule at a time | Is one rule the cause, so that the others can stay without a bypass? |
 
 If GitHub offers another bypass mode when the experiment runs, add it as a scenario next to E5.
 
@@ -171,11 +171,12 @@ T2, T3 and T8 change nothing in this repository.
 - 2026-12-17 09:53 UTC - Claude Code (Claude Opus 5.5) - Processed the review of da2ce7: test commits need verified signatures, E7 also uses a pair found by E4, each reading records the bypass lists, and M2 is now task T7, before the clean-up (T8).
 - 2026-12-17 10:19 UTC - Claude Code (Claude Opus 5.5) - Processed the review of CodeRabbit: E4 tests every pair of rulesets that do not block alone, E7 follows from it, and the conditions for a retrospective are stated.
 - 2026-12-22 16:28 UTC - Claude Code (Claude Opus 5.6) - The specification pull request #3306 was merged. Created the issue #3322 on the maintainer's instruction of 2026-12-22, and moved this specification to `docs/issues/open/`. The implementation branch is `3322-3321-si-1-merge-private-fork-with-rulesets`.
+- 2026-12-22 17:04 UTC - Claude Code (Claude Opus 5.6) - Processed the review of da2ce7 on pull request #3324: E7 and E8 use the narrowest bypass mode that worked in E5 or E6, and AC2 also covers a block that is not reproduced.
 
 ## Acceptance Criteria
 
 - [ ] AC1: The missing merge button is reproduced in the test repository, or the evidence explains which difference prevents it.
-- [ ] AC2: The evidence names the ruleset, rule or combination that blocks the merge, and the smallest bypass that allows it, or shows that no tested configuration allows it.
+- [ ] AC2: The evidence names the ruleset, rule or combination that blocks the merge, and the smallest bypass that allows it, or shows that no tested configuration allows it. If the block was not reproduced with all three rulesets active, it says so and names the difference instead.
 - [ ] AC3: For at least one successful merge, the evidence records the commit shape, the signatures, the workflows started and what became public. If no merge succeeded, it says so.
 - [ ] AC4: An accepted ADR records the maintainer's choice among the options.
 - [ ] AC5: `docs/github-rulesets.md` covers bypass actors in its policy and agrees with the ADR.
