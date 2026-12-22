@@ -305,7 +305,7 @@ review 6466316988. F18 comes from the inline thread of CodeRabbit's review 64677
 - Current-tree verification: Compared both sections with `docs/templates/PR-REVIEW-TEMPLATE.md`: the rules are the same.
 - Resolution reference: docs(pr-reviews): [#3192] use the current template rules in the PR 3300 audit
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-5023323247
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5023391523
 
 ## Processing Log
 
@@ -316,6 +316,7 @@ review 6466316988. F18 comes from the inline thread of CodeRabbit's review 64677
 - 2026-12-22 20:02 UTC - Round 3: da2ce7's approving review 6466316988 has 4 inline findings (F14 to F17). F14 and F15 waited for the maintainer's decision on the `AGENTS.md` wording, given in the implementation session on 2026-12-22. All four are fixed locally.
 - 2026-12-22 20:07 UTC - Pushed the round 3 commits, corrected the PR description, replied to F14 to F17 on their threads and resolved the 4 threads.
 - 2026-12-22 20:17 UTC - Round 4: CodeRabbit's review 6467737956 has 1 inline finding (F18), valid: this record was created before the template changed on `develop`. Fixed locally.
+- 2026-12-22 20:21 UTC - Pushed the round 4 commit, replied to F18 on its thread and resolved it.
 
 ## Completion Rules
 
