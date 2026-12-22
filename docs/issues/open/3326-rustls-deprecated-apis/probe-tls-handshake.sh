@@ -63,13 +63,23 @@ probe() { # label, groups (empty: the OpenSSL defaults), TLS version flag (defau
         args+=(-groups "$groups")
     fi
     echo "-- $label ($(stamp)): openssl s_client ${args[*]}"
-    local output status
-    output=$(timeout 10 openssl s_client "${args[@]}" -msg </dev/null 2>/dev/null)
+    local output status errors reason
+    errors=$(mktemp)
+    output=$(timeout 10 openssl s_client "${args[@]}" -msg </dev/null 2>"$errors")
     status=$?
     if [ "$status" -ne 0 ] || ! grep -q '^>>>.*ClientHello' <<<"$output"; then
-        echo "error: probe '$label' failed (openssl exit code $status)" >&2
+        reason="openssl exit code $status"
+        if [ "$status" -eq 124 ]; then
+            reason="the 10 s time limit ran out"
+        elif [ "$status" -eq 127 ]; then
+            reason="openssl or timeout was not found"
+        fi
+        echo "error: probe '$label' failed ($reason)" >&2
+        tail -n 5 "$errors" >&2
+        rm -f "$errors"
         exit 1
     fi
+    rm -f "$errors"
     echo "$output" | grep -E 'Negotiated TLS1.3 group|Temp Key|^New, |^Verify return code' | sort -u
     # A second ClientHello means that the server answered the first with a HelloRetryRequest.
     echo "ClientHello messages sent: $(echo "$output" | grep -c '^>>>.*ClientHello')"
@@ -83,7 +93,7 @@ probe "P6 no hybrid, secp384r1 last, TLS 1.2" "X25519:P-256:P-384" -tls1_2
 probe "P7 no hybrid, no secp384r1" "X25519:P-256"
 
 echo "-- P4 announce ($(stamp)): curl --cacert <ca-cert> https://127.0.0.1:$https_port/announce?..."
-curl -sS --max-time 10 --cacert "$cert" -w '\nhttp_code=%{http_code}\n' \
+curl -sS --fail-with-body --max-time 10 --cacert "$cert" -w '\nhttp_code=%{http_code}\n' \
     "https://127.0.0.1:$https_port/announce?info_hash=%9c%38%42%22%13%e3%0b%ff%21%2b%30%c3%60%d2%6f%9a%02%13%64%22&peer_id=-qB00000000000000001&port=17548&uploaded=0&downloaded=0&left=0&event=started&compact=1" | cat -v
 status=${PIPESTATUS[0]}
 if [ "$status" -ne 0 ]; then

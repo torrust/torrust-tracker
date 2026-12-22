@@ -426,5 +426,14 @@ wall clock and the uptime agree within 0.02 s.
   2026-12-22 at 19:06 UTC read both clocks 300 times in a row and they stayed within 0.007 s of
   each other. V4 repeats the probes with clocks that agree. The output of the run of 17:56 was not
   kept: the run of V4 overwrote its files.
+- A third review round of pull request #3327 found that an announce answered with an HTTP error
+  status did not stop the script, because `curl` exits with 0 for any HTTP answer, and that a
+  failed probe did not say why. The announce now uses `--fail-with-body`, and a failed probe prints
+  the last lines of the error output of `openssl` and names the time limit when it runs out. A
+  `failure reason` in an HTTP 200 answer still does not stop the script; the body is printed. The
+  new version was run on 2026-12-22 at 19:40 UTC with both binaries: the groups, the `ClientHello`
+  counts and the HTTP codes are those of V4. An announce to a path that the tracker answers with
+  HTTP 404 exited with 1, a probe with an unknown group exited with 1 and printed the message of
+  `openssl`, and a run cancelled with `SIGTERM` exited with 143.
 - Not measured: the size and the latency of the handshakes, and the server CPU cost of a
   `secp384r1` key exchange.
