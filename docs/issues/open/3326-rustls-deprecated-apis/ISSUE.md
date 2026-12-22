@@ -17,7 +17,7 @@ semantic-links:
     - update-dependencies
   related-artifacts:
     - .claude/skills/create-issue/SKILL.md
-    - docs/issues/drafts/cryptography-audit-and-post-quantum-readiness/findings/02-tls-provider-implicit-and-hybrid-not-preferred.md
+    - docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/findings/02-tls-provider-implicit-and-hybrid-not-preferred.md
 ---
 
 <!-- skill-link: create-issue -->
@@ -61,7 +61,7 @@ Inside a tier, the client's order still decides. Two kinds of client are affecte
 Manual verifications M2 and M3 observed both cases on a running tracker.
 
 This task is related to
-[finding 02](../../drafts/cryptography-audit-and-post-quantum-readiness/findings/02-tls-provider-implicit-and-hybrid-not-preferred.md)
+[finding 02](../3286-cryptography-audit-and-post-quantum-readiness/findings/02-tls-provider-implicit-and-hybrid-not-preferred.md)
 of the cryptography audit EPIC (#3286) and does not close it. The new preference comes from a
 transitive default in `Cargo.lock`: nothing pins it and no test checks it. Finding 02 still has to
 select the provider in production code, pin the preference and test it.
