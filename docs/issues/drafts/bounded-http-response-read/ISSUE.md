@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/bounded-http-response-read/ISSUE.md
 branch: "bounded-http-response-read-spec"
 related-pr: 3252
-last-updated-utc: "2026-12-14 12:48"
+last-updated-utc: "2026-12-22 17:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -53,7 +53,9 @@ the maintainers decide whether it becomes an issue; the maintainer decided it do
    `reader.take(len).read_to_end(&mut buf)` into an empty `Vec`, so the allocation follows the bytes actually
    present, not the declared length. A short body with a large declared length ends in `Error::EndOfStream` without a
    large allocation. The decoder's peak memory is therefore bounded by the body size, which is what this issue bounds.
-   This holds for the locked version only; a test pins it (T4) so an upgrade cannot change it silently. A test that only
+   The lockfile has since moved to 0.2.5 (2026-12-22), whose `parse_bytes` is the same as in 0.2.4, so the finding
+   holds for both. Other versions were not checked; T4 will add a test that pins it, so an upgrade cannot
+   change it silently. A test that only
    checks the error would not pin it (a decoder that allocated from the declared length would still end in the same
    error), so the test must observe allocation sizes (T4).
 5. **The tracker is not concerned.** The tracker encodes compact peers and decodes them only in tests; the exposure is
@@ -85,6 +87,8 @@ client is a short-lived command. That is the reason for the priority, not for le
 - Changing the tracker (server) side; it does not read these responses.
 - The BitTorrent protocol decoders in `*-protocol` packages: they receive already-bounded input.
 - A recursion-depth limit for nested bencode (not part of da2ce7's note; not investigated here).
+  `serde_bencode` 0.2.5, now locked, rejects input nested deeper than 128 levels (`MAX_DEPTH`); 0.2.4 had no such
+  limit. This issue still does not cover it.
 - Non-success HTTP statuses on the tracker-client paths: `Client::announce` and `scrape` in
   `packages/tracker-client/src/http/client/mod.rs` return `UnsuccessfulResponse` before any caller reads the body, so no
   body is read there and AC1 does not apply to those paths. This exclusion names only those paths: the REST client's
@@ -206,6 +210,8 @@ Every commit is GPG-signed and follows Conventional Commits.
 - 2026-12-14 11:08 UTC - Claude Code (Sonnet 5.5) - Review round 1 of PR 3252 (CodeRabbit, 5 findings): recorded the reproduction (V1; it also found the 72x failure-path allocation, now Q6), split T2 into red test, fix and green recheck, made the decoder test observe allocation, scoped AC1 to bodies the client reads and clarified that the limit applies to retained bytes - `docs/pr-reviews/pr-3252-review/PR-REVIEW.md`
 - 2026-12-14 11:48 UTC - Claude Code (Sonnet 5.5) - Review round 2 of PR 3252 (CodeRabbit follow-up on the AC1 thread): the Regression Test Strategy and T2 no longer say the helper must not read past the limit, matching AC1 - `docs/pr-reviews/pr-3252-review/PR-REVIEW.md`
 - 2026-12-14 12:48 UTC - Claude Code (Sonnet 5.5) - Review round 3 of PR 3252 (CodeRabbit, 4 findings): the non-success exclusion names only the tracker-client paths (Q4 can include the REST client), AC2 allows the diagnostic change Q6 may decide - `docs/pr-reviews/pr-3252-review/PR-REVIEW.md`
+- 2026-12-22 16:35 UTC - Claude Code (Sonnet 5.6) - `serde_bencode` is now locked at 0.2.5 (PR 3319): compared the 0.2.4 and 0.2.5 sources, `parse_bytes` is unchanged, so the decoder finding holds. T4 is still TODO.
+- 2026-12-22 17:13 UTC - Claude Code (Sonnet 5.6) - Review of PR 3325: described T4 as planned (edited 16:45 UTC) and recorded the nesting limit of 0.2.5 under Out of Scope - `docs/pr-reviews/pr-3325-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 
@@ -255,7 +261,7 @@ Every commit is GPG-signed and follows Conventional Commits.
 
 - A limit that is too small rejects a legitimate large response (a scrape of many info-hashes). Mitigation: choose Q1
   from the largest legitimate response the tracker can produce, and make the error name the limit.
-- The decoder finding holds for `serde_bencode` 0.2.4 only. Mitigation: T4 pins it with a counting allocator.
+- The decoder finding was checked in `serde_bencode` 0.2.4 and 0.2.5 only. Mitigation: T4 will pin it with a counting allocator.
 - A new diagnostic record changes the client's output contract. Mitigation: Q3 decides it; the README lists it as
   #3207 did.
 
