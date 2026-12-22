@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/rerun-macos-jobs-without-runner/ISSUE.md
 branch: "{issue-number}-rerun-macos-jobs-without-runner"
 related-pr: null
-last-updated-utc: "2026-12-22 17:24"
+last-updated-utc: "2026-12-22 18:08"
 semantic-links:
   skill-links:
     - create-issue
@@ -95,16 +95,29 @@ Why these rules:
 
 ### Security
 
-The workflow runs with the base repository's token, also for fork pull requests:
+The workflow runs in the base repository's context, also for fork pull requests. It needs no secret
+and no stored token: it uses the `GITHUB_TOKEN` that GitHub creates for each job and that expires
+when the job ends. The work is split into two jobs, so the job that runs our code cannot write:
 
-- It checks out only the default branch. It never checks out, builds or runs pull-request code, and
-  downloads no artifacts.
-- Permissions: `actions: write` (re-run), `checks: read` (annotations), `pull-requests: read` (head
-  check), `contents: read` (checkout). Nothing else.
-- Names that a fork controls, such as the branch, reach the shell only through environment
+| Job | Permissions | What it does |
+| --- | --- | --- |
+| `decide` | `actions: read`, `checks: read`, `pull-requests: read`, `contents: read` | Checks out the default branch, reads the run data, runs the tool. |
+| `rerun` | `actions: write`, `pull-requests: read` | Runs only when `decide` says so. Repeats the head check and sends the re-run request. No checkout, no third-party action, no tool. |
+
+The top-level `permissions` are empty. Other rules:
+
+- It never checks out, builds or runs pull-request code, and downloads no artifacts.
+- It uses no build cache.
+- Values that a fork controls, such as the branch name, reach the shell only through environment
   variables, never through `${{ }}` inside a script.
-- A re-run executes the same commit that already ran. It must not become a way around the approval
-  of fork runs; T1 checks this.
+
+What `actions: write` allows: re-run, cancel, start, approve and delete workflow runs, and delete
+caches and artifacts. It does not allow changing code, releases, issues or pull requests, and it
+does not show secrets. GitHub has no smaller permission for a re-run.
+
+What a hostile pull request can gain: one extra run of its own code, which had already been allowed
+to run. It cannot fake the condition with a step, because rule 2 needs a job without a runner. T1
+checks that a re-run is not a way around the approval of fork runs.
 
 ### Alternatives Considered
 
@@ -112,6 +125,7 @@ The workflow runs with the base repository's token, also for fork pull requests:
 | --- | --- |
 | Keep re-running by hand | This is today's cost, and `push` runs are not re-run at all. |
 | Run macOS only on `develop` or on a schedule | No red pull requests, but macOS breaks are found after merge, and `develop` stays red. It is the fallback if the re-run does not work. |
+| A service outside GitHub, or an AI agent | It needs a long-lived token with write access to Actions, a machine and monitoring. An agent also reads text that outsiders write and does not always decide the same way. The rules here are fixed, so a workflow is enough. |
 | Decide in an inline script in the workflow | The `implement-workflow` skill asks for decisions in a tested tool. |
 | Intel macOS runners | GitHub's notice names only arm64 capacity. Not tested: availability and remaining lifetime of those images are unknown. |
 
@@ -215,6 +229,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 - 2026-12-22 17:24 UTC - Claude Code (Claude Opus 5.6) - Drafted the spec after AC1 of issue #3202 was not
   met. - [manual-verification-evidence.md](manual-verification-evidence.md)
+- 2026-12-22 18:08 UTC - Claude Code (Claude Opus 5.6) - Split the workflow into a read-only job and a job with
+  `actions: write`, after a security question from the maintainer in the spec review.
 
 ## Acceptance Criteria
 
@@ -224,8 +240,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [ ] AC2: A run with any other failed job is never re-run automatically.
 - [ ] AC3: A run is re-run automatically at most once.
 - [ ] AC4: A run of an old pull-request head is not re-run.
-- [ ] AC5: The workflow has only the permissions listed in Security and never checks out
-      pull-request code.
+- [ ] AC5: Each job has only the permissions listed in Security, the job with `actions: write` checks
+      out nothing and uses no third-party action, and no job checks out pull-request code.
 - [ ] AC6: Every case in Regression Test Strategy has a passing test.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
