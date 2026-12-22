@@ -27,10 +27,14 @@ semantic-links:
     - docs/templates/ISSUE.md
     - docs/templates/EPIC.md
     - docs/issues/drafts/2003-mine-ai-agent-memories/ISSUE.md
+    - docs/issues/open/2362-2278-reconcile-residual-audit-contract-rules/ISSUE.md
     - docs/issues/open/2503-2278-author-self-audit-gate/ISSUE.md
+    - docs/issues/open/2969-2003-create-issue-command-search-step-and-review-task-rows/ISSUE.md
+    - docs/issues/open/2978-2003-agents-md-read-the-skill-before-key-steps/ISSUE.md
     - docs/issues/open/2980-2003-skill-wording-fixes-from-seven-pr-retrospectives/ISSUE.md
     - docs/issues/open/2982-2278-review-round-tool/ISSUE.md
     - docs/issues/open/3073-2003-close-text-only-friction-register-rows/ISSUE.md
+    - docs/issues/open/3263-2003-reviewer-allowlist-for-pr-review/ISSUE.md
 ---
 
 <!-- skill-link: create-issue -->
@@ -88,17 +92,23 @@ The wording is a proposal. The implementation reads each passage again and may a
 
 ### Out of Scope
 
-- Every edit that #3073, #2980, #2362 and #2503 plan. The passages are close; see Coordination.
+- Every edit that #2980, #2362, #2503, #3263, #2969 and #2978 plan. The passages are close; see Coordination.
 - New checks or tools. C2 to C4 could be automated later, under EPIC #2278.
 - Changes to existing audit records, specifications or progress logs, except the record of D6 in #2982.
 - The notes themselves, and the notes of other agent products, clones or contributors.
 
 ### Coordination
 
-- **#3073** edits `create-issue`, `open-pull-request`, `process-pr-review`, both templates and `AGENTS.md`. It adds no new rule, and this issue adds only new rules, so no row is planned twice. Whichever lands second reads the passages again.
+The implementation of each group reads its passages again on the latest `develop`. Where another issue below lands second, it does the same.
+
+- **#3073** is implemented: PR #3130 was merged on 2026-12-22. It edited `create-issue`, `open-pull-request`, `process-pr-review`, both templates and `AGENTS.md`, and added no new rule. The "Today" cells of B4 and B6 were read again after that merge.
 - **#2982** holds decision D6. C5 answers it, so its specification gets a progress-log entry and an updated D6 in the pull request of group C.
-- **#2503** plans that the audit record is committed, with each reply URL, before the first resolution. C5 adds the push and does not change that order.
-- **#2980** (W7 and W9) edits step 7 of `process-pr-review`. Group C does not touch step 7.
+- **#2503** adds sentences to steps 5, 7 and 9 of `process-pr-review`; C4 and C5 edit step 9. It also plans that the audit record is committed, with each reply URL, before the first resolution. C5 adds the push and does not change that order. Its "Derive log events from Git and GitHub timestamps" rule agrees with B6.
+- **#2980** edits steps 5, 7 and 9 of `process-pr-review` (W9) and the reply sentence of step 7 (W7). C4 and C5 edit step 9.
+- **#2362** rewrites passages of steps 7 and 8, the Detail-Entry Fields and the Completion Checklist of `process-pr-review`. No rule of group C edits them.
+- **#3263** changes the description and steps 1 and 2 of `process-pr-review`. C1 extends step 2.
+- **#2969** changes `create-issue` and `docs/templates/ISSUE.md`, which B1, B2, B3, B5 and B6 also edit.
+- **#2978** adds sentences to `AGENTS.md`, which group A also edits.
 
 ## Architectural Decisions
 
@@ -213,5 +223,5 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 ## References
 
-- Related issues: #2003, #2278, #2362, #2503, #2980, #2982, #3073
+- Related issues: #2003, #2278, #2362, #2503, #2969, #2978, #2980, #2982, #3073, #3263
 - Related ADRs: `docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md`
