@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-5-rest-api-request-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 16:54"
+last-updated-utc: "2026-12-22 17:22"
 semantic-links:
   skill-links:
     - create-issue
@@ -90,9 +90,12 @@ The work changes levels by a decision, but what it changes is a defect in substa
 
 ## Regression Test Strategy
 
-The contract tests of the REST API: the 29 assertions that match an `ERROR` line today. For a caller's mistake each one becomes an absence assertion (SI-1) for its request id; it fails today because the line exists. For an internal failure it becomes "exactly one `ERROR` record", which fails today because there are three.
+Two tests, in test binaries that capture every level (`logging::setup_capturing_every_level`):
 
-The tests capture every level (`logging::setup_capturing_every_level`, in the `tests/request_logging.rs` binary of the package): `response failed` has no `request_id` of its own, and the span that has it is at `INFO`, so with the `WARN` threshold of `logging::setup()` an assertion by request id does not see that line. It would pass while one `ERROR` line stays. The alternative is to match `response failed` in another way; the specification decides.
+- A request with no token writes no record at `WARN` or `ERROR` for its request id (the absence assertion of SI-1), in `tests/request_logging.rs`. It fails today because of its two `ERROR` lines.
+- An internal failure writes exactly one `ERROR` record for its request id, in `tests/database_failure.rs`, which already forces one by dropping a table. It fails today because there are three.
+
+They need every level because `response failed` has no `request_id` of its own, and the span that has it is at `INFO`. The 29 assertions that match an `ERROR` line today are in the `integration` binary, whose tests call `logging::setup()` (`WARN` and above), and a binary has only one global subscriber. So they stay there and check only the lines that carry their own request id: for a caller's mistake each becomes an absence assertion, and for an internal failure it matches the rule-7 line. They do not see a `response failed` that stays; the two tests above do.
 
 ## Implementation Plan
 
@@ -150,6 +153,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the `INFO` lines of an authenticated request do not depend on the status, only on whether the tracker failed (finding F22); the timeout has AC5 (finding F19); the one `ERROR` line of a `5xx` carries the request id (finding F21); the bug sections link `fix-bug` and name the regression test (finding F23), with task TR before the fix.
 - 2026-12-22 16:51 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - The maintainer pointed out that many timeouts in a short time can be a malfunction and not only load, and decided that detecting it is a future improvement that must not hold back 4.0.0. The signal is in the follow-up draft `repeated-request-timeout-warning`. No criterion of this draft changes.
 - 2026-12-22 16:54 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 7 of PR 3276 (da2ce7): the tests capture every level, because `response failed` has no request id of its own (F32); the timeout design is shared with SI-4, and the mark of an authenticated request has to outlive the dropped future (F33). The plan has a task for the green run and the recheck (F35), and the reason for committing the test with its fix is corrected (F36).
+- 2026-12-22 17:22 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 8 of PR 3276 (da2ce7): the strategy says which test binary each regression test goes in, and what the 29 assertions can and cannot see (F39).
 
 ## Acceptance Criteria
 

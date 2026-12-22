@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/repeated-request-timeout-warning/ISSUE.md
 branch: "{issue-number}-repeated-request-timeout-warning-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 16:51"
+last-updated-utc: "2026-12-22 17:22"
 semantic-links:
   skill-links:
     - create-issue
@@ -50,8 +50,9 @@ Without this issue the default log does not show that situation: the lines are a
 
 ### In Scope
 
-- One `WARN` line when the timeouts of a service reach a threshold inside a time window. It names the service, the number of timeouts and the window. It says that requests are timing out; it does not guess the cause.
-- One `INFO` line when the service has had no such condition for a time the specification defines.
+- One `WARN` line when the timeouts of a listener reach a threshold inside a time window. It names the service and the listener (the `service_binding` field that the request lines already have, because a tracker can have several HTTP listeners), the number of timeouts and the window. It says that requests are timing out; it does not guess the cause.
+- One `INFO` line, with the same `service_binding`, when the listener has had no such condition for a time the specification defines. On an idle server no request may arrive to notice it, so the end needs a timer or a task for each listener, which stops with the listener.
+- Where the shared state lives. `packages/axum-server` already holds the request code that both servers share (`request_log.rs`, `request_id.rs`).
 - The threshold, the window and the rule that keeps the state from changing back and forth. The specification proposes the values, and says whether they are constants or configuration.
 - The HTTP tracker and the REST API, with one shared design and a separate state for each listener.
 - Whether the design is shared with the state-change lines that SI-3 of the EPIC may add for the UDP tracker (a full request ring, a failed send).
@@ -74,7 +75,7 @@ During implementation, stop and create an ADR when a decision affects project ar
 
 ## Design and Ownership Review
 
-Not applicable at draft time. The session that completes this draft fills it in if the design it proposes adds asynchronous work, a shared resource or a reusable test fixture.
+It applies: the end of the condition needs asynchronous work for each listener (see the scope). The session that completes this draft fills it in as part of T1: who owns the timer or task, how it stops with its listener, and what happens to it at shutdown.
 
 ## Bug-Fix Process
 
@@ -90,7 +91,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | TODO | Design the state: threshold, window, end of the condition | The design in the specification, approved by the maintainer |
+| T1 | TODO | Design the state: threshold, window, end of the condition | The design in the specification, with its place, the timer or task that notices the end, and the design and ownership review; approved by the maintainer |
 | T2 | TODO | Implement the state, apart from the servers | Unit tests with a stopped clock: below the threshold, at it, and back to normal |
 | T3 | TODO | Use it in the HTTP tracker and the REST API | One test per server with a handler that never answers |
 | T4 | TODO | Document | The lines in `docs/logging.md` and the entry for the release that ships them, which is after 4.0.0 |
@@ -129,12 +130,13 @@ For test-producing work, use the `write-unit-test` skill and complete the design
 Append one line per meaningful update. When an AI agent did the work, name its model after the agent.
 
 - 2026-12-22 16:51 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Drafted at the request of the maintainer, given in that session on 2026-12-22 while he reviewed the level of a timeout in PR 3276. Not approved as a final specification; no GitHub issue created.
+- 2026-12-22 17:22 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 8 of PR 3276 (da2ce7): the risk names the `INFO` case (F41); the lines name the listener (F42); the end of the condition needs a timer or a task for each listener, and the place of the state is part of the design (F43).
 
 ## Acceptance Criteria
 
-- [ ] AC1: When the timeouts of a service reach the threshold inside the window, the default log has one `WARN` record with the service, the number of timeouts and the window.
+- [ ] AC1: When the timeouts of a listener reach the threshold inside the window, the default log has one `WARN` record with the service, its `service_binding`, the number of timeouts and the window.
 - [ ] AC2: While the condition lasts, more timeouts write no further `WARN` record, unless the specification defines a bounded repetition.
-- [ ] AC3: When the condition ends, the default log has one `INFO` record.
+- [ ] AC3: When the condition ends, the default log has one `INFO` record with the same `service_binding`, also when no other request arrives.
 - [ ] AC4: Timeouts below the threshold write no `WARN` record.
 - [ ] AC5: The state of one listener does not change that of another.
 - [ ] `linter all` exits with code `0`
@@ -182,7 +184,7 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 
 - A bad threshold makes the line useless: too low and it is noise, too high and it never appears. The specification gives the reason for its values, for a small and for a busy tracker.
 - A client may be able to cause timeouts on purpose. The state bounds what it can write: one line per change, not one per request.
-- Until this issue is done, an operator sees repeated timeouts only at `debug` or through a monitor outside the tracker. Accepted by the maintainer on 2026-12-22, so that 4.0.0 is not delayed.
+- Until this issue is done, no line of the default log says that timeouts repeat. Each one is at `DEBUG`, or at `INFO` among the access lines for an authenticated REST API request, so an operator has to look for them or use a monitor outside the tracker. Accepted by the maintainer on 2026-12-22, so that 4.0.0 is not delayed.
 
 ## Implementation Completion Review
 

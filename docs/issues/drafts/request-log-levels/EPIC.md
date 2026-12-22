@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/request-log-levels/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-22 16:54"
+last-updated-utc: "2026-12-22 17:22"
 semantic-links:
   skill-links:
     - create-issue
@@ -127,9 +127,9 @@ take its number as prefix and `epic:` is set.
 | --- | --- | --- | --- | --- |
 | 1 | #[To be assigned] - Do not log a whitelist refusal as an error in `tracker-core` | [`request-log-levels-si-1-whitelist-refusal-without-error-line`](../request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md) | TODO | Rows U4, H2, U11 (scrape). Also designs the "no line at this level" test assertion that SI-2, SI-4 and SI-5 reuse |
 | 2 | #[To be assigned] - Log UDP refusals at `DEBUG` and tracker failures as one `ERROR` | [`request-log-levels-si-2-udp-refusals-at-debug`](../request-log-levels-si-2-udp-refusals-at-debug/ISSUE.md) | TODO | Rows U1, U2, U3, and the request id of row U9. Depends on SI-1. Issue #1448 closes with it |
-| 3 | #[To be assigned] - Do not write a `WARN` line per request for a full UDP request ring or a failed send | [`request-log-levels-si-3-udp-per-request-warnings`](../request-log-levels-si-3-udp-per-request-warnings/ISSUE.md) | TODO | Rows U7, U8. Levels and the payload only; the failed-send counter is follow-up work. Independent of SI-2 except for the same package |
-| 4 | #[To be assigned] - Move the access lines of the HTTP tracker and the health check API to `DEBUG` | [`request-log-levels-si-4-http-tracker-and-health-check-access-lines`](../request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md) | TODO | Rows H1, H4, H5, C1, C2, C5. Also adds the reason of a refusal to the HTTP tracker's `DEBUG` response line. Depends on SI-1. Same `TraceLayer` blocks as SI-19 of EPIC #2387 |
-| 5 | #[To be assigned] - REST API: `INFO` access lines only after authentication, `ERROR` only for tracker failures | [`request-log-levels-si-5-rest-api-request-lines`](../request-log-levels-si-5-rest-api-request-lines/ISSUE.md) | TODO | Rows A1 to A4, C5. Depends on SI-1. 29 test assertions to read |
+| 3 | #[To be assigned] - Do not write a `WARN` line per request for a full UDP request ring or a failed send | [`request-log-levels-si-3-udp-per-request-warnings`](../request-log-levels-si-3-udp-per-request-warnings/ISSUE.md) | TODO | Rows U7, U8. Levels and the payload only; the failed-send counter is follow-up work. It can run in parallel with SI-2; they change the same package and share how the request id reaches `send_response` |
+| 4 | #[To be assigned] - Move the access lines of the HTTP tracker and the health check API to `DEBUG` | [`request-log-levels-si-4-http-tracker-and-health-check-access-lines`](../request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md) | TODO | Rows H1, H4, H5, C1, C2, C5. Also adds the reason of a refusal to the HTTP tracker's `DEBUG` response line. Depends on SI-1. Shares with SI-5 how a timed-out request is logged. Same `TraceLayer` blocks as SI-19 of EPIC #2387 |
+| 5 | #[To be assigned] - REST API: `INFO` access lines only after authentication, `ERROR` only for tracker failures | [`request-log-levels-si-5-rest-api-request-lines`](../request-log-levels-si-5-rest-api-request-lines/ISSUE.md) | TODO | Rows A1 to A4, C5. Depends on SI-1. Shares with SI-4 how a timed-out request is logged. 29 test assertions to read |
 | 6 | #[To be assigned] - Close-out: check the default log and the documents | [`request-log-levels-si-6-close-out`](../request-log-levels-si-6-close-out/ISSUE.md) | TODO | After all the others |
 
 ## Follow-up after this EPIC
@@ -297,6 +297,7 @@ the model that produced them.
 - 2026-12-22 16:23 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the section on request levels in `docs/logging.md` belongs to issue #1166 only, and the level table it joins is on `develop` (finding F24); the reason why SI-2 to SI-5 can run in parallel is corrected (finding F25).
 - 2026-12-22 16:51 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - The maintainer pointed out that many timeouts in a short time can be a malfunction and not only load, and decided that detecting it is a future improvement that must not hold back 4.0.0. The reason in AC2 is corrected, and the follow-up draft `repeated-request-timeout-warning` is added.
 - 2026-12-22 16:54 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 7 of PR 3276 (da2ce7): the text on parallel work names the two pieces of design that sub-issues share (F33).
+- 2026-12-22 17:22 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 8 of PR 3276 (da2ce7): the notes of SI-3, SI-4 and SI-5 name the design they share (F40); the timeout risk says that an authenticated REST API request is at `INFO` (F41).
 
 ## Acceptance Criteria
 
@@ -335,8 +336,9 @@ the model that produced them.
   how to get each line back, SI-4 adds the reason of an HTTP tracker refusal, which no line carries
   today, and the follow-up exists as two drafts, not as an idea.
 - **A fault that shows as timeouts is not in the default log of 4.0.0** (for example a slow query): each
-  timeout is at `DEBUG` and no metric counts them yet. It is not in the default log today either, where
-  a timed-out request leaves only its `request` line. Accepted by the maintainer on 2026-12-22; the
+  timeout is at `DEBUG`, or at `INFO` among the access lines for an authenticated REST API request, no
+  line says that they repeat, and no metric counts them yet. The default log does not say it today
+  either: a timed-out request leaves only its `request` line. Accepted by the maintainer on 2026-12-22; the
   follow-up draft [`repeated-request-timeout-warning`](../repeated-request-timeout-warning/ISSUE.md)
   adds the signal.
 - **A real failure is classified as the client's mistake and disappears.** Mitigation: the rule
