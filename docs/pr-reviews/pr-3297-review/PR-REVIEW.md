@@ -51,6 +51,7 @@ F9 is from review 6367615741 (round 5).
 
 F10 to F21 come from `da2ce7`, review 6388637318 (round 6), which approved the pull request. F21 is in the
 review body and has no thread. F22 to F25 are from its review 6390621555 (round 7), which also approved.
+F26 is from its review 6448573423 (round 8), which approved again.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -79,6 +80,7 @@ review body and has no thread. F22 to F25 are from its review 6390621555 (round 
 | F23 | review-finding:pr-3297-f23 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F24 | review-finding:pr-3297-f24 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F25 | review-finding:pr-3297-f25 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F26 | review-finding:pr-3297-f26 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -407,6 +409,19 @@ review body and has no thread. F22 to F25 are from its review 6390621555 (round 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r4961741682
 
+### F26 - The replacement request does not give a scrape an error reply
+
+- PR number: 3297
+- Source review ID: 6448573423
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r5007908740
+- Concern: The round 7 text gave a scrape for a torrent that is not whitelisted as the request that still gets an error reply. The tracker answers it with zeroed statistics.
+- Solution: The test strategy names an announce with a valid ID whose `port` field is `0`, and the request kind `Announce`. It says that the source port of the datagram must not be `0`.
+- Current-tree verification: Read `handle_scrape` in `packages/tracker-core/src/scrape_handler.rs`: a failed authorization gives `SwarmMetadata::zeroed()`. Read `handle_announce` in `packages/udp-core/src/services/announce.rs` and `from_request` in `packages/udp-core/src/peer_builder.rs`: the ID is checked first, then port `0` is refused. Read `process_request` in `packages/udp-server/src/server/processor.rs`: a source port of `0` is discarded. The new form of the test was not written or run.
+- Resolution reference: docs(issues): [#3295] give the processor test a request that gets an error reply
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3297#discussion_r5021537236
+
 ## Processing Log
 
 - 2026-12-15 19:05 UTC - Started audit for review 6356183280, submitted at 2026-12-15T17:06:38Z. The fixes of F1 to F4 were already in a local commit, not pushed; no reply had been posted.
@@ -421,6 +436,7 @@ review body and has no thread. F22 to F25 are from its review 6390621555 (round 
 - 2026-12-17 11:27 UTC - The round 6 fix commit is on the pull request. Replied on the eleven threads between 11:26:35 and 11:26:55 UTC and answered F21 in a conversation comment at 11:26:56 UTC (GitHub times), ran the validation script and resolved the threads. A GraphQL fetch afterwards showed all 18 threads resolved. The reply URLs of F10 to F21 are recorded.
 - 2026-12-17 11:54 UTC - Round 7: recorded F22 to F25 from review 6390621555, submitted at 2026-12-17T11:49:31Z. The maintainer approved this extra round on 2026-12-17 in the Claude Code session of issue #3295. The fix is committed; no reply had been posted.
 - 2026-12-17 11:57 UTC - The round 7 fix commit is on the pull request. Replied on the four threads between 11:56:55 and 11:57:01 UTC (GitHub times), ran the validation script and resolved them. A GraphQL fetch afterwards showed all 22 threads resolved. The reply URLs of F22 to F25 are recorded.
+- 2026-12-22 17:51 UTC - Round 8: recorded F26 from review 6448573423, submitted at 2026-12-21T21:03:10Z. The maintainer approved this extra round on 2026-12-22 in the Claude Code session of issue #3295. The fix commit is on the pull request; replied at 17:51:23 UTC (GitHub time), ran the validation script and resolved the thread. A GraphQL fetch afterwards showed all 23 threads resolved.
 
 ## Completion Rules
 
