@@ -9,7 +9,7 @@ github-issue: 3337
 spec-path: docs/issues/open/3337-rerun-macos-jobs-without-runner/ISSUE.md
 branch: "3337-rerun-macos-jobs-without-runner-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 20:46"
+last-updated-utc: "2026-12-22 20:47"
 semantic-links:
   skill-links:
     - create-issue
@@ -89,7 +89,8 @@ The decision is valid only for the attempt it judged. `decide` passes on that at
 run between the two jobs, and a real failure of that new attempt would be re-run. The same check
 stops a manual re-run of the `rerun` job alone, which reuses the old decision.
 
-Anything unexpected (no jobs, missing annotation, unknown conclusion) means no re-run.
+Anything unexpected (no jobs in the last attempt, missing annotation, unknown conclusion) means no
+re-run. An earlier attempt without jobs is normal: it is the approval gate of a fork.
 
 Why these rules:
 
@@ -214,7 +215,7 @@ The decision is the only part that can be tested without GitHub, so the tests ar
 | macOS job failed in a step on a runner | no re-run |
 | Job cancelled by the concurrency group | no re-run |
 | Pull request has a newer head | no re-run |
-| Cancelled job without annotations, or no jobs | no re-run |
+| Cancelled job without annotations, or no jobs in the last attempt | no re-run |
 | Cancelled job that had a runner and carries the annotation text | no re-run |
 | `push` run with both macOS jobs not acquired | re-run |
 | Three executions: not acquired, then a real failure, then not acquired | no re-run |
