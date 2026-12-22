@@ -6,7 +6,7 @@ epic: null
 github-issue: 3286
 spec-path: docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-22 20:46"
+last-updated-utc: "2026-12-22 21:25"
 semantic-links:
   skill-links:
     - create-issue
@@ -254,14 +254,19 @@ Items the tracker cannot solve by itself.
 
 ## Open Questions
 
-Questions about one finding are in its file. These are about the EPIC as a whole, and both are
-answered:
+Questions about one finding are in its file. These are about the EPIC as a whole:
 
 1. **Answered (maintainer, 2026-12-10).** Do the findings that are not quantum-related stay in
    this EPIC? Yes. The exception is the API change of finding 07, which becomes a subissue of
    EPIC #2993.
 2. **Answered (maintainer, 2026-12-10).** Are CNSA 2.0 and FIPS 140 out of scope? Yes. See
    [Out of Scope](#out-of-scope) for what they are.
+3. **Open (asked 2026-12-22).** Does the wider audience of the NSA advisory change the
+   [Release Plan](#release-plan)? The plan of 2026-12-10 leaves the hybrid key exchange of
+   finding 02 until after the release. When it was decided, this file described the advisory as
+   addressed to owners of national security systems. The plan's reason, that an attack needs a
+   precondition such as a future quantum computer, does not depend on the audience. The
+   maintainer decides whether the plan stays.
 
 ## Progress Tracking
 
@@ -339,6 +344,11 @@ the model that produced them.
   at the maintainer's request; it was marked as not read. Correction: the advisory is addressed to
   organizations in general, not only to owners of national security systems. Recorded how its
   actions match findings 02, 03 and 06 and the inventory. - [Why This Is Needed](#why-this-is-needed)
+- 2026-12-22 21:25 UTC - Claude Code (Claude Opus 5.5) - Applied the review by `da2ce7` of the previous entry's
+  change. Keeping the classical groups is now marked as the author's proposal. Removing weaker
+  groups is an open point of finding 02. Finding 06 cites the advisory. The text written while
+  the advisory was unread now agrees with it. The actions left out are named. Open question 3
+  asks whether the release plan stays. - [Open Questions](#open-questions)
 
 ## Acceptance Criteria
 
