@@ -48,9 +48,23 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 F1 comes from CodeRabbit (`coderabbitai[bot]`) review 6371335594 (round 1, head `docs(issues): [#3312] record the spec pull request and the issue type result`). Its body only repeats the inline finding. Review 6371181416 by `claude[bot]` has no row, because it asks for nothing: it only says that automated review is disabled for a pull request from a fork.
 
+F2 to F13 come from da2ce7's review 6389020678 (round 2, head `docs(pr-reviews): [#3312] record the reply and resolution of round 1`). F2 to F12 are its inline threads. F13 is in the review body only, so it has no thread. The other findings of the body repeat the inline ones.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3313-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3313-f2 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3313-f3 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3313-f4 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3313-f5 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3313-f6 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3313-f7 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3313-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3313-f9 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3313-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3313-f11 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3313-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3313-f13 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -67,11 +81,170 @@ F1 comes from CodeRabbit (`coderabbitai[bot]`) review 6371335594 (round 1, head 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r4946064356
 
+### F2 - Apply the issue type rule to every skill that classifies by label
+
+- PR number: 3313
+- Source review ID: 6389020678
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r4960403649
+- Concern: B3 changed only `create-issue`, while `catalog-security-vulnerabilities` and `triage-github-security-findings` still classify by label, and AC2 did not read them.
+- Solution: B3 names both skills and says that the `Security`, priority and `EPIC` labels stay. AC2 covers every skill under `.claude/skills/`.
+- Current-tree verification: Read row B3 and AC2 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`; the two quotes match lines 77 and 61 of the two skills.
+- Resolution reference: docs(issues): [#3312] apply the issue type rule to the two security skills
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5023400997
+
+### F3 - Say which source gives the time of a log entry
+
+- PR number: 3313
+- Source review ID: 6389020678
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r4960403656
+- Concern: B6 takes log times from `date -u`, while "Statements in Your Own Records" takes the time of an event from Git, the command output or GitHub.
+- Solution: B6 says that an entry about an event takes the time of the event, and that `date -u` is for `last-updated-utc` and every other entry.
+- Current-tree verification: Read row B6 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md` next to "Stamp an event only after it happened" in `process-pr-review`: the two agree.
+- Resolution reference: docs(issues): [#3312] say which source gives the time of a log entry
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5023401405
+
+### F4 - Keep the branch rules for a draft with a parent EPIC
+
+- PR number: 3313
+- Source review ID: 6389020678
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r4960403676
+- Concern: The branch form of B2 started with the EPIC number, which the branch rules read as the number of the issue itself.
+- Solution: B2 uses `chore/{epic-issue-number}-{short-description}-spec`, the first of the two proposed options. This replaces the form chosen for F1.
+- Current-tree verification: Read row B2 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`: "so the branch rules do not change".
+- Resolution reference: docs(issues): [#3312] keep the branch rules for a draft without an issue
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5023401848
+
+### F5 - Define the exception and the later changes of B1
+
+- PR number: 3313
+- Source review ID: 6389020678
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r4960403685
+- Concern: "A really simple task" had no test, and the sentence about a new phase or a changed decision had no planned edit.
+- Solution: The Change cell says that the maintainer decides the exception and that the progress log records it, and lists which changes of a merged specification need a spec-only pull request and which may go in the implementation pull request.
+- Current-tree verification: Read row B1 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`; the passages it names, "before implementation resumes" and the paragraph about ADRs, are in `create-issue`.
+- Resolution reference: docs(issues): [#3312] define the exception and the later changes of the spec-first rule
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5023402215
+
+### F6 - Place the follow-up of B4 and amend the present sentence
+
+- PR number: 3313
+- Source review ID: 6389020678
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r4960403689
+- Concern: B4 did not say where a follow-up is recorded, left a second rule that disagrees, and shortened a quote.
+- Solution: B4 amends the present sentence, names the three places of the decision of 2026-12-02 in EPIC #2003, and quotes the sentence in full.
+- Current-tree verification: Read row B4 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`; the quote matches the "Rule" line of "Issue Linking Rules" in `open-pull-request`.
+- Resolution reference: docs(issues): [#3312] amend the closing keyword rule and place the follow-up
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5023402606
+
+### F7 - Check for an ACK before the push of the fixes
+
+- PR number: 3313
+- Source review ID: 6389020678
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r4960403701
+- Concern: C4 put the check in step 9, after the push of the fixes, and covered only comments.
+- Solution: C4 puts the check in step 6, before the push; step 9 refers to it. The command and M2 cover comments and review bodies.
+- Current-tree verification: Read row C4 and M2 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`; `github-merge.py` passes the comments and the reviews to `get_acks_from_comments`.
+- Resolution reference: docs(issues): [#3312] check for an ACK before the push of the fixes
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5023403033
+
+### F8 - List every open specification that edits the same passages
+
+- PR number: 3313
+- Source review ID: 6389020678
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r4960403711
+- Concern: Coordination understated the overlap with #2980 and #2503, and did not list #3263, #2969, #2978 and #2362.
+- Solution: Coordination lists all of them with the steps or files they edit. It also says that #3073 is implemented.
+- Current-tree verification: Read "Coordination" in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md` against the scope and tasks of the seven specifications on `develop`.
+- Resolution reference: docs(issues): [#3312] list every open specification that edits the same passages
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5023403421
+
+### F9 - Cite the recorded decision that bugs go first
+
+- PR number: 3313
+- Source review ID: 6389020678
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r4960403730
+- Concern: The "Today" cell of A1 said "Not stated", but EPIC #2003 records the decision of 2026-11-23.
+- Solution: The cell cites that decision and says that only the second sentence is new.
+- Current-tree verification: Read row A1 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`; the quoted title is under "Decisions Recorded on This EPIC" in the specification of EPIC #2003.
+- Resolution reference: docs(issues): [#3312] cite the recorded decision that bugs go first
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5023403898
+
+### F10 - State what the recorded approval covers
+
+- PR number: 3313
+- Source review ID: 6389020678
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r4960403740
+- Concern: The approval at 12:28 UTC predates the text that B2 received at 12:44 UTC, and no entry recorded a decision on it.
+- Solution: Background says that the approval does not cover the later changes, and that the maintainer has not decided on them separately. The second of the two proposed options.
+- Current-tree verification: Read the second paragraph of "Background" in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`.
+- Resolution reference: docs(issues): [#3312] state what the approval of the specification covers
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5023404276
+
+### F11 - Correct the reason for skipping a review
+
+- PR number: 3313
+- Source review ID: 6389020678
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r4960403748
+- Concern: The record gave a reviewer list as the reason for skipping review 6371181416, but no such list exists in the repository at this head.
+- Solution: The Findings introduction gives the reason that can be checked: the review asks for nothing.
+- Current-tree verification: Read the body of review 6371181416 through the API: it only says that automated review is disabled for a fork.
+- Resolution reference: docs(pr-reviews): [#3312] correct the reason for skipping a review
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5023404654
+
+### F12 - Write out the date on which #2982 was filed
+
+- PR number: 3313
+- Source review ID: 6389020678
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r4960403763
+- Concern: "The same day" in the EPIC pointed to the date of the new paragraph about row 38.
+- Solution: The sentence says "was filed on 2026-11-19".
+- Current-tree verification: Read the paragraph after row 38 in `docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md`; GitHub gives 2026-11-19T19:21:40Z as the creation time of #2982.
+- Resolution reference: docs(issues): [#2003] write out the date on which the review-round tool was filed
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5023405000
+
+### F13 - Bring the pull request description in step with the branch
+
+- PR number: 3313
+- Source review ID: 6389020678
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#pullrequestreview-6389020678
+- Concern: The description listed two files and "both commits", while the branch had three files and six commits.
+- Solution: The description lists the three files and no longer counts commits. It also names the later changes that the recorded approval does not cover.
+- Current-tree verification: Read the description back through the API after the edit, next to `git diff --name-only` against `develop`: both name three files.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7966349807
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7966349807
+
 ## Processing Log
 
 - 2026-12-16 12:45 UTC - Started audit. Recorded F1 from review 6371335594; its fix was committed at 12:44 UTC.
 - 2026-12-16 12:49 UTC - The fix and this record were pushed; replied on the F1 thread.
 - 2026-12-16 12:49 UTC - `validate-audit-record.py` exited 0; resolved the F1 thread.
+- 2026-12-22 20:21 UTC - Rebased on `develop` to solve a conflict in the specification of EPIC #2003, and pushed the fixes of F2 to F12 from review 6389020678.
+- 2026-12-22 20:22 UTC - Edited the pull request description (F13) and replied to F2 to F13.
+- 2026-12-22 20:22 UTC - `validate-audit-record.py` exited 0; resolved the threads of F2 to F12.
 
 ## Completion Rules
 
