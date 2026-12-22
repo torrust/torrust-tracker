@@ -49,6 +49,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 F1 comes from the body of CodeRabbit's review 6358951603, which has no inline thread. F2 to F13 come from
 the inline threads of da2ce7's approving review 6388671482, and F14 to F17 from those of the approving
 review 6466316988. F18 comes from the inline thread of CodeRabbit's review 6467737956.
+F19 to F21 come from the inline threads of da2ce7's approving review 6468259087.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -70,6 +71,9 @@ review 6466316988. F18 comes from the inline thread of CodeRabbit's review 64677
 | F16 | review-finding:pr-3300-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3300-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3300-f18 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3300-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3300-f20 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F21 | review-finding:pr-3300-f21 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -307,6 +311,45 @@ review 6466316988. F18 comes from the inline thread of CodeRabbit's review 64677
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5023391523
 
+### F19 - The quoted approval does not show what was asked
+
+- PR number: 3300
+- Source review ID: 6468259087
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5023762452
+- Concern: "Yes, hold and push" does not name the wording or what was to be held.
+- Solution: Added a progress-log entry with the question the maintainer answered, and that "hold" refers to the merge.
+- Current-tree verification: Read the new entry in `ISSUE.md`.
+- Resolution reference: docs(issues): [#3192] show the question behind the approval and name the third InvalidParam test
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-5023762452
+
+### F20 - The audit log gives a wrong reason for the outdated rule
+
+- PR number: 3300
+- Source review ID: 6468259087
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5023762465
+- Concern: The template changed on `develop` before this record was created, not after.
+- Solution: Appended a correcting entry to the Processing Log. The earlier entry stays, because the log is append-only.
+- Current-tree verification: `89ecc618a` merged the template change at 2026-12-15 19:18 UTC; this audit started at 19:53 UTC on a branch whose base did not contain it.
+- Resolution reference: docs(pr-reviews): [#3192] record review round 5 of PR 3300 and correct the reason for F18
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-5023762465
+
+### F21 - A third test compares the whole `InvalidParam` text
+
+- PR number: 3300
+- Source review ID: 6468259087
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5023762473
+- Concern: A test of `axum-http-server` also compares the full text, so it changes with the empty-segment work.
+- Solution: The ownership list now names it with the two tests of `query.rs`.
+- Current-tree verification: Searched `packages` for `malformed query param`: three tests outside this PR compare the whole text; two contract tests check only that it is contained.
+- Resolution reference: docs(issues): [#3192] show the question behind the approval and name the third InvalidParam test
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-5023762473
+
 ## Processing Log
 
 - 2026-12-15 19:53 UTC - Started audit. Verified F1 against the current tree and fixed it locally. The `claude[bot]` review 6356467707 only says that automated review is disabled for forks; it has no finding.
@@ -317,6 +360,8 @@ review 6466316988. F18 comes from the inline thread of CodeRabbit's review 64677
 - 2026-12-22 20:07 UTC - Pushed the round 3 commits, corrected the PR description, replied to F14 to F17 on their threads and resolved the 4 threads.
 - 2026-12-22 20:17 UTC - Round 4: CodeRabbit's review 6467737956 has 1 inline finding (F18), valid: this record was created before the template changed on `develop`. Fixed locally.
 - 2026-12-22 20:21 UTC - Pushed the round 4 commit, replied to F18 on its thread and resolved it.
+- 2026-12-22 20:55 UTC - Correction to the round 4 entry: the template changed on `develop` at 2026-12-15 19:18 UTC (`89ecc618a`), before this record was created at 19:53 UTC. The record had the old rule because the branch was on an older base, and the later rebase did not refresh the copied text.
+- 2026-12-22 20:55 UTC - Round 5: da2ce7's approving review 6468259087 has 3 inline findings (F19 to F21), all valid. Fixed locally.
 
 ## Completion Rules
 
