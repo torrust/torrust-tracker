@@ -23,7 +23,7 @@ semantic-links:
 
 > **Copied, not reviewed.** This spec was copied from GitHub issue #3058 (body; the issue has no comments) when the
 > repository record was created (EPIC #3194, batch 2, sub-issue #3333). It was **not reviewed against the code** and its
-> scope was not changed. The issue was closed on GitHub when it was copied (author josecelano-bot).
+> scope was not changed. The issue was closed on GitHub when it was copied, finished by PR #3190 (author josecelano-bot).
 > Source: <https://github.com/torrust/torrust-tracker/issues/3058>.
 
 ## Issue Body

@@ -55,10 +55,10 @@ and no owner.
 | Issue | State on GitHub | Folder in `docs/issues/open/` | Notes |
 | ----- | --------------- | ------------------------------ | ----- |
 | #3124 | open | `3124-shared-cli-output-contract-crate/` | Task |
-| #3069 | closed | `3069-ci-pr-coverage-upload-not-running/` | Written as an open spec (decision 1 of the EPIC applies to the spec location, not the state) |
+| #3069 | closed (finished by PR #3251) | `3069-ci-pr-coverage-upload-not-running/` | Written as an open spec by decision 4 of the EPIC ("whatever the state of the issue") and the coordinator's brief for this batch; decision 1 and batch 1 would put a finished issue in `closed/`, so the maintainer may move the folder (see Risks) |
 | #3085 | open, `Bug` | `3085-fix-project-dictionary-formatter-test-root/` | Bug; the issue body carries the bug-fix sections |
 | #2941 | open | `2941-remove-uncommon-codepoints-allow-udp-protocol/` | Included by the maintainer decision above |
-| #3058 | closed | `3058-ci-verify-sccache-fallback-docker-e2e-coverage/` | Written as an open spec |
+| #3058 | closed (finished by PR #3190) | `3058-ci-verify-sccache-fallback-docker-e2e-coverage/` | Written as an open spec, as #3069 |
 | #2332 | open, `Bug` | `2332-docs-index-omits-existing-areas-and-templates/` | Bug |
 
 - This sub-issue's `manual-verification-evidence.md`.
@@ -165,8 +165,11 @@ runs on the pull request branch before the merge. No exception to the template's
 ## Risks and Trade-offs
 
 - A copied spec may describe code that no longer exists. Accepted: each spec says it was not reviewed (EPIC decision 4).
-- Two of the copied issues (#3069, #3058) are closed on GitHub but get an open spec, as the EPIC's decision 4 says; the
-  coordinator or maintainer decides later whether to move them.
+- Two of the copied issues (#3069, #3058) are finished and closed on GitHub, yet get an open spec with status `planned`.
+  Decision 4 of the EPIC says "written as an open spec whatever the state of the issue" and the coordinator's brief for
+  this batch repeats it, but decision 1, the `create-issue` skill, the README of `docs/issues/open/` and batch 1 point to
+  `closed/` with status `done` for a finished issue. The two decisions conflict for these two issues; this batch follows
+  decision 4 and leaves the choice to the maintainer. Moving the two folders later loses nothing.
 
 ## Notes
 
