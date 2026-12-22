@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: in-progress
 priority: p3
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md
-branch: "chore/coderabbit-audit-record-scope-spec"
+github-issue: 3339
+spec-path: docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md
+branch: "3339-coderabbit-audit-record-out-of-scope-check"
 related-pr: null
-last-updated-utc: "2026-12-22 19:38"
+last-updated-utc: "2026-12-22 20:28"
 semantic-links:
   skill-links:
     - create-issue
@@ -28,7 +28,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Stop CodeRabbit From Flagging PR Audit Records as Out of Scope
+# Issue #3339 - Stop CodeRabbit From Flagging PR Audit Records as Out of Scope
 
 ## Goal
 
@@ -150,12 +150,16 @@ specification:
 4. **Option E stays first after the trial on PR 3275** (decided on 2026-12-22, in the same session
    chat, once the failed run was pointed out in review), with a new wording and this rule: three
    completed runs with no failure mean success, and the first failure means Option A. How a run and a
-   failure are counted (see "How the trial is counted") is the author's proposal, not part of the
-   decision.
+   failure are counted (see "How the trial is counted") was the author's proposal, not part of that
+   decision; the maintainer confirmed it later (decision 6).
 5. **Reason for the narrow scope:** the maintainer is using the free open-source subscription and
    plans to stop using CodeRabbit for an own review agent on an own server with own rules. A
    configuration would be work to remove later, and CodeRabbit's free review limit makes
    experiments costly.
+6. **The counting rules are confirmed, and the implementation starts** (decided on 2026-12-22, in the
+   same session chat, after pull request 3305 merged). The session listed the rules (what counts as a
+   run, three runs as success, the first failure as the end of the trial, a new count after a changed
+   wording) and the implementation steps; the maintainer answered "Confirm and start".
 
 ### Carried to the future review agent
 
@@ -215,10 +219,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md`
+- [x] Folder-style spec drafted in `docs/issues/drafts/`
 - [x] Decisions taken by the maintainer (2026-12-15 and 2026-12-22, session chat; see "Decisions")
-- [ ] Spec merged
-- [ ] GitHub issue created and spec moved to `docs/issues/open/`, after the maintainer approves and before implementation
+- [x] Spec merged (pull request 3305, 2026-12-22)
+- [x] GitHub issue created and spec moved to `docs/issues/open/`, after the maintainer approves and before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`)
 - [ ] Manual verification scenario M1 executed and recorded in issue-local `manual-verification-evidence.md`
@@ -234,6 +238,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 18:43 UTC - Claude Code (Opus 5.6) - Correction of the entry of 17:51 UTC, after review 6466300708 of PR 3305: the success rule is part of the maintainer's decision of 2026-12-22, not only an addition of the author. The question put to the maintainer in the session chat proposed Option E with a new wording, "3 completed runs with no failure" as success and Option A at the first failure, and the maintainer chose it.
 - 2026-12-22 19:00 UTC - Claude Code (Opus 5.6) - Review 6466581877 of PR 3305 (CodeRabbit): a run must be a review of a commit that contains the audit record. The same run listed the out-of-scope check as passed although it was skipped, so the evidence of a pass now needs the explanation text; it also showed that the out-of-scope part is reported as its own check, which the settings table denied.
 - 2026-12-22 19:38 UTC - Claude Code (Opus 5.6) - Review 6467132555 of PR 3305: rewrote how the trial is counted. A skipped check is not a run, an inconclusive review uses nothing up, any flag that names the audit record ends the trial, the evidence names the reviewed commit, and a changed sentence restarts the count. The bug-fix sections say plainly that the workflow does not apply. These rules are the author's proposal.
+- 2026-12-22 20:28 UTC - Claude Code (Opus 5.6) - The draft merged with pull request 3305. The maintainer confirmed the counting rules and the start of the implementation in the session chat (decision 6). Created issue #3339 and moved the spec to `docs/issues/open/`.
 
 ## Acceptance Criteria
 
