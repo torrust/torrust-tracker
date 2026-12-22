@@ -9,7 +9,7 @@ github-issue: 3318
 spec-path: docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md
 branch: "3318-accept-infeasible-bug-evidence-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 13:45"
+last-updated-utc: "2026-12-22 20:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -143,6 +143,20 @@ The draft asked the maintainer five questions. He approved the proposed answers 
 - **D4. Evidence template and `implement-task`.** Both are in scope: `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` (the record's fields) and `implement-task` step 5 (one clause).
 - **D5. Status after acceptance.** The row stays `BLOCKED` and the checkpoint can be ticked (point 5). No new status value.
 
+### Changes after the approval of the draft
+
+The approval above covers the draft as it was at 13:31 UTC on 2026-12-22. Reviews of pull request #3320 then changed the rule. D2 and D5 point to points 8 and 5, whose text is no longer the approved text.
+
+Changed in answer to review findings and **confirmed by the maintainer** on 2026-12-22, in the session that works on this pull request (he chose the quoted option for each question asked):
+
+- **D6. Who accepts** ("A person, also for own fix"). The acceptance is a decision by a person; an account that an agent operates only records it; a maintainer may accept a limitation of a fix that they wrote or directed (point 3).
+- **D7. Which rows, and `FAILED` against `BLOCKED`** ("By what was observed"). The rule and its completion gate cover a bug's reproduction and recheck rows only; `FAILED` is a result that contradicts the expected one and `BLOCKED` is a result that could not be observed, including an intermittent bug that bounded attempts never showed (points 1 and 5). This also confirms what the first review round added to point 5: a `TODO`, `IN_PROGRESS` or `FAILED` row blocks completion, and a `FAILED` row cannot be accepted.
+- **D8. One acceptance and the EPIC template** ("Yes to both"). One acceptance may name both rows; the recheck after an infeasible reproduction is `DONE` when the original steps can be run safely on the fixed artifact; `docs/templates/EPIC.md` is in scope only when pull request #3316 merged first (points 1 and 3, and the relation section).
+
+Changed in answer to a review finding and **not confirmed by the maintainer** yet:
+
+- Point 1 and point 8 keep the reproduction outcome apart from the row status: a recheck that cannot be run does not change the outcome, and a **Trigger only** outcome stays **Trigger only** with a `BLOCKED` row (first review round, commit `docs(issues): [#3318] keep the reproduction outcome apart from the row status`).
+
 ## Architectural Decisions
 
 - Related ADRs: none.
@@ -210,6 +224,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - 2026-12-22 13:31 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft and the proposed answers to its five questions (now "Decisions on the Draft"). Created issue #3318, moved the specification to `docs/issues/open/` and chose a spec-only pull request first (branch `3318-accept-infeasible-bug-evidence-spec`, `Related to #3318`). Rebased the branch on `develop` at `68308f192`: the rule text quoted in the Background is the same as at `80e90485c`.
 - 2026-12-22 13:45 UTC - Claude Code (Claude Fable 5.2) - Correction of the 13:20 entry: it names the head of pull request #3316 by a commit id of that pull request's branch, which a rebase can remove. The state meant is the one read on 2026-12-22 13:20 UTC, when that pull request had one commit, `docs: record approved non-applicability for manual verification`. The entry is kept as written because this log is append-only. This entry is part of the four commits that change this specification for the four findings of the first review of pull request #3320.
 - 2026-12-22 20:05 UTC - Claude Code (Claude Fable 5.2) - The 13:20 entry was edited in place, as an exception to the append-only rule that the maintainer decided on 2026-12-22 in the session that works on this pull request (asked "Rewrite that entry, or keep it with the dated correction?", he chose "Rewrite the entry"). The edit replaces the commit id of the pull request #3316 branch, which the entry gave as that pull request's head, with "one commit" and the commit subject. Nothing else in the entry changed. The 13:45 entry describes the entry as it was before this edit.
+- 2026-12-22 20:13 UTC - Claude Code (Claude Fable 5.2) - Changed the rule for the review of da2ce7 on pull request #3320 (eight findings) after the maintainer answered four questions in the session; the answers and what is still unconfirmed are in "Changes after the approval of the draft". One commit per finding, from `docs(issues): [#3318] say what the recheck becomes after an infeasible reproduction` to this one.
 
 ## Acceptance Criteria
 
