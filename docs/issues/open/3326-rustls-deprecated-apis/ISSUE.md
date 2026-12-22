@@ -9,7 +9,7 @@ github-issue: 3326
 spec-path: docs/issues/open/3326-rustls-deprecated-apis/ISSUE.md
 branch: "3326-rustls-deprecated-apis"
 related-pr: null
-last-updated-utc: "2026-12-22 17:35"
+last-updated-utc: "2026-12-22 17:58"
 semantic-links:
   skill-links:
     - create-issue
@@ -170,6 +170,13 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   name: `linter all` passed before the evidence commit, and the pre-push hook passed before the
   first push of the branch (16:59). The hook ran the workspace tests with
   `cargo +stable test --tests --benches --examples --workspace --all-targets --all-features`.
+- 2026-12-22 17:58 UTC - Claude Code (Claude Opus 5.6) - Toolchains of the entry of 17:35, read
+  after those runs. `linter all`: `linter` 0.2.0 with the default stable Rust toolchain
+  (`rustc 1.100.1 (20ddd0171 2026-11-25)`, `clippy 0.1.100 (20ddd01716 2026-11-25)`,
+  `rustfmt 1.11.0-stable (20ddd01716 2026-11-25)`), markdownlint 0.46.0, cspell 10.0.1,
+  taplo 0.10.0, yamllint 1.37.1, ShellCheck 0.11.0 and lychee 0.24.2. The workspace tests of the
+  pre-push hook: `cargo +stable`, the same stable toolchain. Its format, check and documentation
+  steps: `cargo +nightly` (`rustc 1.102.0-nightly (3839a756d 2026-12-08)`).
 
 ## Acceptance Criteria
 
