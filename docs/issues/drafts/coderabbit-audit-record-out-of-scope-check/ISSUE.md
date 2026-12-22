@@ -47,7 +47,8 @@ covers an audit record, so the check can fail on it. It does not always: on `dev
 and 3275). Some flags may go unrecorded. On PR 3275 CodeRabbit flagged it
 three times (reviews 6336837590, 6336908212 and 6336985729; see finding F7 in
 [`docs/pr-reviews/pr-3275-review/PR-REVIEW.md`](../../../pr-reviews/pr-3275-review/PR-REVIEW.md)).
-The maintainer decided on 2026-12-14 to keep the file and ignore the check (progress log of
+The maintainer decided on 2026-12-14 that the file stays in PR 3275 although the check asked to remove
+it (progress log of
 [#3268](../../closed/3268-2387-si-2-logging-convention-adr-and-docs/ISSUE.md)). This draft is the
 follow-up.
 
@@ -117,7 +118,7 @@ that time.
 
 | Option | What changes | Gain | Loss |
 | --- | --- | --- | --- |
-| A. Do nothing | Keep the decision of 2026-12-14: answer the warning once per pull request. | No configuration to maintain. | The agent spends a round on a known false positive each time. |
+| A. Do nothing | The process as it stands: `process-pr-review` gives every re-raise its own row and detail entry. | No configuration to maintain. | The agent spends effort on a known false positive each time it is raised. |
 | B. `issue_assessment.mode: off` in `.coderabbit.yaml` | Switches off the linked-issue check for all pull requests. | Silences the warning for sure. | Loses the linked-issue and real out-of-scope assessment. |
 | C. `path_filters: ["!docs/pr-reviews/**"]` | Audit records leave the review. | Possibly silences the warning (untested). | Loses the review of reply text and verification commands (F5, F6 of PR 3275); the filter may not silence the check at all. |
 | D. `issue_assessment` off plus a custom check | A custom check exempts audit records in prose. | Keeps the scope check and the review of audit records. | Needs a plan that allows custom checks, which a free open-source plan may not; prose can be ignored; one more thing to maintain. |
@@ -138,7 +139,8 @@ proposed sentence answers with a requirement and claims the file is in scope:
 
 ## Decisions
 
-Decided by the maintainer on 2026-12-15:
+Decided by the maintainer on 2026-12-15, in the chat of the Claude Code session that drafted this
+specification:
 
 1. **Option E, then Option A as the fallback.** Options B, C and D are ruled out: B and C lose
    something real, and D needs a plan the free open-source subscription may not include.
@@ -146,7 +148,10 @@ Decided by the maintainer on 2026-12-15:
    is run.
 3. **No capture of the web-interface settings.** CodeRabbit's run information reports layers
    "defaults", so nothing custom needs recording.
-4. **Reason for the narrow scope:** the maintainer is using the free open-source subscription and
+4. **Option E stays first after the trial on PR 3275** (decided on 2026-12-22, in the same session
+   chat, once the failed run was pointed out in review), with the new wording and the success rule of
+   AC2.
+5. **Reason for the narrow scope:** the maintainer is using the free open-source subscription and
    plans to stop using CodeRabbit for an own review agent on an own server with own rules. A
    configuration would be work to remove later, and CodeRabbit's free review limit makes
    experiments costly.
