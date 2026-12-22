@@ -9,7 +9,7 @@ github-issue: 3323
 spec-path: docs/issues/open/3323-3321-si-2-document-the-process/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-22 17:29"
+last-updated-utc: "2026-12-22 17:42"
 semantic-links:
   skill-links:
     - create-issue
@@ -126,7 +126,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | DONE | Get the answers to the open questions | Q1 to Q3 were answered on 2026-12-16, Q4 on 2026-12-22 |
-| T2 | TODO | Write the roles table and steps 1 to 6 | No dependency on SI-1 or on Q4. Each statement about GitHub is marked as tested or as taken from its documentation, with a date |
+| T2 | TODO | Write the roles table and steps 1 to 6 | Also adds a short note to the document that points to decision Q4, until T3 rewrites the rule on disclosure paths, so that a reader who starts from `SECURITY.md` finds the decision. No dependency on SI-1 or on Q4. Each statement about GitHub is marked as tested or as taken from its documentation, with a date |
 | T3 | TODO | Write steps 7 to 10 | Step 8 uses SI-1's result if it exists, or the fallback with a pointer to SI-1. Steps 7 to 9 follow decision Q4, and the existing rule on disclosure paths is rewritten with them. Depends on T1 |
 | T4 | TODO | Align `SECURITY.md`, the root `AGENTS.md` and the related documents | No two documents give different instructions. `SECURITY.md` offers the private report form next to the email address (Q2). Depends on T3 |
 | T5 | TODO | Write the skill and its index entry | Decided in Q1. Depends on T3 |
@@ -169,6 +169,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 17:05 UTC - Claude Code (Claude Opus 5.6) - Processed the review of da2ce7 on pull request #3324: the maintainer gave the instruction of 2026-12-22 to create this issue in the authoring session. The entry of 16:28 UTC does not say where.
 - 2026-12-22 17:25 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's answer to Q4, given on 2026-12-22 in the authoring session: the proposal is accepted. Exploitable findings may also become public before a release, when the maintainer decides it for that case and the advisory text is ready; the fallback also needs that the private merge is not possible. T1 is done.
 - 2026-12-22 17:29 UTC - Claude Code (Claude Fable 5.2) - The maintainer confirmed on 2026-12-22, in the authoring session, the sentence on a case that arrives before the rule is rewritten: such a case follows Q4.
+- 2026-12-22 17:42 UTC - Claude Code (Claude Fable 5.2) - Processed the second review of CodeRabbit on pull request #3324: T2 also adds a note to `docs/security/vulnerability-remediation.md` that points to decision Q4, because nothing on the path from `SECURITY.md` leads to it until T3 rewrites the rule. The document itself is not changed in a specification pull request.
 
 ## Acceptance Criteria
 
