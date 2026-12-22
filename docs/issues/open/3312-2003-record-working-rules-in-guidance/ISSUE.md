@@ -31,6 +31,7 @@ semantic-links:
     - .github/labels.json
     - docs/templates/ISSUE.md
     - docs/templates/EPIC.md
+    - docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
     - docs/issues/drafts/2003-mine-ai-agent-memories/ISSUE.md
     - docs/issues/open/2362-2278-reconcile-residual-audit-contract-rules/ISSUE.md
     - docs/issues/open/2503-2278-author-self-audit-gate/ISSUE.md
@@ -114,6 +115,7 @@ The implementation of each group reads its passages again on the latest `develop
 - **#3263** changes the description and steps 1 and 2 of `process-pr-review`. C1 extends step 2.
 - **#2969** changes `create-issue` and `docs/templates/ISSUE.md`, which B1, B2, B3, B5 and B6 also edit.
 - **#2978** adds sentences to `AGENTS.md`, which group A also edits.
+- **The draft `2003-check-acceptance-criteria-before-archiving-a-spec`** (no issue yet) changes the closing keyword rules of `open-pull-request` in its task T4: the reviewer has ticked the criteria first. B4 allows the keyword while a known gap is a follow-up, and such a gap can leave a criterion unticked, so the two rules are read together. T4 also edits `docs/templates/ISSUE.md`, as B1, B5 and B6 do.
 
 ## Architectural Decisions
 
