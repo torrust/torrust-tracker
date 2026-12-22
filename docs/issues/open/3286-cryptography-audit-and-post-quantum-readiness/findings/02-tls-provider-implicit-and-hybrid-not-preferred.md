@@ -23,9 +23,12 @@ Issue #3326 updates `rustls` from 0.23.47 to 0.23.49 and moves the tests from `r
 - **The test part of idea 3 is done.** The tests of the four Axum server crates install
   `aws-lc-rs`. The statement in "Where" that test code installs `ring` is out of date.
 
-Still open: problem 1 (no production code selects the provider), and a test that fails when the
-provider or the preferred group changes (idea 4). The new preference is a default of a transitive
-version in `Cargo.lock`, so a later dependency change could undo it unnoticed.
+Still open:
+
+- Selecting the provider in production code (problem 1).
+- Pinning the group preference in first-party code. It is now a default of the `rustls` version in
+  `Cargo.lock`, so a later dependency change could undo it unnoticed.
+- A test that fails when the provider or the preferred group changes (idea 4).
 
 ## Problem
 
