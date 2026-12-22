@@ -248,7 +248,7 @@ review 6466316988.
 - Current-tree verification: Read the new progress-log entry and the Out of Scope entry.
 - Resolution reference: docs(issues): [#3192] record the approved AGENTS.md wording and fix the records after review round 3
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-5022157589
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5023228786
 
 ### F15 - Say whose recorded decisions stand
 
@@ -261,7 +261,7 @@ review 6466316988.
 - Current-tree verification: Read the rule in `AGENTS.md`.
 - Resolution reference: docs(agents): say that only decisions the maintainer recorded stand against the right-option rule
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-5022157600
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5023229148
 
 ### F16 - Two test-review rows describe replaced tests
 
@@ -274,7 +274,7 @@ review 6466316988.
 - Current-tree verification: `linter markdown` passes on both records.
 - Resolution reference: docs(issues): [#3192] record the approved AGENTS.md wording and fix the records after review round 3
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-5022157608
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5023229589
 
 ### F17 - Two existing tests pin the `InvalidParam` text
 
@@ -287,7 +287,7 @@ review 6466316988.
 - Current-tree verification: Searched `packages/http-protocol/src` for `malformed query param`: the only assertions of the text are in those two tests.
 - Resolution reference: docs(issues): [#3192] record the approved AGENTS.md wording and fix the records after review round 3
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-5022157623
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5023229975
 
 ## Processing Log
 
@@ -296,6 +296,7 @@ review 6466316988.
 - 2026-12-22 17:53 UTC - Round 2: da2ce7's approving review 6388671482 of 2026-12-17 has 12 inline findings (F2 to F13). Rebased on `torrust/develop` to resolve a conflict in the `open-pull-request` skill. All 12 hold against the current tree and are fixed locally.
 - 2026-12-22 18:04 UTC - Pushed the round 2 commits, corrected the PR description, replied to F2 to F13 on their threads and resolved the 12 threads.
 - 2026-12-22 20:02 UTC - Round 3: da2ce7's approving review 6466316988 has 4 inline findings (F14 to F17). F14 and F15 waited for the maintainer's decision on the `AGENTS.md` wording, given in the implementation session on 2026-12-22. All four are fixed locally.
+- 2026-12-22 20:07 UTC - Pushed the round 3 commits, corrected the PR description, replied to F14 to F17 on their threads and resolved the 4 threads.
 
 ## Completion Rules
 
