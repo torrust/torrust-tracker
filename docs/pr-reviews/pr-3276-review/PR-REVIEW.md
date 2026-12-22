@@ -60,6 +60,8 @@ Round 5, on the head `docs(pr-reviews): [#1166] record the reply of review round
 
 Round 6, on the head `docs(pr-reviews): [#1166] record the reply of review round 5 of PR 3276`: da2ce7 review 6388628722 (approved, twelve inline threads, twelve findings: five Minor and seven Nit, all fixed). The review came after the maintainer had approved that head; on 2026-12-22, in the session of issue #1166, he asked to fix the findings in this pull request and not in a new one.
 
+Round 7, on the head `docs(pr-reviews): [#1166] record the replies of review round 6 of PR 3276`: da2ce7 review 6464489869 (approved, eight inline threads, eight findings: three Minor, four Nit and one Suggestion, all fixed). The body of the review adds that the description did not mention rows U9 and H5; it was updated.
+
 Note of 2026-12-15: after both rounds, the maintainer split the counters out of the draft EPIC (recorded in the specification of #1166, "Later decision (2026-12-15)"). Three draft folders were renamed: `request-log-levels-si-7-http-request-metrics` is now `http-request-metrics`, `request-log-levels-si-8-close-out` is now `request-log-levels-si-6-close-out`, and `request-log-levels-si-6-refusal-counters` is now `request-refusal-counters`. Where a row below says SI-7 or SI-8, it means those two drafts under their names at review time; the paths in the verification commands are the current ones.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
@@ -94,6 +96,14 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 | F28 | review-finding:pr-3276-f28 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F29 | review-finding:pr-3276-f29 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F30 | review-finding:pr-3276-f30 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F31 | review-finding:pr-3276-f31 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F32 | review-finding:pr-3276-f32 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F33 | review-finding:pr-3276-f33 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F34 | review-finding:pr-3276-f34 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
+| F35 | review-finding:pr-3276-f35 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
+| F36 | review-finding:pr-3276-f36 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F37 | review-finding:pr-3276-f37 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
+| F38 | review-finding:pr-3276-f38 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -417,7 +427,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4960089459
 - Concern: The EPIC gave "they touch different packages" as the reason why SI-2 to SI-5 can run in parallel, but SI-2 and SI-3 both change `packages/udp-server`.
 - Solution: Valid. The reason is now that none needs the result of another, and the text names what they share.
-- Current-tree verification: `grep -n 'none needs the result of another' docs/issues/drafts/request-log-levels/EPIC.md` finds the text.
+- Current-tree verification: `grep -n 'none waits for another' docs/issues/drafts/request-log-levels/EPIC.md` finds the text (reworded in round 7, finding F33).
 - Resolution reference: docs(issues): [#1166] fix five nits of review round 6 of PR 3276
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020388625
@@ -486,3 +496,107 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Resolution reference: docs(pr-reviews): [#1166] record review round 6 of PR 3276
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020391002
+
+### F31 - The regression test of SI-2 cannot fail before the fix
+
+- PR number: 3276
+- Source review ID: 6464489869
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020724686
+- Concern: The line of an invalid action has no transaction id, so an absence assertion by transaction id is green from the start.
+- Solution: Valid; read in the parser and in the captured records of #1166. The test uses an announce with an invalid event, and the invalid action is matched by the client address.
+- Current-tree verification: `grep -n 'invalid event, matched' docs/issues/drafts/request-log-levels-si-2-udp-refusals-at-debug/ISSUE.md` finds the strategy.
+- Resolution reference: docs(issues): [#1166] fix the findings of review round 7 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F32 - An assertion by request id does not see response failed
+
+- PR number: 3276
+- Source review ID: 6464489869
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020724704
+- Concern: `response failed` has no `request_id`, and its span is off at the `WARN` threshold of the contract tests, so a fix that lowers only `response` would pass.
+- Solution: Valid; read in `routes.rs` and `packages/test-helpers/src/logging.rs`, not run. SI-5 and SI-4 say that these tests capture every level and why.
+- Current-tree verification: `grep -n 'setup_capturing_every_level' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md` finds both.
+- Resolution reference: docs(issues): [#1166] fix the findings of review round 7 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F33 - SI-5 needs the timeout design of SI-4 while the EPIC says that none needs another
+
+- PR number: 3276
+- Source review ID: 6464489869
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020724715
+- Concern: The dependency was not named, and a mark on the request or the response does not reach the `408`, because the timeout drops the future of the authentication layer.
+- Solution: Valid. The first of SI-4 and SI-5 to land makes the design; the EPIC names both shared pieces. SI-5 says that the mark has to outlive the dropped future.
+- Current-tree verification: `grep -n 'share a piece of design' docs/issues/drafts/request-log-levels/EPIC.md` and `grep -n 'outlives that future' docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md` find the text.
+- Resolution reference: docs(issues): [#1166] fix the findings of review round 7 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F34 - No record at WARN decides the question that T1 of SI-3 leaves open
+
+- PR number: 3276
+- Source review ID: 6464489869
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020724723
+- Concern: With a state-change line the first aborted request writes a `WARN`, so the test would stay red. AC2 had the same effect.
+- Solution: Valid. The test allows at most one `WARN` for several requests, and AC2 speaks of a line per failed send.
+- Current-tree verification: `grep -n 'at most one record' docs/issues/drafts/request-log-levels-si-3-udp-per-request-warnings/ISSUE.md` finds the strategy.
+- Resolution reference: docs(issues): [#1166] fix the findings of review round 7 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F35 - The plans have no task for the green run and the recheck
+
+- PR number: 3276
+- Source review ID: 6464489869
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020724742
+- Concern: The `fix-bug` skill asks for it, and SI-1 to SI-5 had it only in the Bug-Fix Process section.
+- Solution: Valid. Each of the five plans has the task TG.
+- Current-tree verification: `grep -c '^| TG ' docs/issues/drafts/request-log-levels-si-*/ISSUE.md` prints 2 for SI-1 to SI-5 and 0 for SI-6.
+- Resolution reference: docs(issues): [#1166] fix the findings of review round 7 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F36 - The pre-commit hook does not run the regression test
+
+- PR number: 3276
+- Source review ID: 6464489869
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020724758
+- Concern: The drafts gave the commit gate as the reason to commit the test with its fix, but `pre-commit.sh` runs only the documentation tests.
+- Solution: Valid. The reason is now that every commit passes its tests.
+- Current-tree verification: `grep -c 'so that every commit passes its tests' docs/issues/drafts/request-log-levels-si-*/ISSUE.md` prints 1 for SI-1 to SI-5.
+- Resolution reference: docs(issues): [#1166] fix the findings of review round 7 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F37 - Two stamps do not match the last log entry
+
+- PR number: 3276
+- Source review ID: 6464489869
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020724771
+- Concern: The stamp of SI-4 was older than its last entry; the last entry of the specification of #1166 did not mention a changed row.
+- Solution: Valid. The stamp of SI-4 is current, and a new entry in the specification of #1166 names the row.
+- Current-tree verification: `grep -n 'last-updated-utc' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` matches the time of its last log entry.
+- Resolution reference: docs(issues): [#1166] fix the findings of review round 7 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F38 - The span of send_response also records the decoded request
+
+- PR number: 3276
+- Source review ID: 6464489869
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r5020724792
+- Concern: `opt_req_kind` holds the whole decoded announce, so the text styles print it with the failed-send line.
+- Solution: Accepted; read in `packages/udp-server/src/event.rs`. The span skips it or records only the kind, and AC3 covers it.
+- Current-tree verification: `grep -n 'opt_req_kind' docs/issues/drafts/request-log-levels-si-3-udp-per-request-warnings/ISSUE.md` finds the scope item.
+- Resolution reference: docs(issues): [#1166] fix the findings of review round 7 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
