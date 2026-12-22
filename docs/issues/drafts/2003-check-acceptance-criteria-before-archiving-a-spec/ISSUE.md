@@ -110,7 +110,8 @@ agent remembering it. The EPIC's first design principle is to maximize determini
 
 ## Decisions for the Maintainer
 
-The first task waits for these decisions. Each has a recommendation.
+The first task waits for these decisions. Each has a recommendation. D8 asks whether the work may
+start at all before the EPIC's architecture decision.
 
 ### D1: Where the Hard Check Applies
 
@@ -199,12 +200,27 @@ row of its `Acceptance Verification` table is treated the same way: it keeps `TO
 Evidence cell carries the marker (D2). No
 task review is required for it (D6 (a), and the exemption of D6 (b)).
 
+### D8: Whether the Work May Go Ahead of the EPIC's Architecture Decision
+
+The EPIC keeps new checks out of scope until its design decision is approved, and its
+`Gates (2026-10-03)` entry gives that decision the questions of where a check runs and how one is
+added. D1 and D4 ask those same questions for this check. This draft is not a Scope exception: it
+implements a new check and changes hook and CI invocations.
+
+- **(a) Go ahead as an approved exception (recommended).** The gap repeats on every closed issue,
+  and with D4 (a) the check is a new mode of an existing tool at the existing validator tier, so
+  it selects no architecture. The EPIC entry then records the exception with its date.
+- **(b) Wait for the architecture decision.** T2 and T3 stay `BLOCKED` on it, like T1 of the
+  sibling draft `2003-separate-ai-harness-cargo-workspace`. T4 (skill text) can still go first.
+
+No task after T1 starts before this decision is answered.
+
 ## Architectural Decisions
 
 - Related ADRs:
   [`docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md`](../../../adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md)
   (workflows must be reproducible from tracked scripts and checks, not from an agent's memory).
-- ADRs to create: none known. D1 to D7 are process decisions recorded in this specification and in
+- ADRs to create: none known. D1 to D8 are process decisions recorded in this specification and in
   the skills.
 
 During implementation, stop and create an ADR when a decision affects project architecture or
@@ -242,7 +258,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                             | Notes / Expected Output                                                                                                                                                                                                                                                          |
 | --- | ------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T1  | TODO   | Record the decisions and fix the rule            | D1 to D7 answered by the maintainer and recorded here. The exact rule written as a table of cases (ticked, unticked, marked not applicable, `Acceptance Verification` row, closed status). The home of D4 confirmed after reading `frontmatter-validator`. No code yet.          |
+| T1  | TODO   | Record the decisions and fix the rule            | D1 to D8 answered by the maintainer and recorded here; with D8 (b), T2 and T3 become `BLOCKED`. The exact rule written as a table of cases (ticked, unticked, marked not applicable, `Acceptance Verification` row, closed status). The home of D4 confirmed after reading `frontmatter-validator`. No code yet.          |
 | T2  | TODO   | Implement the check with unit tests              | The check as a library function plus its command-line mode. It reports every unsettled line with file, line number and the fix. Unit tests cover each case of the T1 table. Uses the `write-unit-test` skill. Depends on T1.                                                    |
 | T3  | TODO   | Wire the check into the pre-commit gate and CI   | A step in `contrib/dev-tools/git/hooks/pre-commit.sh` (staged changes) and a step in `.github/workflows/docs-lint.yaml` (the PR diff against its base). Both select only specifications added to or renamed into `docs/issues/closed/`. Depends on T2.                          |
 | T4  | TODO   | Update the skills and the template               | `open-pull-request`: before a PR with a closing keyword, the task review is recorded and the reviewer has ticked the criteria. Exception, kept from the current skill: the spec-only `Closes #N` PR of a legacy issue that is already done has no task review; its rule is D7. `cleanup-completed-issues`: the archiver does not tick acceptance criteria; on unsettled ones in a `done` specification it stops and runs the task review. A specification closed without being done follows the rule of D7 instead and needs no task review. A box with a valid marker (D3, or the legacy marker of D7) is settled: the archiver leaves it as it is. `review-task` and `implement-task`: name where the review sits in the sequence. `docs/templates/ISSUE.md`: the marker of D3. Depends on T1. |
@@ -288,7 +304,7 @@ Conventional Commit message with the narrow affected scope, and sign every commi
 
 ## Acceptance Criteria
 
-- [ ] AC1: The decisions D1 to D7 are answered by the maintainer and recorded in this
+- [ ] AC1: The decisions D1 to D8 are answered by the maintainer and recorded in this
       specification before any code is written.
 - [ ] AC2: A change that adds to `docs/issues/closed/`, or renames into it, a `done` specification
       with an unsettled box in a checked section fails the check, and the output names the file,
