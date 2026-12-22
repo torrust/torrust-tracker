@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review has no inline thread. F2 to F4 come from the inline threads of review 6464660364 by `da2ce7`, an approval at the head it reviewed. Its body has one more suggestion, for after the merge: point the issue bodies to the specifications in `open/`. It asks for no change in this pull request.
+F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review has no inline thread. F2 to F4 come from the inline threads of review 6464660364 by `da2ce7`, an approval at the head it reviewed. Its body has one more suggestion, for after the merge: point the issue bodies to the specifications in `open/`. It asks for no change in this pull request. F5 comes from the inline thread of review 6465288664 by `coderabbitai[bot]`, and F6 and F7 from its body.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -54,6 +54,9 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 | F2 | review-finding:pr-3324-f2 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3324-f3 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3324-f4 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3324-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3324-f6 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
+| F7 | review-finding:pr-3324-f7 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -109,6 +112,45 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5020948864
 
+### F5 - E7 and E8 are undefined when neither E5 nor E6 works
+
+- PR number: 3324
+- Source review ID: 6465288664
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5021377430
+- Concern: E7 and E8 use the narrowest mode that worked in E5 or E6. If both fail, no mode qualifies and the two scenarios have no configuration.
+- Solution: If neither shows the button, E7 is skipped and the evidence records that no tested bypass works. E8 is read without a bypass, one rule removed at a time, for option D.
+- Current-tree verification: Read the paragraph after the scenario table in the SI-1 specification.
+- Resolution reference: docs(issues): define E7 and E8 of SI-1 when no bypass mode works
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5021477262
+
+### F6 - The interim Q4 rule cannot be found from the canonical document
+
+- PR number: 3324
+- Source review ID: 6465288664
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6465288664
+- Concern: `SECURITY.md` leads only to `docs/security/vulnerability-remediation.md`, which still states the old rule and does not point to decision Q4.
+- Solution: Not changed here, because this pull request contains only specifications. The commit "docs(issues): plan a pointer to decision Q4 in T2 of SI-2" adds the note to task T2 of issue #3323. Until then a reader of the document follows the stricter rule.
+- Current-tree verification: Read the T2 row of the SI-2 specification, and confirmed with `git diff --stat torrust/develop...HEAD` that the pull request changes only files under `docs/issues/` and `docs/pr-reviews/`.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-7961435582
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-7961435582
+
+### F7 - The verification of F3 describes the tree before Q4 was answered
+
+- PR number: 3324
+- Source review ID: 6465288664
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6465288664
+- Concern: After the maintainer answered Q4, the EPIC note no longer says that steps 7 to 10 wait, but the entry of F3 still says so.
+- Solution: The entry of F3 keeps what was verified at the time of its fix and adds the current state.
+- Current-tree verification: Read the entry of F3 in this record and the SI-2 row of the EPIC's subissues table.
+- Resolution reference: docs(pr-reviews): describe the current tree in finding F3 of PR 3324
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-7961435582
+
 ## Processing Log
 
 - 2026-12-22 16:36 UTC - Fixed F1 in a signed commit.
@@ -119,6 +161,10 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - 2026-12-22 17:08 UTC - Pushed the fixes.
 - 2026-12-22 17:08 UTC - Replied to F2 to F4 on their threads.
 - 2026-12-22 17:08 UTC - Resolved the three threads.
+- 2026-12-22 17:43 UTC - Fixed F5 and F7 and planned the follow-up of F6, in three signed commits.
+- 2026-12-22 17:46 UTC - Pushed them.
+- 2026-12-22 17:46 UTC - Replied to F5 on its thread, and to F6 and F7 in the pull request conversation.
+- 2026-12-22 17:46 UTC - Resolved the thread of F5.
 
 ## Completion Rules
 
