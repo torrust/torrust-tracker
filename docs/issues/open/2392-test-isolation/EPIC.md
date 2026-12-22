@@ -6,7 +6,7 @@ epic: null
 github-issue: 2392
 spec-path: docs/issues/open/2392-test-isolation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-22 19:37"
+last-updated-utc: "2026-12-22 19:52"
 semantic-links:
   skill-links:
     - create-issue
@@ -205,11 +205,14 @@ For each subissue implementation in this EPIC, the default completion policy is:
 ### Phase 4 - Document and close
 
 - Outcome: the test isolation rules are documented for contributors (for example in
-  `docs/testing.md` and the `write-unit-test` skill), with the lesson of #3171: a test must not
-  rebind a released address at once in a binary that starts child processes; it waits for the
-  address under a deadline. No subissue owns this documentation yet. #1419 closed on 2026-11-21;
-  its remaining work (R8, AC8a and R9) was done under this EPIC, and none is deferred to another
-  issue.
+  `docs/testing.md` and the `write-unit-test` skill), with the lesson of #3171. It covers only tests
+  that rebind an address: in a binary that starts child processes, such a test must not rebind a
+  released address at once, because a child may still hold an inherited copy of the socket; it
+  waits for the address under a deadline. A test of a contract that holds before a call returns
+  asserts that contract instead, as the #3171 tests assert the `Cancelled` outcome of the UDP
+  tracker, which `abandon_startup` stops and joins before it returns. No subissue owns this
+  documentation yet. #1419 closed on 2026-11-21; its remaining work (R8, AC8a and R9) was done
+  under this EPIC, and none is deferred to another issue.
 - Exit criteria: all subissues are done or explicitly handed off.
 
 ## Decisions
@@ -379,6 +382,7 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 - 2026-12-15 19:35 UTC - Claude Code (Claude Opus 5.5), EPIC #2392 coordinator - Checked the EPIC and the open subissue specs against the code on `develop` at the maintainer's request. Added order 14 (#3303), which gates AC2, at the maintainer's decision ("Yes, with #3303"); AC1 is TODO until it is linked. Updated the stale text of orders 6, 7, 10 and 12, the count of tests that use the loopback helper, the AC2 and AC5 evidence, and the Phase 4 outcome. The details of #2396, #2906, #2943 and #3171 are in their specs.
 - 2026-12-22 18:59 UTC - Claude Code (Claude Opus 5.5) - Review of PR #3307 by da2ce7. AC2 now also asks for repeated full `cargo test --workspace --all-features` runs, the suite in which order 14 fails, at the maintainer's decision given in a Claude Code session on 2026-12-22; its evidence says those runs are not recorded yet. Order 14's paragraph names that suite. AC4 says why it stays DONE although the inventory does not list the `tracing` maximum level. Order 14 no longer points at PR #3304: its spec is on `develop` and is listed in `related-artifacts`. Correction to the entry of 2026-12-15 19:35 UTC: the maintainer's "Yes, with #3303" was given in a Claude Code session on 2026-12-15, in answer to the proposal to open one spec-only PR with the fixes, in which #3303 becomes order 14 and AC2 waits for it too.
 - 2026-12-22 19:37 UTC - Claude Code (Claude Opus 5.5) - Second review of PR #3307 by da2ce7. The order 14 paragraph now lists every run where tests share one process, adding the `cargo test` run of `deployment.yaml` and the `cargo llvm-cov` run of `coverage.yaml`. The order 11 paragraph says that the repeated `cargo test` runs of AC2 are the first that could show its resource, and the AC2 evidence says that no subissue owns those runs yet.
+- 2026-12-22 19:52 UTC - Claude Code (Claude Opus 5.5) - CodeRabbit review of PR #3307: the Phase 4 outcome now says that the #3171 lesson covers only tests that rebind an address, and that a test of a contract that holds before a call returns asserts that contract, as the #3171 tests do.
 
 ## Acceptance Criteria
 
