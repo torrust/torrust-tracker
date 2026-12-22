@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review has no inline thread. F2 to F4 come from the inline threads of review 6464660364 by `da2ce7`, an approval at the head it reviewed. Its body has one more suggestion, for after the merge: point the issue bodies to the specifications in `open/`. It asks for no change in this pull request. F5 comes from the inline thread of review 6465288664 by `coderabbitai[bot]`, and F6 and F7 from its body. F8 comes from the inline thread of review 6465530089 by `coderabbitai[bot]`, and F9 and F10 from its body. F8 and F10 correct the rule added for F5. F11 to F15 come from the inline threads of review 6466304061 by `da2ce7`, an approval at the head it reviewed, and F16 and F17 from its body.
+F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review has no inline thread. F2 to F4 come from the inline threads of review 6464660364 by `da2ce7`, an approval at the head it reviewed. Its body has one more suggestion, for after the merge: point the issue bodies to the specifications in `open/`. It asks for no change in this pull request. F5 comes from the inline thread of review 6465288664 by `coderabbitai[bot]`, and F6 and F7 from its body. F8 comes from the inline thread of review 6465530089 by `coderabbitai[bot]`, and F9 and F10 from its body. F8 and F10 correct the rule added for F5. F11 to F15 come from the inline threads of review 6466304061 by `da2ce7`, an approval at the head it reviewed, and F16 and F17 from its body. F18 and F19 come from the inline threads of review 6466612971 by `coderabbitai[bot]`, and F20 from its body. F21 to F23 come from the inline threads of review 6467127364 by `da2ce7`, an approval at the head it reviewed; its body has no separate request.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -67,6 +67,12 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 | F15 | review-finding:pr-3324-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3324-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F17 | review-finding:pr-3324-f17 | da2ce7 | Suggestion | documentation | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
+| F18 | review-finding:pr-3324-f18 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3324-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3324-f20 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F21 | review-finding:pr-3324-f21 | da2ce7 | Minor | correctness | RE_RAISE_OF:F20 | FIXED | RESOLVED |
+| F22 | review-finding:pr-3324-f22 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F23 | review-finding:pr-3324-f23 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -291,6 +297,84 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-7963523008
 
+### F18 - "A low-severity finding" can also be exploitable
+
+- PR number: 3324
+- Source review ID: 6466612971
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5022405451
+- Concern: The paragraph waives the reporter's agreement for an exploitable finding and keeps it for a low-severity finding. A finding can be both.
+- Solution: The conditions stay for a low-severity hardening gap with no demonstrated exploit, the words of the document.
+- Current-tree verification: Read the paragraph on the two conditions in the SI-2 specification and lines 87 to 90 of `docs/security/vulnerability-remediation.md`.
+- Resolution reference: docs(issues): name the low-severity hardening gaps in SI-2
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5023246825
+
+### F19 - A stop after E1 meets neither AC1 nor AC2 of SI-1
+
+- PR number: 3324
+- Source review ID: 6466612971
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5022405440
+- Concern: After the stop added for F12, E3 to E8 do not run, so no branch of AC1 or AC2 can be true, and no status is defined for that outcome.
+- Solution: The evidence records the result, T2 is set to `BLOCKED`, AC1 and AC2 stay open with that reason, and the maintainer decides how the issue goes on. T3 waits for that decision.
+- Current-tree verification: Read the T2 and T3 rows of the SI-1 specification.
+- Resolution reference: docs(issues): say what a stop after E1 means for the SI-1 criteria
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5023247181
+
+### F20 - T3 does not rewrite the confidentiality boundary
+
+- PR number: 3324
+- Source review ID: 6466612971
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6466612971
+- Concern: The confidentiality boundary of the document also keeps a report confidential until the reporter agrees. T3 names only the rule on disclosure paths, so the finished document would state both.
+- Solution: The background names the boundary as the second rule that Q4 changes, T3 rewrites both, and the separate consent for the reporter's name and original report stays.
+- Current-tree verification: Read the background, the T3 row and its commit point in the SI-2 specification, and lines 20 to 22 and 32 to 33 of `docs/security/vulnerability-remediation.md`.
+- Resolution reference: docs(issues): plan the change of the confidentiality boundary in SI-2
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-7965935946
+
+### F21 - The confidentiality rule also asks for the reporter's agreement
+
+- PR number: 3324
+- Source review ID: 6467127364
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5022827567
+- Concern: The same concern as F20, raised on the sentence of the background that says the confidentiality rules stay. It also asks that the ADR cover the reporter's part.
+- Solution: The change made for F20. The entry on the ADR also names the reporter's part.
+- Current-tree verification: Read the background and the section on architectural decisions in the SI-2 specification.
+- Resolution reference: docs(issues): plan the change of the confidentiality boundary in SI-2
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5023247544
+
+### F22 - "Can object" has no procedure
+
+- PR number: 3324
+- Source review ID: 6467127364
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5022827583
+- Concern: The text does not say who tells the reporter, how long before publication, what happens after an objection, or where it is recorded.
+- Solution: Asked the maintainer, who decided on 2026-12-22 in the authoring session: the maintainer who owns the case tells the reporter before publishing and names a time to answer, set for the case, weighs an objection and decides, and records the objection and the answer in the private case record. Step 7 and the new AC8 carry it.
+- Current-tree verification: Read the paragraph on how the reporter objects, step 7 and AC8 in the SI-2 specification.
+- Resolution reference: docs(issues): record how a reporter objects under Q4 in SI-2
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5023247886
+
+### F23 - The new rule can apply while the published text still promises agreement
+
+- PR number: 3324
+- Source review ID: 6467127364
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5022827594
+- Concern: A case that arrives before T3 follows Q4, so the reporter need not agree, while the document a reporter reads today says the opposite.
+- Solution: Asked the maintainer, who decided on 2026-12-22 in the authoring session: the rule without the reporter's agreement covers only reports received after the published document states it. The sentence on earlier cases, the note of T2 and the EPIC say that an earlier report still needs the agreement.
+- Current-tree verification: Read the two paragraphs after the Q4 table and the T2 row in the SI-2 specification, and the sentence on a real case in the EPIC's delivery strategy.
+- Resolution reference: docs(issues): limit the Q4 reporter rule to later reports
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5023248250
+
 ## Processing Log
 
 - 2026-12-22 16:36 UTC - Fixed F1 in a signed commit.
@@ -314,6 +398,10 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - 2026-12-22 18:52 UTC - Pushed the fixes. The push makes the `ACK` comments of the maintainer and of da2ce7 on the previous head stale.
 - 2026-12-22 18:52 UTC - Replied to F11 to F15 on their threads, and to F16 and F17 in the pull request conversation.
 - 2026-12-22 18:52 UTC - Resolved the five threads.
+- 2026-12-22 20:05 UTC - Fixed F18 to F23 in five signed commits. This is a sixth round of fixes: the maintainer chose in the authoring session to fix them in this pull request, and answered the questions of F22 and F23.
+- 2026-12-22 20:08 UTC - Pushed the fixes. The push makes the `ACK` comments of the maintainer and of da2ce7 on the previous head stale.
+- 2026-12-22 20:09 UTC - Replied to F18, F19 and F21 to F23 on their threads, and to F20 in the pull request conversation.
+- 2026-12-22 20:09 UTC - Resolved the five threads.
 
 ## Completion Rules
 
