@@ -64,9 +64,12 @@ tracker match findings of this EPIC:
 - Root certificates of RSA 3072 bits or P-384, with 2048 bits only for legacy support:
   [finding 06](findings/06-documentation-recommends-rsa-2048-certificates.md).
 - After an upgrade, use only the approved profile and do not leave classical defaults in place.
-  This goes further than finding 02, which prefers the hybrid group but keeps the classical
-  groups as a fallback for clients that do not support it. Finding 02 keeps that fallback; a
-  public tracker serves clients it does not control.
+  The advisory does not define the approved profile beyond its appendix, which lists CNSA 2.0
+  and, as an interim choice, CNSA 1.0. If it means CNSA 2.0, the hybrid group of finding 02 does
+  not meet it either. The action also goes further than finding 02, which prefers the hybrid
+  group but keeps the classical groups as a fallback for clients that do not support it. Keeping
+  that fallback is the author's proposal, not a decision: a public tracker serves clients it does
+  not control. The maintainer decides it when the specification for finding 02 is written.
 
 Its appendix restates the CNSA 2.0 parameters (ML-KEM-1024, ML-DSA-87, AES-256, SHA-384), which
 this EPIC leaves out of scope (see [Out of Scope](#out-of-scope)). The advisory does not say which
