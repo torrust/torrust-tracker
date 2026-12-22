@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md
 branch: "chore/coderabbit-audit-record-scope-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 17:51"
+last-updated-utc: "2026-12-22 17:56"
 semantic-links:
   skill-links:
     - create-issue
@@ -212,7 +212,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md`
-- [x] Decisions taken by the maintainer (2026-12-15)
+- [x] Decisions taken by the maintainer (2026-12-15 and 2026-12-22, session chat; see "Decisions")
 - [ ] Spec merged
 - [ ] GitHub issue created and spec moved to `docs/issues/open/`, after the maintainer approves and before implementation
 - [ ] Implementation completed
