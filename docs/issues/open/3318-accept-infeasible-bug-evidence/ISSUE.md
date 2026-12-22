@@ -223,6 +223,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - [ ] AC8: `review-task`, `commit-changes`, `implement-task` and `docs/testing.md` do not contradict the rule: a `BLOCKED` reproduction or recheck without the record blocks a passed review and a completion commit, and one with the record does not.
 - [ ] AC9: `fix-bug` cites issue #2853 as an example of an infeasible reproduction, and issue #2673 as an example of a recorded maintainer decision on a `BLOCKED` row: a trigger that could not be reproduced after the symptom was.
 - [ ] AC10: The result is consistent with pull request #3316 in the state T1 found, and uses no term that exists only in an unmerged pull request. If that pull request merged first, no sentence it added keeps a bug with an accepted limitation from being completed, in the issue template and in the EPIC template.
+- [ ] AC11: `fix-bug` says that an accepted reproduction or recheck row keeps the status `BLOCKED`, that its evidence cell names the accepted limitation, that a `TODO`, `IN_PROGRESS` or `FAILED` reproduction or recheck row blocks completion, and that `FAILED` and `BLOCKED` differ by what was observed.
 - [ ] `linter all` exits with code `0`
 - [ ] Every manual verification scenario is `DONE` and documented in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
@@ -271,6 +272,7 @@ None planned.
 | AC8   | TODO                   |          |
 | AC9   | TODO                   |          |
 | AC10  | TODO                   |          |
+| AC11  | TODO                   |          |
 
 ## Risks and Trade-offs
 
