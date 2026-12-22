@@ -50,12 +50,12 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, an appro
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 | review-finding:pr-3307-f1 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3307-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3307-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3307-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3307-f5 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3307-f6 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3307-f1 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3307-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3307-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3307-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3307-f5 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3307-f6 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -70,7 +70,7 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, an appro
 - Current-tree verification: Read AC2, its evidence row, the order 14 paragraph and the newest Progress Log entry in the EPIC spec.
 - Resolution reference: docs(issues): [#2392] address the review of the EPIC sync
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5022477435
 
 ### F2 - The #2394 audit had already excluded the compose check script
 
@@ -83,7 +83,7 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, an appro
 - Current-tree verification: Searched the #2396 spec for `check-qbittorrent-e2e-compose.sh`: it appears only in the frontmatter, the background paragraph and the Progress Log.
 - Resolution reference: docs(issues): [#2392] address the review of the EPIC sync
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5022477768
 
 ### F3 - The quoted decision does not say where it was given or what it answers
 
@@ -96,7 +96,7 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, an appro
 - Current-tree verification: Read the newest Progress Log entry of the EPIC spec.
 - Resolution reference: docs(issues): [#2392] address the review of the EPIC sync
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5022478144
 
 ### F4 - The order 14 spec is now on `develop`
 
@@ -109,7 +109,7 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, an appro
 - Current-tree verification: Read the order 14 row and the frontmatter of the EPIC spec; the pre-commit gate, which runs the frontmatter check, passed.
 - Resolution reference: docs(issues): [#2392] address the review of the EPIC sync
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5022478539
 
 ### F5 - The commit message pairs a closing keyword with #3171
 
@@ -122,7 +122,7 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, an appro
 - Current-tree verification: Ran the closing-keyword pattern of `open-pull-request` over the messages of the branch commits: no match.
 - Resolution reference: docs(issues): [#2392] sync the EPIC and its subissue specs with the code
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5022478919
 
 ### F6 - Say in AC4 that the inventory does not list the order 14 resource
 
@@ -135,11 +135,12 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, an appro
 - Current-tree verification: Read the AC4 evidence row of the EPIC spec.
 - Resolution reference: docs(issues): [#2392] address the review of the EPIC sync
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5022479245
 
 ## Processing Log
 
 - 2026-12-22 19:00 UTC - Started the audit for review 6388666551 (submitted 2026-12-17 09:43 UTC). The maintainer answered the two questions of F1 and F2 in this session. The fixes are committed and not pushed yet; replies are pending.
+- 2026-12-22 19:07 UTC - The fixes are on the pull request branch, rebased on `develop`. Replied on the six threads; they are resolved after this record is pushed.
 
 ## Completion Rules
 
