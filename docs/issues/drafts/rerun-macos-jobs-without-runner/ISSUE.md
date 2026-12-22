@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/rerun-macos-jobs-without-runner/ISSUE.md
 branch: "{issue-number}-rerun-macos-jobs-without-runner"
 related-pr: null
-last-updated-utc: "2026-12-22 18:08"
+last-updated-utc: "2026-12-22 18:10"
 semantic-links:
   skill-links:
     - create-issue
@@ -63,6 +63,8 @@ Issue #3202 reduced the number of macOS jobs. That was not enough. From 2026-12-
 
 - Re-running jobs that failed for any other reason. A real failure must stay red.
 - Other workflows. No other workflow uses macOS runners today.
+- Explicit permissions for `os-compatibility.yaml` and the other existing workflows: issues #2495
+  and #2496.
 - Paid or self-hosted macOS runners.
 
 ## Proposed Fix
@@ -104,7 +106,18 @@ when the job ends. The work is split into two jobs, so the job that runs our cod
 | `decide` | `actions: read`, `checks: read`, `pull-requests: read`, `contents: read` | Checks out the default branch, reads the run data, runs the tool. |
 | `rerun` | `actions: write`, `pull-requests: read` | Runs only when `decide` says so. Repeats the head check and sends the re-run request. No checkout, no third-party action, no tool. |
 
-The top-level `permissions` are empty. Other rules:
+The top-level `permissions` are empty (`permissions: {}`). As issues #2495 and #2496 ask for the
+existing workflows, every grant has a consumer:
+
+| Grant | Consumer |
+| --- | --- |
+| `actions: read` | Reading the run, its attempts and its jobs. |
+| `checks: read` | Reading the annotations of the cancelled jobs. |
+| `pull-requests: read` | Finding the pull request and its current head. |
+| `contents: read` | Checking out the default branch. |
+| `actions: write` | The re-run request. |
+
+Other rules:
 
 - It never checks out, builds or runs pull-request code, and downloads no artifacts.
 - It uses no build cache.
@@ -118,6 +131,12 @@ does not show secrets. GitHub has no smaller permission for a re-run.
 What a hostile pull request can gain: one extra run of its own code, which had already been allowed
 to run. It cannot fake the condition with a step, because rule 2 needs a job without a runner. T1
 checks that a re-run is not a way around the approval of fork runs.
+
+### Workflow Name
+
+`workflow_run` finds the other workflow by its `name:`. If "OS Compatibility" is renamed, the re-run
+stops without any failed check. This happened to the coverage upload for more than two months
+(issue #3069). A test compares the name in the trigger with the `name:` in `os-compatibility.yaml`.
 
 ### Alternatives Considered
 
@@ -180,6 +199,8 @@ The decision is the only part that can be tested without GitHub, so the tests ar
 | Pull request has a newer head | no re-run |
 | Cancelled job without annotations, or no jobs | no re-run |
 
+One more test checks the workflow name (see Workflow Name).
+
 ## Implementation Plan
 
 Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
@@ -231,6 +252,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   met. - [manual-verification-evidence.md](manual-verification-evidence.md)
 - 2026-12-22 18:08 UTC - Claude Code (Claude Opus 5.6) - Split the workflow into a read-only job and a job with
   `actions: write`, after a security question from the maintainer in the spec review.
+- 2026-12-22 18:10 UTC - Claude Code (Claude Opus 5.6) - Aligned the permissions with issues #2495 and #2496, at
+  the maintainer's request, and added the workflow-name test because of issue #3069.
 
 ## Acceptance Criteria
 
@@ -242,7 +265,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [ ] AC4: A run of an old pull-request head is not re-run.
 - [ ] AC5: Each job has only the permissions listed in Security, the job with `actions: write` checks
       out nothing and uses no third-party action, and no job checks out pull-request code.
-- [ ] AC6: Every case in Regression Test Strategy has a passing test.
+- [ ] AC6: Every case in Regression Test Strategy has a passing test, and a test fails when the
+      workflow name in the trigger does not match `os-compatibility.yaml`.
+- [ ] AC7: Code Scanning reports no new finding for the workflow.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -283,6 +308,7 @@ None planned.
 | AC4 | TODO | Tests |
 | AC5 | TODO | Workflow review |
 | AC6 | TODO | Test output |
+| AC7 | TODO | Code Scanning after merge |
 
 ## Risks and Trade-offs
 
@@ -302,7 +328,8 @@ None planned.
 
 ## References
 
-- Related issues: #3202 (cause, baseline and first fix), #2402 (concurrency groups)
+- Related issues: #3202 (cause, baseline and first fix), #2402 (concurrency groups),
+  #2495 and #2496 (explicit workflow permissions), #3069 (trigger lost by a rename)
 - Related PRs: #3215 (first fix)
 - Workflows: `.github/workflows/os-compatibility.yaml`, `.github/workflows/upload_coverage_pr.yaml`
   (existing `workflow_run` example)
