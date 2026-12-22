@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/bounded-http-response-read/ISSUE.md
 branch: "bounded-http-response-read-spec"
 related-pr: 3252
-last-updated-utc: "2026-12-22 16:35"
+last-updated-utc: "2026-12-22 17:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -87,6 +87,8 @@ client is a short-lived command. That is the reason for the priority, not for le
 - Changing the tracker (server) side; it does not read these responses.
 - The BitTorrent protocol decoders in `*-protocol` packages: they receive already-bounded input.
 - A recursion-depth limit for nested bencode (not part of da2ce7's note; not investigated here).
+  `serde_bencode` 0.2.5, now locked, rejects input nested deeper than 128 levels (`MAX_DEPTH`); 0.2.4 had no such
+  limit. This issue still does not cover it.
 - Non-success HTTP statuses on the tracker-client paths: `Client::announce` and `scrape` in
   `packages/tracker-client/src/http/client/mod.rs` return `UnsuccessfulResponse` before any caller reads the body, so no
   body is read there and AC1 does not apply to those paths. This exclusion names only those paths: the REST client's
@@ -209,6 +211,7 @@ Every commit is GPG-signed and follows Conventional Commits.
 - 2026-12-14 11:48 UTC - Claude Code (Sonnet 5.5) - Review round 2 of PR 3252 (CodeRabbit follow-up on the AC1 thread): the Regression Test Strategy and T2 no longer say the helper must not read past the limit, matching AC1 - `docs/pr-reviews/pr-3252-review/PR-REVIEW.md`
 - 2026-12-14 12:48 UTC - Claude Code (Sonnet 5.5) - Review round 3 of PR 3252 (CodeRabbit, 4 findings): the non-success exclusion names only the tracker-client paths (Q4 can include the REST client), AC2 allows the diagnostic change Q6 may decide - `docs/pr-reviews/pr-3252-review/PR-REVIEW.md`
 - 2026-12-22 16:35 UTC - Claude Code (Sonnet 5.6) - `serde_bencode` is now locked at 0.2.5 (PR 3319): compared the 0.2.4 and 0.2.5 sources, `parse_bytes` is unchanged, so the decoder finding holds. T4 is still TODO.
+- 2026-12-22 17:13 UTC - Claude Code (Sonnet 5.6) - Review of PR 3325: described T4 as planned (edited 16:45 UTC) and recorded the nesting limit of 0.2.5 under Out of Scope - `docs/pr-reviews/pr-3325-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 
