@@ -48,7 +48,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Round 1, on the head `docs(issues): [#1166] record the merged spec and the drafts in the progress log`: CodeRabbit review 6336846352 (five inline threads, six findings: the thread on the SI-8 draft holds two). All six are fixed. Review 6336690255 of `claude[bot]` (2026-12-14 18:08 UTC) is not from a listed reviewer account; it was not processed and has no row. The maintainer is told.
+Round 1, on the head `docs(issues): [#1166] record the merged spec and the drafts in the progress log`: CodeRabbit review 6336846352 (five inline threads, six findings: the thread on the SI-8 draft holds two). All six are fixed. Review 6336690255 of `claude[bot]` (2026-12-14 18:08 UTC) is an automatic notice with no request in it, so it has no row (the reason given here was corrected in round 6, finding F30).
 
 Round 2, on the head `docs(pr-reviews): [#1166] record the replies of review round 1 of PR 3276`: CodeRabbit review 6337166553 (five inline threads, five findings, all fixed). Before that review, CodeRabbit answered the five replies of round 1 saying it could not see the fixes; it had read the head before the push, and a second reply on each thread named the commit. It then confirmed two of them on the current head.
 
@@ -57,6 +57,8 @@ Round 3, on the head `docs(issues): [#1166] split the counters out of the draft 
 Round 4, on the head `docs(issues): [#1166] record the answer to question 7 of the draft EPIC`: CodeRabbit review 6356187068 (one inline thread, one finding, fixed). Three CodeRabbit reviews between rounds 3 and 4 (6351679556, 6351684344, 6351700762) have no body and only acknowledge replies of round 3; they have no row. The maintainer answered Question 7 before this round, so the text that F15 asked for was replaced by the answer.
 
 Round 5, on the head `docs(pr-reviews): [#1166] record the reply of review round 4 of PR 3276`: CodeRabbit review 6357969167 (one inline thread, one finding on the text added in round 4, fixed).
+
+Round 6, on the head `docs(pr-reviews): [#1166] record the reply of review round 5 of PR 3276`: da2ce7 review 6388628722 (approved, twelve inline threads, twelve findings: five Minor and seven Nit, all fixed). The review came after the maintainer had approved that head; on 2026-12-22, in the session of issue #1166, he asked to fix the findings in this pull request and not in a new one.
 
 Note of 2026-12-15: after both rounds, the maintainer split the counters out of the draft EPIC (recorded in the specification of #1166, "Later decision (2026-12-15)"). Three draft folders were renamed: `request-log-levels-si-7-http-request-metrics` is now `http-request-metrics`, `request-log-levels-si-8-close-out` is now `request-log-levels-si-6-close-out`, and `request-log-levels-si-6-refusal-counters` is now `request-refusal-counters`. Where a row below says SI-7 or SI-8, it means those two drafts under their names at review time; the paths in the verification commands are the current ones.
 
@@ -80,6 +82,18 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 | F16 | review-finding:pr-3276-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3276-f17 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3276-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3276-f19 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F20 | review-finding:pr-3276-f20 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F21 | review-finding:pr-3276-f21 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F22 | review-finding:pr-3276-f22 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F23 | review-finding:pr-3276-f23 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F24 | review-finding:pr-3276-f24 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F25 | review-finding:pr-3276-f25 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F26 | review-finding:pr-3276-f26 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F27 | review-finding:pr-3276-f27 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F28 | review-finding:pr-3276-f28 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F29 | review-finding:pr-3276-f29 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F30 | review-finding:pr-3276-f30 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -117,7 +131,7 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4917959191
 - Concern: With `TRACE` enabled, a successful send writes `?payload` in a `DEBUG` event (`processor.rs:171-175`). Removing the payload only from the failed-send line leaves AC3 unmet.
 - Solution: Valid as worded. That payload is written only when the `TRACE` level is enabled, which is intended. AC3 is narrowed to the threshold (`debug` or above), and the successful-send payload is named in Out of Scope with the reason.
-- Current-tree verification: `grep -n 'With the threshold at' docs/issues/drafts/request-log-levels-si-3-udp-per-request-warnings/ISSUE.md` finds AC3; `grep -n 'payload of a successful send'` finds the Out of Scope item.
+- Current-tree verification: `grep -n 'With the threshold at' docs/issues/drafts/request-log-levels-si-3-udp-per-request-warnings/ISSUE.md` finds AC3; `grep -n 'payload of a successful send'` finds the Out of Scope item. Note of 2026-12-22: F8 rewrote AC3, so the first command finds nothing after round 2 and F8 has the current one.
 - Resolution reference: docs(issues): [#1166] fix the six findings of review round 1 of PR 3276
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4918081885
@@ -316,3 +330,159 @@ Note of 2026-12-15: after both rounds, the maintainer split the counters out of 
 - Resolution reference: docs(issues): [#1166] fix the finding of review round 5 of PR 3276
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4935050603
+
+### F19 - The 408 of the timeout layer never gets a response line
+
+- PR number: 3276
+- Source review ID: 6388628722
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4960089385
+- Concern: `TimeoutLayer` is outside `TraceLayer` in the HTTP tracker and the REST API, so when it fires `on_response` never runs and nothing in the log says that the request timed out. SI-4 and row H5 of the inventory assumed a `response` line with `408`.
+- Solution: Valid; the layer order was read in both `routes.rs` files, not run. SI-4 has a scope item and AC7: one `DEBUG` record with `408` and the request id. SI-5 has the same with AC5, at `INFO` when the caller was authenticated (decision 5). The level is below `ERROR` because a timeout is a sign of load that repeats per request (decision 6), and AC2 of the EPIC says so. Row H5 and the `http-request-metrics` draft are corrected. The check also found that the request id is set inside the timeout layer, so the drafts say that the record has to get it.
+- Current-tree verification: `grep -n 'AC7' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` and `grep -n 'AC5' docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md` show the criteria; `grep -n '^| H5 ' docs/issues/open/1166-review-tracing-levels/ISSUE.md` shows the corrected row.
+- Resolution reference: docs(issues): [#1166] fix the five minor findings of review round 6 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F20 - The failed-send line has no client address and no request id to keep
+
+- PR number: 3276
+- Source review ID: 6388628722
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4960089403
+- Concern: The event has only `bytes_count`, `error` and `payload`; the client address is a span field that the `json` style does not write, and the request id never reaches `send_response`. The span also records `response`, so the text styles print the reply with the line.
+- Solution: Valid; read in `processor.rs` and `handlers/mod.rs`. SI-3 says that the line gains both fields and that the request id has to be passed from `handle_packet`. The span skips `response`, and AC3 covers the fields of the span too.
+- Current-tree verification: `grep -n 'gains the client address' docs/issues/drafts/request-log-levels-si-3-udp-per-request-warnings/ISSUE.md` finds the scope item; `grep -n 'AC3:'` on the same file shows the criterion.
+- Resolution reference: docs(issues): [#1166] fix the five minor findings of review round 6 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F21 - Two ERROR lines cannot carry the request id that AC2 of the EPIC asks for
+
+- PR number: 3276
+- Source review ID: 6388628722
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4960089409
+- Concern: `response failed` has no `request_id` in the three HTTP services and SI-4 leaves open which line stays; row U9 has only the error and SI-2 left it unchanged.
+- Solution: Valid. SI-4 (scope and AC3) and SI-5 (scope) say that the line that stays carries the request id. SI-2 now gives row U9 the client address and the request id, and its AC3 covers it.
+- Current-tree verification: `grep -n 'The line that stays carries the request id' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` and `grep -n 'Row U9' docs/issues/drafts/request-log-levels-si-2-udp-refusals-at-debug/ISSUE.md` find the scope items.
+- Resolution reference: docs(issues): [#1166] fix the five minor findings of review round 6 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F22 - The exception for an authenticated REST API request has two readings
+
+- PR number: 3276
+- Source review ID: 6388628722
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4960089420
+- Concern: The goal of the EPIC and AC2 of SI-5 limited the exception to a status below `500`; AC1 of the EPIC and the scope of SI-5 did not. API v1 answers `500` to two mistakes of an authenticated caller. The exit criteria of Phase 1 did not name the exception.
+- Solution: Valid. The recommendation table of #1166 (rows A2 and A3) gives the `INFO` response line to these cases, so the wording is now "whatever its status, unless the tracker failed" in the goal and in AC2 of SI-5, the scope of SI-5 names the two cases, and the exit criteria name the exception.
+- Current-tree verification: `grep -rn 'below .500' docs/issues/drafts/request-log-levels docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines` shows only the description of today's code in the background of SI-5.
+- Resolution reference: docs(issues): [#1166] fix the five minor findings of review round 6 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F23 - The bug sections say Not applicable where the parent specification promises them
+
+- PR number: 3276
+- Source review ID: 6388628722
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4960089436
+- Concern: The specification of #1166 says that the follow-ups that change the code carry the `fix-bug` sections. SI-1 to SI-5 said "Not applicable" in both.
+- Solution: Valid. The five drafts link `fix-bug`, state the defect and what reproduces it, and name the regression test. Each plan has a task TR, the regression test seen red before the fix. SI-6 changes no code and keeps "Not applicable".
+- Current-tree verification: `grep -c '^| TR ' docs/issues/drafts/request-log-levels-si-*/ISSUE.md` prints 2 for SI-1 to SI-5 and 0 for SI-6.
+- Resolution reference: docs(issues): [#1166] fix the five minor findings of review round 6 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F24 - The section on request levels has two owners
+
+- PR number: 3276
+- Source review ID: 6388628722
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4960089450
+- Concern: Task T5 of #1166 writes the section, and the scope of the EPIC listed it too. The level table of `docs/logging.md` is already on `develop`.
+- Solution: Valid. The section is out of the scope of the EPIC and named as the work of #1166. The text on the order with EPIC #2387, here and in the specification of #1166, says that the table is on `develop`.
+- Current-tree verification: `grep -n 'section on request levels' docs/issues/drafts/request-log-levels/EPIC.md` finds the Out of Scope item; `git grep -n '^### Levels' develop -- docs/logging.md` finds the table on an up-to-date `develop`.
+- Resolution reference: docs(issues): [#1166] fix five nits of review round 6 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F25 - SI-2 and SI-3 touch the same package
+
+- PR number: 3276
+- Source review ID: 6388628722
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4960089459
+- Concern: The EPIC gave "they touch different packages" as the reason why SI-2 to SI-5 can run in parallel, but SI-2 and SI-3 both change `packages/udp-server`.
+- Solution: Valid. The reason is now that none needs the result of another, and the text names what they share.
+- Current-tree verification: `grep -n 'none needs the result of another' docs/issues/drafts/request-log-levels/EPIC.md` finds the text.
+- Resolution reference: docs(issues): [#1166] fix five nits of review round 6 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F26 - Row U11 is missing from the rows SI-1 implements
+
+- PR number: 3276
+- Source review ID: 6388628722
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4960089466
+- Concern: The EPIC gives SI-1 the rows U4, H2 and U11, and the draft named only the first two.
+- Solution: Valid; added.
+- Current-tree verification: `grep -n '^- Implements' docs/issues/drafts/request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md` shows the three rows.
+- Resolution reference: docs(issues): [#1166] fix five nits of review round 6 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F27 - The verification table of SI-4 stops at AC4
+
+- PR number: 3276
+- Source review ID: 6388628722
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4960089476
+- Concern: AC5 and AC6 had no row for their evidence.
+- Solution: Valid. The table has rows for AC5, AC6 and the new AC7.
+- Current-tree verification: `grep -n '^| AC' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` shows seven rows.
+- Resolution reference: docs(issues): [#1166] fix five nits of review round 6 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F28 - A task for after 4.0.0 writes into Changes in 4.0.0
+
+- PR number: 3276
+- Source review ID: 6388628722
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4960089481
+- Concern: T5 of `http-request-metrics` and of `request-refusal-counters` wrote into "Changes in 4.0.0", and both drafts are not planned for 4.0.0.
+- Solution: Valid. Both tasks name the entry for the release that ships the metrics.
+- Current-tree verification: `grep -n '^| T5 ' docs/issues/drafts/http-request-metrics/ISSUE.md docs/issues/drafts/request-refusal-counters/ISSUE.md` shows the two tasks.
+- Resolution reference: docs(issues): [#1166] fix five nits of review round 6 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F29 - A verification command of F3 no longer finds AC3
+
+- PR number: 3276
+- Source review ID: 6388628722
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4960089493
+- Concern: The fix of F8 rewrote AC3, so the command recorded under F3 finds nothing.
+- Solution: Valid. A dated note under F3 points to F8.
+- Current-tree verification: Read the verification entry of F3 in this record.
+- Resolution reference: docs(pr-reviews): [#1166] record review round 6 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F30 - The reason for leaving out review 6336690255 is not a rule of the workflow
+
+- PR number: 3276
+- Source review ID: 6388628722
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3276#discussion_r4960089502
+- Concern: The record gave the account of the author as the reason. The `process-pr-review` skill processes all authors.
+- Solution: Valid. The reason is now that the review is an automatic notice with no request in it.
+- Current-tree verification: Read the paragraph of round 1 in this record.
+- Resolution reference: docs(pr-reviews): [#1166] record review round 6 of PR 3276
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
