@@ -9,7 +9,7 @@ github-issue: 3322
 spec-path: docs/issues/open/3322-3321-si-1-merge-private-fork-with-rulesets/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-22 17:04"
+last-updated-utc: "2026-12-22 17:05"
 semantic-links:
   skill-links:
     - create-issue
@@ -172,6 +172,7 @@ T2, T3 and T8 change nothing in this repository.
 - 2026-12-17 10:19 UTC - Claude Code (Claude Opus 5.5) - Processed the review of CodeRabbit: E4 tests every pair of rulesets that do not block alone, E7 follows from it, and the conditions for a retrospective are stated.
 - 2026-12-22 16:28 UTC - Claude Code (Claude Opus 5.6) - The specification pull request #3306 was merged. Created the issue #3322 on the maintainer's instruction of 2026-12-22, and moved this specification to `docs/issues/open/`. The implementation branch is `3322-3321-si-1-merge-private-fork-with-rulesets`.
 - 2026-12-22 17:04 UTC - Claude Code (Claude Opus 5.6) - Processed the review of da2ce7 on pull request #3324: E7 and E8 use the narrowest bypass mode that worked in E5 or E6, and AC2 also covers a block that is not reproduced.
+- 2026-12-22 17:05 UTC - Claude Code (Claude Opus 5.6) - Processed the review of da2ce7 on pull request #3324: the maintainer gave the instruction of 2026-12-22 to create this issue in the authoring session. The entry of 16:28 UTC does not say where.
 
 ## Acceptance Criteria
 

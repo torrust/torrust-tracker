@@ -9,7 +9,7 @@ github-issue: 3323
 spec-path: docs/issues/open/3323-3321-si-2-document-the-process/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-22 16:28"
+last-updated-utc: "2026-12-22 17:05"
 semantic-links:
   skill-links:
     - create-issue
@@ -166,6 +166,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-17 10:19 UTC - Claude Code (Claude Opus 5.5) - Processed the review of CodeRabbit: AC3 and AC4 cover every kind of finding, Q4 also asks about a publication without a release, step 3 allows the public push after the decision of step 7, the exposure of the fallback is stated, and the conditions for a retrospective are added.
 - 2026-12-17 10:25 UTC - Claude Code (Claude Opus 5.5) - Processed the second review of da2ce7: step 7 moves from T2 to T3, because it needs the answer to Q4.
 - 2026-12-22 16:28 UTC - Claude Code (Claude Opus 5.6) - The specification pull request #3306 was merged. Created the issue #3323 on the maintainer's instruction of 2026-12-22, and moved this specification to `docs/issues/open/`. The implementation branch is `3323-3321-si-2-document-the-process`. Q4 is still open.
+- 2026-12-22 17:05 UTC - Claude Code (Claude Opus 5.6) - Processed the review of da2ce7 on pull request #3324: the maintainer gave the instruction of 2026-12-22 to create this issue in the authoring session. The entry of 16:28 UTC does not say where.
 
 ## Acceptance Criteria
 
