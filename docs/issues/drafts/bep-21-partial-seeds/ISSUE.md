@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/bep-21-partial-seeds/ISSUE.md
 branch: "bep-21-partial-seeds-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 13:42"
+last-updated-utc: "2026-12-22 14:02"
 semantic-links:
   skill-links:
     - create-issue
@@ -565,6 +565,7 @@ the push and the pull request. The earlier local commits stay as they are.
 - 2026-12-15 15:31 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's decision on lost statistics events: the limit is accepted for gauges too, so the open question of review round 3 is closed; the constraint and the risk say so. The decision existed since 2025-05-05 only as a comment in issue #1449; a separate session records it in an ADR. - [issue #1449](https://github.com/torrust/torrust-tracker/issues/1449#issuecomment-2851485982)
 - 2026-12-17 09:43 UTC - Claude Code (Claude Opus 5.5) - Review by da2ce7 of the spec pull request (approved, with minor findings): the project's own strict scrape reader is named as an exception; the counter and the gauge need a comparison outside the role check; T4 checks the whole workspace; T5 changes two expectations of #3205; the client output moves from T10 to T6; the REST fields have a default; M6 reads the gauge, and T12 no longer depends on T9. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 - 2026-12-22 13:42 UTC - Claude Code (Claude Opus 5.5) - Merged `develop` (`68308f192`), which now has the ADR on lost statistics events (pull request #3296); the event-loss constraint, its Decision History row and the related ADRs link it. On the maintainer's word in the session, the fixes of da2ce7's review are pushed before the merge. - [ADR](../../../adrs/20261215153316_accept_losing_statistics_events_under_high_load.md)
+- 2026-12-22 14:02 UTC - Claude Code (Claude Opus 5.5) - Review round 5 of the spec pull request (CodeRabbit): M1 gives each of its four peers its own announced port, and M6 reuses them and polls the metrics endpoint with a 10-second limit for each value. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 
 ## Acceptance Criteria
 
@@ -629,12 +630,12 @@ M2 to M5 use real clients in containers, as the maintainer asked for issue #3205
 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1  | Hand-built requests on a locally run tracker | `curl` announces for one torrent: a seeder, a downloader, and a peer with `event=paused` and `left > 0`; the UDP probe of issue #3205 with event 4 for a fourth peer; then `curl` the HTTP scrape, the UDP scrape with `torrust-tracker-client`, and the REST torrent resource | HTTP scrape: `complete 1`, `incomplete 3`, `downloaders 1`. UDP scrape: `seeders 1`, `leechers 3`. REST: `partial_seeds 2` | TODO | `manual-verification-evidence.md` section V1 |
+| M1  | Hand-built requests on a locally run tracker | `curl` announces for one torrent: a seeder, a downloader, and a peer with `event=paused` and `left > 0`; the UDP probe of issue #3205 with event 4 for a fourth peer. Each of the four peers announces its own `port` (for example 6881 to 6884; the probe sets the port field of its packet), because the swarm keys a peer by its IP and announced port, and all four come from one host; then `curl` the HTTP scrape, the UDP scrape with `torrust-tracker-client`, and the REST torrent resource | HTTP scrape: `complete 1`, `incomplete 3`, `downloaders 1`. UDP scrape: `seeders 1`, `leechers 3`. REST: `partial_seeds 2` | TODO | `manual-verification-evidence.md` section V1 |
 | M2  | qBittorrent becomes a partial seed, HTTP tracker | Add the torrent with one file set to "do not download"; wait until the other file is complete; read the packet capture and the tracker log, then scrape | The announces carry `event=paused`; scrape shows the peer in `incomplete` and not in `downloaders` | TODO | section V2 |
 | M3  | qBittorrent becomes a partial seed, UDP tracker | The same with the UDP announce URL | The announces carry event 4; the HTTP scrape of the same torrent shows the same counts as M2 | TODO | section V3 |
 | M4  | Transmission, HTTP and UDP | The same with Transmission, once per protocol. Then read `tracker_stats.downloader_count` over Transmission's RPC | HTTP: `event=paused`, counted as a partial seed, and the RPC shows the tracker's `downloaders`. UDP: an ordinary event, counted as a downloader (the known limit) | TODO | section V4 |
 | M5  | Leaving the state | In the qBittorrent of M2, select the second file again; later let it complete | After selecting: `downloaders` up by one. After completing: `complete` up by one, `incomplete` and `downloaders` down by one | TODO | section V5 |
-| M6  | The gauge follows the state | On a locally run tracker, the announces of M1; read the partial-seed gauge and the `peer_role` gauges from the metrics endpoint. Then announce the HTTP partial seed again with no event, read them again, send `stopped` for the UDP one, and read them once more | The gauge shows 2, then 1, then 0. `peer_role="leecher"` shows 3, then 3, then 2 | TODO | section V6 |
+| M6  | The gauge follows the state | On a locally run tracker, the announces of M1; read the partial-seed gauge and the `peer_role` gauges from the metrics endpoint. Then announce the HTTP partial seed again with no event, read them again, send `stopped` for the UDP one, and read them once more. The re-announce and `stopped` use the port of the matching M1 peer. The statistics listener updates the gauges after the announce has returned, so each read polls the metrics endpoint until it shows the expected value or 10 seconds pass; a timeout is recorded as a failure | The gauge shows 2, then 1, then 0. `peer_role="leecher"` shows 3, then 3, then 2 | TODO | section V6 |
 
 Notes:
 
