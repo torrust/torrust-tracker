@@ -1,7 +1,7 @@
 ---
 doc-type: external-evidence
 issue-spec: docs/issues/open/3329-bep-21-partial-seeds/ISSUE.md
-last-updated-utc: "2026-12-14 14:03"
+last-updated-utc: "2026-12-22 18:44"
 ---
 
 <!-- cspell:ignore downloaders arvidn libtransmission rpcimpl macosx -->

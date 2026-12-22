@@ -9,7 +9,7 @@ github-issue: 3329
 spec-path: docs/issues/open/3329-bep-21-partial-seeds/ISSUE.md
 branch: "3329-bep-21-partial-seeds-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 18:03"
+last-updated-utc: "2026-12-22 18:44"
 semantic-links:
   skill-links:
     - create-issue
@@ -549,7 +549,7 @@ the push and the pull request. The earlier local commits stay as they are.
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/bep-21-partial-seeds/ISSUE.md`, now `docs/issues/open/3329-bep-21-partial-seeds/ISSUE.md`
-- [x] Spec reviewed and approved by user/maintainer
+- [x] Spec reviewed and approved by user/maintainer (#3267 ACKed and merged 2026-12-22; the nine design questions stay open)
 - [x] GitHub issue created and issue number added to this spec
 - [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
@@ -578,6 +578,7 @@ the push and the pull request. The earlier local commits stay as they are.
 - 2026-12-22 16:45 UTC - Claude Code (Claude Opus 5.5) - Review round 7 of the spec pull request (CodeRabbit): T9 depends on T5, which scenario M6 needs; the release-note line names the client built from the tracker's 4.0.0 tag, since the client package has its own version. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 - 2026-12-22 17:21 UTC - Claude Code (Claude Opus 5.5) - Review round 8 of the spec pull request (da2ce7, approved with minor findings): T12 runs scenario M1 as well; the risk of issue #3290 says a late fix delays 4.0.0 only if the release is held for the gauge, which is the maintainer's choice. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 - 2026-12-22 18:03 UTC - Claude Code (Claude Opus 5.5) - The spec pull request #3267 was merged into `develop` after eight review rounds. GitHub issue #3329 was created with Type Feature, and the folder moved from `docs/issues/drafts/bep-21-partial-seeds/` to `docs/issues/open/3329-bep-21-partial-seeds/`. The nine design questions are still open. - [issue #3329](https://github.com/torrust/torrust-tracker/issues/3329)
+- 2026-12-22 18:44 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of the spec-move pull request #3330 (da2ce7, approved): the approval checkpoint names its source and says the nine design questions stay open; the evidence file has a new update time; the spec of #3205 names this issue. - [audit](../../../pr-reviews/pr-3330-review/PR-REVIEW.md)
 
 ## Acceptance Criteria
 
