@@ -126,6 +126,8 @@ Not applicable (documentation only).
 
 - 2026-12-22 18:50 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Drafted the sub-issue spec of batch 2 of EPIC #3194, with #2941 included by the maintainer decision of 2026-12-22 and #2986 and #3095 skipped because they already have specs.
 - 2026-12-22 18:52 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Maintainer approved the spec; created issue #3333 as josecelano-bot; wrote the six copied specs.
+- 2026-12-22 19:02 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Opened PR #3334 (head `05aa2ff01`).
+- 2026-12-22 20:21 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Scanned the opened PR #3334 with the `open-pull-request` closing-keyword pattern: no match in its title, body or commit messages, and the body has seven `Related to #` lines (M3).
 
 ## Acceptance Criteria
 

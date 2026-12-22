@@ -94,7 +94,7 @@ Met. The only differences are formatting needed for `linter all`: in #3069 four 
 ### V3 - The pull request body has no closing keyword (M3)
 
 - Goal: the body says `Related to #<n>` for each issue and this sub-issue, with no closing keyword.
-- Status: `DONE` for the body file; the scan on the opened pull request is in the progress log.
+- Status: `DONE`; the scan of the opened pull request is in the progress log of the sub-issue spec.
 
 #### Steps Performed
 
@@ -108,7 +108,7 @@ Met. The only differences are formatting needed for `linter all`: in #3069 four 
 
 #### Conclusion
 
-Met for the body file used to create the pull request.
+Met for the body file. The same scan on the opened PR #3334 (created 2026-12-22 19:02 UTC, head `05aa2ff01`), run at 2026-12-22 20:21 UTC with `gh-bot api repos/torrust/torrust-tracker/pulls/3334` for the title and body and `git log torrust/develop..HEAD` for the commits, matched nothing; `grep -c '^Related to #'` on the body returned 7.
 
 ## Failures and Follow-up
 
