@@ -9,7 +9,7 @@ github-issue: 3323
 spec-path: docs/issues/open/3323-3321-si-2-document-the-process/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-22 20:04"
+last-updated-utc: "2026-12-22 20:05"
 semantic-links:
   skill-links:
     - create-issue
@@ -100,11 +100,13 @@ The maintainer accepted the proposal for the fourth question on 2026-12-22, in t
 | --- | --- | --- |
 | Q4 | Which findings may become public before a release, through the fallback of step 8 or the publication without a release of step 9? Today `docs/security/vulnerability-remediation.md` accepts a public pull request as disclosure only for low-severity hardening gaps with no demonstrated exploit, and keeps an exploitable finding private until the fix is released. The EPIC's D5 allows publication without a release, but does not say whether that includes exploitable findings | Also exploitable findings, when the advisory text is ready and the maintainer decides it for that case. The fallback also needs that the private merge is not possible. The existing rule is changed in the same pull request. The rejected alternative was to keep the rule, so that an exploitable finding waits for the private merge of SI-1 and for a release |
 
-The rule in `docs/security/vulnerability-remediation.md` is rewritten in T3, in the same pull request as steps 7 to 9, so that the document never states both. Until that pull request is merged, the document still states the old rule, and a case that arrives earlier follows Q4, which needs the maintainer's decision for that case anyway.
+The rule in `docs/security/vulnerability-remediation.md` is rewritten in T3, in the same pull request as steps 7 to 9, so that the document never states both. Until that pull request is merged, the document still states the old rule, and a case that arrives earlier follows Q4, which needs the maintainer's decision for that case anyway, and still needs the reporter's agreement, as the next paragraphs say.
 
 The existing rule also has two conditions for a public pull request as disclosure: the maintainers judge the added risk negligible, and the reporter agrees. For an exploitable finding under Q4, the maintainer's decision for the case replaces the first one, which such a finding cannot meet. The reporter is told beforehand and can object, but their agreement is not required (maintainer decision, 2026-12-22, in the authoring session). Both conditions stay as they are for a low-severity hardening gap with no demonstrated exploit. T3 writes the rule this way.
 
 How the reporter objects (maintainer decision, 2026-12-22, in the authoring session): the maintainer who owns the case tells the reporter before publishing and names a time to answer, set for the case. The maintainer weighs an objection and decides. The objection and the answer to it are recorded in the private case record before publishing.
+
+The rule without the reporter's agreement covers only reports received after the published document states it (maintainer decision, 2026-12-22, in the authoring session). For a report received earlier the reporter's agreement stays required, because the reporter relied on the published text.
 
 ## Architectural Decisions
 
@@ -130,7 +132,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | DONE | Get the answers to the open questions | Q1 to Q3 were answered on 2026-12-16, Q4 on 2026-12-22 |
-| T2 | TODO | Write the roles table and steps 1 to 6 | Also adds a short note to the document that points to decision Q4, until T3 rewrites the rule on disclosure paths, so that a reader who starts from `SECURITY.md` finds the decision. No dependency on SI-1 or on Q4. Each statement about GitHub is marked as tested or as taken from its documentation, with a date |
+| T2 | TODO | Write the roles table and steps 1 to 6 | Also adds a short note to the document that points to decision Q4 and says which reports the new rule on the reporter covers, until T3 rewrites the rule on disclosure paths, so that a reader who starts from `SECURITY.md` finds the decision. No dependency on SI-1 or on Q4. Each statement about GitHub is marked as tested or as taken from its documentation, with a date |
 | T3 | TODO | Write steps 7 to 10 | Step 8 uses SI-1's result if it exists, or the fallback with a pointer to SI-1. Steps 7 to 9 follow decision Q4, and the existing rule on disclosure paths and the confidentiality boundary are rewritten with them. The ADR for that change, the reporter's part included, is written in the same task. Depends on T1 |
 | T4 | TODO | Align `SECURITY.md`, the root `AGENTS.md` and the related documents | No two documents give different instructions. `SECURITY.md` offers the private report form next to the email address (Q2). Depends on T3 |
 | T5 | TODO | Write the skill and its index entry | Decided in Q1. Depends on T3 |
@@ -179,6 +181,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 20:02 UTC - Claude Code (Claude Fable 5.2) - Processed the fourth review of CodeRabbit on pull request #3324: the two conditions of the existing rule stay for a low-severity hardening gap with no demonstrated exploit, the words of the document.
 - 2026-12-22 20:03 UTC - Claude Code (Claude Fable 5.2) - Processed the fourth reviews of CodeRabbit and da2ce7 on pull request #3324: the confidentiality boundary is the second rule that Q4 changes, T3 rewrites it, and the ADR covers the reporter's part.
 - 2026-12-22 20:04 UTC - Claude Code (Claude Fable 5.2) - Processed the fourth review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-22, given in the authoring session, on how a reporter objects: the maintainer who owns the case tells the reporter and names a time to answer, weighs an objection and decides, and records both in the private case record before publishing. Step 7 and the new AC8 carry it.
+- 2026-12-22 20:05 UTC - Claude Code (Claude Fable 5.2) - Processed the fourth review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-22, given in the authoring session, on which reports the rule without the reporter's agreement covers: only those received after the published document states it.
 
 ## Acceptance Criteria
 

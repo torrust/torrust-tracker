@@ -6,7 +6,7 @@ epic: null
 github-issue: 3321
 spec-path: docs/issues/open/3321-security-advisory-process/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-22 17:25"
+last-updated-utc: "2026-12-22 20:05"
 semantic-links:
   skill-links:
     - create-issue
@@ -95,7 +95,7 @@ More sub-issues are added when a case shows a gap that these two do not cover.
 
 The order is by risk: SI-1 answers the question nobody can answer from the documentation, and SI-2 writes down the rest. They can run in parallel, because SI-2 documents the known fallback (a public pull request merged at once) until SI-1 has a result.
 
-A real case that arrives before the EPIC is complete does not wait for it. It follows the current `vulnerability-remediation.md`, and uses the fallback, or a publication without a release, under the conditions of decision Q4 of SI-2 (2026-12-22): for an exploitable finding, only when the maintainer decides it for that case.
+A real case that arrives before the EPIC is complete does not wait for it. It follows the current `vulnerability-remediation.md`, and uses the fallback, or a publication without a release, under the conditions of decision Q4 of SI-2 (2026-12-22): for an exploitable finding, only when the maintainer decides it for that case, and with the reporter's agreement when the report was received before the published document states the new rule.
 
 For each subissue implementation in this EPIC, the default completion policy is:
 
@@ -139,6 +139,7 @@ For each subissue implementation in this EPIC, the default completion policy is:
 - 2026-12-22 16:36 UTC - Claude Code (Claude Opus 5.6) - Processed the review of CodeRabbit: unticked the acceptance criterion about created and linked subissues, because the author of the work does not tick a criterion. A reviewer ticks it after checking it.
 - 2026-12-22 17:05 UTC - Claude Code (Claude Opus 5.6) - Processed the review of da2ce7 on pull request #3324: the note of SI-2 in the subissues table says that its steps 7 to 10 wait for Q4.
 - 2026-12-22 17:25 UTC - Claude Code (Claude Fable 5.2) - The maintainer answered Q4 of SI-2 on 2026-12-22, in the authoring session: exploitable findings may also become public before a release, when the maintainer decides it for that case. No step of SI-2 waits for a question now.
+- 2026-12-22 20:05 UTC - Claude Code (Claude Fable 5.2) - The maintainer decided on 2026-12-22, in the authoring session, how a reporter objects under Q4 of SI-2 and which reports the rule covers. A report received before the published document changes still needs the reporter's agreement.
 
 ## Acceptance Criteria
 
