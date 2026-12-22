@@ -9,7 +9,7 @@ github-issue: 3337
 spec-path: docs/issues/open/3337-rerun-macos-jobs-without-runner/ISSUE.md
 branch: "3337-rerun-macos-jobs-without-runner-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 20:44"
+last-updated-utc: "2026-12-22 20:45"
 semantic-links:
   skill-links:
     - create-issue
@@ -78,8 +78,9 @@ calls `POST /repos/{owner}/{repo}/actions/runs/{run_id}/rerun-failed-jobs` when 
 Re-run only when all of these are true:
 
 1. The run's conclusion is `failure`.
-2. Every job of the last attempt that did not succeed is `cancelled`, has no runner name, and has a
-   failure annotation that contains "was not acquired by Runner of type hosted".
+2. At least one job of the last attempt did not succeed, and every such job is `cancelled`, has no
+   runner name, and has a failure annotation that contains "was not acquired by Runner of type
+   hosted".
 3. No earlier attempt of the run had such a job. This is the limit of one automatic re-run.
 4. For a pull request, the run's head is still the pull request's head.
 
@@ -214,6 +215,10 @@ The decision is the only part that can be tested without GitHub, so the tests ar
 | Job cancelled by the concurrency group | no re-run |
 | Pull request has a newer head | no re-run |
 | Cancelled job without annotations, or no jobs | no re-run |
+| Cancelled job that had a runner and carries the annotation text | no re-run |
+| `push` run with both macOS jobs not acquired | re-run |
+| Three executions: not acquired, then a real failure, then not acquired | no re-run |
+| Failed run in which every listed job succeeded | no re-run |
 
 One more test checks the workflow name (see Workflow Name).
 
