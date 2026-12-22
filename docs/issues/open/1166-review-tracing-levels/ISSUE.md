@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
 related-pr: 3262
-last-updated-utc: "2026-12-22 18:58"
+last-updated-utc: "2026-12-22 20:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -616,6 +616,7 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-22 16:54 UTC - Claude Code (Claude Opus 5.6) - Recorded that the maintainer confirmed three points of review round 6 of pull request 3276 (Decision History). The entry of 16:21 did not say that the row about EPIC #2387 in "Documents that defer to this issue" also changed on 2026-12-22: the level table of `docs/logging.md` is on `develop` (finding F37 of review round 7).
 - 2026-12-22 18:13 UTC - Claude Code (Claude Opus 5.6) - Pull request 3276 was merged (18:10 UTC), so T4 is done. Wrote the ADR (T5) with its index row, the amended sentence in `20261125175726`, the section "Levels of request lines" in `docs/logging.md` and a pointer in the skill `structured-runtime-logging`. Two points the decisions did not settle are proposed in the ADR for the maintainer to review: a failure inside the tracker keeps one `ERROR` line per request even when it repeats (rule 8), and the `Handling Packets` line keeps the raw packet at `DEBUG` (the question SI-3 left to the ADR). AC8 was done on 2026-12-14 and is now ticked. AC3 waits for scenario M2, and T6 for the merge of the ADR. - `docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md`
 - 2026-12-22 18:58 UTC - Claude Code (Claude Opus 5.6) - Review round 1 of pull request 3331 (da2ce7, approved, nine findings). Added inventory row A5. The author had ticked AC2, AC4, AC5, AC6, AC8 and AC9, which is for a reviewer to do; da2ce7 checked the six and found them met, and the evidence rows now say so. The answers to the points the ADR proposes are still to come from the maintainer.
+- 2026-12-22 20:13 UTC - Claude Code (Claude Opus 5.6) - The maintainer answered, in the session of this issue, the two points the ADR proposed and a third one that the review of pull request 3331 raised. They are three new rows of the Decision History, and the ADR no longer leaves the `Handling Packets` line undecided. Finding 3 of the review is fixed with this.
 
 ## Acceptance Criteria
 
@@ -730,6 +731,9 @@ whitelisted, an invalid announce event) and print the replies.
 | 2026-12-15 | Session of this issue, answer to Open Question 7 of the draft EPIC | The `DEBUG` response line of the HTTP tracker says that a request was refused and why | A refused request answers `200`, so its lines look like those of a good request; without the reason, the detail of a refusal is not at `DEBUG` either | Decided. Recorded in the draft EPIC, Open Questions |
 | 2026-12-22 | Session of this issue, on three points of review round 6 of pull request 3276 | Confirmed: a timed-out request writes one record below `WARN` (`DEBUG`, or `INFO` for an authenticated REST API request); an authenticated REST API request keeps its `INFO` lines whatever its status, unless the tracker failed; the UDP reply lines (U8, U9) gain the request id | He agreed with the three points as the session explained them | Decided. Recorded in the drafts SI-2 to SI-5 |
 | 2026-12-22 | Session of this issue, about the level of a request timeout in the drafts | One timeout stays below `WARN`. A line that detects many timeouts in a short time is a future improvement, after 4.0.0, with its own draft [`repeated-request-timeout-warning`](../../drafts/repeated-request-timeout-warning/ISSUE.md) | Many timeouts in a short time can mean that something is not working, and not only high load (his example: new tables without indexes give slow queries on an idle server); but the improvement must not stop the release of 4.0.0 | Decided. Recorded in the draft EPIC, follow-up section |
+| 2026-12-22 | Session of this issue, on three points of the ADR (review round 1 of pull request 3331) | While the database is down, every request that fails because of it writes its `ERROR` line (rule 8 of the ADR) | It may help to rebuild an inconsistent database, by knowing what was attempted. The session answered that the lines help to investigate but do not hold enough to rebuild from | Decided. Recorded in the ADR |
+| 2026-12-22 | Session of this issue, on three points of the ADR (review round 1 of pull request 3331) | The `Handling Packets` line of the UDP server stays at `DEBUG` with the raw packet | He agreed with the proposal of the ADR | Decided. Recorded in the ADR |
+| 2026-12-22 | Session of this issue, on three points of the ADR (review round 1 of pull request 3331) | An authenticated REST API request keeps its `INFO` access lines also when the tracker failed, next to the one `ERROR` line. This replaces "unless the tracker failed" in the row about review round 6 above | He chose it after seeing an example: the `ERROR` line has neither the method nor the path, so the access lines are the only record of what was attempted | Decided. Recorded in rule 5 of the ADR, the draft EPIC and the draft SI-5 |
 
 ## Open Questions for the Maintainer
 

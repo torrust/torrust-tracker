@@ -127,8 +127,9 @@ and belongs in the metrics.
 They are the record of what an administrator did, which no counter can carry. They stay at `INFO`
 whatever the status, also when the request is refused (for example the `500` of API v1 for a key that
 already exists). When the tracker failed they stay at `INFO` too, next to the one `ERROR` line of
-rule 6: that line has the operation and the request id, but not the method or the path. Only the
-repeated `ERROR` lines go.
+rule 6: that line has the operation and the request id, but not the method or the path, so without
+the access lines nobody could see which torrent an administrator tried to whitelist. Only the repeated
+`ERROR` lines go.
 
 *Alternative rejected:* `DEBUG` for every server, for uniformity. The default log would lose the only
 record of administrative actions.
@@ -146,7 +147,8 @@ of one, and only some of them have the request id.
 
 ### 7. An expected state is not an error
 
-The operator has nothing to do about it, so an `ERROR` would be a false alarm. The `503` of the health check API while the tracker shuts down is logged like any other response.
+The operator has nothing to do about it, so an `ERROR` would be a false alarm. The `503` of the health
+check API while the tracker shuts down is logged like any other response.
 
 ### 8. A condition that repeats per request is a state and a counter
 
@@ -163,7 +165,9 @@ requests, a UDP reply that could not be sent, and a request over the handler tim
   `repeated-request-timeout-warning`).
 - **Rule 6 wins over this rule.** While a database is down, every request that needs it writes its
   `ERROR` line. The client is told a request id to report, and the operator has to find it in the
-  log.
+  log. The lines also help to investigate what was attempted while the database was inconsistent or
+  down. They are not a record to rebuild it from: they do not hold the body of a request, and keys are
+  redacted.
 - **The warning of a failed probe stays** (`WARN`, when a health check cannot reach its service). It
   repeats with each poll, but only while a service of the tracker does not answer, which the operator
   has to know.
@@ -223,9 +227,10 @@ at `develop` `8d788161f`.
 | C4 | A probe could not reach its service | `WARN` | unchanged | 8 |
 | C5 | The access lines that a health check poll causes on the servers it probes | `INFO`, two per server | `DEBUG` | 4 |
 
-**Not decided here:** the `Handling Packets` line of the UDP server, which writes every raw packet
+**Not in the inventory:** the `Handling Packets` line of the UDP server, which writes every raw packet
 with its payload at `DEBUG`. It is a developer's line about every packet and reports no refusal or
-failure, so it stays as it is. It makes `debug` verbose on a busy tracker.
+failure, so it stays as it is. It makes `debug` verbose on a busy tracker. *Alternative rejected:*
+`TRACE`, one more change in the code for a line that the default log does not show.
 
 ## Consequences
 

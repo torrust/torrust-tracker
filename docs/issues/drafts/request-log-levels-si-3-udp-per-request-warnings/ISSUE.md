@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-3-udp-per-request-warnings/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-3-udp-per-request-warnings-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 18:13"
+last-updated-utc: "2026-12-22 20:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -144,6 +144,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the failed-send line gains the client address and the request id, which it does not have today, and the span no longer records the reply (finding F20); the bug sections link `fix-bug` and name the regression test (finding F23), with task TR before the fix.
 - 2026-12-22 16:54 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 7 of PR 3276 (da2ce7): the regression test and AC2 fit both answers to T1 (F34); the span does not print the decoded request either (F38). The plan has a task for the green run and the recheck (F35), and the reason for committing the test with its fix is corrected (F36).
 - 2026-12-22 18:13 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - The ADR of issue #1166 is written: it does not decide the level of the `Handling Packets` record, which stays as it is.
+- 2026-12-22 20:13 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - The maintainer decided on 2026-12-22 that the `Handling Packets` record stays at `DEBUG` with the raw packet; the ADR now says so, which corrects the entry of 18:13 UTC.
 
 ## Acceptance Criteria
 
