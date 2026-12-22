@@ -9,7 +9,7 @@ github-issue: 3323
 spec-path: docs/issues/open/3323-3321-si-2-document-the-process/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-22 17:05"
+last-updated-utc: "2026-12-22 17:25"
 semantic-links:
   skill-links:
     - create-issue
@@ -38,7 +38,7 @@ semantic-links:
 
 ## Background
 
-The document covers confidentiality, triage, disclosure paths, credit and the public record. These rules stay, unless the answer to Q4 changes the one on disclosure paths. What it does not cover:
+The document covers confidentiality, triage, disclosure paths, credit and the public record. These rules stay, except the one on disclosure paths, which decision Q4 changes. What it does not cover:
 
 | Step | Gap |
 | --- | --- |
@@ -78,8 +78,8 @@ For each step the document says who does it, what must be true before it starts,
 5. **Review privately.** Who is invited, how the contributor receives the findings and answers them, and how the review and the maintainer's approval of one exact commit are recorded outside the fork.
 6. **Check on other platforms.** When local checks are not enough, use a private repository that the maintainer creates or approves. What to run there, which triggered workflows to cancel, the cost of hosted minutes, and which log lines to keep before it is deleted.
 7. **Choose the disclosure path.** The existing paths, plus the public pull request merged at once. For each: when it fits, how long the fix is public before users are told, and who decides.
-8. **Merge.** The result of SI-1. Until it exists, the fallback, for the findings that Q4 allows: when everything is ready, including the advisory text, the contributor opens the public pull request, the maintainer merges it with the normal merge tool, and publication follows. Public CI runs on the fix for the first time on that pull request, so the fix is public while the checks run. The step says which checks to wait for, and what to check on `develop` afterwards.
-9. **Publish.** With a release: the patched version. Without one, for the findings that Q4 allows: the patched version stays empty and the description names the fixing commit on `develop`. The document states the cost of the second: Dependabot may alert users who have no fixed version to move to. Credit and CVE follow the existing rules. Publication deletes the private fork, so a checklist of what to save comes before it.
+8. **Merge.** The result of SI-1. Until it exists, the fallback, under the conditions of Q4: when everything is ready, including the advisory text, the contributor opens the public pull request, the maintainer merges it with the normal merge tool, and publication follows. Public CI runs on the fix for the first time on that pull request, so the fix is public while the checks run. The step says which checks to wait for, and what to check on `develop` afterwards.
+9. **Publish.** With a release: the patched version. Without one, under the conditions of Q4: the patched version stays empty and the description names the fixing commit on `develop`. The document states the cost of the second: Dependabot may alert users who have no fixed version to move to. Credit and CVE follow the existing rules. Publication deletes the private fork, so a checklist of what to save comes before it.
 10. **Close out.** The handled-report record, the specification moved to its final place without confidentiality notes, the test repository deleted, the reporter told, and the lessons brought back to the document.
 
 A short table of roles and steps comes first, so that a reader sees who acts at each point. The document also says what to do if the finding becomes public before the fix is ready.
@@ -94,13 +94,13 @@ The maintainer accepted the three proposals of this specification on 2026-12-16,
 | Q2 | Should `SECURITY.md` offer GitHub's private report form next to the email address? | Yes. It is already enabled, and a report there is already an advisory, so nothing is copied by hand. The rejected alternative was to turn it off |
 | Q3 | Must the maintainer's approval of a private fix use the `ACK <hash>` form? | Yes, recorded in the private case record, so that the approval names one exact commit as in a public pull request |
 
-One question is open, for the maintainer to answer before T3:
+The maintainer accepted the proposal for the fourth question on 2026-12-22, in the same session:
 
-| ID | Question | Proposal |
+| ID | Question | Decision |
 | --- | --- | --- |
-| Q4 | Which findings may become public before a release, through the fallback of step 8 or the publication without a release of step 9? Today `docs/security/vulnerability-remediation.md` accepts a public pull request as disclosure only for low-severity hardening gaps with no demonstrated exploit, and keeps an exploitable finding private until the fix is released. The EPIC's D5 allows publication without a release, but does not say whether that includes exploitable findings | Also exploitable findings, when the advisory text is ready and the maintainer decides it for that case. The fallback also needs that the private merge is not possible. The existing rule is changed in the same pull request |
+| Q4 | Which findings may become public before a release, through the fallback of step 8 or the publication without a release of step 9? Today `docs/security/vulnerability-remediation.md` accepts a public pull request as disclosure only for low-severity hardening gaps with no demonstrated exploit, and keeps an exploitable finding private until the fix is released. The EPIC's D5 allows publication without a release, but does not say whether that includes exploitable findings | Also exploitable findings, when the advisory text is ready and the maintainer decides it for that case. The fallback also needs that the private merge is not possible. The existing rule is changed in the same pull request. The rejected alternative was to keep the rule, so that an exploitable finding waits for the private merge of SI-1 and for a release |
 
-Until Q4 is answered, the existing rule applies without change.
+The rule in `docs/security/vulnerability-remediation.md` is rewritten in T3, in the same pull request as steps 7 to 9, so that the document never states both. Until that pull request is merged, the document still states the old rule, and a case that arrives earlier follows Q4, which needs the maintainer's decision for that case anyway.
 
 ## Architectural Decisions
 
@@ -125,9 +125,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | IN_PROGRESS | Get the answers to the open questions | Q1 to Q3 are answered. Q4 is open |
+| T1 | DONE | Get the answers to the open questions | Q1 to Q3 were answered on 2026-12-16, Q4 on 2026-12-22 |
 | T2 | TODO | Write the roles table and steps 1 to 6 | No dependency on SI-1 or on Q4. Each statement about GitHub is marked as tested or as taken from its documentation, with a date |
-| T3 | TODO | Write steps 7 to 10 | Step 8 uses SI-1's result if it exists, or the fallback with a pointer to SI-1. Steps 7 to 9 follow the answer to Q4. Depends on T1 |
+| T3 | TODO | Write steps 7 to 10 | Step 8 uses SI-1's result if it exists, or the fallback with a pointer to SI-1. Steps 7 to 9 follow decision Q4, and the existing rule on disclosure paths is rewritten with them. Depends on T1 |
 | T4 | TODO | Align `SECURITY.md`, the root `AGENTS.md` and the related documents | No two documents give different instructions. `SECURITY.md` offers the private report form next to the email address (Q2). Depends on T3 |
 | T5 | TODO | Write the skill and its index entry | Decided in Q1. Depends on T3 |
 | T6 | TODO | Walk through the document | Scenarios M1 to M3. Depends on T4 and T5 |
@@ -167,6 +167,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-17 10:25 UTC - Claude Code (Claude Opus 5.5) - Processed the second review of da2ce7: step 7 moves from T2 to T3, because it needs the answer to Q4.
 - 2026-12-22 16:28 UTC - Claude Code (Claude Opus 5.6) - The specification pull request #3306 was merged. Created the issue #3323 on the maintainer's instruction of 2026-12-22, and moved this specification to `docs/issues/open/`. The implementation branch is `3323-3321-si-2-document-the-process`. Q4 is still open.
 - 2026-12-22 17:05 UTC - Claude Code (Claude Opus 5.6) - Processed the review of da2ce7 on pull request #3324: the maintainer gave the instruction of 2026-12-22 to create this issue in the authoring session. The entry of 16:28 UTC does not say where.
+- 2026-12-22 17:25 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's answer to Q4, given on 2026-12-22 in the authoring session: the proposal is accepted. Exploitable findings may also become public before a release, when the maintainer decides it for that case and the advisory text is ready; the fallback also needs that the private merge is not possible. T1 is done.
 
 ## Acceptance Criteria
 
