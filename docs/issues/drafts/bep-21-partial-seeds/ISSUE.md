@@ -215,8 +215,10 @@ One known reader does not ignore it: this project's own. `parse_bencoded_file` i
 any key other than the three, and release 3.0.0 has the same check. `torrust-tracker-client` uses
 it for its `scrape` command and for the HTTP scrape of its checker. T6 makes the new key known, but
 a client or checker built before T6 fails on every HTTP scrape of a tracker that returns
-`downloaders`. The 4.0.0 release notes must say to update the client together with the tracker
-(T10).
+`downloaders`. Users of release 3.0.0 run its `http_tracker_client` and `tracker_checker`
+binaries, which issue #2765 removed and `tracker_client` replaced; both fail the same way. The
+4.0.0 release notes must say to replace them with the 4.0.0 `tracker_client` together with the
+tracker (T10).
 
 Details under 2A:
 
@@ -288,11 +290,13 @@ selection for upload-only peers, in which the partial seed is one case. Effort i
   values #3205 adds. It then changes the conversions (`http-core` `services/announce.rs` and
   `udp-core` `peer_builder::from_request`, see question 9) from `None` to the partial-seed event.
 - **Size:** the plan below has thirteen tasks in four groups that depend on each other in a line:
-  the domain, the scrape reply, the REST API and metrics, the documents and the capture.
+  the domain, the scrape reply, the REST API, the documents and the capture. The metric (T9) is the
+  exception: it waits for the fix of issue #3290, so it is a pull request of its own, and nothing
+  but the close-out waits for it.
 
 | Option | What | Pros | Cons |
 | ------ | ---- | ---- | ---- |
-| 6A | One issue, implemented in three or four pull requests, one per group | The groups are one feature and only make sense together; one specification holds the decisions | A long-lived issue; one session carries all of it |
+| 6A | One issue, implemented in a pull request per group and one for the metric | The groups are one feature and only make sense together; one specification holds the decisions | A long-lived issue; one session carries all of it |
 | 6B | An EPIC with one subissue per group | One session per subissue; each closes on its own | Overhead for a feature whose first group has no visible result on its own |
 
 **Recommendation: 6A**, and an EPIC only if question 4 is answered 4C or question 5 is answered 5B,
@@ -486,7 +490,8 @@ criteria.
 ## Implementation Plan
 
 Strategy: progressive, in dependency order, tests first in each task. Nothing runs in parallel:
-each group needs the one before. No spike: the code paths are known and small. The plan assumes
+each group needs the one before. The exception is T9, which also waits for the fix of issue #3290;
+it is a pull request of its own, and only T13 waits for it. No spike: the code paths are known and small. The plan assumes
 the recommended options; T1 adjusts it to the maintainer's answers before any code.
 
 Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
@@ -502,13 +507,15 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T7  | TODO | UDP scrape reply stays as it is | A contract test: with a partial seed in the swarm, the UDP reply is 12 bytes per torrent and `leechers` counts the partial seed. `tests/scrape/protocol_parity.rs` gains a partial seed and still compares the three shared numbers. | T5 | `cargo test -p torrust-tracker-udp-server`; `cargo test --test scrape-protocol-parity` |
 | T8  | TODO | REST API | `partial_seeds` in the torrent resource, the torrent list and the global stats (JSON and Prometheus forms). The new field has `#[serde(default)]` in `Stats`, `Torrent` and `ListItem`, like the fields added to `Stats` later, so a program built with the new types still reads the reply of an older tracker (as 0); a test for each type reads a reply without the field. The conversions are in `rest-api-runtime-adapter`. The peer `event` documents the value `Paused`. | T4 | `cargo test -p torrust-tracker-rest-api-protocol -p torrust-tracker-rest-api-runtime-adapter -p torrust-tracker-axum-rest-api-server` and the REST API contract tests |
 | T9  | TODO | Metric | The partial-seed gauge, moved by the swarm events. The update needs its own comparison, outside the role check (see the design constraints). Unit tests of the handler for add, update in both directions and removal. Scenario M6 is run with this task. T9 waits for the fix of the swarm-removal bug (issue #3290, see the design constraints). | T4; the fix of issue #3290 | `cargo test -p torrust-tracker-swarm-coordination-registry`; the metric is in the metrics endpoint |
-| T10 | TODO | Documents | Rustdoc of the changed types; `axum-http-server` crate docs (announce `event`, scrape reply); README list of BEPs; a line for the 4.0.0 release notes that says to update `torrust-tracker-client` together with the tracker (question 2). | T6, T8 | `cargo doc` builds for the packages; `linter all` |
+| T10 | TODO | Documents | Rustdoc of the changed types; `axum-http-server` crate docs (announce `event`, scrape reply); README list of BEPs; a line for the 4.0.0 release notes that says to replace the client together with the tracker (question 2): users of 3.0.0 replace its `http_tracker_client` and `tracker_checker` with the 4.0.0 `tracker_client`, users of a `develop` build update `tracker_client`. The tracker release process collects only MSRV raises for its notes, so the line is kept until the release in the breaking-changes list of `console/tracker-client/README.md`, and the pull request description of T10 asks the maintainer to copy it into the 4.0.0 release notes. | T6, T8 | `cargo doc` builds for the packages; `linter all` |
 | T11 | TODO | Amend the #2842 ADR | The inventory row, the register row and the Amendments line of question 7. | T2, T5 | `linter all`; maintainer review |
 | T12 | TODO | Real-client capture | Scenarios M2 to M5 in containers, recorded in `manual-verification-evidence.md` with the images, their digests and the client versions. | T6, T8; the maintainer's permission to pull and run the images | The evidence file has the sections with the observed output |
 | T13 | TODO | Acceptance review and completion review | Each criterion checked against observed behavior; the retrospective, or the reason none is needed. | All | The Acceptance Verification table is filled |
 
-Proposed pull requests under option 6A: T2 to T5 (domain and mapping), T6 and T7 (scrape), T8 and
-T9 (REST API and metric), T10 to T13 (documents, ADR amendment, capture, close-out).
+Proposed pull requests under option 6A: T2 to T5 (domain and mapping), T6 and T7 (scrape), T8
+(REST API), T10 to T12 (documents, ADR amendment, capture), and T9 (metric) on its own once the
+fix of issue #3290 is merged; it may land before or after T10 to T12. T13 (close-out) comes last,
+after T9.
 
 ## Commit Points
 
@@ -566,6 +573,7 @@ the push and the pull request. The earlier local commits stay as they are.
 - 2026-12-17 09:43 UTC - Claude Code (Claude Opus 5.5) - Review by da2ce7 of the spec pull request (approved, with minor findings): the project's own strict scrape reader is named as an exception; the counter and the gauge need a comparison outside the role check; T4 checks the whole workspace; T5 changes two expectations of #3205; the client output moves from T10 to T6; the REST fields have a default; M6 reads the gauge, and T12 no longer depends on T9. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 - 2026-12-22 13:42 UTC - Claude Code (Claude Opus 5.5) - Merged `develop` (`68308f192`), which now has the ADR on lost statistics events (pull request #3296); the event-loss constraint, its Decision History row and the related ADRs link it. On the maintainer's word in the session, the fixes of da2ce7's review are pushed before the merge. - [ADR](../../../adrs/20261215153316_accept_losing_statistics_events_under_high_load.md)
 - 2026-12-22 14:02 UTC - Claude Code (Claude Opus 5.5) - Review round 5 of the spec pull request (CodeRabbit): M1 gives each of its four peers its own announced port, and M6 reuses them and polls the metrics endpoint with a 10-second limit for each value. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
+- 2026-12-22 16:14 UTC - Claude Code (Claude Opus 5.5) - Review round 6 of the spec pull request (da2ce7, approved with minor findings): T9 is a pull request of its own, so only the close-out waits for issue #3290; the release-note line names the 3.0.0 `http_tracker_client` and `tracker_checker` and is kept in the client README until the release; M1 names the probe's fixed port 6882 and info hash. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 
 ## Acceptance Criteria
 
@@ -630,7 +638,7 @@ M2 to M5 use real clients in containers, as the maintainer asked for issue #3205
 
 | ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1  | Hand-built requests on a locally run tracker | `curl` announces for one torrent: a seeder, a downloader, and a peer with `event=paused` and `left > 0`; the UDP probe of issue #3205 with event 4 for a fourth peer. Each of the four peers announces its own `port` (for example 6881 to 6884; the probe sets the port field of its packet), because the swarm keys a peer by its IP and announced port, and all four come from one host; then `curl` the HTTP scrape, the UDP scrape with `torrust-tracker-client`, and the REST torrent resource | HTTP scrape: `complete 1`, `incomplete 3`, `downloaders 1`. UDP scrape: `seeders 1`, `leechers 3`. REST: `partial_seeds 2` | TODO | `manual-verification-evidence.md` section V1 |
+| M1  | Hand-built requests on a locally run tracker | `curl` announces for one torrent: a seeder, a downloader, and a peer with `event=paused` and `left > 0`; the UDP probe of issue #3205 with event 4 for a fourth peer. Each of the four peers announces its own `port`, because the swarm keys a peer by its IP and announced port, and all four come from one host: the probe always announces port 6882 (a constant in its packet) and the info hash `3b245504cf5f11bbdbe1201cea6a6bf45aee1bc0`, so the `curl` peers use ports 6881, 6883 and 6884 and the same info hash; then `curl` the HTTP scrape, the UDP scrape with `torrust-tracker-client`, and the REST torrent resource | HTTP scrape: `complete 1`, `incomplete 3`, `downloaders 1`. UDP scrape: `seeders 1`, `leechers 3`. REST: `partial_seeds 2` | TODO | `manual-verification-evidence.md` section V1 |
 | M2  | qBittorrent becomes a partial seed, HTTP tracker | Add the torrent with one file set to "do not download"; wait until the other file is complete; read the packet capture and the tracker log, then scrape | The announces carry `event=paused`; scrape shows the peer in `incomplete` and not in `downloaders` | TODO | section V2 |
 | M3  | qBittorrent becomes a partial seed, UDP tracker | The same with the UDP announce URL | The announces carry event 4; the HTTP scrape of the same torrent shows the same counts as M2 | TODO | section V3 |
 | M4  | Transmission, HTTP and UDP | The same with Transmission, once per protocol. Then read `tracker_stats.downloader_count` over Transmission's RPC | HTTP: `event=paused`, counted as a partial seed, and the RPC shows the tracker's `downloaders`. UDP: an ordinary event, counted as a downloader (the known limit) | TODO | section V4 |
@@ -689,7 +697,8 @@ Notes:
 - **A reader with a strict scrape parser.** rTorrent, aria2 and BiglyBT were not read for this.
   This project's own reader is strict: a `torrust-tracker-client` built before T6 fails on every
   HTTP scrape of a tracker with this feature (question 2). Mitigation: for our client, T6 and a
-  line in the 4.0.0 release notes. For the others, readers usually look keys up by name; T12 may
+  line in the 4.0.0 release notes, which also names the 3.0.0 `http_tracker_client` and
+  `tracker_checker`. For the others, readers usually look keys up by name; T12 may
   add one of them to the capture if the maintainer wants, and a setting to turn the key off
   (question 8.1) is the fallback if a real client breaks.
 - **Transmission over UDP is counted as a downloader.** `downloaders` is then too high for swarms
@@ -726,7 +735,7 @@ The nine design questions above, with these recommendations:
 3. UDP scrape: **3A**, unchanged.
 4. REST API and metrics: **4B**, additive `partial_seeds` and one gauge; no persistence change.
 5. Peer list: **5A**, no difference.
-6. Order and shape: after #3205; **6A**, one issue in three or four pull requests.
+6. Order and shape: after #3205; **6A**, one issue in a pull request per group and one for the metric.
 7. ADR: one new root ADR, and the #2842 ADR amended in place.
 8. Smaller ones: no setting; announce reply unchanged; README lists BEP 21 as a Draft; priority
    `p2`; the capture stays manual.
