@@ -67,6 +67,11 @@ the file and do not reword the sentence. Give the flag its own row, answer `NO_A
 requires the file, and tell the maintainer: the first such flag ends the trial. A finding about what the
 record says is processed like any other.
 
+While the trial runs, whoever processes the reviews also saves its evidence. When CodeRabbit reviews a
+commit that contains the record and the check was not skipped, comment on issue #3339 before the next
+push, because CodeRabbit overwrites the result: the URL of its review or comment, the subject of the
+reviewed commit and the quoted explanation of the check.
+
 1. **Fetch the source of truth.** Use `fetch-review-threads`' GitHub CLI-backed Rust tool to
    collect all threads, including resolved and outdated threads. Also fetch each
    submitted review and its review-specific comments by review ID, and process every review
