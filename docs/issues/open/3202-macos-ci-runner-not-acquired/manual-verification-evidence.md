@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3202-macos-ci-runner-not-acquired/ISSUE.md
-last-updated-utc: "2026-12-22 20:09"
+last-updated-utc: "2026-12-22 20:47"
 ---
 
 # Manual Verification Evidence
@@ -73,15 +73,36 @@ Every attempt with a job that was not acquired:
 Of the 18 failures, 8 were re-run by hand. In 6 the macOS job got a runner and passed. In the other
 2 a newer head cancelled the re-run. No re-run failed again for lack of a runner.
 
-`push` runs have no approval gate and none was re-run. In the same period 15 of 40 failed: 8 of 27
-on `develop` and 7 of 13 on Dependabot branches. Every job that did not succeed is a macOS job with
-the "not acquired" annotation.
+`push` runs have no approval gate and none was re-run. They were listed with
+`actions/workflows/os-compatibility.yaml/runs?event=push&created=2026-12-10T09:14:00Z..2026-12-22T17:30:00Z`,
+and their jobs and annotations were read as in steps 2 and 3. 15 of 40 runs failed: 8 of 27 on
+`develop` and 7 of 13 on Dependabot branches. They lost 18 of the 80 macOS jobs (22.5 %). Every job
+that did not succeed is a macOS job with the "not acquired" annotation:
+
+| Run | Created (UTC) | Branch | macOS jobs not acquired |
+| --- | --- | --- | --- |
+| 48512524940 | 2026-12-10 09:14 | develop | nightly |
+| 48861581969 | 2026-12-11 19:45 | Dependabot | nightly |
+| 49353405985 | 2026-12-14 17:53 | develop | stable |
+| 49375749121 | 2026-12-14 19:42 | Dependabot | nightly |
+| 49375768895 | 2026-12-14 19:42 | Dependabot | stable |
+| 49603314569 | 2026-12-15 17:30 | develop | nightly, stable |
+| 49619786274 | 2026-12-15 18:50 | develop | nightly |
+| 49624630136 | 2026-12-15 19:13 | develop | stable |
+| 49652110088 | 2026-12-15 21:30 | develop | stable |
+| 50141215096 | 2026-12-17 19:42 | Dependabot | nightly, stable |
+| 50374164073 | 2026-12-18 19:42 | Dependabot | nightly |
+| 50883319598 | 2026-12-21 19:42 | Dependabot | nightly, stable |
+| 51069497995 | 2026-12-22 13:28 | develop | stable |
+| 51111134602 | 2026-12-22 16:34 | develop | nightly |
+| 51111694524 | 2026-12-22 16:36 | Dependabot | stable |
 
 #### Conclusion
 
 AC1 is not met. In the pull requests, the share of macOS jobs that were not acquired, leaving out
-the superseded attempts, is 18 of 113 (16 %). In the baseline it was 33 of 198 (17 %). The change
-halved the macOS jobs of each pull request, but one job fails about as often as before.
+the superseded attempts, is 18 of 113 (16 %). In the `push` runs it is 18 of 80 (22.5 %). Together that is 36 of 193 (19 %).
+In the baseline, which covers both events, it was 33 of 198 (17 %). The change halved the macOS
+jobs of each pull request, but one job fails about as often as before.
 
 ### V2 - Superseded Run Is Cancelled (M2)
 

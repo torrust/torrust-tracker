@@ -47,7 +47,8 @@ Issue #3202 reduced the number of macOS jobs. That was not enough. From 2026-12-
 - 6 of the first 40 pull-request attempts failed for this reason (target: at most 2).
 - 15 of 40 `push` runs failed for this reason, 8 of them on `develop`. Nobody re-ran them, so those
   commits still show a red check.
-- One macOS job fails about as often as before: 16 % against 17 %.
+- One macOS job fails about as often as before: 19 % (16 % in pull requests, 22.5 % in `push`
+  runs) against 17 %.
 - All 6 manual re-runs that were not superseded got a runner and passed.
 
 ## Scope
