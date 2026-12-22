@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
-last-updated-utc: "2026-12-22 18:56"
+last-updated-utc: "2026-12-22 20:21"
 ---
 
 # Manual Verification Evidence
@@ -23,11 +23,11 @@ when they are.
 | ID  | Outcome          | Basis                                                                                                       |
 | --- | ---------------- | ----------------------------------------------------------------------------------------------------------- |
 | F1  | Trigger only     | R1: the fake command failed to start in another test of the binary. F1 itself did not fail.                 |
-| F2  | Infeasible so far | R1: 250 rounds with no failure. Substitute evidence: the recorded pre-push failure and R2.                  |
-| F3  | Trigger only     | As F1. F3 itself did not fail in these rounds; its recorded pre-push failure is in the specification.       |
-| F4  | Reproduced       | R1: 3 of 2,149 rounds failed, two of them with the `git` error "File exists". F4 itself failed in two rounds. |
+| F2  | Infeasible so far | R1: 324 rounds with no failure. Substitute evidence: the recorded pre-push failure and R2.                  |
+| F3  | Reproduced       | R1, third run: F3 failed in 1 of 28 rounds, with the output of its recorded pre-push failure.               |
+| F4  | Reproduced       | R1: 4 of 4,186 rounds failed, three of them with the `git` error "File exists". F4 itself failed in two rounds. |
 
-What prevents a full observation for F1 and F3: the tests do not print the diagnostics of the tool, so
+What prevents a full observation for F1, and hides the reason of the F3 failure: the tests do not print the diagnostics of the tool, so
 the reason why the command did not start is lost. Task T18 adds that output, and T3, T6 and T9 then
 repeat the attempts.
 
@@ -74,6 +74,40 @@ error: could not lock config file /tmp/clippy-allow-reasons-2102098-179796566074
 ```
 
 In round 385 two tests failed together, which fits two tests in one folder.
+
+The first two runs were typed as shell loops and not saved. The second one is now
+[`evidence/loop.sh`](evidence/loop.sh), with the same binaries, arguments and load. It needs `jq`.
+Third run, with that script, 2026-12-22 20:18 UTC (load average 31 at the end, 9 before the start, so
+other work ran on the machine too):
+
+```sh
+bash docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/evidence/loop.sh \
+  90 "$(mktemp -d)" clippy-allow-reasons shipped-features-check wait-for-pr-review
+```
+
+```text
+clippy-allow-reasons: rounds=2037 failed=1
+shipped-features-check: rounds=74 failed=0
+wait-for-pr-review: rounds=28 failed=2
+```
+
+The failures, shortened in the same way. The first is of `clippy-allow-reasons`, the others of
+`wait-for-pr-review`; the last one is F3:
+
+```text
+--- round 387
+thread 'it_should_detect_an_undocumented_allow_despite_local_git_diff_configuration' panicked at contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs:359:5:
+Git command failed
+fatal: cannot copy '/usr/share/git-core/templates/hooks/pre-rebase.sample' to '/tmp/clippy-allow-reasons-3727739-1797970744307720175/.git/hooks/pre-rebase.sample': File exists
+--- round 1
+thread 'it_should_leave_stdout_empty_and_exit_one_when_gh_is_not_authenticated' panicked at .claude/skills/wait-for-pr-review/tool/tests/cli.rs:260:5:
+  left: ["wait_started", "gh_identity", "gh_unavailable"]
+ right: ["wait_started", "gh_identity", "gh_not_authenticated"]
+--- round 19
+thread 'it_should_report_the_command_in_wait_started_and_the_login_in_gh_identity' panicked at .claude/skills/wait-for-pr-review/tool/tests/cli.rs:689:5:
+  left: Null
+ right: "some-account"
+```
 
 ### R2 - Probe: starting a script that was just written
 
