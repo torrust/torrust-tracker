@@ -49,6 +49,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3325-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F2 | review-finding:pr-3325-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3325-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3325-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3325-f5 | da2ce7 | Suggestion (inferred) | security | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -65,10 +69,63 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3325#issuecomment-7959465007
 
+### F2 - The pull request description no longer matched the diff
+
+- PR number: 3325
+- Source review ID: 6464825844
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3325#discussion_r5020996479
+- Concern: The description named one file and said the dated verification text was kept, after an audit file was added and one sentence was replaced.
+- Solution: Edited the description to name both files and to say the sentence was replaced.
+- Current-tree verification: The description, read back after the edit, names both files.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3325#discussion_r5021010128
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3325#discussion_r5021010128
+
+### F3 - Record the nesting limit that 0.2.5 adds
+
+- PR number: 3325
+- Source review ID: 6464825844
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3325#discussion_r5020996466
+- Concern: The draft compared 0.2.4 and 0.2.5 without saying that 0.2.5 limits nesting depth.
+- Solution: Added the limit to the recursion-depth item under Out of Scope.
+- Current-tree verification: `grep -n 'MAX_DEPTH' docs/issues/drafts/bounded-http-response-read/ISSUE.md` shows the new sentence.
+- Resolution reference: docs(issues): note the decoder nesting limit in the bounded response read draft
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3325#discussion_r5021269304
+
+### F4 - The later wording change was not logged
+
+- PR number: 3325
+- Source review ID: 6464825844
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3325#discussion_r5020996492
+- Concern: The timestamp and progress log did not cover the edit that described the decoder test as planned.
+- Solution: Updated the timestamp and added one progress-log entry.
+- Current-tree verification: The last progress-log entry names PR 3325 and this audit.
+- Resolution reference: docs(issues): note the decoder nesting limit in the bounded response read draft
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3325#discussion_r5021269747
+
+### F5 - Make the nesting limit independent of the lockfile
+
+- PR number: 3325
+- Source review ID: 6464825844
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3325#pullrequestreview-6464825844
+- Concern: Raised in a follow-on comment to that review, https://github.com/torrust/torrust-tracker/pull/3325#issuecomment-7960283032. The manifests allow `serde_bencode` 0.2.4, which has no nesting limit; the comment also suggested a mention in the 4.0.0 release notes.
+- Solution: On 2026-12-22, in the agent session, the maintainer approved raising the minimum version; PR 3328 does that. The release-notes suggestion is not taken up in this pull request.
+- Current-tree verification: On the PR 3328 branch, the four manifests that declare `serde_bencode` require `0.2.5`.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3325#issuecomment-7961092513
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3328
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3325#issuecomment-7961092513
+
 ## Processing Log
 
 - 2026-12-22 16:48 UTC - Started audit. Late start: the reply (https://github.com/torrust/torrust-tracker/pull/3325#issuecomment-7959465007) was posted at 2026-12-22 16:48 UTC, before this record was created.
 - 2026-12-22 16:48 UTC - Recorded F1: fixed by the commit pushed before the reply.
+- 2026-12-22 17:36 UTC - Recorded F2 to F5 from da2ce7's review 6464825844 and comment 7960283032, after the fixes were pushed and the replies posted.
 
 ## Completion Rules
 
