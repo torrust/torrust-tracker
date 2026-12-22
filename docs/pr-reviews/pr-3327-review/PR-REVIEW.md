@@ -48,6 +48,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 F1 to F5 come from the inline threads of review 6465092882 by `da2ce7`, which requested changes at the head it reviewed.
 F6 and F7 come from the inline threads of review 6465540463 by `coderabbitai[bot]`, and F8 to F10 from its body.
+F11 to F13 come from the inline threads of review 6466483754 by `coderabbitai[bot]`, and F14 and F15 from its body.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -61,6 +62,11 @@ F6 and F7 come from the inline threads of review 6465540463 by `coderabbitai[bot
 | F8 | review-finding:pr-3327-f8 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F9 | review-finding:pr-3327-f9 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F10 | review-finding:pr-3327-f10 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F11 | review-finding:pr-3327-f11 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3327-f12 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3327-f13 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3327-f14 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F15 | review-finding:pr-3327-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -194,6 +200,71 @@ F6 and F7 come from the inline threads of review 6465540463 by `coderabbitai[bot
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#issuecomment-7961951256
 
+### F11 - A stalled network command delays the cancellation of the probe script
+
+- PR number: 3327
+- Source review ID: 6466483754
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5022298669
+- Concern: Bash runs a trap only after the foreground command ends, so a stalled `curl` or `openssl` keeps the script and the tracker running after a `SIGTERM`. The reviewer proposed background jobs and waits that a signal can interrupt.
+- Solution: Every network command has a time limit, so a cancellation waits for that limit at most. Background jobs were not added: a bounded delay is enough for a disposable script.
+- Current-tree verification: Read the script: the health request has `--max-time 2`, each `openssl` call runs under `timeout 10`, and the announce has `--max-time 10`. Sent `SIGTERM` during a run: exit code 143, and `pgrep` found no tracker process.
+- Resolution reference: docs(issues): [#3326] bound the TLS probe script's network commands and stop it on a failed probe
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5022426666
+
+### F12 - The health request of the probe script has no time limit
+
+- PR number: 3327
+- Source review ID: 6466483754
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5022298679
+- Concern: A tracker that accepts the connection and does not answer makes `curl` wait without limit, so the 50 attempts do not bound the readiness wait.
+- Solution: The health request has `--max-time 2`.
+- Current-tree verification: Read the readiness loop of the script.
+- Resolution reference: docs(issues): [#3326] bound the TLS probe script's network commands and stop it on a failed probe
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5022427050
+
+### F13 - The probe script does not stop on a failed probe or announce
+
+- PR number: 3327
+- Source review ID: 6466483754
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5022298691
+- Concern: When `openssl` fails, the probe prints a `ClientHello` count of 0 and the script goes on. The announce returns the status of `cat`, not of `curl`.
+- Solution: A probe stops the script with exit code 1 when `openssl` fails or prints no `ClientHello`. The announce stops it on the status of `curl`, read from `PIPESTATUS`, and `curl` runs with `-sS`.
+- Current-tree verification: Ran a copy of the script with an unknown group in P2, and a copy with the announce sent to a closed port: both exited with 1 after the error message and left no tracker process.
+- Resolution reference: docs(issues): [#3326] bound the TLS probe script's network commands and stop it on a failed probe
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5022427477
+
+### F14 - The confirmation entry overstates the extra round trip
+
+- PR number: 3327
+- Source review ID: 6466483754
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3327#pullrequestreview-6466483754
+- Concern: The progress log entry of the confirmation implies that every affected TLS 1.3 client pays an extra round trip. Only a client that sent no key share for the preferred group does.
+- Solution: Added a progress log entry that corrects the earlier one, which stays as it was because the log is append-only.
+- Current-tree verification: Read the progress log and the `Risks and Trade-offs` section of the spec.
+- Resolution reference: docs(issues): [#3326] correct the round trip wording of the confirmation entry
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#issuecomment-7963855214
+
+### F15 - The probe script can take a foreign listener for the tracker
+
+- PR number: 3327
+- Source review ID: 6466483754
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3327#pullrequestreview-6466483754
+- Concern: The readiness loop checks that the tracker is alive before the health request and not after it, so another process on the health port can make the script go on. The reviewer also asked the script to say that it cannot verify port ownership.
+- Solution: The loop checks the tracker again after the health request succeeds. The script also compares the process that listens on the HTTPS port with the tracker and stops when they differ, so it verifies the owner of that port and needs no such statement.
+- Current-tree verification: Ran the script with an HTTPS port on which the tracker does not listen: exit code 1 before any probe.
+- Resolution reference: docs(issues): [#3326] bound the TLS probe script's network commands and stop it on a failed probe
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#issuecomment-7963855214
+
 ## Processing Log
 
 - 2026-12-22 17:45 UTC - Started audit. Late start: the replies to F2 to F5 were posted at 17:39, before this
@@ -207,6 +278,8 @@ F6 and F7 come from the inline threads of review 6465540463 by `coderabbitai[bot
 - 2026-12-22 18:38 UTC - F1: the maintainer confirmed the update. The confirmation was recorded in the spec and
   pushed, a second reply was posted on the thread, and the thread was resolved. No unresolved
   thread remains.
+- 2026-12-22 19:03 UTC - Recorded review 6466483754: F11 to F15 fixed, pushed and answered. The threads of F11
+  to F13 were resolved after the replies. No unresolved thread remains.
 
 ## Completion Rules
 
