@@ -73,7 +73,7 @@ The maintainer decided the direction on 2026-12-22, in a session that reviewed p
 
 - `.claude/skills/fix-bug/SKILL.md`: the rule below, in "Required Sequence" (the infeasibility sentence and step 6), "Evidence Requirements", "Issue-Spec Requirements for Bugs", "Reproduce Before Review" and the "Pre-Review Self-Check".
 - `.claude/skills/create-issue/SKILL.md`: the "For bug work" paragraph only.
-- `docs/templates/ISSUE.md`: "Bug-Fix Process", the notes under "Manual Verification Scenarios", and the wording of the manual-verification workflow checkpoint and acceptance criterion so that an accepted limitation can satisfy them.
+- `docs/templates/ISSUE.md`: "Bug-Fix Process", the notes under "Manual Verification Scenarios", and the wording of the manual-verification workflow checkpoint and acceptance criterion so that an accepted limitation can satisfy them and the gate is stated by row status (point 5).
 - `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`: the fields of the acceptance record, under the scenario's status.
 - `.claude/skills/review-task/SKILL.md` (step 8 and its checklist item), `.claude/skills/commit-changes/SKILL.md` (the completion-commit check) and `.claude/skills/implement-task/SKILL.md` (step 5): one sentence each, only where the current text would contradict the rule.
 - `docs/testing.md`, "Verification types": one sentence, only if the text after the change would otherwise say that a bug fix without a reproduction cannot be completed.
@@ -98,7 +98,7 @@ The implementation writes this rule once, in `fix-bug`, and the other files poin
    - the date (UTC);
    - where it was given: the URL of the issue or pull-request comment, or, when it was given outside GitHub, a statement of where (for example "maintainer's session with the implementer");
    - what was accepted, in one sentence: the step that was not run and the reason.
-5. **The scenario stays `BLOCKED`.** After the acceptance, the row keeps the status `BLOCKED` and its evidence cell names the accepted limitation. The manual-verification checkpoint and acceptance criterion of the issue can then be ticked: every scenario is either executed, or `BLOCKED` with a recorded acceptance.
+5. **The scenario stays `BLOCKED`.** After the acceptance, the row keeps the status `BLOCKED` and its evidence cell names the accepted limitation. The manual-verification checkpoint and acceptance criterion of the issue can then be ticked: every scenario is `DONE`, or `BLOCKED` with a recorded acceptance. A `TODO`, `IN_PROGRESS` or `FAILED` row blocks completion. A `FAILED` row cannot be accepted as a limitation, because the step ran: it has to reach `DONE`.
 6. **Valid reasons.** The maintainer decides. A valid reason is a constraint the author cannot remove, for example: running the step is unsafe (it would damage a machine, data or a production service), or it needs an environment, hardware or permission the author does not have. Cost or effort alone is not a valid reason, and neither is a passing automated test.
 7. **The seam test is a reproduction.** When the wrong outcome is internal and no public surface exposes it, the temporary test that captures the wrong value at the nearest observation seam is still a reproduction (outcome **Reproduced**). It needs no acceptance.
 8. **Trigger only is not a reproduction.** If the outcome is **Trigger only** and no seam test observed the wrong value, the bug was not reproduced. The outcome stays **Trigger only**, the reproduction row is `BLOCKED`, and points 2 to 6 apply.
@@ -193,7 +193,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - [ ] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Every manual verification scenario is `DONE` and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -219,7 +219,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - [ ] AC9: `fix-bug` cites issues #2853 and #2673 as examples.
 - [ ] AC10: The result is consistent with pull request #3316 in the state T1 found, and uses no term that exists only in an unmerged pull request.
 - [ ] `linter all` exits with code `0`
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Every manual verification scenario is `DONE` and documented in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
@@ -246,7 +246,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 Notes:
 
 - The sample specifications of M2 and M4 are kept in the issue folder, so a reviewer can repeat the scenarios.
-- If a scenario fails, record the failure and diagnosis in the progress log before proceeding.
+- If a scenario fails, record the failure and diagnosis in the progress log before proceeding. A `FAILED` row blocks completion until it is `DONE`.
 
 ### Disposable Verification Scripts
 
