@@ -54,17 +54,17 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F6 | review-finding:pr-3267-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3267-f7 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3267-f8 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
-| F9 | review-finding:pr-3267-f9 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F10 | review-finding:pr-3267-f10 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F11 | review-finding:pr-3267-f11 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F12 | review-finding:pr-3267-f12 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F13 | review-finding:pr-3267-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F14 | review-finding:pr-3267-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F15 | review-finding:pr-3267-f15 | da2ce7 | Nit | link-integrity | ORIGINAL | FIXED | OPEN |
-| F16 | review-finding:pr-3267-f16 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | OPEN |
-| F17 | review-finding:pr-3267-f17 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
-| F18 | review-finding:pr-3267-f18 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F19 | review-finding:pr-3267-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F9 | review-finding:pr-3267-f9 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3267-f10 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3267-f11 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3267-f12 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3267-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3267-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3267-f15 | da2ce7 | Nit | link-integrity | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3267-f16 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3267-f17 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3267-f18 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3267-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -183,7 +183,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `parse_bencoded_file` in `packages/http-protocol/src/v1/responses/scrape/deserialization.rs` (the `else` branch returns `InvalidFileField`), `scrape_command` in `console/tracker-client/src/console/clients/unified/http.rs` (it bails with "unrecognized scrape response from tracker"), and `git grep InvalidFileField v3.0.0`; read question 2, question 8.1, T10 and the risk in the spec.
 - Resolution reference: docs(issues): address the da2ce7 review of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018108332
 
 ### F10 - The update place is guarded by a role comparison that a partial seed never changes
 
@@ -196,7 +196,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `update_metadata_on_update` in `packages/swarm-coordination-registry/src/swarm/coordinator.rs` (`if previous_announce.role() != new_announce.role()`) and `update_peer_connection_gauges` in `statistics/event/handler.rs` (`if old_peer.role() != new_peer.role()`); read the constraint, T4 and T9.
 - Resolution reference: docs(issues): address the da2ce7 review of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018108837
 
 ### F11 - The check of T4 does not build the code that T4 breaks
 
@@ -209,7 +209,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Listed the `SwarmMetadata { .. }` literals and `SwarmMetadata::new(` calls with `grep -rnE` over the workspace (among them `packages/torrent-repository-benchmarking/src/entry/single.rs`, `tests/common/http_requests.rs` and `tests/common/udp_requests.rs`); read the `Constructor` derive in `packages/primitives/src/swarm_metadata.rs` and the conversions in `packages/rest-api-runtime-adapter/src/v1/conversion.rs`; read T4, T8, question 2 and the Automatic Checks.
 - Resolution reference: docs(issues): address the da2ce7 review of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018109296
 
 ### F12 - No manual scenario reads the gauge, yet the capture waits for it
 
@@ -222,7 +222,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the M1 to M6 rows, T9 and T12 in the spec.
 - Resolution reference: docs(issues): address the da2ce7 review of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018109720
 
 ### F13 - The T5 cases already exist once #3205 is merged, with the opposite expectation
 
@@ -235,7 +235,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the Regression Test Strategy table of `docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md` (the `http-core` row with `paused` and the `udp-core` row with wire event 4, both `None`) and T5.
 - Resolution reference: docs(issues): address the da2ce7 review of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018110165
 
 ### F14 - "The wire types do not change in this issue" is wider than what follows
 
@@ -248,7 +248,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the first design constraint and T6.
 - Resolution reference: docs(issues): address the da2ce7 review of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018110562
 
 ### F15 - The ADR the event-loss constraint promises is now on `develop`
 
@@ -261,7 +261,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: The file `docs/adrs/20261215153316_accept_losing_statistics_events_under_high_load.md` exists on the branch after the merge; `linter all` (link check included) passes.
 - Resolution reference: docs(issues): link the lost statistics events ADR in the BEP 21 draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018111029
 
 ### F16 - Say how the REST types read a reply without `partial_seeds`
 
@@ -274,7 +274,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the derives in `packages/rest-api-protocol/src/v1/context/torrent/resources/torrent.rs` and `stats.rs`, the `#[serde(default)]` fields and `it_should_deserialize_a_legacy_stats_response`; read T8.
 - Resolution reference: docs(issues): address the da2ce7 review of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018111447
 
 ### F17 - The client output in the documents task is a code change with no test
 
@@ -287,7 +287,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the derives of `File` in `deserialization.rs` and `serialize_json(&scrape_response, ...)` in `scrape_command`; read T6 and T10.
 - Resolution reference: docs(issues): address the da2ce7 review of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018111830
 
 ### F18 - The F6 entry names an open question that the specification no longer has
 
@@ -300,7 +300,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the F6 entry.
 - Resolution reference: docs(pr-reviews): record the findings of review round 4 of PR 3267
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018112221
 
 ### F19 - The description's file list leaves the audit record out
 
@@ -311,9 +311,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Concern: The "Files" section of the pull request description lists the two specification files and not this audit record; the merge commit copies the description.
 - Solution: Added the audit record to the "Files" list of the pull request description (edited on 2026-12-17 09:44 UTC, before this round was pushed).
 - Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/3267 --jq .body` shows the three entries.
-- Resolution reference: NA
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018112740
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018112740
 
 ## Processing Log
 
@@ -326,6 +326,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-15 12:58 UTC - Pushed the round 3 fixes and this record, then replied on the three threads and resolved F6. The F7 and F8 threads were already resolved when the threads were listed after the replies (not by this session). Recorded the reply URLs and the thread states.
 - 2026-12-15 15:31 UTC - F6: CodeRabbit (comment 4929764232) confirmed that the spec documents the limit but did not count the finding as addressed while the reconciliation was undecided. The maintainer has now decided it in this session (accept the limit, no reconciliation). Recorded in the spec and in the F6 entry; the reply follows the push.
 - 2026-12-22 13:44 UTC - Round 4: da2ce7 review 6388625624 (approved at `93949de67`, with an ACK) has eleven findings (F9 to F19). The maintainer ACKed the same head again and then said in the session that the fixes are pushed before the merge. Fixed in the spec and in this record, and F19 in the pull request description. Merged `develop` for the ADR link (F15). The threads are `OPEN` and the reply URLs are `NA` until the push and the replies.
+- 2026-12-22 13:49 UTC - Pushed round 4 (head `3754fd7b4`), then replied on the eleven threads and resolved them; a GraphQL listing afterwards shows no unresolved thread. F19 was fixed in the pull request description, so its Resolution reference is its reply, which states the fix. Recorded the reply URLs and the thread states. The ACKs of josecelano and da2ce7 name `93949de67` and are now stale.
 
 ## Completion Rules
 
