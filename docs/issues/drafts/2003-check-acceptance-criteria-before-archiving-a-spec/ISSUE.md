@@ -226,8 +226,12 @@ added. D1 and D4 ask those same questions for this check. This draft is not a Sc
 implements a new check and changes hook and CI invocations.
 
 - **(a) Go ahead as an approved exception (recommended).** The gap repeats on every closed issue,
-  and with D4 (a) the check is a new mode of an existing tool at the existing validator tier, so
-  it selects no architecture. The EPIC entry then records the exception with its date.
+  and with D4 (a) the check is a new mode of an existing tool, so it selects no architecture.
+  The exception has two halves, and the answer must cover both: the pre-commit step, which is the
+  tier the EPIC's Scope already allows the frontmatter validator, and the step in
+  `docs-lint.yaml` (T3), which that Scope item forbids ("must not introduce CI integration")
+  although two modes of the validator already run in that job. The EPIC entry then records the
+  exception, CI step included, with its date.
 - **(b) Wait for the architecture decision.** T2 and T3 stay `BLOCKED` on it, like T1 of the
   sibling draft `2003-separate-ai-harness-cargo-workspace`. T4 (skill text) can still go first.
 
