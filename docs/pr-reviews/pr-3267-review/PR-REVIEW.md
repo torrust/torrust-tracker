@@ -76,8 +76,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F24 | review-finding:pr-3267-f24 | da2ce7 | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F25 | review-finding:pr-3267-f25 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F26 | review-finding:pr-3267-f26 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
-| F27 | review-finding:pr-3267-f27 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F28 | review-finding:pr-3267-f28 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F27 | review-finding:pr-3267-f27 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F28 | review-finding:pr-3267-f28 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F29 | review-finding:pr-3267-f29 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
 
 ## Finding Details
@@ -431,7 +431,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the Depends-on column of T5 and T9 and the M6 row in the specification.
 - Resolution reference: docs(issues): address review round 7 of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5020701691
 
 ### F28 - "The 4.0.0 `tracker_client`" names a client version that does not exist
 
@@ -444,7 +444,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `version = "0.1.0"` in `console/tracker-client/Cargo.toml` and `version = "3.0.0-develop"` in the root `Cargo.toml`.
 - Resolution reference: docs(issues): address review round 7 of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5020702241
 
 ### F29 - Remove the commit ids from the F23 text
 
@@ -457,7 +457,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the F23 entry and the processing-log correction of 2026-12-22 14:02 UTC.
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3267#pullrequestreview-6464144421
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7959554077
 
 ## Processing Log
 
@@ -477,6 +477,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-22 16:16 UTC - Round 6: da2ce7 review 6461872622 approved the head ACKed in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7954119901 ("docs(pr-reviews): record the replies of review round 5 of PR 3267") and ACKed it in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7954640010, with three findings (F24 to F26). Five rounds of fixes were used, so the session asked; the maintainer said in the session to fix them. Fixed in the spec and in this record. The threads are `OPEN` and the reply URLs are `NA` until the push and the replies.
 - 2026-12-22 16:22 UTC - Pushed round 6 ("docs(pr-reviews): record the findings of review round 6 of PR 3267"), then replied on the three threads and resolved them; a GraphQL listing afterwards shows no unresolved thread. Recorded the reply URLs and the thread states. The ACKs of josecelano and da2ce7 on the round 5 head are now stale.
 - 2026-12-22 16:46 UTC - Round 7: CodeRabbit review 6464144421 on the round 6 head ("docs(pr-reviews): record the replies of review round 6 of PR 3267"): two inline findings (F27, F28) and one in the review body (F29). Six rounds of fixes were used, so the session asked; the maintainer said in the session to do a seventh. F27 and F28 are fixed in the spec; F29 needs no change. The threads are `OPEN` and the reply URLs are `NA` until the push and the replies.
+- 2026-12-22 16:51 UTC - Pushed round 7 ("docs(pr-reviews): record the findings of review round 7 of PR 3267"), then replied on the F27 and F28 threads and answered F29, which has no thread, with a pull request comment. The two threads were already resolved when they were listed after the replies (not by this session); a GraphQL listing shows no unresolved thread. Recorded the reply URLs and the thread states. The ACK of josecelano on the round 6 head (https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7959012426), given before he asked for this round, is now stale.
 
 ## Completion Rules
 
