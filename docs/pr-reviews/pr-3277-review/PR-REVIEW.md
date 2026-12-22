@@ -48,7 +48,7 @@ F4 to F7 are the four findings of CodeRabbit's review 6337885853 (`COMMENTED`), 
 
 F8 to F10 are the three inline findings of CodeRabbit's review 6338135991 (`COMMENTED`), in the order of its body. The review gives no finding IDs.
 
-F11 to F20 are the ten findings of da2ce7's review 6388631927 (`APPROVED`): nine inline comments in their order (F11 to F19), then the one finding its body gives outside the diff (F20), which has no thread and is answered in one PR conversation comment. The review gives no finding IDs.
+F21 to F29 are the nine inline findings of da2ce7's review 6466380341 (`APPROVED`), in their order; its body gives no further finding. F11 to F20 are the ten findings of da2ce7's review 6388631927 (`APPROVED`): nine inline comments in their order (F11 to F19), then the one finding its body gives outside the diff (F20), which has no thread and is answered in one PR conversation comment. The review gives no finding IDs.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -72,6 +72,15 @@ F11 to F20 are the ten findings of da2ce7's review 6388631927 (`APPROVED`): nine
 | F18 | review-finding:pr-3277-f18 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3277-f19 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | RESOLVED |
 | F20 | review-finding:pr-3277-f20 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F21 | review-finding:pr-3277-f21 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F22 | review-finding:pr-3277-f22 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F23 | review-finding:pr-3277-f23 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F24 | review-finding:pr-3277-f24 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F25 | review-finding:pr-3277-f25 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F26 | review-finding:pr-3277-f26 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | OPEN |
+| F27 | review-finding:pr-3277-f27 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F28 | review-finding:pr-3277-f28 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F29 | review-finding:pr-3277-f29 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -331,9 +340,126 @@ F11 to F20 are the ten findings of da2ce7's review 6388631927 (`APPROVED`): nine
 - Concern: The description has no validation section and does not list the audit record, and its summary of the check predates the legacy marker and the verification-table rule. The merge tool copies the description into the merge commit.
 - Solution: The description is rewritten with the current summary of the check, the eight decisions, the files touched including this record, and the validation performed.
 - Current-tree verification: The description of the pull request on GitHub, updated with the round 4 push.
-- Resolution reference: docs(pr-reviews): [#2003] record round 4 in the review audit of PR #3277
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3277#issuecomment-7962333314
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3277#issuecomment-7962333314
+
+### F21 - Accept only DONE or a marker as the status of a table row
+
+- PR number: 3277
+- Source review ID: 6466380341
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5022211599
+- Concern: D2 refuses only a row with the status `TODO`, and AC3 accepts only `DONE` or a marker. A row that says `PASS` passes under D2 and fails under AC3, and a `FAIL` row passes under D2. Closed specifications hold many such words.
+- Solution: D2, AC2 and AC3 now use one rule: the status is exactly `DONE`, or the row carries a marker. T4 tells the task reviewer to write `DONE` in the table.
+- Current-tree verification: The last paragraph of `D2`, AC2, AC3 and the T4 row.
+- Resolution reference: docs(issues): [#2003] accept only done or a marker as the status of a verification-table row
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F22 - Point the related artifact of the M1 copy at the copy
+
+- PR number: 3277
+- Source review ID: 6466380341
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5022211619
+- Concern: With the folder copied under another name, one `related-artifacts` path of the copied specification does not exist, and the frontmatter validator refuses a missing artifact of an open specification, so the baseline commit of M1 fails.
+- Solution: M1 now says that this entry is pointed at the copy, together with `spec-path`.
+- Current-tree verification: The M1 row of Manual Verification Scenarios.
+- Resolution reference: docs(issues): [#2003] point the related artifact of the m1 copy at the copy
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F23 - Name what the CI step compares on a push
+
+- PR number: 3277
+- Source review ID: 6466380341
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5022211631
+- Concern: "The commits of the push" names no two commits: a first push has no previous commit, a forced push compares against a commit that is not an ancestor, and the previous commit needs history too.
+- Solution: The CI step runs on `pull_request` only, as the review suggests, and T3 gives the reasons. AC5 says the same.
+- Current-tree verification: The T3 row of the Implementation Plan and AC5.
+- Resolution reference: docs(issues): [#2003] run the ci step of the guard on pull requests only
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F24 - Name the CI step in the exception of D8
+
+- PR number: 3277
+- Source review ID: 6466380341
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5022211637
+- Concern: The EPIC's Scope allows the frontmatter validator only the pre-commit tier and forbids CI integration, so the reason given for option (a) covers only the hook half of T3.
+- Solution: Option (a) now names both halves, the pre-commit step and the step in `docs-lint.yaml`, and says the recorded exception covers the CI step. The EPIC entry of the draft says the same.
+- Current-tree verification: Option (a) of `D8`; the draft's entry under Drafts Awaiting Issues in `docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md`.
+- Resolution reference: docs(issues): [#2003] name the ci step in the exception that d8 asks for
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F25 - Say where the maintainer gave the request and the approval
+
+- PR number: 3277
+- Source review ID: 6466380341
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5022211644
+- Concern: After the rewording of round 4, the header and the Background give only the date of the maintainer's words, so a reader cannot tell a session from a comment. The approval to push in the audit log has the same gap.
+- Solution: The header and the Background now say that both were given in working sessions with AI assistants, not in a GitHub comment, and in which. The round 5 entry of this log says the same for the two approvals to push.
+- Current-tree verification: The Parent EPIC paragraph and the paragraph before the quotation in Background; the round 5 entry of the Processing Log of this record.
+- Resolution reference: docs(issues): [#2003] say where the maintainer gave the request and the approval
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F26 - List every case T1 has to decide
+
+- PR number: 3277
+- Source review ID: 6466380341
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5022211651
+- Concern: T2 tests each case of the T1 table, but the table does not list cases the text leaves to T1 or that open specifications show. Who ticks an EPIC's criteria cannot be read from the file and belongs in T4.
+- Solution: The T1 row lists the legacy copy, the accepted headings, a missing `Acceptance Criteria` section, a verification section without a table and a criterion with a nested list. Who ticks an EPIC's criteria moved to T4.
+- Current-tree verification: The T1 and T4 rows of the Implementation Plan.
+- Resolution reference: docs(issues): [#2003] list every case t1 decides and move who ticks an epic's criteria to t4
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F27 - Say that no field records a specification closed as not planned
+
+- PR number: 3277
+- Source review ID: 6466380341
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5022211661
+- Concern: #2846 does say in words that it was not planned; what is missing is a field a check can read. Two sentences still use the former condition of a `done` specification.
+- Solution: D7 says that no frontmatter field says so and that #2846 says it only in words. The legacy paragraph and the section-names risk no longer mention `done`.
+- Current-tree verification: The first two paragraphs of `D7` and the section-names item of Risks and Trade-offs.
+- Resolution reference: docs(issues): [#2003] say that no field records a spec closed as not planned and drop the old done condition
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F28 - Log the changes of the review rounds in the progress logs
+
+- PR number: 3277
+- Source review ID: 6466380341
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5022211673
+- Concern: The progress log of the draft stops at the first version, although a new decision and a new recommendation are meaningful updates. The EPIC's log has the same gap.
+- Solution: Both logs have a new line for the changes of rounds 4 and 5.
+- Current-tree verification: The last line of the Progress Log of the draft; the entry after the one of 2026-12-14 18:50 UTC in the EPIC's log.
+- Resolution reference: docs(issues): [#2003] log the changes of rounds 4 and 5 in the guard draft and the epic
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F29 - Use the comment URL as the reference of the description fix
+
+- PR number: 3277
+- Source review ID: 6466380341
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3277#discussion_r5022211683
+- Concern: The resolution reference of F20 cites a commit that records the finding but does not contain the fix. For a fix outside the repository tree the skill asks for the URL of the conversation response that states it.
+- Solution: The resolution reference of F20 is now the URL of the PR conversation comment that states the description change.
+- Current-tree verification: The detail of F20 in this record.
+- Resolution reference: docs(pr-reviews): [#2003] record round 5 in the review audit of PR #3277
+- Follow-up PR URL: N/A
+- Reply URL: N/A
 
 ## Processing Log
 
@@ -346,3 +472,4 @@ F11 to F20 are the ten findings of da2ce7's review 6388631927 (`APPROVED`): nine
 - 2026-12-14 19:45 UTC - Round 3 pushed at 19:45 UTC (head `docs(pr-reviews): [#2003] record round 3 in the review audit of PR #3277`): the three fix commits, a timestamp commit and this record. A first push attempt at 19:41 UTC did not update the branch; its output was not kept, and the second attempt succeeded with no change. Replied on the three threads of F8 to F10 after the push and resolved them; the rows now say `RESOLVED` and carry the reply URLs. Answered comment 4918884327 in the thread of F3 with https://github.com/torrust/torrust-tracker/pull/3277#discussion_r4919143157; that thread stays resolved.
 - 2026-12-22 17:43 UTC - Round 4. Review 6388631927 (da2ce7, `APPROVED`, submitted 2026-12-17 09:41 UTC on the head commit `docs(pr-reviews): [#2003] record the replies of round 3 in the review audit of PR #3277`) has ten findings, recorded as F11 to F20. It arrived after the watch on this pull request had ended on 2026-12-16 and was first read on 2026-12-22, when the maintainer pointed at it. Each of F11 to F19 is fixed in its own commit, not yet pushed; a further commit rewords two sentences about who asked for the guard and updates the timestamps. The threads are open and have no reply, so the rows say `OPEN` and the reply URLs say `N/A`; the description change of F20 is made with the push. `ACK` comments for the round 3 head exist from josecelano (2026-12-15 and 2026-12-17) and da2ce7 (2026-12-17); the push makes them stale.
 - 2026-12-22 18:15 UTC - Round 4 pushed at 18:13 UTC (head `docs(pr-reviews): [#2003] record round 4 in the review audit of PR #3277`), with the maintainer's word of the same day to push although it makes the `ACK` comments stale. The description was rewritten after the push (F20). Replied on the nine threads of F11 to F19 and resolved them, and answered F20 in a PR conversation comment; the rows now say `RESOLVED` (F20 `NON_RESOLVABLE`) and carry the reply URLs. The resolution reference of F20 now names the commit that records the description change, because the change itself is not in the repository.
+- 2026-12-22 19:05 UTC - Round 5. Review 6466380341 (da2ce7, `APPROVED`, submitted 2026-12-22 18:45 UTC on the head commit `docs(pr-reviews): [#2003] record the replies of round 4 in the review audit of PR #3277`) has nine inline findings, recorded as F21 to F29. F21 to F28 are each fixed in their own commit; F29 is fixed in this record (the resolution reference of F20 is now the comment URL). Not yet pushed: the threads are open and have no reply, so the rows say `OPEN` and the reply URLs say `N/A`. `ACK` comments for the round 4 head exist from josecelano (18:22 UTC) and da2ce7 (18:45 UTC); the push makes them stale. The maintainer chose to fix these findings in this pull request before the merge; he said so on 2026-12-22 in a working session with the AI assistant that wrote this pull request, not in a GitHub comment. Addition to the entry of 18:15 UTC, for F25: the maintainer's word to push round 4 was given the same way, in that session on 2026-12-22.
