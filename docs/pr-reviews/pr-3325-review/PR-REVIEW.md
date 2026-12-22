@@ -53,6 +53,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F3 | review-finding:pr-3325-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3325-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3325-f5 | da2ce7 | Suggestion (inferred) | security | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
+| F6 | review-finding:pr-3325-f6 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -121,11 +122,25 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3328
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3325#issuecomment-7961092513
 
+### F6 - Record the three later review findings
+
+- PR number: 3325
+- Source review ID: 6465214901
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3325#pullrequestreview-6465214901
+- Concern: At the head reviewed, the audit had no rows for the three findings of review 6464825844.
+- Solution: Already covered by the next audit commit, which was made before this review was processed.
+- Current-tree verification: `grep -c '^| F[234] ' docs/pr-reviews/pr-3325-review/PR-REVIEW.md` prints 3.
+- Resolution reference: docs(pr-reviews): record the second review round of PR 3325
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3325#issuecomment-7961256376
+
 ## Processing Log
 
 - 2026-12-22 16:48 UTC - Started audit. Late start: the reply (https://github.com/torrust/torrust-tracker/pull/3325#issuecomment-7959465007) was posted at 2026-12-22 16:48 UTC, before this record was created.
 - 2026-12-22 16:48 UTC - Recorded F1: fixed by the commit pushed before the reply.
 - 2026-12-22 17:36 UTC - Recorded F2 to F5 from da2ce7's review 6464825844 and comment 7960283032, after the fixes were pushed and the replies posted.
+- 2026-12-22 17:41 UTC - Recorded F6 from review 6465214901, after the reply was posted.
 
 ## Completion Rules
 
