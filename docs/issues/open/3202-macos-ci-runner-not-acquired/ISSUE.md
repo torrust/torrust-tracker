@@ -9,7 +9,7 @@ github-issue: 3202
 spec-path: docs/issues/open/3202-macos-ci-runner-not-acquired/ISSUE.md
 branch: "3202-macos-ci-runner-not-acquired"
 related-pr: null
-last-updated-utc: "2026-12-22 20:09"
+last-updated-utc: "2026-12-22 20:49"
 semantic-links:
   skill-links:
     - create-issue
@@ -139,7 +139,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T0 | TODO | Maintainer checks the organization's concurrent macOS job limit and whether other Torrust repositories use macOS runners. | Confirms or rules out the organization-limit part of H2. Needs the maintainer's account; the bot cannot read it. |
+| T0 | TODO | Maintainer checks the organization's concurrent macOS job limit and whether other Torrust repositories use macOS runners. | Not done here. Moved to T9 of issue #3337. Confirms or rules out the organization-limit part of H2. Needs the maintainer's account; the bot cannot read it. |
 | T1 | DONE | Add the pull-request `concurrency` block (option 1). | Same expression as `testing.yaml`. |
 | T2 | DONE | Restrict macOS nightly to `push` (option 2). | Matrix `exclude` for `pull_request`, or an `include` list; the job names of the other four jobs stay the same. |
 | T3 | DONE | Add `timeout-minutes` (option 3). | 30 minutes: the longest successful job from 2026-12-01 to 2026-12-09 took 10 minutes (Windows); queue time does not count. |
@@ -198,6 +198,9 @@ Every commit is GPG-signed and uses a Conventional Commit message (`ci(os-compat
 - 2026-12-22 20:09 UTC - Claude Code (Claude Opus 5.6) - T6 done: issue #3337 created. The maintainer decided in this
   session to close this issue with AC1 recorded as not met; issue #3337 carries the target.
   - https://github.com/torrust/torrust-tracker/issues/3337
+- 2026-12-22 20:49 UTC - Claude Code (Claude Opus 5.6) - T0 was never done. Moved it to T9 of issue #3337, after a review
+  finding on PR #3338. The completion review of this issue is settled in the pull request that moves
+  this folder to `docs/issues/closed/`.
 
 ## Acceptance Criteria
 

@@ -9,7 +9,7 @@ github-issue: 3337
 spec-path: docs/issues/open/3337-rerun-macos-jobs-without-runner/ISSUE.md
 branch: "3337-rerun-macos-jobs-without-runner-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 20:47"
+last-updated-utc: "2026-12-22 20:49"
 semantic-links:
   skill-links:
     - create-issue
@@ -238,6 +238,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T6 | TODO | Read the report-only decisions on real runs, then add the `rerun` job with `actions: write` in a second pull request. | Before that pull request: M3 is done, and there is at least one correct "re-run" and one correct "no re-run" decision. |
 | T7 | TODO | Measure and record the result. | AC1. |
 | T8 | TODO | Write the ADR and document the behavior for contributors. | |
+| T9 | TODO | Maintainer checks the organization's limit on concurrent macOS jobs and whether other Torrust repositories use macOS runners. | Moved from T0 of issue #3202. Needs the maintainer's account. It does not block T1 to T6. |
 
 ## Commit Points
 
@@ -280,6 +281,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 20:09 UTC - Claude Code (Claude Opus 5.6) - The maintainer approved the spec and both recommendations in
   this session. Created issue #3337 (type Bug) and moved the spec to `docs/issues/open/` for the
   spec-only PR. - https://github.com/torrust/torrust-tracker/issues/3337
+- 2026-12-22 20:49 UTC - Claude Code (Claude Opus 5.6) - Changed the spec after the first review of PR #3338: attempt
+  check before the request, package release named as the largest risk of the token, four more test
+  cases, read-only report mode, M3 before T6, rates split by event, and T9 taken over from #3202.
+  - docs/pr-reviews/pr-3338-review/PR-REVIEW.md
 
 ## Acceptance Criteria
 
@@ -340,7 +345,8 @@ None planned.
 ## Risks and Trade-offs
 
 - **The re-run may not find a runner either.** The sample is 6 re-runs, all at least 5 minutes after
-  the failure. If AC1 fails, consider a delay before the re-run or the fallback in Alternatives.
+  the failure. If the limit is the organization's own (T9), a re-run during a burst joins the same
+  queue. If AC1 fails, consider a delay before the re-run or the fallback in Alternatives.
 - **Later results.** A failed run stays red for a moment, then waits again, possibly 15 minutes or
   more.
 - **The annotation text is not a documented contract.** If GitHub changes it, nothing is re-run and
