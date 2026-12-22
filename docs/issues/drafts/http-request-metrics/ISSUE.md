@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/http-request-metrics/ISSUE.md
 branch: "{issue-number}-http-request-metrics-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 12:50"
+last-updated-utc: "2026-12-22 16:21"
 semantic-links:
   skill-links:
     - create-issue
@@ -60,7 +60,7 @@ The HTTP tracker answers `200` to a refused request, so its status label says li
 
 - For each of the three services: a counter of responses with a closed status label. The specification decides between the code and the class (`2xx`, `4xx`, `5xx`), and how an unknown code is bounded.
 - For each of the three services: latency, in the metric kind chosen under the open question below.
-- Where the measurement is taken (the request layer or the handlers) and how it reaches the counters. The REST API and the health check API have no event bus and no metrics repository today; the specification proposes one design for both.
+- Where the measurement is taken (the request layer or the handlers) and how it reaches the counters. In the HTTP tracker and the REST API the `408` of the handler timeout is built outside the trace layer today, so a measurement inside that layer does not see it, unless SI-4 and SI-5 have moved the timeout. The REST API and the health check API have no event bus and no metrics repository today; the specification proposes one design for both.
 - Whether the probes of the health check API are counted as requests of the probed services (row C5), and with which label if they are.
 - A cardinality review before any code.
 - Documentation of each metric; the entries of `docs/logging.md` that SI-4 and SI-5 of the EPIC wrote updated to name it.
@@ -140,6 +140,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
 - 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (finding F4): M1 no longer expects an increase of exactly one; the metrics reads and the health check probes are requests too.
 - 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters and metrics out of the EPIC `request-log-levels` on 2026-12-15. This draft was its sub-issue SI-7 (folder `request-log-levels-si-7-http-request-metrics`) and is now a follow-up after 4.0.0. It takes open question 3 of the EPIC.
+- 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the measurement has to see the `408` of the handler timeout, which is built outside the trace layer (finding F19).
 
 ## Acceptance Criteria
 

@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-5-rest-api-request-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 16:19"
+last-updated-utc: "2026-12-22 16:21"
 semantic-links:
   skill-links:
     - create-issue
@@ -53,9 +53,10 @@ Decision 5 keeps the access lines at `INFO` only for a request that passed authe
 ### In Scope
 
 - The `request` and `response` lines are written at `INFO` only for a request that passed authentication, and at `DEBUG` otherwise. The specification says how the layer knows (for example a marker the authentication middleware puts on the request and the response), and what happens to the `request` line, which is written before authentication runs.
-- A `500` that is the caller's mistake (rows A2 and A3) writes no `ERROR`. The specification lists each place API v1 builds a `500`, with its class.
+- A `500` that is the caller's mistake (rows A2 and A3) writes no `ERROR`. When the caller is authenticated (a key that already exists, a whitelist route while the whitelist is disabled) its access lines stay at `INFO`, although the status is `500`: the exception of decision 5 depends on who failed, not on the status. The specification lists each place API v1 builds a `500`, with its class.
 - A failure inside the tracker writes exactly one `ERROR` event, the rule-7 one; the layer does not repeat it (row A4).
-- A `5xx` the server did not classify writes one `ERROR` line.
+- A `5xx` the server did not classify writes one `ERROR` line, with the request id. Today `response` has the request id and `response failed` does not.
+- A request over the handler timeout has no `response` line today, for the same reason as in the HTTP tracker (SI-4): `TimeoutLayer` is outside `TraceLayer` (`packages/axum-rest-api-server/src/routes.rs:151-157`). It writes one record with the status `408` and the request id: at `INFO` when the request had passed authentication, at `DEBUG` otherwise, and never at `ERROR`. The specification uses the design of SI-4.
 - The access lines of a route that needs no token (the health check route the health check API probes) are at `DEBUG` (Question 6 of the EPIC, answered yes on 2026-12-15). External monitoring systems call this route too.
 - Read the 29 assertions of the contract tests that match an `ERROR` line (`authentication.rs` 5, `context/auth_key.rs` 11, `context/whitelist.rs` 7, `context/torrent.rs` 4, `context/stats.rs` 2) and decide each: caller's mistake (no `ERROR` line for its request id) or internal failure (exactly the rule-7 line).
 - The entries in "Changes in 4.0.0".
@@ -80,11 +81,16 @@ Not applicable at draft time. The session that completes this draft fills it in 
 
 ## Bug-Fix Process
 
-Not applicable.
+The work changes levels by a decision, but what it changes is a defect in substance (Bug-Fix Process of the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md#bug-fix-process)), so the session follows the [`fix-bug`](../../../../.claude/skills/fix-bug/SKILL.md) skill:
+
+- Defect: API v1 answers `500` to a caller's mistake (Case 2 of issue #1166), and each one writes two `ERROR` lines, so anybody who reaches the port can write errors in the log without a token.
+- Reproduction: section V1 of the [evidence of #1166](../../open/1166-review-tracing-levels/manual-verification-evidence.md) shows it on a tracker built from `develop` `8d788161f`. It covers a request with no token. The session repeats it on the current `develop` before the specification is reviewed.
+- Red before green: task TR adds the regression test and records its failing run in `manual-verification-evidence.md` before the fix.
+- Recheck: the manual scenarios below repeat the reproduction on the fixed build, after the last production change.
 
 ## Regression Test Strategy
 
-Not applicable.
+The contract tests of the REST API: the 29 assertions that match an `ERROR` line today. For a caller's mistake each one becomes an absence assertion (SI-1) for its request id; it fails today because the line exists. For an internal failure it becomes "exactly one `ERROR` record", which fails today because there are three.
 
 ## Implementation Plan
 
@@ -94,6 +100,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- | --- |
 | T1 | TODO | List every `500` of API v1 with its class | A table in the specification, approved by the maintainer |
 | T2 | TODO | Design how the layer learns that the request authenticated | The design in the specification; a decision on the `request` line |
+| TR | TODO | Regression test, seen red before the fix | A request with no token fails because of its `ERROR` lines; an internal failure fails because it has three |
 | T3 | TODO | Apply the levels | Tests: authenticated request at `INFO`; no token at `DEBUG` only; internal failure with one `ERROR` |
 | T4 | TODO | Change the 29 assertions | Each one asserts absence or the rule-7 line |
 | T5 | TODO | Document | The entries in "Changes in 4.0.0" |
@@ -104,6 +111,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- |
 | T1 | List every `500` of API v1 with its class | Commit after focused validation and review. |
 | T2 | Design how the layer learns that the request authenticated | Commit after focused validation and review. |
+| TR | Regression test | Run it red and record the run; commit it with the fix that makes it green, because a failing test cannot pass the commit gate. |
 | T3 | Apply the levels | Commit after focused validation and review. |
 | T4 | Change the 29 assertions | Commit after focused validation and review. |
 | T5 | Document | Commit after focused validation and review. |
@@ -135,13 +143,15 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
 - 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. The counter for refused tokens and the request metrics are now follow-up drafts.
 - 2026-12-15 16:19 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Question 6 of the EPIC: the access lines of the public health route go to `DEBUG`. The scope already said so; it is now decided.
+- 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the `INFO` lines of an authenticated request do not depend on the status, only on whether the tracker failed (finding F22); the timeout has AC5 (finding F19); the one `ERROR` line of a `5xx` carries the request id (finding F21); the bug sections link `fix-bug` and name the regression test (finding F23), with task TR before the fix.
 
 ## Acceptance Criteria
 
 - [ ] AC1: A request with no token, a wrong token or a malformed header writes no record at the default threshold.
-- [ ] AC2: A request with a valid token writes its access records at `INFO`, whatever its status below `500`.
+- [ ] AC2: A request with a valid token writes its access records at `INFO`, whatever its status, unless the tracker failed. A `500` that is the caller's mistake (a key that already exists, a whitelist route while the whitelist is disabled) writes no `ERROR` record.
 - [ ] AC3: A failure inside the tracker writes exactly one `ERROR` record with the operation and the request id.
 - [ ] AC4: A probe of the health check API writes no record at the default threshold on the REST API.
+- [ ] AC5: A request over the handler timeout writes one record with the status `408` and the request id, at `INFO` if it had passed authentication and at `DEBUG` otherwise.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -183,6 +193,7 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 | AC2 | TODO | Not yet verified |
 | AC3 | TODO | Not yet verified |
 | AC4 | TODO | Not yet verified |
+| AC5 | TODO | Not yet verified |
 
 ## Risks and Trade-offs
 

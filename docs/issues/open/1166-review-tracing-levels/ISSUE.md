@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
 related-pr: 3262
-last-updated-utc: "2026-12-15 16:54"
+last-updated-utc: "2026-12-22 16:21"
 semantic-links:
   skill-links:
     - create-issue
@@ -141,7 +141,7 @@ request and do not say that it was refused.
 | H2 | `packages/tracker-core/src/whitelist/authorization.rs:48` (the same `err` as U4) | `ERROR` | `TorrentNotWhitelisted`. Confirmed by `packages/axum-http-server/tests/server/v1/contract/configured_as_whitelisted.rs:42` and `:132` | client | None |
 | H3 | `packages/axum-http-server/src/v1/handlers/mod.rs:26` | `ERROR` | "the request failed inside the tracker", with the request id (rule 7 of the client error text ADR) | tracker | None |
 | H4 | `packages/axum-http-server/src/v1/routes.rs:117` (`response`) and `:144` (`response failed`) | `ERROR`, twice | A response with a `5xx` status. No handler of the HTTP tracker builds one (the only statuses in `src/` are `200` and the `408` of the timeout layer, `routes.rs:159`), so these lines need a failure outside the handlers | tracker | None |
-| H5 | H1 lines with `status_code=408` or `404` | `INFO` | A request over the 5 s handler timeout; an unknown path | tracker (load); client | None |
+| H5 | The H1 lines of a `404`; only the `request` line of a `408` | `INFO` | An unknown path; a request over the 5 s handler timeout. The timeout layer is outside the trace layer (`routes.rs:155-161`), so its `408` never gets a `response` line and nothing says that the request timed out (corrected on 2026-12-22, read in the code) | client; tracker (load) | None |
 
 #### REST API
 
@@ -603,6 +603,7 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-15 13:04 UTC - Claude Code (Claude Opus 5.5) - Review round 3 of pull request 3276 (CodeRabbit, finding F16): AC6 accepts the two follow-up drafts as the owners of the missing metrics, after the decision of 2026-12-15. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 - 2026-12-15 16:19 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's answer to Open Question 6 of the draft EPIC (given in this session): the access lines of the public health route of the REST API go to `DEBUG`. Question 7 is still to answer. - `docs/issues/drafts/request-log-levels/EPIC.md`
 - 2026-12-15 16:54 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's answer to Open Question 7 of the draft EPIC (given in this session): the `DEBUG` response line of the HTTP tracker gets the reason of a refusal (SI-4). No question of the draft EPIC is open. - `docs/issues/drafts/request-log-levels/EPIC.md`
+- 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6) - Review round 6 of pull request 3276 (da2ce7, finding F19) corrected row H5: a request over the handler timeout has no `response` line, because the timeout layer is outside the trace layer. Read in the code, not run. The drafts SI-1 to SI-5 now carry the `fix-bug` sections that this specification promises (finding F23). - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 

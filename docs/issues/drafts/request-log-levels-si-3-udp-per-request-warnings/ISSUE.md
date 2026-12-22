@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-3-udp-per-request-warnings/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-3-udp-per-request-warnings-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 12:50"
+last-updated-utc: "2026-12-22 16:21"
 semantic-links:
   skill-links:
     - create-issue
@@ -53,7 +53,8 @@ Decision 6: a condition that repeats per request is a state and a counter. Under
 ### In Scope
 
 - Row U7 goes to `DEBUG`.
-- Row U8 goes to `DEBUG` and loses the payload. The line keeps the client address, the request id and the error.
+- Row U8 goes to `DEBUG` and loses the payload. Today its fields are the error, `bytes_count` and the payload: the client address is only in the span, which the default `json` style does not write, and the request id is nowhere. The line keeps the error and `bytes_count` and gains the client address and the request id. The request id has to be passed from `handle_packet` to `send_response`, the same change that SI-2 needs for row U9: the first of the two to land makes it.
+- The span of `send_response` (`#[instrument(skip(self))]`, `processor.rs:123`) also records `response`, the decoded reply, and the text styles (`full`, `pretty`, `compact`) print the span with the line. The span skips it, so that the reply does not come back through the span.
 - Decide, in the specification, whether one `WARN` is written when the state changes (the ring fills for the first time; sends start to fail) and one `INFO` when it clears, and how the state is bounded in time so that it cannot flap once per request.
 - The entries in "Changes in 4.0.0".
 
@@ -61,7 +62,7 @@ Decision 6: a condition that repeats per request is a state and a counter. Under
 
 - A counter for replies that could not be sent. It needs a new event, so it waits for the error-event contract with the other counters: the follow-up draft [`request-refusal-counters`](../request-refusal-counters/ISSUE.md). Until then a failed send is visible at `DEBUG` only, and "Changes in 4.0.0" says so.
 - The size or the policy of the request ring.
-- Rows U9 and U10.
+- Row U9 (its fields are in SI-2) and row U10.
 - The payload of a successful send. `processor.rs:171-175` adds `?payload` to the `sent ...` record only when the `TRACE` level is enabled, so it is never written at the `debug` threshold or above. It stays as it is.
 - The `Handling Packets` record (`packages/udp-server/src/handlers/mod.rs:92`), which writes the raw request with its payload at `DEBUG`. It is a developer's line that is off by default; whether a payload belongs at `DEBUG` is a question for the ADR of #1166, not for this sub-issue.
 - Refusals (SI-2).
@@ -79,11 +80,16 @@ Not applicable at draft time. The session that completes this draft fills it in 
 
 ## Bug-Fix Process
 
-Not applicable.
+The work changes levels by a decision, but what it changes is a defect in substance (Bug-Fix Process of the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md#bug-fix-process)), so the session follows the [`fix-bug`](../../../../.claude/skills/fix-bug/SKILL.md) skill:
+
+- Defect: two conditions that last for a time write one `WARN` line per request, at the rate of the traffic, and one of them carries the whole payload.
+- Reproduction: not done yet. The runtime check of #1166 did not run rows U7 and U8, which need a load or a fault. The session that completes this draft reproduces them, or records why it cannot, before the specification is reviewed.
+- Red before green: task TR adds the regression test and records its failing run in `manual-verification-evidence.md` before the fix.
+- Recheck: the manual scenarios below repeat the reproduction on the fixed build, after the last production change.
 
 ## Regression Test Strategy
 
-Not applicable.
+A test at the level of the two functions: the ring aborts a request, and a send fails, with no record at `WARN` in either case. The specification names the seam of the failed send (a socket that fails). Both fail today because the `WARN` line exists.
 
 ## Implementation Plan
 
@@ -92,6 +98,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | TODO | Decide the state-change lines | The design in the specification, approved by the maintainer |
+| TR | TODO | Regression test, seen red before the fix | An aborted request and a failed send each fail because of the `WARN` line |
 | T2 | TODO | Move the two lines to `DEBUG`; remove the payload | Tests at the level of the two functions |
 | T3 | TODO | Document | The entries in "Changes in 4.0.0", which say that a failed send has no counter yet |
 
@@ -100,6 +107,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Task | Coherent change set | Commit policy |
 | --- | --- | --- |
 | T1 | Decide the state-change lines | Commit after focused validation and review. |
+| TR | Regression test | Run it red and record the run; commit it with the fix that makes it green, because a failing test cannot pass the commit gate. |
 | T2 | Move the two lines to `DEBUG`; remove the payload | Commit after focused validation and review. |
 | T3 | Document | Commit after focused validation and review. |
 
@@ -131,12 +139,13 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (finding F3): AC3 is about the threshold, and the payload of a successful send (written only when `TRACE` is enabled) is named as out of scope.
 - 2026-12-14 18:41 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 2 of PR 3276 (finding F8): AC3 is only about the failed-send record; the `Handling Packets` record, which carries the request payload at `DEBUG`, is named as out of scope.
 - 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. The failed-send event and counter left this draft (scope item, task T3, the second half of AC2) and are in the follow-up draft `request-refusal-counters`; the title changed with it.
+- 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the failed-send line gains the client address and the request id, which it does not have today, and the span no longer records the reply (finding F20); the bug sections link `fix-bug` and name the regression test (finding F23), with task TR before the fix.
 
 ## Acceptance Criteria
 
 - [ ] AC1: With the request ring full, the default log has no line per aborted request.
 - [ ] AC2: A failed send writes no line at the default threshold.
-- [ ] AC3: The record of a failed send carries no payload, at any threshold.
+- [ ] AC3: The record of a failed send has the client address, the request id and the error, and no payload and no decoded reply, in its own fields or in those of its span, at any threshold and in every style.
 - [ ] AC4: If state-change lines are added, a test shows they are written once per change and not once per request.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass

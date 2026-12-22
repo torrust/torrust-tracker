@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-4-http-tracker-and-health-check-access-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 18:52"
+last-updated-utc: "2026-12-22 16:21"
 semantic-links:
   skill-links:
     - create-issue
@@ -53,9 +53,10 @@ The runtime check also found row C5: the health check API probes the HTTP tracke
 
 ### In Scope
 
-- HTTP tracker: the `request` and `response` lines at `DEBUG` for every status the server classifies (`200`, `404`, the `408` of the timeout layer).
+- HTTP tracker: the `request` and `response` lines at `DEBUG` for every status the server classifies (`200`, `404`).
+- HTTP tracker: a request over the 5 s handler timeout writes one `DEBUG` record with the status `408` and the request id. Today it has no `response` line at all: `TimeoutLayer` is outside `TraceLayer` (`packages/axum-http-server/src/v1/routes.rs:155-161`), so when it fires the inner request is dropped, `on_response` never runs and `HandleErrorLayer` builds the `408` outside the trace layer (read in the layer order, not run). `DEBUG` and not `ERROR`, because a timeout is a sign of load that repeats per request (decision 6), not a failure of one request. The specification says how the record is written (for example with the timeout inside the trace layer) and where it gets the request id, which is also set inside the timeout layer today. The health check API has no timeout layer.
 - Health check API: the `request` and `response` lines at `DEBUG`, including the `503` of a tracker that is shutting down.
-- A `5xx` the server did not classify writes one `ERROR` line, not two: decide which of `response` and `response failed` stays, the same way in both servers.
+- A `5xx` the server did not classify writes one `ERROR` line, not two: decide which of `response` and `response failed` stays, the same way in both servers. The line that stays carries the request id; today only `response` has it.
 - The `DEBUG` response line of the HTTP tracker says that the request was refused and why (Question 7 of the EPIC, answered yes on 2026-12-15). The reason is a value of a closed list, never the client's text; the specification lists the values and the field name. A refusal is built in four places: `failure_response` (`v1/handlers/mod.rs`) and the announce, scrape and key extractors (`v1/extractors/`). The specification says how the reason reaches the layer (for example a response extension).
 - A failure inside the tracker also goes through `failure_response`. It is not a refusal: its response line does not say "refused", and its `ERROR` line of rule 7 does not change.
 - The `DEBUG` record that SI-1 keeps for a whitelist refusal stays; the response line does not replace it. It is written in `tracker-core` for UDP and HTTP, and a scrape needs it: a scrape gives zeroed data for an info hash that is not whitelisted (`packages/tracker-core/src/scrape_handler.rs:170-190`) and succeeds, so no refusal reaches the response line. A refused HTTP announce then has both at `debug`.
@@ -84,11 +85,16 @@ Not applicable at draft time. The session that completes this draft fills it in 
 
 ## Bug-Fix Process
 
-Not applicable.
+The work changes levels by a decision, but what it changes is a defect in substance (Bug-Fix Process of the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md#bug-fix-process)), so the session follows the [`fix-bug`](../../../../.claude/skills/fix-bug/SKILL.md) skill:
+
+- Defect: the health check API answers `503` while the tracker shuts down, which is an expected state, and writes two `ERROR` lines per poll. The access lines let whoever calls the port decide the volume of the log.
+- Reproduction: section V1 of the [evidence of #1166](../../open/1166-review-tracing-levels/manual-verification-evidence.md) shows it on a tracker built from `develop` `8d788161f`. The session repeats it on the current `develop` before the specification is reviewed.
+- Red before green: task TR adds the regression test and records its failing run in `manual-verification-evidence.md` before the fix.
+- Recheck: the manual scenarios below repeat the reproduction on the fixed build, after the last production change.
 
 ## Regression Test Strategy
 
-Not applicable.
+An integration test of each server with the absence assertion of SI-1: no `ERROR` record for a health check request answered `503` during shutdown, and no record at `INFO` for a refused announce with the request id or the info hash the test chose. Both fail today because the lines exist.
 
 ## Implementation Plan
 
@@ -97,7 +103,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | TODO | Find the tests that match these lines | The list in the specification |
-| T2 | TODO | HTTP tracker: levels of the request layer | Tests: no record at `INFO` for a good and for a refused announce |
+| TR | TODO | Regression test, seen red before the fix | The `503` poll fails because of its `ERROR` lines; the refused announce fails because of its `INFO` lines |
+| T2 | TODO | HTTP tracker: levels of the request layer | Tests: no record at `INFO` for a good and for a refused announce; one `DEBUG` record with `408` for a request over the timeout |
 | T3 | TODO | Health check API: levels of the request layer | Tests: no `ERROR` for a `503` during shutdown |
 | T4 | TODO | One `ERROR` line for an unclassified `5xx` | A test that forces a `5xx` in each server |
 | T5 | TODO | HTTP tracker: the reason of a refusal in the `DEBUG` response line | Tests: one refusal from each of the four places has its reason; a good request and an internal failure have none. A scrape zeroed because of its key has its own record |
@@ -108,6 +115,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Task | Coherent change set | Commit policy |
 | --- | --- | --- |
 | T1 | Find the tests that match these lines | Commit after focused validation and review. |
+| TR | Regression test | Run it red and record the run; commit it with the fix that makes it green, because a failing test cannot pass the commit gate. |
 | T2 | HTTP tracker: levels of the request layer | Commit after focused validation and review. |
 | T3 | Health check API: levels of the request layer | Commit after focused validation and review. |
 | T4 | One `ERROR` line for an unclassified `5xx` | Commit after focused validation and review. |
@@ -143,15 +151,17 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-15 16:54 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Question 7 of the EPIC: the `DEBUG` response line of the HTTP tracker gets the refusal and its reason. Added to the goal, the scope, task T5 (the documents are T6), AC5 and scenario M3.
 - 2026-12-15 17:07 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - Review round 4 of PR 3276 (finding F17): the whitelist record of SI-1 stays, because a scrape answered with zeroed data never reaches the response line as a refusal. Checking it found a second case, a scrape with a missing, unknown or expired key on a private tracker; it is now in the scope, task T5 and AC6.
 - 2026-12-15 18:52 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - Review round 5 of PR 3276 (finding F18): an expired key makes a scrape zeroed only when the tracker checks the expiration of keys (`private_mode.check_keys_expiration`). This corrects the entry of round 4.
+- 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): a request over the handler timeout has no response line today, so it is a scope item of its own with AC7 (finding F19); the one `ERROR` line of a `5xx` carries the request id (finding F21); the bug sections link `fix-bug` and name the regression test (finding F23), with task TR before the fix.
 
 ## Acceptance Criteria
 
 - [ ] AC1: At the default threshold, an announce, a scrape and a health check poll write no record, on the server and on the servers the health check probes that are in scope here.
 - [ ] AC2: A health check poll during shutdown writes no `ERROR` record.
-- [ ] AC3: A `5xx` that no handler classified writes exactly one `ERROR` record.
+- [ ] AC3: A `5xx` that no handler classified writes exactly one `ERROR` record, with the request id.
 - [ ] AC4: At `debug`, the request and response lines have the fields they have today.
 - [ ] AC5: At `debug`, the response line of a refused HTTP tracker request has its reason, a value of the closed list with nothing the client sent; the line of a good request, of a scrape answered with zeroed data and of a failure inside the tracker has none.
 - [ ] AC6: At `debug`, an HTTP scrape answered with zeroed data because it has no key or its key is rejected leaves a record that says so.
+- [ ] AC7: A request to the HTTP tracker over the handler timeout writes no record at the default threshold and, at `debug`, one record with the status `408` and the request id.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`

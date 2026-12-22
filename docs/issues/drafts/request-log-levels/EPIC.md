@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/request-log-levels/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-15 16:54"
+last-updated-utc: "2026-12-22 16:21"
 semantic-links:
   skill-links:
     - create-issue
@@ -38,8 +38,9 @@ At the default log threshold, a request refused because of the client writes no 
 failure inside the tracker writes exactly one `ERROR` line.
 
 The one exception is a REST API request that passed authentication: by decision 5 its access
-lines stay at `INFO` whatever its status below `500`, because they are the record of an admin
-action, even when the request is refused (for example a malformed info hash, `400`).
+lines stay at `INFO` whatever its status, unless the tracker failed, because they are the record of
+an admin action, even when the request is refused (for example a malformed info hash, `400`, or a
+key that already exists, to which API v1 answers `500`).
 
 This EPIC changes log levels, and adds one field: the reason of a refusal in the `DEBUG` response
 line of the HTTP tracker (Question 7). The metrics for the data that leaves the default log are a
@@ -89,7 +90,7 @@ text once it is merged.
 
 - The level changes of the inventory rows of #1166: U1 to U4, U7, U8, U11 (UDP tracker and
   `tracker-core`), H1, H2, H4, H5 (HTTP tracker), A1 to A4 (REST API), C1, C2, C5 (health check
-  API).
+  API). Row U9 keeps its level and gains the request id.
 - The reason of a refusal in the `DEBUG` response line of the HTTP tracker, which no line carries today
   (SI-4, Question 7).
 - One `ERROR` event for a failure inside the tracker, where a request writes two or three today.
@@ -124,7 +125,7 @@ take its number as prefix and `epic:` is set.
 | Order | Issue | Local Spec | Status | Notes |
 | --- | --- | --- | --- | --- |
 | 1 | #[To be assigned] - Do not log a whitelist refusal as an error in `tracker-core` | [`request-log-levels-si-1-whitelist-refusal-without-error-line`](../request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md) | TODO | Rows U4, H2, U11 (scrape). Also designs the "no line at this level" test assertion that SI-2, SI-4 and SI-5 reuse |
-| 2 | #[To be assigned] - Log UDP refusals at `DEBUG` and tracker failures as one `ERROR` | [`request-log-levels-si-2-udp-refusals-at-debug`](../request-log-levels-si-2-udp-refusals-at-debug/ISSUE.md) | TODO | Rows U1, U2, U3. Depends on SI-1. Issue #1448 closes with it |
+| 2 | #[To be assigned] - Log UDP refusals at `DEBUG` and tracker failures as one `ERROR` | [`request-log-levels-si-2-udp-refusals-at-debug`](../request-log-levels-si-2-udp-refusals-at-debug/ISSUE.md) | TODO | Rows U1, U2, U3, and the request id of row U9. Depends on SI-1. Issue #1448 closes with it |
 | 3 | #[To be assigned] - Do not write a `WARN` line per request for a full UDP request ring or a failed send | [`request-log-levels-si-3-udp-per-request-warnings`](../request-log-levels-si-3-udp-per-request-warnings/ISSUE.md) | TODO | Rows U7, U8. Levels and the payload only; the failed-send counter is follow-up work. Independent of SI-2 except for the same package |
 | 4 | #[To be assigned] - Move the access lines of the HTTP tracker and the health check API to `DEBUG` | [`request-log-levels-si-4-http-tracker-and-health-check-access-lines`](../request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md) | TODO | Rows H1, H4, H5, C1, C2, C5. Also adds the reason of a refusal to the HTTP tracker's `DEBUG` response line. Depends on SI-1. Same `TraceLayer` blocks as SI-19 of EPIC #2387 |
 | 5 | #[To be assigned] - REST API: `INFO` access lines only after authentication, `ERROR` only for tracker failures | [`request-log-levels-si-5-rest-api-request-lines`](../request-log-levels-si-5-rest-api-request-lines/ISSUE.md) | TODO | Rows A1 to A4, C5. Depends on SI-1. 29 test assertions to read |
@@ -177,7 +178,8 @@ Rules common to all sub-issues:
   line, its old and new level, how to see it again (`trace_filter`), and the metric that carries
   its data or the sub-issue that will add it.
 - **The `DEBUG` line keeps the fields of the line it replaces**, unless the sub-issue says otherwise
-  (the payload of row U8 is removed; SI-4 adds the reason of a refusal).
+  (the payload of row U8 is removed and the client address and the request id are added; SI-4 adds
+  the reason of a refusal).
 - **Tests follow the explicit-identifier ADR** (`20260826124959`): a line is matched by a value the
   test chose, plus the level and the target.
 - **Line numbers in the drafts are those of `develop` at `8d788161f`** (the inventory of #1166).
@@ -191,7 +193,8 @@ Rules common to all sub-issues:
   for UDP, where the flooding risk is. Then SI-4 and SI-5. After SI-1, the four can run in parallel:
   they touch different packages.
 - Exit criteria: the runtime check of #1166 (scenario M1), repeated, shows no record at `INFO` or
-  above for the refused requests, and one `ERROR` record for a forced internal failure.
+  above for the refused requests, except the `INFO` access records of an authenticated REST API
+  request (decision 5), and one `ERROR` record for a forced internal failure.
 - This phase does not wait for the metrics (decision 3 and the decision of 2026-12-15).
 
 ### Phase 2: close-out (SI-6)
@@ -284,11 +287,12 @@ the model that produced them.
 - 2026-12-15 13:07 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Open Question 5 in that session: this EPIC is in 4.0.0 ("it should be an easy change"); the sub-issues keep `p2`. Questions 6 and 7 are still open.
 - 2026-12-15 16:19 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Open Question 6 in that session: the access lines of the public health route of the REST API go to `DEBUG`. SI-5 assumed it, so its scope does not change. Question 7 is still open.
 - 2026-12-15 16:54 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Open Question 7 in that session: SI-4 adds the refusal and its reason to the `DEBUG` response line of the HTTP tracker. No question of this EPIC is open; the drafts wait for his approval.
+- 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the exception for an authenticated REST API request has one reading, "whatever its status, unless the tracker failed", in the goal, the exit criteria and SI-5 (finding F22); AC2 says what a timeout is (finding F19); row U9 gains the request id (finding F21). - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 
 - [ ] AC1: At the default threshold, a request refused because of the client (malformed, wrong or expired credential, refused by policy) writes no log record on any of the four servers, except the `INFO` access records of a REST API request that passed authentication (decision 5).
-- [ ] AC2: A failure inside the tracker during a request writes exactly one `ERROR` record, with the request id.
+- [ ] AC2: A failure inside the tracker during a request writes exactly one `ERROR` record, with the request id. A request over the handler timeout is a sign of load and not such a failure: it writes one record with the status `408` below `ERROR` (SI-4, SI-5).
 - [ ] AC3: An expected state (the health check during shutdown) writes no `ERROR` record.
 - [ ] AC4: Each of the seven rows of "Metrics that are missing today" of #1166 names the follow-up draft or issue that owns it. This EPIC adds no metric.
 - [ ] AC5: "Changes in 4.0.0" of `docs/logging.md` has an entry for every line that moved, and each entry says which metric carries the data or that none exists yet.

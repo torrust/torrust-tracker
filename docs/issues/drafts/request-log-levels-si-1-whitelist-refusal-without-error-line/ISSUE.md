@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-1-whitelist-refusal-without-error-line-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 16:54"
+last-updated-utc: "2026-12-22 16:21"
 semantic-links:
   skill-links:
     - create-issue
@@ -79,11 +79,16 @@ Not applicable at draft time. The session that completes this draft fills it in 
 
 ## Bug-Fix Process
 
-Not applicable.
+The work changes levels by a decision, but what it changes is a defect in substance (Bug-Fix Process of the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md#bug-fix-process)), so the session follows the [`fix-bug`](../../../../.claude/skills/fix-bug/SKILL.md) skill:
+
+- Defect: a torrent that is not whitelisted is a refusal by policy, and `tracker-core` logs it at `ERROR`, as if the tracker had failed.
+- Reproduction: section V1 of the [evidence of #1166](../../open/1166-review-tracing-levels/manual-verification-evidence.md) shows it on a tracker built from `develop` `8d788161f`. It covers the announce on HTTP and UDP. The scrape (row U11) was only read in the code, so the session reproduces it first.
+- Red before green: task TR adds the regression test and records its failing run in `manual-verification-evidence.md` before the fix.
+- Recheck: the manual scenarios below repeat the reproduction on the fixed build, after the last production change.
 
 ## Regression Test Strategy
 
-Not applicable.
+An integration test of each server, because the line comes from `tracker-core` and the refusal from a real request: the two assertions of `configured_as_whitelisted.rs` (HTTP announce and scrape), turned into an absence assertion for the chosen info hash, and one test for a UDP scrape. They need the helper of T2, so TR comes after it. They fail today because the `ERROR` line exists.
 
 ## Implementation Plan
 
@@ -93,6 +98,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- | --- |
 | T1 | TODO | Search `instrument` attributes with `err` | The list, with the kind of `Err` of each |
 | T2 | TODO | Design the absence assertion | The helper, with a test of the helper that fails when the line exists |
+| TR | TODO | Regression test, seen red before the fix | The HTTP and UDP tests fail because the `ERROR` line of `authorize` is there |
 | T3 | TODO | Remove `err` from `authorize` and change the two HTTP tests | The two tests pass with the absence assertion |
 | T4 | TODO | Document | The entry in "Changes in 4.0.0" |
 
@@ -102,6 +108,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- |
 | T1 | Search `instrument` attributes with `err` | Commit after focused validation and review. |
 | T2 | Design the absence assertion | Commit after focused validation and review. |
+| TR | Regression test | Run it red and record the run; commit it with the fix that makes it green, because a failing test cannot pass the commit gate. |
 | T3 | Remove `err` from `authorize` and change the two HTTP tests | Commit after focused validation and review. |
 | T4 | Document | Commit after focused validation and review. |
 
@@ -134,6 +141,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-14 18:41 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 2 of PR 3276 (finding F7): a scrape also calls `authorize` and discards its error, so the `DEBUG` record is written in `tracker-core` and covers announce and scrape on both protocols (new AC5).
 - 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. The counter for whitelist refusals is now in the follow-up draft `request-refusal-counters`.
 - 2026-12-15 16:54 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Question 7 of the EPIC: SI-4 adds the reason of the other HTTP tracker refusals. The scope of this sub-issue does not change.
+- 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the bug sections link `fix-bug` and name the regression test (finding F23), with task TR before the fix.
 
 ## Acceptance Criteria
 

@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-2-udp-refusals-at-debug/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-2-udp-refusals-at-debug-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 12:50"
+last-updated-utc: "2026-12-22 16:21"
 semantic-links:
   skill-links:
     - create-issue
@@ -31,7 +31,7 @@ semantic-links:
 
 **Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
 
-- Implements: decisions 1, 2 and 4; inventory rows U1, U2 and U3. The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
+- Implements: decisions 1, 2 and 4; inventory rows U1, U2 and U3, and the missing fields of row U9. The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
 - Depends on: SI-1 (the absence assertion).
 - Working order and rules common to all sub-issues: [EPIC.md](../request-log-levels/EPIC.md), section Delivery Strategy.
 - Evidence of today's behavior: the [runtime check of #1166](../../open/1166-review-tracing-levels/manual-verification-evidence.md). Line numbers are those of `develop` at `8d788161f`.
@@ -55,6 +55,7 @@ Decision 2 moves the connection-id line to `DEBUG` too. That reverses issue #144
 - Classify every variant of the server's `Error` in one place as caused by the client or by the tracker. The specification lists the variants one by one with their class. A variant that cannot be classified stays `ERROR`.
 - Client-caused: one `DEBUG` line with the fields of today's line (rows U1 and U2).
 - Tracker-caused: one `ERROR` event with the request id, as rule 7 of ADR `20261125175726` asks (row U3).
+- Row U9 (`packages/udp-server/src/server/processor.rs:156`, the reply could not be encoded) is a failure of the tracker and stays at `ERROR`, but its line has only the error. It gains the client address and the request id, so that AC3 holds for it. The request id is created in `handle_packet` (`packages/udp-server/src/handlers/mod.rs`) and does not reach `send_response` today; the specification says how it gets there (for example `handle_packet` returns it with the response). SI-3 needs the same change for row U8: the first of the two to land makes it.
 - `Error::AuthRequired` is never built outside tests today; classify it as client-caused.
 - Change `packages/udp-server/tests/server/contract.rs:498` (it asserts the `WARN` line) and add tests for the `DEBUG` line of a refusal and the `ERROR` line of an internal failure.
 - The entries in "Changes in 4.0.0": the `Invalid action` / `Invalid announce event` lines and the connection-id line.
@@ -66,7 +67,7 @@ Decision 2 moves the connection-id line to `DEBUG` too. That reverses issue #144
 - The ban service and its counters.
 - The text of the error reply sent to the client.
 - Rows U5 and U6 (source port `0`, banned IP): they already follow the rule.
-- Rows U9 and U10 (the reply could not be encoded; the receive loop failed): failures of the tracker, unchanged.
+- Row U10 (the receive loop failed): a failure of the tracker outside any request, unchanged. The level of row U9 does not change either.
 
 ## Architectural Decisions
 
@@ -81,11 +82,16 @@ Not applicable at draft time. The session that completes this draft fills it in 
 
 ## Bug-Fix Process
 
-Not applicable.
+The work changes levels by a decision, but what it changes is a defect in substance (Bug-Fix Process of the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md#bug-fix-process)), so the session follows the [`fix-bug`](../../../../.claude/skills/fix-bug/SKILL.md) skill:
+
+- Defect: a client's mistake and a failure of the tracker share one `ERROR` line, and a forged packet of 16 bytes writes a record of 471 bytes, so a client controls the volume of the log.
+- Reproduction: section V1 of the [evidence of #1166](../../open/1166-review-tracing-levels/manual-verification-evidence.md) shows it on a tracker built from `develop` `8d788161f`. The session repeats it on the current `develop` before the specification is reviewed.
+- Red before green: task TR adds the regression test and records its failing run in `manual-verification-evidence.md` before the fix.
+- Recheck: the manual scenarios below repeat the reproduction on the fixed build, after the last production change.
 
 ## Regression Test Strategy
 
-Not applicable.
+An integration test in `packages/udp-server/tests/server/contract.rs`: a packet with an invalid action, matched by the transaction id the test chose, and no record at `WARN` or `ERROR` for it (the assertion SI-1 adds). It fails today because the `ERROR` line exists. The classification of each variant is a unit test of the error handler.
 
 ## Implementation Plan
 
@@ -94,7 +100,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | TODO | List the error variants with their class | A table in the specification, approved by the maintainer |
-| T2 | TODO | Classify in the error handler and log by class | Tests for one refusal and one internal failure |
+| TR | TODO | Regression test, seen red before the fix | A refused packet fails the absence assertion because of its `ERROR` line |
+| T2 | TODO | Classify in the error handler and log by class | Tests for one refusal and one internal failure; row U9 has the client address and the request id |
 | T3 | TODO | Move the connection-id line to `DEBUG` | `contract.rs:498` asserts no `WARN` line for its transaction id |
 | T4 | TODO | Document | The entries in "Changes in 4.0.0"; a note for issues #1448 and #3205 |
 
@@ -103,6 +110,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Task | Coherent change set | Commit policy |
 | --- | --- | --- |
 | T1 | List the error variants with their class | Commit after focused validation and review. |
+| TR | Regression test | Run it red and record the run; commit it with the fix that makes it green, because a failing test cannot pass the commit gate. |
 | T2 | Classify in the error handler and log by class | Commit after focused validation and review. |
 | T3 | Move the connection-id line to `DEBUG` | Commit after focused validation and review. |
 | T4 | Document | Commit after focused validation and review. |
@@ -134,12 +142,13 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with the draft EPIC from the maintainer's decisions of 2026-12-14 and the inventory of #1166. Not approved as a final specification; no GitHub issue created.
 - 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (finding F2): AC2 and M2 count the refusal record only, not every `DEBUG` record of the request.
 - 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. The `reason` label is now in the follow-up draft `request-refusal-counters`.
+- 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): row U9 gains the client address and the request id (finding F21); the bug sections link `fix-bug` and name the regression test (finding F23), with task TR before the fix.
 
 ## Acceptance Criteria
 
 - [ ] AC1: At the default threshold, a packet with an invalid action, an invalid announce event, a bad connection id or a torrent that is not whitelisted writes no record.
 - [ ] AC2: At `debug`, each of them writes exactly one refusal record (the "response error" event of the error handler) with the client address, the request id and the error. The other `DEBUG` records of the same request, such as `send response` and `sent ...` of `processor.rs`, are not counted.
-- [ ] AC3: A failure inside the tracker during a UDP request writes exactly one `ERROR` record with the request id.
+- [ ] AC3: A failure inside the tracker during a UDP request writes exactly one `ERROR` record with the request id, also when the reply cannot be encoded (row U9).
 - [ ] AC4: The counters of today (`udp_tracker_server_errors_total`, `udp_tracker_server_connection_id_errors_total`) count as before.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
