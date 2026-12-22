@@ -38,9 +38,13 @@ deliver findings through GitHub and have no repository-artifact obligation.
   original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
   for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
   approval to decline the follow-up work.
-- When the current identity cannot resolve a thread (`viewerCanResolve` is `false`), keep the
-  disposition established from the current tree and record `Thread state=OPEN`. The reviewer or PR
-  author resolves it; permission says nothing about whether the concern was fixed.
+- Read `isResolved` first: a resolved thread is never `OPEN`. GitHub also returns
+  `viewerCanResolve=false` for a thread that is already resolved, so consult `viewerCanResolve` only
+  while `isResolved` is `false`.
+- When the current identity cannot resolve an unresolved thread (`isResolved` and `viewerCanResolve`
+  are both `false`), keep the disposition established from the current tree and record
+  `Thread state=OPEN`. The reviewer or PR author resolves it; permission says nothing about whether
+  the concern was fixed.
 
 ## Findings
 
@@ -65,6 +69,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F17 | review-finding:pr-3267-f17 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3267-f18 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3267-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3267-f20 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F21 | review-finding:pr-3267-f21 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F22 | review-finding:pr-3267-f22 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F23 | review-finding:pr-3267-f23 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -315,6 +323,58 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018112740
 
+### F20 - M1 and M6 do not give each peer its own announced port
+
+- PR number: 3267
+- Source review ID: 6461372115
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018270366
+- Concern: The swarm keys a peer by its socket address (IP and announced `port`), not by `peer_id`. M1 sends its four announces from one host without a distinct port each, so they would replace one another and the expected counts could not occur; M6 builds on M1.
+- Solution: M1 now gives each of the four peers its own `port` (for example 6881 to 6884, and the port field of the UDP probe) and says why; M6 reuses the port of the matching M1 peer.
+- Current-tree verification: Read `peers: BTreeMap<SocketAddr, Arc<PeerAnnouncement>>` and `upsert_peer` in `packages/swarm-coordination-registry/src/swarm/coordinator.rs`, and `peer_addr: SocketAddr::new(*peer_ip, announce_request.port)` in `packages/http-core/src/services/announce.rs`; read M1 and M6.
+- Resolution reference: docs(issues): address review round 5 of the BEP 21 partial seeds draft spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F21 - M6 reads the gauge right after each announce
+
+- PR number: 3267
+- Source review ID: 6461372115
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018270383
+- Concern: The statistics listener handles the swarm events after the announce returns, so an immediate read can show the previous value and fail M6 although the gauge is right. The reviewer asks to poll for each expected value with a bounded timeout.
+- Solution: M6 now polls the metrics endpoint for each value until it shows the expected one or 10 seconds pass, and records a timeout as a failure.
+- Current-tree verification: Read the swarm event listener in `packages/swarm-coordination-registry/src/statistics/event/listener.rs`, which reads the events from the channel apart from the announce; read M6.
+- Resolution reference: docs(issues): address review round 5 of the BEP 21 partial seeds draft spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F22 - The thread-state rules consult `viewerCanResolve` without `isResolved`
+
+- PR number: 3267
+- Source review ID: 6461372115
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018270394
+- Concern: The Status Values and the Completion Rules of this record say a thread the identity cannot resolve is `OPEN`; GitHub also returns `viewerCanResolve=false` for a resolved thread, so the rule could record a resolved thread as `OPEN`.
+- Solution: Both rules now have the wording of the current `docs/templates/PR-REVIEW-TEMPLATE.md`: read `isResolved` first, and record `OPEN` only when `isResolved` and `viewerCanResolve` are both `false`. The thread states recorded so far came from GraphQL listings that read `isResolved`, so no row changes.
+- Current-tree verification: Compared the two rules with lines 45-51 and 139-142 of `docs/templates/PR-REVIEW-TEMPLATE.md` on `develop`.
+- Resolution reference: docs(pr-reviews): record the findings of review round 5 of PR 3267
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F23 - The processing log names ACKed heads by branch commit id
+
+- PR number: 3267
+- Source review ID: 6461372115
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#pullrequestreview-6461372115
+- Concern: The entries of 2026-12-22 13:44 and 13:49 UTC name `93949de67` and `3754fd7b4`, which are pull-request branch heads; the completion rules forbid branch ids as references. The reviewer asks to keep the head identity with the review ID and the ACK comment URL, add the unique commit subject of each head, and append a dated correction instead of rewriting the entries.
+- Solution: Appended a dated correction to the processing log that names each head by its unique commit subject, the review that reviewed it and the ACK comment URLs. The two entries are unchanged.
+- Current-tree verification: Read the processing log; `git log --format=%s torrust/develop..HEAD | sort | uniq -d` prints nothing, so the subjects are unique on the branch.
+- Resolution reference: docs(pr-reviews): record the findings of review round 5 of PR 3267
+- Follow-up PR URL: NA
+- Reply URL: NA
+
 ## Processing Log
 
 - 2026-12-14 14:19 UTC - Started audit. Recorded round 1 (F1 to F4) from CodeRabbit review 6332316471, before any reply. The threads are `OPEN` and the reply URLs are `NA` until the fix is pushed and the replies are posted. A review from `claude[bot]` (6332158916) is on the pull request; that login is not a listed reviewer, so it was not processed and the maintainer was told.
@@ -327,6 +387,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-15 15:31 UTC - F6: CodeRabbit (comment 4929764232) confirmed that the spec documents the limit but did not count the finding as addressed while the reconciliation was undecided. The maintainer has now decided it in this session (accept the limit, no reconciliation). Recorded in the spec and in the F6 entry; the reply follows the push.
 - 2026-12-22 13:44 UTC - Round 4: da2ce7 review 6388625624 (approved at `93949de67`, with an ACK) has eleven findings (F9 to F19). The maintainer ACKed the same head again and then said in the session that the fixes are pushed before the merge. Fixed in the spec and in this record, and F19 in the pull request description. Merged `develop` for the ADR link (F15). The threads are `OPEN` and the reply URLs are `NA` until the push and the replies.
 - 2026-12-22 13:49 UTC - Pushed round 4 (head `3754fd7b4`), then replied on the eleven threads and resolved them; a GraphQL listing afterwards shows no unresolved thread. F19 was fixed in the pull request description, so its Resolution reference is its reply, which states the fix. Recorded the reply URLs and the thread states. The ACKs of josecelano and da2ce7 name `93949de67` and are now stale.
+- 2026-12-22 14:02 UTC - Round 5: CodeRabbit review 6461372115 on the head ACKed by josecelano in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7953497268 ("docs(pr-reviews): record the replies of review round 4 of PR 3267"): three inline findings (F20 to F22) and one in the review body (F23). Fixed in the spec and in this record. The threads are `OPEN` and the reply URLs are `NA` until the push and the replies. This is the fifth round of fixes on this pull request.
+- 2026-12-22 14:02 UTC - Correction (finding F23): the entries of 2026-12-22 13:44 and 13:49 UTC name pull-request heads by commit id. `93949de67` is the head whose last commit is "docs(pr-reviews): record the maintainer decision on F6 of PR 3267": da2ce7 reviewed it in review 6388625624 and ACKed it in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7801761630, and josecelano ACKed it in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7743170310 and https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7821835117. `3754fd7b4` is the head whose last commit is "docs(pr-reviews): record the findings of review round 4 of PR 3267", ACKed by josecelano in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7953388256. The two entries are left as they were.
 
 ## Completion Rules
 
@@ -337,9 +399,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
   duplicate, superseded, or no-change in-PR thread, reply exactly
   `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
   `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
-  approval to decline the follow-up work. When the current identity cannot resolve a thread
-  (`viewerCanResolve` is `false`), still reply, keep the disposition established from the current
-  tree, and record `Thread state=OPEN`; the reviewer or PR author resolves it.
+  approval to decline the follow-up work. When the current identity cannot resolve an
+  unresolved thread (`isResolved` and `viewerCanResolve` are both `false`), still reply, keep the
+  disposition established from the current tree, and record `Thread state=OPEN`; the reviewer or PR
+  author resolves it.
 - A consolidated PR conversation response may cover multiple review rounds only when it names
   every review ID and every finding ID with its disposition and resolution reference. Record its
   durable URL in each related row.
