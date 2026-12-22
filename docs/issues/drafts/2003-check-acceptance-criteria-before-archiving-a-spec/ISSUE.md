@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
 branch: "2003-acceptance-criteria-guard-spec"
 related-pr: null
-last-updated-utc: "2026-12-14 19:39"
+last-updated-utc: "2026-12-22 17:41"
 semantic-links:
   skill-links:
     - create-issue
@@ -38,8 +38,8 @@ semantic-links:
 # Issue #[To be assigned] - Check the Acceptance Criteria Before a Specification Is Archived
 
 **Parent EPIC:** #2003 - Overhaul: Automation Tools and AI Agent Guardrails. The maintainer asked
-the EPIC coordinator on 2026-12-14 to find a guard for this gap and approved drafting this
-specification as a subissue of #2003.
+on 2026-12-14 for a guard for this gap and approved drafting this specification as a subissue
+of #2003.
 
 ## Goal
 
@@ -64,7 +64,7 @@ At that commit the archived folder has no `agent-replies/` folder and no
 PR #3271 (merge commit `7a97efbe8`) recorded the task review in
 `agent-replies/task-reviewer-pr3248-r1.json` and ticked the criteria and checkpoints.
 
-The maintainer's words, relayed by the #3175 session on 2026-12-14: "We should avoid that to
+The maintainer's words of 2026-12-14, said while the #3175 case was handled: "We should avoid that to
 happen in the future. For example, before opening a PR we should check if acceptance criteria has
 been ticked."
 

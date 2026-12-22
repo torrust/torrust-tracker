@@ -6,7 +6,7 @@ epic: null
 github-issue: 2003
 spec-path: docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-14 18:50"
+last-updated-utc: "2026-12-22 17:41"
 semantic-links:
   skill-links:
     - create-issue
