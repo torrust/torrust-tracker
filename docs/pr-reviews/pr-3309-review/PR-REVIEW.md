@@ -48,7 +48,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 6361044882, 6361139913,
 6361373677, 6361424971 and 6361632042. F8 to F16 come from the inline threads of `da2ce7`'s review
-6389155226, which requested changes.
+6389155226, which requested changes. F17 to F20 come from the inline threads of
+`da2ce7`'s approving review 6467341080.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -68,6 +69,10 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 | F14 | review-finding:pr-3309-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3309-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3309-f16 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3309-f17 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F18 | review-finding:pr-3309-f18 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F19 | review-finding:pr-3309-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F20 | review-finding:pr-3309-f20 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -279,6 +284,58 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5022645562
 
+### F17 - V1 still explains the race in a way V5 contradicts
+
+- PR number: 3309
+- Source review ID: 6467341080
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5022994696
+- Concern: V1 said no lock covers both steps, and that the maximum cannot be lowered while a subscriber without a level hint exists.
+- Solution: V1 now says no exclusive lock, and that the 0 misses in 20000 do not show safety. The pull request description already uses the accurate wording.
+- Current-tree verification: Read V1 of the evidence file and the description.
+- Resolution reference: docs(issues): [#3303] say which case each proof covers
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F18 - The stress test proves one of the two directions
+
+- PR number: 3309
+- Source review ID: 6467341080
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5022994701
+- Concern: The documents named the stress test as the proof of the fix, but it stays green if record.rs or app.rs stops using the helper.
+- Solution: The spec (regression test strategy, AC3), V3, V4 and the description say the stress test proves the reload-against-reload case and V5 shows the other one.
+- Current-tree verification: Read those sections.
+- Resolution reference: docs(issues): [#3303] say which case each proof covers
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F19 - One date for runs made on different days
+
+- PR number: 3309
+- Source review ID: 6467341080
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5022994710
+- Concern: The environment section gave 2026-12-15 for every run.
+- Solution: Gave the date of each run and said the toolchain and machine were the same and the load was not measured.
+- Current-tree verification: Read the environment section of the evidence.
+- Resolution reference: docs(issues): [#3303] say which case each proof covers
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F20 - The bug-fix process names the old place of the lock
+
+- PR number: 3309
+- Source review ID: 6467341080
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5022994723
+- Concern: The red-evidence step said the lock is removed from written_by.
+- Solution: It names `with_exclusive_subscriber`.
+- Current-tree verification: Read the Bug-Fix Process section of ISSUE.md.
+- Resolution reference: docs(issues): [#3303] say which case each proof covers
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-15 22:06 UTC - Started audit of review 6361044882 (one finding, valid); fix committed locally before the reply.
@@ -295,6 +352,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - 2026-12-22 19:12 UTC - Review 6389155226 (`da2ce7`, changes requested): nine findings, F8 to F16, all valid and fixed before replying.
 - 2026-12-22 19:12 UTC - Correction (F14): the entry stamped 22:06 was committed at 22:04:58, before its own stamp, and the 22:17 entry was edited after it was pushed to add the reply posted at 22:20:34. From here on a later event gets a new entry.
 - 2026-12-22 19:20 UTC - Pushed the fixes for review 6389155226, replied on the nine threads and resolved them.
+- 2026-12-22 19:54 UTC - Review 6467341080 (`da2ce7`, approved): four documentation findings, F17 to F20, all valid. The maintainer decided in this session to fix them before the merge.
 
 ## Completion Rules
 
