@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md
 branch: "chore/coderabbit-audit-record-scope-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 19:01"
+last-updated-utc: "2026-12-22 19:37"
 semantic-links:
   skill-links:
     - create-issue
@@ -187,18 +187,13 @@ Not applicable.
 
 ## Bug-Fix Process
 
-Not applicable in full: the false positive is behavior of an external service, so this repository has
-no defective code or text to fix. The parts of the workflow that do apply are covered:
-
-- Reproduction: the three flags on PR 3275 (reviews 6336837590, 6336908212 and 6336985729) and the
-  failed trial described in "The trial on PR 3275".
-- Recheck: M1, recorded in `manual-verification-evidence.md`. Its runs come after the last change to
-  the sentence; if the sentence changes, the count starts again.
+Not applicable: this repository has no defect to fix. The false positive is behavior of an external
+service, and the issue only tries a text that may avoid it.
 
 ## Regression Test Strategy
 
-Not applicable: the outcome is the judgment of an external service on a pull request, which no
-maintained test of this repository can reproduce. M1 is the substitute evidence.
+Not applicable, for the same reason: no maintained test of this repository can reproduce the judgment
+of an external service. M1 checks the result by hand.
 
 ## Implementation Plan
 
