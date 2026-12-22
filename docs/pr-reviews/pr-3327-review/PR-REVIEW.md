@@ -47,6 +47,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 ## Findings
 
 F1 to F5 come from the inline threads of review 6465092882 by `da2ce7`, which requested changes at the head it reviewed.
+F6 and F7 come from the inline threads of review 6465540463 by `coderabbitai[bot]`, and F8 to F10 from its body.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -55,6 +56,11 @@ F1 to F5 come from the inline threads of review 6465092882 by `da2ce7`, which re
 | F3 | review-finding:pr-3327-f3 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3327-f4 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3327-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3327-f6 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3327-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3327-f8 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F9 | review-finding:pr-3327-f9 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F10 | review-finding:pr-3327-f10 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -123,6 +129,71 @@ F1 to F5 come from the inline threads of review 6465092882 by `da2ce7`, which re
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5021376271
 
+### F6 - Cancelling the probe script leaves the tracker running
+
+- PR number: 3327
+- Source review ID: 6465540463
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5021584829
+- Concern: A `SIGTERM` sent only to the script stops it before it stops the tracker, which then keeps the ports.
+- Solution: An `EXIT` trap set right after the tracker starts stops and reaps it. `INT` and `TERM` exit through that trap.
+- Current-tree verification: Sent `SIGTERM` to the script during a run: exit code 143, and `pgrep` found no tracker process.
+- Resolution reference: docs(issues): [#3326] stop the TLS probe script when the tracker does not start or is cancelled
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5021686119
+
+### F7 - The probe script goes on when the tracker does not start
+
+- PR number: 3327
+- Source review ID: 6465540463
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5021584840
+- Concern: When all the health checks fail, the script still runs every probe and can exit with 0.
+- Solution: The script prints an error and exits with 1 before any probe when the tracker process is gone or the attempts are used up.
+- Current-tree verification: Ran the script with a missing configuration file: exit code 1 and no probe. Ran it with both binaries: the groups and `ClientHello` counts match section V3 of the evidence.
+- Resolution reference: docs(issues): [#3326] stop the TLS probe script when the tracker does not start or is cancelled
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5021686605
+
+### F8 - The disposable script has no owner
+
+- PR number: 3327
+- Source review ID: 6465540463
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3327#pullrequestreview-6465540463
+- Concern: The spec says that the script stays with the evidence, but not who decides to keep or remove it.
+- Solution: The spec names the implementer of the issue as the owner, and the implementer of the maintained test of finding 02 as the one who decides on the removal.
+- Current-tree verification: Read the section `Disposable Verification Scripts` of the spec.
+- Resolution reference: docs(issues): [#3326] name the owner of the TLS probe script
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#issuecomment-7961951256
+
+### F9 - The linter run does not name its toolchains
+
+- PR number: 3327
+- Source review ID: 6465540463
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3327#pullrequestreview-6465540463
+- Concern: The progress log records `linter all` without the toolchains used.
+- Solution: Added a progress log entry with the versions of the linters and of the stable and nightly Rust toolchains.
+- Current-tree verification: Read the version output of each tool. The entry says that the versions were read after the runs.
+- Resolution reference: docs(issues): [#3326] record the toolchains of the automatic verification
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#issuecomment-7961951256
+
+### F10 - Finding 02 omits pinning from the open work
+
+- PR number: 3327
+- Source review ID: 6465540463
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3327#pullrequestreview-6465540463
+- Concern: The note in finding 02 lists the provider selection and the test as open, but not pinning the group preference.
+- Solution: The note lists pinning the group preference as open work.
+- Current-tree verification: Read the note in finding 02.
+- Resolution reference: docs(issues): [#3326] list pinning the group preference as open in finding 02
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#issuecomment-7961951256
+
 ## Processing Log
 
 - 2026-12-22 17:45 UTC - Started audit. Late start: the replies to F2 to F5 were posted at 17:39, before this
@@ -131,6 +202,8 @@ F1 to F5 come from the inline threads of review 6465092882 by `da2ce7`, which re
   17:39. F1 was answered at 17:45 and stays open until the maintainer confirms the update.
 - 2026-12-22 17:45 UTC - Rebased the branch on `develop`, because pull request #3287 had moved the folder of
   finding 02 and GitHub reported a conflict. The commit subjects did not change.
+- 2026-12-22 18:03 UTC - Recorded review 6465540463: F6 to F10 fixed, pushed and answered. The threads of F6 and
+  F7 were resolved after the replies.
 
 ## Completion Rules
 
