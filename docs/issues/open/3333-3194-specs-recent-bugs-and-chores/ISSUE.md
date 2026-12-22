@@ -177,8 +177,9 @@ runs on the pull request branch before the merge. No exception to the template's
 ## Notes
 
 - Stale sentence in #2941: the issue says "The specification for this issue is written with the implementation pull
-  request, as for #2931." After this batch merges, the maintainer may replace it (the bot cannot edit an issue it did
-  not author; a spec-link comment is not allowed by the EPIC).
+  request, as for #2931." After this batch merges, the maintainer may replace it (the bot authored #2941, but the
+  EPIC's rule is that a batch does not edit or comment on a GitHub issue, so this batch does not edit it and posts no
+  spec-link comment).
 
 ## Implementation Completion Review
 
