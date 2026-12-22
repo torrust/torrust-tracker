@@ -9,7 +9,7 @@ github-issue: 2976
 spec-path: docs/issues/open/2976-2003-wait-for-pr-review-report-runs-waiting-for-approval/ISSUE.md
 branch: "2976-wait-for-pr-review-report-runs-waiting-for-approval"
 related-pr: null
-last-updated-utc: "2026-12-03 15:51"
+last-updated-utc: "2026-12-22 20:36"
 semantic-links:
   skill-links:
     - create-issue
@@ -23,7 +23,7 @@ semantic-links:
     - .claude/skills/wait-for-pr-review/tool/src/snapshot.rs
     - .claude/skills/wait-for-pr-review/tool/src/wait.rs
     - .claude/skills/watch-pull-request-checks/SKILL.md
-    - docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md
+    - docs/issues/closed/3137-do-not-block-on-workflow-run-approval/ISSUE.md
     - docs/issues/closed/3037-2003-reviewer-neutral-pr-review/ISSUE.md
     - docs/issues/closed/2581-2003-pr-review-wait-poller/ISSUE.md
     - docs/adrs/20260926142648_adopt_self_hosted_hetzner_runner_for_container_tests.md
@@ -57,7 +57,7 @@ The GitHub issue was filed on 2026-11-19 from session notes, without a specifica
 
 ### Issue #3137 changes the same behavior
 
-Issue #3137 is open and planned. Its specification is `docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md`. It is not implemented yet. It changes the shell loop and the text of both skills:
+Issue #3137 is open and planned. Its specification is `docs/issues/closed/3137-do-not-block-on-workflow-run-approval/ISSUE.md`. It is not implemented yet. It changes the shell loop and the text of both skills:
 
 - The loop waits a grace time (variable `grace`), then ends once per head commit so the agent can tell the contributor.
 - Started again with that head commit in the variable `noted`, the loop no longer ends for the approval of that commit. It waits until the workflow checks finish.
