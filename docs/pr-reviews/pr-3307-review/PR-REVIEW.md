@@ -61,9 +61,9 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, and F7 t
 | F9 | review-finding:pr-3307-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3307-f10 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3307-f11 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F12 | review-finding:pr-3307-f12 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F13 | review-finding:pr-3307-f13 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F14 | review-finding:pr-3307-f14 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F12 | review-finding:pr-3307-f12 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3307-f13 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3307-f14 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -221,7 +221,7 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, and F7 t
 - Current-tree verification: Read the Phase 4 outcome of the EPIC spec.
 - Resolution reference: docs(issues): [#2392] address the third review of the EPIC sync
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5023466568
 
 ### F13 - The list of runs that share one process misses the pull request coverage run
 
@@ -234,7 +234,7 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, and F7 t
 - Current-tree verification: Searched `generate_coverage_pr.yaml` for `cargo llvm-cov --all-features --workspace` and read the order 14 paragraph of the EPIC spec.
 - Resolution reference: docs(issues): [#2392] address the third review of the EPIC sync
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5023466881
 
 ### F14 - The description extends the maintainer's decision to tools that the question did not name
 
@@ -245,9 +245,9 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, and F7 t
 - Concern: The pull request description, and the F7 entry of this record, said the maintainer's decision of 2026-12-22 also covered the other developer tools, but his question named only two scripts.
 - Solution: Edited the description: the decision covers `run-testing-baseline.sh`, and the other tools are named as background only, never in the scope. This entry corrects the F7 Solution, which repeated the wider claim; F7 is left as it was written.
 - Current-tree verification: Read the pull request description through the API after the edit.
-- Resolution reference: pending
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5023467159
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5023467159
 
 ## Processing Log
 
@@ -258,6 +258,7 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, and F7 t
 - 2026-12-22 19:52 UTC - Round 3: processed review 6467387553 by `coderabbitai[bot]` (submitted 2026-12-22 19:50 UTC). Its one finding, F11, is fixed in a commit that is not pushed yet; the reply is pending.
 - 2026-12-22 19:56 UTC - The F11 fix is on the pull request branch. Replied in the pull request conversation, because the finding has no thread to resolve.
 - 2026-12-22 20:23 UTC - Round 4: processed review 6467819569 by `da2ce7` (submitted 2026-12-22 20:21 UTC). F14 is fixed in the pull request description; F12 and F13 are fixed in a commit that is not pushed yet. Replies are pending.
+- 2026-12-22 20:27 UTC - The round 4 fixes are on the pull request branch. Replied on the three threads; they are resolved after this record is pushed.
 
 ## Completion Rules
 
