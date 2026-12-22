@@ -9,7 +9,7 @@ github-issue: 2972
 spec-path: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
 branch: "2972-fix-flaky-cli-tests-that-reject-pre-push-runs"
 related-pr: null
-last-updated-utc: "2026-12-22 18:17"
+last-updated-utc: "2026-12-22 19:01"
 semantic-links:
   skill-links:
     - create-issue
@@ -43,7 +43,8 @@ semantic-links:
 
 Make the CLI tests of the developer tools that have failed a pre-push run and passed on retry
 deterministic. Four were reported (F1 to F4). The analysis of 2026-12-22 found that most of them are
-symptoms of one shared fixture problem, so the goal covers every test that uses those fixtures.
+symptoms of one shared fixture problem, so the goal covers every test that uses those fixtures. It
+removes the causes H1 and H3, not every possible cause: see Out of Scope for the short time budgets.
 
 ## Background
 
@@ -247,6 +248,11 @@ and lets `git commit` start it at once. No failure of it is recorded.
 
 ### Out of Scope
 
+- Tests that fail because a loaded machine does not reach a point within a short budget. Five poller
+  tests expect a result within 2, 3 or 8 seconds: only the listed logins, resume from a cursor, plain
+  timeout, hung call after the baseline, and stalled lookup. The fixture change does not remove that
+  cause, so a later failure of that kind does not count against this fix. The error text of T18 tells
+  the two apart.
 - Other flaky tests, unless the same cause explains them. If one cause is shared (for example H1),
   the fix covers every test that uses the shared fixture.
 - Changing what the pre-push hook runs, or adding a retry to it.
@@ -374,7 +380,7 @@ each other unless H1 is true. Each stream follows the `fix-bug` order.
 
 | ID  | Status | Task                                                    | Notes / Expected Output                                                                                                                                                                         |
 | --- | ------ | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T1  | DONE   | Decide D1 to D5 with the maintainer                       | The three decisions are recorded in this specification.                                                                                                                                         |
+| T1  | DONE   | Decide D1 to D5 with the maintainer                       | The five decisions are recorded in this specification.                                                                                                                                          |
 | T2  | DONE   | F3: find out which test "gh_identity" is                | The test name, with its source (the session's report or a new failing run), is recorded here. If it cannot be found, F3 is closed as not identified and the reason is recorded.                 |
 | T3  | TODO   | F1: reproduce the `SIGTERM` lookup test failure         | Command, rounds, failures and the failure output in `manual-verification-evidence.md`, or the infeasibility record.                                                                             |
 | T4  | TODO   | F1: design review of the fix                            | The cause is named. The fix is compared with at least one alternative. The ownership points of the Design and Ownership Review are written down.                                                |
@@ -391,16 +397,21 @@ each other unless H1 is true. Each stream follows the `fix-bug` order.
 | T15 | TODO   | F4: fix and recheck                                     | As T5, with the loop of T12.                                                                                                                                                                    |
 | T16 | TODO   | Update the EPIC record                                  | The EPIC finding `clippy-allow-reasons-cli-test-flake` names #2972 as its owner and its register row is updated when F4 is done.                                                                |
 | T17 | TODO   | Final verification                                      | `linter all` exits `0`. The pre-push hook passes. Acceptance criteria reviewed.                                                                                                                 |
+| T18 | TODO   | Print the tool's diagnostics when an affected test fails | Runs first, before T3. The tests of `wait-for-pr-review` and `shipped-features-check` that use a fake command show the command and the error text (AC4).                                       |
+| T19 | TODO   | Hook fixture of `frontmatter-validator`                 | Runs with T5, T8 and T11. The fixture no longer writes a script and starts it (D4), or the evidence says why it is safe.                                                                       |
 
-With decision D3, T3 to T11 are one work stream and one pull request, in this order:
+With decision D3, T18, T3 to T11 and T19 are one work stream and one pull request, in this order:
 
-1. Make the affected tests print the diagnostics of the tool when they fail (AC4). This is a commit
+1. T18: make the affected tests print the diagnostics of the tool when they fail. This is a commit
    of its own, before any fix, so the reproduction rounds show the error text.
 2. Run the reproduction loops (T3, T6, T9). They must show `Text file busy` in a real test. If they
    show another cause, stop and correct this specification.
-3. Do one design review (T4, T7, T10) and one fix of the fixtures (T5, T8, T11), which includes D5 and
-   the hook fixture of `frontmatter-validator`.
+3. Do one design review (T4, T7, T10) and one fix of the fixtures (T5, T8, T11, T19), with D5.
 4. Run the same loops again.
+
+Once `Text file busy` is seen in any real test, D4 and D5 are applied to F1, F2 and F3, whether or not
+each of them failed itself. The outcome "The failure is not reproduced" below then does not apply to
+them; it applies only if no real test shows that error.
 
 T12 to T16 are the second pull request.
 
@@ -427,9 +438,9 @@ verification, commit and pull request.
 | ------------- | -------------------------------------------------------- | ---------------------------------------------------- |
 | T1, T2        | The decisions and the identified test in this spec       | Commit after the maintainer's answer.                |
 | T3, T6, T9, T12 | The reproduction evidence of one test                  | One commit for each test, before its fix.            |
-| T5            | The fix of F1 and its green evidence                     | Commit after focused validation and required review. |
-| T8            | The fix of F2 and its green evidence                     | Commit after focused validation and required review. |
-| T11           | The fix of F3 and its green evidence                     | Commit after focused validation and required review. |
+| T18           | The diagnostics that the affected tests print on failure | Commit before T3, after focused validation.          |
+| T5, T8, T11   | The fixture fix of F1, F2 and F3 and its green evidence  | One commit for each tool, after focused validation and required review. |
+| T19           | The hook fixture of `frontmatter-validator`              | Commit after focused validation and required review. |
 | T13           | The self-explaining failure messages of the F4 fixture   | Commit after focused validation and required review. |
 | T15           | The fix of F4 and its green evidence                     | Commit after focused validation and required review. |
 | T16           | The EPIC record                                          | Commit after focused validation.                     |
@@ -460,6 +471,7 @@ GPG.
 
 - 2026-12-03 13:27 UTC - AI assistant (Claude Code, Claude Fable 5.2, EPIC #2003 coordinator session) - Specification written after the GitHub issue, which was filed on 2026-11-19 without one, to synchronize the repository with GitHub. Not yet reviewed by the maintainer. Claims checked on `develop` at `939c3dd79`.
 - 2026-12-22 18:17 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Compared the specification with `develop` at `6c4ab494d` and added the analysis: ten recorded failures, F3 identified, H1 and H3 supported by probes. The maintainer accepted the recommendations D1 to D5 on 2026-12-22 in the session. Scope now covers every test that shares the H1 fixtures and the hook fixture of `frontmatter-validator` (a proposal, not part of his answer); AC4 widened, AC8 and AC9 added. T1 and T2 are done. No test or tool is changed yet.
+- 2026-12-22 19:01 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the review of `da2ce7` on PR #3332. Added `manual-verification-evidence.md` with the probe sources; F4 is reproduced in the unchanged test binary. Corrected what the recorded failures prove for H1, the reason and the deadline of D5, and the plan (T18, T19, commit points). Named the short time budgets as a cause that this issue does not remove.
 
 ## Acceptance Criteria
 
