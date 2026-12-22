@@ -9,7 +9,7 @@ github-issue: 3337
 spec-path: docs/issues/open/3337-rerun-macos-jobs-without-runner/ISSUE.md
 branch: "3337-rerun-macos-jobs-without-runner-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 20:09"
+last-updated-utc: "2026-12-22 20:43"
 semantic-links:
   skill-links:
     - create-issue
@@ -83,6 +83,11 @@ Re-run only when all of these are true:
 3. No earlier attempt of the run had such a job. This is the limit of one automatic re-run.
 4. For a pull request, the run's head is still the pull request's head.
 
+The decision is valid only for the attempt it judged. `decide` passes on that attempt number, and
+`rerun` stops when the run's current `run_attempt` is different. Otherwise a person could re-run the
+run between the two jobs, and a real failure of that new attempt would be re-run. The same check
+stops a manual re-run of the `rerun` job alone, which reuses the old decision.
+
 Anything unexpected (no jobs, missing annotation, unknown conclusion) means no re-run.
 
 Why these rules:
@@ -104,7 +109,7 @@ when the job ends. The work is split into two jobs, so the job that runs our cod
 | Job | Permissions | What it does |
 | --- | --- | --- |
 | `decide` | `actions: read`, `checks: read`, `pull-requests: read`, `contents: read` | Checks out the default branch, reads the run data, runs the tool. |
-| `rerun` | `actions: write`, `pull-requests: read` | Runs only when `decide` says so. Repeats the head check and sends the re-run request. No checkout, no third-party action, no tool. |
+| `rerun` | `actions: write`, `pull-requests: read` | Runs only when `decide` says so. Repeats the head check, checks the attempt, and sends the re-run request. No checkout, no third-party action, no tool. |
 
 The top-level `permissions` are empty (`permissions: {}`). As issues #2495 and #2496 ask for the
 existing workflows, every grant has a consumer:
@@ -268,7 +273,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
       job was not acquired, without any manual re-run.
 - [ ] AC2: A run with any other failed job is never re-run automatically.
 - [ ] AC3: A run is re-run automatically at most once.
-- [ ] AC4: A run of an old pull-request head is not re-run.
+- [ ] AC4: A run of an old pull-request head is not re-run, and no request is sent when the run has a
+      newer attempt than the one judged.
 - [ ] AC5: Each job has only the permissions listed in Security, the job with `actions: write` checks
       out nothing and uses no third-party action, and no job checks out pull-request code.
 - [ ] AC6: Every case in Regression Test Strategy has a passing test, and a test fails when the
@@ -311,7 +317,7 @@ None planned.
 | AC1 | TODO | M4 |
 | AC2 | TODO | Tests, M3 |
 | AC3 | TODO | Tests, M1 |
-| AC4 | TODO | Tests |
+| AC4 | TODO | Tests, workflow review |
 | AC5 | TODO | Workflow review |
 | AC6 | TODO | Test output |
 | AC7 | TODO | Code Scanning after merge |
@@ -324,8 +330,9 @@ None planned.
   more.
 - **The annotation text is not a documented contract.** If GitHub changes it, nothing is re-run and
   we are back to today's behavior.
-- **A new head can arrive between the check and the re-run.** The re-run would then cancel the new
-  head's run. The window is seconds; the check runs immediately before the request.
+- **A new head or attempt can arrive between the checks and the re-run.** The re-run could then
+  cancel the new head's run or repeat a real failure. The window is seconds; the checks run
+  immediately before the request.
 - **Privileged workflow.** See Security. The decision input is data only.
 
 ## Implementation Completion Review
