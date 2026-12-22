@@ -73,6 +73,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F21 | review-finding:pr-3267-f21 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F22 | review-finding:pr-3267-f22 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F23 | review-finding:pr-3267-f23 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F24 | review-finding:pr-3267-f24 | da2ce7 | Minor | maintainability | ORIGINAL | FIXED | OPEN |
+| F25 | review-finding:pr-3267-f25 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F26 | review-finding:pr-3267-f26 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -375,6 +378,45 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7953954457
 
+### F24 - The pull request grouping still puts the capture behind the gauge
+
+- PR number: 3267
+- Source review ID: 6461872622
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018650557
+- Concern: T12 no longer depends on T9 (F12), but question 6 and the strategy say the groups depend on each other in a line, and the proposed pull requests put T9 with T8 in the third one and T12 in the fourth, so the capture still waits for the fix of issue #3290.
+- Solution: T9 is a pull request of its own, once the fix of issue #3290 is merged, and may land before or after T10 to T12; only T13 waits for it. Question 6, the strategy, the 6A option row, the proposed pull requests and the summary of recommendations say so.
+- Current-tree verification: Read the Size line of question 6, the strategy paragraph and the proposed pull requests in the specification against the Depends-on column of T9, T12 and T13.
+- Resolution reference: docs(issues): address review round 6 of the BEP 21 partial seeds draft spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F25 - The release note names only the new client
+
+- PR number: 3267
+- Source review ID: 6461872622
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018650574
+- Concern: Users of release 3.0.0 run its `http_tracker_client` and `tracker_checker` binaries, which issue #2765 removed in favour of `tracker_client`; the release-note line names only `torrust-tracker-client`. The specification also does not say where the line is kept until the release, and the tracker release process collects only MSRV raises.
+- Solution: Question 2, T10 and the risk name the two 3.0.0 binaries and their replacement. T10 keeps the line in the breaking-changes list of `console/tracker-client/README.md` until the release, and the description of its pull request asks the maintainer to copy it into the 4.0.0 release notes.
+- Current-tree verification: Read the breaking-change note on issue #2765 in `console/tracker-client/README.md` and the release-notes steps of `docs/release-process/tracker.md`, which list only the MSRV raises.
+- Resolution reference: docs(issues): address review round 6 of the BEP 21 partial seeds draft spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F26 - The UDP probe announces a fixed port and info hash
+
+- PR number: 3267
+- Source review ID: 6461872622
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018650592
+- Concern: The probe of issue #3205 packs the constant port 6882 and a fixed info hash; M1 said the probe sets its port, and its example range 6881 to 6884 could give a `curl` peer the probe's port.
+- Solution: M1 names the probe's port 6882 and its info hash, and gives the `curl` peers ports 6881, 6883 and 6884 and the same info hash. This replaces the port wording of the F20 fix.
+- Current-tree verification: Read the probe in `docs/issues/open/3205-announce-event-paused-bep-21/manual-verification-evidence.md` (the `ih` line and the last field of the packed announce) and M1.
+- Resolution reference: docs(issues): address review round 6 of the BEP 21 partial seeds draft spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
 ## Processing Log
 
 - 2026-12-14 14:19 UTC - Started audit. Recorded round 1 (F1 to F4) from CodeRabbit review 6332316471, before any reply. The threads are `OPEN` and the reply URLs are `NA` until the fix is pushed and the replies are posted. A review from `claude[bot]` (6332158916) is on the pull request; that login is not a listed reviewer, so it was not processed and the maintainer was told.
@@ -390,6 +432,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-22 14:02 UTC - Round 5: CodeRabbit review 6461372115 on the head ACKed by josecelano in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7953497268 ("docs(pr-reviews): record the replies of review round 4 of PR 3267"): three inline findings (F20 to F22) and one in the review body (F23). Fixed in the spec and in this record. The threads are `OPEN` and the reply URLs are `NA` until the push and the replies. This is the fifth round of fixes on this pull request.
 - 2026-12-22 14:02 UTC - Correction (finding F23): the entries of 2026-12-22 13:44 and 13:49 UTC name pull-request heads by commit id. `93949de67` is the head whose last commit is "docs(pr-reviews): record the maintainer decision on F6 of PR 3267": da2ce7 reviewed it in review 6388625624 and ACKed it in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7801761630, and josecelano ACKed it in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7743170310 and https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7821835117. `3754fd7b4` is the head whose last commit is "docs(pr-reviews): record the findings of review round 4 of PR 3267", ACKed by josecelano in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7953388256. The two entries are left as they were.
 - 2026-12-22 14:07 UTC - Pushed round 5, then replied on the three threads (F20 to F22) and answered F23, which has no thread, with a pull request comment. A GraphQL listing afterwards shows the three threads resolved by `coderabbitai[bot]`, not by this session, and no unresolved thread. Recorded the reply URLs and the thread states. The ACK of josecelano on the round 4 head is now stale.
+- 2026-12-22 16:16 UTC - Round 6: da2ce7 review 6461872622 approved the head ACKed in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7954119901 ("docs(pr-reviews): record the replies of review round 5 of PR 3267") and ACKed it in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7954640010, with three findings (F24 to F26). Five rounds of fixes were used, so the session asked; the maintainer said in the session to fix them. Fixed in the spec and in this record. The threads are `OPEN` and the reply URLs are `NA` until the push and the replies.
 
 ## Completion Rules
 
