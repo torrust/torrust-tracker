@@ -9,7 +9,7 @@ github-issue: 3295
 spec-path: docs/issues/open/3295-2411-remove-udp-ip-ban/ISSUE.md
 branch: "3295-remove-udp-ip-ban-spec"
 related-pr: null
-last-updated-utc: "2026-12-17 11:53"
+last-updated-utc: "2026-12-22 17:48"
 semantic-links:
   skill-links:
     - create-issue
@@ -298,9 +298,12 @@ is still run before and after (M1), as a like-for-like check.
     target fails with the filtering reverted;
   - `it_should_keep_the_request_kind_in_the_error_response_event_when_a_parsed_request_fails` in
     `packages/udp-server/src/server/processor.rs` waits for the error reply to a scrape with an invalid ID.
-    It keeps its purpose with a request that still gets an error reply: one with a valid ID that fails
-    later, for example for a torrent that is not whitelisted. A new test next to it checks that an invalid
-    ID publishes `UdpError` and no `UdpResponseSent`;
+    It keeps its purpose with a request that still gets an error reply: an announce with a valid ID whose
+    `port` field is `0`, which is refused after the ID check. The expected request kind changes from
+    `Scrape` to `Announce`. The source port of the datagram must not be `0`, because the processor discards
+    such a request without a reply. A scrape for a torrent that is not whitelisted does not work here: it
+    gets zeroed statistics, not an error. A new test next to it checks that an invalid ID publishes
+    `UdpError` and no `UdpResponseSent`;
   - the three `tests/banning/` targets and the two `..._until_banned` helpers are removed;
   - the unit tests of the client text in `packages/udp-server/src/error.rs` and
     `packages/udp-server/src/handlers/error.rs`.
@@ -382,6 +385,7 @@ affected scope, and sign every commit with GPG.
 - 2026-12-17 11:21 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 6 (`da2ce7`, twelve findings, none blocking, all valid; the maintainer approved this extra round in the session of this issue on 2026-12-17): the ADR on client error texts is named and partly superseded; T5 and T6 are one commit; T4 lists the existing tests that change; AC5 has its missing exceptions; the documentation list is complete and T9 ends with a search; the event count, the effect of a restart, the observation and the analysis, and the limits of the research are corrected.
 - 2026-12-17 11:53 UTC - Claude Code (Claude Opus 5.5) - The maintainer confirmed the two limits of D2 on 2026-12-17, in the Claude Code session of this issue: it applies only under `strict` validation, and only to requests that the parser accepts.
 - 2026-12-17 11:53 UTC - Claude Code (Claude Opus 5.5) - PR #3297, review round 7 (`da2ce7`, four findings, none blocking, all valid; the maintainer approved this extra round in the same session): the metrics-disabled test waits for something that shows the error event was handled, which the round 6 text got wrong; the processor test is in the list of tests that change; the ADR changes use the forms of ADR 20261211161701; the document list is completed.
+- 2026-12-22 17:48 UTC - Claude Code (Claude Opus 5.6) - PR #3297, review round 8 (`da2ce7`, one finding, not blocking, valid; the maintainer approved this extra round on 2026-12-22 in the same session): the example request for the processor test is an announce with `port` `0`, because the scrape that the round 7 text gave gets zeroed statistics and not an error.
 
 ## Acceptance Criteria
 
