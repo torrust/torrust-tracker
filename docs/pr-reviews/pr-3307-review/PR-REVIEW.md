@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, and F7 to F10 from the inline threads of review 6467147272 by `da2ce7`; both are approvals at the head they reviewed. Neither body has a separate request.
+F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, and F7 to F10 from the inline threads of review 6467147272 by `da2ce7`; both are approvals at the head they reviewed. Neither body has a separate request. F11 is the one additional comment in the body of review 6467387553 by `coderabbitai[bot]`, which has no inline thread.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -60,6 +60,7 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, and F7 t
 | F8 | review-finding:pr-3307-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3307-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3307-f10 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3307-f11 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -193,12 +194,26 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, and F7 t
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5022934293
 
+### F11 - Scope the rebind-with-deadline rule to tests that rebind
+
+- PR number: 3307
+- Source review ID: 6467387553
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3307#pullrequestreview-6467387553
+- Concern: The Phase 4 outcome stated the #3171 lesson as if every test had to wait for an address under a deadline, without saying that it covers only tests that rebind, or that a test of a before-return contract asserts the join outcome instead.
+- Solution: The Phase 4 outcome now says the lesson covers only tests that rebind an address, gives the reason (a child may hold an inherited copy of the socket), and says that a test of a contract that holds before a call returns asserts that contract, as the #3171 tests assert the `Cancelled` outcome of the UDP tracker that `abandon_startup` stops and joins before it returns.
+- Current-tree verification: Read the Phase 4 outcome of the EPIC spec, and `abandon_startup` and the `a_startup_abandoned_because_the_http_tracker_address_is_taken` tests in `src/app.rs`.
+- Resolution reference: docs(issues): [#2392] scope the #3171 lesson in the EPIC
+- Follow-up PR URL: N/A
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-22 19:00 UTC - Started the audit for review 6388666551 (submitted 2026-12-17 09:43 UTC). The maintainer answered the two questions of F1 and F2 in this session. The fixes are committed and not pushed yet; replies are pending.
 - 2026-12-22 19:07 UTC - The fixes are on the pull request branch, rebased on `develop`. Replied on the six threads; they are resolved after this record is pushed.
 - 2026-12-22 19:38 UTC - Round 2: processed review 6467147272 (submitted 2026-12-22 19:35 UTC). F7 is fixed in the pull request description; F8 to F10 are fixed in a commit that is not pushed yet. Replies are pending.
 - 2026-12-22 19:42 UTC - The round 2 fixes are on the pull request branch. Replied on the four threads; they are resolved after this record is pushed.
+- 2026-12-22 19:52 UTC - Round 3: processed review 6467387553 by `coderabbitai[bot]` (submitted 2026-12-22 19:50 UTC). Its one finding, F11, is fixed in a commit that is not pushed yet; the reply is pending.
 
 ## Completion Rules
 
