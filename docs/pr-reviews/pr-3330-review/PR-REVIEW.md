@@ -105,13 +105,14 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the note in `docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md` against question 9 and the summary of recommendations of `docs/issues/open/3329-bep-21-partial-seeds/ISSUE.md`.
 - Resolution reference: docs(issues): address review round 2 of the BEP 21 spec move
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3330#issuecomment-7963918876
 
 ## Processing Log
 
 - 2026-12-22 18:45 UTC - Started audit. Recorded round 1 (F1 to F3) from da2ce7 review 6466347053, which approved the first head ("docs(issues): [#3329] move the BEP 21 partial seeds spec to open") and ACKed it. The maintainer has said in the session that minor findings and nits are fixed at once rather than in a later edit, so the three are fixed now. The threads are `OPEN` and the reply URLs are `NA` until the push and the replies. A review from `claude[bot]` (6465755421) only says that fork pull requests are not reviewed automatically; that login is not a listed reviewer, so it was not processed. CodeRabbit posted only a rate-limit notice.
 - 2026-12-22 18:50 UTC - Pushed round 1 ("docs(pr-reviews): record the findings of review round 1 of PR 3330"), then replied on the three threads and resolved them; a GraphQL listing afterwards shows no unresolved thread. Recorded the reply URLs and the thread states. The ACK of da2ce7 on the first head is now stale.
 - 2026-12-22 18:58 UTC - Round 2: CodeRabbit review 6466487734 on the round 1 findings head ("docs(pr-reviews): record the findings of review round 1 of PR 3330"): one finding in the review body (F4), on the text F3 changed. Fixed in the #3205 specification. The finding has no thread; the reply URL is `NA` until the push and the reply.
+- 2026-12-22 19:05 UTC - Pushed round 2 ("docs(pr-reviews): record the findings of review round 2 of PR 3330"), then answered F4, which has no thread, with a pull request comment. Recorded the reply URL. A GraphQL listing shows no unresolved thread.
 
 ## Completion Rules
 
