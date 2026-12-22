@@ -52,15 +52,15 @@ Round 1, on the head `docs(issues): [#1166] record the ADR in the specification 
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3331-f1 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3331-f2 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3331-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3331-f4 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
-| F5 | review-finding:pr-3331-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3331-f6 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3331-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F8 | review-finding:pr-3331-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F9 | review-finding:pr-3331-f9 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3331-f1 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3331-f2 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3331-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3331-f4 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3331-f5 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3331-f6 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3331-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3331-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3331-f9 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -75,7 +75,7 @@ Round 1, on the head `docs(issues): [#1166] record the ADR in the specification 
 - Current-tree verification: `grep -n 'connection_id_errors_total' docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md` finds rule 3.
 - Resolution reference: docs(adrs): [#1166] fix eight findings of review round 1 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5023352133
 
 ### F2 - No level for the access lines of an authenticated request that fails inside the tracker
 
@@ -88,7 +88,7 @@ Round 1, on the head `docs(issues): [#1166] record the ADR in the specification 
 - Current-tree verification: `grep -n 'When the tracker failed they stay' docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md` finds rule 5.
 - Resolution reference: docs(adrs): [#1166] fix eight findings of review round 1 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5023352517
 
 ### F3 - The answers to the open proposals need a record
 
@@ -101,7 +101,7 @@ Round 1, on the head `docs(issues): [#1166] record the ADR in the specification 
 - Current-tree verification: `grep -c 'on three points of the ADR' docs/issues/open/1166-review-tracing-levels/ISSUE.md` prints 3.
 - Resolution reference: docs(adrs): [#1166] record the maintainer's three answers about the ADR
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5023352889
 
 ### F4 - Row U10 describes the code before a later change
 
@@ -114,7 +114,7 @@ Round 1, on the head `docs(issues): [#1166] record the ADR in the specification 
 - Current-tree verification: `grep -n '20261215114822' docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md` finds row U10.
 - Resolution reference: docs(adrs): [#1166] fix eight findings of review round 1 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5023353206
 
 ### F5 - The `WARN` lines of the key stores are missing
 
@@ -127,7 +127,7 @@ Round 1, on the head `docs(issues): [#1166] record the ADR in the specification 
 - Current-tree verification: `grep -n '^| A5 ' docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md docs/issues/open/1166-review-tracing-levels/ISSUE.md` finds both rows.
 - Resolution reference: docs(adrs): [#1166] fix eight findings of review round 1 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5023353587
 
 ### F6 - The `ERROR` line of row C3 has no request id
 
@@ -140,7 +140,7 @@ Round 1, on the head `docs(issues): [#1166] record the ADR in the specification 
 - Current-tree verification: `grep -n 'gains the request id' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` finds the scope item.
 - Resolution reference: docs(adrs): [#1166] fix eight findings of review round 1 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5023353951
 
 ### F7 - Not every refusal tells the client the reason
 
@@ -153,7 +153,7 @@ Round 1, on the head `docs(issues): [#1166] record the ADR in the specification 
 - Current-tree verification: `grep -n 'refusals are silent' docs/logging.md docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md` finds both.
 - Resolution reference: docs(adrs): [#1166] fix eight findings of review round 1 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5023354282
 
 ### F8 - The metrics do not count most refusals
 
@@ -166,7 +166,7 @@ Round 1, on the head `docs(issues): [#1166] record the ADR in the specification 
 - Current-tree verification: `grep -n 'only UDP has a counter today' docs/logging.md` finds it.
 - Resolution reference: docs(adrs): [#1166] fix eight findings of review round 1 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5023354694
 
 ### F9 - The author ticked the acceptance criteria
 
@@ -179,4 +179,4 @@ Round 1, on the head `docs(issues): [#1166] record the ADR in the specification 
 - Current-tree verification: `grep -c 'Verified by da2ce7' docs/issues/open/1166-review-tracing-levels/ISSUE.md` prints 6.
 - Resolution reference: docs(adrs): [#1166] fix eight findings of review round 1 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5023355058
