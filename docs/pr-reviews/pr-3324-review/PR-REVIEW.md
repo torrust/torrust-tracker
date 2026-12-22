@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review has no inline thread. F2 to F4 come from the inline threads of review 6464660364 by `da2ce7`, an approval at the head it reviewed. Its body has one more suggestion, for after the merge: point the issue bodies to the specifications in `open/`. It asks for no change in this pull request. F5 comes from the inline thread of review 6465288664 by `coderabbitai[bot]`, and F6 and F7 from its body. F8 comes from the inline thread of review 6465530089 by `coderabbitai[bot]`, and F9 and F10 from its body. F8 and F10 correct the rule added for F5.
+F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review has no inline thread. F2 to F4 come from the inline threads of review 6464660364 by `da2ce7`, an approval at the head it reviewed. Its body has one more suggestion, for after the merge: point the issue bodies to the specifications in `open/`. It asks for no change in this pull request. F5 comes from the inline thread of review 6465288664 by `coderabbitai[bot]`, and F6 and F7 from its body. F8 comes from the inline thread of review 6465530089 by `coderabbitai[bot]`, and F9 and F10 from its body. F8 and F10 correct the rule added for F5. F11 to F15 come from the inline threads of review 6466304061 by `da2ce7`, an approval at the head it reviewed, and F16 and F17 from its body.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -60,6 +60,13 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 | F8 | review-finding:pr-3324-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3324-f9 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F10 | review-finding:pr-3324-f10 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F11 | review-finding:pr-3324-f11 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3324-f12 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3324-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3324-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3324-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3324-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F17 | review-finding:pr-3324-f17 | da2ce7 | Suggestion | documentation | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -193,6 +200,97 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-7961998100
 
+### F11 - The interim rule does not say what happens to the old rule's conditions
+
+- PR number: 3324
+- Source review ID: 6466304061
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5022146581
+- Concern: The existing rule allows a public pull request as disclosure only when the maintainers judge the added risk negligible and the reporter agrees. Q4 mentions neither, so a maintainer cannot tell whether the reporter must agree first.
+- Solution: Asked the maintainer, who decided on 2026-12-22 in the authoring session: for an exploitable finding under Q4 the decision for the case replaces the risk judgment, and the reporter is told beforehand and can object, but need not agree. The specification records it and T3 writes the rule this way.
+- Current-tree verification: Read the paragraph after the Q4 table in the SI-2 specification and lines 84 to 90 of `docs/security/vulnerability-remediation.md`.
+- Resolution reference: docs(issues): say which conditions of the old rule apply with Q4 in SI-2
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5022292858
+
+### F12 - Two rare outcomes of the SI-1 experiment have no instruction
+
+- PR number: 3324
+- Source review ID: 6466304061
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5022146590
+- Concern: Nothing says to stop when E1 shows no button without rulesets. When no bypass works and 87085 blocks only together with other rulesets, E8 is not read, although option D needs it.
+- Solution: T2 stops after such an E1 and T3 records E3 to E8 as not needed. E8 is read when 87085 blocks alone or together with other rulesets, with those rulesets active, and its row says the same.
+- Current-tree verification: Read the E8 row, the paragraph after the scenario table and the T2 and T3 rows of the SI-1 specification.
+- Resolution reference: docs(issues): cover a failing E1 and a joint block of 87085 in SI-1
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5022293215
+
+### F13 - AC2 of SI-1 says "no tested configuration" when only the bypasses fail
+
+- PR number: 3324
+- Source review ID: 6466304061
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5022146599
+- Concern: The configuration without rulesets may allow the merge, so the phrase is too wide.
+- Solution: AC2 says that no tested bypass allows it.
+- Current-tree verification: Read AC2 in the SI-1 specification.
+- Resolution reference: docs(issues): narrow AC2 of SI-1 to the tested bypasses
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5022293631
+
+### F14 - No task owns the ADR that Q4 may need
+
+- PR number: 3324
+- Source review ID: 6466304061
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5022146608
+- Concern: Q4 changes the disclosure rule and was chosen over an alternative, but the specification names no ADR and no task for it.
+- Solution: The section on architectural decisions names the ADR, and T3 and its commit point own it.
+- Current-tree verification: Read the section on architectural decisions, the T3 row and its commit point in the SI-2 specification.
+- Resolution reference: docs(issues): plan the ADR for the Q4 rule change in T3 of SI-2
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5022294065
+
+### F15 - The verification of F4 is overtaken by later log entries
+
+- PR number: 3324
+- Source review ID: 6466304061
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5022146618
+- Concern: The entry that says where the instruction was given is no longer the last one in either specification.
+- Solution: The verification names the entry of 17:05 UTC.
+- Current-tree verification: Read the entry of F4 in this record.
+- Resolution reference: docs(pr-reviews): name the log entry in finding F4 of PR 3324
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5022294467
+
+### F16 - Two sentences of the description are out of date
+
+- PR number: 3324
+- Source review ID: 6466304061
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6466304061
+- Concern: The description calls the commit that records Q4 the last one, and says that E7 and E8 choose only among the modes of E5 and E6. The merge commit copies this text.
+- Solution: Edited the description before any other change of this round, so it needed no push.
+- Current-tree verification: Read the description with `gh-bot api repos/torrust/torrust-tracker/pulls/3324 --jq .body`.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-7963523008
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-7963523008
+
+### F17 - One line on #3323 could state the Q4 decision
+
+- PR number: 3324
+- Source review ID: 6466304061
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6466304061
+- Concern: The maintainer's `ACK` does not mention Q4, so nothing on GitHub states the decision in the maintainer's words.
+- Solution: No comment was posted. The description of #3323 states the decision with its date, the specification is its source, and a comment by the maintainer is the maintainer's to write. The maintainer was told of the suggestion.
+- Current-tree verification: Read the description of #3323 with `gh-bot api repos/torrust/torrust-tracker/issues/3323 --jq .body`.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-7963523008
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-7963523008
+
 ## Processing Log
 
 - 2026-12-22 16:36 UTC - Fixed F1 in a signed commit.
@@ -211,6 +309,11 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - 2026-12-22 18:04 UTC - Pushed the fixes.
 - 2026-12-22 18:04 UTC - Replied to F8 on its thread, and to F9 and F10 in the pull request conversation.
 - 2026-12-22 18:04 UTC - Resolved the thread of F8.
+- 2026-12-22 18:41 UTC - Edited the pull request description for F16.
+- 2026-12-22 18:49 UTC - Fixed F11 to F15 in five signed commits, after the maintainer chose in the authoring session to fix them in this pull request and answered the question of F11.
+- 2026-12-22 18:52 UTC - Pushed the fixes. The push makes the `ACK` comments of the maintainer and of da2ce7 on the previous head stale.
+- 2026-12-22 18:52 UTC - Replied to F11 to F15 on their threads, and to F16 and F17 in the pull request conversation.
+- 2026-12-22 18:52 UTC - Resolved the five threads.
 
 ## Completion Rules
 
