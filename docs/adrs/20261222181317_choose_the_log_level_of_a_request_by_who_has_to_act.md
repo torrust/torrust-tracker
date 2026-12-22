@@ -239,8 +239,8 @@ failure, so it stays as it is. It makes `debug` verbose on a busy tracker. *Alte
 - Positive: `level == "ERROR"` becomes a query, or an alert, an operator can use.
 - Negative: until the counters exist, the default configuration does not show why requests are
   refused. The client is told the reason when the reply is an error. Some refusals are silent: a
-  scrape of a torrent that is not whitelisted succeeds with zeroed data, and a discarded or banned
-  packet gets no reply. After issue #3295 an invalid connection id gets none either, under `strict`
+  scrape of a torrent that is not whitelisted, and on a private tracker an HTTP scrape without a valid
+  key, succeed with zeroed data, and a discarded or banned packet gets no reply. After issue #3295 an invalid connection id gets none either, under `strict`
   validation.
 - Negative: `trace_filter` is one level for the whole process, so reading refusals also turns on
   every other `DEBUG` line.

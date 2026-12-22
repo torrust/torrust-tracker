@@ -349,9 +349,9 @@ them for 4.0.0. Each of its pull requests adds the lines it moves to
 ### See why a request was refused
 
 When the reply is an error, it tells the client the reason. Some refusals are silent: a scrape of a
-torrent that is not whitelisted succeeds with zeroed data, and a UDP packet that is discarded or comes
-from a banned address gets no reply. To see the reason on the server, set the threshold to `debug` and
-restart the tracker:
+torrent that is not whitelisted succeeds with zeroed data, and so does an HTTP scrape without a valid
+key on a private tracker; a UDP packet that is discarded or comes from a banned address gets no reply.
+To see the reason on the server, set the threshold to `debug` and restart the tracker:
 
 ```toml
 [logging]
@@ -367,6 +367,10 @@ grep -F '<value>' tracker.log | jq -c .
 
 The command does not filter by level: today many refusals are at `WARN` or `ERROR`, and in the target
 state a refused request of an authenticated REST API caller stays at `INFO`.
+
+Two cases need more. A UDP packet that is discarded because its source port is `0` shows only at
+`trace`. The HTTP scrape without a valid key has no line at any level today; the draft EPIC adds one
+at `DEBUG`.
 
 `trace_filter` is one level for the whole process, so `debug` turns on every other `DEBUG` line too.
 On a busy tracker that is a large volume: go back to `info` when you have finished.
