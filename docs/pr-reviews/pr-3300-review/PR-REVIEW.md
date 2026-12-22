@@ -36,15 +36,19 @@ deliver findings through GitHub and have no repository-artifact obligation.
   original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
   for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
   approval to decline the follow-up work.
-- When the current identity cannot resolve a thread (`viewerCanResolve` is `false`), keep the
-  disposition established from the current tree and record `Thread state=OPEN`. The reviewer or PR
-  author resolves it; permission says nothing about whether the concern was fixed.
+- Read `isResolved` first: a resolved thread is never `OPEN`. GitHub also returns
+  `viewerCanResolve=false` for a thread that is already resolved, so consult `viewerCanResolve` only
+  while `isResolved` is `false`.
+- When the current identity cannot resolve an unresolved thread (`isResolved` and `viewerCanResolve`
+  are both `false`), keep the disposition established from the current tree and record
+  `Thread state=OPEN`. The reviewer or PR author resolves it; permission says nothing about whether
+  the concern was fixed.
 
 ## Findings
 
 F1 comes from the body of CodeRabbit's review 6358951603, which has no inline thread. F2 to F13 come from
 the inline threads of da2ce7's approving review 6388671482, and F14 to F17 from those of the approving
-review 6466316988.
+review 6466316988. F18 comes from the inline thread of CodeRabbit's review 6467737956.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -65,6 +69,7 @@ review 6466316988.
 | F15 | review-finding:pr-3300-f15 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3300-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3300-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3300-f18 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -289,6 +294,19 @@ review 6466316988.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5023229975
 
+### F18 - The audit's thread-state rule does not check `isResolved`
+
+- PR number: 3300
+- Source review ID: 6467737956
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5023323247
+- Concern: GitHub returns `viewerCanResolve=false` for resolved threads too, so the rule copied into this record could mark a resolved thread `OPEN`.
+- Solution: Replaced the Status Values and Completion Rules text of this record with the current template text, which reads `isResolved` first. The template and the `process-pr-review` skill already had this rule on `develop`, so they need no change.
+- Current-tree verification: Compared both sections with `docs/templates/PR-REVIEW-TEMPLATE.md`: the rules are the same.
+- Resolution reference: docs(pr-reviews): [#3192] use the current template rules in the PR 3300 audit
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-5023323247
+
 ## Processing Log
 
 - 2026-12-15 19:53 UTC - Started audit. Verified F1 against the current tree and fixed it locally. The `claude[bot]` review 6356467707 only says that automated review is disabled for forks; it has no finding.
@@ -297,6 +315,7 @@ review 6466316988.
 - 2026-12-22 18:04 UTC - Pushed the round 2 commits, corrected the PR description, replied to F2 to F13 on their threads and resolved the 12 threads.
 - 2026-12-22 20:02 UTC - Round 3: da2ce7's approving review 6466316988 has 4 inline findings (F14 to F17). F14 and F15 waited for the maintainer's decision on the `AGENTS.md` wording, given in the implementation session on 2026-12-22. All four are fixed locally.
 - 2026-12-22 20:07 UTC - Pushed the round 3 commits, corrected the PR description, replied to F14 to F17 on their threads and resolved the 4 threads.
+- 2026-12-22 20:17 UTC - Round 4: CodeRabbit's review 6467737956 has 1 inline finding (F18), valid: this record was created before the template changed on `develop`. Fixed locally.
 
 ## Completion Rules
 
@@ -307,9 +326,10 @@ review 6466316988.
   duplicate, superseded, or no-change in-PR thread, reply exactly
   `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
   `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
-  approval to decline the follow-up work. When the current identity cannot resolve a thread
-  (`viewerCanResolve` is `false`), still reply, keep the disposition established from the current
-  tree, and record `Thread state=OPEN`; the reviewer or PR author resolves it.
+  approval to decline the follow-up work. When the current identity cannot resolve an
+  unresolved thread (`isResolved` and `viewerCanResolve` are both `false`), still reply, keep the
+  disposition established from the current tree, and record `Thread state=OPEN`; the reviewer or PR
+  author resolves it.
 - A consolidated PR conversation response may cover multiple review rounds only when it names
   every review ID and every finding ID with its disposition and resolution reference. Record its
   durable URL in each related row.
