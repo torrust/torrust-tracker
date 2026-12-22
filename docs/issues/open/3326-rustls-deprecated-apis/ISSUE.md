@@ -9,7 +9,7 @@ github-issue: 3326
 spec-path: docs/issues/open/3326-rustls-deprecated-apis/ISSUE.md
 branch: "3326-rustls-deprecated-apis"
 related-pr: null
-last-updated-utc: "2026-12-22 18:35"
+last-updated-utc: "2026-12-22 18:57"
 semantic-links:
   skill-links:
     - create-issue
@@ -183,6 +183,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   CPU, neither measured. He answered "Keep the update" on 2026-12-22, in the chat of his working
   session with Claude Code. The chat has no public URL. Setting the group order in first-party
   code stays with finding 02.
+- 2026-12-22 18:57 UTC - Claude Code (Claude Fable 5.2) - Correction to the entry of 18:35: not every such client
+  pays the extra round trip in TLS 1.3, only one that sent no key share for `secp384r1`, as
+  [Risks and Trade-offs](#risks-and-trade-offs) says. The maintainer was told that the move
+  "can cost" an extra round trip.
 
 ## Acceptance Criteria
 
