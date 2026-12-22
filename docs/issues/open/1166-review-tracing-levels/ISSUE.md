@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
 related-pr: 3262
-last-updated-utc: "2026-12-22 16:54"
+last-updated-utc: "2026-12-22 18:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -29,6 +29,7 @@ semantic-links:
     - docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md
     - docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md
     - docs/issues/drafts/inbound-rejection-counter/ISSUE.md
+    - docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md
     - docs/logging.md
     - packages/udp-server/src/handlers/error.rs
     - packages/tracker-core/src/whitelist/authorization.rs
@@ -522,10 +523,11 @@ Set by decision 8. In this order:
 
 - Related ADRs: the four linked in [How the options fit](#how-the-options-fit-the-existing-decisions),
   and the explicit-identifier ADR for tests.
-- ADR to create: "Log a refused request by its cause: client-caused refusals are counted and logged
-  at debug" (working title), root placement in `docs/adrs/` because it binds four server packages
+- ADR created: [`20261222181317`](../../../adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md), "Choose the Log Level of a Request by Who Has to
+  Act" (the working title was "Log a refused request by its cause: client-caused refusals are counted
+  and logged at debug"; the decisions also cover access lines and failures), root placement in `docs/adrs/` because it binds four server packages
   and `tracker-core`.
-- ADR to amend: `20261125175726`, one sentence of rule 7.
+- ADR amended: `20261125175726`, one sentence of rule 7.
 
 ## Design and Ownership Review
 
@@ -552,8 +554,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1 | DONE | Write this specification | Inventory read at `8d788161f`; spec-only pull request 3262 |
 | T2 | DONE | Maintainer answers the open questions | Answered on 2026-12-14; recorded in [Maintainer Decisions](#maintainer-decisions-2026-12-14) and Decision History, with the A9 entry in EPIC #2411, in one pull request |
 | T3 | DONE | Run the inventory check (M1) | Run on 2026-12-14: [manual-verification-evidence.md](manual-verification-evidence.md). Nine rows confirmed, none wrong, one row added (C5). Rows that need a fault or a load were not run |
-| T4 | IN_PROGRESS | Draft the EPIC and its sub-issues | Drafted on 2026-12-14, waiting for the maintainer's review: the draft EPIC [`request-log-levels`](../../drafts/request-log-levels/EPIC.md) with eight sub-issue drafts beside it (`request-log-levels-si-1` to `si-8`): the whitelist refusal in `tracker-core` (U4, H2); the UDP error handler (U1 to U3); the UDP per-request warnings and the failed-send counter (U7, U8); the access lines of the HTTP tracker and the health check API (H1, H4, H5, C1, C2, C5); the REST API (A1 to A4); the refusal counters; the request metrics of the three HTTP services; the close-out. The EPIC has seven open questions for the maintainer. On 2026-12-15 he answered the first: the counters are split out, so the EPIC has six sub-issues (levels only, `si-1` to `si-6`) and the two metric drafts are follow-ups (`request-refusal-counters`, `http-request-metrics`). Depends on T3 |
-| T5 | TODO | Write the ADR | The ADR file, its index row, the amended sentence in `20261125175726`, the `docs/logging.md` section; `linter all`. Reviewed together with the drafts of T4. Verified by reading each rule against the inventory rows. Depends on T4 |
+| T4 | DONE | Draft the EPIC and its sub-issues | Drafted on 2026-12-14, waiting for the maintainer's review: the draft EPIC [`request-log-levels`](../../drafts/request-log-levels/EPIC.md) with eight sub-issue drafts beside it (`request-log-levels-si-1` to `si-8`): the whitelist refusal in `tracker-core` (U4, H2); the UDP error handler (U1 to U3); the UDP per-request warnings and the failed-send counter (U7, U8); the access lines of the HTTP tracker and the health check API (H1, H4, H5, C1, C2, C5); the REST API (A1 to A4); the refusal counters; the request metrics of the three HTTP services; the close-out. The EPIC has seven open questions for the maintainer. On 2026-12-15 he answered the first: the counters are split out, so the EPIC has six sub-issues (levels only, `si-1` to `si-6`) and the two metric drafts are follow-ups (`request-refusal-counters`, `http-request-metrics`). On 2026-12-22 a third follow-up was added (`repeated-request-timeout-warning`), and pull request 3276 merged the drafts. Depends on T3 |
+| T5 | DONE | Write the ADR | The ADR file, its index row, the amended sentence in `20261125175726`, the `docs/logging.md` section; `linter all`. Reviewed together with the drafts of T4. Verified by reading each rule against the inventory rows. Depends on T4 |
 | T6 | TODO | Tell the owners of the documents that defer | A line to the session or the specification of #3205, #1448 and the `inbound-rejection-counter` draft. Depends on T5 |
 
 Strategy: progressive, because each step needs the maintainer's word on the one before it (the
@@ -580,7 +582,7 @@ decision, then the ADR text, then the follow-up scopes).
 - [x] Spec-only PR merged into `develop` before the ADR (pull request 3262, 2026-12-14)
 - [x] Open questions answered and recorded
 - [x] Inventory checked on a running tracker (M1)
-- [ ] EPIC and sub-issue specifications drafted
+- [x] EPIC and sub-issue specifications drafted (pull request 3276, merged on 2026-12-22)
 - [ ] ADR written and merged
 - [ ] Automatic verification completed (`linter all`)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -606,18 +608,19 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6) - Review round 6 of pull request 3276 (da2ce7, finding F19) corrected row H5: a request over the handler timeout has no `response` line, because the timeout layer is outside the trace layer. Read in the code, not run. The drafts SI-1 to SI-5 now carry the `fix-bug` sections that this specification promises (finding F23). - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 - 2026-12-22 16:51 UTC - Claude Code (Claude Opus 5.6) - The maintainer pointed out that many timeouts in a short time can be a malfunction and not only load, and decided that detecting it is a future improvement that must not hold back 4.0.0. Recorded in the Decision History; new draft. - `docs/issues/drafts/repeated-request-timeout-warning/ISSUE.md`
 - 2026-12-22 16:54 UTC - Claude Code (Claude Opus 5.6) - Recorded that the maintainer confirmed three points of review round 6 of pull request 3276 (Decision History). The entry of 16:21 did not say that the row about EPIC #2387 in "Documents that defer to this issue" also changed on 2026-12-22: the level table of `docs/logging.md` is on `develop` (finding F37 of review round 7).
+- 2026-12-22 18:13 UTC - Claude Code (Claude Opus 5.6) - Pull request 3276 was merged (18:10 UTC), so T4 is done. Wrote the ADR (T5) with its index row, the amended sentence in `20261125175726`, the section "Levels of request lines" in `docs/logging.md` and a pointer in the skill `structured-runtime-logging`. Two points the decisions did not settle are proposed in the ADR for the maintainer to review: a failure inside the tracker keeps one `ERROR` line per request even when it repeats (rule 8), and the `Handling Packets` line keeps the raw packet at `DEBUG` (the question SI-3 left to the ADR). AC8 was done on 2026-12-14 and is now ticked. AC3 waits for scenario M2, and T6 for the merge of the ADR. - `docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md`
 
 ## Acceptance Criteria
 
 - [x] AC1: The maintainer's answer to each open question is recorded in Decision History with its date.
-- [ ] AC2: A root ADR states, for a request refused because of the client, for a failure inside the tracker and for an expected state, at which level each of the four servers logs it and whether it logs it at all; each rule names its reason and the alternatives of this specification it rejects.
+- [x] AC2: A root ADR states, for a request refused because of the client, for a failure inside the tracker and for an expected state, at which level each of the four servers logs it and whether it logs it at all; each rule names its reason and the alternatives of this specification it rejects.
 - [ ] AC3: Every row of the inventory (U1 to U11, H1 to H5, A1 to A4, C1 to C5) is either changed by a rule of the ADR, kept by a rule of the ADR, or named in the ADR as outside it.
-- [ ] AC4: Rule 7 of ADR `20261125175726` no longer defers to issue #1166: its sentence links the new ADR, with an amendment entry.
-- [ ] AC5: `docs/logging.md` says what each level means for a request and how to see the line of a refused request.
-- [ ] AC6: A draft EPIC exists with a draft sub-issue for each code change the decisions ask for, with the tests each one changes, and each missing metric has a draft that owns it: since the decision of 2026-12-15, the follow-up drafts `request-refusal-counters` and `http-request-metrics`.
+- [x] AC4: Rule 7 of ADR `20261125175726` no longer defers to issue #1166: its sentence links the new ADR, with an amendment entry.
+- [x] AC5: `docs/logging.md` says what each level means for a request and how to see the line of a refused request.
+- [x] AC6: A draft EPIC exists with a draft sub-issue for each code change the decisions ask for, with the tests each one changes, and each missing metric has a draft that owns it: since the decision of 2026-12-15, the follow-up drafts `request-refusal-counters` and `http-request-metrics`.
 - [ ] AC7: The owners of #3205, #1448 and the `inbound-rejection-counter` draft were told the decision, and the progress log records it.
-- [ ] AC8: EPIC #2411 has an inventory entry for log flooding.
-- [ ] AC9: The ADR lists every metric that is still missing for a line it moves out of the default output.
+- [x] AC8: EPIC #2411 has an inventory entry for log flooding.
+- [x] AC9: The ADR lists every metric that is still missing for a line it moves out of the default output.
 - [ ] `linter all` exits with code `0`
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
@@ -664,14 +667,14 @@ whitelisted, an invalid announce event) and print the replies.
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
 | AC1 | DONE | [Maintainer Decisions](#maintainer-decisions-2026-12-14); Decision History row of 2026-12-14 |
-| AC2 | TODO | |
+| AC2 | DONE | Rules 1 to 8 of the ADR, each with its reason and rejected alternatives |
 | AC3 | TODO | |
-| AC4 | TODO | |
-| AC5 | TODO | |
-| AC6 | TODO | |
+| AC4 | DONE | Rule 7 and the Amendments section of `20261125175726` |
+| AC5 | DONE | "Levels of request lines" in `docs/logging.md` |
+| AC6 | DONE | Pull request 3276: the draft EPIC `request-log-levels`, its six sub-issue drafts and the follow-up drafts |
 | AC7 | TODO | |
 | AC8 | DONE | Row A9 of `docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md` |
-| AC9 | TODO | |
+| AC9 | DONE | Table of rule 9 of the ADR |
 
 ## Risks and Trade-offs
 
