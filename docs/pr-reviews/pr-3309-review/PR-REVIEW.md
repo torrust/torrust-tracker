@@ -59,15 +59,15 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 | F5 | review-finding:pr-3309-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3309-f6 | coderabbitai[bot] | Minor | correctness | RE_RAISE_OF:F1 | FIXED | RESOLVED |
 | F7 | review-finding:pr-3309-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F8 | review-finding:pr-3309-f8 | da2ce7 | Major | testing | ORIGINAL | FIXED | OPEN |
-| F9 | review-finding:pr-3309-f9 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F10 | review-finding:pr-3309-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F11 | review-finding:pr-3309-f11 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F12 | review-finding:pr-3309-f12 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F13 | review-finding:pr-3309-f13 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F14 | review-finding:pr-3309-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F15 | review-finding:pr-3309-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F16 | review-finding:pr-3309-f16 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3309-f8 | da2ce7 | Major | testing | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3309-f9 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3309-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3309-f11 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3309-f12 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3309-f13 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3309-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3309-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3309-f16 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -173,7 +173,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: Searched `src/` for `with_default`: the only call is inside the helper. Read V5: misses only without the lock.
 - Resolution reference: test(logging): [#3303] take the subscriber lock in every test that installs one
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5022640126
 
 ### F9 - The recorded maximum of missing records is wrong
 
@@ -186,7 +186,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: Compared the range in V3 with `evidence/red-proof-without-lock.txt`.
 - Resolution reference: docs(issues): [#3303] record the rerun proof and narrow the claims
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5022640801
 
 ### F10 - The repeated runs do not prove the fix
 
@@ -199,7 +199,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: Read AC3 in ISSUE.md and V4 in the evidence.
 - Resolution reference: docs(issues): [#3303] record the rerun proof and narrow the claims
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5022641477
 
 ### F11 - V3 and V4 do not name the code they ran on
 
@@ -212,7 +212,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: Read the V3 and V4 sections of the evidence file.
 - Resolution reference: docs(issues): [#3303] record the rerun proof and narrow the claims
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5022642202
 
 ### F12 - The parent EPIC has no row for this issue
 
@@ -225,7 +225,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: Read the Subissues table of `docs/issues/open/2392-test-isolation/EPIC.md`.
 - Resolution reference: docs(issues): [#3303] record the rerun proof and narrow the claims
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5022642876
 
 ### F13 - Two reviews are both called round 3
 
@@ -238,7 +238,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: Read the introduction of the Findings section.
 - Resolution reference: docs(pr-reviews): [#3303] record review 6389155226 of PR 3309
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5022643569
 
 ### F14 - Two log entries do not follow the append-after-the-event rule
 
@@ -251,7 +251,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: Read the last entries of the processing log.
 - Resolution reference: docs(pr-reviews): [#3303] record review 6389155226 of PR 3309
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5022644246
 
 ### F15 - The specification still describes the plan before the change
 
@@ -264,7 +264,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: Read those parts of ISSUE.md and the evidence frontmatter.
 - Resolution reference: docs(issues): [#3303] record the rerun proof and narrow the claims
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5022644958
 
 ### F16 - The new test has no Arrange, Act and Assert comments
 
@@ -277,7 +277,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: Read the stress test in `src/bootstrap/logging.rs`.
 - Resolution reference: test(logging): [#3303] take the subscriber lock in every test that installs one
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5022645562
 
 ## Processing Log
 
@@ -294,6 +294,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - 2026-12-15 22:52 UTC - Pushed the fix, replied on the thread and resolved it.
 - 2026-12-22 19:12 UTC - Review 6389155226 (`da2ce7`, changes requested): nine findings, F8 to F16, all valid and fixed before replying.
 - 2026-12-22 19:12 UTC - Correction (F14): the entry stamped 22:06 was committed at 22:04:58, before its own stamp, and the 22:17 entry was edited after it was pushed to add the reply posted at 22:20:34. From here on a later event gets a new entry.
+- 2026-12-22 19:20 UTC - Pushed the fixes for review 6389155226, replied on the nine threads and resolved them.
 
 ## Completion Rules
 
