@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3326-rustls-deprecated-apis/ISSUE.md
-last-updated-utc: "2026-12-22 17:30"
+last-updated-utc: "2026-12-22 19:08"
 ---
 
 # Manual Verification Evidence
@@ -13,7 +13,7 @@ issue #3326, and that an HTTPS announce still works.
 
 ## Environment and Prerequisites
 
-- Date and time (UTC): 2026-12-22, 16:53 (V1 and V2) and 17:29 (V3).
+- Date and time (UTC): 2026-12-22, 16:53 (V1 and V2), 17:29 (V3) and 18:54 (V4).
 - Artifacts under test: two debug builds of the `torrust-tracker` binary (`cargo build --bin
   torrust-tracker`, stable Rust toolchain, `rustc 1.100.1`), from the branch of this issue:
   - `tracker-0.23.47`: the tree of the commit "test(axum-server): [#3326] use aws-lc-rs as the rustls
@@ -68,7 +68,8 @@ seconds of `/proc/uptime`, which is monotonic; the script also prints which bina
 and which process listens on the HTTPS port.
 
 V1 and V2 ran the first version of the script, which makes three handshakes and one announce. V3
-ran the current version, which adds probes P5 to P7 and the count of `ClientHello` messages:
+ran the second version, which adds probes P5 to P7 and the count of `ClientHello` messages. V4 ran
+the current version, which also has time limits and stops on a failure. The probes are:
 
 - P1: the client offers `X25519` first and `X25519MLKEM768` second.
 - P2: the client offers `X25519` only.
@@ -292,6 +293,108 @@ hybrid group first, then `secp384r1`, then `X25519`. In TLS 1.3 the clients of P
 extra round trip that they did not pay before. Some wall-clock times of the 0.23.49 run are out of
 order; the uptime values, which are monotonic, are in order.
 
+### V4 - The same probes with the current version of the script
+
+- Goal: repeat V3 with the version of the script that the review of pull request #3327 hardened,
+  and keep a transcript whose two clocks agree.
+- Initial state: no tracker running; the three ports free (`ss -ltnH`). The same two binaries,
+  configuration and ports as V1 to V3.
+- Status: `DONE`
+
+#### Steps Performed
+
+1. `probe-tls-handshake.sh <scratch>/tracker-0.23.47 <scratch>/tracker.toml <repo>/packages/axum-rest-api-server/tests/fixtures/https-health-check-cert.pem 27582 27584`
+2. `probe-tls-handshake.sh <scratch>/tracker-0.23.49 <scratch>/tracker.toml <repo>/packages/axum-rest-api-server/tests/fixtures/https-health-check-cert.pem 27582 27584`
+
+#### Observed Result
+
+`rustls` 0.23.47:
+
+```text
+== tracker-0.23.47 started 18:54:59.312, uptime 39271.22 s
+   pid 2185414 runs tracker-0.23.47
+   listener on 27582: pid=2185414
+-- P1 classical first, hybrid offered (18:54:59.661, uptime 39271.57 s): openssl s_client -connect 127.0.0.1:27582 -CAfile <repo>/packages/axum-rest-api-server/tests/fixtures/https-health-check-cert.pem -tls1_3 -groups X25519:X25519MLKEM768
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Peer Temp Key: X25519, 253 bits
+Verify return code: 0 (ok)
+ClientHello messages sent: 1
+-- P2 classical only (18:54:59.684, uptime 39271.59 s): openssl s_client -connect 127.0.0.1:27582 -CAfile <repo>/packages/axum-rest-api-server/tests/fixtures/https-health-check-cert.pem -tls1_3 -groups X25519
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Peer Temp Key: X25519, 253 bits
+Verify return code: 0 (ok)
+ClientHello messages sent: 1
+-- P3 OpenSSL defaults (18:54:59.702, uptime 39271.61 s): openssl s_client -connect 127.0.0.1:27582 -CAfile <repo>/packages/axum-rest-api-server/tests/fixtures/https-health-check-cert.pem -tls1_3
+Negotiated TLS1.3 group: X25519MLKEM768
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Verify return code: 0 (ok)
+ClientHello messages sent: 1
+-- P5 no hybrid, secp384r1 last (18:54:59.725, uptime 39271.64 s): openssl s_client -connect 127.0.0.1:27582 -CAfile <repo>/packages/axum-rest-api-server/tests/fixtures/https-health-check-cert.pem -tls1_3 -groups X25519:P-256:P-384
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Peer Temp Key: X25519, 253 bits
+Verify return code: 0 (ok)
+ClientHello messages sent: 1
+-- P6 no hybrid, secp384r1 last, TLS 1.2 (18:54:59.742, uptime 39271.65 s): openssl s_client -connect 127.0.0.1:27582 -CAfile <repo>/packages/axum-rest-api-server/tests/fixtures/https-health-check-cert.pem -tls1_2 -groups X25519:P-256:P-384
+New, TLSv1.2, Cipher is ECDHE-RSA-AES256-GCM-SHA384
+Peer Temp Key: X25519, 253 bits
+ClientHello messages sent: 1
+-- P7 no hybrid, no secp384r1 (18:54:59.761, uptime 39271.67 s): openssl s_client -connect 127.0.0.1:27582 -CAfile <repo>/packages/axum-rest-api-server/tests/fixtures/https-health-check-cert.pem -tls1_3 -groups X25519:P-256
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Peer Temp Key: X25519, 253 bits
+Verify return code: 0 (ok)
+ClientHello messages sent: 1
+-- P4 announce (18:54:59.779, uptime 39271.69 s): curl --cacert <ca-cert> https://127.0.0.1:27582/announce?...
+d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e
+http_code=200
+== stopped 18:54:59.844, uptime 39271.75 s
+```
+
+`rustls` 0.23.49:
+
+```text
+== tracker-0.23.49 started 18:54:59.858, uptime 39271.77 s
+   pid 2186200 runs tracker-0.23.49
+   listener on 27582: pid=2186200
+-- P1 classical first, hybrid offered (18:55:00.176, uptime 39272.09 s): openssl s_client -connect 127.0.0.1:27582 -CAfile <repo>/packages/axum-rest-api-server/tests/fixtures/https-health-check-cert.pem -tls1_3 -groups X25519:X25519MLKEM768
+Negotiated TLS1.3 group: X25519MLKEM768
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Verify return code: 0 (ok)
+ClientHello messages sent: 2
+-- P2 classical only (18:55:00.194, uptime 39272.10 s): openssl s_client -connect 127.0.0.1:27582 -CAfile <repo>/packages/axum-rest-api-server/tests/fixtures/https-health-check-cert.pem -tls1_3 -groups X25519
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Peer Temp Key: X25519, 253 bits
+Verify return code: 0 (ok)
+ClientHello messages sent: 1
+-- P3 OpenSSL defaults (18:55:00.210, uptime 39272.12 s): openssl s_client -connect 127.0.0.1:27582 -CAfile <repo>/packages/axum-rest-api-server/tests/fixtures/https-health-check-cert.pem -tls1_3
+Negotiated TLS1.3 group: X25519MLKEM768
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Verify return code: 0 (ok)
+ClientHello messages sent: 1
+-- P5 no hybrid, secp384r1 last (18:55:00.228, uptime 39272.14 s): openssl s_client -connect 127.0.0.1:27582 -CAfile <repo>/packages/axum-rest-api-server/tests/fixtures/https-health-check-cert.pem -tls1_3 -groups X25519:P-256:P-384
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Peer Temp Key: ECDH, secp384r1, 384 bits
+Verify return code: 0 (ok)
+ClientHello messages sent: 2
+-- P6 no hybrid, secp384r1 last, TLS 1.2 (18:55:00.254, uptime 39272.16 s): openssl s_client -connect 127.0.0.1:27582 -CAfile <repo>/packages/axum-rest-api-server/tests/fixtures/https-health-check-cert.pem -tls1_2 -groups X25519:P-256:P-384
+New, TLSv1.2, Cipher is ECDHE-RSA-AES256-GCM-SHA384
+Peer Temp Key: ECDH, secp384r1, 384 bits
+ClientHello messages sent: 1
+-- P7 no hybrid, no secp384r1 (18:55:00.270, uptime 39272.18 s): openssl s_client -connect 127.0.0.1:27582 -CAfile <repo>/packages/axum-rest-api-server/tests/fixtures/https-health-check-cert.pem -tls1_3 -groups X25519:P-256
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Peer Temp Key: X25519, 253 bits
+Verify return code: 0 (ok)
+ClientHello messages sent: 1
+-- P4 announce (18:55:00.286, uptime 39272.20 s): curl --cacert <ca-cert> https://127.0.0.1:27582/announce?...
+d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e
+http_code=200
+== stopped 18:55:00.346, uptime 39272.26 s
+```
+
+#### Conclusion
+
+Met. Every probe gives the group and the `ClientHello` count of the table in V3. In both runs the
+wall clock and the uptime agree within 0.02 s.
+
 ## Failures and Follow-up
 
 - The first runs used the fixed port 27070 and no listener check. Two of them printed wall-clock
@@ -318,4 +421,10 @@ order; the uptime values, which are monotonic, are in order.
   the `TIME-WAIT` state on the HTTPS port and no listener. This may be the cause of the failure in
   the first item of this list; it was not investigated further. The failure runs above used
   separate ports for each run.
-- Not measured: the size and the latency of the handshakes.
+- In the `rustls` 0.23.49 run of V3 the wall clock gains up to 0.81 s on the uptime during the six
+  handshakes and agrees with it again at the announce. The cause is not known. A check on
+  2026-12-22 at 19:06 UTC read both clocks 300 times in a row and they stayed within 0.007 s of
+  each other. V4 repeats the probes with clocks that agree. The output of the run of 17:56 was not
+  kept: the run of V4 overwrote its files.
+- Not measured: the size and the latency of the handshakes, and the server CPU cost of a
+  `secp384r1` key exchange.
