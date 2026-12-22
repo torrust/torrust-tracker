@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md
 branch: "chore/coderabbit-audit-record-scope-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 18:43"
+last-updated-utc: "2026-12-22 18:44"
 semantic-links:
   skill-links:
     - create-issue
@@ -207,7 +207,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Task | Coherent change set | Commit policy |
 | --- | --- | --- |
 | T1 | The skill text. | Commit after `linter all`, GPG-signed. |
-| T2 | The recorded outcome. | Commit with the progress-log entry. |
+| T2 | The evidence of each run in `manual-verification-evidence.md` and, on a failure, the removal of the sentence. | Commit with the progress-log entry on a branch of this issue, never on the pull request under test: the evidence file is outside the issue linked there and could itself fail the check. |
 
 ## Progress Tracking
 
