@@ -191,10 +191,11 @@ Either way it is Rust with unit tests, as engineering policy 3 asks for logic wo
 ### D7: A Specification Closed Without Being Done
 
 A specification can be archived as obsolete, duplicate or not planned. Its criteria were never
-met. Nothing in a specification says so today: the validator accepts six `status` values
+met. No frontmatter field says so today: the validator accepts six `status` values
 (`draft`, `planned`, `in-progress`, `blocked`, `in-review`, `done`) and reports any closed
 specification that is not `done`, and `cleanup-completed-issues` sets `done` on every archive. A
-specification closed as not planned, such as #2846, is `done` with its criteria left open. So the
+specification closed as not planned, such as #2846, says so only in words (a note, its open
+boxes, its table rows) and is `done` with its criteria left open. So the
 rule cannot rest on `status`.
 
 - **(a) Check every archived specification, and mark the criteria (recommended).** The check
@@ -210,7 +211,7 @@ rule cannot rest on `status`.
 A legacy issue that is already done is a second case (`create-issue`, "Legacy Issues"): its
 specification is added to `docs/issues/closed/` with `status: done` in a spec-only pull request
 that says `Closes #N`, and no task review exists for it. The recommendation to start from: the
-check reads it like any other `done` specification, because whoever writes it states that the
+check reads it like any other archived specification, because whoever writes it states that the
 work is done. But the copy is not reviewed against the code, so its author ticks nothing: a tick
 keeps the meaning "verified" (D3 (a)). Each box stays unticked and its list item ends with a second
 marker, `(not verified: <reason>)`, for example `(not verified: legacy issue, closed as done
@@ -405,7 +406,7 @@ None planned.
   merged. Mitigation: the `open-pull-request` step of T4; D1 (b) if that proves too weak.
 - **Section names differ between specifications.** Older templates use other headings. Mitigation:
   the check reads only newly archived specifications, T1 lists the headings it accepts, and a
-  `done` specification with no `Acceptance Criteria` section is a case the T1 table must decide.
+  specification with no `Acceptance Criteria` section is a case the T1 table must decide.
 - **A specification this issue's own rule would refuse.** The specification of this issue is the
   first one archived under the check; its close-out is the real-world test.
 
