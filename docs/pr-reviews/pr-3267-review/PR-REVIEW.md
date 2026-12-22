@@ -79,6 +79,11 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F27 | review-finding:pr-3267-f27 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F28 | review-finding:pr-3267-f28 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F29 | review-finding:pr-3267-f29 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
+| F30 | review-finding:pr-3267-f30 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F31 | review-finding:pr-3267-f31 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
+| F32 | review-finding:pr-3267-f32 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F33 | review-finding:pr-3267-f33 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
+| F34 | review-finding:pr-3267-f34 | da2ce7 | Nit | metadata | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -455,9 +460,74 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Concern: The F23 concern and its dated correction in the processing log repeat `93949de67` and `3754fd7b4`; the reviewer asks to call them the first and second heads instead.
 - Solution: No change. The correction exists to map each commit id that the earlier entries use to its unique commit subject, review and ACK URLs; without the ids the mapping has nothing to map, and "the first head" would be ambiguous. The F23 concern quotes the ids to say what was wrong. The correction is also a processing-log entry, which is not rewritten. Neither text uses an id as a reference.
 - Current-tree verification: Read the F23 entry and the processing-log correction of 2026-12-22 14:02 UTC.
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3267#pullrequestreview-6464144421
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7959554077 (changed on 2026-12-22 from the review URL, which repeated the Source URL; see F33)
 - Follow-up PR URL: NA
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7959554077
+
+### F30 - The description still says three or four pull requests
+
+- PR number: 3267
+- Source review ID: 6464900895
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5021058766
+- Concern: The question 6 row of the table in the pull request description still says "one issue in three or four pull requests", while the specification now has a pull request per group and one for the metric, five before the close-out. The maintainer decides question 6 from that table, and the merge copies the description into the merge commit.
+- Solution: Edited the question 6 row of the pull request description on 2026-12-22 17:20 UTC: "one issue in a pull request per group and one for the metric (five before the close-out)". No commit.
+- Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/3267 --jq .body` shows the new row; compared with the proposed pull requests in the specification.
+- Resolution reference: Pull request description edited on 2026-12-22 17:20 UTC
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F31 - No task runs M1
+
+- PR number: 3267
+- Source review ID: 6464900895
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5021058780
+- Concern: T12 runs M2 to M5 and T9 runs M6, but no task names M1, the only manual scenario that reads the UDP scrape and the REST field; the gap would show only at the close-out.
+- Solution: T12 is now "Manual scenarios and real-client capture": it runs M1 on a locally run tracker as well as M2 to M5, and is verified by sections V1 to V5. The permission to pull images applies to M2 to M5 only.
+- Current-tree verification: Read the T12 row against the Verification Plan rows M1 to M6 and the Depends-on column of T9 and T12.
+- Resolution reference: docs(issues): address review round 8 of the BEP 21 partial seeds draft spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F32 - A risk still ties the release to the gauge
+
+- PR number: 3267
+- Source review ID: 6464900895
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5021058795
+- Concern: The risk of issue #3290 says a late fix makes the 4.0.0 target late, but the plan now lets only T9 and the close-out wait for it, and what needs the major version (the event variant and the field) does not wait for T9. The reviewer leaves the choice to the maintainer.
+- Solution: The risk now says a late fix delays only T9 and the close-out, and delays 4.0.0 only if the release is held for the gauge, which is the maintainer's choice. The specification does not make that choice.
+- Current-tree verification: Read the risk against the Size line of question 6, the public-API risk and option 4B.
+- Resolution reference: docs(issues): address review round 8 of the BEP 21 partial seeds draft spec
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F33 - F29's resolution reference is the review, not the reply
+
+- PR number: 3267
+- Source review ID: 6464900895
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5021058805
+- Concern: For a concern that needs no action, the template asks for the durable URL of the reply as the Resolution reference; F29 repeated its Source URL.
+- Solution: F29's Resolution reference is now its reply, issuecomment-7959554077, with a note of the change.
+- Current-tree verification: Compared F29 with the Resolution reference rule of `docs/templates/PR-REVIEW-TEMPLATE.md`.
+- Resolution reference: docs(pr-reviews): record the findings of review round 8 of PR 3267
+- Follow-up PR URL: NA
+- Reply URL: NA
+
+### F34 - The thread replies cite commits by id
+
+- PR number: 3267
+- Source review ID: 6464900895
+- Reviewer finding ID: NA
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3267#pullrequestreview-6464900895
+- Concern: The five thread replies of rounds 6 and 7 cite commits of this branch by id, where the skill asks for the commit subject; each also gives the subject, so nobody is misled.
+- Solution: No change. The posted replies are not edited; later replies cite the commit subject only.
+- Current-tree verification: Read the replies of rounds 6 and 7; each gives the commit subject next to the id.
+- Resolution reference: NA
+- Follow-up PR URL: NA
+- Reply URL: NA
 
 ## Processing Log
 
@@ -478,6 +548,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-22 16:22 UTC - Pushed round 6 ("docs(pr-reviews): record the findings of review round 6 of PR 3267"), then replied on the three threads and resolved them; a GraphQL listing afterwards shows no unresolved thread. Recorded the reply URLs and the thread states. The ACKs of josecelano and da2ce7 on the round 5 head are now stale.
 - 2026-12-22 16:46 UTC - Round 7: CodeRabbit review 6464144421 on the round 6 head ("docs(pr-reviews): record the replies of review round 6 of PR 3267"): two inline findings (F27, F28) and one in the review body (F29). Six rounds of fixes were used, so the session asked; the maintainer said in the session to do a seventh. F27 and F28 are fixed in the spec; F29 needs no change. The threads are `OPEN` and the reply URLs are `NA` until the push and the replies.
 - 2026-12-22 16:51 UTC - Pushed round 7 ("docs(pr-reviews): record the findings of review round 7 of PR 3267"), then replied on the F27 and F28 threads and answered F29, which has no thread, with a pull request comment. The two threads were already resolved when they were listed after the replies (not by this session); a GraphQL listing shows no unresolved thread. Recorded the reply URLs and the thread states. The ACK of josecelano on the round 6 head (https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7959012426), given before he asked for this round, is now stale.
+- 2026-12-22 17:21 UTC - Round 8: da2ce7 review 6464900895 approved the round 7 head ("docs(pr-reviews): record the replies of review round 7 of PR 3267") and ACKed it in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7960432784; josecelano ACKed the same head in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7960304222. Four inline findings (F30 to F33) and one in the review body (F34). The maintainer said in the session to fix minor findings and nits at once rather than in a later edit. F30 is fixed in the pull request description, F31 and F32 in the spec, F33 in this record; F34 needs no change. The threads are `OPEN` and the reply URLs are `NA` until the push and the replies.
 
 ## Completion Rules
 
