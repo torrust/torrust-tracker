@@ -147,9 +147,11 @@ the same thing in two places.
 A box can be left open on purpose: the optional spec-only PR checkpoint, a manual scenario when the
 specification says manual verification does not apply, or a criterion the maintainer dropped.
 
-- **(a) The box stays unticked and the line ends with `(not applicable: <reason>)`
+- **(a) The box stays unticked and its list item ends with `(not applicable: <reason>)`
   (recommended).** The check accepts an unticked box only with this marker and a non-empty reason.
-  A ticked box then always means "verified", never "skipped".
+  A ticked box then always means "verified", never "skipped". A criterion often wraps over
+  several lines, so the marker ends the list item, whatever line that is, not the line with the
+  box.
 - **(b) The box is ticked and the line says why it does not apply.** Simpler, but a ticked box no
   longer means the criterion was verified.
 
@@ -203,7 +205,7 @@ specification is added to `docs/issues/closed/` with `status: done` in a spec-on
 that says `Closes #N`, and no task review exists for it. The recommendation to start from: the
 check reads it like any other `done` specification, because whoever writes it states that the
 work is done. But the copy is not reviewed against the code, so its author ticks nothing: a tick
-keeps the meaning "verified" (D3 (a)). Each box stays unticked and its line ends with a second
+keeps the meaning "verified" (D3 (a)). Each box stays unticked and its list item ends with a second
 marker, `(not verified: <reason>)`, for example `(not verified: legacy issue, closed as done
 before this specification was written)`. The check accepts that marker like the one of D3, and
 only in a specification that says it is a legacy copy; T1 fixes how the check recognizes one. A
@@ -269,7 +271,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                             | Notes / Expected Output                                                                                                                                                                                                                                                          |
 | --- | ------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T1  | TODO   | Record the decisions and fix the rule            | D1 to D8 answered by the maintainer and recorded here; with D8 (b), T2 and T3 become `BLOCKED`. The exact rule written as a table of cases (ticked, unticked, marked not applicable, `Acceptance Verification` row, closed status). The home of D4 confirmed after reading `frontmatter-validator`. No code yet.          |
+| T1  | TODO   | Record the decisions and fix the rule            | D1 to D8 answered by the maintainer and recorded here; with D8 (b), T2 and T3 become `BLOCKED`. The exact rule written as a table of cases (ticked, unticked, marked not applicable, a marker at the end of a list item that wraps over several lines, `Acceptance Verification` row, closed without being done). The home of D4 confirmed after reading `frontmatter-validator`. No code yet.          |
 | T2  | TODO   | Implement the check with unit tests              | The check as a library function plus its command-line mode. It reports every unsettled line with file, line number and the fix. Unit tests cover each case of the T1 table. Uses the `write-unit-test` skill. Depends on T1.                                                    |
 | T3  | TODO   | Wire the check into the pre-commit gate and CI   | A step in `contrib/dev-tools/git/hooks/pre-commit.sh` (staged changes) and a step in `.github/workflows/docs-lint.yaml` (the PR diff against its base). Both select only specifications added to or renamed into `docs/issues/closed/`. Depends on T2.                          |
 | T4  | TODO   | Update the skills and the template               | `open-pull-request`: before a PR with a closing keyword, the task review is recorded and the reviewer has ticked the criteria. Exception, kept from the current skill: the spec-only `Closes #N` PR of a legacy issue that is already done has no task review; its rule is D7. `cleanup-completed-issues`: the archiver does not tick acceptance criteria; on unsettled ones it stops and runs the task review. A specification closed without being done follows the rule of D7 instead: the archiver settles its boxes as D7 says, and no task review is needed. A box with a valid marker (D3, or the legacy marker of D7) is settled: the archiver leaves it as it is. `review-task` and `implement-task`: name where the review sits in the sequence. `docs/templates/ISSUE.md`: the marker of D3. Depends on T1. |
