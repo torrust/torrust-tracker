@@ -318,10 +318,13 @@ Conventional Commit message with the narrow affected scope, and sign every commi
 - [ ] AC1: The decisions D1 to D8 are answered by the maintainer and recorded in this
       specification before any code is written.
 - [ ] AC2: A change that adds to `docs/issues/closed/`, or renames into it, a specification
-      with an unsettled box in a checked section fails the check, and the output names the file,
-      the line and how to settle it.
+      with an unsettled box in a checked section, or an unsettled row in its `Acceptance
+      Verification` table (D2), fails the check, and the output names the file, the line and how to
+      settle it.
 - [ ] AC3: The same change passes when every box in the checked sections is ticked or carries a
-      valid marker with a reason (the not-applicable marker of D3, or the legacy marker of D7).
+      valid marker with a reason (the not-applicable marker of D3, or the legacy marker of D7), and
+      every row of the `Acceptance Verification` table is `DONE` or carries a valid marker in its
+      Evidence cell.
 - [ ] AC4: A change that only modifies a specification already under `docs/issues/closed/` is not
       checked (if D5 is answered (a)).
 - [ ] AC5: The check runs in the pre-commit gate and in the `Docs Lint` job, which runs on every
