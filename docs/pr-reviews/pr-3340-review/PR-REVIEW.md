@@ -59,10 +59,10 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 | F6 | review-finding:pr-3340-f6 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3340-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3340-f8 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
-| F9 | review-finding:pr-3340-f9 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F10 | review-finding:pr-3340-f10 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
-| F11 | review-finding:pr-3340-f11 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F12 | review-finding:pr-3340-f12 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
+| F9 | review-finding:pr-3340-f9 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3340-f10 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3340-f11 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3340-f12 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -181,7 +181,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'has ended' .claude/skills/process-pr-review/SKILL.md` prints `0`.
 - Resolution reference: `docs(skills): take the evidence of the trial from the edit history of the comment`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5024519528
 
 ### F10 - A comment is asked for after every run, although few runs can count
 
@@ -194,7 +194,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'comment on the issue' .claude/skills/process-pr-review/SKILL.md` prints `0`.
 - Resolution reference: `docs(skills): take the evidence of the trial from the edit history of the comment`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5024519963
 
 ### F11 - The pull request description does not mention the comments on issue #3339
 
@@ -207,7 +207,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: Read the Changes section of the pull request description.
 - Resolution reference: `docs(skills): take the evidence of the trial from the edit history of the comment`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5024520326
 
 ### F12 - After three passes, the removal leaves the trial wording in the skill
 
@@ -220,7 +220,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'After three passes, remove only the words' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
 - Resolution reference: `docs(issues): say what leaves the skill after three passes`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5024520761
 
 ## Processing Log
 
@@ -229,6 +229,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - 2026-12-22 21:30 UTC - Claude Code (Opus 5.6). Round 2: review 6468743906, findings F5 to F8, all valid; the fixes are committed and not yet pushed. The verifications of F1 and F3 were updated, because this round rewrote the text they quoted.
 - 2026-12-22 21:33 UTC - Claude Code (Opus 5.6). Pushed the round 2 fixes, replied on the four threads, resolved them and recorded the reply URLs.
 - 2026-12-22 21:58 UTC - Claude Code (Opus 5.6). Round 3: review 6469209138, findings F9 to F12, all valid; the fixes are committed and not yet pushed. F9 to F11 are fixed by removing the trial paragraph that F3, F6 and F7 had added, so the verifications of F1, F3, F6 and F7 were updated.
+- 2026-12-22 22:01 UTC - Claude Code (Opus 5.6). Edited the pull request description, pushed the round 3 fixes, replied on the four threads, resolved them and recorded the reply URLs.
 
 ## Completion Rules
 
