@@ -56,10 +56,10 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, and F7 t
 | F4 | review-finding:pr-3307-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3307-f5 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3307-f6 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
-| F7 | review-finding:pr-3307-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F8 | review-finding:pr-3307-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F9 | review-finding:pr-3307-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F10 | review-finding:pr-3307-f10 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3307-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3307-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3307-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3307-f10 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -150,9 +150,9 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, and F7 t
 - Concern: The pull request description said both developer tools stay out "as the #2394 audit decided", but the inventory excludes only `check-qbittorrent-e2e-compose.sh`; the merge tool copies the description into the merge commit.
 - Solution: Edited the description: the compose check stays out as the audit decided, and `run-testing-baseline.sh`, which the audit does not list, and the other tools stay out as tools of the same kind, at the maintainer's decision of 2026-12-22. The question he answered named both scripts, so a dated #2396 log entry now records the decision for the second as well.
 - Current-tree verification: Read the pull request description through the API after the edit, and the newest Progress Log entry of the #2396 spec.
-- Resolution reference: pending
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5022932795
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5022932795
 
 ### F8 - More than two developer tools use a fixed tag
 
@@ -165,7 +165,7 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, and F7 t
 - Current-tree verification: Searched the three scripts for their tags: `torrust-tracker:local` in the container baseline and `torrust-tracker:release` in the other two; read the background paragraph of the #2396 spec.
 - Resolution reference: docs(issues): [#2392] address the second review of the EPIC sync
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5022933333
 
 ### F9 - Order 14 can also fail in two other workflows
 
@@ -178,7 +178,7 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, and F7 t
 - Current-tree verification: Searched `deployment.yaml` and `coverage.yaml` for those commands and read the order 14 paragraph of the EPIC spec.
 - Resolution reference: docs(issues): [#2392] address the second review of the EPIC sync
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5022933817
 
 ### F10 - Two places could follow the wider AC2 further
 
@@ -191,13 +191,14 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, and F7 t
 - Current-tree verification: Read the order 11 paragraph and the AC2 evidence row of the EPIC spec.
 - Resolution reference: docs(issues): [#2392] address the second review of the EPIC sync
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3307#discussion_r5022934293
 
 ## Processing Log
 
 - 2026-12-22 19:00 UTC - Started the audit for review 6388666551 (submitted 2026-12-17 09:43 UTC). The maintainer answered the two questions of F1 and F2 in this session. The fixes are committed and not pushed yet; replies are pending.
 - 2026-12-22 19:07 UTC - The fixes are on the pull request branch, rebased on `develop`. Replied on the six threads; they are resolved after this record is pushed.
 - 2026-12-22 19:38 UTC - Round 2: processed review 6467147272 (submitted 2026-12-22 19:35 UTC). F7 is fixed in the pull request description; F8 to F10 are fixed in a commit that is not pushed yet. Replies are pending.
+- 2026-12-22 19:42 UTC - The round 2 fixes are on the pull request branch. Replied on the four threads; they are resolved after this record is pushed.
 
 ## Completion Rules
 
