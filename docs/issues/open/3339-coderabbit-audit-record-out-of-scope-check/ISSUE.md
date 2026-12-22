@@ -283,13 +283,13 @@ An agent never triggers a CodeRabbit review (ADR 20261124182709); the scenario r
   record while the description carries the sentence, whether or not that review counts as a run. The
   first one ends the trial. Another failed check, or this check failing only because of another file,
   is not a failure of the trial.
-- **Evidence of a run** is the URL of the review or comment, the reviewed commit and the quoted
-  explanation of the check. Save it before the next push: CodeRabbit edits its summary comment in
-  place, and after a rate-limited push the comment still shows the result of an earlier commit.
-  Whoever processes the reviews of that pull request saves it as a comment on issue #3339, as
-  `process-pr-review` says, names the reviewed commit by its subject and says whether the description
-  had the sentence. After a failure, the comment also says that the trial has ended. T2 copies the
-  comments into `manual-verification-evidence.md`.
+- **Evidence of a run** is the URL of the review or comment, the subject of the reviewed commit and the
+  quoted explanation of the check. CodeRabbit edits its summary comment in place, but GitHub keeps every
+  version with its time, so T2 collects the evidence afterwards and nobody saves anything on the pull
+  request under test. The GraphQL field `userContentEdits` returns the versions of the comment, and those
+  of the pull request description, which show when the sentence was there. Checked on 2026-12-22: it
+  returned the failed results of PR 3275 of 2026-12-14. Match a version with the review it belongs to:
+  after a rate-limited push the comment still shows the result of an earlier commit.
 - **If the wording of the sentence changes** during the trial, the count starts again. This does not
   apply after a failure, which means Option A.
 - **What three passes mean:** "not flagged in three runs", not proof that the sentence works. Few audit

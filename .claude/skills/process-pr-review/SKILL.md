@@ -64,15 +64,8 @@ next push. It tells an automated scope check why the file is in the diff (on tri
 
 If CodeRabbit's "Out of Scope Changes" check fails because of the record, keep the file, give the flag its
 own row and answer `NO_ACTION`, because this skill requires the file. If the description did not have the
-sentence, add it before the next push; if it did, do not reword it. A finding about what the record says
-is processed like any other.
-
-The trial of issue #3339 runs until a comment on that issue says that it has ended. Until then, read
-CodeRabbit's summary comment before each push and before you report the pull request as ready: CodeRabbit
-edits it in place, and the poller does not see an edit. If the check ran, not skipped, on a commit that
-contains the record, comment on the issue with the URL, the subject of the reviewed commit, the quoted
-explanation, and whether the description had the sentence. If the check failed because of the record
-although the description had the sentence, say there that the trial has ended, and tell the maintainer.
+sentence, add it before the next push. If it did, do not reword it, and tell the maintainer, because that
+flag can end the trial. A finding about what the record says is processed like any other.
 
 1. **Fetch the source of truth.** Use `fetch-review-threads`' GitHub CLI-backed Rust tool to
    collect all threads, including resolved and outdated threads. Also fetch each
@@ -415,8 +408,6 @@ audit detail before resolving the finding.
 - [ ] Re-raises mapped to their original finding before action
 - [ ] The sentence about the audit record is in the description of the pull request that carries the
       record
-- [ ] While the trial of issue #3339 runs: CodeRabbit's summary comment is read, and the result of a
-      check that ran on the record is saved on that issue
 - [ ] Every action verified against the current tree, validated, and committed
 - [ ] `scripts/validate-audit-record.py` exits `0` against the committed audit
 - [ ] The PR-branch commit-id check in [`open-pull-request`](../open-pull-request/SKILL.md)
