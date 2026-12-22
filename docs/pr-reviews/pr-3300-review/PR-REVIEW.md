@@ -322,7 +322,7 @@ F19 to F21 come from the inline threads of da2ce7's approving review 6468259087.
 - Current-tree verification: Read the new entry in `ISSUE.md`.
 - Resolution reference: docs(issues): [#3192] show the question behind the approval and name the third InvalidParam test
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-5023762452
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5023848293
 
 ### F20 - The audit log gives a wrong reason for the outdated rule
 
@@ -335,7 +335,7 @@ F19 to F21 come from the inline threads of da2ce7's approving review 6468259087.
 - Current-tree verification: `89ecc618a` merged the template change at 2026-12-15 19:18 UTC; this audit started at 19:53 UTC on a branch whose base did not contain it.
 - Resolution reference: docs(pr-reviews): [#3192] record review round 5 of PR 3300 and correct the reason for F18
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-5023762465
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5023848594
 
 ### F21 - A third test compares the whole `InvalidParam` text
 
@@ -348,7 +348,7 @@ F19 to F21 come from the inline threads of da2ce7's approving review 6468259087.
 - Current-tree verification: Searched `packages` for `malformed query param`: three tests outside this PR compare the whole text; two contract tests check only that it is contained.
 - Resolution reference: docs(issues): [#3192] show the question behind the approval and name the third InvalidParam test
 - Follow-up PR URL: N/A
-- Reply URL: PENDING-5023762473
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5023848972
 
 ## Processing Log
 
@@ -362,6 +362,7 @@ F19 to F21 come from the inline threads of da2ce7's approving review 6468259087.
 - 2026-12-22 20:21 UTC - Pushed the round 4 commit, replied to F18 on its thread and resolved it.
 - 2026-12-22 20:55 UTC - Correction to the round 4 entry: the template changed on `develop` at 2026-12-15 19:18 UTC (`89ecc618a`), before this record was created at 19:53 UTC. The record had the old rule because the branch was on an older base, and the later rebase did not refresh the copied text.
 - 2026-12-22 20:55 UTC - Round 5: da2ce7's approving review 6468259087 has 3 inline findings (F19 to F21), all valid. Fixed locally.
+- 2026-12-22 21:00 UTC - Pushed the round 5 commits, replied to F19 to F21 on their threads and resolved the 3 threads.
 
 ## Completion Rules
 
