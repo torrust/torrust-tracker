@@ -1,0 +1,128 @@
+---
+doc-type: manual-verification-evidence
+issue-spec: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
+last-updated-utc: "2026-12-22 18:56"
+---
+
+# Manual Verification Evidence
+
+## Purpose
+
+Record the reproduction attempts made before any fix, and later the verification of the fixes. The
+scenarios M1 to M6 of the specification have not been run yet; their sections (V1 to V6) are added
+when they are.
+
+## Environment and Prerequisites
+
+- Artifact under test: the test binaries of the unchanged tools. The branch changes documentation only.
+- Operating system: Linux 7.0.0-48-generic, 32 CPUs
+- Toolchain: `rustc 1.100.1 (20ddd0171 2026-11-25)`; `git version 2.53.0`
+
+## Reproduction Outcome Before Any Fix
+
+| ID  | Outcome          | Basis                                                                                                       |
+| --- | ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| F1  | Trigger only     | R1: the fake command failed to start in another test of the binary. F1 itself did not fail.                 |
+| F2  | Infeasible so far | R1: 250 rounds with no failure. Substitute evidence: the recorded pre-push failure and R2.                  |
+| F3  | Trigger only     | As F1. F3 itself did not fail in these rounds; its recorded pre-push failure is in the specification.       |
+| F4  | Reproduced       | R1: 3 of 2,149 rounds failed, two of them with the `git` error "File exists". F4 itself failed in two rounds. |
+
+What prevents a full observation for F1 and F3: the tests do not print the diagnostics of the tool, so
+the reason why the command did not start is lost. Task T18 adds that output, and T3, T6 and T9 then
+repeat the attempts.
+
+### R1 - Loops of the real test binaries
+
+First run, 2026-12-15, `wait-for-pr-review` only, no other load: 30 rounds of the `cli` test binary
+with `--test-threads=64`. One round failed:
+
+```text
+thread 'it_should_kill_a_hung_gh_call_at_the_deadline_without_a_signal_and_exit_one_before_the_baseline' (3541420) panicked at .claude/skills/wait-for-pr-review/tool/tests/cli.rs:435:5:
+assertion `left == right` failed
+  left: Some("gh_unavailable")
+ right: Some("deadline_exceeded")
+```
+
+Second run, 2026-12-22 18:53 UTC. The binaries were built with
+`cargo test -p <package> --test cli --no-run`. Each was then repeated for 90 seconds with
+`--test-threads=64`, the three loops at the same time, so they loaded each other (load average 18 at
+the end):
+
+```text
+clippy-allow-reasons: rounds=2149 failed=3
+shipped-features-check: rounds=250 failed=0
+wait-for-pr-review: rounds=28 failed=0
+```
+
+The failures of `clippy-allow-reasons`, shortened to the panic and the `git` error:
+
+```text
+--- round 385
+thread 'it_should_accept_supported_documented_attribute_shapes' panicked at contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs:359:5:
+Git command failed
+thread 'it_should_detect_an_undocumented_allow_despite_local_git_diff_configuration' panicked at contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs:48:9:
+  left: String("runtime_error")
+ right: "validation_error"
+--- round 952
+thread 'it_should_detect_an_undocumented_allow_despite_local_git_diff_configuration' panicked at contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs:359:5:
+Git command failed
+error: could not lock config file /tmp/clippy-allow-reasons-1972201-1797965632916769797/.git/config: File exists
+--- round 1697
+thread 'it_should_accept_supported_documented_attribute_shapes' panicked at contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs:359:5:
+Git command failed
+error: could not lock config file /tmp/clippy-allow-reasons-2102098-1797965660749599165/.git/config: File exists
+```
+
+In round 385 two tests failed together, which fits two tests in one folder.
+
+### R2 - Probe: starting a script that was just written
+
+Source: [`evidence/start_probe.rs`](evidence/start_probe.rs), built with
+`rustc --edition 2024 -O start_probe.rs` and run as `./start_probe <mode> <empty directory>`, three
+times for each mode, on 2026-12-22 18:52 UTC:
+
+```text
+write: started=5767 text_file_busy=633 other=0
+write: started=5798 text_file_busy=602 other=0
+write: started=5689 text_file_busy=711 other=0
+link: started=6400 text_file_busy=0 other=0
+link: started=6400 text_file_busy=0 other=0
+link: started=6400 text_file_busy=0 other=0
+lock: started=6400 text_file_busy=0 other=0
+lock: started=6400 text_file_busy=0 other=0
+lock: started=6400 text_file_busy=0 other=0
+```
+
+Each `write` run also printed `first error: Text file busy (os error 26)`.
+
+This is a simplified version of the fixtures. It starts the script directly and at once, while the
+fixture of `wait-for-pr-review` writes two more files first and the poller has to start before it runs
+the script. The probe shows that the error exists and which designs avoid it. Its rate says nothing
+about the rate of the real tests.
+
+### R3 - Probe: two threads that read the same nanosecond
+
+Source: [`evidence/name_probe.rs`](evidence/name_probe.rs), built the same way, 2026-12-22 18:52 UTC:
+
+```text
+rounds=299034 rounds_with_equal_names=4
+```
+
+The real tests failed far more often (R1), so this rate must not be used to choose the number of rounds.
+
+### R4 - Probe: two `git init` in one folder
+
+`git init` on a repository that already exists exits `0`, so a leftover folder does not explain F4.
+Source for two at the same time: [`evidence/init_probe.rs`](evidence/init_probe.rs), built the same
+way, 2026-12-22, about 18:55 UTC. 376 of 400 pairs had a failure. Both `git` errors seen in the real
+tests are among the messages (the rest name other template files):
+
+```text
+pairs=400 pairs_with_a_failure=376
+  37 error: could not lock config file <dir>/.git/config: File exists
+  86 fatal: cannot copy '/usr/share/git-core/templates/description' to '<dir>/.git/description': File exists
+```
+
+## Failures and Follow-up
+
+None. The fixes have not started.

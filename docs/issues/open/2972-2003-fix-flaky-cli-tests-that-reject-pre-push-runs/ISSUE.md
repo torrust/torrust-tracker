@@ -157,6 +157,9 @@ These are facts read from the code on `develop` at `939c3dd79`. They are not cau
 
 ### Analysis of 2026-12-22
 
+The reproduction attempts, the probe sources and the environment are in
+[`manual-verification-evidence.md`](manual-verification-evidence.md).
+
 The code facts above were compared with `develop` at `6c4ab494d` and still hold. Two facts were
 missing: the identity lookup of the poller is bounded by `min(10 s, --timeout-seconds / 4)`, which is
 10 seconds in F1; and the poller installs its signal handlers before it writes `wait_started`, so F1
@@ -187,15 +190,13 @@ also the failure reported on 2026-12-02 is likely, not proved: that log is gone.
 **H1 is very likely the cause of F1, F2 and F3.**
 
 - `gh_unavailable` is the kind the poller reports only when it cannot start the command.
-- 30 rounds of the WPR `cli` test binary (`--test-threads=64`, 32 CPUs, no other load) on 2026-12-15
-  had one failing round:
+- 30 rounds of the WPR `cli` test binary on 2026-12-15 had one failing round:
   `it_should_kill_a_hung_gh_call_at_the_deadline_without_a_signal_and_exit_one_before_the_baseline`
   got `gh_unavailable`, expected `deadline_exceeded`.
-- A probe outside the tree did what the fixtures do: 32 threads, each 200 times, wrote a script, made
-  it executable and started it. Between 147 and 793 of 6,400 starts failed with `Text file busy
-  (os error 26)` (four runs). With a symbolic link to one existing script instead of a written one,
-  0 of 19,200 starts failed (three runs). With a process-wide lock around "write" and "start", 0 of
-  19,200 failed (three runs).
+- A probe that is a simplified version of the fixtures (32 threads write a script, make it executable
+  and start it) failed in 602 to 711 of 6,400 starts with `Text file busy (os error 26)`. With a
+  symbolic link to one existing script, or with a process-wide lock around "write" and "start", 0 of
+  19,200 starts failed.
 - Not yet shown: the error text from the real tests, because they do not print the reason that the
   poller reports. F1 itself is in none of the logs and did not fail in the 30 rounds; that it has the
   same cause is an inference from the shared fixture.
@@ -327,9 +328,10 @@ Follow `.claude/skills/fix-bug/SKILL.md` for each of F1 to F4, in this order:
 1. Analysis and local hypothesis (H1 to H3 above are starting points).
 2. Reproduction against the real test binary, recorded in issue-local
    `manual-verification-evidence.md` with the command, the toolchain, the number of rounds and the
-   failure output. Reproduction outcome on 2026-12-03: **not attempted** for any of the four. This
-   specification was written to synchronize the repository with GitHub, and nobody implements now.
-   The reproduction is the first task of each item.
+   failure output. Reproduction outcome on 2026-12-22: F4
+   **reproduced**; F1 and F3 **trigger only** (the fake command failed to start in another test of
+   the binary); F2 **infeasible so far** (250 rounds, no failure). T3, T6 and T9 repeat the attempts
+   once the tests print the error of the tool (T18).
 3. Regression-test boundary (see below).
 4. Red evidence: the recorded failing rounds before the fix.
 5. The fix.
