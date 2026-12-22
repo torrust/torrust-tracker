@@ -24,7 +24,7 @@ last-updated-utc: "2026-12-22 18:55"
 
 1. `ls -d docs/issues/open/{3124,3069,3085,2941,3058,2332}-*`
 2. `grep -E "^(github-issue|spec-path|epic|status):"` over each `ISSUE.md`
-3. The frontmatter validator over the seven folders: `cargo run -q --package frontmatter-validator --bin frontmatter-validator -- <folders>`
+3. The frontmatter validator over the seven folders, run again on tracked files (the first run, made before `git add`, read no file; see Failures and Follow-up): `cargo run -q --package frontmatter-validator --bin frontmatter-validator -- <folders>`
 
 #### Observed Result
 
@@ -59,7 +59,7 @@ status: planned
 epic: null
 github-issue: 2332
 spec-path: docs/issues/open/2332-docs-index-omits-existing-areas-and-templates/ISSUE.md
-validator exit code: 0
+validator exit code (rerun at 2026-12-22 20:21 UTC, head `16c234613`, no output): 0
 ```
 
 #### Conclusion
@@ -114,4 +114,4 @@ Met for the body file. The same scan on the opened PR #3334 (created 2026-12-22 
 
 `linter markdown` first failed on the copied text (MD036 in #3069, MD018 in #2941); fixed by the heading and wording changes above, then `linter all` passed.
 
-The pre-commit frontmatter validator (`--staged`, strict mode) requires a non-empty `branch` string, which the first run of V1 (non-strict) did not check. Each copied spec therefore sets `branch` to its own folder name, the name an implementation branch would use by the `create-issue` convention; no such branch exists yet.
+The pre-commit frontmatter validator requires a non-empty `branch` string for a spec in `docs/issues/open/`. The first run of V1 exited 0 only because a directory argument covers tracked files and I ran it before `git add`, so it read no file (the validator has no non-strict mode: strictness follows the folder). The pre-commit run, with the files staged, reported the missing `branch`. Each copied spec therefore sets `branch` to its own folder name, the name an implementation branch would use by the `create-issue` convention; no such branch exists yet. Rerun with the files tracked at 2026-12-22 20:21 UTC the validator exits 0; as a control, blanking `branch` in one spec made it exit 1 with "`branch` must not be empty" (the change was reverted with `git checkout`).
