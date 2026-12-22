@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), round 1, and F5 from the body of its review 6461254255, round 2. F1 and F2 are inline threads; F3 and F4 are the two "Additional comments" of the review body, which have no thread.
+Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), round 1, F5 from the body of its review 6461254255, round 2, and F6 from the body of its review 6461418195, round 3. Rows F7 to F14 are the eight inline threads of review 6461759170 by `da2ce7`, in source order. F1 and F2 are inline threads; F3 and F4 are the two "Additional comments" of the review body, which have no thread.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -54,7 +54,16 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 | F2 | review-finding:pr-3320-f2 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3320-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F4 | review-finding:pr-3320-f4 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F5 | review-finding:pr-3320-f5 | coderabbitai[bot] | Minor | maintainability | RE_RAISE_OF:F4 | NO_ACTION | NON_RESOLVABLE |
+| F5 | review-finding:pr-3320-f5 | coderabbitai[bot] | Minor | maintainability | RE_RAISE_OF:F4 | FIXED | NON_RESOLVABLE |
+| F6 | review-finding:pr-3320-f6 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F7 | review-finding:pr-3320-f7 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3320-f8 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3320-f9 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3320-f10 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3320-f11 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3320-f12 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3320-f13 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3320-f14 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -117,17 +126,136 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3320#pullrequestreview-6461254255
 - Concern: After F4, the first progress-log entry of the specification still shows the commit id of the pull request 3316 branch; the correction entry adds the commit subject but does not remove the id. The reviewer proposes to edit the entry as a stated exception, or to state in the log policy that such an id may remain when a correction names the subject.
-- Solution: No change. The progress log is append-only, so the entry is kept and the correction entry that F4 added stays the fix. The first proposal rewrites a log entry and the second changes the log policy of the issue template, which is outside this specification-only pull request. The reply says that which rule yields is the maintainer's decision.
-- Current-tree verification: Read the progress log of `docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md`: the 13:20 entry is unchanged and the 13:45 entry is the correction that names the commit subject.
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-7953600496
+- Solution: First answered with no change (round 2), because the progress log is append-only and the choice between the two rules was the maintainer's. He then decided, in the session on 2026-12-22, to rewrite the entry as an exception. The id in the 13:20 entry is replaced by "one commit" and the commit subject, and a new log entry records the edit and the decision.
+- Current-tree verification: `grep -c d2297a95e docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md` prints 0; read the progress log: the 13:20 entry names the commit subject and a later entry records the edit.
+- Resolution reference: docs(issues): [#3318] replace the branch commit id in the first progress-log entry
 - Follow-up PR URL: N/A
-- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-7953600496
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-7953600496; https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-7966222689
+
+### F6 - Record F4 as only partially addressed
+
+- PR number: 3320
+- Source review ID: 6461418195
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#pullrequestreview-6461418195
+- Concern: The audit marks F4 `FIXED` although F4 asked to replace both branch-id references and the first progress-log entry still contains one, as the F5 entry also records.
+- Solution: The remaining reference was replaced after the maintainer decided to rewrite the log entry (see F5), so the `FIXED` row of F4 now matches the tree. The F4 entry is left as written; F5 and this entry record what happened after it.
+- Current-tree verification: `grep -c d2297a95e docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md` prints 0.
+- Resolution reference: docs(issues): [#3318] replace the branch commit id in the first progress-log entry
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-7966222689
+
+### F7 - Say what happens to the recheck when the reproduction never ran
+
+- PR number: 3320
+- Source review ID: 6461759170
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5018559828
+- Concern: When the reproduction was infeasible there is nothing to rerun, and point 1 does not say what the recheck row becomes; it is also not said whether one acceptance may name both rows.
+- Solution: Point 1 says the recheck is `DONE` if the original steps can be run safely on the fixed artifact and `BLOCKED` otherwise, with #2853 as the example. Point 3 says one acceptance may name both rows when it says so and the reason is the same. Maintainer decision D8.
+- Current-tree verification: Read points 1 and 3 of "Proposed Rule" in the specification.
+- Resolution reference: docs(issues): [#3318] say what the recheck becomes after an infeasible reproduction
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5023352929
+
+### F8 - Define who may accept the limitation
+
+- PR number: 3320
+- Source review ID: 6461759170
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5018559853
+- Concern: "A maintainer of the repository" is not defined; the one list of maintainers in the skills includes the bot account that agents use, so an agent could accept its own limitation.
+- Solution: Point 3 says the acceptance is a decision by a person, that an account an agent operates only records it, that a maintainer may accept a limitation of a fix they wrote or directed, and points to policy 9 of `AGENTS.md` for a decision given in a session. AC3 names the first two. Maintainer decision D6.
+- Current-tree verification: Read point 3 and AC3 in the specification.
+- Resolution reference: docs(issues): [#3318] define who may accept a limitation
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5023353295
+
+### F9 - Say what applies to a BLOCKED row that is neither the reproduction nor the recheck
+
+- PR number: 3320
+- Source review ID: 6461759170
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5018559871
+- Concern: Point 5 puts a gate on every scenario, in a template that tasks and features use too, while only a reproduction or recheck can be accepted, so any other row that cannot run has no way to finish. M2 of #2673 is such a row and the precedent does not say that M1 was reproduced.
+- Solution: Point 5 limits the rule and its gate to a bug's reproduction and recheck rows and says any other row keeps what the template says today. The scope bullet says the same. The #2673 precedent and AC9 now describe M2 as a trigger that could not be reproduced after the symptom was. Maintainer decision D7.
+- Current-tree verification: Read point 5, the scope bullet for `docs/templates/ISSUE.md`, the #2673 precedent and AC9 in the specification; read rows M1 and M2 of the closed #2673 specification.
+- Resolution reference: docs(issues): [#3318] limit the rule to reproduction and recheck rows
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5023353722
+
+### F10 - Separate FAILED from BLOCKED by what was observed, not by whether the step ran
+
+- PR number: 3320
+- Source review ID: 6461759170
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5018559884
+- Concern: Point 5 says a `FAILED` row cannot be accepted "because the step ran", but a Trigger only reproduction also ran and can be accepted; point 4 records "the step that was not run"; an intermittent bug whose run shows nothing has no outcome.
+- Solution: Point 5 defines `FAILED` as a result that contradicts the expected one and `BLOCKED` as a result that could not be observed. Point 4 records "the result that could not be observed". Point 1 gives the outcome Infeasible to a reproduction that ran in bounded recorded attempts and showed nothing. Maintainer decision D7.
+- Current-tree verification: Read points 1, 4 and 5 in the specification; `grep -c "because the step ran"` on it prints 0.
+- Resolution reference: docs(issues): [#3318] tell FAILED from BLOCKED by what was observed
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5023354080
+
+### F11 - The list of sentences to replace is incomplete if pull request 3316 merges first
+
+- PR number: 3320
+- Source review ID: 6461759170
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5018559893
+- Concern: The merged-first case names two sentences, but pull request 3316 blocks completion in other words too, in `commit-changes` and in the issue and EPIC templates, and the EPIC template is out of scope.
+- Solution: The case now names the sentences as that pull request stood on 2026-12-22 and asks T1 to read the merged text again. `docs/templates/EPIC.md` is in scope in that case only, for one sentence; the out-of-scope list and AC10 say so. Maintainer decision D8.
+- Current-tree verification: Read the "If it is merged" bullet, the out-of-scope list and AC10 in the specification.
+- Resolution reference: docs(issues): [#3318] name the sentences to replace if pull request 3316 merges first
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5023354451
+
+### F12 - Mark the rule changes made after the maintainer approved the draft
+
+- PR number: 3320
+- Source review ID: 6461759170
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5018559903
+- Concern: Two commits changed points 1, 5 and 8 after the approval recorded at 13:31 UTC, and D2 and D5 still point to those points as approved answers.
+- Solution: Added the subsection "Changes after the approval of the draft": it says D2 and D5 point to changed text, lists what the maintainer confirmed in the session (D6 to D8) and names the one change he has not confirmed (outcome kept apart from row status, points 1 and 8).
+- Current-tree verification: Read the subsection in the specification.
+- Resolution reference: docs(issues): [#3318] mark the rule changes made after the draft approval
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5023354824
+
+### F13 - A checkpoint uses the older template wording
+
+- PR number: 3320
+- Source review ID: 6461759170
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5018559913
+- Concern: The completion-review checkpoint says "for material discoveries" where the template on `develop` says "for reusable lessons, material design changes, or meaningful deviations from the plan".
+- Solution: The checkpoint has the template wording. The reviewer-replies checkpoint below it, which the template also changed, was updated in the same commit.
+- Current-tree verification: Compared the Workflow Checkpoints of the specification with `docs/templates/ISSUE.md`: the two lines match the template.
+- Resolution reference: docs(issues): [#3318] use the current template wording in two checkpoints
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5023355277
+
+### F14 - Add an acceptance criterion for point 5
+
+- PR number: 3320
+- Source review ID: 6461759170
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5018559924
+- Concern: No acceptance criterion covers what point 5 decides: the row stays `BLOCKED` after the acceptance, the evidence cell names the limitation, and other statuses block completion.
+- Solution: Added AC11 for those three statements and for the difference between `FAILED` and `BLOCKED`, with its row in the Acceptance Verification table.
+- Current-tree verification: Read AC11 and the Acceptance Verification table in the specification.
+- Resolution reference: docs(issues): [#3318] add an acceptance criterion for the row status after acceptance
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5023355704
 
 ## Processing Log
 
 - 2026-12-22 13:51 UTC - Started audit, late: the four fixes were committed (13:43 to 13:47 UTC, commit times) and pushed, and the three replies were posted (13:50 UTC, GitHub `created_at` of the two thread replies), before this record was created. The two threads are not resolved yet.
 - 2026-12-22 13:52 UTC - Resolved the two inline threads (F1, F2) after their replies; a GraphQL fetch of the review threads then showed 0 unresolved. `validate-audit-record.py --pr-number 3320` reported 4 rows and 0 failures before this entry was added.
 - 2026-12-22 13:56 UTC - Round 2: review 6461254255 re-raised F4 as one body finding, recorded as F5 with `NO_ACTION`. Replied in a pull-request comment (13:56 UTC, GitHub `created_at`), then edited that comment once to correct the time it gives for the correction entry (13:45, not 13:47). The review has no inline thread.
+- 2026-12-22 20:19 UTC - Round 3: review 6461418195 (CodeRabbit, one body finding, F6) and review 6461759170 (`da2ce7`, eight inline findings, F7 to F14). The maintainer answered four questions in the session; nine fix commits were made (20:05 to 20:13 UTC, commit times) and pushed, then eight thread replies (20:18 UTC, GitHub `created_at`) and one pull-request comment for F5 and F6 were posted. F5 changed from `NO_ACTION` to `FIXED`: the maintainer decided to rewrite the log entry. The push makes the `ACK` comments of `da2ce7` and `josecelano` on the previous head stale. The eight threads are not resolved yet.
+- 2026-12-22 20:20 UTC - Resolved the eight threads of review 6461759170 (F7 to F14) after their replies; a GraphQL fetch then showed 0 unresolved threads. `validate-audit-record.py --pr-number 3320` reported 14 rows and 0 failures before this entry was added.
 
 ## Completion Rules
 
