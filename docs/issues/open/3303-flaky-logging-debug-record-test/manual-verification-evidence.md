@@ -1,18 +1,18 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3303-flaky-logging-debug-record-test/ISSUE.md
-last-updated-utc: "2026-12-22 19:12"
+last-updated-utc: "2026-12-22 19:52"
 ---
 
 # Manual Verification Evidence
 
 ## Environment and Prerequisites
 
-- Date (UTC): 2026-12-15
+- Dates (UTC): V1 and V2 on 2026-12-15; V3, V4 and V5 on 2026-12-22. Same machine and toolchain
+  for all. Other sessions' work shares the machine; the load was not measured on either day.
 - Artifact under test: V1 and V2 use `develop` at `20f3f71ff` (merge of #3302), unmodified. V3 and
   V4 name their code in their own sections.
-- Toolchain: `cargo 1.100.1 (2026-11-05)`, `rustc 1.100.1 (2026-11-25)`, Linux, 32 CPUs,
-  other sessions' loops running at the same time.
+- Toolchain: `cargo 1.100.1 (2026-11-05)`, `rustc 1.100.1 (2026-11-25)`, Linux, 32 CPUs.
 - Dependency versions (`Cargo.lock`): `tracing` 0.1.44, `tracing-subscriber` 0.3.23, `tracing-core` 0.1.36.
 
 ## V1 - The race in isolation
@@ -25,7 +25,8 @@ last-updated-utc: "2026-12-22 19:12"
 
 1. Read the source (`tracing-core` 0.1.36 and 0.1.37 have the same code): `callsite.rs`,
    `Callsites::rebuild_interest` computes `max_level` from the dispatchers, then calls
-   `LevelFilter::set_max(max_level)` at the end (lines 407-422), with no lock that covers both.
+   `LevelFilter::set_max(max_level)` at the end (lines 407-422), with no exclusive lock over the two
+   steps (V5 says which lock each caller holds).
    `tracing-subscriber-0.3.23/src/reload.rs`, `modify`, calls `callsite::rebuild_interest_cache()`
    after every `reload` (line 319).
 2. Copied `evidence/stress-repro-Cargo.toml.txt` to `Cargo.toml` and `evidence/stress-repro-main.rs.txt`
@@ -50,8 +51,9 @@ An earlier run with `tracing-core` 0.1.37 (before the pin was corrected after re
 without the lock, all with the maximum level below `debug`; 0 with the lock.
 
 A variant whose extra threads only created subscribers without a level hint (as the tests of other
-modules do) gave 0 misses in 20 000 attempts: such a subscriber's hint is `trace`, so the maximum
-cannot be lowered while it exists.
+modules do) gave 0 misses in 20 000 attempts. That does not show that such a subscriber is safe: at
+the rate of V5, a run of that size has no miss about half of the time, and V5 shows that a reload can
+store a lower maximum after such a subscriber was installed.
 
 ### Conclusion
 
@@ -113,7 +115,9 @@ callsite cache. Serializing the iterations removes the failure in this program.
   ```
 
 - Observed: the stress test alone fails in 30 of 30 runs, missing 57 to 96 of 80000 debug records
-  each time. The `bootstrap::logging` module fails in 30 of 30 runs, and in every one the only failed
+  each time. This proves the case of two tests that both reload their level only: the stress test
+  would stay green if `record.rs` or `app.rs` stopped using the helper. V5 shows that other case. The
+  `bootstrap::logging` module fails in 30 of 30 runs, and in every one the only failed
   test is the stress test (40 of 41 pass). Record: `evidence/red-proof-without-lock.txt`.
 - The same proof on the first version of the fix, with the lock inside `logging.rs`, also failed 30
   of 30 runs, missing 54 to 86 records.
@@ -129,7 +133,8 @@ callsite cache. Serializing the iterations removes the failure in this program.
 - Observed: default features 0 failures in 1000 runs; `--workspace --all-features` 0 failures in
   1000 runs. Each run passes all 248 tests of the lib binary.
 - What this shows: little by itself. At the V2 rate (1 in 1600), 1000 runs without the fix are all
-  clean about 54% of the time. The proof of the fix is V3.
+  clean about 54% of the time. The proof is V3 for two tests that both reload their level, and V5
+  for a test whose subscriber has no level hint.
 
 ## V5 - A reload against a subscriber without a level hint
 

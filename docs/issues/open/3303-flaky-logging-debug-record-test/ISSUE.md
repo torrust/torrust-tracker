@@ -9,7 +9,7 @@ github-issue: 3303
 spec-path: docs/issues/open/3303-flaky-logging-debug-record-test/ISSUE.md
 branch: "3303-flaky-logging-debug-record-test-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 19:12"
+last-updated-utc: "2026-12-22 19:52"
 semantic-links:
   skill-links:
     - create-issue
@@ -127,7 +127,7 @@ Follows `.claude/skills/fix-bug/SKILL.md`:
    level between concurrent rebuilds of the callsite cache.
 2. **Reproduction:** V1 (isolation, reproduced) and V2 (lib test binary loops).
 3. **Regression-test boundary:** a unit test inside `src/bootstrap/logging.rs`, see below.
-4. **Red evidence:** remove the lock from `written_by` (mutation, not staged), run the stress test
+4. **Red evidence:** remove the lock from `with_exclusive_subscriber` (mutation, not staged), run the stress test
    repeatedly, record the failures, restore.
 5. **Fix:** the lock.
 6. **Green and recheck:** the stress test and the module's tests pass; the whole-binary loops of V2
@@ -141,6 +141,11 @@ asserts that every `debug` record is written. The interleaving cannot be forced 
 from outside tracing, so the test is a stress test: red with high probability against the
 the code without the lock (the rate is measured in the evidence), always green with the lock. Records of
 the red and green runs go to `manual-verification-evidence.md`.
+
+The stress test proves one direction only: two tests that both reload their level. The other one, a
+reload against a subscriber without a level hint (`record.rs`, `app.rs`), is shown by the isolated
+reproduction V5, together with reading that the only `with_default` call in `src/` is in the helper.
+No test fails if one of those tests stops using the helper.
 
 ## Implementation Plan
 
@@ -198,6 +203,9 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
   after reproducing the second direction of the race (V5). V3 and V4 were rerun on that code, and
   the loops are now described as a weak recheck. - `src/bootstrap/logging/test_support.rs`,
   `manual-verification-evidence.md`
+- 2026-12-22 19:52 UTC - Claude Code (Claude Sonnet 5.6) - Second review of PR 3309 (approved, four
+  documentation findings): stated which case each proof covers, corrected the explanation in V1,
+  dated the runs and named the current place of the lock. - `manual-verification-evidence.md`
 
 ## Acceptance Criteria
 
@@ -211,7 +219,7 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
       are a weak recheck, not the proof of the fix: at the rate measured before the fix (1 in 1600,
       V2) 1000 runs without the fix are all clean about 54% of the time (about 14% at 2 in 1000),
       and a 95% chance of seeing one failure needs about 4800 runs. The proof is the stress test
-      (AC2).
+      (AC2) for two tests that reload their level, and V5 for a subscriber without a level hint.
 - [x] `linter all` exits with code `0`
 - [x] Manual verification scenarios are executed and documented in `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
