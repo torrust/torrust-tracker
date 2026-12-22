@@ -6,7 +6,7 @@ epic: null
 github-issue: 3286
 spec-path: docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-17 09:43"
+last-updated-utc: "2026-12-22 20:46"
 semantic-links:
   skill-links:
     - create-issue
@@ -36,8 +36,10 @@ part that is ours to do.
 
 ## Why This Is Needed
 
-On 2026-12-02 the NSA told owners of national security systems to accelerate the move to
-post-quantum cryptography (S3, not read in primary form). On 2026-12-03 NIST published a
+On 2026-12-02 the NSA published a cybersecurity advisory that tells organizations to push
+toward post-quantum cryptography now, with interim steps before the full transition (S3). The
+advisory is addressed to organizations in general; only its algorithm list, CNSA 2.0, is the
+guidance specific to national security systems. On 2026-12-03 NIST published a
 statement that refers to recent reports from Anthropic and the NSA. It says that organizations
 should "aggressively accelerate" their planned transition to post-quantum cryptography, that
 NIST is assessing how long the quantum-vulnerable standards stay adequate, and that it will
@@ -47,7 +49,28 @@ Diffie-Hellman after 2030 and disallow them after 2035 (S1).
 
 The tracker is not a national security system, but it is a network server that operators run for
 years. The first step every agency recommends is the same: an inventory of where cryptography is
-used (S1, S6). The tracker had none.
+used (S1, S3, S6). The tracker had none.
+
+The advisory (S3) orders six actions, quick and wide-reaching ones first. Those that apply to the
+tracker match findings of this EPIC:
+
+- Inventory where cryptography is used and which algorithms each system uses: the
+  [inventory](cryptography-inventory.md).
+- Move TLS servers to TLS 1.3, enable post-quantum settings where available, configure a hybrid
+  key exchange according to RFC 10024, remove weaker curves and deprecated Diffie-Hellman
+  groups, and keep TLS 1.2 only where TLS 1.3 is not possible:
+  [finding 03](findings/03-minimum-tls-version-not-decided.md) and
+  [finding 02](findings/02-tls-provider-implicit-and-hybrid-not-preferred.md).
+- Root certificates of RSA 3072 bits or P-384, with 2048 bits only for legacy support:
+  [finding 06](findings/06-documentation-recommends-rsa-2048-certificates.md).
+- After an upgrade, use only the approved profile and do not leave classical defaults in place.
+  This goes further than finding 02, which prefers the hybrid group but keeps the classical
+  groups as a fallback for clients that do not support it. Finding 02 keeps that fallback; a
+  public tracker serves clients it does not control.
+
+Its appendix restates the CNSA 2.0 parameters (ML-KEM-1024, ML-DSA-87, AES-256, SHA-384), which
+this EPIC leaves out of scope (see [Out of Scope](#out-of-scope)). The advisory does not say which
+algorithms the undisclosed research affects.
 
 ## What Was Found
 
@@ -170,7 +193,7 @@ reviewer knows how much to trust each line.
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | S1  | [NIST IR 8547, Transition to Post-Quantum Cryptography Standards](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf), October 2026                                                                                        | PDF text, relevant sections, by a subagent                   |
 | S2  | [NIST statement on implications of recent research on cryptographic security](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security), 2026-12-03                                             | Page, as a summary; re-read on 2026-12-10 by a subagent |
-| S3  | [NSA press release, 2026-12-02](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) and advisory PP-26-4956 | **Not read.** The site refused automated access; known only from press coverage |
+| S3  | [NSA press release, 2026-12-02](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) and [NSA Cybersecurity Advisory PP-26-4956, Immediate Actions to Push Toward Post-Quantum](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF), December 2026, version 1.0 | Read on 2026-12-22, all seven pages, from the PDF opened in a browser (automated fetches were refused). The press release was not read |
 | S4  | [RFC 10024, Post-Quantum Traditional Hybrid Key Agreement Mechanisms for TLS 1.3](https://www.rfc-editor.org/info/rfc10024), August 2026                                                                                           | Page, abstract by the author, body by a subagent             |
 | S5  | [NIST FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard](https://csrc.nist.gov/pubs/fips/203/final), 2024-08-13                                                                                                  | Publication page and abstract                                |
 | S6  | [CISA, NSA and NIST factsheet, Quantum-Readiness: Migration to Post-Quantum Cryptography](https://www.cisa.gov/resources-tools/resources/quantum-readiness-migration-post-quantum-cryptography), 2023-08-21                        | Page; the linked PDF was not read                            |
@@ -298,6 +321,10 @@ the model that produced them.
   decided findings 01, 03, 07 and 10 individually, and kept the others in this EPIC as a group.
   Recorded the planned subissue of finding 07 in the specification of EPIC #2993. -
   [Release Plan](#release-plan)
+- 2026-12-22 20:46 UTC - Claude Code (Claude Opus 5.5) - Read the NSA advisory PP-26-4956 (S3)
+  at the maintainer's request; it was marked as not read. Correction: the advisory is addressed to
+  organizations in general, not only to owners of national security systems. Recorded how its
+  actions match findings 02, 03 and 06 and the inventory. - [Why This Is Needed](#why-this-is-needed)
 
 ## Acceptance Criteria
 
