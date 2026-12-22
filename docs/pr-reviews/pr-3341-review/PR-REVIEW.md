@@ -48,10 +48,13 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 Review 6468452278 of da2ce7 (`APPROVED`) holds two inline findings, both `Minor`, recorded as F1 and F2 with one reply each. Its body holds no request: it records the checks of the reviewer, and its statement that an approval is not the maintainer's confirmation of any decision is a note, not a finding. The `ACK` of da2ce7 on the same head is a comment without a request and has no row. The comment of `coderabbitai[bot]` on the opening of the pull request says that its review limit was reached and holds no finding.
 
+Review 6468612278 of `coderabbitai[bot]` (`COMMENTED`, on the head of the first push after the review of da2ce7) holds one finding in its body, with no inline thread, recorded as F3 and answered by a PR conversation comment.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3341-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F2 | review-finding:pr-3341-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3341-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -81,10 +84,24 @@ Review 6468452278 of da2ce7 (`APPROVED`) holds two inline findings, both `Minor`
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3341#discussion_r5023985002
 
+### F3 - Add the required verification fields
+
+- PR number: 3341
+- Source review ID: 6468612278
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3341#pullrequestreview-6468612278
+- Concern: F1 and F2 put their verification results inside `Solution`, rather than in separate `Current-tree verification` fields as the template lays out.
+- Solution: The reviewer was right: when I filled in the placeholders, my script replaced the line "- Current-tree verification: PENDING" with the result alone, so the label was lost and the result ran on after `Solution`. Each result now follows the label `Current-tree verification`, in its own field.
+- Current-tree verification: `grep -c '^- Current-tree verification'` on the audit record prints 2 before this entry was added, one per entry, and no line starting with "Counted" remains; the validator passes.
+- Resolution reference: docs(pr-reviews): [#3137] give each verification result its own field in the archive audit
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3341#issuecomment-7968202575
+
 ## Processing Log
 
 - 2026-12-22 21:09 UTC - Started audit for review 6468452278 of da2ce7 (`APPROVED`, two `Minor` findings); fixed both in signed commits of the branch; the `ACK` of da2ce7 on the head the review names (his comment of 21:06 UTC) becomes stale with the next push, and the maintainer has not written one on that head yet.
 - 2026-12-22 21:12 UTC - Pushed the two fixes (head subject `docs(issues): [#3137] credit each approval for what it validated in the archive log`), replied on both threads and recorded the reply URLs; the threads are resolved next.
+- 2026-12-22 21:23 UTC - Review 6468612278 of `coderabbitai[bot]`: one finding (F3), valid. My script lost the `Current-tree verification` label of F1 and F2 when it filled in the placeholders; fixed in a signed commit, pushed, answered with a PR conversation comment and recorded as F3. The two earlier ACKs of this pull request are on older heads; the maintainer needs to say ACK on the new head.
 
 ## Completion Rules
 
