@@ -185,11 +185,15 @@ present on the maintainer's machine hold ten failures of these test files. "WPR"
 **F3 is identified** as
 `it_should_report_the_command_in_wait_started_and_the_login_in_gh_identity`. It is the only test with
 `gh_identity` in its name, and the log of 2026-12-14 shows it failing in a pre-push run. That this is
-also the failure reported on 2026-12-02 is likely, not proved: that log is gone.
+also the failure reported on 2026-12-02 is likely, not proved: that log is gone. The report was
+written by 12:38 UTC that day, so the 17:56 row of the same day, a test that also checks the identity
+record, is a different failure. The report may still have meant another test that checks the record.
+All of them use the same fixture, so the plan does not depend on it.
 
 **H1 is very likely the cause of F1, F2 and F3.**
 
-- `gh_unavailable` is the kind the poller reports only when it cannot start the command.
+- Two rows have the kind `gh_unavailable`. The poller reports it when it cannot start the command, and
+  also when waiting for a started command fails (`wait_for` in `gh.rs`).
 - 30 rounds of the WPR `cli` test binary on 2026-12-15 had one failing round:
   `it_should_kill_a_hung_gh_call_at_the_deadline_without_a_signal_and_exit_one_before_the_baseline`
   got `gh_unavailable`, expected `deadline_exceeded`.
@@ -198,24 +202,31 @@ also the failure reported on 2026-12-02 is likely, not proved: that log is gone.
   symbolic link to one existing script, or with a process-wide lock around "write" and "start", 0 of
   19,200 starts failed.
 - Not yet shown: the error text from the real tests, because they do not print the reason that the
-  poller reports. F1 itself is in none of the logs and did not fail in the 30 rounds; that it has the
-  same cause is an inference from the shared fixture.
+  poller reports. The other rows fit H1 but do not single it out: exit code `1` is returned for every
+  failure that ends the poller, a null login follows any failed lookup, and the F2 message also fits a
+  failed `cargo tree`. A start can fail for other reasons too, for example no free process.
+- F1 itself is in none of the logs and did not fail in the 58 recorded rounds. That it has the same
+  cause is an inference from the shared fixture.
 
 The mechanism: while one test thread has the script open for writing, another thread forks a child.
 The child holds a copy of the open file until it executes its own program. If the script is started in
 that time, the kernel refuses with "Text file busy".
 
-**H3 is very likely the cause of F4**, in its first form (two fixtures with one name). The log of
-2026-12-10 has the error of `git`:
+**H3 is the cause of F4**, in its first form (two fixtures with one name). The log of 2026-12-10 has
+the error of `git`:
 
 ```text
 fatal: cannot copy '/usr/share/git-core/templates/description' to '/tmp/clippy-allow-reasons-<process id>-1796906492355090730/.git/description': File exists
 ```
 
-A leftover folder would need the same process id and the same nanosecond. A probe that started ten
-threads and let each read the clock once, as the ten tests of the binary do, got two equal
-nanosecond values in 1 of 90,108 rounds. So the collision is possible and rare; the test itself was
-not made to fail.
+- The test binary was repeated without any change: 3 of 2,149 rounds failed, two of them with the
+  `git` error "File exists" on such a folder, and in the third two tests failed together.
+- Two `git init` started together in one new folder print the same errors. `git init` on a leftover
+  repository succeeds, so a leftover folder does not explain the failure.
+- Seven of the ten tests create a folder with this name pattern. One uses the prefix `-no-git-` and
+  two create no folder. Threads that read the clock at the same time can get the same nanosecond. The
+  rate measured for that in a probe is much lower than the rate of the real failures, so it must not
+  be used to choose the number of rounds of T12.
 
 **One more fixture has the H1 pattern.** `commit_through_the_validator_hook` in
 `contrib/dev-tools/checks/frontmatter-validator/tests/cli.rs` writes a Git hook, makes it executable
