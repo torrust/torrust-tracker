@@ -2,7 +2,7 @@
 # Repeats the `cli` test binary of each package for a number of seconds, all packages at the same
 # time, so that the loops load each other. Counts the rounds that fail and prints their panics.
 #
-# A round fails only when the test harness reports failed tests (exit status 101). Any other result,
+# A round fails only when the test harness reports failed tests (exit status 101 and its result line). Any other result,
 # for example a binary that does not start or runs no test, ends that loop without a count, and the
 # script exits 1. An interrupt ends all loops; a round that is running then ends by itself.
 #
@@ -34,8 +34,8 @@ repeat() {
                 echo "$package: round $rounds ran no test, loop stopped" >&2
                 return 1
             fi
-        elif [ "$status" -ne 101 ]; then
-            echo "$package: round $rounds ended with exit status $status, loop stopped" >&2
+        elif [ "$status" -ne 101 ] || ! grep -q '^test result: FAILED' "$output/$package.last"; then
+            echo "$package: round $rounds ended with exit status $status and no failed test, loop stopped" >&2
             return 1
         else
             failed=$((failed + 1))

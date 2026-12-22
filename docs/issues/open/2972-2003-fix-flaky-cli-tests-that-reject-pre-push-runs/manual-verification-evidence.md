@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
-last-updated-utc: "2026-12-22 20:59"
+last-updated-utc: "2026-12-22 21:27"
 ---
 
 # Manual Verification Evidence
@@ -125,6 +125,11 @@ wait-for-pr-review: rounds=19 failed=0
 thread 'it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output' panicked at contrib/dev-tools/checks/shipped-features-check/tests/cli.rs:226:5:
 assertion failed: records[0]["message"].as_str().unwrap().contains("`b`")
 ```
+
+After this run the script was changed once more: a failed round also needs the line `test result:
+FAILED`. The stand-in binaries were run again, with one more that exits 101 without that line. The
+failure of the fourth run has its panic text, so its count does not change. A check of 5 seconds with
+the real `clippy-allow-reasons` binary (153 rounds, no failure) is not in the totals.
 
 Totals of the four runs:
 
