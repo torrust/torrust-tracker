@@ -65,11 +65,11 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 | F17 | review-finding:pr-3305-f17 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3305-f18 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F19 | review-finding:pr-3305-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F20 | review-finding:pr-3305-f20 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F21 | review-finding:pr-3305-f21 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
-| F22 | review-finding:pr-3305-f22 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F23 | review-finding:pr-3305-f23 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F24 | review-finding:pr-3305-f24 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F20 | review-finding:pr-3305-f20 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F21 | review-finding:pr-3305-f21 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F22 | review-finding:pr-3305-f22 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F23 | review-finding:pr-3305-f23 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F24 | review-finding:pr-3305-f24 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -331,7 +331,7 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 - Current-tree verification: `grep -c 'Not applicable in full' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `0`.
 - Resolution reference: `docs(issues): say plainly that the bug-fix workflow does not apply`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022939557
 
 ### F21 - AC1 cannot hold after a failed trial
 
@@ -344,7 +344,7 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 - Current-tree verification: `grep -c 'AC1: T1 added the sentence' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
 - Resolution reference: `docs(issues): limit AC1 to the change that T1 makes`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022940102
 
 ### F22 - Three cases can still be counted differently
 
@@ -357,7 +357,7 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 - Current-tree verification: Read items 2, 3 and 6 of that section. The descriptions of PRs 3041, 3061, 3078, 3245 and 3275 each contain a `Closes #N` line.
 - Resolution reference: `docs(issues): close the cases in which the trial could be counted differently`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022940632
 
 ### F23 - A flag outside the counted review has no effect on the trial
 
@@ -370,7 +370,7 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 - Current-tree verification: `grep -c 'whether or not that review counts as a run' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
 - Resolution reference: `docs(issues): close the cases in which the trial could be counted differently`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022941101
 
 ### F24 - The evidence of a pass does not show which commit was reviewed
 
@@ -383,7 +383,7 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 - Current-tree verification: Read the item "Evidence of a run" of that section.
 - Resolution reference: `docs(issues): close the cases in which the trial could be counted differently`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022941584
 
 ## Processing Log
 
@@ -394,6 +394,7 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 - 2026-12-22 19:04 UTC - Claude Code (Opus 5.6). Round 3: review 6466581877 by `coderabbitai[bot]`, findings F16 to F19, all valid; the fixes are committed and not yet pushed. The verification command of F6 and the Solution of F15 were corrected in their detail entries (F19, F17).
 - 2026-12-22 19:08 UTC - Claude Code (Opus 5.6). The round 3 fixes are pushed. Replied on the threads of F16 and F17 and resolved them, answered F18 and F19 in one conversation comment and recorded the reply URLs. Replaced the verification of F17, a `grep` that matched its own text.
 - 2026-12-22 19:39 UTC - Claude Code (Opus 5.6). Round 4: review 6467132555, findings F20 to F24, all valid; the fixes are committed and not yet pushed. The verifications of F16 and F18 were updated, because the fixes of this round changed the text they quoted.
+- 2026-12-22 19:42 UTC - Claude Code (Opus 5.6). The round 4 fixes are pushed. Replied on the five threads, resolved them and recorded the reply URLs.
 
 ## Completion Rules
 
