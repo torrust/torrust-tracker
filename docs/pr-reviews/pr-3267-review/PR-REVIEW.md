@@ -69,9 +69,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F17 | review-finding:pr-3267-f17 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3267-f18 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3267-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
-| F20 | review-finding:pr-3267-f20 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F21 | review-finding:pr-3267-f21 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | OPEN |
-| F22 | review-finding:pr-3267-f22 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F20 | review-finding:pr-3267-f20 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F21 | review-finding:pr-3267-f21 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F22 | review-finding:pr-3267-f22 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F23 | review-finding:pr-3267-f23 | coderabbitai[bot] | Minor | maintainability | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
@@ -334,7 +334,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `peers: BTreeMap<SocketAddr, Arc<PeerAnnouncement>>` and `upsert_peer` in `packages/swarm-coordination-registry/src/swarm/coordinator.rs`, and `peer_addr: SocketAddr::new(*peer_ip, announce_request.port)` in `packages/http-core/src/services/announce.rs`; read M1 and M6.
 - Resolution reference: docs(issues): address review round 5 of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018358155
 
 ### F21 - M6 reads the gauge right after each announce
 
@@ -347,7 +347,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the swarm event listener in `packages/swarm-coordination-registry/src/statistics/event/listener.rs`, which reads the events from the channel apart from the announce; read M6.
 - Resolution reference: docs(issues): address review round 5 of the BEP 21 partial seeds draft spec
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018358694
 
 ### F22 - The thread-state rules consult `viewerCanResolve` without `isResolved`
 
@@ -360,7 +360,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Compared the two rules with lines 45-51 and 139-142 of `docs/templates/PR-REVIEW-TEMPLATE.md` on `develop`.
 - Resolution reference: docs(pr-reviews): record the findings of review round 5 of PR 3267
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#discussion_r5018359308
 
 ### F23 - The processing log names ACKed heads by branch commit id
 
@@ -373,7 +373,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the processing log; `git log --format=%s torrust/develop..HEAD | sort | uniq -d` prints nothing, so the subjects are unique on the branch.
 - Resolution reference: docs(pr-reviews): record the findings of review round 5 of PR 3267
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7953954457
 
 ## Processing Log
 
@@ -389,6 +389,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-22 13:49 UTC - Pushed round 4 (head `3754fd7b4`), then replied on the eleven threads and resolved them; a GraphQL listing afterwards shows no unresolved thread. F19 was fixed in the pull request description, so its Resolution reference is its reply, which states the fix. Recorded the reply URLs and the thread states. The ACKs of josecelano and da2ce7 name `93949de67` and are now stale.
 - 2026-12-22 14:02 UTC - Round 5: CodeRabbit review 6461372115 on the head ACKed by josecelano in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7953497268 ("docs(pr-reviews): record the replies of review round 4 of PR 3267"): three inline findings (F20 to F22) and one in the review body (F23). Fixed in the spec and in this record. The threads are `OPEN` and the reply URLs are `NA` until the push and the replies. This is the fifth round of fixes on this pull request.
 - 2026-12-22 14:02 UTC - Correction (finding F23): the entries of 2026-12-22 13:44 and 13:49 UTC name pull-request heads by commit id. `93949de67` is the head whose last commit is "docs(pr-reviews): record the maintainer decision on F6 of PR 3267": da2ce7 reviewed it in review 6388625624 and ACKed it in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7801761630, and josecelano ACKed it in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7743170310 and https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7821835117. `3754fd7b4` is the head whose last commit is "docs(pr-reviews): record the findings of review round 4 of PR 3267", ACKed by josecelano in https://github.com/torrust/torrust-tracker/pull/3267#issuecomment-7953388256. The two entries are left as they were.
+- 2026-12-22 14:07 UTC - Pushed round 5, then replied on the three threads (F20 to F22) and answered F23, which has no thread, with a pull request comment. A GraphQL listing afterwards shows the three threads resolved by `coderabbitai[bot]`, not by this session, and no unresolved thread. Recorded the reply URLs and the thread states. The ACK of josecelano on the round 4 head is now stale.
 
 ## Completion Rules
 
