@@ -9,7 +9,7 @@ github-issue: 3339
 spec-path: docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md
 branch: "3339-coderabbit-audit-record-out-of-scope-check"
 related-pr: null
-last-updated-utc: "2026-12-22 20:28"
+last-updated-utc: "2026-12-22 21:00"
 semantic-links:
   skill-links:
     - create-issue
@@ -104,8 +104,8 @@ and where each setting comes from.
 
 ### Stale-text check of the process docs
 
-Option E makes one process doc stale: `process-pr-review` has no step that edits the pull request
-description when it creates the record, and the implementation adds it. `wait-for-pr-review` and
+Option E made one process doc stale: when this was drafted, `process-pr-review` had no step that edits
+the pull request description when it creates the record. T1 adds it. `wait-for-pr-review` and
 `watch-pull-request-checks` say only that a review service's check run does not gate readiness and
 that an agent never triggers a review, so they stay correct. ADR 20261124182709 names the service and
 one of its commands; the bot's login is an example reviewer in `process-pr-review` and the review
@@ -240,6 +240,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 19:38 UTC - Claude Code (Opus 5.6) - Review 6467132555 of PR 3305: rewrote how the trial is counted. A skipped check is not a run, an inconclusive review uses nothing up, any flag that names the audit record ends the trial, the evidence names the reviewed commit, and a changed sentence restarts the count. The bug-fix sections say plainly that the workflow does not apply. These rules are the author's proposal.
 - 2026-12-22 20:28 UTC - Claude Code (Opus 5.6) - The draft merged with pull request 3305. The maintainer confirmed the counting rules and the start of the implementation in the session chat (decision 6). Created issue #3339 and moved the spec to `docs/issues/open/`.
 - 2026-12-22 20:29 UTC - Claude Code (Opus 5.6) - T1: added the sentence to `process-pr-review` (version 1.14), after the creation of the record and before its push, with an item in the completion checklist. T2 starts when T1 merges.
+- 2026-12-22 21:00 UTC - Claude Code (Opus 5.6) - Review 6468313403 of PR 3340: `process-pr-review` now says which description gets the sentence, what to do when the record is already pushed or is flagged anyway, and who saves the evidence of a run (a comment on issue #3339, which T2 copies into the evidence file). Updated the stale-text section, which described the skill before T1.
 
 ## Acceptance Criteria
 
