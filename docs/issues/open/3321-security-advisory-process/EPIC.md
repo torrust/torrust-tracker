@@ -6,7 +6,7 @@ epic: null
 github-issue: 3321
 spec-path: docs/issues/open/3321-security-advisory-process/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-22 16:28"
+last-updated-utc: "2026-12-22 16:36"
 semantic-links:
   skill-links:
     - create-issue
@@ -136,6 +136,7 @@ For each subissue implementation in this EPIC, the default completion policy is:
 - 2026-12-17 09:53 UTC - Claude Code (Claude Opus 5.5) - Processed the review of da2ce7 on the specification pull request: the account of one case is removed from the three drafts, and the fallback is limited to what the existing disclosure rule accepts until the maintainer answers Q4 of SI-2.
 - 2026-12-17 10:19 UTC - Claude Code (Claude Opus 5.5) - Processed the review of CodeRabbit: phase 1 needs a permitted merge path for every kind of finding, and Q4 of SI-2 also covers a publication without a release.
 - 2026-12-22 16:28 UTC - Claude Code (Claude Opus 5.6) - The specification pull request #3306 was merged. On the maintainer's instruction of 2026-12-22, given in the authoring session, created the issues #3321 (this EPIC), #3322 (SI-1) and #3323 (SI-2), and moved the three specifications to `docs/issues/open/`. Q4 of SI-2 is still open.
+- 2026-12-22 16:36 UTC - Claude Code (Claude Opus 5.6) - Processed the review of CodeRabbit: unticked the acceptance criterion about created and linked subissues, because the author of the work does not tick a criterion. A reviewer ticks it after checking it.
 
 ## Acceptance Criteria
 
@@ -144,7 +145,7 @@ For each subissue implementation in this EPIC, the default completion policy is:
 - [ ] AC3: `docs/github-rulesets.md` agrees with the decision of AC1 and with the live rulesets.
 - [ ] AC4: One real advisory was handled with the document, or the maintainer decided to close without it, and the gaps found are fixed.
 - [ ] AC5: No document of this EPIC identifies a specific advisory, its weakness or its reporter.
-- [x] All required subissues are created and linked.
+- [ ] All required subissues are created and linked.
 - [ ] Epic status reflects actual state of linked subissues.
 - [ ] Every completed subissue includes automated and manual verification evidence, a post-implementation acceptance criteria review, and an implementation completion review.
 
