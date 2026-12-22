@@ -157,8 +157,8 @@ specification:
 
 ### Carried to the future review agent
 
-The future review agent must not treat \`docs/pr-reviews/pr-<N>-review/PR-REVIEW.md\` as an out of
-scope change: \`process-pr-review\` requires it on every pull request that gets review findings, and
+The future review agent must not treat `docs/pr-reviews/pr-<N>-review/PR-REVIEW.md` as an out of
+scope change: `process-pr-review` requires it on every pull request that gets review findings, and
 no issue ever covers it. This is a requirement for that project, not work of this issue.
 
 ## Scope
