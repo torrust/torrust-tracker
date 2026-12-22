@@ -60,7 +60,8 @@ tracker match findings of this EPIC:
   key exchange according to RFC 10024, remove weaker curves and deprecated Diffie-Hellman
   groups, and keep TLS 1.2 only where TLS 1.3 is not possible:
   [finding 03](findings/03-minimum-tls-version-not-decided.md) and
-  [finding 02](findings/02-tls-provider-implicit-and-hybrid-not-preferred.md).
+  [finding 02](findings/02-tls-provider-implicit-and-hybrid-not-preferred.md). No finding
+  removes curves or groups yet; finding 02 records it as an open point.
 - Root certificates of RSA 3072 bits or P-384, with 2048 bits only for legacy support:
   [finding 06](findings/06-documentation-recommends-rsa-2048-certificates.md).
 - After an upgrade, use only the approved profile and do not leave classical defaults in place.
