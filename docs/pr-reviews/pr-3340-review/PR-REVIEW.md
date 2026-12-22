@@ -51,10 +51,10 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 | review-finding:pr-3340-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3340-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3340-f3 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
-| F4 | review-finding:pr-3340-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3340-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3340-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3340-f3 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3340-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -69,7 +69,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'the first such flag ends the trial' .claude/skills/process-pr-review/SKILL.md` prints `1`.
 - Resolution reference: `docs(skills): say what to do when the scope check still flags the audit record`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5023906349
 
 ### F2 - The checklist item always applies, but the paragraph covers only the time before the first push
 
@@ -82,7 +82,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'the description of the pull request that carries the' .claude/skills/process-pr-review/SKILL.md` prints `2`: the paragraph and the checklist item.
 - Resolution reference: `docs(skills): say which description gets the audit-record sentence, and when`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5023906744
 
 ### F3 - Nobody is named to save the evidence of a run
 
@@ -95,7 +95,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'comment on issue #3339' .claude/skills/process-pr-review/SKILL.md docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints a count of at least `1` for each file.
 - Resolution reference: `docs(skills): name who saves the evidence of the audit-record trial`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5023907115
 
 ### F4 - The time stamp and one sentence of the specification stop before T1
 
@@ -108,11 +108,12 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'when this was drafted' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
 - Resolution reference: `docs(issues): bring the spec of issue #3339 up to date with T1`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5023907436
 
 ## Processing Log
 
 - 2026-12-22 21:01 UTC - Claude Code (Opus 5.6). Started audit. Round 1: review 6468313403, findings F1 to F4, all valid; the fixes are committed and not yet pushed.
+- 2026-12-22 21:05 UTC - Claude Code (Opus 5.6). Added the sentence about this record to the pull request description, then pushed the round 1 fixes. Replied on the four threads, resolved them and recorded the reply URLs.
 
 ## Completion Rules
 
