@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs(issues): narrow the CodeRabbit audit-record spec to the PR description sentence`. Its body repeats F8 and makes no other request. F11 to F15 come from review 6466300708 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 1 of PR 3305`; its body repeats F13, F14 and F15 and makes no other request. F16 to F19 come from review 6466581877 by `coderabbitai[bot]`: F16 and F17 are inline, F18 and F19 are in its body. Review 6358270877 by `claude[bot]` and the summary comment of `coderabbitai[bot]` hold no finding and have no row.
+F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs(issues): narrow the CodeRabbit audit-record spec to the PR description sentence`. Its body repeats F8 and makes no other request. F11 to F15 come from review 6466300708 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 1 of PR 3305`; its body repeats F13, F14 and F15 and makes no other request. F16 to F19 come from review 6466581877 by `coderabbitai[bot]`: F16 and F17 are inline, F18 and F19 are in its body. F20 to F24 come from review 6467132555 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 3 of PR 3305`; its body makes no other request. Review 6358270877 by `claude[bot]` and the summary comment of `coderabbitai[bot]` hold no finding and have no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -65,6 +65,11 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 | F17 | review-finding:pr-3305-f17 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3305-f18 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F19 | review-finding:pr-3305-f19 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F20 | review-finding:pr-3305-f20 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F21 | review-finding:pr-3305-f21 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
+| F22 | review-finding:pr-3305-f22 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F23 | review-finding:pr-3305-f23 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F24 | review-finding:pr-3305-f24 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -271,7 +276,7 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022379317
 - Concern: A review of the earlier head can finish after the push of the audit record. The rule would count its passing check and skip the later review that did see the record.
 - Solution: A run is now the first completed review whose reviewed commit contains the audit record, and the text says that a review of an earlier commit does not count.
-- Current-tree verification: `grep -c 'whose reviewed commit contains the audit record' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
+- Current-tree verification: Read the conditions of a run in "How the trial is counted": the reviewed commit contains the audit record.
 - Resolution reference: `docs(issues): count only reviews of a commit that contains the audit record`
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022490707
@@ -297,7 +302,7 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3305#pullrequestreview-6466581877
 - Concern: The draft calls the flag a false positive but marks the bug-fix and regression-test sections as not applicable, without the mapping to the `fix-bug` workflow.
 - Solution: Both sections give the reason (the behavior belongs to an external service) and name what does apply: the recorded reproduction, M1 as the recheck and substitute evidence, and a new count if the sentence changes.
-- Current-tree verification: `grep -c '^Not applicable in full' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
+- Current-tree verification: Read the Bug-Fix Process and Regression Test Strategy sections: both give the reason. F20 later replaced the list of parts that apply with a plain "Not applicable".
 - Resolution reference: `docs(issues): say which parts of the bug-fix workflow apply to the false positive`
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#issuecomment-7964016982
@@ -315,6 +320,71 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#issuecomment-7964016982
 
+### F20 - The bug-fix section says "Not applicable" and then applies the workflow
+
+- PR number: 3305
+- Source review ID: 6467132555
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022831926
+- Concern: "Not applicable in full" can be read two ways, and the list below it says "covered" for a reproduction that is not in an evidence file.
+- Solution: The first reading is chosen: plain "Not applicable", because this repository has no defect to fix. The list is removed, and the regression-test section gives the same reason.
+- Current-tree verification: `grep -c 'Not applicable in full' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `0`.
+- Resolution reference: `docs(issues): say plainly that the bug-fix workflow does not apply`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F21 - AC1 cannot hold after a failed trial
+
+- PR number: 3305
+- Source review ID: 6467132555
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022831948
+- Concern: AC1 requires the sentence in the skill, and AC2 requires its removal at the first failure.
+- Solution: AC1 is limited to the change that T1 makes.
+- Current-tree verification: `grep -c 'AC1: T1 added the sentence' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
+- Resolution reference: `docs(issues): limit AC1 to the change that T1 makes`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F22 - Three cases can still be counted differently
+
+- PR number: 3305
+- Source review ID: 6467132555
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022831957
+- Concern: The text does not say that only a linked issue the service finds makes the check run, whether an inconclusive review uses up a pull request, or, in the counting section, that a changed sentence restarts the count.
+- Solution: The three cases are in "How the trial is counted": a skipped check is not a run and runs are expected only with a closing keyword; a review that does not meet the conditions uses nothing up; a changed sentence restarts the count, but not after a failure.
+- Current-tree verification: Read items 2, 3 and 6 of that section. The descriptions of PRs 3041, 3061, 3078, 3245 and 3275 each contain a `Closes #N` line.
+- Resolution reference: `docs(issues): close the cases in which the trial could be counted differently`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F23 - A flag outside the counted review has no effect on the trial
+
+- PR number: 3305
+- Source review ID: 6467132555
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022831970
+- Concern: A failure had to be a run, so a later review of the same pull request could flag the audit record without ending the trial.
+- Solution: Any completed review whose check names the audit record while the description carries the sentence is a failure and ends the trial, whether or not it counts as a run.
+- Current-tree verification: `grep -c 'whether or not that review counts as a run' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
+- Resolution reference: `docs(issues): close the cases in which the trial could be counted differently`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F24 - The evidence of a pass does not show which commit was reviewed
+
+- PR number: 3305
+- Source review ID: 6467132555
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022831980
+- Concern: The result stands only in a summary comment that the service edits in place, and after a rate-limited push it still shows the result of an earlier commit.
+- Solution: The evidence is the URL, the reviewed commit and the quoted explanation, saved before the next push.
+- Current-tree verification: Read the item "Evidence of a run" of that section.
+- Resolution reference: `docs(issues): close the cases in which the trial could be counted differently`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-22 17:56 UTC - Started audit. Claude Code (Opus 5.6). Round 1: review 6388660976, findings F1 to F10, all valid; the fixes are committed and not yet pushed.
@@ -323,6 +393,7 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 - 2026-12-22 18:49 UTC - Claude Code (Opus 5.6). The round 2 fixes are pushed and the success rule in the pull request description is updated. Replied on the five threads, resolved them and recorded the reply URLs. Corrected the count in the verification of F15.
 - 2026-12-22 19:04 UTC - Claude Code (Opus 5.6). Round 3: review 6466581877 by `coderabbitai[bot]`, findings F16 to F19, all valid; the fixes are committed and not yet pushed. The verification command of F6 and the Solution of F15 were corrected in their detail entries (F19, F17).
 - 2026-12-22 19:08 UTC - Claude Code (Opus 5.6). The round 3 fixes are pushed. Replied on the threads of F16 and F17 and resolved them, answered F18 and F19 in one conversation comment and recorded the reply URLs. Replaced the verification of F17, a `grep` that matched its own text.
+- 2026-12-22 19:39 UTC - Claude Code (Opus 5.6). Round 4: review 6467132555, findings F20 to F24, all valid; the fixes are committed and not yet pushed. The verifications of F16 and F18 were updated, because the fixes of this round changed the text they quoted.
 
 ## Completion Rules
 
