@@ -58,6 +58,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F8 | review-finding:pr-3332-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3332-f9 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3332-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3332-f11 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3332-f12 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3332-f13 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3332-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -191,12 +195,68 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5022466247>
 
+### F11 - The new limit and reasons of D5 are not named as additions to the decision
+
+- PR number: 3332
+- Source review ID: 6467112055
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5022814819>
+- Concern: The text of D5 changed after the maintainer answered, but the specification and the pull request description name only two additions.
+- Solution: "Decisions" now lists every point added after the maintainer answered: the hook fixture, AC4, the limit and the reasons of D5 and its use in every case, and the load and size of the recheck loops. The pull request description names the same points.
+- Current-tree verification: Compared the list with the text of D1 to D5, AC3, AC4 and AC9.
+- Resolution reference: `docs(issues): [#2972] name the additions to the decisions and the recheck size`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5023459593>
+
+### F12 - Apply D5 also when `Text file busy` is never seen
+
+- PR number: 3332
+- Source review ID: 6467112055
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5022814829>
+- Concern: Without that error in a real test, F1 kept its fixed wait although AC9 has no exception, and T5, T8 and T11 had nothing left to do.
+- Solution: D5 applies to F1 in every case. If the cause is not shown, T18 has already delivered the report of AC4, T8 and T11 change nothing, T5 changes only the wait of F1, and T19 is not done. AC8 had the same gap and now names that case.
+- Current-tree verification: Read the plan, that outcome, AC8 and AC9 together after the edit.
+- Resolution reference: `docs(issues): [#2972] name the additions to the decisions and the recheck size`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5023459926>
+
+### F13 - The loop that reproduced F4 is not kept, and T12 and M4 describe a different one
+
+- PR number: 3332
+- Source review ID: 6467112055
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5022814841>
+- Concern: The loop script is not in the folder, M4 names another load, T12 does not point to the result, and a loop of the same length after the fix could pass by chance.
+- Solution: The loop is kept as `evidence/loop.sh`. The first runs were typed as shell loops, so the script was run again and its result is recorded: F4 failed again (1 of 2,037 rounds), and F3 failed for the first time in a loop (1 of 28). T12 is done and points to it, M4 and T15 use this loop and load, and AC3 asks for at least three times the rounds (6,500 for F4). The script and its run are in the commit `docs(issues): [#2972] keep the reproduction loop and record its new run`.
+- Current-tree verification: Ran `evidence/loop.sh` for 90 seconds on 2026-12-22 20:18 UTC. At 3 failures in 2,149 rounds, a loop of the same length passes with a chance of about 5%, and one three times as long with about 0.01%.
+- Resolution reference: `docs(issues): [#2972] name the additions to the decisions and the recheck size`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5023460285>
+
+### F14 - Give the source of 12:38 UTC
+
+- PR number: 3332
+- Source review ID: 6467112055
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5022814853>
+- Concern: The time decides that the 17:56 row is a different failure, but no source is named.
+- Solution: The paragraph says that it is the last activity of the reporting session, read in the session list on the machine of the maintainer, and that it cannot be checked from the repository.
+- Current-tree verification: Compared the time with the entry read on 2026-12-15.
+- Resolution reference: `docs(issues): [#2972] name the additions to the decisions and the recheck size`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5023460669>
+
 ## Processing Log
 
 - 2026-12-22 19:03 UTC - Triaged review 6466458775 of `da2ce7` (approved, ten inline findings) and committed the fixes locally; drafted this record.
 - 2026-12-22 19:05 UTC - Confirmed the four fix commits as the head of the pull request.
 - 2026-12-22 19:06 UTC - Replied on the ten threads.
 - 2026-12-22 19:06 UTC - Resolved the ten threads.
+- 2026-12-22 20:17 UTC - Triaged review 6467112055 of `da2ce7` (approved, four inline findings, F11 to F14).
+- 2026-12-22 20:23 UTC - Committed the fixes in two commits.
+- 2026-12-22 20:27 UTC - Confirmed the two fix commits as the head of the pull request and replied on the four threads.
+- 2026-12-22 20:27 UTC - Resolved the four threads.
 
 ## Completion Rules
 
