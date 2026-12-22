@@ -62,6 +62,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F12 | review-finding:pr-3332-f12 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | RESOLVED |
 | F13 | review-finding:pr-3332-f13 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3332-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3332-f15 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3332-f16 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3332-f17 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3332-f18 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -247,6 +251,58 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5023460669>
 
+### F15 - Three times the repetitions is enough only after three failures
+
+- PR number: 3332
+- Source review ID: 6468280873
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5023780505>
+- Concern: The rule held for every loop, but F3 failed once in 28 rounds, so a loop three times as long passes about 1 time in 20.
+- Solution: "Regression Test Strategy" sets the length by the failures to expect: seven at the rate before the fix, which leaves about 1 chance in 1,100. A table has the numbers for each binary with the rates of all recorded rounds: 740 for F1 and F3, 3,300 for F2 and 10,600 for F4. They are calculated again when T3, T6 and T9 give new rates. AC3, T15 and the scenarios point to it.
+- Current-tree verification: Calculated 7 x 105 / 1, 7 x 471 / 1 and 7 x 6,031 / 4, and e^-7.
+- Resolution reference: `docs(issues): [#2972] set the loop lengths and keep reproduced failures open`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5023900286>
+
+### F16 - Say how long to look before "The cause is not shown"
+
+- PR number: 3332
+- Source review ID: 6468280873
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5023780514>
+- Concern: Nothing said when T3, T6 and T9 end, and option B of D1 was not asked for first.
+- Solution: The outcome begins only after the loops had the rounds of the same table and 20 repetitions of the test step of the pre-push hook followed (option B of D1).
+- Current-tree verification: Read the outcome together with D1 and the table.
+- Resolution reference: `docs(issues): [#2972] set the loop lengths and keep reproduced failures open`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5023900590>
+
+### F17 - F3 is reproduced, but the outcome closes it as if it were not
+
+- PR number: 3332
+- Source review ID: 6468280873
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5023780525>
+- Concern: D2 is about failures that cannot be reproduced, and AC3 has no exception for this case.
+- Solution: F3 stays open in that outcome, and so does F2, which failed in the new run of the loop: their tasks are blocked, the issue stays open and the maintainer decides. "Decisions" lists this. The exception in AC8 is removed, because it is not needed any more.
+- Current-tree verification: Read the outcome, D2, AC3 and AC8 together after the edit.
+- Resolution reference: `docs(issues): [#2972] set the loop lengths and keep reproduced failures open`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5023900946>
+
+### F18 - Count only a failed test run as a failure
+
+- PR number: 3332
+- Source review ID: 6468280873
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5023780533>
+- Concern: Every exit status other than 0 counted as a failed round, an interrupt left the loops running, and a killed loop gave exit status 0.
+- Solution: `evidence/loop.sh` counts only exit status 101. A loop stops on any other status and when no test ran, the script then exits 1, and an interrupt ends the loops. The run that checked the changed script reproduced F2 (1 of 147 rounds); it is recorded.
+- Current-tree verification: Ran the script with stand-in binaries that pass, fail, are missing, run no test, exit 3 and kill their loop, sent it `TERM`, and ran it for 60 seconds with the real binaries. `shellcheck` passes.
+- Resolution reference: `docs(issues): [#2972] count only failed tests in the loop and record F2 failing`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5023901255>
+
 ## Processing Log
 
 - 2026-12-22 19:03 UTC - Triaged review 6466458775 of `da2ce7` (approved, ten inline findings) and committed the fixes locally; drafted this record.
@@ -257,6 +313,11 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-22 20:23 UTC - Committed the fixes in two commits.
 - 2026-12-22 20:27 UTC - Confirmed the two fix commits as the head of the pull request and replied on the four threads.
 - 2026-12-22 20:27 UTC - Resolved the four threads.
+- 2026-12-22 20:56 UTC - Triaged review 6468280873 of `da2ce7` (approved, four inline findings, F15 to F18).
+- 2026-12-22 20:57 UTC - Rebased the branch on `develop` because of a conflict in the EPIC specification; both sides are kept and the other files are unchanged.
+- 2026-12-22 21:01 UTC - Committed the fixes in two commits.
+- 2026-12-22 21:05 UTC - Confirmed the two fix commits as the head of the pull request and replied on the four threads.
+- 2026-12-22 21:05 UTC - Resolved the four threads.
 
 ## Completion Rules
 
