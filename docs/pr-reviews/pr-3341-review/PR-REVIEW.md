@@ -63,7 +63,7 @@ Review 6468452278 of da2ce7 (`APPROVED`) holds two inline findings, both `Minor`
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3341#discussion_r5023919063
 - Concern: The line of the specification of #2976 that cites the archived spec of #3137 said "Issue #3137 is open and planned" and "It is not implemented yet", although #3298 implemented it and the link now points into `docs/issues/closed/`; a reader picking up #2976 could wait for work that is already on `develop`.
 - Solution: Took the suggested sentence: it says that #3137 is done, that #3298 implemented it and was merged on 2026-12-22, and that the issue was open and planned when the specification was written; "changes" became "changed". The rest of that specification is its own analysis as of its writing and is not changed.
-Counted in the specification of #2976: the sentence "Issue #3137 is done: pull request #3298 implemented it" appears once and "is open and planned. Its specification" appears nowhere (`grep -c`: 1 and 0).
+- Current-tree verification: Counted in the specification of #2976: the sentence "Issue #3137 is done: pull request #3298 implemented it" appears once and "is open and planned. Its specification" appears nowhere (`grep -c`: 1 and 0).
 - Resolution reference: docs(issues): [#2976] say that issue 3137 is done in the specification that cites it
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3341#discussion_r5023984642
@@ -76,7 +76,7 @@ Counted in the specification of #2976: the sentence "Issue #3137 is done: pull r
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3341#discussion_r5023919092
 - Concern: The archive entry of the spec of #3137 ticked the criteria because "da2ce7's approval of the head is the reviewer's validation", but the `ACK` of that head verified only the documentation commits after his earlier review and left the end added to decision 4 and AC3 to the maintainer; the entry also lacks the evidence link that the line format ends with.
 - Solution: Appended Correction 1 to the progress log of the spec (the log is append-only; the archive entry stays as written). It credits review 6389802706 for the behaviour of the final loop and script, the later approval for the documentation commits after it, and the maintainer's merge of #3298 for the end added to decision 4 and AC3, and it ends with the evidence link, as the reviewer asked.
-Counted in the specification of #3137: "Correction 1, of the archive entry above" appears once and the link `pullrequestreview-6389802706` once (`grep -c`: 1 and 1); the archive entry is unchanged.
+- Current-tree verification: Counted in the specification of #3137: "Correction 1, of the archive entry above" appears once and the link `pullrequestreview-6389802706` once (`grep -c`: 1 and 1); the archive entry is unchanged.
 - Resolution reference: docs(issues): [#3137] credit each approval for what it validated in the archive log
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3341#discussion_r5023985002
