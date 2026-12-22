@@ -4,7 +4,7 @@ issue: 3192
 package: torrust-tracker-http-protocol
 target-file: packages/http-protocol/src/v1/requests/announce.rs
 status: done
-last-updated-utc: "2026-12-22 17:51"
+last-updated-utc: "2026-12-22 18:42"
 ---
 
 # `v1/requests/announce.rs` File Test Plan
@@ -134,7 +134,7 @@ query inline, so the one causal param is visible in the Arrange, the Act is `Ann
 | `it_should_read_a_plus_sign_in_the_info_hash_param_as_the_byte_0x2b` | 19 `a` and a `+` | `parse_announce` | the info-hash `61…612b` | clean |
 | `it_should_accept_a_leading_plus_sign`, `it_should_accept_leading_zeros` (3 cases each) | `+16384`, `0016384` | `announce_with` (existing helper) | `NumberOfBytes::new(16_384)` | clean |
 | numwant `rstest`, new cases `a_leading_plus_sign`, `leading_zeros` | `+5`, `005` | existing test | `5` | clean |
-| `it_should_give_a_malformed_query_the_failure_reason_of_an_invalid_request` | the query `info_hash=a=b` | `Error::from` | the whole literal text | clean |
+| `it_should_give_a_malformed_query_the_failure_reason_of_an_invalid_request` | the query `info_hash=a=b` | `Error::from` | the whole literal text | clean; the assertion was replaced, see [Review Round 2](#review-round-2-pr-3300-2026-12-22) |
 | `it_should_give_a_rejected_announce_the_failure_reason_of_an_invalid_announce_request` | `MissingParams` | `Error::from` | the whole literal text | clean |
 | the 7 renamed `it_should_*` tests | unchanged | unchanged | unchanged | names only; each Act is one visible call, so no markers were needed |
 

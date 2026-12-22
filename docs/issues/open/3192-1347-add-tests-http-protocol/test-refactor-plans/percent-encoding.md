@@ -4,7 +4,7 @@ issue: 3192
 package: torrust-tracker-http-protocol
 target-file: packages/http-protocol/src/percent_encoding.rs
 status: done
-last-updated-utc: "2026-12-22 17:51"
+last-updated-utc: "2026-12-22 18:42"
 ---
 
 # `percent_encoding.rs` File Test Plan
@@ -156,7 +156,7 @@ Temporary prose per test was written and compared with the code; the code expres
 
 | Test | Arrange (the one causal state) | Act | Assert (literal, independent) | Outcome |
 | --- | --- | --- | --- | --- |
-| `it_should_fail_decoding_an_info_hash_that_is_not_20_bytes_long` (3 cases) | text of 0, 19 or 21 plain letters | `percent_decode_info_hash` | the `InvalidLength` variant | clean |
+| `it_should_fail_decoding_an_info_hash_that_is_not_20_bytes_long` (3 cases) | text of 0, 19 or 21 plain letters | `percent_decode_info_hash` | the `InvalidLength` variant | clean; replaced by two tests, see [Review Round 2](#review-round-2-pr-3300-2026-12-22) |
 | `it_should_fail_decoding_a_peer_id_that_is_not_20_bytes_long` (3 cases) | the same three texts | `percent_decode_peer_id` | the exact error with its `actual` count | clean |
 | `it_should_read_a_plus_sign_in_an_info_hash_as_the_byte_0x2b`, `..._a_peer_id_...` | 19 letters and a `+` | the decoder | the 20 bytes, ending in `0x2b` | clean |
 | `it_should_decode_what_it_encodes_for_every_byte_value` | thirteen arrays that together hold every byte value | encode, then both decoders | the decoded bytes equal the array | clean; the loop is the exhaustive domain, not logic |

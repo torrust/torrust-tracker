@@ -9,7 +9,7 @@ github-issue: 3192
 spec-path: docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md
 branch: "3192-1347-add-tests-http-protocol-announce-parsing"
 related-pr: 3300
-last-updated-utc: "2026-12-22 17:51"
+last-updated-utc: "2026-12-22 20:02"
 semantic-links:
   skill-links:
     - create-issue
@@ -165,7 +165,8 @@ tests are the only level (pure types). Decisions:
 - Coverage-percentage targets, and tests added only to move line totals.
 - Cross-cutting process, skill or pattern-catalog edits. One approved exception: on 2026-12-15 the maintainer
   approved two process rules (`AGENTS.md`, and the `open-pull-request` and `process-pr-review` skills), which ride
-  along in PR #3300 in their own commit; see the progress log.
+  along in PR #3300 in their own commits; on 2026-12-22 he approved a clarifying sentence in the `AGENTS.md` rule.
+  See the progress log.
 - Continuous fuzzing (Q2).
 
 ## Architectural Decisions
@@ -393,6 +394,7 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 - 2026-12-15 19:53 UTC - Claude Code (Opus 5.5) - PR #3300 review round 1: CodeRabbit found that the never-panics generator could not produce characters outside its fixed pieces (`review-finding:pr-3300-f1`). Checking it showed that it also almost never reached the parsers of the announce params. The generator now covers both, shown with planted panics in `v1-query.md`. Re-measured S1: lines 88.29% (1,749 / 1,981), regions 89.04%, functions 85.71%, 224 unit tests; these replace the 17:16 UTC figures in `coverage-evidence.md` and both EPIC tables.
 - 2026-12-15 21:33 UTC - Claude Code (Opus 5.5) - The maintainer approved two process rules in this issue's implementation session on 2026-12-15 ("Yes, add them"), after the commit that records the PR number was held back to keep his `ACK` valid: `AGENTS.md` now says to choose the right option before the fast one, and the `open-pull-request` and `process-pr-review` skills say to push the PR number right after opening and never to hold back a commit to protect an `ACK`. They ride along in PR #3300, in their own commit.
 - 2026-12-22 17:51 UTC - Claude Code (Opus 5.6) - PR #3300 review round 2: `da2ce7` approved the previous head on 2026-12-17 with 12 findings (audit in `docs/pr-reviews/pr-3300-review/PR-REVIEW.md`). Rebased on `torrust/develop` to resolve a conflict in the `open-pull-request` skill. Correction to the entries of 2026-12-15 07:41 and 14:07 UTC: at least four mutants of `percent_encoding.rs` survived the old tests of the whole package, not three (P2, the encoder that leaves `+` unescaped, was not counted). The info-hash length tests now assert too short or too long, and the malformed-query `failure reason` test no longer pins the text that finding F7 changes. Added `lessons.md`; refreshed the ownership list. Re-measured S1: lines 88.32% (1,755 / 1,987), regions 89.08%, functions 85.76%, 224 unit tests; these replace the 2026-12-15 19:53 UTC figures.
+- 2026-12-22 20:02 UTC - Claude Code (Opus 5.6) - PR #3300 review round 3: `da2ce7` approved again with four findings (F14 to F17 in the audit). Addition to the previous entry: round 2 also added a sentence to the new `AGENTS.md` rule, on a suggestion of `da2ce7` and without the maintainer's approval, saying that recorded decisions which already weigh the pipeline cost still stand. The maintainer approved the clearer wording of `da2ce7` in this issue's implementation session on 2026-12-22 ("Yes, hold and push"): only decisions the maintainer has recorded count. The two replaced tests are marked in their records, and the ownership list names the two older tests that assert the `InvalidParam` text.
 
 ## Open Design Questions
 
