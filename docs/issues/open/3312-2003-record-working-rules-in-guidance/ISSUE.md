@@ -185,7 +185,7 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 
 ## Acceptance Criteria
 
-- [ ] AC1: Each of A1 to A3, B1 to B6 and C1 to C5 is stated once, in the document its group names.
+- [ ] AC1: Each of A1 to A3, B1 to B6 and C1 to C5 is stated in each document that its row or its group heading names, and only once in each.
 - [ ] AC2: No passage in `AGENTS.md`, in any skill under `.claude/skills/` or in the two templates contradicts one of the 14 rules. The evidence file records the search that found the skills to read.
 - [ ] AC3: The specification of #2982 records the answer to D6, with its date and where it was given.
 - [ ] AC4: The text names no person, account, machine or private document as the reason for a rule.
@@ -207,7 +207,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1 | Find each rule from its document | For each ID, open the target document and read the passage and the passages around it | The rule is there once, and nothing near it says the opposite | TODO | `manual-verification-evidence.md` section V1 |
+| M1 | Find each rule from its document | For each ID, open the target document and read the passage and the passages around it | The rule is once in each document that its row or its group heading names, and nothing near it says the opposite | TODO | `manual-verification-evidence.md` section V1 |
 | M2 | Run the `ACK` check of C4 | Run the documented command on a merged pull request that has an `ACK` in a comment, and on one that has an `ACK` in a review body | It lists each `ACK` with its author and commit, from both places | TODO | `manual-verification-evidence.md` section V2 |
 
 ### Acceptance Verification
