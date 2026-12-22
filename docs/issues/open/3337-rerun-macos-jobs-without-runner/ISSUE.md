@@ -9,7 +9,7 @@ github-issue: 3337
 spec-path: docs/issues/open/3337-rerun-macos-jobs-without-runner/ISSUE.md
 branch: "3337-rerun-macos-jobs-without-runner-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 20:45"
+last-updated-utc: "2026-12-22 20:46"
 semantic-links:
   skill-links:
     - create-issue
@@ -231,9 +231,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1 | TODO | Check in a fork that a `workflow_run` job with `actions: write` can re-run the failed jobs of a completed run. | A job cancelled by hand can stand in for the missing runner. Record whether a re-run of a fork pull request waits for approval again; if a fork cannot show it, T6 does. |
 | T2 | TODO | Write the decision tests. | Red output recorded in the evidence file. |
 | T3 | TODO | Implement the decision. | Tests green. |
-| T4 | TODO | Add the workflow, first in report-only mode: it prints the decision and does not re-run. | Permissions as in Security. |
+| T4 | TODO | Add the workflow, first in report-only mode: it prints the decision and does not re-run. | Only the `decide` job, so the workflow has read permissions only. |
 | T5 | TODO | Limit `push` to `develop`, `main` and `releases/**/*`. | Approved, see Decisions of the Maintainer. |
-| T6 | TODO | Read the report-only decisions on real runs, then enable the re-run in a second pull request. | At least one correct "re-run" and one correct "no re-run" decision. |
+| T6 | TODO | Read the report-only decisions on real runs, then add the `rerun` job with `actions: write` in a second pull request. | Before that pull request: M3 is done, and there is at least one correct "re-run" and one correct "no re-run" decision. |
 | T7 | TODO | Measure and record the result. | AC1. |
 | T8 | TODO | Write the ADR and document the behavior for contributors. | |
 
@@ -244,7 +244,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2, T3 | The decision tool with its tests. | Commit after focused tests and the design review. |
 | T4, T8 | The workflow in report-only mode, the ADR and the documentation. | Commit after `linter yaml`. |
 | T5 | The `push` filter. | Separate commit. |
-| T6 | Enabling the re-run. | Separate pull request. |
+| T6 | The `rerun` job and its `actions: write` permission. | Separate pull request, after M3. |
 | T7 | Evidence and spec progress. | Separate commit. |
 
 ## Progress Tracking
@@ -316,7 +316,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | M0 | The fault before the change | Read the real runs. | Red runs caused only by a missing runner. | DONE | `manual-verification-evidence.md` section V0 |
 | M1 | Re-run on a fork pull request | Read a real run whose macOS job was not acquired. | One automatic re-run of the macOS job only. | TODO | `manual-verification-evidence.md` section V1 |
 | M2 | Re-run on `develop` | Same, for a `push` run. | One automatic re-run. | TODO | `manual-verification-evidence.md` section V2 |
-| M3 | Real failure | Read the decision for a run with a compile error, for example in a fork. | No re-run; the run stays red. | TODO | `manual-verification-evidence.md` section V3 |
+| M3 | Real failure, before T6 | Read the decision for a run with a compile error, for example in a fork. | The decision is "no re-run"; the run stays red. | TODO | `manual-verification-evidence.md` section V3 |
 | M4 | Failure rate | Repeat the measurement of issue #3202. | AC1 holds. | TODO | `manual-verification-evidence.md` section V4 |
 
 ### Disposable Verification Scripts
