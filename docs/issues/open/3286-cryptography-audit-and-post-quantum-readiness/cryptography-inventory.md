@@ -1,7 +1,7 @@
 ---
 semantic-links:
   related-artifacts:
-    - docs/issues/drafts/cryptography-audit-and-post-quantum-readiness/EPIC.md
+    - docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
 ---
 
 # Preliminary cryptography inventory
