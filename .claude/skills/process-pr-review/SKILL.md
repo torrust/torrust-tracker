@@ -62,10 +62,10 @@ next push. It tells an automated scope check why the file is in the diff (on tri
 
 > The review audit `docs/pr-reviews/pr-<N>-review/PR-REVIEW.md` is in scope of this pull request: the repository's `process-pr-review` workflow requires it on every pull request with review findings, whatever issue the pull request links.
 
-If CodeRabbit's "Out of Scope Changes" check still names the record while this sentence is in place, keep
-the file and do not reword the sentence. Give the flag its own row, answer `NO_ACTION` because this skill
-requires the file, and tell the maintainer: the first such flag ends the trial. A finding about what the
-record says is processed like any other.
+If CodeRabbit's "Out of Scope Changes" check fails because of the record, keep the file, give the flag its
+own row and answer `NO_ACTION`, because this skill requires the file. If the description did not have the
+sentence, add it before the next push; if it did, do not reword it. A finding about what the record says
+is processed like any other.
 
 While the trial runs, whoever processes the reviews also saves its evidence. When CodeRabbit reviews a
 commit that contains the record and the check was not skipped, comment on issue #3339 before the next
