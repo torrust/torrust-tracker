@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: planned
 priority: p1
-epic: null
-github-issue: null
-spec-path: docs/issues/drafts/security-advisory-si-1-merge-private-fork-with-rulesets/ISSUE.md
-branch: "{issue-number}-{epic-number}-si-1-merge-private-fork-with-rulesets"
-related-pr: null
-last-updated-utc: "2026-12-17 10:19"
+epic: 3321
+github-issue: 3322
+spec-path: docs/issues/open/3322-3321-si-1-merge-private-fork-with-rulesets/ISSUE.md
+branch: "3321-security-advisory-process-spec"
+related-pr: 3306
+last-updated-utc: "2026-12-22 16:28"
 semantic-links:
   skill-links:
     - create-issue
@@ -17,16 +17,16 @@ semantic-links:
     - merge-pull-request
   related-artifacts:
     - .claude/skills/create-issue/SKILL.md
-    - docs/issues/drafts/security-advisory-process/EPIC.md
+    - docs/issues/open/3321-security-advisory-process/EPIC.md
     - docs/github-rulesets.md
     - docs/security/vulnerability-remediation.md
 ---
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Find out how to merge an advisory's private fork with the repository's rulesets
+# Issue #3322 - Find out how to merge an advisory's private fork with the repository's rulesets
 
-**Parent EPIC:** [Handle GitHub Security Advisories with a Documented Process](../security-advisory-process/EPIC.md) (no issue number yet). Sub-issue SI-1.
+**Parent EPIC:** #3321 - [Handle GitHub Security Advisories with a Documented Process](../3321-security-advisory-process/EPIC.md). Sub-issue SI-1.
 
 ## Goal
 
@@ -152,10 +152,10 @@ T2, T3 and T8 change nothing in this repository.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/security-advisory-si-1-merge-private-fork-with-rulesets/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Folder-style spec drafted in `docs/issues/drafts/`
+- [x] Spec reviewed and approved by user/maintainer (PR #3306, merged 2026-12-22)
+- [x] GitHub issue created and issue number added to this spec
+- [x] Spec-only PR merged into `develop` before implementation (PR #3306)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -170,6 +170,7 @@ T2, T3 and T8 change nothing in this repository.
 - 2026-12-15 19:30 UTC - Claude Code (Claude Opus 5.5) - Removed a wrong statement and the scenario built on it: the private fork's default branch was `develop`, not `main`. The session that handled the first case read it from the fork itself with `git ls-remote`. The scenarios are renumbered.
 - 2026-12-17 09:53 UTC - Claude Code (Claude Opus 5.5) - Processed the review of da2ce7: test commits need verified signatures, E7 also uses a pair found by E4, each reading records the bypass lists, and M2 is now task T7, before the clean-up (T8).
 - 2026-12-17 10:19 UTC - Claude Code (Claude Opus 5.5) - Processed the review of CodeRabbit: E4 tests every pair of rulesets that do not block alone, E7 follows from it, and the conditions for a retrospective are stated.
+- 2026-12-22 16:28 UTC - Claude Code (Claude Opus 5.6) - The specification pull request #3306 was merged. Created the issue #3322 on the maintainer's instruction of 2026-12-22, and moved this specification to `docs/issues/open/`. The implementation branch is `3322-3321-si-1-merge-private-fork-with-rulesets`.
 
 ## Acceptance Criteria
 
@@ -229,7 +230,7 @@ M2 is task T7 and runs before T8 deletes the repository. If the choice is option
 
 ## References
 
-- Parent EPIC: [`EPIC.md`](../security-advisory-process/EPIC.md)
+- Parent EPIC: [`EPIC.md`](../3321-security-advisory-process/EPIC.md)
 - [GitHub: collaborating in a temporary private fork](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/collaborating-in-a-temporary-private-fork-to-resolve-a-repository-security-vulnerability)
 - [GitHub: creating rulesets, with the bypass modes](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)
 - Related issues: #2507, #2639

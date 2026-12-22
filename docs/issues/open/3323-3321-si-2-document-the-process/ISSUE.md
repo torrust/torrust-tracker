@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: planned
 priority: p1
-epic: null
-github-issue: null
-spec-path: docs/issues/drafts/security-advisory-si-2-document-the-process/ISSUE.md
-branch: "{issue-number}-{epic-number}-si-2-document-the-process"
-related-pr: null
-last-updated-utc: "2026-12-17 10:25"
+epic: 3321
+github-issue: 3323
+spec-path: docs/issues/open/3323-3321-si-2-document-the-process/ISSUE.md
+branch: "3321-security-advisory-process-spec"
+related-pr: 3306
+last-updated-utc: "2026-12-22 16:28"
 semantic-links:
   skill-links:
     - create-issue
@@ -18,8 +18,8 @@ semantic-links:
     - merge-pull-request
   related-artifacts:
     - .claude/skills/create-issue/SKILL.md
-    - docs/issues/drafts/security-advisory-process/EPIC.md
-    - docs/issues/drafts/security-advisory-si-1-merge-private-fork-with-rulesets/ISSUE.md
+    - docs/issues/open/3321-security-advisory-process/EPIC.md
+    - docs/issues/open/3322-3321-si-1-merge-private-fork-with-rulesets/ISSUE.md
     - docs/security/vulnerability-remediation.md
     - docs/security/analysis/reports/README.md
     - SECURITY.md
@@ -28,9 +28,9 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Document the security advisory process from report to close-out
+# Issue #3323 - Document the security advisory process from report to close-out
 
-**Parent EPIC:** [Handle GitHub Security Advisories with a Documented Process](../security-advisory-process/EPIC.md) (no issue number yet). Sub-issue SI-2.
+**Parent EPIC:** #3321 - [Handle GitHub Security Advisories with a Documented Process](../3321-security-advisory-process/EPIC.md). Sub-issue SI-2.
 
 ## Goal
 
@@ -146,10 +146,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/security-advisory-si-2-document-the-process/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Folder-style spec drafted in `docs/issues/drafts/`
+- [x] Spec reviewed and approved by user/maintainer (PR #3306, merged 2026-12-22)
+- [x] GitHub issue created and issue number added to this spec
+- [x] Spec-only PR merged into `develop` before implementation (PR #3306)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -165,6 +165,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-17 09:53 UTC - Claude Code (Claude Opus 5.5) - Processed the review of da2ce7: the root `AGENTS.md` is added to the documents to align, and Q4 (which findings the fallback covers) is open, so T1 is in progress again and not done as the previous entry says.
 - 2026-12-17 10:19 UTC - Claude Code (Claude Opus 5.5) - Processed the review of CodeRabbit: AC3 and AC4 cover every kind of finding, Q4 also asks about a publication without a release, step 3 allows the public push after the decision of step 7, the exposure of the fallback is stated, and the conditions for a retrospective are added.
 - 2026-12-17 10:25 UTC - Claude Code (Claude Opus 5.5) - Processed the second review of da2ce7: step 7 moves from T2 to T3, because it needs the answer to Q4.
+- 2026-12-22 16:28 UTC - Claude Code (Claude Opus 5.6) - The specification pull request #3306 was merged. Created the issue #3323 on the maintainer's instruction of 2026-12-22, and moved this specification to `docs/issues/open/`. The implementation branch is `3323-3321-si-2-document-the-process`. Q4 is still open.
 
 ## Acceptance Criteria
 
@@ -222,7 +223,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 ## References
 
-- Parent EPIC: [`EPIC.md`](../security-advisory-process/EPIC.md)
+- Parent EPIC: [`EPIC.md`](../3321-security-advisory-process/EPIC.md)
 - [GitHub: publishing a repository security advisory](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/publishing-a-repository-security-advisory)
 - [GitHub: privately reporting a security vulnerability](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability)
 - Related issues: #2142
