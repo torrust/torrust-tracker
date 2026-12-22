@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md
 branch: "chore/coderabbit-audit-record-scope-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 19:59"
+last-updated-utc: "2026-12-22 17:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -32,8 +32,8 @@ semantic-links:
 
 ## Goal
 
-Stop the repeated CodeRabbit "Out of Scope Changes" warning on every pull request that carries a
-review audit record, at the lowest cost: a standard sentence in the pull request description, with
+Stop the repeated CodeRabbit "Out of Scope Changes" warning that a review audit record can cause
+on a pull request, at the lowest cost: a standard sentence in the pull request description, with
 no CodeRabbit configuration, because the maintainer plans to replace CodeRabbit with an own review
 agent (decision of 2026-12-15, see "Decisions").
 
@@ -41,8 +41,10 @@ agent (decision of 2026-12-15, see "Decisions").
 
 CodeRabbit runs a pre-merge check that compares a pull request's files with the linked issue and
 EPIC. Every pull request of this repository that gets review findings carries an audit record,
-`docs/pr-reviews/pr-<N>-review/PR-REVIEW.md`, which the `process-pr-review` skill requires. An audit
-record is never in the scope of an issue, so the check fails on it. On PR 3275 CodeRabbit flagged it
+`docs/pr-reviews/pr-<N>-review/PR-REVIEW.md`, which the `process-pr-review` skill requires. No issue
+covers an audit record, so the check can fail on it. It does not always: on `develop` on 2026-12-22,
+90 audit records have a row by CodeRabbit and five mention this check (PRs 3041, 3061, 3078, 3245
+and 3275). Some flags may go unrecorded. On PR 3275 CodeRabbit flagged it
 three times (reviews 6336837590, 6336908212 and 6336985729; see finding F7 in
 [`docs/pr-reviews/pr-3275-review/PR-REVIEW.md`](../../../pr-reviews/pr-3275-review/PR-REVIEW.md)).
 The maintainer decided on 2026-12-14 to keep the file and ignore the check (progress log of
@@ -119,7 +121,20 @@ that time.
 | B. `issue_assessment.mode: off` in `.coderabbit.yaml` | Switches off the linked-issue check for all pull requests. | Silences the warning for sure. | Loses the linked-issue and real out-of-scope assessment. |
 | C. `path_filters: ["!docs/pr-reviews/**"]` | Audit records leave the review. | Possibly silences the warning (untested). | Loses the review of reply text and verification commands (F5, F6 of PR 3275); the filter may not silence the check at all. |
 | D. `issue_assessment` off plus a custom check | A custom check exempts audit records in prose. | Keeps the scope check and the review of audit records. | Needs a plan that allows custom checks, which a free open-source plan may not; prose can be ignored; one more thing to maintain. |
-| E. A standard sentence in the pull request description | The `open-pull-request` skill gives a sentence for pull requests with an audit record; the F7 reply on PR 3275 already did this by hand. | No configuration, nothing lost, nothing to remove when CodeRabbit is replaced. | Unproven: the recorded outcome of the check after the edit on PR 3275 is not in the audit. |
+| E. A standard sentence in the pull request description | `process-pr-review` gives a sentence that the author adds to the description when the audit record is created. | No configuration, nothing lost, nothing to remove when CodeRabbit is replaced. | A first wording, added by hand on PR 3275, did not pass the next run (see "The trial on PR 3275"). |
+
+## The trial on PR 3275
+
+A sentence was added to the description of PR 3275 by hand. The audit logs the edit at 18:19 UTC on
+2026-12-14, and review 6336985729, submitted at 18:23:56Z, still carries the failed check. The
+description kept in merge commit `4b51fb4aa` says the record "is the review audit that
+`process-pr-review` requires" and "is not part of the requirement of #3268 or #2387". One run is not
+proof, and the repository does not show which text that run read.
+
+The check asked which requirement the file implements, and that wording answered "none". The
+proposed sentence answers with a requirement and claims the file is in scope:
+
+> The review audit `docs/pr-reviews/pr-<N>-review/PR-REVIEW.md` is in scope of this pull request: the repository's `process-pr-review` workflow requires it on every pull request with review findings, whatever issue the pull request links.
 
 ## Decisions
 
@@ -146,8 +161,8 @@ no issue ever covers it. This is a requirement for that project, not work of thi
 
 ### In Scope
 
-- Document the standard sentence for a pull request that carries an audit record, in the `open-pull-request` skill (and the `process-pr-review` skill if it is the better owner), and use it on the next such pull request.
-- Record whether CodeRabbit's check passes with the sentence; if it does not, keep Option A and say so.
+- Document the proposed sentence in the `process-pr-review` skill, at the point where it creates the audit record: the author edits the pull request description before pushing the record, so the next run sees both. `open-pull-request` is not the owner: no pull request opens with a record, and it forbids describing changes that are not in the diff.
+- Record whether CodeRabbit's check passes with the sentence, over three completed runs; the first failure means Option A.
 
 ### Out of Scope
 
@@ -178,8 +193,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | TODO | Add the sentence to the owning skill | One sentence, with when to use it. Update `wait-for-pr-review` or `process-pr-review` text only if it becomes stale. |
-| T2 | TODO | Use it on the next pull request with an audit record and record the outcome | Progress-log entry with the check result; keep Option A if the check still fails. |
+| T1 | TODO | Add the sentence to `process-pr-review` | The sentence, and when to add it: after creating the record, before pushing it. |
+| T2 | TODO | Use it on later pull requests that get an audit record and record each outcome | Evidence entry per completed run; stop at three passes or the first failure. |
 
 ## Commit Points
 
@@ -210,8 +225,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ## Acceptance Criteria
 
-- [ ] AC1: The owning skill gives the standard sentence and says when to use it.
-- [ ] AC2: The outcome of the check on the next pull request with an audit record is recorded; if it still fails, the issue records that Option A stays.
+- [ ] AC1: `process-pr-review` gives the sentence and says to add it to the description before pushing the audit record.
+- [ ] AC2: The outcome is recorded: three completed runs without a failed check mean success; the first failure means the issue records that Option A stays.
 - [ ] `linter all` exits with code `0`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
@@ -229,7 +244,7 @@ An agent never triggers a CodeRabbit review (ADR 20261124182709); the scenario r
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | Does the sentence silence the check? | Open a pull request with an audit record and the sentence in its description; read the next CodeRabbit run. | The "Out of Scope Changes" check passes. A rate-limited or skipped run is inconclusive, not a pass; try again on the next pull request. | TODO | Progress log |
+| M1 | Does the sentence silence the check? | On a pull request with a linked issue that gets review findings: create the audit record, add the sentence to the description, push the record, read the next CodeRabbit run. Repeat on later pull requests. | The "Out of Scope Changes" check does not fail in three completed runs. A rate-limited or skipped run does not count. | TODO | `manual-verification-evidence.md` |
 
 ### Acceptance Verification
 
