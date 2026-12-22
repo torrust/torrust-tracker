@@ -306,4 +306,16 @@ order; the uptime values, which are monotonic, are in order.
   2026-12-22 at 17:56 UTC with both binaries: probes P1 to P7 gave the groups and `ClientHello`
   counts of V3. A run with a missing configuration file exited with 1 before any probe, and a run
   cancelled with `SIGTERM` exited with 143 and left no tracker process.
+- A second review round of pull request #3327 found more gaps in the script: no time limit on its
+  network commands, a failed probe or announce that did not stop it, and no check that the tracker
+  is the process that listens on the HTTPS port. The script now has all three. The new version was
+  run on 2026-12-22 at 18:54 UTC with both binaries: probes P1 to P7 gave the groups and
+  `ClientHello` counts of V3. Four more runs with `rustls` 0.23.49 checked the failures: a probe
+  with an unknown group, an announce to a closed port and a wrong HTTPS port each exited with 1,
+  and a run cancelled with `SIGTERM` exited with 143. No run left a tracker process.
+- During those runs, a tracker started on the ports of an earlier run within a few seconds failed
+  with `Address already in use (os error 98)`, while `ss` showed connections of the earlier run in
+  the `TIME-WAIT` state on the HTTPS port and no listener. This may be the cause of the failure in
+  the first item of this list; it was not investigated further. The failure runs above used
+  separate ports for each run.
 - Not measured: the size and the latency of the handshakes.

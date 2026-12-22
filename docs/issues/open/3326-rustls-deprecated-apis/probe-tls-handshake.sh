@@ -19,7 +19,9 @@ echo "== $(basename "$bin") started $(stamp)"
 "$bin" --config-toml-path "$cfg" 2>"$bin.log" &
 pid=$!
 
-# Stop and reap the tracker on every exit, also when a signal cancels the script.
+# Stop and reap the tracker on every exit, also when a signal cancels the script. Bash runs a trap
+# only after the current foreground command ends, so every network command below has a time limit:
+# a cancellation waits for that limit at most.
 cleanup() {
     kill "$pid" 2>/dev/null
     wait "$pid" 2>/dev/null
@@ -35,7 +37,8 @@ ready=false
 for _ in $(seq 1 50); do
     # When the tracker is gone, an answer on the port would come from another process.
     kill -0 "$pid" 2>/dev/null || break
-    if curl -s -o /dev/null "http://127.0.0.1:$health_port/health_check"; then
+    if curl -s --max-time 2 -o /dev/null "http://127.0.0.1:$health_port/health_check" &&
+        kill -0 "$pid" 2>/dev/null; then
         ready=true
         break
     fi
@@ -45,7 +48,13 @@ if [ "$ready" != true ]; then
     echo "error: the tracker did not become ready; see $bin.log" >&2
     exit 1
 fi
-echo "   listener on $https_port: $(ss -ltnpH "sport = :$https_port" | grep -o 'pid=[0-9]*')"
+# The health check does not prove which process answered, so compare the listener with the tracker.
+listener=$(ss -ltnpH "sport = :$https_port" | grep -o 'pid=[0-9]*')
+echo "   listener on $https_port: $listener"
+if [ "$listener" != "pid=$pid" ]; then
+    echo "error: the tracker (pid $pid) is not the listener on port $https_port" >&2
+    exit 1
+fi
 
 probe() { # label, groups (empty: the OpenSSL defaults), TLS version flag (default: -tls1_3)
     local label=$1 groups=$2 version=${3:--tls1_3}
@@ -54,8 +63,13 @@ probe() { # label, groups (empty: the OpenSSL defaults), TLS version flag (defau
         args+=(-groups "$groups")
     fi
     echo "-- $label ($(stamp)): openssl s_client ${args[*]}"
-    local output
-    output=$(openssl s_client "${args[@]}" -msg </dev/null 2>/dev/null)
+    local output status
+    output=$(timeout 10 openssl s_client "${args[@]}" -msg </dev/null 2>/dev/null)
+    status=$?
+    if [ "$status" -ne 0 ] || ! grep -q '^>>>.*ClientHello' <<<"$output"; then
+        echo "error: probe '$label' failed (openssl exit code $status)" >&2
+        exit 1
+    fi
     echo "$output" | grep -E 'Negotiated TLS1.3 group|Temp Key|^New, |^Verify return code' | sort -u
     # A second ClientHello means that the server answered the first with a HelloRetryRequest.
     echo "ClientHello messages sent: $(echo "$output" | grep -c '^>>>.*ClientHello')"
@@ -69,5 +83,10 @@ probe "P6 no hybrid, secp384r1 last, TLS 1.2" "X25519:P-256:P-384" -tls1_2
 probe "P7 no hybrid, no secp384r1" "X25519:P-256"
 
 echo "-- P4 announce ($(stamp)): curl --cacert <ca-cert> https://127.0.0.1:$https_port/announce?..."
-curl -s --cacert "$cert" -w '\nhttp_code=%{http_code}\n' \
+curl -sS --max-time 10 --cacert "$cert" -w '\nhttp_code=%{http_code}\n' \
     "https://127.0.0.1:$https_port/announce?info_hash=%9c%38%42%22%13%e3%0b%ff%21%2b%30%c3%60%d2%6f%9a%02%13%64%22&peer_id=-qB00000000000000001&port=17548&uploaded=0&downloaded=0&left=0&event=started&compact=1" | cat -v
+status=${PIPESTATUS[0]}
+if [ "$status" -ne 0 ]; then
+    echo "error: the announce failed (curl exit code $status)" >&2
+    exit 1
+fi
