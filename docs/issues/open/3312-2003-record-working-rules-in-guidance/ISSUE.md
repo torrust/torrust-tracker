@@ -61,7 +61,7 @@ The wording is a proposal. The implementation reads each passage again and may a
 
 | ID | Rule | Today | Proposed text |
 | -- | ---- | ----- | ------------- |
-| A1 | Bugs and security fixes first | Not stated | "**Bugs and security fixes first**: when you order work, including the sub-issues of an EPIC, a bug or a security fix goes before features and refactors. Other implementation that would overlap it waits until it is merged." |
+| A1 | Bugs and security fixes first | Not in `AGENTS.md`. The first sentence is already a decision of the maintainer "for all scheduling" (2026-11-23), recorded in EPIC #2003 under "No order of work is fixed ahead, and bugs go first". The second sentence is new. | "**Bugs and security fixes first**: when you order work, including the sub-issues of an EPIC, a bug or a security fix goes before features and refactors. Other implementation that would overlap it waits until it is merged." |
 | A2 | Effort alone does not decide a design | Not stated | "**The right design over the quick one**: recommend the option that leaves the repository in the best state. When effort is the only reason to recommend a smaller one, say so and let the maintainer choose. Split a large design into an EPIC with small pull requests instead of shrinking it." |
 | A3 | The proper way over a fast merge | Not stated | Added to A2: "Another CI run or a second `ACK` is not a reason to leave out a commit that belongs in the pull request. The exception is an urgent pull request, such as a security fix." |
 
