@@ -234,7 +234,7 @@ Items the tracker cannot solve by itself.
 
 | Item                                    | What we wait for                                                                 | What we do meanwhile                                   |
 | --------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Post-quantum TLS certificates           | Certificate authorities that issue ML-DSA certificates, and `rustls` support     | Keep the documentation neutral about the key type      |
+| Post-quantum TLS certificates           | Certificate authorities that issue ML-DSA certificates, and `rustls` support     | Recommend no post-quantum key type yet (finding 06)    |
 | NIST revised deprecation timeline       | The publication NIST announced on 2026-12-03                                     | Use the IR 8547 dates: deprecated 2030, disallowed 2035 |
 | Guidance for post-quantum TLS           | The next revision of NIST SP 800-52                                              | Follow RFC 10024 (`X25519MLKEM768`)                    |
 | `rustls` and `aws-lc-rs` releases       | Changes to default groups, new hybrid groups, security fixes                     | The dependency updater keeps them current              |
