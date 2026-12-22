@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-4-http-tracker-and-health-check-access-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 16:54"
+last-updated-utc: "2026-12-22 18:58"
 semantic-links:
   skill-links:
     - create-issue
@@ -62,6 +62,7 @@ The runtime check also found row C5: the health check API probes the HTTP tracke
 - The `DEBUG` record that SI-1 keeps for a whitelist refusal stays; the response line does not replace it. It is written in `tracker-core` for UDP and HTTP, and a scrape needs it: a scrape gives zeroed data for an info hash that is not whitelisted (`packages/tracker-core/src/scrape_handler.rs:170-190`) and succeeds, so no refusal reaches the response line. A refused HTTP announce then has both at `debug`.
 - A second scrape case has no line at any level: on a private tracker, an HTTP scrape with no key, or with a key that authentication rejects, also succeeds with zeroed data (`packages/http-core/src/services/scrape.rs:109`). Authentication rejects an unknown key, and an expired one unless `private_mode.check_keys_expiration` is `false`: then the expired key is accepted and the scrape is a normal one (`packages/tracker-core/src/authentication/service.rs:94-109`). Its response line does not say "refused", because the reply is not an error. The specification proposes how this case is visible at `DEBUG` (for example a record where the key is checked).
 - Find the tests that match an access line of these two servers (the specification of #1166 did not count them) and change them.
+- The `ERROR` line of a probe job that panicked or was cancelled (row C3, `packages/axum-health-check-api-server/src/handlers.rs:65`) gains the request id. Today it has only the service binding and the error, and the JSON record has no span fields.
 - The entries in "Changes in 4.0.0".
 
 ### Out of Scope
@@ -69,7 +70,7 @@ The runtime check also found row C5: the health check API probes the HTTP tracke
 - The REST API (SI-5).
 - Counters for requests by status and latency: the follow-up draft [`http-request-metrics`](../http-request-metrics/ISSUE.md), not part of this EPIC and not planned for 4.0.0. Until it is done, this data is at `DEBUG` only (decision 3).
 - The `latency_ms` field name (SI-19 of EPIC #2387, same blocks: the second one to land rebases).
-- The `ERROR` lines of rule 7 (rows H3 and C3) and the probe warnings (row C4): unchanged.
+- The `ERROR` line of rule 7 of the HTTP tracker (row H3) and the probe warnings (row C4): unchanged.
 - The `503` status itself (issue #2697).
 
 ## Architectural Decisions
@@ -159,6 +160,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-22 16:23 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the verification table has rows for AC5, AC6 and AC7 (finding F27).
 - 2026-12-22 16:51 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - The maintainer pointed out that many timeouts in a short time can be a malfunction and not only load, and decided that detecting it is a future improvement that must not hold back 4.0.0. The reason for the `DEBUG` level of the `408` record is corrected; the signal is in the follow-up draft `repeated-request-timeout-warning`. No criterion of this draft changes.
 - 2026-12-22 16:54 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 7 of PR 3276 (da2ce7): the tests capture every level (F32); the timeout design is shared with SI-5 (F33). The plan has a task for the green run and the recheck (F35), and the reason for committing the test with its fix is corrected (F36).
+- 2026-12-22 18:58 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 1 of PR 3331 (da2ce7): the `ERROR` line of a failed probe job gains the request id (row C3).
 
 ## Acceptance Criteria
 
@@ -169,6 +171,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - [ ] AC5: At `debug`, the response line of a refused HTTP tracker request has its reason, a value of the closed list with nothing the client sent; the line of a good request, of a scrape answered with zeroed data and of a failure inside the tracker has none.
 - [ ] AC6: At `debug`, an HTTP scrape answered with zeroed data because it has no key or its key is rejected leaves a record that says so.
 - [ ] AC7: A request to the HTTP tracker over the handler timeout writes no record at the default threshold and, at `debug`, one record with the status `408` and the request id.
+- [ ] AC8: The `ERROR` record of a probe job that panicked has the request id of the health check request.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -213,6 +216,7 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 | AC5 | TODO | Not yet verified |
 | AC6 | TODO | Not yet verified |
 | AC7 | TODO | Not yet verified |
+| AC8 | TODO | Not yet verified |
 
 ## Risks and Trade-offs
 

@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-5-rest-api-request-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 17:22"
+last-updated-utc: "2026-12-22 18:58"
 semantic-links:
   skill-links:
     - create-issue
@@ -31,7 +31,7 @@ semantic-links:
 
 **Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
 
-- Implements: decisions 4 and 5; inventory rows A1 to A4 and C5. The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
+- Implements: decisions 4 and 5; inventory rows A1 to A5 and C5. The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
 - Depends on: SI-1 (the absence assertion).
 - Working order and rules common to all sub-issues: [EPIC.md](../request-log-levels/EPIC.md), section Delivery Strategy.
 - Evidence of today's behavior: the [runtime check of #1166](../../open/1166-review-tracing-levels/manual-verification-evidence.md). Line numbers are those of `develop` at `8d788161f`.
@@ -55,6 +55,8 @@ Decision 5 keeps the access lines at `INFO` only for a request that passed authe
 - The `request` and `response` lines are written at `INFO` only for a request that passed authentication, and at `DEBUG` otherwise. The specification says how the layer knows (for example a marker the authentication middleware puts on the request and the response), and what happens to the `request` line, which is written before authentication runs.
 - A `500` that is the caller's mistake (rows A2 and A3) writes no `ERROR`. When the caller is authenticated (a key that already exists, a whitelist route while the whitelist is disabled) its access lines stay at `INFO`, although the status is `500`: the exception of decision 5 depends on who failed, not on the status. The specification lists each place API v1 builds a `500`, with its class.
 - A failure inside the tracker writes exactly one `ERROR` event, the rule-7 one; the layer does not repeat it (row A4).
+- The access lines of an authenticated request stay at `INFO` when the tracker failed too, next to that `ERROR` event, which has neither the method nor the path.
+- Row A5: the three key stores (`packages/tracker-core/src/databases/driver/*/auth_key_store.rs`) write a `WARN` when a delete does not remove exactly one row and when an insert affects no rows, and the request then writes the `ERROR` lines of row A4. Both `WARN` lines go to `DEBUG`. Deleting a key that does not exist is the caller's mistake, so it writes no `ERROR`; the other cases are failures of the tracker. The specification says how the REST API tells them apart (`Error::DeleteFailed` holds the number of deleted rows). The status and the text of the reply do not change here.
 - A `5xx` the server did not classify writes one `ERROR` line, with the request id. Today `response` has the request id and `response failed` does not.
 - A request over the handler timeout has no `response` line today, for the same reason as in the HTTP tracker (SI-4): `TimeoutLayer` is outside `TraceLayer` (`packages/axum-rest-api-server/src/routes.rs:151-157`). It writes one record with the status `408` and the request id: at `INFO` when the request had passed authentication, at `DEBUG` otherwise, and never at `ERROR` (SI-4 gives the reason). It needs the same design as SI-4, and the first of the two to land makes it. One part is only needed here: authentication is the innermost layer (`routes.rs:72`) and the timeout drops its future, so a mark on the request or on the response never reaches the `408`. The specification proposes something that outlives that future (for example a flag shared through the request extensions). The signal for many timeouts in a short time is the follow-up draft [`repeated-request-timeout-warning`](../repeated-request-timeout-warning/ISSUE.md), after 4.0.0.
 - The access lines of a route that needs no token (the health check route the health check API probes) are at `DEBUG` (Question 6 of the EPIC, answered yes on 2026-12-15). External monitoring systems call this route too.
@@ -154,11 +156,12 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-22 16:51 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - The maintainer pointed out that many timeouts in a short time can be a malfunction and not only load, and decided that detecting it is a future improvement that must not hold back 4.0.0. The signal is in the follow-up draft `repeated-request-timeout-warning`. No criterion of this draft changes.
 - 2026-12-22 16:54 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 7 of PR 3276 (da2ce7): the tests capture every level, because `response failed` has no request id of its own (F32); the timeout design is shared with SI-4, and the mark of an authenticated request has to outlive the dropped future (F33). The plan has a task for the green run and the recheck (F35), and the reason for committing the test with its fix is corrected (F36).
 - 2026-12-22 17:22 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 8 of PR 3276 (da2ce7): the strategy says which test binary each regression test goes in, and what the 29 assertions can and cannot see (F39).
+- 2026-12-22 18:58 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 1 of PR 3331 (da2ce7): the access lines stay at `INFO` when the tracker failed too, and the `WARN` lines of the key stores are in scope (new row A5).
 
 ## Acceptance Criteria
 
 - [ ] AC1: A request with no token, a wrong token or a malformed header writes no record at the default threshold.
-- [ ] AC2: A request with a valid token writes its access records at `INFO`, whatever its status, unless the tracker failed. A `500` that is the caller's mistake (a key that already exists, a whitelist route while the whitelist is disabled) writes no `ERROR` record.
+- [ ] AC2: A request with a valid token writes its access records at `INFO`, whatever its status, also when the tracker failed. A `500` that is the caller's mistake (a key that already exists, deleting a key that does not exist, a whitelist route while the whitelist is disabled) writes no `ERROR` record.
 - [ ] AC3: A failure inside the tracker writes exactly one `ERROR` record with the operation and the request id.
 - [ ] AC4: A probe of the health check API writes no record at the default threshold on the REST API.
 - [ ] AC5: A request over the handler timeout writes one record with the status `408` and the request id, at `INFO` if it had passed authentication and at `DEBUG` otherwise.

@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/request-log-levels/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-22 17:22"
+last-updated-utc: "2026-12-22 18:58"
 semantic-links:
   skill-links:
     - create-issue
@@ -39,9 +39,9 @@ At the default log threshold, a request refused because of the client writes no 
 failure inside the tracker writes exactly one `ERROR` line.
 
 The one exception is a REST API request that passed authentication: by decision 5 its access
-lines stay at `INFO` whatever its status, unless the tracker failed, because they are the record of
-an admin action, even when the request is refused (for example a malformed info hash, `400`, or a
-key that already exists, to which API v1 answers `500`).
+lines stay at `INFO` whatever its status, because they are the record of an admin action,
+even when the request is refused (for example a malformed info hash, `400`, or a key that already
+exists, to which API v1 answers `500`).
 
 This EPIC changes log levels, and adds one field: the reason of a refusal in the `DEBUG` response
 line of the HTTP tracker (Question 7). The metrics for the data that leaves the default log are a
@@ -90,8 +90,8 @@ text once it is merged.
 ### In Scope
 
 - The level changes of the inventory rows of #1166: U1 to U4, U7, U8, U11 (UDP tracker and
-  `tracker-core`), H1, H2, H4, H5 (HTTP tracker), A1 to A4 (REST API), C1, C2, C5 (health check
-  API). Row U9 keeps its level and gains the request id.
+  `tracker-core`), H1, H2, H4, H5 (HTTP tracker), A1 to A5 (REST API
+  and the key stores of `tracker-core`), C1, C2, C3, C5 (health check API). Row U9 keeps its level and gains the request id.
 - The reason of a refusal in the `DEBUG` response line of the HTTP tracker, which no line carries today
   (SI-4, Question 7).
 - One `ERROR` event for a failure inside the tracker, where a request writes two or three today.
@@ -128,8 +128,8 @@ take its number as prefix and `epic:` is set.
 | 1 | #[To be assigned] - Do not log a whitelist refusal as an error in `tracker-core` | [`request-log-levels-si-1-whitelist-refusal-without-error-line`](../request-log-levels-si-1-whitelist-refusal-without-error-line/ISSUE.md) | TODO | Rows U4, H2, U11 (scrape). Also designs the "no line at this level" test assertion that SI-2, SI-4 and SI-5 reuse |
 | 2 | #[To be assigned] - Log UDP refusals at `DEBUG` and tracker failures as one `ERROR` | [`request-log-levels-si-2-udp-refusals-at-debug`](../request-log-levels-si-2-udp-refusals-at-debug/ISSUE.md) | TODO | Rows U1, U2, U3, and the request id of row U9. Depends on SI-1. Issue #1448 closes with it |
 | 3 | #[To be assigned] - Do not write a `WARN` line per request for a full UDP request ring or a failed send | [`request-log-levels-si-3-udp-per-request-warnings`](../request-log-levels-si-3-udp-per-request-warnings/ISSUE.md) | TODO | Rows U7, U8. Levels and the payload only; the failed-send counter is follow-up work. It can run in parallel with SI-2; they change the same package and share how the request id reaches `send_response` |
-| 4 | #[To be assigned] - Move the access lines of the HTTP tracker and the health check API to `DEBUG` | [`request-log-levels-si-4-http-tracker-and-health-check-access-lines`](../request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md) | TODO | Rows H1, H4, H5, C1, C2, C5. Also adds the reason of a refusal to the HTTP tracker's `DEBUG` response line. Depends on SI-1. Shares with SI-5 how a timed-out request is logged. Same `TraceLayer` blocks as SI-19 of EPIC #2387 |
-| 5 | #[To be assigned] - REST API: `INFO` access lines only after authentication, `ERROR` only for tracker failures | [`request-log-levels-si-5-rest-api-request-lines`](../request-log-levels-si-5-rest-api-request-lines/ISSUE.md) | TODO | Rows A1 to A4, C5. Depends on SI-1. Shares with SI-4 how a timed-out request is logged. 29 test assertions to read |
+| 4 | #[To be assigned] - Move the access lines of the HTTP tracker and the health check API to `DEBUG` | [`request-log-levels-si-4-http-tracker-and-health-check-access-lines`](../request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md) | TODO | Rows H1, H4, H5, C1, C2, C3 (gains the request id), C5. Also adds the reason of a refusal to the HTTP tracker's `DEBUG` response line. Depends on SI-1. Shares with SI-5 how a timed-out request is logged. Same `TraceLayer` blocks as SI-19 of EPIC #2387 |
+| 5 | #[To be assigned] - REST API: `INFO` access lines only after authentication, `ERROR` only for tracker failures | [`request-log-levels-si-5-rest-api-request-lines`](../request-log-levels-si-5-rest-api-request-lines/ISSUE.md) | TODO | Rows A1 to A5, C5. Depends on SI-1. Shares with SI-4 how a timed-out request is logged. 29 test assertions to read |
 | 6 | #[To be assigned] - Close-out: check the default log and the documents | [`request-log-levels-si-6-close-out`](../request-log-levels-si-6-close-out/ISSUE.md) | TODO | After all the others |
 
 ## Follow-up after this EPIC
@@ -298,6 +298,7 @@ the model that produced them.
 - 2026-12-22 16:51 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - The maintainer pointed out that many timeouts in a short time can be a malfunction and not only load, and decided that detecting it is a future improvement that must not hold back 4.0.0. The reason in AC2 is corrected, and the follow-up draft `repeated-request-timeout-warning` is added.
 - 2026-12-22 16:54 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 7 of PR 3276 (da2ce7): the text on parallel work names the two pieces of design that sub-issues share (F33).
 - 2026-12-22 17:22 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 8 of PR 3276 (da2ce7): the notes of SI-3, SI-4 and SI-5 name the design they share (F40); the timeout risk says that an authenticated REST API request is at `INFO` (F41).
+- 2026-12-22 18:58 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 1 of PR 3331 (da2ce7): row A5 (the key stores) is new and belongs to SI-5; row C3 gains the request id in SI-4; the access lines of an authenticated REST API request stay at `INFO` when the tracker failed too.
 
 ## Acceptance Criteria
 

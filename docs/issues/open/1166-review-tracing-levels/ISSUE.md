@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
 related-pr: 3262
-last-updated-utc: "2026-12-22 18:13"
+last-updated-utc: "2026-12-22 18:58"
 semantic-links:
   skill-links:
     - create-issue
@@ -177,6 +177,12 @@ Added by the review of pull request 3276 on 2026-12-14 (read in the code, not ru
 | ID | Location | Level | Case | Cause | Counted |
 | --- | --- | --- | --- | --- | --- |
 | U11 | `packages/tracker-core/src/whitelist/authorization.rs:48`, called by `packages/tracker-core/src/scrape_handler.rs:171` | `ERROR`, one per info hash | A scrape, on UDP or HTTP, with info hashes that are not whitelisted. The scrape succeeds with zeroed data, and the `err` of `authorize` still logs each refusal | client | None |
+
+Added by the review of pull request 3331 on 2026-12-22 (read in the code, not run):
+
+| ID | Location | Level | Case | Cause | Counted |
+| --- | --- | --- | --- | --- | --- |
+| A5 | `packages/tracker-core/src/databases/driver/{sqlite,mysql,postgres}/auth_key_store.rs` (the delete at `:87`, `:86`, `:86`; the insert at `:65`) | `WARN`, and then the `ERROR` lines of A4 | A REST API request deletes a key and not exactly one row is removed, or adds a key and no row is inserted | client when the key to delete does not exist; tracker otherwise | None |
 
 #### Not in the inventory
 
@@ -609,12 +615,13 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-22 16:51 UTC - Claude Code (Claude Opus 5.6) - The maintainer pointed out that many timeouts in a short time can be a malfunction and not only load, and decided that detecting it is a future improvement that must not hold back 4.0.0. Recorded in the Decision History; new draft. - `docs/issues/drafts/repeated-request-timeout-warning/ISSUE.md`
 - 2026-12-22 16:54 UTC - Claude Code (Claude Opus 5.6) - Recorded that the maintainer confirmed three points of review round 6 of pull request 3276 (Decision History). The entry of 16:21 did not say that the row about EPIC #2387 in "Documents that defer to this issue" also changed on 2026-12-22: the level table of `docs/logging.md` is on `develop` (finding F37 of review round 7).
 - 2026-12-22 18:13 UTC - Claude Code (Claude Opus 5.6) - Pull request 3276 was merged (18:10 UTC), so T4 is done. Wrote the ADR (T5) with its index row, the amended sentence in `20261125175726`, the section "Levels of request lines" in `docs/logging.md` and a pointer in the skill `structured-runtime-logging`. Two points the decisions did not settle are proposed in the ADR for the maintainer to review: a failure inside the tracker keeps one `ERROR` line per request even when it repeats (rule 8), and the `Handling Packets` line keeps the raw packet at `DEBUG` (the question SI-3 left to the ADR). AC8 was done on 2026-12-14 and is now ticked. AC3 waits for scenario M2, and T6 for the merge of the ADR. - `docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md`
+- 2026-12-22 18:58 UTC - Claude Code (Claude Opus 5.6) - Review round 1 of pull request 3331 (da2ce7, approved, nine findings). Added inventory row A5. The author had ticked AC2, AC4, AC5, AC6, AC8 and AC9, which is for a reviewer to do; da2ce7 checked the six and found them met, and the evidence rows now say so. The answers to the points the ADR proposes are still to come from the maintainer.
 
 ## Acceptance Criteria
 
 - [x] AC1: The maintainer's answer to each open question is recorded in Decision History with its date.
 - [x] AC2: A root ADR states, for a request refused because of the client, for a failure inside the tracker and for an expected state, at which level each of the four servers logs it and whether it logs it at all; each rule names its reason and the alternatives of this specification it rejects.
-- [ ] AC3: Every row of the inventory (U1 to U11, H1 to H5, A1 to A4, C1 to C5) is either changed by a rule of the ADR, kept by a rule of the ADR, or named in the ADR as outside it.
+- [ ] AC3: Every row of the inventory (U1 to U11, H1 to H5, A1 to A5, C1 to C5) is either changed by a rule of the ADR, kept by a rule of the ADR, or named in the ADR as outside it.
 - [x] AC4: Rule 7 of ADR `20261125175726` no longer defers to issue #1166: its sentence links the new ADR, with an amendment entry.
 - [x] AC5: `docs/logging.md` says what each level means for a request and how to see the line of a refused request.
 - [x] AC6: A draft EPIC exists with a draft sub-issue for each code change the decisions ask for, with the tests each one changes, and each missing metric has a draft that owns it: since the decision of 2026-12-15, the follow-up drafts `request-refusal-counters` and `http-request-metrics`.
@@ -667,14 +674,14 @@ whitelisted, an invalid announce event) and print the replies.
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
 | AC1 | DONE | [Maintainer Decisions](#maintainer-decisions-2026-12-14); Decision History row of 2026-12-14 |
-| AC2 | DONE | Rules 1 to 8 of the ADR, each with its reason and rejected alternatives |
+| AC2 | DONE | Rules 1 to 9 of the ADR, each with its reason and, where this specification has one, the alternative it rejects. Verified by da2ce7 in review 6466529890 of pull request 3331 |
 | AC3 | TODO | |
-| AC4 | DONE | Rule 7 and the Amendments section of `20261125175726` |
-| AC5 | DONE | "Levels of request lines" in `docs/logging.md` |
-| AC6 | DONE | Pull request 3276: the draft EPIC `request-log-levels`, its six sub-issue drafts and the follow-up drafts |
+| AC4 | DONE | Rule 7 and the Amendments section of `20261125175726`. Verified by da2ce7 in the same review |
+| AC5 | DONE | "Levels of request lines" in `docs/logging.md`. Verified by da2ce7 in the same review |
+| AC6 | DONE | Pull request 3276: the draft EPIC `request-log-levels`, its six sub-issue drafts and the follow-up drafts. Verified by da2ce7 in the same review |
 | AC7 | TODO | |
-| AC8 | DONE | Row A9 of `docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md` |
-| AC9 | DONE | Table of rule 9 of the ADR |
+| AC8 | DONE | Row A9 of `docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md`. Verified by da2ce7 in the same review |
+| AC9 | DONE | Table of rule 9 of the ADR. Verified by da2ce7 in the same review |
 
 ## Risks and Trade-offs
 

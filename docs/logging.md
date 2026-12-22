@@ -348,7 +348,9 @@ them for 4.0.0. Each of its pull requests adds the lines it moves to
 
 ### See why a request was refused
 
-The client is told the reason in the reply. To see it on the server, set the threshold to `debug` and
+When the reply is an error, it tells the client the reason. Some refusals are silent: a scrape of a
+torrent that is not whitelisted succeeds with zeroed data, and a UDP packet that is discarded or comes
+from a banned address gets no reply. To see the reason on the server, set the threshold to `debug` and
 restart the tracker:
 
 ```toml
@@ -360,12 +362,18 @@ Then select the records by a value you know, such as the request id, the info ha
 address:
 
 ```bash
-grep -F '<value>' tracker.log | jq -c 'select(.level == "DEBUG")'
+grep -F '<value>' tracker.log | jq -c .
 ```
 
+The command does not filter by level: today many refusals are at `WARN` or `ERROR`, and in the target
+state a refused request of an authenticated REST API caller stays at `INFO`.
+
 `trace_filter` is one level for the whole process, so `debug` turns on every other `DEBUG` line too.
-On a busy tracker that is a large volume: go back to `info` when you have finished. How many requests
-are refused is in the metrics, not in the log.
+On a busy tracker that is a large volume: go back to `info` when you have finished.
+
+For the number of refused requests, only UDP has a counter today:
+`udp_tracker_server_errors_total`, which also counts the failures of the tracker. The counters for
+refusals by reason, on UDP, HTTP and the REST API, are planned for after 4.0.0.
 
 ## Changes in 4.0.0
 

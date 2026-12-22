@@ -95,7 +95,10 @@ An `#[instrument(err)]` is not put on a function whose `Err` can be a refusal, b
 logs that `Err` at `ERROR`.
 
 This reverses issue #1447, which moved the UDP connection-id error to `WARN` because the log was then
-the main way to see it. A counter by client software and the ban counters show it now.
+the main way to see it. Two counters show it now:
+`udp_tracker_server_errors_total`, by request kind, and
+`udp_tracker_server_connection_id_errors_total`, by client software and for announces only. The ban
+counters are not named because issue #3295 removes the UDP IP ban in 4.0.0 and leaves them at `0`.
 
 *Alternatives rejected:*
 
@@ -123,7 +126,9 @@ and belongs in the metrics.
 
 They are the record of what an administrator did, which no counter can carry. They stay at `INFO`
 whatever the status, also when the request is refused (for example the `500` of API v1 for a key that
-already exists), unless the tracker failed: then rule 6 applies.
+already exists). When the tracker failed they stay at `INFO` too, next to the one `ERROR` line of
+rule 6: that line has the operation and the request id, but not the method or the path. Only the
+repeated `ERROR` lines go.
 
 *Alternative rejected:* `DEBUG` for every server, for uniformity. The default log would lose the only
 record of administrative actions.
@@ -141,7 +146,7 @@ of one, and only some of them have the request id.
 
 ### 7. An expected state is not an error
 
-The `503` of the health check API while the tracker shuts down is logged like any other response.
+The operator has nothing to do about it, so an `ERROR` would be a false alarm. The `503` of the health check API while the tracker shuts down is logged like any other response.
 
 ### 8. A condition that repeats per request is a state and a counter
 
@@ -198,11 +203,11 @@ at `develop` `8d788161f`.
 | U4, H2 | `tracker-core`: an announce for a torrent that is not whitelisted | `ERROR`, from `instrument(err)` | `DEBUG` | 3 |
 | U11 | `tracker-core`: the same refusal in a scrape, once per info hash | `ERROR`, from `instrument(err)` | `DEBUG` | 3 |
 | U5 | UDP: source port `0`, packet discarded | `TRACE` | unchanged | 1 |
-| U6 | UDP: banned address, packet dropped | `DEBUG` | unchanged | 3 |
+| U6 | UDP: banned address, packet dropped | `DEBUG` | unchanged; issue #3295 removes the line with the ban | 3 |
 | U7 | UDP: the ring is full and a request is aborted | `WARN` | `DEBUG` | 8 |
 | U8 | UDP: the reply could not be sent | `WARN`, with the payload | `DEBUG`, without the payload and with the client address and the request id | 8 |
 | U9 | UDP: the reply could not be encoded | `ERROR` | `ERROR`, and it gains the client address and the request id | 6 |
-| U10 | UDP: the receive loop was interrupted, failed or ran dry | `WARN`, `ERROR`, `ERROR` | outside this ADR: it is about the listener, not about a request | - |
+| U10 | UDP: the receive loop was interrupted, failed or ran dry | `WARN`, `ERROR`, `ERROR` | outside this ADR: it is about the listener, not about a request. An interrupted receive is a dropped datagram at `DEBUG` since then ([ADR](../../packages/udp-server/docs/adrs/20261215114822_treat_per_datagram_udp_receive_errors_as_dropped_datagrams.md)) | - |
 | H1 | HTTP tracker: access lines | `INFO`, two | `DEBUG`, with the reason of a refusal | 3, 4 |
 | H3 | HTTP tracker: failure inside the tracker | `ERROR` | unchanged | 6 |
 | H4 | HTTP tracker: a `5xx` that no handler built | `ERROR`, two | one `ERROR` | 6 |
@@ -210,10 +215,11 @@ at `develop` `8d788161f`.
 | A1 | REST API: access lines | `INFO`, two | `INFO` after authentication, `DEBUG` otherwise | 4, 5 |
 | A2 | REST API: a `500` for the caller's mistake | `ERROR`, two | access lines only: `DEBUG` without a valid token, `INFO` with one | 3, 5 |
 | A3 | REST API: a `500` for a whitelist route while the whitelist is disabled | `ERROR`, two | `INFO` access lines (the caller is authenticated) | 5 |
-| A4 | REST API: failure inside the tracker | `ERROR`, three | one `ERROR` | 6 |
+| A4 | REST API: failure inside the tracker | `ERROR`, three | one `ERROR`, and the `INFO` access lines of the authenticated request | 5, 6 |
+| A5 | `tracker-core` key stores: a delete that does not remove exactly one row, an insert that affects no rows | `WARN`, and then the `ERROR` lines of A4 | the `WARN` goes to `DEBUG`. Deleting a key that does not exist is the caller's mistake: `INFO` access lines and no `ERROR`. The other cases are failures of the tracker: one `ERROR` | 3, 5, 6 |
 | C1 | Health check API: access lines | `INFO`, two | `DEBUG` | 4 |
 | C2 | Health check API: `503` during shutdown | `ERROR`, two | `DEBUG` access lines | 4, 7 |
-| C3 | Health check API: a probe job panicked or was cancelled | `ERROR` | unchanged | 6 |
+| C3 | Health check API: a probe job panicked or was cancelled | `ERROR`, without the request id | `ERROR`, and it gains the request id | 6 |
 | C4 | A probe could not reach its service | `WARN` | unchanged | 8 |
 | C5 | The access lines that a health check poll causes on the servers it probes | `INFO`, two per server | `DEBUG` | 4 |
 
@@ -227,7 +233,10 @@ failure, so it stays as it is. It makes `debug` verbose on a busy tracker.
   write a line by sending bad requests, and `ERROR` means that the operator has to look.
 - Positive: `level == "ERROR"` becomes a query, or an alert, an operator can use.
 - Negative: until the counters exist, the default configuration does not show why requests are
-  refused. The client is told the reason in the reply.
+  refused. The client is told the reason when the reply is an error. Some refusals are silent: a
+  scrape of a torrent that is not whitelisted succeeds with zeroed data, and a discarded or banned
+  packet gets no reply. After issue #3295 an invalid connection id gets none either, under `strict`
+  validation.
 - Negative: `trace_filter` is one level for the whole process, so reading refusals also turns on
   every other `DEBUG` line.
 - Negative: an attack and a series of timeouts are quieter in the log. The first shows in the
@@ -249,11 +258,13 @@ The change that implements the rules adds a comment in these files that points h
 
 - UDP tracker: `packages/udp-server/src/handlers/error.rs`,
   `packages/udp-server/src/server/processor.rs`, `packages/udp-server/src/server/request_buffer.rs`.
-- `tracker-core`: `packages/tracker-core/src/whitelist/authorization.rs`.
+- `tracker-core`: `packages/tracker-core/src/whitelist/authorization.rs` and the three
+  `auth_key_store.rs` under `packages/tracker-core/src/databases/driver/`.
 - HTTP tracker: `packages/axum-http-server/src/v1/routes.rs`.
 - REST API: `packages/axum-rest-api-server/src/routes.rs`,
   `packages/axum-rest-api-server/src/v1/responses.rs`.
-- Health check API: `packages/axum-health-check-api-server/src/server.rs`.
+- Health check API: `packages/axum-health-check-api-server/src/server.rs`,
+  `packages/axum-health-check-api-server/src/handlers.rs`.
 
 ## Date
 
@@ -269,4 +280,5 @@ The change that implements the rules adds a comment in these files that points h
   `http-request-metrics`, `repeated-request-timeout-warning`), found by name under `docs/issues/`.
 - Issue [#1447](https://github.com/torrust/torrust-tracker/issues/1447), reversed by rule 3, and
   issue [#1448](https://github.com/torrust/torrust-tracker/issues/1448), the noise in real logs.
+- Issue [#3295](https://github.com/torrust/torrust-tracker/issues/3295), which removes the UDP IP ban.
 - EPIC [#2411](https://github.com/torrust/torrust-tracker/issues/2411), case A9 (log flooding).
