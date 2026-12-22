@@ -9,7 +9,7 @@ github-issue: 3326
 spec-path: docs/issues/open/3326-rustls-deprecated-apis/ISSUE.md
 branch: "3326-rustls-deprecated-apis"
 related-pr: null
-last-updated-utc: "2026-12-22 17:30"
+last-updated-utc: "2026-12-22 17:34"
 semantic-links:
   skill-links:
     - create-issue
@@ -163,6 +163,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   three tiers. A client without the hybrid group that lists `secp384r1` moves to that group. Added
   M3 and ran it on both binaries. The approval recorded above was given on the narrower
   description. - [manual-verification-evidence.md](manual-verification-evidence.md)
+- 2026-12-22 17:34 UTC - Claude Code (Claude Opus 5.6) - Addition to the entry of 16:44: the maintainer gave the
+  approval of the spec and the decision to land before 4.0.0 on 2026-12-22, in the chat of his
+  working session with Claude Code, answering "Yes, before 4.0.0". The chat has no public URL.
 
 ## Acceptance Criteria
 
