@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/bep-21-partial-seeds/ISSUE.md
 branch: "bep-21-partial-seeds-spec"
 related-pr: null
-last-updated-utc: "2026-12-17 09:43"
+last-updated-utc: "2026-12-22 13:42"
 semantic-links:
   skill-links:
     - create-issue
@@ -23,6 +23,7 @@ semantic-links:
     - docs/issues/open/3290-registry-peerless-removal-loses-announced-peer/ISSUE.md
     - docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md
     - docs/adrs/20260527175600_keep_protocol_and_domain_types_decoupled.md
+    - docs/adrs/20261215153316_accept_losing_statistics_events_under_high_load.md
     - packages/primitives/src/announce.rs
     - packages/primitives/src/peer.rs
     - packages/primitives/src/swarm_metadata.rs
@@ -365,7 +366,7 @@ row's "reconsider when" already says so.
 | 2026-12-14 | This specification | Proposed, not decided: 1A, 2A, 3A, 4B, 5A, 6A, one new ADR, 9A | See "Design questions for the maintainer" | Waits for the maintainer |
 | 2026-12-14 | The maintainer, in the session that wrote this specification | The feature is included in release 4.0.0. `AnnounceEvent` and `SwarmMetadata` are not marked `#[non_exhaustive]` | The new variant and the new field break the public API of `primitives`; without `#[non_exhaustive]` they would otherwise wait for the next major version | It replaced his first thought, the same day, to implement it after 4.0.0 |
 | 2026-12-15 | The maintainer, in the same session | This specification links the swarm-removal bug (issue #3290) before it is merged | The bug is confirmed and T9 depends on its fix | |
-| 2026-12-15 | The maintainer, in the same session | The gauge is not reconciled after lost events. The decision of 2025-05-05 to accept lost statistics events ([issue #1449](https://github.com/torrust/torrust-tracker/issues/1449#issuecomment-2851485982)) covers gauges too; an ADR in a separate pull request records it | Metrics are statistical: they help operators tune and size the tracker, and nothing critical depends on them being exact | It answers the open question added the same day in review round 3 |
+| 2026-12-15 | The maintainer, in the same session | The gauge is not reconciled after lost events. The decision of 2025-05-05 to accept lost statistics events ([issue #1449](https://github.com/torrust/torrust-tracker/issues/1449#issuecomment-2851485982)) covers gauges too; an ADR in a separate pull request records it (since merged: [Accept losing statistics events under high load](../../../adrs/20261215153316_accept_losing_statistics_events_under_high_load.md), pull request #3296) | Metrics are statistical: they help operators tune and size the tracker, and nothing critical depends on them being exact | It answers the open question added the same day in review round 3 |
 
 What would change these decisions later, and where to record it:
 
@@ -413,7 +414,8 @@ What would change these decisions later, and where to record it:
   [Keep protocol and domain types decoupled](../../../adrs/20260527175600_keep_protocol_and_domain_types_decoupled.md)
   (the domain event and `SwarmMetadata` change; each protocol crate keeps its own reply type and is
   mapped at the boundary) and
-  [Maintain ADRs by amending in place or superseding](../../../adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md).
+  [Maintain ADRs by amending in place or superseding](../../../adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md),
+  and [Accept losing statistics events under high load](../../../adrs/20261215153316_accept_losing_statistics_events_under_high_load.md) (the event-loss limit of the new gauge).
 - ADRs to create: one root ADR in `docs/adrs/` for BEP 21 support (question 7), if the maintainer
   agrees.
 
@@ -458,7 +460,7 @@ Design constraints, under the recommended options:
   decided in 2025 that losing some events under high load is not a big problem, because metrics
   only have to show that the tracker runs fine
   ([issue #1449](https://github.com/torrust/torrust-tracker/issues/1449#issuecomment-2851485982)), and confirmed on 2026-12-15 that this covers gauges too (see the Decision
-  History). An ADR of its own records it. The `partial_seeds` values of the REST API are not
+  History). The ADR [Accept losing statistics events under high load](../../../adrs/20261215153316_accept_losing_statistics_events_under_high_load.md) records it. The `partial_seeds` values of the REST API are not
   affected, because they are counted from the swarms and not from events. T9 documents the limit
   with the metric.
 
@@ -562,6 +564,7 @@ the push and the pull request. The earlier local commits stay as they are.
 - 2026-12-15 12:54 UTC - Claude Code (Claude Fable 5.2) - Review round 3 of the spec pull request (CodeRabbit, three findings): the event-loss limit of the gauge is a design constraint, a risk and an open question; M4 needs Transmission 4.1.0 or later; the audit record has a dated note on its first finding. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 - 2026-12-15 15:31 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's decision on lost statistics events: the limit is accepted for gauges too, so the open question of review round 3 is closed; the constraint and the risk say so. The decision existed since 2025-05-05 only as a comment in issue #1449; a separate session records it in an ADR. - [issue #1449](https://github.com/torrust/torrust-tracker/issues/1449#issuecomment-2851485982)
 - 2026-12-17 09:43 UTC - Claude Code (Claude Opus 5.5) - Review by da2ce7 of the spec pull request (approved, with minor findings): the project's own strict scrape reader is named as an exception; the counter and the gauge need a comparison outside the role check; T4 checks the whole workspace; T5 changes two expectations of #3205; the client output moves from T10 to T6; the REST fields have a default; M6 reads the gauge, and T12 no longer depends on T9. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
+- 2026-12-22 13:42 UTC - Claude Code (Claude Opus 5.5) - Merged `develop` (`68308f192`), which now has the ADR on lost statistics events (pull request #3296); the event-loss constraint, its Decision History row and the related ADRs link it. On the maintainer's word in the session, the fixes of da2ce7's review are pushed before the merge. - [ADR](../../../adrs/20261215153316_accept_losing_statistics_events_under_high_load.md)
 
 ## Acceptance Criteria
 
@@ -758,7 +761,8 @@ The nine design questions above, with these recommendations:
   `docs/adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md`,
   `docs/adrs/20260527175600_keep_protocol_and_domain_types_decoupled.md`,
   `docs/adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md`,
-  `docs/adrs/20260727000000_events_are_objective_facts.md`
+  `docs/adrs/20260727000000_events_are_objective_facts.md`,
+  `docs/adrs/20261215153316_accept_losing_statistics_events_under_high_load.md`
 - [BEP 21: Extension for Partial Seeds](https://www.bittorrent.org/beps/bep_0021.html)
 - [BEP 15: UDP Tracker Protocol](https://www.bittorrent.org/beps/bep_0015.html)
 - [BEP 48: Tracker Protocol Extension: Scrape](https://www.bittorrent.org/beps/bep_0048.html)
