@@ -9,7 +9,7 @@ github-issue: 3326
 spec-path: docs/issues/open/3326-rustls-deprecated-apis/ISSUE.md
 branch: "3326-rustls-deprecated-apis"
 related-pr: null
-last-updated-utc: "2026-12-22 17:34"
+last-updated-utc: "2026-12-22 17:35"
 semantic-links:
   skill-links:
     - create-issue
@@ -166,6 +166,10 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 17:34 UTC - Claude Code (Claude Opus 5.6) - Addition to the entry of 16:44: the maintainer gave the
   approval of the spec and the decision to land before 4.0.0 on 2026-12-22, in the chat of his
   working session with Claude Code, answering "Yes, before 4.0.0". The chat has no public URL.
+- 2026-12-22 17:35 UTC - Claude Code (Claude Opus 5.6) - Automatic verification that the entries above do not
+  name: `linter all` passed before the evidence commit, and the pre-push hook passed before the
+  first push of the branch (16:59). The hook ran the workspace tests with
+  `cargo +stable test --tests --benches --examples --workspace --all-targets --all-features`.
 
 ## Acceptance Criteria
 
