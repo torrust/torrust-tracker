@@ -56,6 +56,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F6 | review-finding:pr-3338-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3338-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3338-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3338-f9 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3338-f10 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3338-f11 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3338-f12 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -163,6 +167,58 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3338#discussion_r5023758484
 
+### F9 - A tool that overlooks a job stopped on its runner passes every case
+
+- PR number: 3338
+- Source review ID: 6468587229
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3338#discussion_r5024030307
+- Concern: Only one case mixes a job that was not acquired with a real failure, and there the other job failed in a step. A job that hangs until the time limit ends `cancelled`, and no case covers it. A pull request that is not found has no case either.
+- Solution: Added both cases. Each expects no re-run.
+- Current-tree verification: Read the table in Regression Test Strategy: it has both rows.
+- Resolution reference: docs(issues): [#3337] add cases for a job stopped on its runner and a missing pull request
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3338#discussion_r5024106740
+
+### F10 - "Such a job" in rule 3 has two readings
+
+- PR number: 3338
+- Source review ID: 6468587229
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3338#discussion_r5024030313
+- Concern: Since rule 2 changed, rule 3 could refuse the re-run when an earlier attempt failed for any reason, and no case separates the two readings.
+- Solution: Rule 3 says "a job that was not acquired". Added the two suggested cases.
+- Current-tree verification: Read rule 3 and the two new rows: a real failure first allows the re-run, and a real failure together with a job not acquired does not.
+- Resolution reference: docs(issues): [#3337] say that rule 3 counts only jobs that were not acquired
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3338#discussion_r5024107101
+
+### F11 - The attempt check has no test
+
+- PR number: 3338
+- Source review ID: 6468587229
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3338#discussion_r5024030328
+- Concern: The check is in the `rerun` job, which does not use the tool, so no unit test reaches it, and M1 to M4 do not mention it.
+- Solution: Added the scenario M5: re-run only the `rerun` job by hand after an automatic re-run. It is now evidence for AC4.
+- Current-tree verification: Read the M5 row and the AC4 row in Acceptance Verification.
+- Resolution reference: docs(issues): [#3337] add a manual scenario for the attempt check
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3338#discussion_r5024107388
+
+### F12 - No acceptance criterion records that the refused failure comes first
+
+- PR number: 3338
+- Source review ID: 6468587229
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3338#discussion_r5024030342
+- Concern: The order is in T6, the commit points and M3, but the criteria are read at the end, and AC2 passes in either order.
+- Solution: AC2 also requires that M3 was recorded before the `rerun` job was added.
+- Current-tree verification: Read AC2.
+- Resolution reference: docs(issues): [#3337] record in AC2 that the refused failure comes first
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3338#discussion_r5024107747
+
 ## Processing Log
 
 - 2026-12-22 20:52 UTC - Pushed the fixes of F1 to F8.
@@ -172,6 +228,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-22 20:53 UTC - Resolved the eight threads. Comment 7966942616 by `da2ce7` concerns an existing
   workflow and says that it is not about this pull request, so it has no row. It is left to the
   maintainer.
+- 2026-12-22 21:23 UTC - Second round: review 6468587229 by `da2ce7` (approved) holds four findings, F9 to F12.
+  Pushed the fixes.
+- 2026-12-22 21:23 UTC - Replied on the four threads.
+- 2026-12-22 21:23 UTC - Resolved the four threads.
 
 ## Completion Rules
 
