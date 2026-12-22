@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-refusal-counters/ISSUE.md
 branch: "{issue-number}-request-refusal-counters-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 16:54"
+last-updated-utc: "2026-12-22 16:23"
 semantic-links:
   skill-links:
     - create-issue
@@ -108,7 +108,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T2 | TODO | Fix the reason set and the border with `inbound-rejection-counter` | A table in the specification |
 | T3 | TODO | Cardinality review | Approved by the maintainer before code |
 | T4 | TODO | Events and counters, one server at a time | One pull request per server |
-| T5 | TODO | Document | Metrics documentation; "Changes in 4.0.0" |
+| T5 | TODO | Document | Metrics documentation; the entry in `docs/logging.md` for the release that ships the metrics, which is after 4.0.0 |
 
 ## Commit Points
 
@@ -148,6 +148,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC `request-log-levels` on 2026-12-15. This draft was its sub-issue SI-6 (folder `request-log-levels-si-6-refusal-counters`) and is now a follow-up after 4.0.0, blocked on the error-event contract. It also takes the failed-send counter from SI-3 and open questions 2 and 4 of the EPIC.
 - 2026-12-15 13:04 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - Review round 3 of PR 3276 (finding F15): the risk of a long block says that the reason of an HTTP tracker refusal is not at `DEBUG` either unless Open Question 7 of the EPIC is answered yes.
 - 2026-12-15 16:54 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Question 7 of the EPIC: SI-4 adds the reason of an HTTP tracker refusal at `DEBUG`. The risk of a long block is updated.
+- 2026-12-22 16:23 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the documentation task no longer writes into "Changes in 4.0.0" (finding F28).
 
 ## Acceptance Criteria
 

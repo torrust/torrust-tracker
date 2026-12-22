@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
 related-pr: 3262
-last-updated-utc: "2026-12-22 16:21"
+last-updated-utc: "2026-12-22 16:23"
 semantic-links:
   skill-links:
     - create-issue
@@ -415,7 +415,7 @@ Since the decision of 2026-12-15 the new EPIC owns none of them: the follow-up d
 | ADR [`20261125175726`](../../../adrs/20261125175726_tell_clients_what_they_can_act_on_and_keep_failure_detail_on_the_server.md), rule 7 | "Bad requests and refusals keep their current logging. Their log levels are issue #1166." | Amended in place (per [`20261211161701`](../../../adrs/20261211161701_maintain_adrs_by_amending_in_place_or_superseding.md)): the sentence points to the new ADR. Rule 7 itself is kept and reused |
 | ADR [`20261111170611`](../../../adrs/20261111170611_reject_malformed_inbound_protocol_values_unless_clients_need_tolerance.md), rule 5 | Count rejections; "a rate-limited log" where a metric is not feasible | No change. The new ADR links it |
 | Draft [`inbound-rejection-counter`](../../drafts/inbound-rejection-counter/ISSUE.md) | "Logging changes" are out of scope. Its client-family design says "a maintainer who needs the version has the existing request logs" | Stays out of scope. That sentence has to be rechecked when the draft is completed: after the decision the UDP line is at `DEBUG` |
-| EPIC [#2387](../2387-review-tracker-lifecycle-logs/EPIC.md) and its drafts SI-2, SI-14 and SI-19 | "Levels of request-handling logs ... Issue #1166 covers them"; D9 covers lifecycle lines only | No conflict: the new ADR takes D9's table as its base. SI-2 writes the level table of `docs/logging.md`; whichever of the two lands second adds its rows to the other's table |
+| EPIC [#2387](../2387-review-tracker-lifecycle-logs/EPIC.md) and its drafts SI-2, SI-14 and SI-19 | "Levels of request-handling logs ... Issue #1166 covers them"; D9 covers lifecycle lines only | No conflict: the new ADR takes D9's table as its base. The level table that SI-2 planned for `docs/logging.md` is on `develop` (checked on 2026-12-22), so this issue adds the request levels next to it |
 | Issue #3205, specification [`3205-announce-event-paused-bep-21`](../3205-announce-event-paused-bep-21/ISSUE.md) | Carries the refused UDP event number in the error value, adds no line, leaves the level to #1166 | The number is then in a `DEBUG` line and in the error event. Its Open Question about reading the number from logs needs `debug` or a counter; its owner is told when the decision is made |
 | Issue #1448 (GitHub only; EPIC #3194 plans its copied spec) | `Invalid announce event` and `Invalid action` noise at `ERROR` | The decision is its answer. It can close with the code change, not with the ADR |
 | Specification [`1447`](../../closed/1447-change-logging-threshold-connection-id-error/ISSUE.md) (closed) | Connection-id errors at `WARN`, because "the log remains the primary observability channel" | Reversed for U1 if Open Question 2 is answered "yes". The closed spec is history and is not edited; the new ADR says so |

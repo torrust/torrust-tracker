@@ -152,6 +152,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-15 17:07 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - Review round 4 of PR 3276 (finding F17): the whitelist record of SI-1 stays, because a scrape answered with zeroed data never reaches the response line as a refusal. Checking it found a second case, a scrape with a missing, unknown or expired key on a private tracker; it is now in the scope, task T5 and AC6.
 - 2026-12-15 18:52 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - Review round 5 of PR 3276 (finding F18): an expired key makes a scrape zeroed only when the tracker checks the expiration of keys (`private_mode.check_keys_expiration`). This corrects the entry of round 4.
 - 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): a request over the handler timeout has no response line today, so it is a scope item of its own with AC7 (finding F19); the one `ERROR` line of a `5xx` carries the request id (finding F21); the bug sections link `fix-bug` and name the regression test (finding F23), with task TR before the fix.
+- 2026-12-22 16:23 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the verification table has rows for AC5, AC6 and AC7 (finding F27).
 
 ## Acceptance Criteria
 
@@ -203,6 +204,9 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 | AC2 | TODO | Not yet verified |
 | AC3 | TODO | Not yet verified |
 | AC4 | TODO | Not yet verified |
+| AC5 | TODO | Not yet verified |
+| AC6 | TODO | Not yet verified |
+| AC7 | TODO | Not yet verified |
 
 ## Risks and Trade-offs
 

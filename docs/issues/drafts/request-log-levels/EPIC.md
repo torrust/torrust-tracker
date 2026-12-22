@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/request-log-levels/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-22 16:21"
+last-updated-utc: "2026-12-22 16:23"
 semantic-links:
   skill-links:
     - create-issue
@@ -96,8 +96,7 @@ text once it is merged.
 - One `ERROR` event for a failure inside the tracker, where a request writes two or three today.
 - The tests that assert these lines, and an assertion for "this request wrote no line at this
   level".
-- `docs/logging.md`: a section on request levels and one entry in "Changes in 4.0.0" for every line
-  that moves, with the way to get it back, and the metric that carries its data or the statement that
+- `docs/logging.md`: one entry in "Changes in 4.0.0" for every line that moves, with the way to get it back, and the metric that carries its data or the statement that
   none exists yet.
 
 ### Out of Scope
@@ -105,7 +104,8 @@ text once it is merged.
 - New counters, metrics and events. The seven metrics the specification of #1166 lists as missing
   ([table](../../open/1166-review-tracing-levels/ISSUE.md#metrics-that-are-missing-today)) are
   follow-up work ([Follow-up after this EPIC](#follow-up-after-this-epic)).
-- The ADR itself and the amended sentence in ADR `20261125175726`: issue #1166 writes them.
+- The ADR itself, the amended sentence in ADR `20261125175726` and the section on request levels in
+  `docs/logging.md`: issue #1166 writes them (its task T5), before any code of this EPIC.
 - Lifecycle lines (start, stop, drain), log targets and the `latency_ms` field: EPIC #2387.
 - The status codes of API v1. It answers `500` to a caller's mistake; this EPIC changes the level of
   the line, not the status.
@@ -190,8 +190,10 @@ Rules common to all sub-issues:
 - Outcome: at the default threshold a refused request writes no line, and a failure inside the
   tracker writes one `ERROR` line. This closes case A9 of EPIC #2411 for the log.
 - Order: SI-1 first (small, and it designs the test assertion the others need). Then SI-2 and SI-3
-  for UDP, where the flooding risk is. Then SI-4 and SI-5. After SI-1, the four can run in parallel:
-  they touch different packages.
+  for UDP, where the flooding risk is. Then SI-4 and SI-5. After SI-1, the four can run in
+  parallel, because none needs the result of another. SI-2 and SI-3 both change
+  `packages/udp-server`, and all four add entries to `docs/logging.md`, so whichever lands second
+  rebases.
 - Exit criteria: the runtime check of #1166 (scenario M1), repeated, shows no record at `INFO` or
   above for the refused requests, except the `INFO` access records of an authenticated REST API
   request (decision 5), and one `ERROR` record for a forced internal failure.
@@ -206,9 +208,9 @@ Rules common to all sub-issues:
 
 - **EPIC #2387.** SI-19 (rename `latency_ms`) edits the same three `TraceLayer` blocks as SI-4 and
   SI-5; SI-5 and SI-6 of that EPIC rename log targets that tests of this EPIC match. Neither EPIC
-  blocks the other: whichever sub-issue lands second rebases and updates its tests. SI-2 of that
-  EPIC writes the level table of `docs/logging.md`; the request-level section is added to the same
-  table by whichever lands second.
+  blocks the other: whichever sub-issue lands second rebases and updates its tests. The
+  level table that SI-2 of that EPIC planned for `docs/logging.md` is on `develop`, so issue #1166
+  adds the request levels next to it.
 - **The draft `inbound-rejection-counter`** counts a refusal per malformed field. The follow-up
   draft `request-refusal-counters` counts a refusal per cause; the border between the two is an
   open question of that draft.
@@ -288,6 +290,7 @@ the model that produced them.
 - 2026-12-15 16:19 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Open Question 6 in that session: the access lines of the public health route of the REST API go to `DEBUG`. SI-5 assumed it, so its scope does not change. Question 7 is still open.
 - 2026-12-15 16:54 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Open Question 7 in that session: SI-4 adds the refusal and its reason to the `DEBUG` response line of the HTTP tracker. No question of this EPIC is open; the drafts wait for his approval.
 - 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the exception for an authenticated REST API request has one reading, "whatever its status, unless the tracker failed", in the goal, the exit criteria and SI-5 (finding F22); AC2 says what a timeout is (finding F19); row U9 gains the request id (finding F21). - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
+- 2026-12-22 16:23 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the section on request levels in `docs/logging.md` belongs to issue #1166 only, and the level table it joins is on `develop` (finding F24); the reason why SI-2 to SI-5 can run in parallel is corrected (finding F25).
 
 ## Acceptance Criteria
 
