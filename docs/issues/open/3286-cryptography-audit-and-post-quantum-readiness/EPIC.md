@@ -162,11 +162,13 @@ are handled in public.
   (S16) is a feature of its own.
 - The 64-bit size of the UDP connection ID. BEP 15 fixes it (S14).
 - Compliance with CNSA 2.0 or FIPS 140 (confirmed by the maintainer, 2026-12-10). What they
-  are, from the author's knowledge and not checked against the primary documents for this
-  draft:
+  are, from the author's knowledge and not checked against the primary documents for this draft. The NSA advisory (S3) confirms the first point:
   - CNSA 2.0 is the list of algorithms the NSA requires for United States national security
     systems (military and classified networks). It accepts only the strongest parameter sets,
-    so the hybrid group of finding 02 (`X25519MLKEM768`) does not meet it.
+    so the hybrid group of finding 02 (`X25519MLKEM768`) does not meet it. S3 calls CNSA 2.0
+    the post-quantum suite approved for national security systems, and its appendix lists
+    ML-KEM-1024 for key establishment. "Military and classified networks" is the author's
+    gloss.
   - FIPS 140 is the NIST standard for certifying a cryptographic library, not an algorithm.
     United States federal agencies must use certified libraries. Meeting it would mean building
     the tracker against the certified build of `aws-lc`.
@@ -348,7 +350,7 @@ Risks of one finding are in its file. These are general:
   says what was not verified, and whoever starts work on it re-reads the code first.
 - **The post-quantum algorithms are young.** This is why the idea in finding 02 is the hybrid
   group, where the classical algorithm still protects the traffic if ML-KEM fails.
-- **The advisory names no algorithm.** If the undisclosed findings affect classical algorithms
+- **The advisory does not name the affected algorithms.** If the undisclosed findings affect classical algorithms
   with classical computers, the hybrid group still protects key exchange, but certificates
   remain exposed and the tracker cannot fix that alone. This is on the watch list.
 
