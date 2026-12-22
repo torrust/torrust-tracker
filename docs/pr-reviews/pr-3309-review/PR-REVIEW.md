@@ -46,7 +46,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 6361044882 (round 1) review 6361139913 (round 2) and review 6361373677 (round 3) and review 6361424971 (round 4) and review 6361632042 (round 5).
+F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 6361044882, 6361139913,
+6361373677, 6361424971 and 6361632042. F8 to F16 come from the inline threads of `da2ce7`'s review
+6389155226, which requested changes.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -57,6 +59,15 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 | F5 | review-finding:pr-3309-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3309-f6 | coderabbitai[bot] | Minor | correctness | RE_RAISE_OF:F1 | FIXED | RESOLVED |
 | F7 | review-finding:pr-3309-f7 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3309-f8 | da2ce7 | Major | testing | ORIGINAL | FIXED | OPEN |
+| F9 | review-finding:pr-3309-f9 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F10 | review-finding:pr-3309-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F11 | review-finding:pr-3309-f11 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F12 | review-finding:pr-3309-f12 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F13 | review-finding:pr-3309-f13 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F14 | review-finding:pr-3309-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F15 | review-finding:pr-3309-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F16 | review-finding:pr-3309-f16 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -151,6 +162,123 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4938085084
 
+### F8 - Take the lock in every test of the binary that installs a subscriber
+
+- PR number: 3309
+- Source review ID: 6389155226
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4960511072
+- Concern: The lock covered only the tests of logging.rs. Eleven tests of record.rs and app.rs installed a subscriber without it, and a level reload of a locked test can store its stale maximum after one of them installed its own.
+- Solution: Moved the lock to the test-support module `src/bootstrap/logging/test_support.rs` and used it in logging.rs, record.rs and app.rs; reproduced the direction the reviewer described (V5); corrected the out-of-scope and risk text of the spec.
+- Current-tree verification: Searched `src/` for `with_default`: the only call is inside the helper. Read V5: misses only without the lock.
+- Resolution reference: test(logging): [#3303] take the subscriber lock in every test that installs one
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F9 - The recorded maximum of missing records is wrong
+
+- PR number: 3309
+- Source review ID: 6389155226
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4960511082
+- Concern: The evidence said 54 to 82; the recorded runs reach 86.
+- Solution: V3 was rerun on the current code and states its own range, and says the first version's run was 54 to 86. The pull request description is corrected too.
+- Current-tree verification: Compared the range in V3 with `evidence/red-proof-without-lock.txt`.
+- Resolution reference: docs(issues): [#3303] record the rerun proof and narrow the claims
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F10 - The repeated runs do not prove the fix
+
+- PR number: 3309
+- Source review ID: 6389155226
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4960511088
+- Concern: At the rate measured before the fix, 1000 clean runs happen often without the fix, so the loops cannot show it works.
+- Solution: AC3 and V4 now call the loops a weak recheck, with the figures, and name the stress test as the proof.
+- Current-tree verification: Read AC3 in ISSUE.md and V4 in the evidence.
+- Resolution reference: docs(issues): [#3303] record the rerun proof and narrow the claims
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F11 - V3 and V4 do not name the code they ran on
+
+- PR number: 3309
+- Source review ID: 6389155226
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4960511096
+- Concern: The evidence named only the unmodified develop build; V3 gave no replaced line or commands, and did not say which tests failed.
+- Solution: V3 and V4 name the commit by subject, V3 gives the replaced line, the commands and the failed test, and both were rerun on that code.
+- Current-tree verification: Read the V3 and V4 sections of the evidence file.
+- Resolution reference: docs(issues): [#3303] record the rerun proof and narrow the claims
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F12 - The parent EPIC has no row for this issue
+
+- PR number: 3309
+- Source review ID: 6389155226
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4960511102
+- Concern: The spec says the maintainer made this bug order 14 of EPIC #2392, but the EPIC table ended at order 13 and the GitHub issue has no parent.
+- Solution: Added the order-14 row and a progress-log entry to the EPIC. Linking #3303 as a GitHub sub-issue needs the maintainer's account.
+- Current-tree verification: Read the Subissues table of `docs/issues/open/2392-test-isolation/EPIC.md`.
+- Resolution reference: docs(issues): [#3303] record the rerun proof and narrow the claims
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F13 - Two reviews are both called round 3
+
+- PR number: 3309
+- Source review ID: 6389155226
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4960511115
+- Concern: The findings introduction numbered review 6361373677 as round 3, while the processing log gave that number to review 6361203146.
+- Solution: The introduction names the reviews by id only.
+- Current-tree verification: Read the introduction of the Findings section.
+- Resolution reference: docs(pr-reviews): [#3303] record review 6389155226 of PR 3309
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F14 - Two log entries do not follow the append-after-the-event rule
+
+- PR number: 3309
+- Source review ID: 6389155226
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4960511128
+- Concern: The 22:06 entry is stamped after the commit that adds it, and the 22:17 entry was edited in place after it was pushed.
+- Solution: Added a correction entry to the processing log; earlier entries are not rewritten.
+- Current-tree verification: Read the last entries of the processing log.
+- Resolution reference: docs(pr-reviews): [#3303] record review 6389155226 of PR 3309
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F15 - The specification still describes the plan before the change
+
+- PR number: 3309
+- Source review ID: 6389155226
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4960511135
+- Concern: T4 said N consecutive runs, the design section said written_by owns the lock, and the update times were old.
+- Solution: Updated T4, the design section and both `last-updated-utc` fields.
+- Current-tree verification: Read those parts of ISSUE.md and the evidence frontmatter.
+- Resolution reference: docs(issues): [#3303] record the rerun proof and narrow the claims
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F16 - The new test has no Arrange, Act and Assert comments
+
+- PR number: 3309
+- Source review ID: 6389155226
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r4960511142
+- Concern: The stress test lacked the comments the unit-test checklist asks for.
+- Solution: Added the three comments.
+- Current-tree verification: Read the stress test in `src/bootstrap/logging.rs`.
+- Resolution reference: test(logging): [#3303] take the subscriber lock in every test that installs one
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-15 22:06 UTC - Started audit of review 6361044882 (one finding, valid); fix committed locally before the reply.
@@ -164,6 +292,8 @@ All rows come from CodeRabbit (`coderabbitai[bot]`) inline threads of review 636
 - 2026-12-15 22:38 UTC - Pushed the fix and replied on the F1 thread; the thread was already resolved and stays resolved.
 - 2026-12-15 22:49 UTC - Review 6361632042: F7 is valid; fixed before replying.
 - 2026-12-15 22:52 UTC - Pushed the fix, replied on the thread and resolved it.
+- 2026-12-22 19:12 UTC - Review 6389155226 (`da2ce7`, changes requested): nine findings, F8 to F16, all valid and fixed before replying.
+- 2026-12-22 19:12 UTC - Correction (F14): the entry stamped 22:06 was committed at 22:04:58, before its own stamp, and the 22:17 entry was edited after it was pushed to add the reply posted at 22:20:34. From here on a later event gets a new entry.
 
 ## Completion Rules
 
