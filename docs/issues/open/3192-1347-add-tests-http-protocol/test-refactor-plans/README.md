@@ -3,7 +3,7 @@ doc-type: test-refactor-plan-guidance
 issue: 3192
 package: torrust-tracker-http-protocol
 status: in-progress
-last-updated-utc: "2026-12-22 18:42"
+last-updated-utc: "2026-12-22 20:55"
 ---
 
 # `http-protocol` File Test Plan Guidance
@@ -51,10 +51,12 @@ changes nor work on another file until the maintainer approves it. Files with no
   malformed percent escapes in `info_hash` and `peer_id` (#3198), repeated parameters (#3234), compact peer
   decoding (#3207), announce `port=0` (#3169), `numwant` (#3173), the `ip` parameter policy (#3175) and the scrape
   cap (#3163). Still open, so the tests of this issue do not pin them: empty query segments and the text of
-  `ParseQueryError::InvalidParam` (`docs/issues/drafts/http-query-empty-segments/ISSUE.md`, option B decided; two
-  older tests in `query.rs` do assert that text and change with it:
+  `ParseQueryError::InvalidParam` (`docs/issues/drafts/http-query-empty-segments/ISSUE.md`, option B decided; three
+  older tests do compare that whole text and change with it:
   `it_should_describe_an_unparsable_param_by_its_raw_text_and_no_source_path` and
-  `it_should_cut_and_escape_the_raw_param_that_a_message_repeats`) and the rejection counter
+  `it_should_cut_and_escape_the_raw_param_that_a_message_repeats` in `query.rs`, and
+  `it_should_reject_a_query_param_that_is_not_a_name_value_pair_after_the_first_100_info_hashes` in
+  `packages/axum-http-server/src/v1/extractors/scrape_request.rs`) and the rejection counter
   (`docs/issues/drafts/inbound-rejection-counter/ISSUE.md`). Re-check their state at the start of every slice and
   record it in the slice's first record.
 - **Decided leniencies are tested as accepted** (Q3): a leading `+` and leading zeros in an integer, and
