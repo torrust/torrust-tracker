@@ -69,10 +69,10 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 | F14 | review-finding:pr-3309-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F15 | review-finding:pr-3309-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3309-f16 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
-| F17 | review-finding:pr-3309-f17 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F18 | review-finding:pr-3309-f18 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F19 | review-finding:pr-3309-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F20 | review-finding:pr-3309-f20 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F17 | review-finding:pr-3309-f17 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3309-f18 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3309-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3309-f20 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -295,7 +295,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: Read V1 of the evidence file and the description.
 - Resolution reference: docs(issues): [#3303] say which case each proof covers
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5023132240
 
 ### F18 - The stress test proves one of the two directions
 
@@ -308,7 +308,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: Read those sections.
 - Resolution reference: docs(issues): [#3303] say which case each proof covers
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5023132755
 
 ### F19 - One date for runs made on different days
 
@@ -321,7 +321,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: Read the environment section of the evidence.
 - Resolution reference: docs(issues): [#3303] say which case each proof covers
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5023133348
 
 ### F20 - The bug-fix process names the old place of the lock
 
@@ -334,7 +334,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: Read the Bug-Fix Process section of ISSUE.md.
 - Resolution reference: docs(issues): [#3303] say which case each proof covers
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5023133969
 
 ## Processing Log
 
@@ -353,6 +353,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - 2026-12-22 19:12 UTC - Correction (F14): the entry stamped 22:06 was committed at 22:04:58, before its own stamp, and the 22:17 entry was edited after it was pushed to add the reply posted at 22:20:34. From here on a later event gets a new entry.
 - 2026-12-22 19:20 UTC - Pushed the fixes for review 6389155226, replied on the nine threads and resolved them.
 - 2026-12-22 19:54 UTC - Review 6467341080 (`da2ce7`, approved): four documentation findings, F17 to F20, all valid. The maintainer decided in this session to fix them before the merge.
+- 2026-12-22 19:58 UTC - Pushed the fixes for review 6467341080, replied on the four threads and resolved them.
 
 ## Completion Rules
 
