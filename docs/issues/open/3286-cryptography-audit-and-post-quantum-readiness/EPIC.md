@@ -72,6 +72,14 @@ tracker match findings of this EPIC:
   that fallback is the author's proposal, not a decision: a public tracker serves clients it does
   not control. The maintainer decides it when the specification for finding 02 is written.
 
+The other actions are not listed above. Standing up post-quantum certificate authorities, and
+isolating and monitoring systems that cannot be upgraded, are for the organizations that run
+infrastructure, not for the tracker's code. Reissuing certificates is finding 06; re-signing
+software does not apply yet, because the tracker signs nothing
+([finding 10](findings/10-build-and-release-supply-chain.md)). Updating software to enable
+post-quantum options is, for the tracker, keeping `rustls` and `aws-lc-rs` current (see the
+[Watch List](#watch-list)).
+
 Its appendix restates the CNSA 2.0 parameters (ML-KEM-1024, ML-DSA-87, AES-256, SHA-384), which
 this EPIC leaves out of scope (see [Out of Scope](#out-of-scope)). The advisory does not say which
 algorithms the undisclosed research affects.
