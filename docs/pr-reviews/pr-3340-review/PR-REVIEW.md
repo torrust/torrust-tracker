@@ -55,10 +55,10 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 | F2 | review-finding:pr-3340-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3340-f3 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F4 | review-finding:pr-3340-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
-| F5 | review-finding:pr-3340-f5 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F6 | review-finding:pr-3340-f6 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
-| F7 | review-finding:pr-3340-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F8 | review-finding:pr-3340-f8 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
+| F5 | review-finding:pr-3340-f5 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3340-f6 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3340-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3340-f8 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -125,7 +125,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'check fails because of the record' .claude/skills/process-pr-review/SKILL.md` prints `1`.
 - Resolution reference: `docs(skills): cover a scope-check flag with and without the sentence`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5024221665
 
 ### F6 - Nothing on issue #3339 says that the trial has ended
 
@@ -138,7 +138,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'says that it has ended' .claude/skills/process-pr-review/SKILL.md` prints `1`.
 - Resolution reference: `docs(skills): look for passing runs of the trial and announce its end`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5024221963
 
 ### F7 - Nothing prompts the agent to look for a passing run
 
@@ -151,7 +151,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'summary comment is read' .claude/skills/process-pr-review/SKILL.md` prints `1`.
 - Resolution reference: `docs(skills): look for passing runs of the trial and announce its end`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5024222412
 
 ### F8 - The removal after a failure covers only the sentence
 
@@ -164,13 +164,14 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: Read row T2 of the implementation plan in `docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md`.
 - Resolution reference: `docs(issues): name what leaves the skill when the trial ends`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5024222769
 
 ## Processing Log
 
 - 2026-12-22 21:01 UTC - Claude Code (Opus 5.6). Started audit. Round 1: review 6468313403, findings F1 to F4, all valid; the fixes are committed and not yet pushed.
 - 2026-12-22 21:05 UTC - Claude Code (Opus 5.6). Added the sentence about this record to the pull request description, then pushed the round 1 fixes. Replied on the four threads, resolved them and recorded the reply URLs.
 - 2026-12-22 21:30 UTC - Claude Code (Opus 5.6). Round 2: review 6468743906, findings F5 to F8, all valid; the fixes are committed and not yet pushed. The verifications of F1 and F3 were updated, because this round rewrote the text they quoted.
+- 2026-12-22 21:33 UTC - Claude Code (Opus 5.6). Pushed the round 2 fixes, replied on the four threads, resolved them and recorded the reply URLs.
 
 ## Completion Rules
 
