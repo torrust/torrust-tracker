@@ -62,6 +62,11 @@ next push. It tells an automated scope check why the file is in the diff (on tri
 
 > The review audit `docs/pr-reviews/pr-<N>-review/PR-REVIEW.md` is in scope of this pull request: the repository's `process-pr-review` workflow requires it on every pull request with review findings, whatever issue the pull request links.
 
+If CodeRabbit's "Out of Scope Changes" check still names the record while this sentence is in place, keep
+the file and do not reword the sentence. Give the flag its own row, answer `NO_ACTION` because this skill
+requires the file, and tell the maintainer: the first such flag ends the trial. A finding about what the
+record says is processed like any other.
+
 1. **Fetch the source of truth.** Use `fetch-review-threads`' GitHub CLI-backed Rust tool to
    collect all threads, including resolved and outdated threads. Also fetch each
    submitted review and its review-specific comments by review ID, and process every review
