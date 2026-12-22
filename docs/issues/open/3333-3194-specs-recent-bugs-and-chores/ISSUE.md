@@ -180,6 +180,10 @@ runs on the pull request branch before the merge. No exception to the template's
   request, as for #2931." After this batch merges, the maintainer may replace it (the bot cannot edit an issue it did
   not author; a spec-link comment is not allowed by the EPIC).
 
+## Implementation Completion Review
+
+- Retrospective: `Not yet assessed`
+
 ## References
 
 - Parent EPIC: #3194
