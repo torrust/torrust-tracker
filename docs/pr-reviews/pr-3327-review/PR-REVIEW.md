@@ -51,6 +51,7 @@ F6 and F7 come from the inline threads of review 6465540463 by `coderabbitai[bot
 F11 to F13 come from the inline threads of review 6466483754 by `coderabbitai[bot]`, and F14 and F15 from its body.
 F16 to F18 come from the inline threads of review 6466626176 by `da2ce7`, an approval at the head it reviewed.
 F19 and F20 come from the inline threads of review 6467183865 by `da2ce7`, also an approval.
+F21 comes from the inline thread of review 6468019144 by `da2ce7`, also an approval.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -74,6 +75,7 @@ F19 and F20 come from the inline threads of review 6467183865 by `da2ce7`, also 
 | F18 | review-finding:pr-3327-f18 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3327-f19 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F20 | review-finding:pr-3327-f20 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F21 | review-finding:pr-3327-f21 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -337,6 +339,19 @@ F19 and F20 come from the inline threads of review 6467183865 by `da2ce7`, also 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5023258539
 
+### F21 - The evidence calls the script that V4 ran the current version
+
+- PR number: 3327
+- Source review ID: 6468019144
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5023558807
+- Concern: The evidence says that V4 ran the current version of the script, but the script changed after V4, so the file says two things about which version is current. The reviewer said that the fix needs no push of its own.
+- Solution: The sentence and the heading of V4 say "the third version", and the sentence says that the script changed once more after V4. The maintainer chose to push the fix in this pull request.
+- Current-tree verification: Searched the evidence file for "current version": no match.
+- Resolution reference: docs(issues): [#3326] name the version of the TLS probe script that V4 ran
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5023670048
+
 ## Processing Log
 
 - 2026-12-22 17:45 UTC - Started audit. Late start: the replies to F2 to F5 were posted at 17:39, before this
@@ -360,6 +375,10 @@ F19 and F20 come from the inline threads of review 6467183865 by `da2ce7`, also 
   resolved. No unresolved thread remains. `da2ce7` had posted an `ACK` at 19:37 for the head that
   the review covers. The maintainer was told that a push makes it stale and answered "Push the
   fix" in his working session, so the current head needs a new `ACK`.
+- 2026-12-22 20:45 UTC - Recorded review 6468019144: F21 fixed, pushed and answered, and its thread resolved. No
+  unresolved thread remains. `da2ce7` had posted an `ACK` at 20:35 for the head that the review
+  covers, and five rounds of fixes had been pushed. The maintainer was asked where the fix should
+  go and answered "Push it now" in his working session, so the current head needs new `ACK`s.
 
 ## Completion Rules
 
