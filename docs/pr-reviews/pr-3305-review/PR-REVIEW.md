@@ -1,0 +1,213 @@
+---
+semantic-links:
+  skill-links:
+    - process-pr-review
+  related-artifacts:
+    - docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md
+---
+
+<!-- skill-link: process-pr-review -->
+
+# PR #3305 Review Audit
+
+Source: pull-request reviews and inline review threads for <https://github.com/torrust/torrust-tracker/pull/3305>.
+
+## Ownership
+
+The PR author owns this tracked audit record. Reviewers, including repository review agents,
+deliver findings through GitHub and have no repository-artifact obligation.
+
+- Post-merge workflow approval: N/A
+
+## Status Values
+
+- Relationship: `ORIGINAL`, `RE_RAISE_OF:<FindingId>`
+- Disposition: `FIXED`, `NO_ACTION`, `SUPERSEDED`, `FOLLOW_UP`
+- Thread state: `OPEN`, `RESOLVED`, `NON_RESOLVABLE`, `SUPERSEDED`. `OPEN` applies prospectively
+  to audits created or updated for approved follow-up work; historical audits remain valid without
+  bulk migration.
+- Severity: `Blocker`, `Major`, `Minor`, `Nit`, `Suggestion`; append `(inferred)` when derived
+  from free prose.
+- Reviewer: the author's GitHub login, for example `da2ce7` or `coderabbitai[bot]`; `unknown`
+  when GitHub shows no author
+- Category: `link-integrity`, `formatting`, `metadata`, `testing`, `correctness`,
+  `documentation`, `maintainability`, `security`, `other`
+- An outdated thread whose concern was fixed is `FIXED`/`RESOLVED`, even when GitHub marks the
+  original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
+  for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work.
+- When the current identity cannot resolve a thread (`viewerCanResolve` is `false`), keep the
+  disposition established from the current tree and record `Thread state=OPEN`. The reviewer or PR
+  author resolves it; permission says nothing about whether the concern was fixed.
+
+## Findings
+
+All rows come from review 6388660976 by `da2ce7`, an approval of the head `docs(issues): narrow the CodeRabbit audit-record spec to the PR description sentence`. Its body repeats F8 and makes no other request. Review 6358270877 by `claude[bot]` and the comment of `coderabbitai[bot]` (review limit reached) hold no finding and have no row.
+
+| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1 | review-finding:pr-3305-f1 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F2 | review-finding:pr-3305-f2 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F3 | review-finding:pr-3305-f3 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
+| F4 | review-finding:pr-3305-f4 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F5 | review-finding:pr-3305-f5 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F6 | review-finding:pr-3305-f6 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F7 | review-finding:pr-3305-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F8 | review-finding:pr-3305-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F9 | review-finding:pr-3305-f9 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | OPEN |
+| F10 | review-finding:pr-3305-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+
+## Finding Details
+
+### F1 - The chosen option was already tried on PR 3275 and the check failed again
+
+- PR number: 3305
+- Source review ID: 6388660976
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r4960115315
+- Concern: The options table calls the description sentence unproven, but review 6336985729, submitted after the description edit on PR 3275, still carries the failed check. The outcome, the proposed sentence and how it differs should be in the specification, so the maintainer can confirm the option.
+- Solution: The new section "The trial on PR 3275" records the outcome, the old wording and the proposed sentence, which claims the file is in scope instead of answering that no requirement covers it. The maintainer confirmed on 2026-12-22, in the session chat, that Option E stays first with the new wording.
+- Current-tree verification: `grep -c '^## The trial on PR 3275$' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`; `gh-bot api repos/torrust/torrust-tracker/pulls/3275/reviews/6336985729 --jq .submitted_at` prints `2026-12-14T18:23:56Z`.
+- Resolution reference: `docs(issues): record the failed trial of the description sentence and set its owner and success rule`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F2 - `open-pull-request` runs before any audit record exists
+
+- PR number: 3305
+- Source review ID: 6388660976
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r4960115348
+- Concern: No pull request opens with an audit record, and `open-pull-request` forbids describing changes that are not in the diff, so the sentence cannot live there and M1 cannot be done as written.
+- Solution: `process-pr-review` is the owner, at the point where it creates the record; the author edits the description before pushing the record. The scope, T1, AC1 and M1 follow that order.
+- Current-tree verification: Read the In Scope list, T1, AC1 and M1 of the specification: each names `process-pr-review` or the order record, description, push.
+- Resolution reference: `docs(issues): record the failed trial of the description sentence and set its owner and success rule`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F3 - One passing run would not show that the sentence worked
+
+- PR number: 3305
+- Source review ID: 6388660976
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r4960115356
+- Concern: Few audit records mention the check, so "on every pull request" is not supported and a pass may happen without the sentence. The specification should say how many passes count, and the test pull request needs a linked issue.
+- Solution: The Goal no longer says every pull request, and the Background gives the counts on `develop`. Success is three completed runs without a failed check; the first failure means Option A. M1 asks for a pull request with a linked issue.
+- Current-tree verification: On `develop` on 2026-12-22, `git grep -l -i 'out of scope changes' torrust/develop -- 'docs/pr-reviews/*/PR-REVIEW.md'` lists the records of PRs 3041, 3061, 3078, 3245 and 3275; AC2 and M1 state the three runs.
+- Resolution reference: `docs(issues): record the failed trial of the description sentence and set its owner and success rule`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F4 - The fallback is not what the cited decision records
+
+- PR number: 3305
+- Source review ID: 6388660976
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r4960115366
+- Concern: The decision of 2026-12-14 says only that the audit record stays in PR 3275. It does not say to ignore the check or to answer it once per pull request.
+- Solution: Option A is described as the process as it stands, where every re-raise gets its own row and detail entry, and the Background quotes the decision as recorded. No new rule is added.
+- Current-tree verification: `grep -c 'once per pull request' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `0`.
+- Resolution reference: `docs(issues): describe the fallback as the current process and say where decisions were given`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F5 - The decisions do not say where they were given
+
+- PR number: 3305
+- Source review ID: 6388660976
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r4960115379
+- Concern: Policy 9 of `AGENTS.md` asks for the date and the place of a decision given in a session; the specification gives only the date.
+- Solution: The Decisions section says that they were given in the chat of the session that drafted the specification, and the decision of 2026-12-22 says the same. The checkpoint points to that section.
+- Current-tree verification: Read the first line of the Decisions section and its item 4.
+- Resolution reference: `docs(issues): describe the fallback as the current process and say where decisions were given`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F6 - Three statements in the check of the process docs are wrong
+
+- PR number: 3305
+- Source review ID: 6388660976
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r4960115392
+- Concern: #3263 belongs to EPIC #2003; `.github/skills/` holds only redirect stubs since #2866; the ADR names the service and a command, not the bot's login. The frontmatter points to a stub.
+- Solution: The three statements are corrected and the frontmatter points to `.claude/skills/create-issue/SKILL.md`.
+- Current-tree verification: `grep -n '^epic:' docs/issues/open/3263-2003-reviewer-allowlist-for-pr-review/ISSUE.md` prints `epic: 2003`; `grep -c 'github/skills/dev' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `0`.
+- Resolution reference: `docs(issues): correct the process-doc statements and drop text about removed experiments`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F7 - The checkpoints no longer match `create-issue`
+
+- PR number: 3305
+- Source review ID: 6388660976
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r4960115404
+- Concern: The commit that narrowed the specification removed the evidence file, the condition for a retrospective and the issue before implementation, and the log entry did not say so.
+- Solution: The three parts are restored, and a new progress-log entry names what the earlier commit removed.
+- Current-tree verification: `manual-verification-evidence.md` is in the checkpoint, M1 and the acceptance table; the completion review names `implementation-retrospective.md`; the checkpoint puts the GitHub issue before implementation.
+- Resolution reference: `docs(issues): restore the evidence, retrospective and issue steps of the spec`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F8 - The pull request description is out of date with the decision
+
+- PR number: 3305
+- Source review ID: 6388660976
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r4960115418
+- Concern: The description says a custom check comes second and that decisions are open, and it lacks the files touched and the validation performed.
+- Solution: The description is rewritten: it states the decisions, the files touched and the validation. The change is outside the repository tree.
+- Current-tree verification: `gh-bot api repos/torrust/torrust-tracker/pulls/3305 --jq '.body|contains("open decisions")'` prints `false`.
+- Resolution reference: N/A
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F9 - The path renders without `<N>`
+
+- PR number: 3305
+- Source review ID: 6388660976
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r4960115428
+- Concern: Escaped backticks show as literal characters, and GitHub drops `<N>` as an HTML tag.
+- Solution: The backslashes are removed on both lines.
+- Current-tree verification: `grep -c '[\]' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `0`.
+- Resolution reference: `docs(issues): render the audit record path of the requirement for the future agent`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F10 - Some text still describes the removed experiments
+
+- PR number: 3305
+- Source review ID: 6388660976
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r4960115440
+- Concern: Four places date from before the decision; the last one leaves open which process docs the chosen option makes stale.
+- Solution: The texts are updated, and the section says that Option E makes only `process-pr-review` stale.
+- Current-tree verification: `grep -c 'must be tested' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `0`; `grep -c 'while experiments run' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `0`.
+- Resolution reference: `docs(issues): correct the process-doc statements and drop text about removed experiments`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+## Processing Log
+
+- 2026-12-22 17:56 UTC - Started audit. Claude Code (Opus 5.6). Round 1: review 6388660976, findings F1 to F10, all valid; the fixes are committed and not yet pushed.
+
+## Completion Rules
+
+- Re-derive the reply claim against the current tree before replying or resolving a thread.
+- Reply on every resolvable thread before resolving it.
+- For an outdated thread whose concern was fixed, record `Disposition=FIXED` and
+  `Thread state=RESOLVED`, even if GitHub marks the thread outdated after the push. For a
+  duplicate, superseded, or no-change in-PR thread, reply exactly
+  `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
+  `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work. When the current identity cannot resolve a thread
+  (`viewerCanResolve` is `false`), still reply, keep the disposition established from the current
+  tree, and record `Thread state=OPEN`; the reviewer or PR author resolves it.
+- A consolidated PR conversation response may cover multiple review rounds only when it names
+  every review ID and every finding ID with its disposition and resolution reference. Record its
+  durable URL in each related row.
+- Cite a fix by its unique Conventional Commit subject or durable reply URL, never by a branch SHA
+  that can change after a rebase.
+- Refresh review threads using GraphQL and confirm that no unresolved actionable thread remains.
