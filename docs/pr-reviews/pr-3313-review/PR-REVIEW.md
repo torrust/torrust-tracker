@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 comes from CodeRabbit (`coderabbitai[bot]`) review 6371335594 (round 1, head `docs(issues): [#3312] record the spec pull request and the issue type result`). Its body only repeats the inline finding. Review 6371181416 by `claude[bot]` was reported to the maintainer and is not processed here: the account is not one of the reviewers he listed.
+F1 comes from CodeRabbit (`coderabbitai[bot]`) review 6371335594 (round 1, head `docs(issues): [#3312] record the spec pull request and the issue type result`). Its body only repeats the inline finding. Review 6371181416 by `claude[bot]` has no row, because it asks for nothing: it only says that automated review is disabled for a pull request from a fork.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
