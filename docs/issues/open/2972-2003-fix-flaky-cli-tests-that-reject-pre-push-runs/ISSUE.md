@@ -262,7 +262,9 @@ and lets `git commit` start it at once. No failure of it is recorded.
 
 The maintainer decided D1 to D5 on 2026-12-22, in the implementation session: he accepted each
 recommendation. The options are kept for the record. The hook fixture of `frontmatter-validator` was
-found after his answer: it is proposed here, and merging this specification accepts it.
+found after his answer, and AC4 now asks for a clear failure report of all four tests, not only of
+the ones that cannot be reproduced (D2). Both are proposed here, and merging this specification
+accepts them.
 
 | ID  | Decision                                                                                          |
 | --- | ------------------------------------------------------------------------------------------------- |
@@ -270,7 +272,7 @@ found after his answer: it is proposed here, and merging this specification acce
 | D2  | Option A.                                                                                         |
 | D3  | Option B: one pull request for H1 (F1, F2, F3), then one for F4.                                   |
 | D4  | Option A: executable scripts in the tree, reached through a symbolic link.                        |
-| D5  | F1 waits for an event (the fake has logged `api user`), not for a fixed time.                     |
+| D5  | Option B: F1 waits for an event (the fake has logged `api user`), not for a fixed time.           |
 
 **D1. How to reproduce.**
 
@@ -303,7 +305,7 @@ found after his answer: it is proposed here, and merging this specification acce
   process ever has the script open for writing, so the cause is gone. A comment at the fixture says
   why a test must not write a script and start it. The same is done for the `frontmatter-validator`
   hook if its content, which names the built binary, can be made constant (for example by an
-  environment variable); if not, the design review of T5 chooses for it.
+  environment variable); if not, the design review of T19 chooses for it.
 - Option B: a process-wide lock around writing a script and starting a process. It works in the
   probe, but every later start of a process in the test binary must take the lock too, and nothing
   reports a forgotten one.
@@ -314,9 +316,13 @@ found after his answer: it is proposed here, and merging this specification acce
 **D5. The fixed 500 ms wait of F1.**
 
 - Option A: keep it.
-- Option B: wait, with a deadline, until the `calls` file of the fake contains `api user`. Then the
-  lookup is known to be running when the signal is sent, also on a loaded machine.
-- Recommendation: B.
+- Option B: wait until the `calls` file of the fake contains `api user`, with a deadline of at most 5
+  seconds.
+- Recommendation: B. An early signal is harmless, because the handlers are installed before
+  `wait_started`. The reasons are others: the test then proves that it covers the lookup, and it fails
+  with a clear message when the fake never starts. The risk is a late signal: the lookup ends by itself
+  after 10 seconds and the poller goes on to `auth status`. The `calls` file shows that the lookup has
+  started, not that it is still running, so the deadline must stay well below those 10 seconds.
 
 ## Design and Ownership Review
 
@@ -466,7 +472,7 @@ GPG.
       same loop, with the same load and at least the same number of rounds, runs after the fix with
       no failure.
 - [ ] AC4: Each of F1 to F4, reproduced or not, now reports the command it ran and the error text
-      when it fails (decision D2).
+      when it fails (decision D2, widened here to the reproduced ones).
 - [ ] AC5: The `git` helper of `contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs`
       reports the command and its stderr when a `git` command fails, and a fixture root that
       already exists is reported as an error that names the path.
@@ -476,7 +482,8 @@ GPG.
 - [ ] AC8: No test of `wait-for-pr-review`, `shipped-features-check` or `frontmatter-validator`
       writes a script and then starts it (decision D4), or the evidence names the exception and why
       it is safe.
-- [ ] AC9: F1 sends its signal after an observed event, not after a fixed time (decision D5).
+- [ ] AC9: F1 sends its signal after an observed event, not after a fixed time, and the wait for
+      that event ends well below the 10 second bound of the lookup (decision D5).
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
