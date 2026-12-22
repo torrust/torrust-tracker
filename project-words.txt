@@ -329,6 +329,7 @@ gnutimeout
 goaway
 gpgsign
 grantpt
+graviola
 gzprintf
 gzvprintf
 gzwrite
