@@ -9,7 +9,7 @@ github-issue: 3337
 spec-path: docs/issues/open/3337-rerun-macos-jobs-without-runner/ISSUE.md
 branch: "3337-rerun-macos-jobs-without-runner-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 20:49"
+last-updated-utc: "2026-12-22 21:18"
 semantic-links:
   skill-links:
     - create-issue
@@ -214,6 +214,8 @@ The decision is the only part that can be tested without GitHub, so the tests ar
 | macOS not acquired, and an earlier attempt had the same failure | no re-run |
 | macOS not acquired, and another job failed in a step | no re-run |
 | macOS job failed in a step on a runner | no re-run |
+| macOS not acquired, and another job `cancelled` or `timed_out` on a runner | no re-run |
+| `pull_request` run whose pull request is not found | no re-run |
 | Job cancelled by the concurrency group | no re-run |
 | Pull request has a newer head | no re-run |
 | Cancelled job without annotations, or no jobs in the last attempt | no re-run |
