@@ -110,7 +110,7 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5020857923
 - Concern: Policy 9 of the root `AGENTS.md` asks for the date and the place of an instruction given in a session. The entries in SI-1 and SI-2 give only the date.
 - Solution: Appended an entry to each file that names the authoring session. The earlier entries are unchanged.
-- Current-tree verification: Read the last progress-log entry of both specifications.
+- Current-tree verification: Read the progress-log entry of 17:05 UTC that names the authoring session, in both specifications.
 - Resolution reference: docs(issues): record where the SI-1 and SI-2 instruction was given
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5020948864
