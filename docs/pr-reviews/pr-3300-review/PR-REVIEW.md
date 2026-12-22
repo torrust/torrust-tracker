@@ -42,11 +42,24 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 comes from the body of CodeRabbit's review 6358951603, which has no inline thread.
+F1 comes from the body of CodeRabbit's review 6358951603, which has no inline thread. F2 to F13 come from
+the inline threads of da2ce7's approving review 6388671482.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3300-f1 | coderabbitai[bot] | Nit (inferred) | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F2 | review-finding:pr-3300-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3300-f3 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3300-f4 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3300-f5 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3300-f6 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3300-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3300-f8 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3300-f9 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3300-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3300-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3300-f12 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3300-f13 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -63,10 +76,167 @@ F1 comes from the body of CodeRabbit's review 6358951603, which has no inline th
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#issuecomment-7747987895
 
+### F2 - The surviving-mutant count omits P2
+
+- PR number: 3300
+- Source review ID: 6388671482
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r4960123773
+- Concern: The progress log and the PR description say three mutants of `percent_encoding.rs` survived the old tests of the whole package. The record table marks four (P2, P5, P6, P14), and P15 and P16 were not run against the package.
+- Solution: Added a dated correction to the append-only progress log ("at least four") and said the same in the record and the PR description.
+- Current-tree verification: The table in `percent-encoding.md` marks P2, P5, P6 and P14 as surviving the whole package, and P15 and P16 as not run.
+- Resolution reference: docs(issues): [#3192] correct the S1 records after review round 2
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-4960123773
+
+### F3 - The announce record counts ten `is_err()`-only tests
+
+- PR number: 3300
+- Source review ID: 6388671482
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r4960123805
+- Concern: Nine tests asserted only `is_err()`; the `numwant` test was already precise.
+- Solution: The row now says nine of the ten. The commit message stays, as the reviewer allows.
+- Current-tree verification: Listed the `is_err()` assertions of `announce.rs` at the old merge base: eight `..._param_is_invalid` tests and the missing-param test.
+- Resolution reference: test(http-protocol): [#3192] expect only the prefix of a malformed query failure reason
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-4960123805
+
+### F4 - The spec frontmatter does not record the PR or the started work
+
+- PR number: 3300
+- Source review ID: 6388671482
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r4960123818
+- Concern: `related-pr` is `null` and `status` is `planned` while S1 is in progress.
+- Solution: Set `related-pr: 3300` and `status: in-progress`.
+- Current-tree verification: `in-progress` is one of the values in `docs/skills/semantic-skill-link-convention.md`.
+- Resolution reference: docs(issues): [#3192] correct the S1 records after review round 2
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-4960123818
+
+### F5 - The info-hash length test asserts no byte count
+
+- PR number: 3300
+- Source review ID: 6388671482
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r4960123838
+- Concern: The PR description says wrong-length info-hashes assert the variant and the byte count, but `InvalidLength(_)` ignores its source.
+- Solution: Split the test: 0 and 19 bytes must be `NotEnoughBytes`, 21 bytes must be `TooManyBytes`. The count exists only in the message text of the `torrust-info-hash` crate, so it is not asserted, and the PR description now says that only the peer id tests assert it.
+- Current-tree verification: Two mutants that swap the source variant are each killed by the matching test. `cargo test -p torrust-tracker-http-protocol --lib`: 224 passed.
+- Resolution reference: test(http-protocol): [#3192] assert whether a wrong-length info-hash is too short or too long
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-4960123838
+
+### F6 - The spec excludes the process edits made in this PR
+
+- PR number: 3300
+- Source review ID: 6388671482
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r4960123850
+- Concern: Out of Scope lists cross-cutting process and skill edits without the approved exception.
+- Solution: Added the approved exception, with its date and the files, to the Out of Scope entry.
+- Current-tree verification: The entry matches the progress-log entry of 2026-12-15 21:33 UTC.
+- Resolution reference: docs(issues): [#3192] correct the S1 records after review round 2
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-4960123850
+
+### F7 - The percent-encoding record miscounts tests and a text length
+
+- PR number: 3300
+- Source review ID: 6388671482
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r4960123868
+- Concern: The module had nine tests, not eight, and the old peer id text is 31 bytes, not 32.
+- Solution: Corrected both.
+- Current-tree verification: The table lists 3 + 2 + 2 + 1 + 1 tests; `invalid percent-encoded peer id` is 31 bytes long and the info-hash text 32.
+- Resolution reference: test(http-protocol): [#3192] assert whether a wrong-length info-hash is too short or too long
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-4960123868
+
+### F8 - The coverage note cites a PR that added no scrape tests
+
+- PR number: 3300
+- Source review ID: 6388671482
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r4960123881
+- Concern: PR #3143 merged only a draft spec.
+- Solution: The note now names #3230, #3235 and #3259.
+- Current-tree verification: The merge diffs of these three PRs each add tests to `v1/requests/scrape.rs`.
+- Resolution reference: docs(issues): [#3192] correct the S1 records after review round 2
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-4960123881
+
+### F9 - A new test pins text that the empty-segment spec will change
+
+- PR number: 3300
+- Source review ID: 6388671482
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r4960123901
+- Concern: The draft spec of finding F7 asks the #3192 tests not to check the exact `InvalidParam` text.
+- Solution: The test expects the prefix followed by the text of the parse error itself.
+- Current-tree verification: Two mutants (a changed prefix, a dropped parse error) are both killed by this test.
+- Resolution reference: test(http-protocol): [#3192] expect only the prefix of a malformed query failure reason
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-4960123901
+
+### F10 - The findings have no `lessons.md` row
+
+- PR number: 3300
+- Source review ID: 6388671482
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r4960123914
+- Concern: The findings procedure asks for a `lessons.md` row per finding; the file does not exist, and the lockfile downgrade has no row.
+- Solution: Created `lessons.md` with rows for F1 to F5, F7 and the lockfile downgrade, and updated the F7 register entry to merged with option B decided.
+- Current-tree verification: F6 needs no row: the register says it has no owner and only restricts the property. The issue and PR states were read from GitHub on 2026-12-22.
+- Resolution reference: docs(issues): [#3192] correct the S1 records after review round 2
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-4960123914
+
+### F11 - The ownership list names work that has merged
+
+- PR number: 3300
+- Source review ID: 6388671482
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r4960123932
+- Concern: Most owners in the guidance have merged or closed.
+- Solution: Refreshed the list now: what has merged, and the two that are still drafts (empty segments, the rejection counter).
+- Current-tree verification: The issue states were read from GitHub on 2026-12-22.
+- Resolution reference: docs(issues): [#3192] correct the S1 records after review round 2
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-4960123932
+
+### F12 - The query record is older than its last section
+
+- PR number: 3300
+- Source review ID: 6388671482
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r4960123952
+- Concern: `last-updated-utc` predates the round 1 section.
+- Solution: Updated the stamp, and those of the other records changed in this round.
+- Current-tree verification: Read the frontmatter of the changed records.
+- Resolution reference: docs(issues): [#3192] correct the S1 records after review round 2
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-4960123952
+
+### F13 - Say how the new rule meets decisions that already weigh pipeline cost
+
+- PR number: 3300
+- Source review ID: 6388671482
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r4960123963
+- Concern: Read alone, the `AGENTS.md` rule could overrule the ADR that makes rebases optional.
+- Solution: Added a sentence: recorded decisions that already weigh this cost, such as optional rebases, still stand.
+- Current-tree verification: The ADR `20261013161419_stop_requiring_pull_request_rebases.md` accepts CI cost as a reason to skip an optional rebase.
+- Resolution reference: docs(agents): keep recorded pipeline-cost decisions out of the right-option rule
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-4960123963
+
 ## Processing Log
 
 - 2026-12-15 19:53 UTC - Started audit. Verified F1 against the current tree and fixed it locally. The `claude[bot]` review 6356467707 only says that automated review is disabled for forks; it has no finding.
 - 2026-12-15 19:58 UTC - Pushed the round 1 commits, then replied to F1 in a PR comment.
+- 2026-12-22 17:53 UTC - Round 2: da2ce7's approving review 6388671482 of 2026-12-17 has 12 inline findings (F2 to F13). Rebased on `torrust/develop` to resolve a conflict in the `open-pull-request` skill. All 12 hold against the current tree and are fixed locally.
 
 ## Completion Rules
 
