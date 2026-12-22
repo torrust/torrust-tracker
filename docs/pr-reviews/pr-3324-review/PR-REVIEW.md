@@ -90,8 +90,8 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5020857915
 - Concern: The subissues table says that everything except the merge step can start at once, but steps 7 to 10 wait for the answer to Q4.
-- Solution: The note says that steps 1 to 6 can start at once and that steps 7 to 10 wait for Q4.
-- Current-tree verification: Compared the note with the task table of the SI-2 specification: T3 writes steps 7 to 10 and depends on T1, which is open until Q4 is answered.
+- Solution: The note said that steps 1 to 6 can start at once and that steps 7 to 10 wait for Q4. The later commit "docs(issues): record the maintainer's answer to Q4 of SI-2" changed the note again, because the maintainer answered Q4 on 2026-12-22.
+- Current-tree verification: At the time of the fix, compared the note with the task table of the SI-2 specification: T3 depended on T1, which was open until Q4 was answered. In the current tree T1 is `DONE`, and the note reads "Only its merge step depends on SI-1. Q4 is answered, so every other step can start at once".
 - Resolution reference: docs(issues): say in EPIC 3321 which SI-2 steps wait for Q4
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5020948412
