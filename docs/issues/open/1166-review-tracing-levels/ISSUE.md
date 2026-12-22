@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
 related-pr: 3262
-last-updated-utc: "2026-12-22 16:23"
+last-updated-utc: "2026-12-22 16:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -141,7 +141,7 @@ request and do not say that it was refused.
 | H2 | `packages/tracker-core/src/whitelist/authorization.rs:48` (the same `err` as U4) | `ERROR` | `TorrentNotWhitelisted`. Confirmed by `packages/axum-http-server/tests/server/v1/contract/configured_as_whitelisted.rs:42` and `:132` | client | None |
 | H3 | `packages/axum-http-server/src/v1/handlers/mod.rs:26` | `ERROR` | "the request failed inside the tracker", with the request id (rule 7 of the client error text ADR) | tracker | None |
 | H4 | `packages/axum-http-server/src/v1/routes.rs:117` (`response`) and `:144` (`response failed`) | `ERROR`, twice | A response with a `5xx` status. No handler of the HTTP tracker builds one (the only statuses in `src/` are `200` and the `408` of the timeout layer, `routes.rs:159`), so these lines need a failure outside the handlers | tracker | None |
-| H5 | The H1 lines of a `404`; only the `request` line of a `408` | `INFO` | An unknown path; a request over the 5 s handler timeout. The timeout layer is outside the trace layer (`routes.rs:155-161`), so its `408` never gets a `response` line and nothing says that the request timed out (corrected on 2026-12-22, read in the code) | client; tracker (load) | None |
+| H5 | The H1 lines of a `404`; only the `request` line of a `408` | `INFO` | An unknown path; a request over the 5 s handler timeout. The timeout layer is outside the trace layer (`routes.rs:155-161`), so its `408` never gets a `response` line and nothing says that the request timed out (corrected on 2026-12-22, read in the code) | client; tracker (load or a fault, such as a slow query) | None |
 
 #### REST API
 
@@ -604,6 +604,7 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-15 16:19 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's answer to Open Question 6 of the draft EPIC (given in this session): the access lines of the public health route of the REST API go to `DEBUG`. Question 7 is still to answer. - `docs/issues/drafts/request-log-levels/EPIC.md`
 - 2026-12-15 16:54 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's answer to Open Question 7 of the draft EPIC (given in this session): the `DEBUG` response line of the HTTP tracker gets the reason of a refusal (SI-4). No question of the draft EPIC is open. - `docs/issues/drafts/request-log-levels/EPIC.md`
 - 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6) - Review round 6 of pull request 3276 (da2ce7, finding F19) corrected row H5: a request over the handler timeout has no `response` line, because the timeout layer is outside the trace layer. Read in the code, not run. The drafts SI-1 to SI-5 now carry the `fix-bug` sections that this specification promises (finding F23). - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
+- 2026-12-22 16:51 UTC - Claude Code (Claude Opus 5.6) - The maintainer pointed out that many timeouts in a short time can be a malfunction and not only load, and decided that detecting it is a future improvement that must not hold back 4.0.0. Recorded in the Decision History; new draft. - `docs/issues/drafts/repeated-request-timeout-warning/ISSUE.md`
 
 ## Acceptance Criteria
 
@@ -716,6 +717,7 @@ whitelisted, an invalid announce event) and print the replies.
 | 2026-12-15 | Session of this issue, answer to Open Question 5 of the draft EPIC | The EPIC of the level changes is in 4.0.0; its sub-issues keep `p2` | It should be an easy change | Decided. Recorded in the draft EPIC, Open Questions |
 | 2026-12-15 | Session of this issue, answer to Open Question 6 of the draft EPIC | The access lines of the public health route of the REST API go to `DEBUG` | The route needs no token (decision 5), and the health check API and external monitoring systems call it all the time (the old demo's hosting provider did it every minute), which is noise in the log | Decided. Recorded in the draft EPIC, Open Questions |
 | 2026-12-15 | Session of this issue, answer to Open Question 7 of the draft EPIC | The `DEBUG` response line of the HTTP tracker says that a request was refused and why | A refused request answers `200`, so its lines look like those of a good request; without the reason, the detail of a refusal is not at `DEBUG` either | Decided. Recorded in the draft EPIC, Open Questions |
+| 2026-12-22 | Session of this issue, about the level of a request timeout in the drafts | One timeout stays below `WARN`. A line that detects many timeouts in a short time is a future improvement, after 4.0.0, with its own draft [`repeated-request-timeout-warning`](../../drafts/repeated-request-timeout-warning/ISSUE.md) | Many timeouts in a short time can mean that something is not working, and not only high load (his example: new tables without indexes give slow queries on an idle server); but the improvement must not stop the release of 4.0.0 | Decided. Recorded in the draft EPIC, follow-up section |
 
 ## Open Questions for the Maintainer
 

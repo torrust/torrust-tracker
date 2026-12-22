@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/http-request-metrics/ISSUE.md
 branch: "{issue-number}-http-request-metrics-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 16:23"
+last-updated-utc: "2026-12-22 16:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -52,7 +52,7 @@ The access lines carry the status code and `latency_ms` of every request. After 
 
 UDP has a model for latency: `udp_tracker_server_performance_avg_processing_time_ns`, a moving average per request kind.
 
-The HTTP tracker answers `200` to a refused request, so its status label says little; the refusals are the follow-up draft `request-refusal-counters`. The status matters for `408` (the 5 s handler timeout, row H5 of the inventory, a sign of load) and for `5xx`.
+The HTTP tracker answers `200` to a refused request, so its status label says little; the refusals are the follow-up draft `request-refusal-counters`. The status matters for `408` (the 5 s handler timeout, row H5 of the inventory, a symptom of load or of a fault) and for `5xx`.
 
 ## Scope
 
@@ -70,6 +70,7 @@ The HTTP tracker answers `200` to a refused request, so its status label says li
 - Refusals by reason: the follow-up draft [`request-refusal-counters`](../request-refusal-counters/ISSUE.md).
 - Labels per route with client-controlled values, per client or per token.
 - Histogram support in `torrust-metrics`, if the answer to the open question needs it: that is work in another repository, proposed to the maintainer and not done here.
+- A log line for repeated timeouts: the follow-up draft [`repeated-request-timeout-warning`](../repeated-request-timeout-warning/ISSUE.md).
 - UDP metrics.
 
 ## Architectural Decisions
@@ -142,6 +143,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters and metrics out of the EPIC `request-log-levels` on 2026-12-15. This draft was its sub-issue SI-7 (folder `request-log-levels-si-7-http-request-metrics`) and is now a follow-up after 4.0.0. It takes open question 3 of the EPIC.
 - 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the measurement has to see the `408` of the handler timeout, which is built outside the trace layer (finding F19).
 - 2026-12-22 16:23 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the documentation task no longer writes into "Changes in 4.0.0" (finding F28).
+- 2026-12-22 16:51 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - The `408` is a symptom of load or of a fault; the log line for repeated timeouts is in the new follow-up draft `repeated-request-timeout-warning`.
 
 ## Acceptance Criteria
 

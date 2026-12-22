@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/request-log-levels/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-22 16:23"
+last-updated-utc: "2026-12-22 16:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -20,6 +20,7 @@ semantic-links:
     - docs/issues/drafts/inbound-rejection-counter/ISSUE.md
     - docs/issues/drafts/request-refusal-counters/ISSUE.md
     - docs/issues/drafts/http-request-metrics/ISSUE.md
+    - docs/issues/drafts/repeated-request-timeout-warning/ISSUE.md
     - docs/logging.md
 ---
 
@@ -139,15 +140,17 @@ before new features, and a new feature enters only when it is easy to implement 
 would need a breaking change later. The counters may need a breaking change later, but they are not
 easy: they need the error-event contract first.
 
-These two drafts were sub-issues SI-6 and SI-7 of this EPIC. They are not part of it now and are
-not planned for 4.0.0:
+The first two drafts below were sub-issues SI-6 and SI-7 of this EPIC. They are not part of it now.
+The third was added on 2026-12-22, when the maintainer decided that the signal for repeated timeouts
+is a future improvement that must not hold back the release. None of the three is planned for 4.0.0:
 
 | Draft | What it adds | Waits for |
 | --- | --- | --- |
 | [`request-refusal-counters`](../request-refusal-counters/ISSUE.md) | Refusals counted by reason on UDP, HTTP and the REST API, policy refusals included; UDP replies that could not be sent | The error-event contract (sub-issue 1 of the draft EPIC [`generalize-error-events`](../generalize-error-events/EPIC.md)) |
 | [`http-request-metrics`](../http-request-metrics/ISSUE.md) | Requests by status and latency in the HTTP tracker, the REST API and the health check API | SI-4 and SI-5 of this EPIC. It does not need the contract, but it is a new feature left out of 4.0.0 by the same decision |
+| [`repeated-request-timeout-warning`](../repeated-request-timeout-warning/ISSUE.md) | One `WARN` line when requests of the HTTP tracker or the REST API time out repeatedly in a short time, and one `INFO` line when they stop, to detect a malfunction | SI-4 and SI-5 of this EPIC, which write the `408` record of one request |
 
-Together they own the seven rows of "Metrics that are missing today" of #1166. Until they are
+Together the first two own the seven rows of "Metrics that are missing today" of #1166. Until they are
 done, the data of the moved lines is at `DEBUG` only; the principle allows that for a time, and the
 close-out (SI-6) checks that each missing metric names its owner. The reason of an HTTP tracker
 refusal, other than the whitelist one, is in no line today; SI-4 adds it to the `DEBUG` response
@@ -291,11 +294,12 @@ the model that produced them.
 - 2026-12-15 16:54 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Open Question 7 in that session: SI-4 adds the refusal and its reason to the `DEBUG` response line of the HTTP tracker. No question of this EPIC is open; the drafts wait for his approval.
 - 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the exception for an authenticated REST API request has one reading, "whatever its status, unless the tracker failed", in the goal, the exit criteria and SI-5 (finding F22); AC2 says what a timeout is (finding F19); row U9 gains the request id (finding F21). - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 - 2026-12-22 16:23 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the section on request levels in `docs/logging.md` belongs to issue #1166 only, and the level table it joins is on `develop` (finding F24); the reason why SI-2 to SI-5 can run in parallel is corrected (finding F25).
+- 2026-12-22 16:51 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - The maintainer pointed out that many timeouts in a short time can be a malfunction and not only load, and decided that detecting it is a future improvement that must not hold back 4.0.0. The reason in AC2 is corrected, and the follow-up draft `repeated-request-timeout-warning` is added.
 
 ## Acceptance Criteria
 
 - [ ] AC1: At the default threshold, a request refused because of the client (malformed, wrong or expired credential, refused by policy) writes no log record on any of the four servers, except the `INFO` access records of a REST API request that passed authentication (decision 5).
-- [ ] AC2: A failure inside the tracker during a request writes exactly one `ERROR` record, with the request id. A request over the handler timeout is a sign of load and not such a failure: it writes one record with the status `408` below `ERROR` (SI-4, SI-5).
+- [ ] AC2: A failure inside the tracker during a request writes exactly one `ERROR` record, with the request id. A request over the handler timeout is not counted as such a failure, because one timeout does not say what is wrong (load or a fault): it writes one record with the status `408` below `ERROR` (SI-4, SI-5).
 - [ ] AC3: An expected state (the health check during shutdown) writes no `ERROR` record.
 - [ ] AC4: Each of the seven rows of "Metrics that are missing today" of #1166 names the follow-up draft or issue that owns it. This EPIC adds no metric.
 - [ ] AC5: "Changes in 4.0.0" of `docs/logging.md` has an entry for every line that moved, and each entry says which metric carries the data or that none exists yet.
@@ -328,6 +332,11 @@ the model that produced them.
   lines. Accepted by decision 3 and the decision of 2026-12-15. Mitigation: "Changes in 4.0.0" says
   how to get each line back, SI-4 adds the reason of an HTTP tracker refusal, which no line carries
   today, and the follow-up exists as two drafts, not as an idea.
+- **A fault that shows as timeouts is not in the default log of 4.0.0** (for example a slow query): each
+  timeout is at `DEBUG` and no metric counts them yet. It is not in the default log today either, where
+  a timed-out request leaves only its `request` line. Accepted by the maintainer on 2026-12-22; the
+  follow-up draft [`repeated-request-timeout-warning`](../repeated-request-timeout-warning/ISSUE.md)
+  adds the signal.
 - **A real failure is classified as the client's mistake and disappears.** Mitigation: the rule
   lowers only what the code classifies; anything not classified keeps `ERROR` (rule 8 of the
   recommendation of #1166). Each sub-issue lists the error variants it classifies, one by one.
@@ -348,7 +357,7 @@ the model that produced them.
 - Runtime check: [manual-verification-evidence.md](../../open/1166-review-tracing-levels/manual-verification-evidence.md)
 - Related issues: #1448 (noise at `ERROR`), #1447 (closed; reversed for row U1), #3205 (refused UDP
   event number), #2411 (case A9), #2387 (lifecycle logs)
-- Follow-up drafts: [`request-refusal-counters`](../request-refusal-counters/ISSUE.md), [`http-request-metrics`](../http-request-metrics/ISSUE.md)
+- Follow-up drafts: [`request-refusal-counters`](../request-refusal-counters/ISSUE.md), [`http-request-metrics`](../http-request-metrics/ISSUE.md), [`repeated-request-timeout-warning`](../repeated-request-timeout-warning/ISSUE.md)
 - Related drafts: [`inbound-rejection-counter`](../inbound-rejection-counter/ISSUE.md),
   [`generalize-error-events`](../generalize-error-events/EPIC.md),
   [`2387-si-19-request-log-latency-field`](../2387-si-19-request-log-latency-field/ISSUE.md)

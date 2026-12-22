@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-4-http-tracker-and-health-check-access-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 16:21"
+last-updated-utc: "2026-12-22 16:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -54,7 +54,7 @@ The runtime check also found row C5: the health check API probes the HTTP tracke
 ### In Scope
 
 - HTTP tracker: the `request` and `response` lines at `DEBUG` for every status the server classifies (`200`, `404`).
-- HTTP tracker: a request over the 5 s handler timeout writes one `DEBUG` record with the status `408` and the request id. Today it has no `response` line at all: `TimeoutLayer` is outside `TraceLayer` (`packages/axum-http-server/src/v1/routes.rs:155-161`), so when it fires the inner request is dropped, `on_response` never runs and `HandleErrorLayer` builds the `408` outside the trace layer (read in the layer order, not run). `DEBUG` and not `ERROR`, because a timeout is a sign of load that repeats per request (decision 6), not a failure of one request. The specification says how the record is written (for example with the timeout inside the trace layer) and where it gets the request id, which is also set inside the timeout layer today. The health check API has no timeout layer.
+- HTTP tracker: a request over the 5 s handler timeout writes one `DEBUG` record with the status `408` and the request id. Today it has no `response` line at all: `TimeoutLayer` is outside `TraceLayer` (`packages/axum-http-server/src/v1/routes.rs:155-161`), so when it fires the inner request is dropped, `on_response` never runs and `HandleErrorLayer` builds the `408` outside the trace layer (read in the layer order, not run). `DEBUG` and not `ERROR`, because the condition repeats per request (decision 6) and one timeout does not say what is wrong. It is a symptom with several possible causes: load, but also a fault, such as a slow query on a table without an index while the server is idle. Many timeouts in a short time are therefore a signal of malfunction, and the follow-up draft [`repeated-request-timeout-warning`](../repeated-request-timeout-warning/ISSUE.md), which is after 4.0.0, turns them into one `WARN` line. The specification says how the record is written (for example with the timeout inside the trace layer) and where it gets the request id, which is also set inside the timeout layer today. The health check API has no timeout layer.
 - Health check API: the `request` and `response` lines at `DEBUG`, including the `503` of a tracker that is shutting down.
 - A `5xx` the server did not classify writes one `ERROR` line, not two: decide which of `response` and `response failed` stays, the same way in both servers. The line that stays carries the request id; today only `response` has it.
 - The `DEBUG` response line of the HTTP tracker says that the request was refused and why (Question 7 of the EPIC, answered yes on 2026-12-15). The reason is a value of a closed list, never the client's text; the specification lists the values and the field name. A refusal is built in four places: `failure_response` (`v1/handlers/mod.rs`) and the announce, scrape and key extractors (`v1/extractors/`). The specification says how the reason reaches the layer (for example a response extension).
@@ -153,6 +153,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-15 18:52 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - Review round 5 of PR 3276 (finding F18): an expired key makes a scrape zeroed only when the tracker checks the expiration of keys (`private_mode.check_keys_expiration`). This corrects the entry of round 4.
 - 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): a request over the handler timeout has no response line today, so it is a scope item of its own with AC7 (finding F19); the one `ERROR` line of a `5xx` carries the request id (finding F21); the bug sections link `fix-bug` and name the regression test (finding F23), with task TR before the fix.
 - 2026-12-22 16:23 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the verification table has rows for AC5, AC6 and AC7 (finding F27).
+- 2026-12-22 16:51 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - The maintainer pointed out that many timeouts in a short time can be a malfunction and not only load, and decided that detecting it is a future improvement that must not hold back 4.0.0. The reason for the `DEBUG` level of the `408` record is corrected; the signal is in the follow-up draft `repeated-request-timeout-warning`. No criterion of this draft changes.
 
 ## Acceptance Criteria
 

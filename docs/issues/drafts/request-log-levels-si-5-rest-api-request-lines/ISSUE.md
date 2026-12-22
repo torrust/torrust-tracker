@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-5-rest-api-request-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 16:21"
+last-updated-utc: "2026-12-22 16:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -56,7 +56,7 @@ Decision 5 keeps the access lines at `INFO` only for a request that passed authe
 - A `500` that is the caller's mistake (rows A2 and A3) writes no `ERROR`. When the caller is authenticated (a key that already exists, a whitelist route while the whitelist is disabled) its access lines stay at `INFO`, although the status is `500`: the exception of decision 5 depends on who failed, not on the status. The specification lists each place API v1 builds a `500`, with its class.
 - A failure inside the tracker writes exactly one `ERROR` event, the rule-7 one; the layer does not repeat it (row A4).
 - A `5xx` the server did not classify writes one `ERROR` line, with the request id. Today `response` has the request id and `response failed` does not.
-- A request over the handler timeout has no `response` line today, for the same reason as in the HTTP tracker (SI-4): `TimeoutLayer` is outside `TraceLayer` (`packages/axum-rest-api-server/src/routes.rs:151-157`). It writes one record with the status `408` and the request id: at `INFO` when the request had passed authentication, at `DEBUG` otherwise, and never at `ERROR`. The specification uses the design of SI-4.
+- A request over the handler timeout has no `response` line today, for the same reason as in the HTTP tracker (SI-4): `TimeoutLayer` is outside `TraceLayer` (`packages/axum-rest-api-server/src/routes.rs:151-157`). It writes one record with the status `408` and the request id: at `INFO` when the request had passed authentication, at `DEBUG` otherwise, and never at `ERROR` (SI-4 gives the reason). The specification uses the design of SI-4. The signal for many timeouts in a short time is the follow-up draft [`repeated-request-timeout-warning`](../repeated-request-timeout-warning/ISSUE.md), after 4.0.0.
 - The access lines of a route that needs no token (the health check route the health check API probes) are at `DEBUG` (Question 6 of the EPIC, answered yes on 2026-12-15). External monitoring systems call this route too.
 - Read the 29 assertions of the contract tests that match an `ERROR` line (`authentication.rs` 5, `context/auth_key.rs` 11, `context/whitelist.rs` 7, `context/torrent.rs` 4, `context/stats.rs` 2) and decide each: caller's mistake (no `ERROR` line for its request id) or internal failure (exactly the rule-7 line).
 - The entries in "Changes in 4.0.0".
@@ -144,6 +144,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. The counter for refused tokens and the request metrics are now follow-up drafts.
 - 2026-12-15 16:19 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Question 6 of the EPIC: the access lines of the public health route go to `DEBUG`. The scope already said so; it is now decided.
 - 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the `INFO` lines of an authenticated request do not depend on the status, only on whether the tracker failed (finding F22); the timeout has AC5 (finding F19); the one `ERROR` line of a `5xx` carries the request id (finding F21); the bug sections link `fix-bug` and name the regression test (finding F23), with task TR before the fix.
+- 2026-12-22 16:51 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - The maintainer pointed out that many timeouts in a short time can be a malfunction and not only load, and decided that detecting it is a future improvement that must not hold back 4.0.0. The signal is in the follow-up draft `repeated-request-timeout-warning`. No criterion of this draft changes.
 
 ## Acceptance Criteria
 
