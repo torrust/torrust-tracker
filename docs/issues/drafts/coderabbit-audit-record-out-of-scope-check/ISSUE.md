@@ -233,6 +233,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 17:51 UTC - Claude Code (Sonnet 5.6) - Review 6388660976 of PR 3305: recorded the failed trial of the description sentence, which the earlier text called unrecorded; the maintainer kept Option E with new wording (session chat); moved its owner to `process-pr-review`; added the success rule; restored the `create-issue` parts (evidence file, retrospective condition, issue before implementation) that the narrowing of 2026-12-15 removed without saying so.
 - 2026-12-22 18:43 UTC - Claude Code (Opus 5.6) - Correction of the entry of 17:51 UTC, after review 6466300708 of PR 3305: the success rule is part of the maintainer's decision of 2026-12-22, not only an addition of the author. The question put to the maintainer in the session chat proposed Option E with a new wording, "3 completed runs with no failure" as success and Option A at the first failure, and the maintainer chose it.
 - 2026-12-22 19:00 UTC - Claude Code (Opus 5.6) - Review 6466581877 of PR 3305 (CodeRabbit): a run must be a review of a commit that contains the audit record. The same run listed the out-of-scope check as passed although it was skipped, so the evidence of a pass now needs the explanation text; it also showed that the out-of-scope part is reported as its own check, which the settings table denied.
+- 2026-12-22 19:38 UTC - Claude Code (Opus 5.6) - Review 6467132555 of PR 3305: rewrote how the trial is counted. A skipped check is not a run, an inconclusive review uses nothing up, any flag that names the audit record ends the trial, the evidence names the reviewed commit, and a changed sentence restarts the count. The bug-fix sections say plainly that the workflow does not apply. These rules are the author's proposal.
 
 ## Acceptance Criteria
 
@@ -255,22 +256,30 @@ An agent never triggers a CodeRabbit review (ADR 20261124182709); the scenario r
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | Does the sentence silence the check? | On a pull request with a linked issue that gets review findings: create the audit record, add the sentence to the description, push the record, read the run. Repeat on later pull requests. | No failure in three runs, counted as below. | TODO | `manual-verification-evidence.md` |
+| M1 | Does the sentence silence the check? | On a pull request with a closing keyword that gets review findings: create the audit record, add the sentence to the description, push the record, read the run. Repeat on later pull requests. | No failure in three runs, counted as below. | TODO | `manual-verification-evidence.md` |
 
 #### How the trial is counted
 
-- **A run** is the first completed CodeRabbit review whose reviewed commit contains the audit record,
-  on a pull request that has a linked issue and carries the sentence. A review of an earlier commit
-  that finishes after the push does not count. Each pull request gives at most one
-  run. A rate-limited or skipped review is not a run. Pull requests opened before T1 merges do not
-  count, PR 3305 included.
-- **A failure** is a run whose "Out of Scope Changes" check fails and names the audit record. Another
-  failed check, or this check failing only because of another file, is not a failure of the trial.
-- **Evidence of a pass** is the URL of the CodeRabbit review or comment and its quoted text that shows
-  the result of the "Out of Scope Changes" check. If nothing in it shows that result, the run is
-  inconclusive and does not count. Read the explanation, not only the status: on PR 3305, which has no
-  linked issue, CodeRabbit listed the check as passed with the text "Check skipped because no linked
-  issues were found for this pull request".
+- **A run** is a completed CodeRabbit review that meets all of these conditions:
+  - the pull request was opened after T1 merged, and its description carries the sentence;
+  - the reviewed commit contains the audit record;
+  - the "Out of Scope Changes" check really ran, and its explanation shows the result.
+- **A skipped check is not a run**, although CodeRabbit can list it as passed: on PR 3305 the
+  explanation says "Check skipped because no linked issues were found for this pull request". That
+  description says `Related to #3268`; the five flagged pull requests say `Closes #N`. So expect runs
+  only on pull requests with a closing keyword.
+- **Each pull request gives at most one run**, the first review that meets the conditions. A review
+  that does not meet them, for example a rate-limited or inconclusive one, uses nothing up: a later
+  review of the same pull request can still be the run.
+- **A failure** is any completed review whose "Out of Scope Changes" check fails and names the audit
+  record while the description carries the sentence, whether or not that review counts as a run. The
+  first one ends the trial. Another failed check, or this check failing only because of another file,
+  is not a failure of the trial.
+- **Evidence of a run** is the URL of the review or comment, the reviewed commit and the quoted
+  explanation of the check. Save it before the next push: CodeRabbit edits its summary comment in
+  place, and after a rate-limited push the comment still shows the result of an earlier commit.
+- **If the wording of the sentence changes** during the trial, the count starts again. This does not
+  apply after a failure, which means Option A.
 - **What three passes mean:** "not flagged in three runs", not proof that the sentence works. Few audit
   records mention the check, so most runs may pass without it. A later flag that names the audit
   record reopens the question.
