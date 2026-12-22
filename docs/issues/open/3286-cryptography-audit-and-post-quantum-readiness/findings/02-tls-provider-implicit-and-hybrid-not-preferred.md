@@ -9,6 +9,24 @@
 
 Sources are cited by their ID in the [EPIC sources list](../EPIC.md#sources).
 
+## Update of 2026-12-22 (issue #3326)
+
+Issue #3326 updates `rustls` from 0.23.47 to 0.23.49 and moves the tests from `ring` to
+`aws-lc-rs`. The sections below describe `rustls` 0.23.46 and were not rewritten. With 0.23.49:
+
+- **Problem 2 changes.** `X25519MLKEM768` is the first default group of the `aws-lc-rs` provider,
+  no longer the last, and the server ranks the groups instead of following the client's order:
+  post-quantum groups, then `secp384r1`, then the others. The spec of issue #3326 describes the
+  ranking and records the handshakes observed on a running tracker.
+- **Idea 2 no longer works.** The `prefer-post-quantum` feature "is now obsolete and has no effect"
+  (`rustls` 0.23.49, `src/lib.rs`), so enabling it pins nothing.
+- **The test part of idea 3 is done.** The tests of the four Axum server crates install
+  `aws-lc-rs`. The statement in "Where" that test code installs `ring` is out of date.
+
+Still open: problem 1 (no production code selects the provider), and a test that fails when the
+provider or the preferred group changes (idea 4). The new preference is a default of a transitive
+version in `Cargo.lock`, so a later dependency change could undo it unnoticed.
+
 ## Problem
 
 Two things, in the HTTP tracker, the REST API and the outbound HTTP clients:
