@@ -3,7 +3,7 @@ doc-type: test-refactor-plan-guidance
 issue: 3192
 package: torrust-tracker-http-protocol
 status: in-progress
-last-updated-utc: "2026-12-15 14:10"
+last-updated-utc: "2026-12-22 17:51"
 ---
 
 # `http-protocol` File Test Plan Guidance
@@ -46,12 +46,14 @@ changes nor work on another file until the maintainer approves it. Files with no
   no production-derived expectations, no logic in the test). List concrete smells; "clean" is also a
   recorded conclusion.
 - **Prose-First AAA Review** row for every added or changed test, before the completed-file review.
-- **Ownership.** No test pins behavior owned by another spec until that work merges (Q7): the empty and
-  `empty` event values (#3187), malformed percent escapes in `info_hash` and `peer_id` (#3198, spec PR
-  #3181), repeated parameters (draft spec PR #3182), compact peer decoding (draft spec PR #3183),
-  announce `port=0` (#3169), `numwant` (#3173), the `ip` parameter policy (#3175), the scrape cap
-  (PR #3143) and the rejection counter (PR #3148). Re-check their state at the start of every slice
-  and record it in the slice's first record.
+- **Ownership.** No test pins behavior owned by another spec until that work merges (Q7). State read on 2026-12-22:
+  merged, so their behavior is settled and tested by their own work: the empty and `empty` event values (#3187),
+  malformed percent escapes in `info_hash` and `peer_id` (#3198), repeated parameters (#3234), compact peer
+  decoding (#3207), announce `port=0` (#3169), `numwant` (#3173), the `ip` parameter policy (#3175) and the scrape
+  cap (#3163). Still open, so not pinned here: empty query segments and the text of `ParseQueryError::InvalidParam`
+  (`docs/issues/drafts/http-query-empty-segments/ISSUE.md`, option B decided) and the rejection counter
+  (`docs/issues/drafts/inbound-rejection-counter/ISSUE.md`). Re-check their state at the start of every slice and
+  record it in the slice's first record.
 - **Decided leniencies are tested as accepted** (Q3): a leading `+` and leading zeros in an integer, and
   `+` in an `info_hash` as the byte `0x2b`.
 - **Properties** use `quickcheck` (Q1), added with the `add-rust-dependency` skill and checked with

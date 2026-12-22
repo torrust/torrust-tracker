@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: in-progress
 priority: p2
 epic: 1347
 github-issue: 3192
 spec-path: docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md
 branch: "3192-1347-add-tests-http-protocol-announce-parsing"
-related-pr: null
-last-updated-utc: "2026-12-15 21:33"
+related-pr: 3300
+last-updated-utc: "2026-12-22 17:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -163,7 +163,9 @@ tests are the only level (pure types). Decisions:
 - Moving the client-side builders and deserializers to another package or behind a `testing` feature
   (question Q5; a design change, not a test).
 - Coverage-percentage targets, and tests added only to move line totals.
-- Cross-cutting process, skill or pattern-catalog edits.
+- Cross-cutting process, skill or pattern-catalog edits. One approved exception: on 2026-12-15 the maintainer
+  approved two process rules (`AGENTS.md`, and the `open-pull-request` and `process-pr-review` skills), which ride
+  along in PR #3300 in their own commit; see the progress log.
 - Continuous fuzzing (Q2).
 
 ## Architectural Decisions
@@ -228,7 +230,7 @@ Probed 2026-12-03 at `939c3dd79`: F1, F2, F4 and F5 with a throwaway integration
 | F4 | `event=` (present and empty) is rejected (`InvalidParam`), while the literal `event=empty` is accepted as `Event::Empty`. The `Event` doc comment says the event may be "not present or empty", and BEP 3 treats an empty event as the same as no event. The ADR inventory lists the event set as consistent and does not mention the empty value. | Throwaway test: `event=` gives `invalid param value  for event`; `event=empty` parses. | Owned by PR #3167 (draft spec, open): it reproduced the behavior, compared other trackers and clients and recommends accepting `event=` as absent. Maintainer decision (2026-12-08, Q3): moves out of this issue; the `Event` tests follow its outcome. | HANDED OFF |
 | F5 | Other syntax leniencies, not in the ADR inventory: a duplicated parameter (for example `port=1&port=2`) silently uses the first value; an integer may carry a leading `+` and leading zeros (`port=+1`, as `u16::from_str` allows); `+` in an info-hash is the byte `0x2b`, not a space. | Throwaway test: `port=1&port=2` gives port 1; `port=+1` gives port 1. | Maintainer decision (2026-12-08, Q3): duplicate parameters become one small issue in a separate session (`f5-duplicate-params`; this session is not responsible for it); a leading `+`, leading zeros and `+` in an info-hash are accepted as is, revisited only if the rejection counter (PR #3148) shows they matter; S1 tests them as accepted. | HANDED OFF (duplicates); DECIDED (the rest) |
 | F6 | The announce `Display` drops `PeerIp::DnsName` and `PeerIp::Invalid` without a trace, so the query string of such an `Announce` no longer carries the `ip` it was parsed from. By design for a client builder (the builder cannot produce them), but it limits the round-trip property to the other states. | Code reading. | No owner needed; recorded as the property's domain restriction. | NOTED |
-| F7 | An empty query segment (a trailing `&`, a doubled `&&`, a leading `&`, or an empty query) refuses the whole announce or scrape with the text `malformed query param` and an empty echo, so the client is not told what is wrong. The URL Standard's `application/x-www-form-urlencoded` parser skips empty sequences. | Throwaway test, 2026-12-14, at `3cdbe509a`: `a=1&`, `&a=1`, `a=1&&b=2`, `""` and `?` are all refused that way. | Maintainer decision (2026-12-14, gate 1 of `v1-query.md`): its own draft spec, handed off to a separate session; draft spec PR #3288 (recommends skipping empty segments, option B). Not tested here. | HANDED OFF |
+| F7 | An empty query segment (a trailing `&`, a doubled `&&`, a leading `&`, or an empty query) refuses the whole announce or scrape with the text `malformed query param` and an empty echo, so the client is not told what is wrong. The URL Standard's `application/x-www-form-urlencoded` parser skips empty sequences. | Throwaway test, 2026-12-14, at `3cdbe509a`: `a=1&`, `&a=1`, `a=1&&b=2`, `""` and `?` are all refused that way. | Maintainer decision (2026-12-14, gate 1 of `v1-query.md`): its own draft spec, handed off to a separate session; draft spec PR #3288, merged 2026-12-15 with option B decided (skip empty segments); no issue exists yet. Not tested here. | HANDED OFF |
 
 Already owned elsewhere (not findings of this issue). State read on 2026-12-08: announce `port=0` is
 accepted by the HTTP parser (draft spec merged through PR #3144; PR #3170 moves it to `open/` for
@@ -390,6 +392,7 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 - 2026-12-15 17:22 UTC - Claude Code (Opus 5.5) - Opened the S1 PR #3300 (`test(http-protocol): [#3192] cover the announce query parser`) from the pushed branch, rebased on `torrust/develop`. The review loop follows.
 - 2026-12-15 19:53 UTC - Claude Code (Opus 5.5) - PR #3300 review round 1: CodeRabbit found that the never-panics generator could not produce characters outside its fixed pieces (`review-finding:pr-3300-f1`). Checking it showed that it also almost never reached the parsers of the announce params. The generator now covers both, shown with planted panics in `v1-query.md`. Re-measured S1: lines 88.29% (1,749 / 1,981), regions 89.04%, functions 85.71%, 224 unit tests; these replace the 17:16 UTC figures in `coverage-evidence.md` and both EPIC tables.
 - 2026-12-15 21:33 UTC - Claude Code (Opus 5.5) - The maintainer approved two process rules in this issue's implementation session on 2026-12-15 ("Yes, add them"), after the commit that records the PR number was held back to keep his `ACK` valid: `AGENTS.md` now says to choose the right option before the fast one, and the `open-pull-request` and `process-pr-review` skills say to push the PR number right after opening and never to hold back a commit to protect an `ACK`. They ride along in PR #3300, in their own commit.
+- 2026-12-22 17:51 UTC - Claude Code (Opus 5.6) - PR #3300 review round 2: `da2ce7` approved `2d0229cbf` on 2026-12-17 with 12 findings (audit in `docs/pr-reviews/pr-3300-review/PR-REVIEW.md`). Rebased on `torrust/develop` to resolve a conflict in the `open-pull-request` skill. Correction to the entries of 2026-12-15 07:41 and 14:07 UTC: at least four mutants of `percent_encoding.rs` survived the old tests of the whole package, not three (P2, the encoder that leaves `+` unescaped, was not counted). The info-hash length tests now assert too short or too long, and the malformed-query `failure reason` test no longer pins the text that finding F7 changes. Added `lessons.md`; refreshed the ownership list. Re-measured S1: lines 88.32% (1,755 / 1,987), regions 89.08%, functions 85.76%, 224 unit tests; these replace the 2026-12-15 19:53 UTC figures.
 
 ## Open Design Questions
 

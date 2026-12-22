@@ -4,7 +4,7 @@ issue: 3192
 package: torrust-tracker-http-protocol
 target-file: packages/http-protocol/src/v1/query.rs
 status: done
-last-updated-utc: "2026-12-15 07:31"
+last-updated-utc: "2026-12-22 17:51"
 ---
 
 # `v1/query.rs` File Test Plan
