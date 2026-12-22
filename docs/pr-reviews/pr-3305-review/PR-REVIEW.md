@@ -137,7 +137,7 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r4960115392
 - Concern: #3263 belongs to EPIC #2003; `.github/skills/` holds only redirect stubs since #2866; the ADR names the service and a command, not the bot's login. The frontmatter points to a stub.
 - Solution: The three statements are corrected and the frontmatter points to `.claude/skills/create-issue/SKILL.md`.
-- Current-tree verification: `grep -n '^epic:' docs/issues/open/3263-2003-reviewer-allowlist-for-pr-review/ISSUE.md` prints `epic: 2003`; `grep -c 'github/skills/dev' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `0`.
+- Current-tree verification: `grep '^epic:' docs/issues/open/3263-2003-reviewer-allowlist-for-pr-review/ISSUE.md` prints `epic: 2003`; `grep -c 'github/skills/dev' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `0`.
 - Resolution reference: `docs(issues): correct the process-doc statements and drop text about removed experiments`
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5021658069
@@ -253,7 +253,7 @@ F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022143806
 - Concern: The text does not settle whether one pull request can give several runs, whether a linked issue is needed, whether PR 3305 counts, which failure ends the trial, or what to quote for a pass.
-- Solution: "How the trial is counted", below M1, defines a run (at most one for each pull request, with a linked issue, after T1 merges, so PR 3305 does not count), a failure (the check fails and names the audit record) and the evidence of a pass. The scope, T2, AC2 and M1 point to it.
+- Solution: "How the trial is counted", below M1, defines a run (at most one for each pull request, with a linked issue, on a pull request opened after T1 merges, so PR 3305 does not count), a failure (the check fails and names the audit record) and the evidence of a pass. The scope, T2, AC2 and M1 point to it.
 - Current-tree verification: `grep -c 'How the trial is counted' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `5`.
 - Resolution reference: `docs(issues): define how the trial is counted and remove the sentence when it fails`
 - Follow-up PR URL: N/A
