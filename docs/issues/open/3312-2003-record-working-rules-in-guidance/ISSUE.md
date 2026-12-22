@@ -83,7 +83,7 @@ The wording is a proposal. The implementation reads each passage again and may a
 | C1 | Read every comment in full. One inline comment can hold several findings, and each gets its own row. | Step 2 says to split "each review body". It does not name inline comments. | Extend step 2 to inline comments. Say not to shorten comment bodies when listing them. |
 | C2 | Do not prove that text is gone with a search that the audit record itself matches. | Not stated | Add to "Statements in Your Own Records": check the file that had the text, or exclude the audit folder from the search and say so. |
 | C3 | Check text that a script wrote before it is committed or posted. | Not stated | Add to the same section: search for unfilled placeholders, read the changed lines in `git diff`, and read a pull request body back after an edit. |
-| C4 | Before a push to a pull request under review, look for an `ACK` on the current head, and tell the maintainer when the push makes it stale. | Step 9 says to tell the maintainer, but not to look first. | Add the check to step 9, with a command that lists the `ACK` comments. The push is not held back, as step 9 already says. |
+| C4 | Before a push to a pull request under review, look for an `ACK` on the current head, and tell the maintainer when the push makes it stale. | Step 9 says to tell the maintainer, but not to look first. | Add the check to step 6, before the push of the fixes, with a command that lists the `ACK`s from the comments and from the review bodies, because the merge tool reads both. Step 9 refers to it for the push of the audit record. The push is not held back, as step 9 already says. |
 | C5 | Commit and push the audit record with its reply URLs right after the replies of a round, also when that push holds nothing else. | Step 9 says to commit the audit separately. It does not say when to push it. | Add the rule to step 9. Record it as the answer to decision D6 of #2982 (Option B, two pushes). |
 
 ### Out of Scope
@@ -190,7 +190,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1 | Find each rule from its document | For each ID, open the target document and read the passage and the passages around it | The rule is there once, and nothing near it says the opposite | TODO | `manual-verification-evidence.md` section V1 |
-| M2 | Run the `ACK` check of C4 | Run the documented command on a merged pull request that has `ACK` comments | It lists each `ACK` with its author and commit | TODO | `manual-verification-evidence.md` section V2 |
+| M2 | Run the `ACK` check of C4 | Run the documented command on a merged pull request that has an `ACK` in a comment, and on one that has an `ACK` in a review body | It lists each `ACK` with its author and commit, from both places | TODO | `manual-verification-evidence.md` section V2 |
 
 ### Acceptance Verification
 
