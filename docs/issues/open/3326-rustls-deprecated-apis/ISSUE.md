@@ -217,6 +217,11 @@ drives `openssl` and `curl`. It stays in this folder with the evidence and is ne
   without its key share, and clients without the hybrid group that list `secp384r1` and send a key
   share only for another group, such as `X25519`. The hybrid handshake is also larger. The time
   and size costs are not measured.
+- The outbound HTTPS clients change too, such as the tracker's own HTTPS health check and the client
+  tools. With 0.23.49 their first TLS 1.3 message carries key shares for `X25519MLKEM768` and
+  `secp384r1` (`PostQuantumAndClassical` in `src/client/client_conn.rs`); with 0.23.47 it carried
+  one for `X25519`. A server that supports neither group but supports `X25519` costs them one extra
+  round trip. This comes from the `rustls` source and was not observed at runtime.
 - `ring` stays in the dependency graph through third-party crates, so `rustls` may still have both
   providers enabled in a workspace test build. The tests keep installing a provider explicitly.
 
