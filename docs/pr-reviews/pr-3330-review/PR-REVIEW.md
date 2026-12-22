@@ -48,9 +48,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
-| F1 | review-finding:pr-3330-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F2 | review-finding:pr-3330-f2 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
-| F3 | review-finding:pr-3330-f3 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
+| F1 | review-finding:pr-3330-f1 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3330-f2 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3330-f3 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -65,7 +65,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the Workflow Checkpoints of `docs/issues/open/3329-bep-21-partial-seeds/ISSUE.md` against "Nothing here is decided" above the design questions and the Decision History.
 - Resolution reference: docs(issues): address review round 1 of the BEP 21 spec move
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3330#discussion_r5022264530
 
 ### F2 - The update time of the evidence file did not move with the edit
 
@@ -78,7 +78,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the frontmatter of `docs/issues/open/3329-bep-21-partial-seeds/external-evidence.md`.
 - Resolution reference: docs(issues): address review round 1 of the BEP 21 spec move
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3330#discussion_r5022264926
 
 ### F3 - The specification of #3205 can now name this issue
 
@@ -91,11 +91,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the Out of Scope list, the design note on where `paused` becomes "no event" and the BEP 21 risk of the #3205 specification; listed the files of the open pull requests.
 - Resolution reference: docs(issues): address review round 1 of the BEP 21 spec move
 - Follow-up PR URL: NA
-- Reply URL: NA
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3330#discussion_r5022265406
 
 ## Processing Log
 
 - 2026-12-22 18:45 UTC - Started audit. Recorded round 1 (F1 to F3) from da2ce7 review 6466347053, which approved the first head ("docs(issues): [#3329] move the BEP 21 partial seeds spec to open") and ACKed it. The maintainer has said in the session that minor findings and nits are fixed at once rather than in a later edit, so the three are fixed now. The threads are `OPEN` and the reply URLs are `NA` until the push and the replies. A review from `claude[bot]` (6465755421) only says that fork pull requests are not reviewed automatically; that login is not a listed reviewer, so it was not processed. CodeRabbit posted only a rate-limit notice.
+- 2026-12-22 18:50 UTC - Pushed round 1 ("docs(pr-reviews): record the findings of review round 1 of PR 3330"), then replied on the three threads and resolved them; a GraphQL listing afterwards shows no unresolved thread. Recorded the reply URLs and the thread states. The ACK of da2ce7 on the first head is now stale.
 
 ## Completion Rules
 
