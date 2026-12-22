@@ -84,7 +84,8 @@ The maintainer decided the direction on 2026-12-22, in a session that reviewed p
 - Exceptions to other acceptance criteria (see [Relation to the friction register](#relation-to-the-friction-register)).
 - The case where no maintained regression test is practical ("manual-only evidence" in the skill's "Regression-Test Boundary Rules"). It has the same weak point; see [Decisions on the Draft](#decisions-on-the-draft), D3.
 - Closed specifications: #2853, #2673 and any other are not rewritten.
-- `docs/templates/EPIC.md`, and any new checker, validator or frontmatter field.
+- `docs/templates/EPIC.md`, except for the one sentence named in [Relation to Issue #3216 and Pull Request #3316](#relation-to-issue-3216-and-pull-request-3316) when that pull request merged first.
+- Any new checker, validator or frontmatter field.
 
 ## Proposed Rule
 
@@ -120,7 +121,7 @@ The two paths are different and must stay different:
 
 The implementation of this issue starts by checking the state of pull request #3316 (task T1):
 
-- **If it is merged:** build on its wording. Keep its `BLOCKED` status for a scenario that cannot run. Add the acceptance as the way to complete the issue, replacing any remaining "until it can run" or "keep `TODO` until" sentence for bugs. If its templates have an outcome list for the manual-verification criterion (`Executed`, `Approved non-applicability`), add `Accepted limitation` as a third outcome that is never shown as `Executed`.
+- **If it is merged:** build on its wording. Keep its `BLOCKED` status for a scenario that cannot run. Add the acceptance as the way to complete the issue, replacing for bugs every sentence of that pull request that would block completion. As that pull request stood on 2026-12-22 these were: "until it can run" and "keep manual verification `TODO` until" in `fix-bug` and `create-issue`; "Pending, blocked or stale records prevent completion" in `commit-changes`; and "Keep MV `TODO` while any scenario is blocked, failed or outstanding" in `docs/templates/ISSUE.md` and `docs/templates/EPIC.md`. T1 reads the merged text again, because the wording can change before the merge. In this case only, `docs/templates/EPIC.md` is in scope, for that one sentence, so that an EPIC with a bug completed under an accepted limitation can tick its criterion. If its templates have an outcome list for the manual-verification criterion (`Executed`, `Approved non-applicability`), add `Accepted limitation` as a third outcome that is never shown as `Executed`.
 - **If it is not merged:** change the text of `develop` as it is, and use no term that only #3316 introduces. Whichever of the two pull requests merges second resolves the conflicts in the shared paragraphs.
 
 ## Relation to the Friction Register
@@ -219,7 +220,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - [ ] AC7: The "For bug work" paragraph of `create-issue`, `docs/templates/ISSUE.md` and `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` agree with `fix-bug` and do not restate the whole rule.
 - [ ] AC8: `review-task`, `commit-changes`, `implement-task` and `docs/testing.md` do not contradict the rule: a `BLOCKED` reproduction or recheck without the record blocks a passed review and a completion commit, and one with the record does not.
 - [ ] AC9: `fix-bug` cites issue #2853 as an example of an infeasible reproduction, and issue #2673 as an example of a recorded maintainer decision on a `BLOCKED` row: a trigger that could not be reproduced after the symptom was.
-- [ ] AC10: The result is consistent with pull request #3316 in the state T1 found, and uses no term that exists only in an unmerged pull request.
+- [ ] AC10: The result is consistent with pull request #3316 in the state T1 found, and uses no term that exists only in an unmerged pull request. If that pull request merged first, no sentence it added keeps a bug with an accepted limitation from being completed, in the issue template and in the EPIC template.
 - [ ] `linter all` exits with code `0`
 - [ ] Every manual verification scenario is `DONE` and documented in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
