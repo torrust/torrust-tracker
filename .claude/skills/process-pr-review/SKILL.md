@@ -56,9 +56,11 @@ without it, create the record now from the template and log the late start in th
 A row's reply URL exists only after replying: create the record, reply, then fill in the reply URLs.
 
 After you create the record and before you push it, add this sentence, with the record's real path, to
-the description of the pull request that carries the record: for a follow-up after a merge, that is the
-follow-up, not the merged pull request. If the record is already pushed, add the sentence before the
-next push. It tells an automated scope check why the file is in the diff (on trial, issue #3339):
+the description of the pull request that carries the record. For a follow-up after a merge, that is the
+follow-up, not the merged pull request: its record is pushed before it is opened, so open it with the
+sentence in the description. If the record is already pushed to an open pull request, add the sentence
+before the next push. It tells an automated scope check why the file is in the diff (on trial,
+issue #3339):
 
 > The review audit `docs/pr-reviews/pr-<N>-review/PR-REVIEW.md` is in scope of this pull request: the repository's `process-pr-review` workflow requires it on every pull request with review findings, whatever issue the pull request links.
 
