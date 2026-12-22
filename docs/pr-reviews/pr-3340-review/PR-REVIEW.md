@@ -47,7 +47,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(skills): explain the audit record in the pull request description`; its body summarizes the same four and makes no other request. F5 to F8 come from review 6468743906 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 1 of PR 3340`, and F9 to F12 from review 6469209138 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 2 of PR 3340`; their bodies summarize them and make no other request. Review 6467994201 by `claude[bot]` and the comment of `coderabbitai[bot]` (review limit reached) hold no finding and have no row.
+F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(skills): explain the audit record in the pull request description`; its body summarizes the same four and makes no other request. F5 to F8 come from review 6468743906 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 1 of PR 3340`, and F9 to F12 from review 6469209138 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 2 of PR 3340`; their bodies summarize them and make no other request. F13 comes from review 6469432229 by `coderabbitai[bot]`, whose body only links to it. Review 6467994201 by `claude[bot]` and the summary comment of `coderabbitai[bot]` hold no finding and have no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -63,6 +63,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 | F10 | review-finding:pr-3340-f10 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F11 | review-finding:pr-3340-f11 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3340-f12 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3340-f13 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -222,6 +223,19 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5024520761
 
+### F13 - A new follow-up pushes its record before its pull request exists
+
+- PR number: 3340
+- Source review ID: 6469432229
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5024627531
+- Concern: The first commit of a post-merge follow-up holds the audit record, and the branch is pushed before the pull request can be created, so its description cannot be edited before that push.
+- Solution: The skill says to open such a follow-up with the sentence in its description. The rule to add the sentence before the next push now names an open pull request.
+- Current-tree verification: `grep -c 'its record is pushed before it is opened' .claude/skills/process-pr-review/SKILL.md` prints `1`.
+- Resolution reference: `docs(skills): open a post-merge follow-up with the audit-record sentence`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-22 21:01 UTC - Claude Code (Opus 5.6). Started audit. Round 1: review 6468313403, findings F1 to F4, all valid; the fixes are committed and not yet pushed.
@@ -230,6 +244,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - 2026-12-22 21:33 UTC - Claude Code (Opus 5.6). Pushed the round 2 fixes, replied on the four threads, resolved them and recorded the reply URLs.
 - 2026-12-22 21:58 UTC - Claude Code (Opus 5.6). Round 3: review 6469209138, findings F9 to F12, all valid; the fixes are committed and not yet pushed. F9 to F11 are fixed by removing the trial paragraph that F3, F6 and F7 had added, so the verifications of F1, F3, F6 and F7 were updated.
 - 2026-12-22 22:01 UTC - Claude Code (Opus 5.6). Edited the pull request description, pushed the round 3 fixes, replied on the four threads, resolved them and recorded the reply URLs.
+- 2026-12-22 22:34 UTC - Claude Code (Opus 5.6). Round 4: review 6469432229 by `coderabbitai[bot]`, finding F13, valid; the fix is committed and not yet pushed.
 
 ## Completion Rules
 
