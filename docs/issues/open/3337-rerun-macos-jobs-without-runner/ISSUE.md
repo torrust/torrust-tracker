@@ -82,7 +82,7 @@ Re-run only when all of these are true:
 2. At least one job of the last attempt did not succeed, and every such job is `cancelled`, has no
    runner name, and has a failure annotation that contains "was not acquired by Runner of type
    hosted".
-3. No earlier attempt of the run had such a job. This is the limit of one automatic re-run.
+3. No earlier attempt of the run had a job that was not acquired. This is the limit of one automatic re-run.
 4. For a pull request, the run's head is still the pull request's head.
 
 The decision is valid only for the attempt it judged. `decide` passes on that attempt number, and
@@ -222,6 +222,8 @@ The decision is the only part that can be tested without GitHub, so the tests ar
 | Cancelled job that had a runner and carries the annotation text | no re-run |
 | `push` run with both macOS jobs not acquired | re-run |
 | Three executions: not acquired, then a real failure, then not acquired | no re-run |
+| A real failure first, then only macOS not acquired | re-run |
+| A real failure together with a job not acquired first, then only macOS not acquired | no re-run |
 | Failed run in which every listed job succeeded | no re-run |
 
 One more test checks the workflow name (see Workflow Name).
