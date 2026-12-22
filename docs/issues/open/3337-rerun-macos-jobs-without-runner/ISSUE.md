@@ -9,7 +9,7 @@ github-issue: 3337
 spec-path: docs/issues/open/3337-rerun-macos-jobs-without-runner/ISSUE.md
 branch: "3337-rerun-macos-jobs-without-runner-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 20:43"
+last-updated-utc: "2026-12-22 20:44"
 semantic-links:
   skill-links:
     - create-issue
@@ -133,6 +133,13 @@ What `actions: write` allows: re-run, cancel, start, approve and delete workflow
 caches and artifacts. It does not allow changing code, releases, issues or pull requests, and it
 does not show secrets. GitHub has no smaller permission for a re-run.
 
+The largest thing it can start is a package release. `deployment-packages.yaml` can be started by
+hand and publishes a crate to crates.io. Its `deployment` environment asks for no approval; it only
+accepts branches that match `releases/**/*` (environment settings read on 2026-12-22, not tested).
+So the token could start a release from an existing branch of that kind. It cannot create one,
+because it has no `contents: write`. This is why the job that holds the token runs no checkout, no
+tool and no third-party action.
+
 What a hostile pull request can gain: one extra run of its own code, which had already been allowed
 to run. It cannot fake the condition with a step, because rule 2 needs a job without a runner. T1
 checks that a re-run is not a way around the approval of fork runs.
@@ -169,7 +176,8 @@ Claude Code session that wrote it.
 
 - Related ADRs: none.
 - ADRs to create: "Re-run CI jobs automatically only when no runner was acquired", in `docs/adrs/`.
-  It records the privileged workflow, its limits and the rule that real failures are never retried.
+  It records the privileged workflow, what its token could start (package releases included), its
+  limits and the rule that real failures are never retried.
 
 ## Design and Ownership Review
 
