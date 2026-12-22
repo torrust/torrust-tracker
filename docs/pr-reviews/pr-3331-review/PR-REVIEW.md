@@ -50,6 +50,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 Round 1, on the head `docs(issues): [#1166] record the ADR in the specification and the drafts`: da2ce7 review 6466529890 (approved, nine inline threads, nine findings: eight Minor and one Nit, all fixed). F3 waited for the answers of the maintainer. The review 6465960263 of `claude[bot]` is an automatic notice with no request in it, and CodeRabbit posted only a rate-limit notice, so neither has a row.
 
+Round 2, on the head `docs(pr-reviews): [#1166] add the review record of round 1 of PR 3331`: da2ce7 review 6468085792 (a comment, four inline threads, four findings: one Minor, one Suggestion and two Nits, all fixed). The body says that an approval follows once the record has the reply links of round 1.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3331-f1 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -61,6 +63,10 @@ Round 1, on the head `docs(issues): [#1166] record the ADR in the specification 
 | F7 | review-finding:pr-3331-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3331-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3331-f9 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3331-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F11 | review-finding:pr-3331-f11 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
+| F12 | review-finding:pr-3331-f12 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
+| F13 | review-finding:pr-3331-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -180,3 +186,83 @@ Round 1, on the head `docs(issues): [#1166] record the ADR in the specification 
 - Resolution reference: docs(adrs): [#1166] fix eight findings of review round 1 of PR 3331
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5023355058
+
+### F10 - `debug` does not show a discarded packet
+
+- PR number: 3331
+- Source review ID: 6468085792
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5023615873
+- Concern: `docs/logging.md` says to use `debug` to see the reason of every silent refusal, but a discarded packet is at `TRACE`. The HTTP scrape without a valid key on a private tracker is missing there and in the ADR.
+- Solution: Valid; read in `launcher.rs` and in the draft SI-4. The section says that the discarded packet shows only at `trace` and that the scrape without a valid key has no line yet; the ADR names that scrape.
+- Current-tree verification: `grep -n 'Two cases need more' docs/logging.md` finds the paragraph.
+- Resolution reference: docs: [#1166] fix the findings of review round 2 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F11 - The number of deleted rows does not reach the REST API server
+
+- PR number: 3331
+- Source review ID: 6468085792
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5023615880
+- Concern: The adapter turns every failed delete into a text, so the server cannot tell an unknown key from a failure of the tracker.
+- Solution: Accepted; read in the adapter and in `AuthKeyError`. The draft SI-5 names both files.
+- Current-tree verification: `grep -n 'rest-api-runtime-adapter/src/v1/adapters/auth_key.rs' docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md` finds the scope item.
+- Resolution reference: docs: [#1166] fix the findings of review round 2 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F12 - An older clause still makes the access lines depend on who failed
+
+- PR number: 3331
+- Source review ID: 6468085792
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5023615893
+- Concern: Line 56 of the draft SI-5 keeps the condition that the third answer of the maintainer removed.
+- Solution: Valid. The clause has the text the reviewer suggested.
+- Current-tree verification: `grep -n 'neither on the status nor on who failed' docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md` finds it.
+- Resolution reference: docs: [#1166] fix the findings of review round 2 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F13 - The record has no processing log
+
+- PR number: 3331
+- Source review ID: 6468085792
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5023615907
+- Concern: The sections "Processing Log" and "Completion Rules" of the template are missing.
+- Solution: Valid. Both are added. The log was started late, and its first entry says so.
+- Current-tree verification: `grep -c '^## Completion Rules' docs/pr-reviews/pr-3331-review/PR-REVIEW.md` prints 1.
+- Resolution reference: docs(pr-reviews): [#1166] add round 2 and the processing log to the review record of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+## Processing Log
+
+- 2026-12-22 20:42 UTC - Started this log late, in round 2. The record itself was created on 2026-12-22 at 20:13 UTC, before the first reply of round 1.
+- 2026-12-22 20:42 UTC - Round 1: the last of the nine replies was posted at 2026-12-22 20:18 UTC and the nine threads were resolved after it; the validator passed with nine rows.
+- 2026-12-22 20:42 UTC - Round 2: added the four findings of review 6468085792, all fixed.
+
+<!-- Copied verbatim into each audit record. -->
+
+## Completion Rules
+
+- Re-derive the reply claim against the current tree before replying or resolving a thread.
+- Reply on every resolvable thread before resolving it.
+- For an outdated thread whose concern was fixed, record `Disposition=FIXED` and
+  `Thread state=RESOLVED`, even if GitHub marks the thread outdated after the push. For a
+  duplicate, superseded, or no-change in-PR thread, reply exactly
+  `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
+  `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work. When the current identity cannot resolve an
+  unresolved thread (`isResolved` and `viewerCanResolve` are both `false`), still reply, keep the
+  disposition established from the current tree, and record `Thread state=OPEN`; the reviewer or PR
+  author resolves it.
+- A consolidated PR conversation response may cover multiple review rounds only when it names
+  every review ID and every finding ID with its disposition and resolution reference. Record its
+  durable URL in each related row.
+- Cite a fix by its unique Conventional Commit subject or durable reply URL, never by a branch SHA
+  that can change after a rebase.
+- Refresh review threads using GraphQL and confirm that no unresolved actionable thread remains.
