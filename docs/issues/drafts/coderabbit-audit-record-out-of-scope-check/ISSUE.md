@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md
 branch: "chore/coderabbit-audit-record-scope-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 18:44"
+last-updated-utc: "2026-12-22 19:00"
 semantic-links:
   skill-links:
     - create-issue
@@ -73,7 +73,7 @@ marks an explicit statement, "inferred" marks an untested conclusion):
 
 | Setting | What it does | Fit for this problem |
 | --- | --- | --- |
-| `reviews.pre_merge_checks.issue_assessment.mode` (`off`, `warning`, `error`) | The built-in check "Verify PRs address linked issues without containing out-of-scope changes". The doc lists only `mode` for it: no `instructions` key and no path exclusion. The out-of-scope part is not a separate check (inferred). | Can only be switched off for every pull request. |
+| `reviews.pre_merge_checks.issue_assessment.mode` (`off`, `warning`, `error`) | The built-in check "Verify PRs address linked issues without containing out-of-scope changes". The doc lists only `mode` for it: no `instructions` key and no path exclusion. CodeRabbit reports the out-of-scope part as its own check, but the doc names no separate setting for it. | Can only be switched off for every pull request. |
 | `reviews.pre_merge_checks.custom_checks[]` (`name`, `mode`, `instructions`, `uses_linked_issues`) | Additional checks with free-text instructions. Custom checks are additive; the doc does not say one replaces a built-in. Needs a Team plan or above, or up to 10 custom checks on a public repository of an Essentials plan (doc). | Could re-implement a scope check that names the exemption, if the plan allows it, with `issue_assessment` off. |
 | `reviews.path_filters` with `!docs/pr-reviews/**` | An excluded file is not reviewed and "doesn't appear in the walkthrough" (doc). The doc does not say whether pre-merge checks still see the file; they probably use the pull request diff (inferred). | Maybe silences the check, but the audit records leave the review altogether. |
 | `reviews.path_instructions` | Per-path guidance for the reviewer. It does not skip files, and the doc does not say it reaches the pre-merge checks. | Improves the review of audit records; does not silence the check. |
@@ -230,6 +230,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-15 19:59 UTC - Claude Code (Sonnet 5.5) - The maintainer decided: Option E then Option A, no CodeRabbit configuration, no capture of web settings, because the free open-source subscription may be dropped for an own review agent. Narrowed the spec: removed the experiments that need a configuration preview and the open decisions; added the requirement for the future review agent.
 - 2026-12-22 17:51 UTC - Claude Code (Sonnet 5.6) - Review 6388660976 of PR 3305: recorded the failed trial of the description sentence, which the earlier text called unrecorded; the maintainer kept Option E with new wording (session chat); moved its owner to `process-pr-review`; added the success rule; restored the `create-issue` parts (evidence file, retrospective condition, issue before implementation) that the narrowing of 2026-12-15 removed without saying so.
 - 2026-12-22 18:43 UTC - Claude Code (Opus 5.6) - Correction of the entry of 17:51 UTC, after review 6466300708 of PR 3305: the success rule is part of the maintainer's decision of 2026-12-22, not only an addition of the author. The question put to the maintainer in the session chat proposed Option E with a new wording, "3 completed runs with no failure" as success and Option A at the first failure, and the maintainer chose it.
+- 2026-12-22 19:00 UTC - Claude Code (Opus 5.6) - Review 6466581877 of PR 3305 (CodeRabbit): a run must be a review of a commit that contains the audit record. The same run listed the out-of-scope check as passed although it was skipped, so the evidence of a pass now needs the explanation text; it also showed that the out-of-scope part is reported as its own check, which the settings table denied.
 
 ## Acceptance Criteria
 
@@ -256,15 +257,18 @@ An agent never triggers a CodeRabbit review (ADR 20261124182709); the scenario r
 
 #### How the trial is counted
 
-- **A run** is the first review CodeRabbit completes after the push that adds the audit record, on a
-  pull request that has a linked issue and carries the sentence. Each pull request gives at most one
+- **A run** is the first completed CodeRabbit review whose reviewed commit contains the audit record,
+  on a pull request that has a linked issue and carries the sentence. A review of an earlier commit
+  that finishes after the push does not count. Each pull request gives at most one
   run. A rate-limited or skipped review is not a run. Pull requests opened before T1 merges do not
   count, PR 3305 included.
 - **A failure** is a run whose "Out of Scope Changes" check fails and names the audit record. Another
   failed check, or this check failing only because of another file, is not a failure of the trial.
 - **Evidence of a pass** is the URL of the CodeRabbit review or comment and its quoted text that shows
   the result of the "Out of Scope Changes" check. If nothing in it shows that result, the run is
-  inconclusive and does not count.
+  inconclusive and does not count. Read the explanation, not only the status: on PR 3305, which has no
+  linked issue, CodeRabbit listed the check as passed with the text "Check skipped because no linked
+  issues were found for this pull request".
 - **What three passes mean:** "not flagged in three runs", not proof that the sentence works. Few audit
   records mention the check, so most runs may pass without it. A later flag that names the audit
   record reopens the question.
