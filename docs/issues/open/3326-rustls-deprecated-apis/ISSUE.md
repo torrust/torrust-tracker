@@ -205,6 +205,8 @@ group of several handshakes and sends one HTTPS announce. It automates M1, M2 an
 run against the binary before and after the update. It is not a maintained test: the maintained
 test of the preferred group belongs to finding 02, which also pins it. It is Bash because it only
 drives `openssl` and `curl`. It stays in this folder with the evidence and is never run by CI.
+The implementer of this issue owns the script and keeps it with the evidence. When finding 02 gets
+its maintained test, the implementer of that work decides whether to remove it.
 
 ### Acceptance Verification
 
