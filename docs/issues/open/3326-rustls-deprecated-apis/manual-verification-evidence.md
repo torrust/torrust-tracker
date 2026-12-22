@@ -300,4 +300,10 @@ order; the uptime values, which are monotonic, are in order.
   confirmed. Those runs were discarded. The script now takes the ports as arguments, prints the
   process that listens on the HTTPS port, and prints a monotonic clock. The runs above used ports
   that were free before each run (`ss -ltnH`).
+- After V3, the review of pull request #3327 found that the script went on probing when the tracker
+  did not start, and left the tracker running when a signal cancelled it. The script now stops with
+  exit code 1 in the first case and stops the tracker in the second. The new version was run on
+  2026-12-22 at 17:56 UTC with both binaries: probes P1 to P7 gave the groups and `ClientHello`
+  counts of V3. A run with a missing configuration file exited with 1 before any probe, and a run
+  cancelled with `SIGTERM` exited with 143 and left no tracker process.
 - Not measured: the size and the latency of the handshakes.
