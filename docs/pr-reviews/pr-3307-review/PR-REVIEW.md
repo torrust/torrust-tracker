@@ -205,7 +205,7 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, and F7 t
 - Current-tree verification: Read the Phase 4 outcome of the EPIC spec, and `abandon_startup` and the `a_startup_abandoned_because_the_http_tracker_address_is_taken` tests in `src/app.rs`.
 - Resolution reference: docs(issues): [#2392] scope the #3171 lesson in the EPIC
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3307#issuecomment-7965539580
 
 ## Processing Log
 
@@ -214,6 +214,7 @@ F1 to F6 come from the inline threads of review 6388666551 by `da2ce7`, and F7 t
 - 2026-12-22 19:38 UTC - Round 2: processed review 6467147272 (submitted 2026-12-22 19:35 UTC). F7 is fixed in the pull request description; F8 to F10 are fixed in a commit that is not pushed yet. Replies are pending.
 - 2026-12-22 19:42 UTC - The round 2 fixes are on the pull request branch. Replied on the four threads; they are resolved after this record is pushed.
 - 2026-12-22 19:52 UTC - Round 3: processed review 6467387553 by `coderabbitai[bot]` (submitted 2026-12-22 19:50 UTC). Its one finding, F11, is fixed in a commit that is not pushed yet; the reply is pending.
+- 2026-12-22 19:56 UTC - The F11 fix is on the pull request branch. Replied in the pull request conversation, because the finding has no thread to resolve.
 
 ## Completion Rules
 
