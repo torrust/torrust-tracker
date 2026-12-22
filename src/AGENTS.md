@@ -117,8 +117,9 @@ When wiring a new server or background task, follow this checklist in order:
   source-preserving `thiserror` errors for expected configuration, composition, persistence-load,
   and initial service-start failures. Entrypoints report their friendly, actionable display message
   and exit unsuccessfully. If an initial service fails after jobs started, `start()` cancels and joins
-  those jobs before returning the error. Failures after a task has started are runtime supervision,
-  not startup results.
+  those jobs before returning the error, and logs how they stopped (an error that names the jobs
+  when one failed, panicked, or was aborted at the shutdown deadline). Failures after a task has
+  started are runtime supervision, not startup results.
 - **Health check always starts.** The health-check API job is unconditional — do not gate it
   behind a config flag.
 - **`lib.rs` is the integration-test surface.** Integration tests import

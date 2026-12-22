@@ -37,6 +37,7 @@ Dijke
 Dmqcd
 Dockerfiles
 EADDRINUSE
+EINTR
 EINVAL
 ESRCH
 ETIMEDOUT
@@ -47,6 +48,7 @@ Falkenstein
 Freebox
 Frigyes
 Frostegård
+GHSA
 Garnham
 Gibibytes
 Gloaguen
@@ -151,6 +153,8 @@ Vitaly
 Vuze
 WEBUI
 WHATWG
+WSAECONNRESET
+WSAEMSGSIZE
 Weidendorfer
 Werror
 Winsock
@@ -227,6 +231,7 @@ chrono
 ciphertext
 clippy
 cloneable
+cmdline
 codecov
 codegen
 codepoints
@@ -413,6 +418,7 @@ middlewares
 millis
 miniz
 miniz_oxide
+misrecord
 misresolved
 mktemp
 mmap
@@ -487,6 +493,7 @@ peerslee
 penalise
 pessimize
 pgrep
+pids
 pinentry
 pipefail
 pipestatus
@@ -665,8 +672,10 @@ uninit
 unistd
 unittests
 unlockpt
+unmutated
 unparked
 unpushed
+unreaped
 unrecognised
 unredacted
 unrepresentable

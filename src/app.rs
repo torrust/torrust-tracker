@@ -25,6 +25,7 @@ use std::future::Future;
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
+use std::time::Duration;
 
 use torrust_clock::clock::Time;
 use torrust_tracker_configuration::v3_0_0::Configuration;
@@ -289,7 +290,7 @@ async fn complete_startup(config: &Configuration, app_container: &Arc<AppContain
 
     load_data_from_database(config, app_container).await?;
 
-    start_jobs(config, app_container).await
+    start_jobs(config, app_container).await.map_err(report_abandoned_startup)
 }
 
 async fn load_data_from_database(config: &Configuration, app_container: &Arc<AppContainer>) -> Result<(), Error> {
@@ -313,18 +314,61 @@ where
     result.map_err(initial_persistence_load_error)
 }
 
-async fn start_jobs(config: &Configuration, app_container: &Arc<AppContainer>) -> Result<JobManager, Error> {
+/// A startup abandoned because a component could not start after other components had started.
+// issue: #3171
+#[derive(Debug)]
+struct AbandonedStartup {
+    /// Why the startup was abandoned.
+    cause: Error,
+    /// How each component that had already started stopped, in the order they stopped.
+    stopped_components: Vec<JobOutcome>,
+}
+
+/// Starts every configured component.
+///
+/// When a component cannot start, the components that had already started are stopped and joined
+/// before this returns, so nothing of an abandoned startup keeps running.
+async fn start_jobs(config: &Configuration, app_container: &Arc<AppContainer>) -> Result<JobManager, AbandonedStartup> {
     let mut job_manager = JobManager::new();
 
-    if let Err(error) = start_jobs_with_manager(config, app_container, &mut job_manager).await {
-        job_manager.cancel();
-        job_manager
-            .wait_for_all(app_container.application_config.shutdown.deadline())
-            .await;
-        return Err(error);
+    match start_jobs_with_manager(config, app_container, &mut job_manager).await {
+        Ok(()) => Ok(job_manager),
+        Err(cause) => Err(abandon_startup(cause, job_manager, app_container.application_config.shutdown.deadline()).await),
+    }
+}
+
+/// Asks every started component to stop and waits for all of them, up to `deadline`.
+async fn abandon_startup(cause: Error, job_manager: JobManager, deadline: Duration) -> AbandonedStartup {
+    job_manager.cancel();
+    let stopped_components = job_manager.wait_for_all(deadline).await;
+
+    AbandonedStartup {
+        cause,
+        stopped_components,
+    }
+}
+
+/// Logs how the components of an abandoned startup stopped and returns the cause of the abandonment.
+///
+/// The cause alone would hide a component that failed, panicked, or had to be aborted while stopping.
+fn report_abandoned_startup(abandoned: AbandonedStartup) -> Error {
+    let incomplete = incomplete_components(&abandoned.stopped_components);
+
+    if incomplete.is_empty() {
+        tracing::info!(
+            target: PROCESS_LOG_TARGET,
+            stopped_components = abandoned.stopped_components.len(),
+            "Torrust tracker startup was abandoned: every component that had started was stopped."
+        );
+    } else {
+        tracing::error!(
+            target: PROCESS_LOG_TARGET,
+            incomplete_components = %incomplete.join(", "),
+            "Torrust tracker startup was abandoned and a component that had started failed, panicked, or was aborted at the shutdown deadline while stopping."
+        );
     }
 
-    Ok(job_manager)
+    abandoned.cause
 }
 
 async fn start_jobs_with_manager(
@@ -836,7 +880,6 @@ async fn start_health_check_api(
 
 #[cfg(test)]
 mod tests {
-    use std::net::{SocketAddr, TcpListener, UdpSocket};
     use std::sync::Arc;
     use std::time::Duration;
 
@@ -848,11 +891,10 @@ mod tests {
     use torrust_tracker_primitives::peer::Peer;
     use torrust_tracker_swarm_coordination_registry::event::Event;
     use torrust_tracker_test_helpers::configuration::{ephemeral_public, ephemeral_with_sqlite_database};
-    use torrust_tracker_test_helpers::random;
 
     use super::{
         Bus, Error, EventFlows, SpawnError, begin_shutdown, component_runner, connection_id_validation_policy, event_flows,
-        load_data_from_database, run_after_setup, should_start_udp_tracker_services, start_health_check_api, start_http_instance,
+        load_data_from_database, should_start_udp_tracker_services, start_health_check_api, start_http_instance,
         start_jobs_with_manager, start_peers_inactivity_update, start_swarm_coordination_registry_event_listener,
         start_the_http_api, start_torrent_cleanup, start_tracker_core_in_memory_event_listener,
         start_tracker_core_persistent_completed_statistics_event_listener, start_udp_instance,
@@ -1238,28 +1280,94 @@ mod tests {
         );
     }
 
-    #[tokio::test]
-    #[cfg_attr(not(target_os = "linux"), ignore = "needs the Linux 127.0.0.0/8 loopback range, see #2393")]
-    async fn it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails() {
-        // Arrange
-        let mut configuration = torrust_tracker_test_helpers::configuration::ephemeral_public();
-        let udp_address = reserve_udp_address();
-        configuration.udp_trackers.as_mut().expect("test configuration enables UDP")[0].bind_address = udp_address;
-        let http_listener = TcpListener::bind("127.0.0.1:0").expect("reserve HTTP listener address");
-        configuration.http_trackers.as_mut().expect("test configuration enables HTTP")[0].bind_address =
-            http_listener.local_addr().expect("read HTTP listener address");
-        let app_container = Arc::new(
-            AppContainer::initialize(&configuration)
+    mod a_startup_abandoned_because_the_http_tracker_address_is_taken {
+        use std::net::TcpListener;
+        use std::sync::Arc;
+
+        use torrust_tracker_test_helpers::configuration::ephemeral_public;
+
+        use crate::app::{AbandonedStartup, Error, start_jobs};
+        use crate::bootstrap::jobs::manager::{JobOutcome, JobStatus, incomplete_components};
+        use crate::container::AppContainer;
+
+        struct Scenario {
+            abandoned: AbandonedStartup,
+            /// The UDP tracker starts before the HTTP tracker, so it is running when the startup is abandoned.
+            udp_tracker: String,
+        }
+
+        /// Starts the application with the address of its HTTP tracker held by another listener.
+        async fn abandon_startup_at_the_http_tracker() -> Scenario {
+            let mut configuration = ephemeral_public();
+            let address_holder = TcpListener::bind("127.0.0.1:0").expect("hold an address for the HTTP tracker");
+            configuration.http_trackers.as_mut().expect("test configuration enables HTTP")[0].bind_address =
+                address_holder.local_addr().expect("read the held address");
+            let udp_bind_address = configuration.udp_trackers.as_ref().expect("test configuration enables UDP")[0].bind_address;
+            let app_container = Arc::new(
+                AppContainer::initialize(&configuration)
+                    .await
+                    .expect("composition should succeed"),
+            );
+
+            let abandoned = start_jobs(&configuration, &app_container)
                 .await
-                .expect("composition should succeed"),
-        );
+                .expect_err("the startup should be abandoned: the HTTP tracker address is taken");
 
-        // Act
-        let result = run_after_setup(&configuration, &app_container).await;
+            Scenario {
+                abandoned,
+                udp_tracker: format!("udp_instance_0_{udp_bind_address}"),
+            }
+        }
 
-        // Assert
-        assert!(result.is_err());
-        UdpSocket::bind(udp_address).expect("UDP listener should be released before startup returns");
+        #[tokio::test]
+        async fn it_should_report_the_http_tracker_startup_as_the_cause() {
+            // Act
+            let scenario = abandon_startup_at_the_http_tracker().await;
+
+            // Assert
+            assert!(
+                matches!(
+                    scenario.abandoned.cause,
+                    Error::ServiceStartup {
+                        service: "HTTP tracker",
+                        ..
+                    }
+                ),
+                "unexpected cause: {:?}",
+                scenario.abandoned.cause
+            );
+        }
+
+        #[tokio::test]
+        async fn it_should_have_stopped_the_udp_tracker_that_had_already_started() {
+            // Act
+            let scenario = abandon_startup_at_the_http_tracker().await;
+
+            // Assert
+            let stopped = &scenario.abandoned.stopped_components;
+            assert!(
+                stopped.contains(&JobOutcome {
+                    name: scenario.udp_tracker.clone(),
+                    status: JobStatus::Cancelled,
+                }),
+                "{} should have been cancelled and joined before the startup returned; stopped components: {stopped:?}",
+                scenario.udp_tracker
+            );
+        }
+
+        #[tokio::test]
+        async fn it_should_have_stopped_every_started_component_gracefully() {
+            // Act
+            let scenario = abandon_startup_at_the_http_tracker().await;
+
+            // Assert
+            let stopped = &scenario.abandoned.stopped_components;
+            assert_eq!(
+                incomplete_components(stopped),
+                Vec::<&str>::new(),
+                "components that failed, panicked, or were aborted while stopping; stopped components: {stopped:?}"
+            );
+        }
     }
 
     #[tokio::test]
@@ -1554,11 +1662,6 @@ mod tests {
     /// Selects a free address on a random loopback address, not 127.0.0.1, so a test that binds
     /// `127.0.0.1:0` cannot take the port before the component binds it or before the test rebinds
     /// it to prove the release (#2393).
-    fn reserve_udp_address() -> SocketAddr {
-        let socket = UdpSocket::bind((random::loopback_ipv4(), 0)).expect("reserve UDP listener address");
-        socket.local_addr().expect("read UDP listener address")
-    }
-
     #[test]
     fn it_should_exit_with_the_exit_code_of_the_setup_error_when_the_setup_fails() {
         // Arrange

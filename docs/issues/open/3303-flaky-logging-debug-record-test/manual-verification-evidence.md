@@ -1,0 +1,80 @@
+---
+doc-type: manual-verification-evidence
+issue-spec: docs/issues/open/3303-flaky-logging-debug-record-test/ISSUE.md
+last-updated-utc: "2026-12-15 19:11"
+---
+
+# Manual Verification Evidence
+
+## Environment and Prerequisites
+
+- Date (UTC): 2026-12-15
+- Artifact under test: `develop` at `20f3f71ff` (merge of #3302), unmodified.
+- Toolchain: `cargo 1.100.1 (2026-11-05)`, `rustc 1.100.1 (2026-11-25)`, Linux, 32 CPUs,
+  other sessions' loops running at the same time.
+- Dependency versions (`Cargo.lock`): `tracing` 0.1.44, `tracing-subscriber` 0.3.23, `tracing-core` 0.1.36.
+
+## V1 - The race in isolation
+
+- Goal: show that concurrent subscribers that reload their level can leave the global maximum level
+  below `debug`, so a `debug!` record is dropped.
+- Status: `DONE`. Outcome: **Reproduced** (the wrong outcome, a missing record, was observed).
+
+### Steps Performed
+
+1. Read the source (`tracing-core` 0.1.36 and 0.1.37 have the same code): `callsite.rs`,
+   `Callsites::rebuild_interest` computes `max_level` from the dispatchers, then calls
+   `LevelFilter::set_max(max_level)` at the end (lines 407-422), with no lock that covers both.
+   `tracing-subscriber-0.3.23/src/reload.rs`, `modify`, calls `callsite::rebuild_interest_cache()`
+   after every `reload` (line 319).
+2. Copied `evidence/stress-repro-Cargo.toml.txt` to `Cargo.toml` and `evidence/stress-repro-main.rs.txt`
+   to `src/main.rs` of a new cargo project (it pins the `Cargo.lock` versions: `tracing-core` 0.1.36).
+   16 threads, 20 000 iterations each. Each iteration builds a registry with a reload layer (starting
+   at `info`) and a capturing fmt layer, runs inside `with_default`, and odd threads first reload to
+   `off` or `error`; then every thread reloads to `debug`, reads `LevelFilter::current()`, emits
+   `tracing::debug!` and checks the capture. The iteration holds a process-wide lock only when the
+   environment variable `WITH_LOCK` is set.
+3. Ran `cargo build --release --offline`, then `./target/release/repro` twice (no lock), then
+   `WITH_LOCK=1 ./target/release/repro`.
+
+### Observed Result
+
+```text
+no lock run 1: total=320000 misses=36 of which global max level was below DEBUG at the call: 36
+no lock run 2: total=320000 misses=29 of which global max level was below DEBUG at the call: 29
+with lock:     total=320000 misses=0 of which global max level was below DEBUG at the call: 0
+```
+
+An earlier run with `tracing-core` 0.1.37 (before the pin was corrected after review): 41 misses of 320 000
+without the lock, all with the maximum level below `debug`; 0 with the lock.
+
+A variant whose extra threads only created subscribers without a level hint (as the tests of other
+modules do) gave 0 misses in 20 000 attempts: such a subscriber's hint is `trace`, so the maximum
+cannot be lowered while it exists.
+
+### Conclusion
+
+The cause is a lost update of the process-global maximum level between concurrent rebuilds of the
+callsite cache. Serializing the iterations removes the failure in this program.
+
+## V2 - Whole lib binary, before the fix
+
+- Status: `IN_PROGRESS`
+- Procedure (a failure is a run whose exit status is not 0; count them and keep the output of each):
+
+  ```bash
+  cargo --version
+  # default features
+  BIN=$(cargo test -p torrust-tracker --lib --no-run --message-format=json \
+    | jq -r 'select(.executable != null and .target.kind[0] == "lib") | .executable' | tail -1)
+  # all features
+  BIN_ALL=$(cargo test --workspace --all-features -p torrust-tracker --lib --no-run --message-format=json \
+    | jq -r 'select(.executable != null and .target.kind[0] == "lib") | .executable' | tail -1)
+  test -x "$BIN" && test -x "$BIN_ALL"
+  fails=0; for i in $(seq 1 1000); do "$BIN" > run.txt 2>&1 || { fails=$((fails+1)); cp run.txt "fail_$i.txt"; }; done; echo "fails=$fails"
+  ```
+
+  Repeat with `$BIN_ALL`. Expected before the fix: about 2 failing runs in 1000, each failing
+  `bootstrap::logging::tests::it_should_write_the_debug_records_when_the_configuration_asks_for_them`
+  at its assertion. Expected after the fix: 0.
+- Observed: to be recorded (the loops are running; none of the first runs failed).

@@ -66,8 +66,9 @@ When reopening an EPIC to add a subissue, reuse that subissue's specification br
    ```
 
 4. Check the reopened issue's body for a `Specification` link and point it at the `open/` path.
-   Repository searches do not see issue bodies, and older bodies may still name a legacy
-   single-file path:
+   A link to that path on `develop` resolves only after the pull request that moves the
+   specification back (Steps 4 and 6) merges. Repository searches do not see issue bodies, and
+   older bodies may still name a legacy single-file path:
 
    ```bash
    gh issue view <number> --repo torrust/torrust-tracker --json body --jq .body > .tmp/issue-<number>-body.md
@@ -137,7 +138,9 @@ tracked paths.
 git commit -S -m "docs(issues): [#<number>] reopen <short title> to <reason>"
 ```
 
-Use `Related to #<number>` in the PR body, never a closing keyword.
+Link the issue with `Related to #<number>` and write no closing keyword followed by a reference to
+the issue in the PR title, body or commit messages, scanning all three as the `open-pull-request`
+skill's [Issue Linking Rules](../open-pull-request/SKILL.md#issue-linking-rules) describe.
 
 ## Skill Links
 

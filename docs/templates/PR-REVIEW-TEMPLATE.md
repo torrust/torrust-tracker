@@ -42,9 +42,13 @@ deliver findings through GitHub and have no repository-artifact obligation.
   original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
   for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
   approval to decline the follow-up work.
-- When the current identity cannot resolve a thread (`viewerCanResolve` is `false`), keep the
-  disposition established from the current tree and record `Thread state=OPEN`. The reviewer or PR
-  author resolves it; permission says nothing about whether the concern was fixed.
+- Read `isResolved` first: a resolved thread is never `OPEN`. GitHub also returns
+  `viewerCanResolve=false` for a thread that is already resolved, so consult `viewerCanResolve` only
+  while `isResolved` is `false`.
+- When the current identity cannot resolve an unresolved thread (`isResolved` and `viewerCanResolve`
+  are both `false`), keep the disposition established from the current tree and record
+  `Thread state=OPEN`. The reviewer or PR author resolves it; permission says nothing about whether
+  the concern was fixed.
 
 <!-- Guidance omitted from an audit record; instantiate the heading and table below. -->
 
@@ -93,7 +97,7 @@ readable as prose; this section carries the source metadata and verification evi
 
 - PR number: <PR_NUMBER>
 - Source review ID: <REVIEW_ID>
-- Reviewer finding ID: <OPTIONAL_ORIGINAL_FINDING_ID_WHEN_REASSIGNED>
+- Reviewer finding ID: <ORIGINAL_FINDING_ID_WHEN_REASSIGNED_OR_NA>
 - Source URL: <SOURCE_URL>
 - Concern: <WHAT_THE_REVIEWER_REPORTED>
 - Solution: <WHAT_WAS_DONE_AND_WHY_OR_WHY_NOT>
@@ -104,9 +108,12 @@ readable as prose; this section carries the source metadata and verification evi
 
 Use a unique Conventional Commit subject as the `Resolution reference` for `FIXED`; for a fix outside
 the repository tree (for example a PR or issue body edit), use the durable URL of the PR
-conversation response that states it. Use a durable
-reply URL for `NO_ACTION`, `SUPERSEDED`, or `FOLLOW_UP`; record a follow-up pull request only in
-the separate Follow-up PR URL field.
+conversation response that states it. Use a durable reply URL for `NO_ACTION`, `SUPERSEDED`, or
+`FOLLOW_UP`; record a follow-up pull request only in the separate Follow-up PR URL field. The
+`Resolution reference` holds references only: separate several with semicolons and put any
+explanation in `Solution`. `Source review ID` is the ID of the submitted review the finding comes
+from (for an inline comment, the comment's `pull_request_review_id`), not a comment ID; every entry
+writes it in full, including entries from the same review.
 
 <!-- Guidance omitted from an audit record; append only audit events below. -->
 
@@ -114,8 +121,9 @@ the separate Follow-up PR URL field.
 
 - <YYYY-MM-DD HH:MM UTC> - Started audit.
 
-Append entries only. If an entry was rewritten in place, restore the prior entries, then append a
-correction that names the rewritten content; do not rewrite the record again.
+Append entries only, each at the end of this section, above `## Completion Rules`. If an entry was
+rewritten in place, restore the prior entries, then append a correction that names the rewritten
+content; do not rewrite the record again.
 
 <!-- Copied verbatim into each audit record. -->
 
@@ -128,9 +136,10 @@ correction that names the rewritten content; do not rewrite the record again.
   duplicate, superseded, or no-change in-PR thread, reply exactly
   `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
   `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
-  approval to decline the follow-up work. When the current identity cannot resolve a thread
-  (`viewerCanResolve` is `false`), still reply, keep the disposition established from the current
-  tree, and record `Thread state=OPEN`; the reviewer or PR author resolves it.
+  approval to decline the follow-up work. When the current identity cannot resolve an
+  unresolved thread (`isResolved` and `viewerCanResolve` are both `false`), still reply, keep the
+  disposition established from the current tree, and record `Thread state=OPEN`; the reviewer or PR
+  author resolves it.
 - A consolidated PR conversation response may cover multiple review rounds only when it names
   every review ID and every finding ID with its disposition and resolution reference. Record its
   durable URL in each related row.
