@@ -180,11 +180,12 @@ T2, T3 and T8 change nothing in this repository.
 - 2026-12-22 17:59 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of CodeRabbit on pull request #3324: when no bypass mode works, E8 is read only if E3 shows that 87085 blocks, as its row says.
 - 2026-12-22 18:00 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of CodeRabbit on pull request #3324: T2 and T3 say what happens when E2 does not reproduce the block.
 - 2026-12-22 18:46 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of da2ce7 on pull request #3324: T2 stops when E1 shows no button, and E8 is read when 87085 blocks alone or together with other rulesets.
+- 2026-12-22 18:46 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of da2ce7 on pull request #3324: AC2 speaks of the tested bypasses, because the configuration without rulesets may allow the merge.
 
 ## Acceptance Criteria
 
 - [ ] AC1: The missing merge button is reproduced in the test repository, or the evidence explains which difference prevents it.
-- [ ] AC2: The evidence names the ruleset, rule or combination that blocks the merge, and the smallest bypass that allows it, or shows that no tested configuration allows it. If the block was not reproduced with all three rulesets active, it says so and names the difference instead.
+- [ ] AC2: The evidence names the ruleset, rule or combination that blocks the merge, and the smallest bypass that allows it, or shows that no tested bypass allows it. If the block was not reproduced with all three rulesets active, it says so and names the difference instead.
 - [ ] AC3: For at least one successful merge, the evidence records the commit shape, the signatures, the workflows started and what became public. If no merge succeeded, it says so.
 - [ ] AC4: An accepted ADR records the maintainer's choice among the options.
 - [ ] AC5: `docs/github-rulesets.md` covers bypass actors in its policy and agrees with the ADR.
