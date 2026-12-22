@@ -43,7 +43,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 ## Findings
 
 F1 comes from the body of CodeRabbit's review 6358951603, which has no inline thread. F2 to F13 come from
-the inline threads of da2ce7's approving review 6388671482.
+the inline threads of da2ce7's approving review 6388671482, and F14 to F17 from those of the approving
+review 6466316988.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -60,6 +61,10 @@ the inline threads of da2ce7's approving review 6388671482.
 | F11 | review-finding:pr-3300-f11 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3300-f12 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F13 | review-finding:pr-3300-f13 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3300-f14 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3300-f15 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3300-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3300-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -232,12 +237,65 @@ the inline threads of da2ce7's approving review 6388671482.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5021702367
 
+### F14 - The later `AGENTS.md` sentence is outside the recorded approval
+
+- PR number: 3300
+- Source review ID: 6466316988
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5022157589
+- Concern: The sentence of round 2 came from a reviewer, is not in the progress log, and the PR description lists it under the rules the maintainer approved.
+- Solution: Logged the sentence with its source and the maintainer's approval of the final wording (implementation session, 2026-12-22). The Out of Scope entry and the PR description now say so, and say "commits".
+- Current-tree verification: Read the new progress-log entry and the Out of Scope entry.
+- Resolution reference: docs(issues): [#3192] record the approved AGENTS.md wording and fix the records after review round 3
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-5022157589
+
+### F15 - Say whose recorded decisions stand
+
+- PR number: 3300
+- Source review ID: 6466316988
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5022157600
+- Concern: Without an owner, an agent could record its own shortcut and rely on it.
+- Solution: Used the proposed sentence, placed before "Only real urgency". The maintainer approved this wording.
+- Current-tree verification: Read the rule in `AGENTS.md`.
+- Resolution reference: docs(agents): say that only decisions the maintainer recorded stand against the right-option rule
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-5022157600
+
+### F16 - Two test-review rows describe replaced tests
+
+- PR number: 3300
+- Source review ID: 6466316988
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5022157608
+- Concern: The rows for the info-hash length test and the malformed-query test describe the versions before round 2.
+- Solution: Each row now says that it was replaced and links the round 2 section.
+- Current-tree verification: `linter markdown` passes on both records.
+- Resolution reference: docs(issues): [#3192] record the approved AGENTS.md wording and fix the records after review round 3
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-5022157608
+
+### F17 - Two existing tests pin the `InvalidParam` text
+
+- PR number: 3300
+- Source review ID: 6466316988
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3300#discussion_r5022157623
+- Concern: "Not pinned here" is true only for the tests of this issue; two older tests in `query.rs` assert the text.
+- Solution: The ownership list now names both tests as the ones to change with the empty-segment work.
+- Current-tree verification: Searched `packages/http-protocol/src` for `malformed query param`: the only assertions of the text are in those two tests.
+- Resolution reference: docs(issues): [#3192] record the approved AGENTS.md wording and fix the records after review round 3
+- Follow-up PR URL: N/A
+- Reply URL: PENDING-5022157623
+
 ## Processing Log
 
 - 2026-12-15 19:53 UTC - Started audit. Verified F1 against the current tree and fixed it locally. The `claude[bot]` review 6356467707 only says that automated review is disabled for forks; it has no finding.
 - 2026-12-15 19:58 UTC - Pushed the round 1 commits, then replied to F1 in a PR comment.
 - 2026-12-22 17:53 UTC - Round 2: da2ce7's approving review 6388671482 of 2026-12-17 has 12 inline findings (F2 to F13). Rebased on `torrust/develop` to resolve a conflict in the `open-pull-request` skill. All 12 hold against the current tree and are fixed locally.
 - 2026-12-22 18:04 UTC - Pushed the round 2 commits, corrected the PR description, replied to F2 to F13 on their threads and resolved the 12 threads.
+- 2026-12-22 20:02 UTC - Round 3: da2ce7's approving review 6466316988 has 4 inline findings (F14 to F17). F14 and F15 waited for the maintainer's decision on the `AGENTS.md` wording, given in the implementation session on 2026-12-22. All four are fixed locally.
 
 ## Completion Rules
 
