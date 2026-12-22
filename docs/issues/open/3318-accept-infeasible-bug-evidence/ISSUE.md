@@ -9,7 +9,7 @@ github-issue: 3318
 spec-path: docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md
 branch: "3318-accept-infeasible-bug-evidence-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 13:31"
+last-updated-utc: "2026-12-22 13:45"
 semantic-links:
   skill-links:
     - create-issue
@@ -107,9 +107,9 @@ The implementation writes this rule once, in `fix-bug`, and the other files poin
 
 ## Relation to Issue #3216 and Pull Request #3316
 
-Issue #3216 adds a recorded non-applicability path for work that changes no runtime-observable behaviour. Pull request #3316 implements it and is open (head `d2297a95e`, checked on 2026-12-22). It changes `fix-bug`, `create-issue`, `review-task`, `commit-changes`, `implement-task`, `docs/templates/ISSUE.md`, `docs/templates/EPIC.md` and `docs/testing.md`: every file of this issue except the evidence template.
+Issue #3216 adds a recorded non-applicability path for work that changes no runtime-observable behaviour. Pull request #3316 implements it and is open (state read on 2026-12-22 13:20 UTC, when it had one commit, `docs: record approved non-applicability for manual verification`). It changes `fix-bug`, `create-issue`, `review-task`, `commit-changes`, `implement-task`, `docs/templates/ISSUE.md`, `docs/templates/EPIC.md` and `docs/testing.md`: every file of this issue except the evidence template.
 
-At that head it also tightens the bug workflow: a scenario that cannot run is "`BLOCKED` until it can run", and manual verification stays `TODO` "until the bug is reproduced on the broken artifact and the like-for-like recheck passes". With that text, an issue like #2853 could never be completed. The maintainer decided that this part leaves pull request #3316 and that the current rule gets this separate improvement instead.
+In that state it also tightens the bug workflow: a scenario that cannot run is "`BLOCKED` until it can run", and manual verification stays `TODO` "until the bug is reproduced on the broken artifact and the like-for-like recheck passes". With that text, an issue like #2853 could never be completed. The maintainer decided that this part leaves pull request #3316 and that the current rule gets this separate improvement instead.
 
 The two paths are different and must stay different:
 
@@ -205,6 +205,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 
 - 2026-12-22 13:20 UTC - Claude Code (Claude Fable 5.2) - Drafted the specification from the maintainer's decision of 2026-12-22. Checked `develop` at `80e90485c`, pull request #3316 (open, head `d2297a95e`), the two precedents and the two friction-register rows. No GitHub issue created; waiting for the maintainer's review of the draft.
 - 2026-12-22 13:31 UTC - Claude Code (Claude Fable 5.2) - The maintainer approved the draft and the proposed answers to its five questions (now "Decisions on the Draft"). Created issue #3318, moved the specification to `docs/issues/open/` and chose a spec-only pull request first (branch `3318-accept-infeasible-bug-evidence-spec`, `Related to #3318`). Rebased the branch on `develop` at `68308f192`: the rule text quoted in the Background is the same as at `80e90485c`.
+- 2026-12-22 13:45 UTC - Claude Code (Claude Fable 5.2) - Correction of the 13:20 entry: it names the head of pull request #3316 by a commit id of that pull request's branch, which a rebase can remove. The state meant is the one read on 2026-12-22 13:20 UTC, when that pull request had one commit, `docs: record approved non-applicability for manual verification`. The entry is kept as written because this log is append-only. This entry is part of the four commits that change this specification for the four findings of the first review of pull request #3320.
 
 ## Acceptance Criteria
 
