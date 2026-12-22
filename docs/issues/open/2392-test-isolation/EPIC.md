@@ -6,7 +6,7 @@ epic: null
 github-issue: 2392
 spec-path: docs/issues/open/2392-test-isolation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-22 19:52"
+last-updated-utc: "2026-12-22 20:23"
 semantic-links:
   skill-links:
     - create-issue
@@ -143,9 +143,9 @@ without a direct observation, that the socket was shared with a child process of
 of the same binary. The fix did not change the shutdown ordering, so #1488 was not involved.
 Order 14 (#3303) is a test that depends on process-global `tracing` state which other tests of the
 same process change. It fails only where tests share one process, not under nextest,
-which runs each test in its own process. Such runs are the `cargo test` runs of the pre-push hook,
-of `testing.yaml` and of `deployment.yaml`, which runs on `releases/v*` branches and gates
-publishing, and the `cargo llvm-cov` run of `coverage.yaml`. AC2 covers both suites, so order 14 gates it. It is
+which runs each test in its own process. Such runs are, for example, the `cargo test` runs of the
+pre-push hook, of `testing.yaml` and of `deployment.yaml`, which runs on `releases/v*` branches and
+gates publishing, and the `cargo llvm-cov` runs of `coverage.yaml` and `generate_coverage_pr.yaml`. AC2 covers both suites, so order 14 gates it. It is
 independent of every other order.
 
 Test isolation rules (apply to every subissue):
@@ -205,14 +205,14 @@ For each subissue implementation in this EPIC, the default completion policy is:
 ### Phase 4 - Document and close
 
 - Outcome: the test isolation rules are documented for contributors (for example in
-  `docs/testing.md` and the `write-unit-test` skill), with the lesson of #3171. It covers only tests
-  that rebind an address: in a binary that starts child processes, such a test must not rebind a
-  released address at once, because a child may still hold an inherited copy of the socket; it
-  waits for the address under a deadline. A test of a contract that holds before a call returns
-  asserts that contract instead, as the #3171 tests assert the `Cancelled` outcome of the UDP
-  tracker, which `abandon_startup` stops and joins before it returns. No subissue owns this
-  documentation yet. #1419 closed on 2026-11-21; its remaining work (R8, AC8a and R9) was done
-  under this EPIC, and none is deferred to another issue.
+  `docs/testing.md` and the `write-unit-test` skill), with the lesson of #3171. In a binary that
+  starts child processes, a released address can stay in use for a moment, because a child may
+  still hold an inherited copy of the socket. A test there that uses an address after its release,
+  by rebinding it or by expecting nothing to answer on it, waits for that under a deadline. When the
+  contract is that something happens before a call returns, waiting would accept a late result, so
+  the test asserts what the call reports instead, as the #3171 tests assert that the UDP tracker
+  ended as `Cancelled`. No subissue owns this documentation yet. #1419 closed on 2026-11-21; its
+  remaining work (R8, AC8a and R9) was done under this EPIC, and none is deferred to another issue.
 - Exit criteria: all subissues are done or explicitly handed off.
 
 ## Decisions
@@ -383,6 +383,7 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 - 2026-12-22 18:59 UTC - Claude Code (Claude Opus 5.5) - Review of PR #3307 by da2ce7. AC2 now also asks for repeated full `cargo test --workspace --all-features` runs, the suite in which order 14 fails, at the maintainer's decision given in a Claude Code session on 2026-12-22; its evidence says those runs are not recorded yet. Order 14's paragraph names that suite. AC4 says why it stays DONE although the inventory does not list the `tracing` maximum level. Order 14 no longer points at PR #3304: its spec is on `develop` and is listed in `related-artifacts`. Correction to the entry of 2026-12-15 19:35 UTC: the maintainer's "Yes, with #3303" was given in a Claude Code session on 2026-12-15, in answer to the proposal to open one spec-only PR with the fixes, in which #3303 becomes order 14 and AC2 waits for it too.
 - 2026-12-22 19:37 UTC - Claude Code (Claude Opus 5.5) - Second review of PR #3307 by da2ce7. The order 14 paragraph now lists every run where tests share one process, adding the `cargo test` run of `deployment.yaml` and the `cargo llvm-cov` run of `coverage.yaml`. The order 11 paragraph says that the repeated `cargo test` runs of AC2 are the first that could show its resource, and the AC2 evidence says that no subissue owns those runs yet.
 - 2026-12-22 19:52 UTC - Claude Code (Claude Opus 5.5) - CodeRabbit review of PR #3307: the Phase 4 outcome now says that the #3171 lesson covers only tests that rebind an address, and that a test of a contract that holds before a call returns asserts that contract, as the #3171 tests do.
+- 2026-12-22 20:23 UTC - Claude Code (Claude Opus 5.5) - Third review of PR #3307 by da2ce7. The #3171 lesson in Phase 4 now also covers tests that expect a released address to be dead, and names what the #3171 tests prove (the `Cancelled` outcome). The order 14 paragraph lists its runs as examples and adds the `cargo llvm-cov` run of `generate_coverage_pr.yaml`; the entry of 19:37 UTC said it listed every run.
 
 ## Acceptance Criteria
 
