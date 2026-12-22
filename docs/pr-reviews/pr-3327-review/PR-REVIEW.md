@@ -49,6 +49,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 F1 to F5 come from the inline threads of review 6465092882 by `da2ce7`, which requested changes at the head it reviewed.
 F6 and F7 come from the inline threads of review 6465540463 by `coderabbitai[bot]`, and F8 to F10 from its body.
 F11 to F13 come from the inline threads of review 6466483754 by `coderabbitai[bot]`, and F14 and F15 from its body.
+F16 to F18 come from the inline threads of review 6466626176 by `da2ce7`, an approval at the head it reviewed.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -67,6 +68,9 @@ F11 to F13 come from the inline threads of review 6466483754 by `coderabbitai[bo
 | F13 | review-finding:pr-3327-f13 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3327-f14 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F15 | review-finding:pr-3327-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F16 | review-finding:pr-3327-f16 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3327-f17 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3327-f18 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -265,6 +269,45 @@ F11 to F13 come from the inline threads of review 6466483754 by `coderabbitai[bo
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#issuecomment-7963855214
 
+### F16 - Another process on the health port can pass for the tracker
+
+- PR number: 3327
+- Source review ID: 6466626176
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5022416393
+- Concern: A tracker that is about to fail is still alive when the loop checks it, so an answer from another process on the health port makes the script go on, and a second liveness check after the request does not help. The reviewer found that comparing the listener pid with the tracker pid does.
+- Solution: The script compares the process that listens on the HTTPS port with the tracker and exits with 1 when they differ. The commit was pushed while the review was being posted, for F15, which raises the same point from another review.
+- Current-tree verification: Ran the script with an HTTPS port on which the tracker does not listen: exit code 1 before any probe. A run with both binaries passed the check.
+- Resolution reference: docs(issues): [#3326] bound the TLS probe script's network commands and stop it on a failed probe
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5022552046
+
+### F17 - The clocks of the recorded 0.23.49 run of V3 disagree
+
+- PR number: 3327
+- Source review ID: 6466626176
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5022416401
+- Concern: In the `rustls` 0.23.49 run of V3 the wall clock gains up to 0.81 s on the uptime, the record does not say why, and the later run that confirms it has no recorded output. `Verification Processes` also says that V3 ran the current version of the script, which has changed.
+- Solution: Added section V4 with the full output of a run of both binaries with the current script, where the clocks agree. The evidence says that the cause of the gain in V3 is not known and that the output of the 17:56 run was not kept. `Verification Processes` says which version each section ran.
+- Current-tree verification: Computed the difference between the wall clock and the uptime for every line of the V4 output: it varies by less than 0.02 s in each run. Read both clocks 300 times in a row: they stayed within 0.007 s.
+- Resolution reference: docs(issues): [#3326] record a run of the current TLS probe script with clocks that agree
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5022552404
+
+### F18 - The risks do not name the server CPU cost
+
+- PR number: 3327
+- Source review ID: 6466626176
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5022416409
+- Concern: The maintainer was told about more server CPU, but the Risks section and the pull request description do not name it.
+- Solution: The Risks section and the pull request description say that a `secp384r1` key exchange is expected to cost the server more CPU, and that it is not measured.
+- Current-tree verification: Read the `Risks and Trade-offs` section of the spec and the pull request description on GitHub.
+- Resolution reference: docs(issues): [#3326] name the server CPU cost of secp384r1 in the risks
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5022552815
+
 ## Processing Log
 
 - 2026-12-22 17:45 UTC - Started audit. Late start: the replies to F2 to F5 were posted at 17:39, before this
@@ -280,6 +323,10 @@ F11 to F13 come from the inline threads of review 6466483754 by `coderabbitai[bo
   thread remains.
 - 2026-12-22 19:03 UTC - Recorded review 6466483754: F11 to F15 fixed, pushed and answered. The threads of F11
   to F13 were resolved after the replies. No unresolved thread remains.
+- 2026-12-22 19:13 UTC - Recorded review 6466626176: F16 to F18 fixed, pushed and answered, and their threads
+  resolved. No unresolved thread remains. `da2ce7` posted an `ACK` at 19:02 for the head that the
+  review covers. The push of the third round landed in the same minute, so that `ACK` does not
+  name the current head.
 
 ## Completion Rules
 
