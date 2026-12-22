@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review has no inline thread. F2 to F4 come from the inline threads of review 6464660364 by `da2ce7`, an approval at the head it reviewed. Its body has one more suggestion, for after the merge: point the issue bodies to the specifications in `open/`. It asks for no change in this pull request. F5 comes from the inline thread of review 6465288664 by `coderabbitai[bot]`, and F6 and F7 from its body.
+F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review has no inline thread. F2 to F4 come from the inline threads of review 6464660364 by `da2ce7`, an approval at the head it reviewed. Its body has one more suggestion, for after the merge: point the issue bodies to the specifications in `open/`. It asks for no change in this pull request. F5 comes from the inline thread of review 6465288664 by `coderabbitai[bot]`, and F6 and F7 from its body. F8 comes from the inline thread of review 6465530089 by `coderabbitai[bot]`, and F9 and F10 from its body. F8 and F10 correct the rule added for F5.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -57,6 +57,9 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 | F5 | review-finding:pr-3324-f5 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3324-f6 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
 | F7 | review-finding:pr-3324-f7 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F8 | review-finding:pr-3324-f8 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3324-f9 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F10 | review-finding:pr-3324-f10 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -151,6 +154,45 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-7961435582
 
+### F8 - A bypass mode added next to E5 is not counted
+
+- PR number: 3324
+- Source review ID: 6465530089
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5021576262
+- Concern: The experiment allows another bypass mode as a scenario next to E5. If only that mode works, the rule added for F5 records that no tested bypass works and skips E7.
+- Solution: E7 and E8 use the narrowest tested mode that worked, and the rule applies when no tested mode shows the button.
+- Current-tree verification: Read the E7 and E8 rows and the two paragraphs after the scenario table in the SI-1 specification.
+- Resolution reference: docs(issues): count every tested bypass mode in E7 and E8 of SI-1
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5021704986
+
+### F9 - The plan does not say whether E3 to E8 run when E2 reproduces nothing
+
+- PR number: 3324
+- Source review ID: 6465530089
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6465530089
+- Concern: The scenario table says to stop when E2 does not reproduce the block, T2 is done when the difference is explained, and T3 then runs E3 to E8. AC2 accepts a block that is not reproduced. Both stopping and continuing are allowed.
+- Solution: T2 removes a difference that can be removed and repeats E2. T3 records E3 to E8 as not needed when E2 never reproduced the block.
+- Current-tree verification: Read the T2 and T3 rows of the SI-1 specification.
+- Resolution reference: docs(issues): say in SI-1 what follows an E2 that reproduces nothing
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-7961998100
+
+### F10 - The fallback reads E8 without its E3 condition
+
+- PR number: 3324
+- Source review ID: 6465530089
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6465530089
+- Concern: The E8 row splits 87085 only if E3 shows that it blocks, but the rule added for F5 said that E8 is still read when no bypass works.
+- Solution: The rule reads E8 only if E3 shows that 87085 blocks.
+- Current-tree verification: Read the paragraph after the scenario table in the SI-1 specification.
+- Resolution reference: docs(issues): keep the E3 condition of E8 when no bypass works in SI-1
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-7961998100
+
 ## Processing Log
 
 - 2026-12-22 16:36 UTC - Fixed F1 in a signed commit.
@@ -165,6 +207,10 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - 2026-12-22 17:46 UTC - Pushed them.
 - 2026-12-22 17:46 UTC - Replied to F5 on its thread, and to F6 and F7 in the pull request conversation.
 - 2026-12-22 17:46 UTC - Resolved the thread of F5.
+- 2026-12-22 18:00 UTC - Fixed F8 to F10 in three signed commits.
+- 2026-12-22 18:04 UTC - Pushed the fixes.
+- 2026-12-22 18:04 UTC - Replied to F8 on its thread, and to F9 and F10 in the pull request conversation.
+- 2026-12-22 18:04 UTC - Resolved the thread of F8.
 
 ## Completion Rules
 
