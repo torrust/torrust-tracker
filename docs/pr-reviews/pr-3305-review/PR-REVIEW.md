@@ -42,7 +42,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-All rows come from review 6388660976 by `da2ce7`, an approval of the head `docs(issues): narrow the CodeRabbit audit-record spec to the PR description sentence`. Its body repeats F8 and makes no other request. Review 6358270877 by `claude[bot]` and the comment of `coderabbitai[bot]` (review limit reached) hold no finding and have no row.
+F1 to F10 come from review 6388660976 by `da2ce7`, an approval of the head `docs(issues): narrow the CodeRabbit audit-record spec to the PR description sentence`. Its body repeats F8 and makes no other request. F11 to F15 come from review 6466300708 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 1 of PR 3305`; its body repeats F13, F14 and F15 and makes no other request. Review 6358270877 by `claude[bot]` and the comment of `coderabbitai[bot]` (review limit reached) hold no finding and have no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -56,6 +56,11 @@ All rows come from review 6388660976 by `da2ce7`, an approval of the head `docs(
 | F8 | review-finding:pr-3305-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3305-f9 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | RESOLVED |
 | F10 | review-finding:pr-3305-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3305-f11 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F12 | review-finding:pr-3305-f12 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | OPEN |
+| F13 | review-finding:pr-3305-f13 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F14 | review-finding:pr-3305-f14 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F15 | review-finding:pr-3305-f15 | da2ce7 | Minor | testing | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -189,10 +194,76 @@ All rows come from review 6388660976 by `da2ce7`, an approval of the head `docs(
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5021659773
 
+### F11 - The records differ on what the decision of 2026-12-22 covers
+
+- PR number: 3305
+- Source review ID: 6466300708
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022143767
+- Concern: Item 4 of the decisions says that the maintainer decided the wording and the success rule, but the progress log lists the rule among the author's changes. No comment by the maintainer states the decision.
+- Solution: The rule is part of the decision: the question the maintainer answered in the session chat proposed the new wording, three completed runs with no failure as success, and Option A at the first failure. An appended log entry corrects the entry of 17:51 UTC, and item 4 states the rule and says that the way runs are counted is the author's proposal. No comment by the maintainer is claimed.
+- Current-tree verification: Read item 4 of the Decisions section and the progress-log entry that starts with "Correction of the entry of 17:51 UTC".
+- Resolution reference: `docs(issues): say that the success rule is part of the decision of 2026-12-22`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F12 - Three passes are likely even if the sentence does nothing
+
+- PR number: 3305
+- Source review ID: 6466300708
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022143776
+- Concern: With five flags in 90 records, three runs would often pass without the sentence, so a success is weak evidence.
+- Solution: The rule stays, but a success is recorded as "not flagged in three runs", not as proof, and a later flag that names the audit record reopens the question.
+- Current-tree verification: Read the last item of "How the trial is counted" and AC2.
+- Resolution reference: `docs(issues): define how the trial is counted and remove the sentence when it fails`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F13 - Nothing removes the sentence if the trial fails
+
+- PR number: 3305
+- Source review ID: 6466300708
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022143785
+- Concern: Option A is the process without the sentence, but no task takes it out of `process-pr-review` after a failure or when CodeRabbit is replaced.
+- Solution: The scope, T2 and AC2 remove the sentence at the first failure; the options table and the last risk say that it goes when CodeRabbit does.
+- Current-tree verification: `grep -c 'nothing to remove' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `0`; T2, AC2 and the last risk name the removal.
+- Resolution reference: `docs(issues): define how the trial is counted and remove the sentence when it fails`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F14 - The commit point of T2 leaves out the evidence file and where it is committed
+
+- PR number: 3305
+- Source review ID: 6466300708
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022143794
+- Concern: The row names only the progress log. Evidence committed on the pull request under test would be one more file outside its linked issue and could fail the check.
+- Solution: The row names `manual-verification-evidence.md` and says that it is committed on a branch of this issue, never on the pull request under test.
+- Current-tree verification: Read the T2 row of the Commit Points table.
+- Resolution reference: `docs(issues): name the evidence file and its branch in the commit point of the trial`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F15 - A run and a failed run are not defined the same way everywhere
+
+- PR number: 3305
+- Source review ID: 6466300708
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3305#discussion_r5022143806
+- Concern: The text does not settle whether one pull request can give several runs, whether a linked issue is needed, whether PR 3305 counts, which failure ends the trial, or what to quote for a pass.
+- Solution: "How the trial is counted", below M1, defines a run (at most one for each pull request, with a linked issue, after T1 merges, so PR 3305 does not count), a failure (the check fails and names the audit record) and the evidence of a pass. The scope, T2, AC2 and M1 point to it.
+- Current-tree verification: `grep -c 'How the trial is counted' docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `6`.
+- Resolution reference: `docs(issues): define how the trial is counted and remove the sentence when it fails`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-22 17:56 UTC - Started audit. Claude Code (Opus 5.6). Round 1: review 6388660976, findings F1 to F10, all valid; the fixes are committed and not yet pushed.
 - 2026-12-22 18:01 UTC - Claude Code (Opus 5.6). The round 1 fixes are pushed and the pull request description is edited (F8). Replied on the ten threads, resolved them and recorded the reply URLs. Corrected the verification command of F9, which the installed `grep` rejected.
+- 2026-12-22 18:45 UTC - Claude Code (Opus 5.6). Round 2: review 6466300708, findings F11 to F15, all valid; the fixes are committed and not yet pushed.
 
 ## Completion Rules
 
