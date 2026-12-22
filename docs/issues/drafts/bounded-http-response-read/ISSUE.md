@@ -54,8 +54,8 @@ the maintainers decide whether it becomes an issue; the maintainer decided it do
    present, not the declared length. A short body with a large declared length ends in `Error::EndOfStream` without a
    large allocation. The decoder's peak memory is therefore bounded by the body size, which is what this issue bounds.
    The lockfile has since moved to 0.2.5 (2026-12-22), whose `parse_bytes` is the same as in 0.2.4, so the finding
-   holds for both. Other versions were not checked; a test pins it (T4) so an upgrade cannot change it
-   silently. A test that only
+   holds for both. Other versions were not checked; T4 will add a test that pins it, so an upgrade cannot
+   change it silently. A test that only
    checks the error would not pin it (a decoder that allocated from the declared length would still end in the same
    error), so the test must observe allocation sizes (T4).
 5. **The tracker is not concerned.** The tracker encodes compact peers and decodes them only in tests; the exposure is
@@ -258,7 +258,7 @@ Every commit is GPG-signed and follows Conventional Commits.
 
 - A limit that is too small rejects a legitimate large response (a scrape of many info-hashes). Mitigation: choose Q1
   from the largest legitimate response the tracker can produce, and make the error name the limit.
-- The decoder finding was checked in `serde_bencode` 0.2.4 and 0.2.5 only. Mitigation: T4 pins it with a counting allocator.
+- The decoder finding was checked in `serde_bencode` 0.2.4 and 0.2.5 only. Mitigation: T4 will pin it with a counting allocator.
 - A new diagnostic record changes the client's output contract. Mitigation: Q3 decides it; the README lists it as
   #3207 did.
 
