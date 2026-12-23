@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/closed/3333-3194-specs-recent-bugs-and-chores/ISSUE.md
-last-updated-utc: "2026-12-23 16:42"
+last-updated-utc: "2026-12-23 18:20"
 ---
 
 # Manual Verification Evidence
@@ -110,9 +110,9 @@ Met. The only differences are formatting needed for `linter all`: in #3069 four 
 
 Met for the body file. The same scan on the opened PR #3334 (created 2026-12-22 19:02 UTC, head `05aa2ff01`), run at 2026-12-22 20:21 UTC with `gh-bot api repos/torrust/torrust-tracker/pulls/3334` for the title and body and `git log torrust/develop..HEAD` for the commits, matched nothing; `grep -c '^Related to #'` on the body returned 7.
 
-### V4 - Check the merged result (AC1 to AC3)
+### V4 - Check the merged result (AC1 and the copied bodies of AC3)
 
-- Goal: the merged `develop` holds the specs the acceptance criteria describe.
+- Goal: the merged `develop` holds one folder per issue of AC1, and each spec holds its issue body (AC3). `github-issue`, `spec-path` (AC2) and the "copied, not reviewed" note are not checked here.
 - Status: `DONE`
 
 #### Steps Performed

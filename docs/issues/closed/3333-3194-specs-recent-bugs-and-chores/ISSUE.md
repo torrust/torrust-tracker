@@ -9,7 +9,7 @@ github-issue: 3333
 spec-path: docs/issues/closed/3333-3194-specs-recent-bugs-and-chores/ISSUE.md
 branch: "3333-batch-2-recent-specs"
 related-pr: 3334
-last-updated-utc: "2026-12-23 16:32"
+last-updated-utc: "2026-12-23 18:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -120,7 +120,7 @@ Not applicable (documentation only).
 - [x] Automatic verification completed
 - [x] Manual verification executed and recorded in `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
-- [x] Reviewer validated acceptance criteria
+- [x] Reviewer validated acceptance criteria (da2ce7's [review of PR #3346](https://github.com/torrust/torrust-tracker/pull/3346#pullrequestreview-6484238280): AC1 to AC4 hold)
 
 ### Progress Log
 
