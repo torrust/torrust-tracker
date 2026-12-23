@@ -47,7 +47,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(skills): explain the audit record in the pull request description`; its body summarizes the same four and makes no other request. F5 to F8 come from review 6468743906 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 1 of PR 3340`, and F9 to F12 from review 6469209138 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 2 of PR 3340`; their bodies summarize them and make no other request. F13 comes from review 6469432229 by `coderabbitai[bot]`, whose body only links to it. F14 to F17 come from review 6474968479 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 4 of PR 3340`; its body summarizes them and makes no other request. F18 comes from review 6477591929 by `coderabbitai[bot]`, whose body only links to it. F19 to F22 come from review 6484250672 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 6 of PR 3340`; its body summarizes them and makes no other request. Review 6467994201 by `claude[bot]`, review 6478164518 by `da2ce7` (an approval), and the summary comments of `coderabbitai[bot]` and `greptile-apps[bot]` hold no finding and have no row.
+F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(skills): explain the audit record in the pull request description`; its body summarizes the same four and makes no other request. F5 to F8 come from review 6468743906 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 1 of PR 3340`, and F9 to F12 from review 6469209138 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 2 of PR 3340`; their bodies summarize them and make no other request. F13 comes from review 6469432229 by `coderabbitai[bot]`, whose body only links to it. F14 to F17 come from review 6474968479 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 4 of PR 3340`; its body summarizes them and makes no other request. F18 comes from review 6477591929 by `coderabbitai[bot]`, whose body only links to it. F19 to F22 come from review 6484250672 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 6 of PR 3340`; its body summarizes them and makes no other request. F23 comes from review 6485407687 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 7 of PR 3340`; its body summarizes it and makes no other request. Review 6467994201 by `claude[bot]`, review 6478164518 by `da2ce7` (an approval), review 6483440274 by `coderabbitai[bot]` (only the reply 5035787377 in the thread of F18, which says that the fix addresses the finding and asks for no change), and the summary comments of `coderabbitai[bot]` and `greptile-apps[bot]` hold no finding and have no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -73,6 +73,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 | F20 | review-finding:pr-3340-f20 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F21 | review-finding:pr-3340-f21 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F22 | review-finding:pr-3340-f22 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F23 | review-finding:pr-3340-f23 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -362,6 +363,19 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5036794674
 
+### F23 - The list of reviews without a finding leaves out review 6483440274
+
+- PR number: 3340
+- Source review ID: 6485407687
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5037369544
+- Concern: The review holds only the reply 5035787377 and asks for no change, so it needs no row, but the paragraph does not account for it.
+- Solution: The paragraph that introduces the findings now names the review, with the reason why it has no row.
+- Current-tree verification: `grep -c '^F1 to F4 come from.*review 6483440274 by' docs/pr-reviews/pr-3340-review/PR-REVIEW.md` prints `1`. The pattern is anchored to the start of the paragraph, so it does not count this line.
+- Resolution reference: `docs(pr-reviews): record review round 8 of PR 3340`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-22 21:01 UTC - Claude Code (Opus 5.6). Started audit. Round 1: review 6468313403, findings F1 to F4, all valid; the fixes are committed and not yet pushed.
@@ -378,6 +392,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - 2026-12-23 16:55 UTC - Claude Code (Opus 5.6). Pushed the round 6 fix, replied on the thread of F18, resolved it and recorded the reply URL.
 - 2026-12-23 18:17 UTC - Claude Code (Opus 5.6). Round 7: review 6484250672, findings F19 to F22, all valid. The maintainer asked for this round in the session chat, knowing that it makes the ACKs of the previous head stale. Merged `develop` first, because the version of the skill changed on both sides. The fixes are committed and not yet pushed. The verifications of F17 and F18 were updated, because this round rewrote the text they quoted.
 - 2026-12-23 18:21 UTC - Claude Code (Opus 5.6). Edited the pull request description, pushed the round 7 fixes, replied on the four threads, ran the validator, resolved the threads and recorded the reply URLs.
+- 2026-12-23 20:58 UTC - Claude Code (Opus 5.6). Round 8: review 6485407687, finding F23, valid. A first reply on the thread proposed to leave the fix for the pull request of T2; the maintainer then approved this round in the session chat, knowing that it makes the ACKs of the previous head stale. The fix is committed and not yet pushed.
 
 ## Completion Rules
 
