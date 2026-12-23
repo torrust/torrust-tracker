@@ -56,12 +56,16 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F6 | review-finding:pr-3343-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F7 | review-finding:pr-3343-f7 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3343-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3343-f9 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F10 | review-finding:pr-3343-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 F1 comes from Greptile's review 6476366347 of the first head, `docs(issues): [#3312] record the evidence of group A and start the EPIC row`. Its summary comment repeats it. CodeRabbit reviewed up to `docs(issues): [#3312] record the pull request of group A` and reported no actionable comments.
 
 F2 to F6 come from da2ce7's review 6476853628 of the head `docs(pr-reviews): [#3312] record the review of PR 3343`. The review approved that head and says that none of them needs a push before the merge. The maintainer chose to fix them in this pull request.
 
 F7 and F8 come from da2ce7's review 6478149223 of the head `docs(pr-reviews): [#3312] record the findings and replies of da2ce7's review of PR 3343`, before the rebase. The review approved that head, and neither finding blocks. The maintainer chose to fix them in this pull request.
+
+F9 and F10 come from da2ce7's review 6484246337 of the head `docs(pr-reviews): [#3312] record the overlap with the principle of PR 3300 and its replies`. The review approved that head, and neither finding blocks. The maintainer chose to fix them in this pull request.
 
 ## Finding Details
 
@@ -169,6 +173,32 @@ F7 and F8 come from da2ce7's review 6478149223 of the head `docs(pr-reviews): [#
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5035746192
 
+### F9 - Name the develop commit that the branch stands on
+
+- PR number: 3343
+- Source review ID: 6484246337
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5036457438
+- Concern: The records name `e0535df38` as the base of the rebase, but the branch stands on `a6c2f4374`.
+- Solution: The evidence file and the Solution of F8 name `a6c2f4374`. The two log entries stay as written, and a new entry in each log corrects them. My reply https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5035746192 has the same error: the commit it should name is `a6c2f4374`.
+- Current-tree verification: `git merge-base HEAD torrust/develop` gives `a6c2f4374`. `git diff --quiet e0535df38 a6c2f4374` on `AGENTS.md`, `.claude/skills`, `.claude/agents`, `docs/templates` and `docs/agents` exits 0, so the recorded searches still hold.
+- Resolution reference: docs(issues): [#3312] name the develop commit that the group A branch stands on; docs(pr-reviews): [#3312] correct the base commit in the audit record of PR 3343
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5036858139
+
+### F10 - Say what policy 11 repeats from the principle
+
+- PR number: 3343
+- Source review ID: 6484246337
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5036457462
+- Concern: "Repeats none of these" is too strong: policy 11 says the rule on effort again for a design. The lists also leave out that the maintainer chooses.
+- Solution: The evidence says that policy 11 does not repeat the rules on CI runs, another `ACK` and urgency, applies the one on effort to a design, and adds that the maintainer chooses. The Solution of F8 names that choice too.
+- Current-tree verification: Read the bullet on the principle in section V1 of `docs/issues/open/3312-2003-record-working-rules-in-guidance/manual-verification-evidence.md`, and F8 in `docs/pr-reviews/pr-3343-review/PR-REVIEW.md`.
+- Resolution reference: docs(issues): [#3312] say what policy 11 repeats from the principle; docs(pr-reviews): [#3312] correct the base commit in the audit record of PR 3343
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5036858634
+
 ## Processing Log
 
 - 2026-12-23 09:20 UTC - Started audit with F1. The fix was already pushed, in the commit that records the number of this pull request.
@@ -180,6 +210,9 @@ F7 and F8 come from da2ce7's review 6478149223 of the head `docs(pr-reviews): [#
 - 2026-12-23 16:53 UTC - Updated the pull request description and replied to F7 and F8.
 - 2026-12-23 16:53 UTC - `validate-audit-record.py` exited 0; resolved the threads of F7 and F8.
 - 2026-12-23 18:22 UTC - Correction of the entry of 16:53 UTC: the rebase put the branch on `develop` at `a6c2f4374`, not at `e0535df38`. The Solution of F8 named the same wrong commit and left out what policy 11 adds on effort; both are corrected there.
+- 2026-12-23 18:26 UTC - Pushed the fixes of F9 and F10 from review 6484246337.
+- 2026-12-23 18:26 UTC - Replied to F9 and F10.
+- 2026-12-23 18:26 UTC - `validate-audit-record.py` exited 0; resolved the threads of F9 and F10.
 
 ## Completion Rules
 
