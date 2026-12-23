@@ -74,7 +74,8 @@ If a vulnerability **does** affect us (rare — the runtime is distroless):
    use `docs/security/vulnerability-remediation.md`.
 2. Create the `docs/security/analysis/affecting/` directory if it does not exist, then create a
    file there using [docs/templates/SECURITY-ANALYSIS.md](../../../docs/templates/SECURITY-ANALYSIS.md).
-3. Open a GitHub issue with the `security` and `bug` labels.
+3. Open a GitHub issue with the issue type `Bug` and the `Security` label, as
+   [create-issue](../create-issue/SKILL.md#create-the-issue) describes.
 4. Notify maintainers — these are high priority.
 
 ## Review Cadence
