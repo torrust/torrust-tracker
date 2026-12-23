@@ -9,7 +9,7 @@ github-issue: 3326
 spec-path: docs/issues/closed/3326-rustls-deprecated-apis/ISSUE.md
 branch: "3326-rustls-deprecated-apis"
 related-pr: 3327
-last-updated-utc: "2026-12-23 16:24"
+last-updated-utc: "2026-12-23 16:36"
 semantic-links:
   skill-links:
     - create-issue
@@ -190,16 +190,19 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-23 16:24 UTC - Claude Code (Claude Sonnet 5.6) - Pull request #3327 was merged on 2026-12-23 and
   closed the issue. Ticked the acceptance criteria from the Acceptance Verification table and the
   evidence file, and moved the spec to `docs/issues/closed/`.
+- 2026-12-23 16:36 UTC - Claude Code (Claude Sonnet 5.6) - Correction to the entry that records the archive: the
+  author of the work leaves the acceptance criteria unticked (`docs/templates/ISSUE.md`), so they
+  are unticked again. Their evidence stays in [Acceptance Verification](#acceptance-verification).
 
 ## Acceptance Criteria
 
-- [x] AC1: No first-party code calls a deprecated `rustls` API.
-- [x] AC2: `Cargo.lock` has the latest `rustls` 0.23 release.
-- [x] AC3: No first-party manifest enables the `ring` feature of `rustls` or `tokio-rustls`.
-- [x] `linter all` exits with code `0`
-- [x] Relevant tests pass
-- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] AC1: No first-party code calls a deprecated `rustls` API.
+- [ ] AC2: `Cargo.lock` has the latest `rustls` 0.23 release.
+- [ ] AC3: No first-party manifest enables the `ring` feature of `rustls` or `tokio-rustls`.
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
