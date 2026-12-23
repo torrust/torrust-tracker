@@ -75,10 +75,10 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 | F18 | review-finding:pr-3309-f18 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3309-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F20 | review-finding:pr-3309-f20 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
-| F21 | review-finding:pr-3309-f21 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F22 | review-finding:pr-3309-f22 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F23 | review-finding:pr-3309-f23 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F24 | review-finding:pr-3309-f24 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F21 | review-finding:pr-3309-f21 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F22 | review-finding:pr-3309-f22 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F23 | review-finding:pr-3309-f23 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F24 | review-finding:pr-3309-f24 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F25 | review-finding:pr-3309-f25 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
 | F26 | review-finding:pr-3309-f26 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F27 | review-finding:pr-3309-f27 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
@@ -356,7 +356,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: V3 rerun on 2026-12-23: red in 30 of 30 runs, alone and as the module; record in `evidence/red-proof-without-lock.txt`.
 - Resolution reference: docs(issues): [#3303] date the dependency versions and repeat the red proof
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5030121461
 
 ### F22 - The record leaves out review 6467650217
 
@@ -369,7 +369,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: Read the rows F25 to F27 and the Processing Log.
 - Resolution reference: docs(pr-reviews): [#3303] record review 6475440888 of PR 3309
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5030121978
 
 ### F23 - The EPIC row still calls the cause likely
 
@@ -382,7 +382,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: Read the order 14 row of the EPIC.
 - Resolution reference: docs(issues): [#3303] date the dependency versions and repeat the red proof
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5030122548
 
 ### F24 - V5 does not say which lock each caller holds
 
@@ -395,7 +395,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: Read V5 of the evidence file.
 - Resolution reference: docs(issues): [#3303] date the dependency versions and repeat the red proof
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5030123096
 
 ### F25 - The sub-issue link check is missing from AC1 of the EPIC
 
@@ -406,9 +406,9 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Concern: AC1 of the EPIC was marked done without a link check for order 14.
 - Solution: No change in this pull request: `develop` set AC1 to TODO until #3303 is linked.
 - Current-tree verification: Read the AC1 row of the EPIC after the rebase.
-- Resolution reference: N/A
+- Resolution reference: docs(pr-reviews): [#3303] record review 6475440888 of PR 3309
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#issuecomment-7986447189
 
 ### F26 - The specification status is still planned
 
@@ -421,7 +421,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: Read the frontmatter of `ISSUE.md`.
 - Resolution reference: docs(issues): [#3303] date the dependency versions and repeat the red proof
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#issuecomment-7986447189
 
 ### F27 - The out-of-scope check flags the audit record
 
@@ -432,9 +432,9 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Concern: A pre-merge check asks to remove this audit record from the pull request.
 - Solution: No change: the review process of the repository keeps the record in the pull request it audits.
 - Current-tree verification: Read the `process-pr-review` skill.
-- Resolution reference: N/A
+- Resolution reference: docs(pr-reviews): [#3303] record review 6475440888 of PR 3309
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#issuecomment-7986447189
 
 ## Processing Log
 
@@ -455,6 +455,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - 2026-12-22 19:54 UTC - Review 6467341080 (`da2ce7`, approved): four documentation findings, F17 to F20, all valid. The maintainer decided in this session to fix them before the merge.
 - 2026-12-22 19:58 UTC - Pushed the fixes for review 6467341080, replied on the four threads and resolved them.
 - 2026-12-23 08:58 UTC - Review 6475440888 (`da2ce7`, approved) and the body of CodeRabbit review 6467650217: F21 to F27. The maintainer decided in this session to fix the findings before the merge.
+- 2026-12-23 09:01 UTC - Pushed the fixes, replied on the four threads of review 6475440888, resolved them, and answered the body of review 6467650217 in one comment.
 
 ## Completion Rules
 
