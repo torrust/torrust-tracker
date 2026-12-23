@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: in-progress
 priority: p2
 epic: 2003
 github-issue: 3312
 spec-path: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
-branch: "3312-record-working-rules-in-guidance-spec"
-related-pr: 3313
-last-updated-utc: "2026-12-23 08:11"
+branch: "3312-working-rules-agents-md"
+related-pr: 3343
+last-updated-utc: "2026-12-23 18:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -57,12 +57,14 @@ Write 14 working rules into the document that owns each of them, so that every c
 
 AI agents keep notes outside Git about how to work on this repository. `AGENTS.md` policy 7 says that such state is not a source of truth. On 2026-12-16 the notes of one agent product (Claude Code) on one workstation were compared with `develop` at `80e90485c`. Most of them repeated guidance that the repository already has, or were out of date. The 14 rules below are still valid, and the repository does not state them, states them only in part, or says something different.
 
-The maintainer approved the list of 14 rules and their target documents on 2026-12-16, in the session chat. He approved this specification, with the proposed wording, later that day (12:28 UTC) in the same session. That approval does not cover the changes made after it, which answer review findings on #3313: the branch form and the pull request body in B2, and the changes that the progress log lists from 2026-12-22 on. He approved those later changes in the session chat on 2026-12-23, in two steps:
+The maintainer approved the list of 14 rules and their target documents on 2026-12-16, in the session chat. He approved this specification, with the proposed wording, later that day (12:28 UTC) in the same session. That approval does not cover the changes made after it, which answer review findings on #3313: the branch form and the pull request body in B2, and the changes that the progress log lists from 2026-12-22 on. He approved those later changes in the session chat on 2026-12-23, in four steps:
 
-- 07:04 UTC: the changes to B1, B2 (with the text of 2026-12-16 12:44 UTC), B3, B4, B6 and C4.
-- Recorded at 08:11 UTC: the move of the body check of C3 to step 6, the date of a decision in B6, the present wording of AC1, AC2, M1 and M2, and the `ci` commit for the label file.
+- 07:04 UTC, recorded at 07:05 UTC: the changes to B1, B2 (with the text of 2026-12-16 12:44 UTC), B3, B4, B6 and C4.
+- 08:08 UTC, recorded at 08:11 UTC: the move of the body check of C3 to step 6, the date of a decision in B6, the present wording of AC1, AC2, M1 and M2, and the `ci` commit for the label file.
+- 10:27 UTC, recorded at 10:28 UTC: a new wording of A1, A2 and A3, which answers three findings of da2ce7's review of #3343.
+- 16:46 UTC, recorded at 16:46 UTC: the present wording of A1, A2 and A3, which replaces that of 10:27 UTC. It answers da2ce7's second review of #3343, after #3300 added a principle on the same subject.
 
-The remaining changes made after review correct facts and references.
+The four times of approval come from the log of the session, which is not in the repository. The remaining changes made after review correct facts and references, and add #3263, #2969 and #2978 to Out of Scope.
 
 The draft `2003-mine-ai-agent-memories` does the same work for two other stores of notes (GitHub Copilot Memory and VS Code Copilot Chat) and leaves other agent products to a follow-up. This issue is that follow-up for one store. It does not change that draft.
 
@@ -76,16 +78,16 @@ The wording is a proposal. The implementation reads each passage again and may a
 
 | ID | Rule | Today | Proposed text |
 | -- | ---- | ----- | ------------- |
-| A1 | Bugs and security fixes first | Not in `AGENTS.md`. The first sentence is already a decision of the maintainer "for all scheduling" (2026-11-23), recorded in EPIC #2003 under "No order of work is fixed ahead, and bugs go first". The second sentence is new. | "**Bugs and security fixes first**: when you order work, including the sub-issues of an EPIC, a bug or a security fix goes before features and refactors. Other implementation that would overlap it waits until it is merged." |
-| A2 | Effort alone does not decide a design | Not stated | "**The right design over the quick one**: recommend the option that leaves the repository in the best state. When effort is the only reason to recommend a smaller one, say so and let the maintainer choose. Split a large design into an EPIC with small pull requests instead of shrinking it." |
-| A3 | The proper way over a fast merge | Not stated | Added to A2: "Another CI run or a second `ACK` is not a reason to leave out a commit that belongs in the pull request. The exception is an urgent pull request, such as a security fix." |
+| A1 | Bugs and security fixes first | Not in `AGENTS.md`. The first sentence is already a decision of the maintainer "for all scheduling" (2026-11-23), recorded in EPIC #2003 under "No order of work is fixed ahead, and bugs go first". The second sentence is new. | "**Bugs and security fixes first**: when you order work, including the sub-issues of an EPIC, a bug or a security fix goes before features and refactors. Other implementation that would touch the same files waits until the fix is merged. When a known bug concerns those files and no fix is in progress, or the overlap is unclear, ask the maintainer." |
+| A2 | Effort alone does not decide a design | Stated in part: #3300 (merged on 2026-12-23) added "Choose the right option before the fast one" to the Collaboration Principles. It does not say how to measure a design, or to split a large one. | "**The right design over the quick one**: the Collaboration Principles above say to choose the right option before the fast one. For a design, the right option is the one that leaves the repository in the best state by the Development Principles below. When effort is the only argument for a smaller design, recommend the better one, say so, and let the maintainer choose. Split a large design into an EPIC with small pull requests instead of shrinking it." |
+| A3 | The proper way over a fast merge | Stated since #3300: the same principle says that another CI run or another `ACK` is not a reason to defer work, and what an urgent change must record. | The principle holds the rule and is not repeated. Added to A2: "Tell the maintainer when a push makes an `ACK` stale." |
 
 #### Group B: issues and specifications
 
 | ID | Rule | Today | Change |
 | -- | ---- | ----- | ------ |
 | B1 | A spec-only pull request is merged before the implementation starts, except for a really simple task. The same holds for a new phase or a changed decision in a merged specification. | `create-issue` calls it "recommended" for "complex or high-impact issues" and "Optional Step 6". `docs/templates/ISSUE.md` repeats "Optional". | Make it the default in the Workflow Overview, in "Decide the Spec-Only PR and Name the Branch", in Step 6 and in the template checkpoint. Name the exception and who decides it: the maintainer agrees that the task is really simple, in the step where `create-issue` already decides the spec-only pull request with the maintainer, and the progress log records it. For a merged specification, say in "Plan The Work" and in the paragraph about ADRs that emerge during implementation which changes need a spec-only pull request first: a new phase, and a change to the scope, to an acceptance criterion or to a recorded decision. A clarification that changes none of these, a link to a new ADR, progress and evidence may go in the implementation pull request. |
-| B2 | A merged draft specification may stay in `docs/issues/drafts/` without a GitHub issue. | `create-issue` goes from the approved draft to "Create GitHub issue". | Say that the issue is created, and the specification moved to `open/`, only when the maintainer decides to schedule the work. Say how its pull request is made without an issue: the branch uses a form that `AGENTS.md` gives for work without an issue, with the `-spec` suffix: `chore/{epic-issue-number}-{short-description}-spec` when the draft has a parent EPIC, and otherwise `chore/{short-description}-spec`. A leading number stays reserved for the number of the issue itself, so the branch rules do not change; the body says that no GitHub issue exists yet, and says `Related to #N` only for the parent EPIC or another related issue. |
+| B2 | A merged draft specification may stay in `docs/issues/drafts/` without a GitHub issue. | `create-issue` goes from the approved draft to "Create GitHub issue". | In `create-issue`, say that the issue is created, and the specification moved to `open/`, only when the maintainer decides to schedule the work. Say how its pull request is made without an issue: the branch uses a form that `AGENTS.md` gives for work without an issue, with the `-spec` suffix: `chore/{epic-issue-number}-{short-description}-spec` when the draft has a parent EPIC, and otherwise `chore/{short-description}-spec`. A leading number stays reserved for the number of the issue itself, so the branch rules do not change; the body says that no GitHub issue exists yet, and says `Related to #N` only for the parent EPIC or another related issue. |
 | B3 | Classify an issue with the GitHub issue type, not with a label. | `create-issue` has a "Label" column, and its command passes `--label`. | Replace the column and the option with the issue type. Say what to do when the account cannot set it (task T2). `catalog-security-vulnerabilities` ("Open a GitHub issue with the `security` and `bug` labels") and `triage-github-security-findings` ("Apply `Security` and the appropriate issue-type and priority labels") follow the same rule: the type `Bug` or `Task` replaces the type label. The `Security` label and the priority labels stay, because no issue type replaces them. The `EPIC` label stays too, because the organization offers only the types `Task`, `Bug` and `Feature`. `.github/labels.json` does not list it, and the label workflow applies that file with `delete-other-labels: true`, so add `EPIC` to the file. |
 | B4 | The last implementation pull request of an issue carries `Closes #N`. A known gap that is recorded as a follow-up does not hold the keyword back. | `open-pull-request` says "only use `Closes`/`Fixes`/`Resolves` when the PR fully resolves the issue" and does not cover a gap that moved to a follow-up. | Amend that sentence, and the one that refers to it after the diff check, so that a pull request also resolves the issue when each known gap is recorded as a follow-up. Say where: in a specification that is updated, in a new draft, or in an issue created with its open specification, and not only in a GitHub comment or issue body (EPIC #2003, "The specifications in git are the source of truth", 2026-12-02). |
 | B5 | A progress log is append-only. A wrong entry is corrected by a new dated entry. | Stated for the Processing Log of a review audit only. | Add the rule to the Progress Log section of `docs/templates/ISSUE.md` and `docs/templates/EPIC.md`. |
@@ -145,7 +147,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | -- | ------ | ---- | ----------------------- |
-| T1 | TODO | Group A | A1 to A3 in `AGENTS.md`, as two policies. First pull request. |
+| T1 | DONE | Group A | A1 to A3 in `AGENTS.md`, as two policies. First pull request. |
 | T2 | TODO | Find out how an issue type is set | Which types the organization offers, the `gh` command or REST field that sets one, and whether an account without triage access can set it. Recorded in the evidence file. |
 | T3 | TODO | Group B | B1 to B6. Second pull request. B3 uses the result of T2. |
 | T4 | TODO | Group C | C1 to C5, and D6 in the specification of #2982. Third pull request. |
@@ -169,7 +171,7 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - [x] Folder-style spec drafted in `docs/issues/drafts/2003-record-working-rules-in-guidance/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -190,6 +192,12 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - 2026-12-23 07:05 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The maintainer approved the changes made after 2026-12-16 to B1, B2, B3, B4, B6 and C4 in the session chat, by choosing "Approve all" for a list of them. The list included the changes that follow da2ce7's second review of #3313: B3 adds the `EPIC` label to `.github/labels.json`; B6 gives a decision taken in a session the time of `date -u`, and an event the time that Git, the command output or GitHub gives. Also after that review: the "Today" cells of B6 and C3 corrected, a draft added to Coordination, and AC1 and M1 reworded.
 - 2026-12-23 07:20 UTC - AI assistant (Claude Code, Claude Opus 5.6) - AC1 and M1 reworded again after CodeRabbit's review of #3313: B1 is stated in several passages of `create-issue`, and a supporting file does not state a rule. No rule changed.
 - 2026-12-23 08:11 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Correction of the entry of 07:05 UTC: the list that the maintainer approved at 07:04 UTC on 2026-12-23 covered every change to B1, B2, B3, B4, B6 and C4 since his approval of 2026-12-16 12:28 UTC, also the branch form and the pull request body that B2 got at 12:44 UTC that day. It did not name C3, AC1, AC2, M1 or M2. After da2ce7's third review of #3313, the maintainer approved those in the session chat, by choosing "Approve and fix" for a list of them, with two new changes: B6 names the date of a decision that is recorded on another day, and the label file gets a `ci` commit.
+- 2026-12-23 09:03 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Correction of the entry of 08:11 UTC: the list approved at 08:08 UTC held three changes that were new in that push, not two: also the wording of AC1 without a count. Background names the source of both approval times and the change to Out of Scope, and B2 names the document it changes. These answer the four nits of da2ce7's last review of #3313; no rule changed.
+- 2026-12-23 09:05 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The spec-only pull request #3313 was merged on 2026-12-23 at 09:00 UTC. Implemented T1: policies 10 (A1) and 11 (A2, A3) in `AGENTS.md`, with the proposed wording. M1 is done for group A, and `manual-verification-evidence.md` records it.
+- 2026-12-23 09:11 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Opened pull request #3343 for group A, the first of the three implementation pull requests.
+- 2026-12-23 10:28 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The maintainer approved in the session chat (2026-12-23 10:27 UTC, after da2ce7's review 6476853628 of #3343) a new wording of A1 (what overlaps, and when to ask), A2 (what the best state is measured by) and A3 (tell the maintainer about a stale `ACK`, and what an urgent pull request may do). He chose to change it in #3343 and not in a later pull request.
+- 2026-12-23 16:46 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Pull request #3300 added "Choose the right option before the fast one" to the Collaboration Principles of `AGENTS.md` on 2026-12-23 at 10:39 UTC. The maintainer decided in the session chat (16:46 UTC, after da2ce7's review 6478149223 of #3343) that this principle stays as it is, and that policy 11 points to it and keeps only what it adds. He also approved that A1 asks the maintainer only when a known bug concerns the files. Rebased the branch onto `develop` at `e0535df38`.
+- 2026-12-23 18:20 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Correction of the entry of 16:46 UTC: the rebase put the branch on `develop` at `a6c2f4374` (the merge of #3338), not at `e0535df38` (the merge of #3300). The evidence file named the same wrong commit and is corrected. `git diff --quiet e0535df38 a6c2f4374` on `AGENTS.md`, `.claude/skills`, `.claude/agents`, `docs/templates` and `docs/agents` exits 0, so the recorded searches still hold.
 
 ## Acceptance Criteria
 
@@ -215,7 +223,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1 | Find each rule from its document | For each ID, open the target document and read the passage and the passages around it | The rule is stated as AC1 says, and nothing near it says the opposite | TODO | `manual-verification-evidence.md` section V1 |
+| M1 | Find each rule from its document | For each ID, open the target document and read the passage and the passages around it | The rule is stated as AC1 says, and nothing near it says the opposite | IN_PROGRESS | `manual-verification-evidence.md` section V1 |
 | M2 | Run the `ACK` check of C4 | Run the documented command on a merged pull request that has an `ACK` in a comment, and on one that has an `ACK` in a review body | It lists each `ACK` with its author and commit, from both places | TODO | `manual-verification-evidence.md` section V2 |
 
 ### Acceptance Verification
