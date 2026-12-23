@@ -47,6 +47,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 ## Findings
 
 F1 and F2 come from the inline threads of review 6483119723 by `greptile-apps[bot]`, and F3 and F4 from the body of review 6483201416 by `coderabbitai[bot]`.
+F5 to F8 come from the inline threads of review 6484232661 by `da2ce7`, which requested changes, and F9 to F11 from its body.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -54,6 +55,13 @@ F1 and F2 come from the inline threads of review 6483119723 by `greptile-apps[bo
 | F2 | review-finding:pr-3344-f2 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 | F3 | review-finding:pr-3344-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F4 | review-finding:pr-3344-f4 | coderabbitai[bot] | Minor | documentation | RE_RAISE_OF:F2 | FIXED | NON_RESOLVABLE |
+| F5 | review-finding:pr-3344-f5 | da2ce7 | Major | documentation | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3344-f6 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3344-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3344-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F9 | review-finding:pr-3344-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F10 | review-finding:pr-3344-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F11 | review-finding:pr-3344-f11 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -109,10 +117,103 @@ F1 and F2 come from the inline threads of review 6483119723 by `greptile-apps[bo
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3344#issuecomment-8000764847
 
+### F5 - The description says the acceptance criteria are ticked
+
+- PR number: 3344
+- Source review ID: 6484232661
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3344#discussion_r5036446081
+- Concern: The description said the criteria were ticked, and at that head they were not.
+- Solution: The description says they are left unticked for a reviewer.
+- Current-tree verification: Read the description on GitHub and the criteria in the spec: they agree.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3344#discussion_r5036830259
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3344#discussion_r5036830259
+
+### F6 - The description puts a closing keyword before the issue reference
+
+- PR number: 3344
+- Source review ID: 6484232661
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3344#discussion_r5036446098
+- Concern: The first line matched the closing-keyword pattern, in a pull request that must not close the issue.
+- Solution: The line is reworded.
+- Current-tree verification: Read the first line of the description on GitHub.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3344#discussion_r5036830657
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3344#discussion_r5036830657
+
+### F7 - The quoted words confirm the merge, not the follow-up
+
+- PR number: 3344
+- Source review ID: 6484232661
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3344#discussion_r5036446109
+- Concern: The approval field of the audit of #3327 quoted words that report the merge.
+- Solution: The field quotes the question and the answer of the maintainer that approves the follow-up.
+- Current-tree verification: Read the Ownership section of the audit of #3327.
+- Resolution reference: docs(pr-reviews): [#3326] record the maintainer's approval of the F22 follow-up in his words
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3344#discussion_r5036831075
+
+### F8 - The evidence entry does not lead to the review it describes
+
+- PR number: 3344
+- Source review ID: 6484232661
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3344#discussion_r5036446122
+- Concern: The entry did not name the review of its finding, and the progress log did not mention the change.
+- Solution: The entry names the review and the finding, and the progress log records the change.
+- Current-tree verification: Read the last entries of the evidence file and of the progress log.
+- Resolution reference: docs(issues): [#3326] name the review behind the last change of the TLS probe script
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3344#discussion_r5036831414
+
+### F9 - The spec still says that the Dependabot pull request is to be closed
+
+- PR number: 3344
+- Source review ID: 6484232661
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3344#pullrequestreview-6484232661
+- Concern: The reference said that #3280 was to be closed once this landed.
+- Solution: It says that it has been closed.
+- Current-tree verification: Read the References section; #3280 is closed on GitHub.
+- Resolution reference: docs(issues): [#3326] state the outcome in the archived spec and that the Dependabot PR is closed
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3344#issuecomment-8003898843
+
+### F10 - The description leaves out the audit record and part of the validation
+
+- PR number: 3344
+- Source review ID: 6484232661
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3344#pullrequestreview-6484232661
+- Concern: The description did not name the audit record of this pull request, the issue state or the search for the old path.
+- Solution: The description names them.
+- Current-tree verification: Read the description on GitHub.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3344#issuecomment-8003898843
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3344#issuecomment-8003898843
+
+### F11 - State the outcome under Goal
+
+- PR number: 3344
+- Source review ID: 6484232661
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3344#pullrequestreview-6484232661
+- Concern: The Background describes the earlier state in the present tense.
+- Solution: A sentence under Goal states the outcome.
+- Current-tree verification: Read the Goal section of the spec.
+- Resolution reference: docs(issues): [#3326] state the outcome in the archived spec and that the Dependabot PR is closed
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3344#issuecomment-8003898843
+
 ## Processing Log
 
 - 2026-12-23 16:44 UTC - Recorded reviews 6483119723 and 6483201416: F1 to F4 fixed, pushed and answered. The threads of
   F1 and F2 were resolved after the replies.
+- 2026-12-23 18:24 UTC - Recorded review 6484232661: F5 to F11 fixed, pushed and answered, and the threads of F5 to F8
+  resolved. The maintainer approved the push although their `ACK` named the earlier head.
 
 ## Completion Rules
 
