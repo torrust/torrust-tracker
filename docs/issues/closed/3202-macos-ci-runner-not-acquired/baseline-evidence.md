@@ -1,4 +1,6 @@
 ---
+spec-path: docs/issues/closed/3202-macos-ci-runner-not-acquired/baseline-evidence.md
+last-updated-utc: "2026-12-23 17:56"
 semantic-links:
   skill-links:
     - create-issue
