@@ -9,7 +9,7 @@ github-issue: 3318
 spec-path: docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md
 branch: "3318-accept-infeasible-bug-evidence-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 20:13"
+last-updated-utc: "2026-12-23 07:10"
 semantic-links:
   skill-links:
     - create-issue
@@ -147,15 +147,41 @@ The draft asked the maintainer five questions. He approved the proposed answers 
 
 The approval above covers the draft as it was at 13:31 UTC on 2026-12-22. Reviews of pull request #3320 then changed the rule. D2 and D5 point to points 8 and 5, whose text is no longer the approved text.
 
-Changed in answer to review findings and **confirmed by the maintainer** on 2026-12-22, in the session that works on this pull request (he chose the quoted option for each question asked):
+The maintainer decided the points below in the session that works on this pull request. Each entry quotes the question he was asked and the option he chose, with the description that option carried, because the session is not a tracked record.
 
-- **D6. Who accepts** ("A person, also for own fix"). The acceptance is a decision by a person; an account that an agent operates only records it; a maintainer may accept a limitation of a fix that they wrote or directed (point 3).
-- **D7. Which rows, and `FAILED` against `BLOCKED`** ("By what was observed"). The rule and its completion gate cover a bug's reproduction and recheck rows only; `FAILED` is a result that contradicts the expected one and `BLOCKED` is a result that could not be observed, including an intermittent bug that bounded attempts never showed (points 1 and 5). This also confirms what the first review round added to point 5: a `TODO`, `IN_PROGRESS` or `FAILED` row blocks completion, and a `FAILED` row cannot be accepted.
-- **D8. One acceptance and the EPIC template** ("Yes to both"). One acceptance may name both rows; the recheck after an infeasible reproduction is `DONE` when the original steps can be run safely on the fixed artifact; `docs/templates/EPIC.md` is in scope only when pull request #3316 merged first (points 1 and 3, and the relation section).
+Asked on 2026-12-22:
 
-Changed in answer to a review finding and **not confirmed by the maintainer** yet:
+- **D6. Who accepts** (point 3).
+  - Question: "da2ce7 asks the 3318 spec to define who may accept a limitation, because the repo's maintainer list includes the bot account. What should the rule say?"
+  - Answer: "A person, also for own fix": "The acceptance is a decision by a human maintainer; a comment from an account an agent operates only records it. A maintainer may accept a limitation on a fix they directed, since you often are the only maintainer available."
+- **D7. Which rows, and `FAILED` against `BLOCKED`** (points 1 and 5).
+  - Question: "da2ce7 asks which BLOCKED rows the acceptance covers and how FAILED differs from BLOCKED (a 'Trigger only' run also ran; an intermittent bug that never shows has no outcome). Which rule?"
+  - Answer: "By what was observed": "FAILED = the run showed a result that contradicts the expected one; BLOCKED = the result could not be observed, including an intermittent bug that bounded attempts never showed (outcome Infeasible). The acceptance and the completion gate apply only to a bug's reproduction and recheck rows; other rows keep today's template text."
+- **D8. One acceptance, the recheck, and the EPIC template** (points 1 and 3, and the relation section). The recheck part is replaced by D9 and the EPIC part is widened by D11.
+  - Question: "Two smaller points from da2ce7 on the 3318 spec: may one acceptance cover both the reproduction and the recheck, and may docs/templates/EPIC.md change if PR 3316 merges first (its text would block an EPIC criterion)?"
+  - Answer: "Yes to both": "One acceptance may name both rows when it says so and the reason is the same; the recheck is DONE when the original steps can run safely on the fixed artifact. EPIC.md is in scope only in the case that 3316 merged first."
 
-- Point 1 and point 8 keep the reproduction outcome apart from the row status: a recheck that cannot be run does not change the outcome, and a **Trigger only** outcome stays **Trigger only** with a `BLOCKED` row (first review round, commit `docs(issues): [#3318] keep the reproduction outcome apart from the row status`).
+Asked on 2026-12-23:
+
+- **D9. When the recheck is `DONE`** (point 1).
+  - Question: "PR 3320, da2ce7's second review (approved, 7 non-blocking findings): after an infeasible or 'Trigger only' reproduction, when is the final recheck DONE? Today's text says DONE if the original steps run safely on the fixed artifact, which would also mark DONE a rerun that cannot tell fixed from broken."
+  - Answer: "Only if it shows a difference": "DONE only if the original commands run safely on the fixed artifact and show a result the broken artifact would not have shown; otherwise BLOCKED, and one acceptance may name both rows. Issue 2853 still passes. This changes decision D8."
+- **D10. A reproduction that does not show the bug** (points 5 and 6).
+  - Question: "PR 3320: a reproduction that runs to the end and shows correct behaviour (the bug did not appear). Should the spec say it is never FAILED (so BLOCKED, acceptable), and add 'the bug did not appear in the recorded attempts and the author knows no way to make it appear' as an example of a valid reason?"
+  - Answer: "Yes to both": "A reproduction that does not show the bug is not FAILED; it is BLOCKED with outcome Infeasible. The intermittent case is named among the valid reasons, so it does not read as 'effort alone'."
+- **D11. How far the EPIC template may change** (the relation section and AC10).
+  - Question: "PR 3320: if PR 3316 merges first, da2ce7 found more blocking sentences in it than the spec lists (EPIC criterion and outcome table, issue template note, commit-changes). How far may the implementation change docs/templates/EPIC.md in that case?"
+  - Answer: "Whatever AC10 needs": "In that case only, the EPIC template may change wherever a sentence or outcome list from PR 3316 would keep a bug with an accepted limitation from completing. The sentence list in the spec becomes examples, not a complete list."
+- **D12. Outcome and row status are separate records** (points 1 and 8; first review round, commit `docs(issues): [#3318] keep the reproduction outcome apart from the row status`).
+  - Question: "PR 3320: the spec still lists one change as not confirmed by you: the reproduction outcome (Reproduced / Trigger only / Infeasible) is a separate record from the row status, so a blocked recheck does not change a 'Reproduced' outcome. Do you confirm it?"
+  - Answer: "Confirm": "Outcome and row status stay separate records; the spec moves this to the confirmed list."
+
+Changed in answer to a review finding and **not put to the maintainer as a question of its own**:
+
+- The first review round added to point 5 that a `TODO`, `IN_PROGRESS` or `FAILED` row blocks completion and that a `FAILED` row cannot be accepted. D7 and D10 rest on it, but no question asked it directly.
+- The last item of point 4 records "the result that could not be observed" where the approved draft said "the step that was not run". It follows the wording of D7.
+- Point 3 points to policy 9 of `AGENTS.md` for a decision given in a session, and says the author does not ask again before the completion commit when one acceptance named both rows.
+- The manual scenario M5 (an intermittent bug that never appears) was added for D9 and D10.
 
 ## Architectural Decisions
 
@@ -225,6 +251,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - 2026-12-22 13:45 UTC - Claude Code (Claude Fable 5.2) - Correction of the 13:20 entry: it names the head of pull request #3316 by a commit id of that pull request's branch, which a rebase can remove. The state meant is the one read on 2026-12-22 13:20 UTC, when that pull request had one commit, `docs: record approved non-applicability for manual verification`. The entry is kept as written because this log is append-only. This entry is part of the four commits that change this specification for the four findings of the first review of pull request #3320.
 - 2026-12-22 20:05 UTC - Claude Code (Claude Fable 5.2) - The 13:20 entry was edited in place, as an exception to the append-only rule that the maintainer decided on 2026-12-22 in the session that works on this pull request (asked "Rewrite that entry, or keep it with the dated correction?", he chose "Rewrite the entry"). The edit replaces the commit id of the pull request #3316 branch, which the entry gave as that pull request's head, with "one commit" and the commit subject. Nothing else in the entry changed. The 13:45 entry describes the entry as it was before this edit.
 - 2026-12-22 20:13 UTC - Claude Code (Claude Fable 5.2) - Changed the rule for the review of da2ce7 on pull request #3320 (eight findings) after the maintainer answered four questions in the session; the answers and what is still unconfirmed are in "Changes after the approval of the draft". One commit per finding, from `docs(issues): [#3318] say what the recheck becomes after an infeasible reproduction` to this one.
+- 2026-12-23 07:10 UTC - Claude Code (Claude Fable 5.2) - Changed the rule for the second review of da2ce7 on pull request #3320 (seven findings) after the maintainer answered four more questions in the session (D9 to D12). "Changes after the approval of the draft" now quotes every question and the chosen answer, and lists what was not asked as a question of its own.
 
 ## Acceptance Criteria
 
