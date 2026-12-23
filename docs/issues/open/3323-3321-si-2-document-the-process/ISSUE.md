@@ -9,7 +9,7 @@ github-issue: 3323
 spec-path: docs/issues/open/3323-3321-si-2-document-the-process/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-23 07:10"
+last-updated-utc: "2026-12-23 09:06"
 semantic-links:
   skill-links:
     - create-issue
@@ -108,7 +108,7 @@ How the reporter objects (maintainer decisions, 2026-12-22 and 2026-12-23, in th
 
 The rule without the reporter's agreement covers only reports received after the published document states it (maintainer decision, 2026-12-22, in the authoring session). The rule starts with the merge of the pull request of T3, and the date of a report is the intake date in its private case record (maintainer decision, 2026-12-23, in the authoring session). For a report with an intake date on that day or earlier the reporter's agreement stays required, because the reporter relied on the published text.
 
-The reporter's part after a release (maintainer decision, 2026-12-23, in the authoring session): an advisory published after the fix is released, the usual path, does not need the reporter's agreement either. The reporter is told the date beforehand where practical. This covers the same reports as the rule above. T3 writes the confidentiality boundary this way, and brings the step of the document on release and disclosure, which speaks of "the agreed moment" and of coordinating the date with the reporter, in line with it.
+The reporter's part after a release (maintainer decision, 2026-12-23, in the authoring session): an advisory published after the fix is released, the usual path, does not need the reporter's agreement either. The reporter is told the date beforehand where practical. This covers the same reports as the rule above. T3 writes the confidentiality boundary this way, and changes the sentence on coordinating the date with the reporter, in the step of the document on release and disclosure, for an advisory after a release. "The agreed moment" in that step belongs to the public pull request for a low-severity hardening gap, which keeps the reporter's agreement, so T3 keeps it, and the new text of the boundary keeps the agreement for that path.
 
 ## Architectural Decisions
 
@@ -187,6 +187,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-23 07:08 UTC - Claude Code (Claude Fable 5.2) - Processed the fifth review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-23, given in the authoring session, on what waits for the reporter: nothing becomes public, the pull request of the fallback included, until the reporter answers or the named time ends, silence after that time counts as no objection, and the reporter is told the answer to an objection.
 - 2026-12-23 07:09 UTC - Claude Code (Claude Fable 5.2) - Processed the fifth review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-23, given in the authoring session, that an advisory published after a release does not need the reporter's agreement either, for the same reports, and that the reporter is told the date beforehand where practical. T3 and AC8 carry it.
 - 2026-12-23 07:10 UTC - Claude Code (Claude Fable 5.2) - Processed the fifth review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-23, given in the authoring session, that the intake date in the private case record is the date of a report, and that the old rule applies when it is the day the document changes or earlier.
+- 2026-12-23 09:06 UTC - Claude Code (Claude Fable 5.2) - Processed the sixth review of da2ce7 on pull request #3324: T3 keeps "the agreed moment" and the reporter's agreement for a low-severity hardening gap, and changes only the sentence on coordinating the date for an advisory after a release.
 
 ## Acceptance Criteria
 
