@@ -48,6 +48,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 F1 and F2 come from the inline threads of review 6483119723 by `greptile-apps[bot]`, and F3 and F4 from the body of review 6483201416 by `coderabbitai[bot]`.
 F5 to F8 come from the inline threads of review 6484232661 by `da2ce7`, which requested changes, and F9 to F11 from its body.
+F12 comes from the body of review 6484813933 by `coderabbitai[bot]`.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -62,6 +63,7 @@ F5 to F8 come from the inline threads of review 6484232661 by `da2ce7`, which re
 | F9 | review-finding:pr-3344-f9 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F10 | review-finding:pr-3344-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F11 | review-finding:pr-3344-f11 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F12 | review-finding:pr-3344-f12 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -208,12 +210,26 @@ F5 to F8 come from the inline threads of review 6484232661 by `da2ce7`, which re
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3344#issuecomment-8003898843
 
+### F12 - The audit stops before the second review
+
+- PR number: 3344
+- Source review ID: 6484813933
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3344#pullrequestreview-6484813933
+- Concern: At the reviewed head the audit did not have review 6484232661.
+- Solution: The rows, details and log entry of that review are in the audit.
+- Current-tree verification: Read the table: F5 to F11 are there.
+- Resolution reference: docs(pr-reviews): record the second review round of PR #3344
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3344#issuecomment-8004001594
+
 ## Processing Log
 
 - 2026-12-23 16:44 UTC - Recorded reviews 6483119723 and 6483201416: F1 to F4 fixed, pushed and answered. The threads of
   F1 and F2 were resolved after the replies.
 - 2026-12-23 18:24 UTC - Recorded review 6484232661: F5 to F11 fixed, pushed and answered, and the threads of F5 to F8
   resolved. The maintainer approved the push although their `ACK` named the earlier head.
+- 2026-12-23 18:27 UTC - Recorded review 6484813933: F12 was already fixed by the next commit, and was answered.
 
 ## Completion Rules
 
