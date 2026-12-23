@@ -9,7 +9,7 @@ github-issue: 3202
 spec-path: docs/issues/closed/3202-macos-ci-runner-not-acquired/ISSUE.md
 branch: "3202-macos-ci-runner-not-acquired"
 related-pr: 3215
-last-updated-utc: "2026-12-23 16:41"
+last-updated-utc: "2026-12-23 17:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -206,23 +206,29 @@ Every commit is GPG-signed and uses a Conventional Commit message (`ci(os-compat
   criteria updated. AC1 stays unticked because it is not met, and T0 stays `TODO` because it moved to
   T9 of issue #3337. No retrospective: see the completion review below.
   - https://github.com/torrust/torrust-tracker/pull/3338
+- 2026-12-23 17:54 UTC - Claude Code (Claude Opus 5.6) - Correction of the entry above, after a review of PR #3347: the
+  acceptance criteria boxes are open again, because their author had ticked them. The evidence for
+  AC2 to AC4 did not change. - https://github.com/torrust/torrust-tracker/pull/3347
 
 ## Acceptance Criteria
+
+The boxes are open because no reviewer check of each criterion is recorded. The table in Acceptance
+Verification is the author's evidence.
 
 - [ ] AC1: Over at least 40 consecutive executed `pull_request` attempts after the change is
       merged (approval-gate attempts not counted), at most 2 (5 %) fail because a macOS job was
       not acquired. Baseline: 25 %. **Not met** (6 of 40, 15 %). The maintainer decided on
       2026-12-22 to close the issue with this result; issue #3337 carries the target.
-- [x] AC2: The Ubuntu and Windows jobs, and the macOS stable job, still run on every pull request
+- [ ] AC2: The Ubuntu and Windows jobs, and the macOS stable job, still run on every pull request
       with the same build command.
-- [x] AC3: Pushing a new head to a pull request cancels the older head's OS Compatibility run
+- [ ] AC3: Pushing a new head to a pull request cancels the older head's OS Compatibility run
       (option 1).
-- [x] AC4: macOS nightly still runs on every `push` to `develop` and
+- [ ] AC4: macOS nightly still runs on every `push` to `develop` and
       `main`, and no required status check refers to a job that no longer runs on pull requests.
-- [x] `linter all` exits with code `0`
-- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [x] Documentation is updated when behavior/workflow changes
+- [ ] `linter all` exits with code `0`
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
