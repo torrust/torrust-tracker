@@ -54,6 +54,8 @@ Round 2, on the head `docs(pr-reviews): [#1166] add the review record of round 1
 
 Round 3, on the head `docs(pr-reviews): [#1166] add round 2 and the processing log to the review record of PR 3331`: Greptile review 6476351776 (one inline thread, one finding, fixed).
 
+Round 4, on the head `docs(pr-reviews): [#1166] record the reply of review round 3 of PR 3331`: CodeRabbit review 6476586570 (four inline threads and three findings in its body, seven Minor findings, all fixed).
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3331-f1 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -70,6 +72,13 @@ Round 3, on the head `docs(pr-reviews): [#1166] add round 2 and the processing l
 | F12 | review-finding:pr-3331-f12 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 | F13 | review-finding:pr-3331-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3331-f14 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3331-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F16 | review-finding:pr-3331-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F17 | review-finding:pr-3331-f17 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F18 | review-finding:pr-3331-f18 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F19 | review-finding:pr-3331-f19 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F20 | review-finding:pr-3331-f20 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F21 | review-finding:pr-3331-f21 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -246,7 +255,7 @@ Round 3, on the head `docs(pr-reviews): [#1166] add round 2 and the processing l
 
 - PR number: 3331
 - Source review ID: 6476351776
-- Reviewer finding ID: P2
+- Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030250905
 - Concern: Rule 6 promises one `ERROR` line for each failed request, but one health check request runs several probe jobs and each one that panics or is cancelled writes its own line.
 - Solution: Valid; read in `probe_services`. The behavior stays, because each line names a different service, and rule 6 and row C3 of the ADR now state the exception. The draft SI-4 and its AC8 say one record for each failed job.
@@ -255,6 +264,97 @@ Round 3, on the head `docs(pr-reviews): [#1166] add round 2 and the processing l
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030314282
 
+### F15 - A probe job that panics also writes the `panic` record
+
+- PR number: 3331
+- Source review ID: 6476586570
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030443541
+- Concern: The panic hook of the process writes an `ERROR` record next to the line of the handler, so there are two records and not one.
+- Solution: Valid; `docs/logging.md` describes the `panic` record. Rule 6 of the ADR says that it is a separate record that this ADR does not change.
+- Current-tree verification: `grep -n 'is not the line of the request' docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md` finds it.
+- Resolution reference: docs: [#1166] fix the findings of review round 4 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F16 - A delete that removes no row does not prove that the key is unknown
+
+- PR number: 3331
+- Source review ID: 6476586570
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030443558
+- Concern: The database and the memory can disagree, so the number of rows alone could hide an inconsistency of the tracker.
+- Solution: Valid; the order of the two writes was read in `handler.rs`, and the interleaving was not reproduced. The draft SI-5 says that a key is unknown only when it is in neither store. What the memory keeps after a failed delete is outside this pull request.
+- Current-tree verification: `grep -n 'in neither the database nor the memory of the tracker' docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md` finds the rule.
+- Resolution reference: docs: [#1166] fix the findings of review round 4 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F17 - The table of levels lacks the health check exception
+
+- PR number: 3331
+- Source review ID: 6476586570
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030443567
+- Concern: `docs/logging.md` promises one `ERROR` line per failed request, without the exception of rule 6.
+- Solution: Valid. The `ERROR` row of the table has the exception.
+- Current-tree verification: `grep -n 'One exception: a health check poll' docs/logging.md` finds it.
+- Resolution reference: docs: [#1166] fix the findings of review round 4 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F18 - The search command fails on a text log
+
+- PR number: 3331
+- Source review ID: 6476586570
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030443577
+- Concern: `jq` rejects the records of a text `trace_style`.
+- Solution: Valid. The text says that the command needs `json`, the default, and that `grep` alone serves for a text style.
+- Current-tree verification: `grep -n 'with a text style, use the' docs/logging.md` finds it.
+- Resolution reference: docs: [#1166] fix the findings of review round 4 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F19 - AC8 does not cover a cancelled probe job
+
+- PR number: 3331
+- Source review ID: 6476586570
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#pullrequestreview-6476586570
+- Concern: The scope and the ADR ask for the request id for a cancelled job too, but AC8 names only a panic.
+- Solution: Valid. AC8 names both cases and asks for a test of each.
+- Current-tree verification: `grep -n 'AC8: Each probe job that panicked or was cancelled' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` finds it.
+- Resolution reference: docs: [#1166] fix the findings of review round 4 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: TBD-COMMENT
+
+### F20 - The request id of row C3 has no task and no commit point
+
+- PR number: 3331
+- Source review ID: 6476586570
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#pullrequestreview-6476586570
+- Concern: The implementation plan and the commit points of the draft SI-4 do not have the new work.
+- Solution: Valid. Task T7 and its commit point are added.
+- Current-tree verification: `grep -c '^| T7 ' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` prints 2.
+- Resolution reference: docs: [#1166] fix the findings of review round 4 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: TBD-COMMENT
+
+### F21 - `P2` is a badge and not a finding ID
+
+- PR number: 3331
+- Source review ID: 6476586570
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#pullrequestreview-6476586570
+- Concern: The entry of F14 records the priority badge of Greptile as the ID of the finding.
+- Solution: Valid. The field is `N/A`.
+- Current-tree verification: `grep -c 'finding ID: P2' docs/pr-reviews/pr-3331-review/PR-REVIEW.md` prints 0.
+- Resolution reference: docs(pr-reviews): [#1166] add round 4 to the review record of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: TBD-COMMENT
+
 ## Processing Log
 
 - 2026-12-22 20:42 UTC - Started this log late, in round 2. The record itself was created on 2026-12-22 at 20:13 UTC, before the first reply of round 1.
@@ -262,6 +362,7 @@ Round 3, on the head `docs(pr-reviews): [#1166] add round 2 and the processing l
 - 2026-12-22 20:42 UTC - Round 2: added the four findings of review 6468085792, all fixed.
 - 2026-12-23 09:09 UTC - Round 2: pushed the fixes, posted the four replies and resolved the four threads.
 - 2026-12-23 09:13 UTC - Round 3: added the finding of Greptile review 6476351776, fixed.
+- 2026-12-23 09:32 UTC - Round 4: added the seven findings of CodeRabbit review 6476586570, all fixed. Corrected the reviewer finding ID of F14 from the priority badge to `N/A`.
 
 <!-- Copied verbatim into each audit record. -->
 
