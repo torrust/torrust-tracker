@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3333-3194-specs-recent-bugs-and-chores/ISSUE.md
-last-updated-utc: "2026-12-22 18:55"
+issue-spec: docs/issues/closed/3333-3194-specs-recent-bugs-and-chores/ISSUE.md
+last-updated-utc: "2026-12-23 18:20"
 ---
 
 # Manual Verification Evidence
@@ -109,6 +109,65 @@ Met. The only differences are formatting needed for `linter all`: in #3069 four 
 #### Conclusion
 
 Met for the body file. The same scan on the opened PR #3334 (created 2026-12-22 19:02 UTC, head `05aa2ff01`), run at 2026-12-22 20:21 UTC with `gh-bot api repos/torrust/torrust-tracker/pulls/3334` for the title and body and `git log torrust/develop..HEAD` for the commits, matched nothing; `grep -c '^Related to #'` on the body returned 7.
+
+### V4 - Check the merged result (AC1 and the copied bodies of AC3)
+
+- Goal: the merged `develop` holds one folder per issue of AC1, and each spec holds its issue body (AC3). `github-issue`, `spec-path` (AC2) and the "copied, not reviewed" note are not checked here.
+- Status: `DONE`
+
+#### Steps Performed
+
+1. At 2026-12-23 16:32 UTC, checked `torrust/develop` at `e2691317e` (the merge of PR #3334).
+2. At 2026-12-23 16:42 UTC, ran the same checks again with the script below, which lists the folders of the eight issues and then
+   every non-blank line of each current issue body that is absent from its spec at that commit:
+
+```bash
+for n in 3124 3069 3085 2941 3058 2332 2986 3095; do
+  git ls-tree -d -r --name-only e2691317e docs/issues | grep -E "^docs/issues/[a-z]+/$n-[^/]+$"
+done
+for n in 3124 3069 3085 2941 3058 2332; do
+  f=$(git ls-tree -r --name-only e2691317e docs/issues/open | grep -E "/$n-[^/]+/ISSUE.md$")
+  gh-bot api "repos/torrust/torrust-tracker/issues/$n" --jq .body | tr -d '\r' | grep -v '^[[:space:]]*$' |
+    while IFS= read -r line; do
+      git show "e2691317e:$f" | grep -cF -- "$line" >/dev/null || echo "$n absent: $line"
+    done
+  echo "$n checked"
+done
+```
+
+#### Observed Result
+
+Output of the run of step 2:
+
+```text
+docs/issues/open/3124-shared-cli-output-contract-crate
+docs/issues/open/3069-ci-pr-coverage-upload-not-running
+docs/issues/open/3085-fix-project-dictionary-formatter-test-root
+docs/issues/open/2941-remove-uncommon-codepoints-allow-udp-protocol
+docs/issues/open/3058-ci-verify-sccache-fallback-docker-e2e-coverage
+docs/issues/open/2332-docs-index-omits-existing-areas-and-templates
+docs/issues/closed/2986-2392-replace-testenv-listener-start-sleep
+docs/issues/closed/3095-peerkey-expiry-by-construction
+3124 checked
+3069 absent: **What the tree says** (at `develop` `faf291a82`)
+3069 absent: **When it changed**
+3069 absent: **What the run records say**
+3069 absent: **Smallest fix**
+3069 absent: **To keep it from recurring**
+3069 checked
+3085 checked
+2941 checked
+3058 checked
+2332 checked
+```
+
+Each of the six issues has one folder, in `docs/issues/open/`; #2986 and #3095 have only their earlier folder in
+`docs/issues/closed/`. The only absent lines are the five bold labels of #3069 that became headings (V2). The #2941 line
+of V2 is found, because this check matches a line anywhere inside a spec line.
+
+#### Conclusion
+
+Met.
 
 ## Failures and Follow-up
 
