@@ -350,7 +350,7 @@ Round 4, on the head `docs(pr-reviews): [#1166] record the reply of review round
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3331#pullrequestreview-6476586570
 - Concern: The entry of F14 records the priority badge of Greptile as the ID of the finding.
 - Solution: Valid. The field is `N/A`.
-- Current-tree verification: `grep -c 'finding ID: P2' docs/pr-reviews/pr-3331-review/PR-REVIEW.md` prints 0.
+- Current-tree verification: `grep -c '^- Reviewer finding ID: P2' docs/pr-reviews/pr-3331-review/PR-REVIEW.md` prints 0.
 - Resolution reference: docs(pr-reviews): [#1166] add round 4 to the review record of PR 3331
 - Follow-up PR URL: N/A
 - Reply URL: TBD-COMMENT
