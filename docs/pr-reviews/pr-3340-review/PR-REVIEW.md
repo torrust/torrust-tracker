@@ -69,10 +69,10 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 | F16 | review-finding:pr-3340-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3340-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3340-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
-| F19 | review-finding:pr-3340-f19 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
-| F20 | review-finding:pr-3340-f20 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
-| F21 | review-finding:pr-3340-f21 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F22 | review-finding:pr-3340-f22 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
+| F19 | review-finding:pr-3340-f19 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3340-f20 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F21 | review-finding:pr-3340-f21 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F22 | review-finding:pr-3340-f22 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -321,7 +321,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'search the descriptions, in' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`. The search, run without the date, returned pull requests 3305 and 3340.
 - Resolution reference: `docs(issues): find the trial runs by searching the descriptions`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5036793593
 
 ### F20 - After the merge, version 1.14 names two different texts
 
@@ -334,7 +334,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'version: "1.15"' .claude/skills/process-pr-review/SKILL.md` prints `1`.
 - Resolution reference: `docs(skills): give process-pr-review its own version after merging develop`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5036793931
 
 ### F21 - A pull request that replaces another can also open with a record
 
@@ -347,7 +347,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'or a pull request that replaces another' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
 - Resolution reference: `docs(issues): name the replacement that opens with an audit record`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5036794256
 
 ### F22 - `related-pr` is still empty
 
@@ -360,7 +360,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'related-pr: 3340' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
 - Resolution reference: `docs(issues): record the pull request and the skill version of issue #3339`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5036794674
 
 ## Processing Log
 
@@ -377,6 +377,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - 2026-12-23 16:52 UTC - Claude Code (Opus 5.6). Round 6: review 6477591929 by `coderabbitai[bot]`, finding F18, valid. This is one round over the limit of five; the maintainer asked for it in the session chat, knowing that it makes the ACK of the previous head stale. The fix is committed and not yet pushed.
 - 2026-12-23 16:55 UTC - Claude Code (Opus 5.6). Pushed the round 6 fix, replied on the thread of F18, resolved it and recorded the reply URL.
 - 2026-12-23 18:17 UTC - Claude Code (Opus 5.6). Round 7: review 6484250672, findings F19 to F22, all valid. The maintainer asked for this round in the session chat, knowing that it makes the ACKs of the previous head stale. Merged `develop` first, because the version of the skill changed on both sides. The fixes are committed and not yet pushed. The verifications of F17 and F18 were updated, because this round rewrote the text they quoted.
+- 2026-12-23 18:21 UTC - Claude Code (Opus 5.6). Edited the pull request description, pushed the round 7 fixes, replied on the four threads, ran the validator, resolved the threads and recorded the reply URLs.
 
 ## Completion Rules
 
