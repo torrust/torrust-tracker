@@ -1,0 +1,261 @@
+---
+doc-type: manual-verification-evidence
+issue-spec: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
+last-updated-utc: "2026-12-22 21:27"
+---
+
+# Manual Verification Evidence
+
+## Purpose
+
+Record the reproduction attempts made before any fix, and later the verification of the fixes. The
+scenarios M1 to M6 of the specification have not been run yet; their sections (V1 to V6) are added
+when they are.
+
+## Environment and Prerequisites
+
+- Artifact under test: the test binaries of the unchanged tools. The branch changes documentation only.
+- Operating system: Linux 7.0.0-48-generic, 32 CPUs
+- Toolchain: `rustc 1.100.1 (20ddd0171 2026-11-25)`; `git version 2.53.0`
+
+## Reproduction Outcome Before Any Fix
+
+| ID  | Outcome          | Basis                                                                                                       |
+| --- | ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| F1  | Trigger only     | R1: the fake command failed to start in another test of the binary. F1 itself did not fail.                 |
+| F2  | Reproduced       | R1, fourth run: F2 failed in 1 of 147 rounds, with the assertion of its recorded pre-push failure.          |
+| F3  | Reproduced       | R1, third run: F3 failed in 1 of 28 rounds, with the output of its recorded pre-push failure.               |
+| F4  | Reproduced       | R1: 4 of 6,031 rounds failed, three of them with the `git` error "File exists". F4 itself failed in two rounds. |
+
+What prevents a full observation for F1, and hides the reason of the F2 and F3 failures: the tests do not print the diagnostics of the tool, so
+the reason why the command did not start is lost. Task T18 adds that output, and T3, T6 and T9 then
+repeat the attempts. For F1 and F3 the tool itself drops the reason, so those loops also need the patch
+of section R5.
+
+### R1 - Loops of the real test binaries
+
+First run, 2026-12-15, `wait-for-pr-review` only, no other load: 30 rounds of the `cli` test binary
+with `--test-threads=64`. One round failed:
+
+```text
+thread 'it_should_kill_a_hung_gh_call_at_the_deadline_without_a_signal_and_exit_one_before_the_baseline' (3541420) panicked at .claude/skills/wait-for-pr-review/tool/tests/cli.rs:435:5:
+assertion `left == right` failed
+  left: Some("gh_unavailable")
+ right: Some("deadline_exceeded")
+```
+
+Second run, 2026-12-22 18:53 UTC. The binaries were built with
+`cargo test -p <package> --test cli --no-run`. Each was then repeated for 90 seconds with
+`--test-threads=64`, the three loops at the same time, so they loaded each other (load average 18 at
+the end):
+
+```text
+clippy-allow-reasons: rounds=2149 failed=3
+shipped-features-check: rounds=250 failed=0
+wait-for-pr-review: rounds=28 failed=0
+```
+
+The failures of `clippy-allow-reasons`, shortened to the panic and the `git` error:
+
+```text
+--- round 385
+thread 'it_should_accept_supported_documented_attribute_shapes' panicked at contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs:359:5:
+Git command failed
+thread 'it_should_detect_an_undocumented_allow_despite_local_git_diff_configuration' panicked at contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs:48:9:
+  left: String("runtime_error")
+ right: "validation_error"
+--- round 952
+thread 'it_should_detect_an_undocumented_allow_despite_local_git_diff_configuration' panicked at contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs:359:5:
+Git command failed
+error: could not lock config file /tmp/clippy-allow-reasons-1972201-1797965632916769797/.git/config: File exists
+--- round 1697
+thread 'it_should_accept_supported_documented_attribute_shapes' panicked at contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs:359:5:
+Git command failed
+error: could not lock config file /tmp/clippy-allow-reasons-2102098-1797965660749599165/.git/config: File exists
+```
+
+In round 385 two tests failed together, which fits two tests in one folder.
+
+The first two runs were typed as shell loops and not saved. The second one is now
+[`evidence/loop.sh`](evidence/loop.sh), with the same binaries, arguments and load. It needs `jq`.
+Third run, with that script, 2026-12-22 20:18 UTC (load average 31 at the end, 9 before the start, so
+other work ran on the machine too):
+
+```sh
+bash docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/evidence/loop.sh \
+  90 "$(mktemp -d)" clippy-allow-reasons shipped-features-check wait-for-pr-review
+```
+
+```text
+clippy-allow-reasons: rounds=2037 failed=1
+shipped-features-check: rounds=74 failed=0
+wait-for-pr-review: rounds=28 failed=2
+```
+
+The failures, shortened in the same way. The first is of `clippy-allow-reasons`, the others of
+`wait-for-pr-review`; the last one is F3:
+
+```text
+--- round 387
+thread 'it_should_detect_an_undocumented_allow_despite_local_git_diff_configuration' panicked at contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs:359:5:
+Git command failed
+fatal: cannot copy '/usr/share/git-core/templates/hooks/pre-rebase.sample' to '/tmp/clippy-allow-reasons-3727739-1797970744307720175/.git/hooks/pre-rebase.sample': File exists
+--- round 1
+thread 'it_should_leave_stdout_empty_and_exit_one_when_gh_is_not_authenticated' panicked at .claude/skills/wait-for-pr-review/tool/tests/cli.rs:260:5:
+  left: ["wait_started", "gh_identity", "gh_unavailable"]
+ right: ["wait_started", "gh_identity", "gh_not_authenticated"]
+--- round 19
+thread 'it_should_report_the_command_in_wait_started_and_the_login_in_gh_identity' panicked at .claude/skills/wait-for-pr-review/tool/tests/cli.rs:689:5:
+  left: Null
+ right: "some-account"
+```
+
+In that run the script counted every exit status other than 0 as a failed round. The panics above show
+that each counted round was a failed test. The script now counts only exit status 101, stops a loop on
+any other result, and ends the loops when it is interrupted. This was checked with stand-in binaries
+that pass, fail, do not exist, run no test, exit 3 and kill their loop, and with a `TERM` signal.
+
+Fourth run, with the changed script and the same command for 60 seconds, 2026-12-22 20:58 UTC (load
+average 4 before the start). The failure is F2:
+
+```text
+clippy-allow-reasons: rounds=1845 failed=0
+shipped-features-check: rounds=147 failed=1
+wait-for-pr-review: rounds=19 failed=0
+--- round 44
+thread 'it_should_report_a_runtime_error_when_the_shipped_package_is_not_in_the_cargo_tree_output' panicked at contrib/dev-tools/checks/shipped-features-check/tests/cli.rs:226:5:
+assertion failed: records[0]["message"].as_str().unwrap().contains("`b`")
+```
+
+After this run the script was changed once more: a failed round also needs the line `test result:
+FAILED`. The stand-in binaries were run again, with one more that exits 101 without that line. The
+failure of the fourth run has its panic text, so its count does not change. A check of 5 seconds with
+the real `clippy-allow-reasons` binary (153 rounds, no failure) is not in the totals.
+
+On 2026-12-23 it was changed again: it keeps the full output of each failed round, because the lines
+printed above leave out what a test prints before its panic. This was checked with a stand-in binary
+that prints one line before a panic in every third round: that line is in the kept file of each failed
+round, and the counts did not change.
+
+Totals of the four runs:
+
+| Test binary              | Rounds | Failed | Failures by test                                      |
+| ------------------------ | ------ | ------ | --------------------------------------------------- |
+| `wait-for-pr-review`     | 105    | 3      | F3 once, two other tests once each (`gh_unavailable`) |
+| `shipped-features-check` | 471    | 1      | F2 once                                             |
+| `clippy-allow-reasons`   | 6,031  | 4      | F4 twice, another test three times                  |
+
+### R2 - Probe: starting a script that was just written
+
+Source: [`evidence/start_probe.rs`](evidence/start_probe.rs), built with
+`rustc --edition 2024 -O start_probe.rs` and run as `./start_probe <mode> <empty directory>`, three
+times for each mode, on 2026-12-22 18:52 UTC:
+
+```text
+write: started=5767 text_file_busy=633 other=0
+write: started=5798 text_file_busy=602 other=0
+write: started=5689 text_file_busy=711 other=0
+link: started=6400 text_file_busy=0 other=0
+link: started=6400 text_file_busy=0 other=0
+link: started=6400 text_file_busy=0 other=0
+lock: started=6400 text_file_busy=0 other=0
+lock: started=6400 text_file_busy=0 other=0
+lock: started=6400 text_file_busy=0 other=0
+```
+
+Each `write` run also printed `first error: Text file busy (os error 26)`.
+
+On 2026-12-23 the probe was changed to accept a relative directory: before, the links of the mode `link`
+then pointed to a missing file and no script started. The runs above are not affected, because all
+6,400 scripts of each `link` run started. With the change, `link` started 6,400 of 6,400 with a relative
+directory and with an absolute one.
+
+This is a simplified version of the fixtures. It starts the script directly and at once, while the
+fixture of `wait-for-pr-review` writes two more files first and the poller has to start before it runs
+the script. The probe shows that the error exists and which designs avoid it. Its rate says nothing
+about the rate of the real tests.
+
+### R3 - Probe: two threads that read the same nanosecond
+
+Source: [`evidence/name_probe.rs`](evidence/name_probe.rs), built the same way, 2026-12-22 18:52 UTC:
+
+```text
+rounds=299034 rounds_with_equal_names=4
+```
+
+The real tests failed far more often (R1), so this rate must not be used to choose the number of rounds.
+
+### R4 - Probe: two `git init` in one folder
+
+`git init` on a repository that already exists exits `0`, so a leftover folder does not explain F4.
+Source for two at the same time: [`evidence/init_probe.rs`](evidence/init_probe.rs), built the same
+way, 2026-12-22, about 18:55 UTC. 376 of 400 pairs had a failure. Both `git` errors seen in the real
+tests are among the messages (the rest name other template files):
+
+```text
+pairs=400 pairs_with_a_failure=376
+  37 error: could not lock config file <dir>/.git/config: File exists
+  86 fatal: cannot copy '/usr/share/git-core/templates/description' to '<dir>/.git/description': File exists
+```
+
+### R5 - Reading the lookup error that the poller drops
+
+`report_identity` in `wait-for-pr-review` prints a null login for every failed lookup and drops the
+error, so a failure of F1 or F3 cannot name its cause. [`evidence/lookup-error.patch`](evidence/lookup-error.patch)
+is a temporary edit for the loops, not a change of the tool: with it, the poller appends the process id,
+the command and the error to the file that `LOOKUP_ERROR_LOG` names. Checked on 2026-12-23 09:17 UTC:
+
+- With the patch, the 40 tests of the `cli` test binary passed, and the file had the 27 lookup errors
+  that these tests cause on purpose.
+- With a fake command that another process holds open for writing, the poller printed the same null login
+  as in the failure of F3, and the file had the cause (path and process id shortened):
+
+```text
+{"kind":"gh_identity","gh_command":"<directory>/fake","gh_login":null}
+<process id> <directory>/fake: `<directory>/fake` cannot be started: Text file busy (os error 26)
+```
+
+This shows that the patch records such an error. It does not show that F3 has this cause: at the time of
+this check the loops with the patch had not run (R6 is the first run). The patch was removed from the
+working tree after the check.
+
+### R6 - A short run with the patch
+
+`evidence/loop.sh` now sets `LOOKUP_ERROR_LOG` itself, empties that file before each round and keeps it for
+each failed round. This was checked with stand-in binaries (each kept file has only the error of its own
+round, and a binary that writes no error leaves no file), and with the real binaries for 40 seconds, with
+the patch applied, on 2026-12-23 10:27 UTC (load average 1.5 before the start):
+
+```text
+clippy-allow-reasons: rounds=1139 failed=1
+shipped-features-check: rounds=198 failed=0
+wait-for-pr-review: rounds=13 failed=2
+```
+
+The failure of `clippy-allow-reasons` is again the `git` error "File exists", in a test other than F4. Each
+of the two failed rounds of `wait-for-pr-review` had one failed test and a recorded `Text file busy` lookup
+error (process id and path shortened):
+
+```text
+round 8, failed: it_should_name_the_command_in_a_gh_api_error (gh_unavailable, expected gh_api_error)
+<process id> <directory>/gh: `<directory>/gh` cannot be started: Text file busy (os error 26)
+round 9, failed: it_should_leave_stdout_empty_and_exit_one_when_gh_is_not_authenticated (gh_unavailable, expected gh_not_authenticated)
+<process id> gh: `gh` cannot be started: Text file busy (os error 26)
+```
+
+So the real tests of this binary do get `Text file busy` when they start the fake command. The line has no
+test name, and all tests of a round write to the same file. It comes from the login lookup, while each of
+these two tests reports the error of a later call. So the run does not show why the two tests failed.
+F2 and F3 did not fail in this run, so their own cause is still not shown. This run was a check of the
+script: it is not in the totals of R1, and the numbers of rounds in the specification do not use it yet.
+The patch was removed from the working tree afterwards.
+
+Later the script got a check for a missing patch: the loop of `wait-for-pr-review` stops when its first round
+records no lookup error. Checked with the real binaries on 2026-12-23 16:26 UTC (load average 3.0 before the
+start). Without the patch, for 8 seconds, that loop stopped after round 1 and the script exited 1. With the
+patch, for 30 seconds, all loops ran to the end without a failed round (877, 99 and 10 rounds) and the script
+exited 0. The last round of the poller had 27 lookup errors. These rounds are not in the totals of R1 either.
+
+## Failures and Follow-up
+
+None. The fixes have not started.

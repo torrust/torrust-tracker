@@ -566,6 +566,7 @@ rsplit
 rstest
 rstrip
 rtorrent
+rtrimstr
 rusqlite
 rustc
 rustdoc
