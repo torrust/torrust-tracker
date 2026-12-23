@@ -250,6 +250,12 @@ F2 and F3 did not fail in this run, so their own cause is still not shown. This 
 script: it is not in the totals of R1, and the numbers of rounds in the specification do not use it yet.
 The patch was removed from the working tree afterwards.
 
+Later the script got a check for a missing patch: the loop of `wait-for-pr-review` stops when its first round
+records no lookup error. Checked with the real binaries on 2026-12-23 16:26 UTC (load average 3.0 before the
+start). Without the patch, for 8 seconds, that loop stopped after round 1 and the script exited 1. With the
+patch, for 30 seconds, all loops ran to the end without a failed round (877, 99 and 10 rounds) and the script
+exited 0. The last round of the poller had 27 lookup errors. These rounds are not in the totals of R1 either.
+
 ## Failures and Follow-up
 
 None. The fixes have not started.

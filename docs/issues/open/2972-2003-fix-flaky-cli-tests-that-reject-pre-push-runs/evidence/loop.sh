@@ -5,6 +5,8 @@
 #
 # With `lookup-error.patch` applied, the poller also writes each lookup error that it drops. The errors
 # of a failed round are kept as `<package>.round-<number>.lookup-errors`, so they belong to one round.
+# The tests of the poller cause lookup errors on purpose, so a first round of `wait-for-pr-review` without
+# any means that the patch is not in the binary. That loop then stops and the script exits 1.
 #
 # A round fails only when the test harness reports failed tests (exit status 101 and its result line). Any other result,
 # for example a binary that does not start or runs no test, ends that loop without a count, and the
@@ -54,6 +56,10 @@ repeat() {
                 grep -A4 'panicked at' "$output/$package.last" || true
                 grep -E 'File exists|Text file busy' "$output/$package.last" || true
             } >>"$output/$package.failures"
+        fi
+        if [ "$package" = wait-for-pr-review ] && [ "$rounds" -eq 1 ] && [ ! -s "$LOOKUP_ERROR_LOG" ]; then
+            echo "$package: no lookup error in round 1, lookup-error.patch is not applied, loop stopped" >&2
+            return 1
         fi
     done
     echo "$package: rounds=$rounds failed=$failed"
