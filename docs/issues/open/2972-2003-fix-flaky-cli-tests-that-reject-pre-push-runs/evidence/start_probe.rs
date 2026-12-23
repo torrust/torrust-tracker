@@ -20,7 +20,9 @@ fn write_script(path: &str) {
 
 fn main() {
     let mode = std::env::args().nth(1).unwrap();
-    let base = std::env::args().nth(2).unwrap();
+    // Absolute, because the target of a link is resolved from the folder of the link.
+    let base = fs::canonicalize(std::env::args().nth(2).unwrap()).unwrap();
+    let base = base.to_str().unwrap().to_owned();
     let shared = format!("{base}/shared");
     write_script(&shared); // no other thread exists yet
     thread::scope(|scope| {

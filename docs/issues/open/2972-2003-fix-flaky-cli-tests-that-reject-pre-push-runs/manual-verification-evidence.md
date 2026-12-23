@@ -165,6 +165,11 @@ lock: started=6400 text_file_busy=0 other=0
 
 Each `write` run also printed `first error: Text file busy (os error 26)`.
 
+On 2026-12-23 the probe was changed to accept a relative directory: before, the links of the mode `link`
+then pointed to a missing file and no script started. The runs above are not affected, because all
+6,400 scripts of each `link` run started. With the change, `link` started 6,400 of 6,400 with a relative
+directory and with an absolute one.
+
 This is a simplified version of the fixtures. It starts the script directly and at once, while the
 fixture of `wait-for-pr-review` writes two more files first and the poller has to start before it runs
 the script. The probe shows that the error exists and which designs avoid it. Its rate says nothing
