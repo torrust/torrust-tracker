@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
-last-updated-utc: "2026-12-23 21:11"
+last-updated-utc: "2026-12-23 21:27"
 ---
 
 # Manual Verification Evidence
@@ -155,7 +155,7 @@ docs/agents/orchestration.md:193
 
 #### Group B: steps performed
 
-Date and time (UTC): 2026-12-23 21:11. Artifact under test: the group B commits on `develop` at `ba8c3fb34`.
+Date and time (UTC): 2026-12-23 21:27, after the fixes for CodeRabbit's review of #3349. Artifact under test: the group B commits on `develop` at `ba8c3fb34`.
 
 1. Read `create-issue`, `docs/templates/ISSUE.md` and `docs/templates/EPIC.md` in full, and in `open-pull-request`, the two security skills, `cleanup-completed-issues` and `reopen-issue` the passages that change and the ones around them.
 2. Searched the instructions, skills, agents and templates for text about the same subjects, after the edits. The output shows the file and line of each match; each matching line was read.
@@ -175,22 +175,22 @@ $ git grep -nEi 'spec-only|spec-first|really simple' -- AGENTS.md .claude/skills
 .claude/skills/create-issue/SKILL.md:112
 .claude/skills/create-issue/SKILL.md:113
 .claude/skills/create-issue/SKILL.md:262
-.claude/skills/create-issue/SKILL.md:337
 .claude/skills/create-issue/SKILL.md:339
 .claude/skills/create-issue/SKILL.md:341
-.claude/skills/create-issue/SKILL.md:344
+.claude/skills/create-issue/SKILL.md:343
 .claude/skills/create-issue/SKILL.md:346
-.claude/skills/create-issue/SKILL.md:399
+.claude/skills/create-issue/SKILL.md:348
 .claude/skills/create-issue/SKILL.md:401
-.claude/skills/create-issue/SKILL.md:405
-.claude/skills/create-issue/SKILL.md:413
-.claude/skills/create-issue/SKILL.md:418
-.claude/skills/create-issue/SKILL.md:423
-.claude/skills/open-pull-request/SKILL.md:205
-.claude/skills/open-pull-request/SKILL.md:213
-.claude/skills/open-pull-request/SKILL.md:214
-.claude/skills/open-pull-request/SKILL.md:262
-.claude/skills/open-pull-request/SKILL.md:325
+.claude/skills/create-issue/SKILL.md:403
+.claude/skills/create-issue/SKILL.md:407
+.claude/skills/create-issue/SKILL.md:415
+.claude/skills/create-issue/SKILL.md:420
+.claude/skills/create-issue/SKILL.md:425
+.claude/skills/open-pull-request/SKILL.md:207
+.claude/skills/open-pull-request/SKILL.md:215
+.claude/skills/open-pull-request/SKILL.md:216
+.claude/skills/open-pull-request/SKILL.md:264
+.claude/skills/open-pull-request/SKILL.md:327
 .claude/skills/review-pr/SKILL.md:42
 .claude/skills/triage-github-security-findings/SKILL.md:58
 AGENTS.md:196
@@ -212,7 +212,7 @@ $ git grep -nEi 'gh issue create|issue type|--label|`(security|bug|EPIC)`' -- AG
 .claude/skills/create-issue/SKILL.md:95
 .claude/skills/create-issue/SKILL.md:165
 .claude/skills/create-issue/SKILL.md:173
-.claude/skills/create-issue/SKILL.md:314
+.claude/skills/create-issue/SKILL.md:316
 .claude/skills/fix-bug/SKILL.md:21
 .claude/skills/fix-bug/SKILL.md:22
 .claude/skills/process-pr-review/SKILL.md:92
@@ -225,10 +225,10 @@ docs/templates/PR-REVIEW-TEMPLATE.md:40
 ```console
 $ git grep -nEi 'fully resolve|closing keyword' -- AGENTS.md .claude/skills .claude/agents docs/templates docs/agents | grep -v '/tool/' | cut -d: -f1,2
 .claude/skills/create-issue/SKILL.md:69
-.claude/skills/create-issue/SKILL.md:420
-.claude/skills/open-pull-request/SKILL.md:209
-.claude/skills/open-pull-request/SKILL.md:222
-.claude/skills/open-pull-request/SKILL.md:266
+.claude/skills/create-issue/SKILL.md:422
+.claude/skills/open-pull-request/SKILL.md:211
+.claude/skills/open-pull-request/SKILL.md:224
+.claude/skills/open-pull-request/SKILL.md:268
 .claude/skills/process-pr-review/SKILL.md:195
 .claude/skills/reopen-issue/SKILL.md:141
 .claude/skills/review-pr/SKILL.md:43
@@ -275,7 +275,7 @@ docs/templates/REFACTOR-PLAN.md:6
 #### Group B: result
 
 - B1: the default and its exception are in the Workflow Overview of `create-issue`, in "Decide the Spec-Only PR and Name the Branch", in Step 6 (no longer called optional) and in the checkpoint of `docs/templates/ISSUE.md`. The changes to a merged specification are in "Plan The Work" and in the paragraph about ADRs. The checkpoints of existing specifications keep their old text, which Out of Scope says.
-- B2: "Keep an Approved Draft Without an Issue" in `create-issue`. `docs/issues/drafts/README.md` lists the case too. The branch forms agree with `AGENTS.md` and `create-feature-branch`: `chore/` for work without an issue, and the `-spec` suffix.
+- B2: "Keep an Approved Draft Without an Issue" in `create-issue`. `docs/issues/drafts/README.md` lists the case too. `open-pull-request` asked for an issue link in every pull request; it now has the exception for a draft without a related issue. The branch forms agree with `AGENTS.md` and `create-feature-branch`: `chore/` for work without an issue, and the `-spec` suffix.
 - B3: "Issue Types" and "Create the Issue" in `create-issue`, and one step in each security skill. `fix-bug`, `implement-task` and `docs/templates/ISSUE.md` say that work can be a bug whatever its labels or type say, which still holds. `docs/security/public-scanner-findings.md` asks for the `Security` label and a priority, which agrees.
 - B3, label file: `.github/labels.json` has the `EPIC` label with the color and description that it has on GitHub. On 2026-12-23, 20 other labels on GitHub, such as `p1`, `ADR` and `refactor`, are not in the file either, so a run of the label workflow would delete them. The specification names only `EPIC`, so they are not changed here.
 - B4: the rule under the table of `open-pull-request` and the paragraph after the diff check. `review-pr` and `process-pr-review` ask that a pull request fully resolves the issue; `review-pr` links to the rule for what that means.
