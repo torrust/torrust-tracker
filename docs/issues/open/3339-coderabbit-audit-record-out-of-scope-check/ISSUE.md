@@ -177,7 +177,7 @@ no issue ever covers it. This is a requirement for that project, not work of thi
 
 ### In Scope
 
-- Document the proposed sentence in the `process-pr-review` skill, at the point where it creates the audit record: the author edits the pull request description before pushing the record, so the next run sees both. `open-pull-request` is not the owner: only a follow-up after a merge opens with a record, and `process-pr-review` covers it; every other pull request opens without one, and `open-pull-request` forbids describing changes that are not in the diff.
+- Document the proposed sentence in the `process-pr-review` skill, at the point where it creates the audit record: the author edits the pull request description before pushing the record, so the next run sees both. `open-pull-request` is not the owner: only a follow-up after a merge, or a pull request that replaces another, opens with a record, and `process-pr-review` covers both; every other pull request opens without one, and `open-pull-request` forbids describing changes that are not in the diff.
 - Try the sentence as "How the trial is counted" says and record the outcome. At the end, remove from the skill what T2 names; on a failure, that includes the sentence, and Option A stays.
 
 ### Out of Scope
