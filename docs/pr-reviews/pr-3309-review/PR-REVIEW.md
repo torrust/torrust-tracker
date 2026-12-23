@@ -82,7 +82,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 | F25 | review-finding:pr-3309-f25 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
 | F26 | review-finding:pr-3309-f26 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F27 | review-finding:pr-3309-f27 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
-| F28 | review-finding:pr-3309-f28 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | OPEN |
+| F28 | review-finding:pr-3309-f28 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -448,7 +448,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Current-tree verification: Read the Resolution reference of F25 and F27.
 - Resolution reference: docs(pr-reviews): [#3303] point the unchanged rows at their reply
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5031158965
 
 ## Processing Log
 
@@ -471,6 +471,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - 2026-12-23 08:58 UTC - Review 6475440888 (`da2ce7`, approved) and the body of CodeRabbit review 6467650217: F21 to F27. The maintainer decided in this session to fix the findings before the merge.
 - 2026-12-23 09:01 UTC - Pushed the fixes, replied on the four threads of review 6475440888, resolved them, and answered the body of review 6467650217 in one comment.
 - 2026-12-23 10:27 UTC - Greptile review 6476281430: F28, valid. The maintainer decided in this session to fix it before the merge.
+- 2026-12-23 10:30 UTC - Pushed the fix for F28, replied on its thread and resolved it.
 
 ## Completion Rules
 
