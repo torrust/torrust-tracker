@@ -151,7 +151,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Task | Coherent change set | Commit policy |
 | ---- | ------------------- | ------------- |
 | T1 | `AGENTS.md` | One `docs(agents)` commit. |
-| T3 | One commit for `create-issue` (B1 to B3) with the template checkpoint, one for the two security skills (B3), one for `.github/labels.json` (B3), one for `open-pull-request` (B4), one for the two templates (B5, B6), one for `cleanup-completed-issues` and `reopen-issue` (B6) | `docs(skills)` and `docs(templates)` commits. |
+| T3 | One commit for `create-issue` (B1 to B3) with the template checkpoint, one for the two security skills (B3), one `ci` commit for `.github/labels.json` (B3), one for `open-pull-request` (B4), one for the two templates (B5, B6), one for `cleanup-completed-issues` and `reopen-issue` (B6) | `docs(skills)` and `docs(templates)` commits, and `ci` for the label file. |
 | T4 | One commit for `process-pr-review` (C1 to C5), one for the specification of #2982 | `docs(skills)` and `docs(issues)` commits. |
 | T2, T5 | Evidence and tracking | `docs(issues)` commits. |
 
