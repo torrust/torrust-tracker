@@ -9,7 +9,7 @@ github-issue: 3171
 spec-path: docs/issues/closed/3171-2392-flaky-udp-listener-release-test/ISSUE.md
 branch: "3171-flaky-udp-listener-release-test"
 related-pr: 3289
-last-updated-utc: "2026-12-15 17:33"
+last-updated-utc: "2026-12-15 19:35"
 semantic-links:
   skill-links:
     - create-issue
@@ -245,6 +245,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-14 22:14 UTC - Claude Code (Claude Fable 5.2) - Review round 3 of PR 3289 (F7): the child named after the forking thread also had an unrecorded state, so no recorded child is presented as one between `fork` and `exec` any more; the support for the hypothesis is the mechanism and the control run.
 - 2026-12-14 22:25 UTC - Claude Code (Claude Fable 5.2) - Review round 4 of PR 3289 (F8-F9 of the audit): the children are described as seen at a post-failure scan, not at the failed bind, and the verification of F4 reports its two grep matches.
 - 2026-12-15 17:33 UTC - Claude Code (Claude Fable 5.2) - PR 3289 was merged on 2026-12-15 after the maintainer's ACK of its head, which closed #3171. Close-out: `status: done`, the folder moved to `docs/issues/closed/`, the checkpoints and acceptance criteria ticked from the evidence (the maintainer validated them by the ACK and the merge), and the completion review recorded with no retrospective. The independent-reply checkpoint is left unticked because no reviewer received the folder. Not part of this issue and not filed: the flaky `bootstrap::logging::tests::it_should_write_the_debug_records_when_the_configuration_asks_for_them` (2 failures in 1000 all-features runs, V3).
+- 2026-12-15 19:35 UTC - Claude Code (Claude Opus 5.5), EPIC #2392 coordinator - Set M3 and the Acceptance Verification rows to DONE, which the close-out left at TODO although it ticked the acceptance criteria. M3 now names the replacement tests, as AC2 does: the 2 failures in its all-features loop were in the test now tracked by #3303.
 
 ## Acceptance Criteria
 
@@ -281,17 +282,17 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- | --- | --- | --- |
 | M1 | Reproduce under load (done on the unfixed code) | Loop the lib test binary 300 times | Intermittent failure of this test only | DONE | `manual-verification-evidence.md` V1 |
 | M2 | Show the reserved address is still bound shortly after the failure | Diagnostic at the failing assertion | Socket on the reserved address in `/proc/net/udp`, free within 100 ms | DONE | `manual-verification-evidence.md` V2 |
-| M3 | Recheck after the fix | Loop the lib test binary 1000 times | Zero failures | TODO | `manual-verification-evidence.md` V3 |
+| M3 | Recheck after the fix | Loop the lib test binary 1000 times | Zero failures of the replacement tests | DONE | `manual-verification-evidence.md` V3 |
 
 ### Acceptance Verification
 
 | AC ID | Status | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | T1 |
-| AC2 | TODO | V3 |
-| AC3 | TODO | T2, T3, V5 |
-| AC4 | TODO | T4 |
-| AC5 | TODO | T3 |
+| AC1 | DONE | T1, V4 |
+| AC2 | DONE | V3 |
+| AC3 | DONE | T2, T3, V5 |
+| AC4 | DONE | T4 |
+| AC5 | DONE | T3 |
 
 ## Risks and Trade-offs
 

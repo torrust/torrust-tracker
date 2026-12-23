@@ -9,6 +9,27 @@
 
 Sources are cited by their ID in the [EPIC sources list](../EPIC.md#sources).
 
+## Update of 2026-12-22 (issue #3326)
+
+Issue #3326 updates `rustls` from 0.23.47 to 0.23.49 and moves the tests from `ring` to
+`aws-lc-rs`. The sections below describe `rustls` 0.23.46 and were not rewritten. With 0.23.49:
+
+- **Problem 2 changes.** `X25519MLKEM768` is the first default group of the `aws-lc-rs` provider,
+  no longer the last, and the server ranks the groups instead of following the client's order:
+  post-quantum groups, then `secp384r1`, then the others. The spec of issue #3326 describes the
+  ranking and records the handshakes observed on a running tracker.
+- **Idea 2 no longer works.** The `prefer-post-quantum` feature "is now obsolete and has no effect"
+  (`rustls` 0.23.49, `src/lib.rs`), so enabling it pins nothing.
+- **The test part of idea 3 is done.** The tests of the four Axum server crates install
+  `aws-lc-rs`. The statement in "Where" that test code installs `ring` is out of date.
+
+Still open:
+
+- Selecting the provider in production code (problem 1).
+- Pinning the group preference in first-party code. It is now a default of the `rustls` version in
+  `Cargo.lock`, so a later dependency change could undo it unnoticed.
+- A test that fails when the provider or the preferred group changes (idea 4).
+
 ## Problem
 
 Two things, in the HTTP tracker, the REST API and the outbound HTTP clients:
@@ -55,6 +76,10 @@ tracker authentication keys (they travel in the URL path) and REST API tokens.
    baseline itself become that test, so a dependency update that drops the hybrid group fails
    CI?
 5. Keep the classical groups enabled as a fallback. Only the preference changes.
+6. Open point: the NSA advisory (S3) also asks to remove weaker elliptic curves and deprecated
+   Diffie-Hellman groups from the key exchange preferences, and to leave no classical defaults
+   in place. The current classical defaults are X25519, P-256 and P-384. The specification
+   decides which of them stay, against idea 5; the maintainer has not decided it.
 
 ## Evidence
 

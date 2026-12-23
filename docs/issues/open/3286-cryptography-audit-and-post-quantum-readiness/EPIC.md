@@ -6,7 +6,7 @@ epic: null
 github-issue: 3286
 spec-path: docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-17 09:43"
+last-updated-utc: "2026-12-22 21:25"
 semantic-links:
   skill-links:
     - create-issue
@@ -36,8 +36,10 @@ part that is ours to do.
 
 ## Why This Is Needed
 
-On 2026-12-02 the NSA told owners of national security systems to accelerate the move to
-post-quantum cryptography (S3, not read in primary form). On 2026-12-03 NIST published a
+On 2026-12-02 the NSA published a cybersecurity advisory that tells organizations to push
+toward post-quantum cryptography now, with interim steps before the full transition (S3). The
+advisory is addressed to organizations in general; only its algorithm list, CNSA 2.0, is the
+guidance specific to national security systems. On 2026-12-03 NIST published a
 statement that refers to recent reports from Anthropic and the NSA. It says that organizations
 should "aggressively accelerate" their planned transition to post-quantum cryptography, that
 NIST is assessing how long the quantum-vulnerable standards stay adequate, and that it will
@@ -47,7 +49,40 @@ Diffie-Hellman after 2030 and disallow them after 2035 (S1).
 
 The tracker is not a national security system, but it is a network server that operators run for
 years. The first step every agency recommends is the same: an inventory of where cryptography is
-used (S1, S6). The tracker had none.
+used (S1, S3, S6). The tracker had none.
+
+The advisory (S3) orders six actions, quick and wide-reaching ones first. Those that apply to the
+tracker match findings of this EPIC:
+
+- Action 1, inventory where cryptography is used and which algorithms each system uses: the
+  [inventory](cryptography-inventory.md).
+- Action 2, move TLS servers to TLS 1.3, enable post-quantum settings where available, configure a hybrid
+  key exchange according to RFC 10024, remove weaker curves and deprecated Diffie-Hellman
+  groups, and keep TLS 1.2 only where TLS 1.3 is not possible:
+  [finding 03](findings/03-minimum-tls-version-not-decided.md) and
+  [finding 02](findings/02-tls-provider-implicit-and-hybrid-not-preferred.md). No finding
+  removes curves or groups yet; finding 02 records it as an open point.
+- Action 3, root certificates of RSA 3072 bits or P-384, with 2048 bits only for legacy support:
+  [finding 06](findings/06-documentation-recommends-rsa-2048-certificates.md).
+- Action 5, after an upgrade use only the approved profile and do not leave classical defaults in place.
+  The advisory does not define the approved profile beyond its appendix, which lists CNSA 2.0
+  and, as an interim choice, CNSA 1.0. If it means CNSA 2.0, the hybrid group of finding 02 does
+  not meet it either. The action also goes further than finding 02, which prefers the hybrid
+  group but keeps the classical groups as a fallback for clients that do not support it. Keeping
+  that fallback is the author's proposal, not a decision: a public tracker serves clients it does
+  not control. The maintainer decides it when the specification for finding 02 is written.
+
+The rest of the advisory is not listed above. Action 3 is mainly about standing up post-quantum
+certificate authorities, and action 6 about isolating and monitoring systems that cannot be
+upgraded: both are for the organizations that run infrastructure, not for the tracker's code.
+Action 4, reissuing certificates, is finding 06; re-signing software does not apply yet, because
+the tracker signs nothing ([finding 10](findings/10-build-and-release-supply-chain.md)). The
+software updates of action 5 are, for the tracker, keeping `rustls` and `aws-lc-rs` current
+(see the [Watch List](#watch-list)).
+
+Its appendix restates the CNSA 2.0 parameters (ML-KEM-1024, ML-DSA-87, AES-256, SHA-384), which
+this EPIC leaves out of scope (see [Out of Scope](#out-of-scope)). The advisory does not say which
+algorithms the undisclosed research affects.
 
 ## What Was Found
 
@@ -135,11 +170,13 @@ are handled in public.
   (S16) is a feature of its own.
 - The 64-bit size of the UDP connection ID. BEP 15 fixes it (S14).
 - Compliance with CNSA 2.0 or FIPS 140 (confirmed by the maintainer, 2026-12-10). What they
-  are, from the author's knowledge and not checked against the primary documents for this
-  draft:
+  are, from the author's knowledge and not checked against the primary documents for this draft. The NSA advisory (S3) confirms the first point:
   - CNSA 2.0 is the list of algorithms the NSA requires for United States national security
     systems (military and classified networks). It accepts only the strongest parameter sets,
-    so the hybrid group of finding 02 (`X25519MLKEM768`) does not meet it.
+    so the hybrid group of finding 02 (`X25519MLKEM768`) does not meet it. S3 calls CNSA 2.0
+    the post-quantum suite approved for national security systems, and its appendix lists
+    ML-KEM-1024 for key establishment. "Military and classified networks" is the author's
+    gloss.
   - FIPS 140 is the NIST standard for certifying a cryptographic library, not an algorithm.
     United States federal agencies must use certified libraries. Meeting it would mean building
     the tracker against the certified build of `aws-lc`.
@@ -170,7 +207,7 @@ reviewer knows how much to trust each line.
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | S1  | [NIST IR 8547, Transition to Post-Quantum Cryptography Standards](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf), October 2026                                                                                        | PDF text, relevant sections, by a subagent                   |
 | S2  | [NIST statement on implications of recent research on cryptographic security](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security), 2026-12-03                                             | Page, as a summary; re-read on 2026-12-10 by a subagent |
-| S3  | [NSA press release, 2026-12-02](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) and advisory PP-26-4956 | **Not read.** The site refused automated access; known only from press coverage |
+| S3  | [NSA press release, 2026-12-02](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) and [NSA Cybersecurity Advisory PP-26-4956, Immediate Actions to Push Toward Post-Quantum](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF), December 2026, version 1.0 | Read on 2026-12-22, all seven pages, from the PDF opened in a browser (automated fetches were refused). The press release was not read |
 | S4  | [RFC 10024, Post-Quantum Traditional Hybrid Key Agreement Mechanisms for TLS 1.3](https://www.rfc-editor.org/info/rfc10024), August 2026                                                                                           | Page, abstract by the author, body by a subagent             |
 | S5  | [NIST FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard](https://csrc.nist.gov/pubs/fips/203/final), 2024-08-13                                                                                                  | Publication page and abstract                                |
 | S6  | [CISA, NSA and NIST factsheet, Quantum-Readiness: Migration to Post-Quantum Cryptography](https://www.cisa.gov/resources-tools/resources/quantum-readiness-migration-post-quantum-cryptography), 2023-08-21                        | Page; the linked PDF was not read                            |
@@ -207,7 +244,7 @@ Items the tracker cannot solve by itself.
 
 | Item                                    | What we wait for                                                                 | What we do meanwhile                                   |
 | --------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Post-quantum TLS certificates           | Certificate authorities that issue ML-DSA certificates, and `rustls` support     | Keep the documentation neutral about the key type      |
+| Post-quantum TLS certificates           | Certificate authorities that issue ML-DSA certificates, and `rustls` support     | Recommend no post-quantum key type yet (finding 06)    |
 | NIST revised deprecation timeline       | The publication NIST announced on 2026-12-03                                     | Use the IR 8547 dates: deprecated 2030, disallowed 2035 |
 | Guidance for post-quantum TLS           | The next revision of NIST SP 800-52                                              | Follow RFC 10024 (`X25519MLKEM768`)                    |
 | `rustls` and `aws-lc-rs` releases       | Changes to default groups, new hybrid groups, security fixes                     | The dependency updater keeps them current              |
@@ -217,14 +254,19 @@ Items the tracker cannot solve by itself.
 
 ## Open Questions
 
-Questions about one finding are in its file. These are about the EPIC as a whole, and both are
-answered:
+Questions about one finding are in its file. These are about the EPIC as a whole:
 
 1. **Answered (maintainer, 2026-12-10).** Do the findings that are not quantum-related stay in
    this EPIC? Yes. The exception is the API change of finding 07, which becomes a subissue of
    EPIC #2993.
 2. **Answered (maintainer, 2026-12-10).** Are CNSA 2.0 and FIPS 140 out of scope? Yes. See
    [Out of Scope](#out-of-scope) for what they are.
+3. **Open (asked 2026-12-22).** Does the wider audience of the NSA advisory change the
+   [Release Plan](#release-plan)? The plan of 2026-12-10 leaves the hybrid key exchange of
+   finding 02 until after the release. When it was decided, this file described the advisory as
+   addressed to owners of national security systems. The plan's reason, that an attack needs a
+   precondition such as a future quantum computer, does not depend on the audience. The
+   maintainer decides whether the plan stays.
 
 ## Progress Tracking
 
@@ -298,6 +340,15 @@ the model that produced them.
   decided findings 01, 03, 07 and 10 individually, and kept the others in this EPIC as a group.
   Recorded the planned subissue of finding 07 in the specification of EPIC #2993. -
   [Release Plan](#release-plan)
+- 2026-12-22 20:46 UTC - Claude Code (Claude Opus 5.5) - Read the NSA advisory PP-26-4956 (S3)
+  at the maintainer's request; it was marked as not read. Correction: the advisory is addressed to
+  organizations in general, not only to owners of national security systems. Recorded how its
+  actions match findings 02, 03 and 06 and the inventory. - [Why This Is Needed](#why-this-is-needed)
+- 2026-12-22 21:25 UTC - Claude Code (Claude Opus 5.5) - Applied the review by `da2ce7` of the previous entry's
+  change. Keeping the classical groups is now marked as the author's proposal. Removing weaker
+  groups is an open point of finding 02. Finding 06 cites the advisory. The text written while
+  the advisory was unread now agrees with it. The actions left out are named. Open question 3
+  asks whether the release plan stays. - [Open Questions](#open-questions)
 
 ## Acceptance Criteria
 
@@ -317,7 +368,7 @@ Risks of one finding are in its file. These are general:
   says what was not verified, and whoever starts work on it re-reads the code first.
 - **The post-quantum algorithms are young.** This is why the idea in finding 02 is the hybrid
   group, where the classical algorithm still protects the traffic if ML-KEM fails.
-- **The advisory names no algorithm.** If the undisclosed findings affect classical algorithms
+- **The advisory does not name the affected algorithms.** If the undisclosed findings affect classical algorithms
   with classical computers, the hybrid group still protects key exchange, but certificates
   remain exposed and the tracker cannot fix that alone. This is on the watch list.
 

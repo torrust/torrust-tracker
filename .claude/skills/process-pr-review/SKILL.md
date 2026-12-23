@@ -151,7 +151,8 @@ flag can end the trial. A finding about what the record says is processed like a
    An audit commit pushed after a reviewer's `ACK` makes that `ACK` stale (see
    [An ACK Names One Commit](../merge-pull-request/SKILL.md#an-ack-names-one-commit)).
    Keep the commit and tell the maintainer that the head needs new `ACK`s. Never
-   rewrite history or hold back the audit record to protect an `ACK`.
+   rewrite history to protect an `ACK`, and never hold back the audit record or any other commit
+   that belongs in the pull request for that reason.
 
 ## Statements in Your Own Records
 

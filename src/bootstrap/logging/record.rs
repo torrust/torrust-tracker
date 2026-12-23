@@ -198,6 +198,7 @@ mod tests {
     use tracing_subscriber::fmt::writer::BoxMakeWriter;
     use tracing_subscriber::layer::SubscriberExt as _;
 
+    use super::super::test_support::with_exclusive_subscriber;
     use super::{FlatJson, JsonFields, Kind, standalone_record_at};
 
     #[derive(Clone, Default)]
@@ -224,7 +225,7 @@ mod tests {
             .with_writer(BoxMakeWriter::new(move || sink.clone()));
         let subscriber = tracing_subscriber::registry().with(layer);
 
-        tracing::subscriber::with_default(subscriber, scenario);
+        with_exclusive_subscriber(subscriber, scenario);
 
         let bytes = captured.0.lock().expect("the capture is not poisoned").clone();
         String::from_utf8(bytes)

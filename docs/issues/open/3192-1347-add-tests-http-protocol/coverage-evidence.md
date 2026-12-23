@@ -56,6 +56,36 @@ measured on 2026-11-09 with `cargo-llvm-cov 0.6.16` and Rust 1.99.1. This measur
 Rust 1.100.0 counts lines differently (see the tracker-core evidence of #2902). Compare figures only
 within this document.
 
+## Slice Measurements
+
+### S1 (announce parsing: `announce.rs` parse side, `query.rs`, `percent_encoding.rs`), 2026-12-15
+
+Measured on branch `3192-1347-add-tests-http-protocol-announce-parsing` at the commit with subject
+`test(http-protocol): [#3192] expect only the prefix of a malformed query failure reason` (review round 2 of
+PR #3300, 2026-12-22), rebased on `torrust/develop` the same day, with `cargo-llvm-cov 0.9.1` and stable Rust 1.100.1, the same commands and
+filter as the baseline (`cargo llvm-cov clean --workspace` before each run):
+
+| Scope | Tests | Lines | Regions | Functions |
+| --- | ---: | ---: | ---: | ---: |
+| Unit-only (`--all-features --lib`) = aggregate | 224 unit | 1,755 / 1,987 (88.32%) | 2,024 / 2,272 (89.08%) | 265 / 309 (85.76%) |
+
+Change from the baseline: lines +6.92 pp, regions +7.60 pp, functions +7.69 pp (the unit-only and aggregate
+reports are equal, as at the baseline). The unit tests rose from 97 to 224; part of that came from other
+merged work (for example the scrape tests of #3230, #3235 and #3259), not from this slice. The
+totals include the lines of the in-file test code, so adding tests adds covered lines to both numerator and
+denominator. The files of the slice:
+
+| Source file | Lines | Regions | Functions |
+| --- | ---: | ---: | ---: |
+| `v1/requests/announce.rs` | 575 / 636 (90.4%) | 646 / 731 (88.4%) | 84 / 96 (87.5%) |
+| `v1/query.rs` | 253 / 256 (98.8%) | 322 / 326 (98.8%) | 52 / 53 (98.1%) |
+| `percent_encoding.rs` | 106 / 106 (100.0%) | 139 / 139 (100.0%) | 18 / 18 (100.0%) |
+
+`announce.rs` still holds the client side (`AnnounceBuilder`, `Display`), which slice S2 covers. The three
+uncovered lines of `query.rs` are the `shrink` of the never-panics property's generator, which `quickcheck`
+calls only after a failure. Unit-only coverage was already 100% for `query.rs` and `percent_encoding.rs` at the
+baseline; their work was breadth and test design, recorded with mutation evidence in their decision records.
+
 ## Per-file inventory (unit-only = aggregate)
 
 Order is by risk rank (see the spec), not alphabetical. Rank 1 is parsing of untrusted client input.

@@ -127,6 +127,7 @@ mod tests {
 
     use super::{Error, initialize_global_services, setup};
     use crate::bootstrap::exit_code;
+    use crate::bootstrap::logging::test_support::with_exclusive_subscriber;
     use crate::bootstrap::persistence::PersistenceRequirementError;
 
     #[test]
@@ -208,7 +209,7 @@ mod tests {
         let subscriber = tracing_subscriber::registry().with(spans.clone());
 
         // Act
-        tracing::subscriber::with_default(subscriber, || initialize_global_services(&configuration));
+        with_exclusive_subscriber(subscriber, || initialize_global_services(&configuration));
 
         // Assert
         let spans = spans.0.lock().expect("the record is not poisoned").clone();
@@ -227,7 +228,7 @@ mod tests {
         let subscriber = tracing_subscriber::registry().with(spans.clone());
 
         // Act: the setup fails at once, because the file does not exist
-        let result = tracing::subscriber::with_default(subscriber, || {
+        let result = with_exclusive_subscriber(subscriber, || {
             tokio::runtime::Builder::new_current_thread()
                 .build()
                 .expect("a runtime")

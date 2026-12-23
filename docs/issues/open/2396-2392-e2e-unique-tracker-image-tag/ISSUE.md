@@ -9,7 +9,7 @@ github-issue: 2396
 spec-path: docs/issues/open/2396-2392-e2e-unique-tracker-image-tag/ISSUE.md
 branch: "2392-test-isolation-spec"
 related-pr: 2397
-last-updated-utc: "2026-11-17 12:35"
+last-updated-utc: "2026-12-22 19:37"
 semantic-links:
   skill-links:
     - create-issue
@@ -21,6 +21,10 @@ semantic-links:
     - .github/workflows/testing.yaml
     - src/console/ci/e2e/runner.rs
     - docs/self-hosted-runner.md
+    - contrib/dev-tools/debugging/qbt/check-qbittorrent-e2e-compose.sh
+    - contrib/dev-tools/workflow-benchmarks/run-testing-baseline.sh
+    - contrib/dev-tools/workflow-benchmarks/run-container-baseline.sh
+    - docs/issues/closed/2394-2392-audit-shared-test-resources/inventory.md
 ---
 
 <!-- skill-link: create-issue -->
@@ -71,6 +75,19 @@ not to, so two local runs from two checkouts on one machine replace each other's
 
 In CI both skip the build and use the CI tag, so they are fixed by the per-run CI tag. The
 maintainer decided on 2026-11-16 to add their local defaults to this issue (#2394, decision Q2).
+
+Developer tools outside this issue also use fixed tags, and no workflow runs them. Two examples:
+`contrib/dev-tools/debugging/qbt/check-qbittorrent-e2e-compose.sh` uses
+`torrust-tracker:qbt-e2e-local` and builds the image only when the tag does not exist yet, so it can
+silently check an image that another checkout built.
+`contrib/dev-tools/workflow-benchmarks/run-testing-baseline.sh` builds `torrust-tracker:e2e-local`
+and runs four E2E commands against it. The #2394 inventory excludes the first under "Excluded by
+Scope", as a developer or debugging tool that no test or CI step runs; it does not list the second,
+which is a tool of the same kind. The maintainer kept that exclusion on 2026-12-22 for both tools,
+so neither is part of this issue. Others are of the same kind:
+`contrib/dev-tools/workflow-benchmarks/run-container-baseline.sh` builds `torrust-tracker:local`,
+the tag `container.yaml` uses, and `docker-build.sh` and `docker-run-local.sh` in
+`contrib/dev-tools/containers/` share `torrust-tracker:release`.
 
 ## Scope
 
@@ -158,6 +175,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-11-17 12:35 UTC - Claude Code (Claude Opus 5.5), EPIC #2392 coordinator - Extended the
   scope with the local default tags of `qbittorrent_e2e_runner` and the container test script
   (#2394 finding C3, maintainer decision Q2 of 2026-11-16): background, scope, T5 and AC3.
+- 2026-12-15 19:35 UTC - Claude Code (Claude Opus 5.5), EPIC #2392 coordinator - Checked the spec against `develop`: the fixed tags are still there. Added the local tool `check-qbittorrent-e2e-compose.sh`, which shares a fixed default tag, to the background, scope, T5 and AC3.
+- 2026-12-22 18:59 UTC - Claude Code (Claude Opus 5.5) - Review of PR #3307 by da2ce7: the entry above brought `check-qbittorrent-e2e-compose.sh` into the scope without saying that the #2394 inventory had excluded it. The maintainer kept that exclusion (decision given in a Claude Code session on 2026-12-22), so the tool is now background only and is no longer in the scope, T5 or AC3. The background also names `run-testing-baseline.sh`, another developer tool with a fixed tag.
+- 2026-12-22 19:37 UTC - Claude Code (Claude Opus 5.5) - Second review of PR #3307 by da2ce7. The question the maintainer answered on 2026-12-22 named both `check-qbittorrent-e2e-compose.sh` and `run-testing-baseline.sh`, so the kept exclusion covers both; the entry above records it only for the first. The background now says the two tools are examples, and names the other developer tools with fixed tags.
 
 ## Acceptance Criteria
 
