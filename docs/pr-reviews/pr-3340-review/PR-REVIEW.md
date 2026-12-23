@@ -73,7 +73,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 | F20 | review-finding:pr-3340-f20 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F21 | review-finding:pr-3340-f21 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F22 | review-finding:pr-3340-f22 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
-| F23 | review-finding:pr-3340-f23 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F23 | review-finding:pr-3340-f23 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -374,7 +374,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c '^F1 to F4 come from.*review 6483440274 by' docs/pr-reviews/pr-3340-review/PR-REVIEW.md` prints `1`. The pattern is anchored to the start of the paragraph, so it does not count this line.
 - Resolution reference: `docs(pr-reviews): record review round 8 of PR 3340`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5038562436
 
 ## Processing Log
 
@@ -393,6 +393,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - 2026-12-23 18:17 UTC - Claude Code (Opus 5.6). Round 7: review 6484250672, findings F19 to F22, all valid. The maintainer asked for this round in the session chat, knowing that it makes the ACKs of the previous head stale. Merged `develop` first, because the version of the skill changed on both sides. The fixes are committed and not yet pushed. The verifications of F17 and F18 were updated, because this round rewrote the text they quoted.
 - 2026-12-23 18:21 UTC - Claude Code (Opus 5.6). Edited the pull request description, pushed the round 7 fixes, replied on the four threads, ran the validator, resolved the threads and recorded the reply URLs.
 - 2026-12-23 20:58 UTC - Claude Code (Opus 5.6). Round 8: review 6485407687, finding F23, valid. A first reply on the thread proposed to leave the fix for the pull request of T2; the maintainer then approved this round in the session chat, knowing that it makes the ACKs of the previous head stale. The fix is committed and not yet pushed.
+- 2026-12-23 21:01 UTC - Claude Code (Opus 5.6). Pushed the round 8 fix, replied on the thread, ran the validator, resolved the thread and recorded the reply URL.
 
 ## Completion Rules
 
