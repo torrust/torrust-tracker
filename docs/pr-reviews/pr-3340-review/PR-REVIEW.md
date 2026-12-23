@@ -68,7 +68,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 | F15 | review-finding:pr-3340-f15 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3340-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3340-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
-| F18 | review-finding:pr-3340-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F18 | review-finding:pr-3340-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -304,7 +304,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'list every pull request opened after T1 merged' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
 - Resolution reference: `docs(issues): look for trial runs on unmerged pull requests too`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5035774203
 
 ## Processing Log
 
@@ -319,6 +319,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - 2026-12-23 10:32 UTC - Claude Code (Opus 5.6). Round 5: review 6474968479, findings F14 to F17, all valid. The maintainer chose in the session chat to fix them now instead of with T2. The fixes are committed and not yet pushed.
 - 2026-12-23 10:36 UTC - Claude Code (Opus 5.6). Edited the pull request description, pushed the round 5 fixes, replied on the four threads, resolved them and recorded the reply URLs.
 - 2026-12-23 16:52 UTC - Claude Code (Opus 5.6). Round 6: review 6477591929 by `coderabbitai[bot]`, finding F18, valid. This is one round over the limit of five; the maintainer asked for it in the session chat, knowing that it makes the ACK of the previous head stale. The fix is committed and not yet pushed.
+- 2026-12-23 16:55 UTC - Claude Code (Opus 5.6). Pushed the round 6 fix, replied on the thread of F18, resolved it and recorded the reply URL.
 
 ## Completion Rules
 
