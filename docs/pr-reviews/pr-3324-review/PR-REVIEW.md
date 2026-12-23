@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review has no inline thread. F2 to F4 come from the inline threads of review 6464660364 by `da2ce7`, an approval at the head it reviewed. Its body has one more suggestion, for after the merge: point the issue bodies to the specifications in `open/`. It asks for no change in this pull request. F5 comes from the inline thread of review 6465288664 by `coderabbitai[bot]`, and F6 and F7 from its body. F8 comes from the inline thread of review 6465530089 by `coderabbitai[bot]`, and F9 and F10 from its body. F8 and F10 correct the rule added for F5. F11 to F15 come from the inline threads of review 6466304061 by `da2ce7`, an approval at the head it reviewed, and F16 and F17 from its body. F18 and F19 come from the inline threads of review 6466612971 by `coderabbitai[bot]`, and F20 from its body. F21 to F23 come from the inline threads of review 6467127364 by `da2ce7`, an approval at the head it reviewed; its body has no separate request. F24 to F26 come from the inline threads of review 6468016440 by `da2ce7`, also an approval; its body has no separate request.
+F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review has no inline thread. F2 to F4 come from the inline threads of review 6464660364 by `da2ce7`, an approval at the head it reviewed. Its body has one more suggestion, for after the merge: point the issue bodies to the specifications in `open/`. It asks for no change in this pull request. F5 comes from the inline thread of review 6465288664 by `coderabbitai[bot]`, and F6 and F7 from its body. F8 comes from the inline thread of review 6465530089 by `coderabbitai[bot]`, and F9 and F10 from its body. F8 and F10 correct the rule added for F5. F11 to F15 come from the inline threads of review 6466304061 by `da2ce7`, an approval at the head it reviewed, and F16 and F17 from its body. F18 and F19 come from the inline threads of review 6466612971 by `coderabbitai[bot]`, and F20 from its body. F21 to F23 come from the inline threads of review 6467127364 by `da2ce7`, an approval at the head it reviewed; its body has no separate request. F24 to F26 come from the inline threads of review 6468016440 by `da2ce7`, also an approval; its body has no separate request. F27 to F30 come from the inline threads of review 6475445232 by `da2ce7`, an approval as well; its body has no separate request.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -76,6 +76,10 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 | F24 | review-finding:pr-3324-f24 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F25 | review-finding:pr-3324-f25 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F26 | review-finding:pr-3324-f26 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F27 | review-finding:pr-3324-f27 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F28 | review-finding:pr-3324-f28 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F29 | review-finding:pr-3324-f29 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F30 | review-finding:pr-3324-f30 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -417,6 +421,58 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5029050908
 
+### F27 - "The agreed moment" belongs to the path that keeps the reporter's agreement
+
+- PR number: 3324
+- Source review ID: 6475445232
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5029512738
+- Concern: The phrase is about disclosure by a public pull request for a low-severity hardening gap, a path that keeps the reporter's agreement. The paragraph added for F25 told T3 to bring it in line with a rule that needs none.
+- Solution: T3 keeps the phrase for that path, changes only the sentence on coordinating the date for an advisory after a release, and the new text of the boundary keeps the agreement for the low-severity path.
+- Current-tree verification: Read the paragraph on the reporter's part after a release in the SI-2 specification and the step on release and disclosure of `docs/security/vulnerability-remediation.md`.
+- Resolution reference: docs(issues): keep the agreed moment for the low-severity path in SI-2
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5030244599
+
+### F28 - The time to answer has no lower limit and leaves no record
+
+- PR number: 3324
+- Source review ID: 6475445232
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5029512745
+- Concern: Silence counts as no objection when the time ends, but the text gives no shortest time and the case record does not hold when the reporter was told or which time was named. No moment is given for telling the reporter the answer.
+- Solution: Asked the maintainer, who decided on 2026-12-23 in the authoring session: no fixed shortest time; the private case record holds when the reporter was told, the time named and, when it is short, the reason; the reporter is told the answer before anything becomes public.
+- Current-tree verification: Read the paragraph on how the reporter objects in the SI-2 specification.
+- Resolution reference: docs(issues): record the time given to the reporter in SI-2
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5030244928
+
+### F29 - "Two that decision Q4 changes" is no longer the full list
+
+- PR number: 3324
+- Source review ID: 6475445232
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5029512756
+- Concern: The decision on advisories after a release stands beside Q4 and also changes the step on release and disclosure. The background, the ADR entry and the commit point of T3 named only two rules and only Q4.
+- Solution: The three places name the decision of 2026-12-23 and the step. One ADR records both decisions.
+- Current-tree verification: Read the background, the section on architectural decisions and the commit points in the SI-2 specification.
+- Resolution reference: docs(issues): name the decision on advisories after a release in SI-2
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5030245265
+
+### F30 - A report that arrives on the day the document changes
+
+- PR number: 3324
+- Source review ID: 6475445232
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5029512764
+- Concern: The EPIC asked for the agreement when the report was received before the document states the new rule, while SI-2 uses the intake date and includes the day of the change.
+- Solution: The sentence of the EPIC uses the intake date and the same day.
+- Current-tree verification: Read the sentence on a real case in the EPIC's delivery strategy and the paragraph on which reports the rule covers in the SI-2 specification.
+- Resolution reference: docs(issues): use the intake date in the EPIC's rule for a real case
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5030245612
+
 ## Processing Log
 
 - 2026-12-22 16:36 UTC - Fixed F1 in a signed commit.
@@ -448,6 +504,10 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - 2026-12-23 07:13 UTC - Pushed the fixes. The push makes the `ACK` comments of the maintainer and of da2ce7 on the previous head stale.
 - 2026-12-23 07:13 UTC - Replied to F24 to F26 on their threads.
 - 2026-12-23 07:13 UTC - Resolved the three threads.
+- 2026-12-23 09:08 UTC - Fixed F27 to F30 in four signed commits. This is an eighth round of fixes: the maintainer chose in the authoring session to fix them in this pull request, and answered the question of F28.
+- 2026-12-23 09:12 UTC - Pushed the fixes. The push makes the `ACK` comments of the maintainer and of da2ce7 on the previous head stale.
+- 2026-12-23 09:12 UTC - Replied to F27 to F30 on their threads.
+- 2026-12-23 09:12 UTC - Resolved the four threads.
 
 ## Completion Rules
 
