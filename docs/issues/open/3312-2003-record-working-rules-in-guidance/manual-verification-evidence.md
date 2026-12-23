@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
-last-updated-utc: "2026-12-23 18:20"
+last-updated-utc: "2026-12-23 18:21"
 ---
 
 # Manual Verification Evidence
@@ -133,7 +133,7 @@ docs/agents/orchestration.md:193
 - A1: policy 10 asks the maintainer when a known bug concerns the files and has no fix in progress, or when the overlap is unclear. No result gives another order of work. `triage-github-security-findings` sets the priority of a security finding by impact. That orders findings among themselves and does not put other work before them.
 - A2, design: `create-refactor-plan` and its template order the items of a plan by impact and then effort. They do not choose a smaller design. `update-dependencies` moves a large rework to its own issue and pull request, which is the split that policy 11 asks for.
 - A2, size of a change: `fix-bug` asks for "the smallest production change that addresses the root cause", and `implement-task` and `review-task` reject scope creep. These set how much one change holds once the design is chosen. Policy 11 is about which design to recommend, and a change that does not address the root cause meets neither.
-- A2 and A3, the principle "Choose the right option before the fast one" (#3300): it holds the rule on CI runs, another `ACK`, agent work and urgency. Policy 11 points to it, repeats none of these, and adds the measure of a design, the split into an EPIC and the word about a stale `ACK`. Both say to recommend the better option when only effort speaks against it.
+- A2 and A3, the principle "Choose the right option before the fast one" (#3300): it holds the rule on CI runs, another `ACK`, agent work and urgency. Policy 11 points to it. It does not repeat the rules on CI runs, another `ACK` and urgency. It applies the one on effort to a design, and adds that the maintainer chooses. It also adds the measure of a design, the split into an EPIC and the word about a stale `ACK`. Both say to recommend the better option when only effort speaks against it.
 - A3: `merge-pull-request`, `process-pr-review` and `review-pr` say that an `ACK` names one commit, and `process-pr-review` asks to tell the maintainer that a new one is needed. Policy 11 agrees.
 
 ### V2 - Run the `ACK` check of C4 (M2)
