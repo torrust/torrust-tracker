@@ -51,7 +51,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 6389155226, which requested changes. F17 to F20 come from the inline threads of
 `da2ce7`'s approving review 6467341080. F21 to F24 come from the inline threads of
 `da2ce7`'s approving review 6475440888, and F25 to F27 from the body of CodeRabbit review
-6467650217.
+6467650217. F28 comes from the inline thread of Greptile review 6476281430.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -82,6 +82,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 | F25 | review-finding:pr-3309-f25 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
 | F26 | review-finding:pr-3309-f26 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F27 | review-finding:pr-3309-f27 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
+| F28 | review-finding:pr-3309-f28 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -406,7 +407,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Concern: AC1 of the EPIC was marked done without a link check for order 14.
 - Solution: No change in this pull request: `develop` set AC1 to TODO until #3303 is linked.
 - Current-tree verification: Read the AC1 row of the EPIC after the rebase.
-- Resolution reference: docs(pr-reviews): [#3303] record review 6475440888 of PR 3309
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3309#issuecomment-7986447189
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#issuecomment-7986447189
 
@@ -432,9 +433,22 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Concern: A pre-merge check asks to remove this audit record from the pull request.
 - Solution: No change: the review process of the repository keeps the record in the pull request it audits.
 - Current-tree verification: Read the `process-pr-review` skill.
-- Resolution reference: docs(pr-reviews): [#3303] record review 6475440888 of PR 3309
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3309#issuecomment-7986447189
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#issuecomment-7986447189
+
+### F28 - Unchanged rows cite a commit instead of the reply
+
+- PR number: 3309
+- Source review ID: 6476281430
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5030195187
+- Concern: The `NO_ACTION` rows F25 and F27 give a commit subject as their resolution reference.
+- Solution: Both give the URL of the reply that says why nothing changed.
+- Current-tree verification: Read the Resolution reference of F25 and F27.
+- Resolution reference: docs(pr-reviews): [#3303] point the unchanged rows at their reply
+- Follow-up PR URL: N/A
+- Reply URL: N/A
 
 ## Processing Log
 
@@ -456,6 +470,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - 2026-12-22 19:58 UTC - Pushed the fixes for review 6467341080, replied on the four threads and resolved them.
 - 2026-12-23 08:58 UTC - Review 6475440888 (`da2ce7`, approved) and the body of CodeRabbit review 6467650217: F21 to F27. The maintainer decided in this session to fix the findings before the merge.
 - 2026-12-23 09:01 UTC - Pushed the fixes, replied on the four threads of review 6475440888, resolved them, and answered the body of review 6467650217 in one comment.
+- 2026-12-23 10:27 UTC - Greptile review 6476281430: F28, valid. The maintainer decided in this session to fix it before the merge.
 
 ## Completion Rules
 
