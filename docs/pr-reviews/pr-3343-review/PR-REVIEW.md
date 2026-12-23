@@ -163,7 +163,7 @@ F7 and F8 come from da2ce7's review 6478149223 of the head `docs(pr-reviews): [#
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5031653081
 - Concern: #3300 added "Choose the right option before the fast one" to `AGENTS.md`. Policy 11 differed from it on effort and on urgency, and nothing said which rule prevails.
-- Solution: The principle stays as it is and holds the rules on CI runs, another `ACK`, agent work and urgency. Policy 11 points to it and keeps only what it adds: the measure of a design, the split into an EPIC, and the word to the maintainer about a stale `ACK`. For effort alone it now says to recommend the better design. This replaces the sentences on CI runs and on urgent pull requests of F4. The maintainer approved this wording in the session chat on 2026-12-23 at 16:46 UTC, and the specification records it. The branch is rebased onto `develop` at `e0535df38`, the evidence searches ran again there, and rows A2 and A3 name the principle.
+- Solution: The principle stays as it is and holds the rules on CI runs, another `ACK`, agent work and urgency. Policy 11 points to it and keeps what it adds: the measure of a design, the maintainer's choice when only effort speaks for a smaller one, the split into an EPIC, and the word to the maintainer about a stale `ACK`. For effort alone it now says to recommend the better design. This replaces the sentences on CI runs and on urgent pull requests of F4. The maintainer approved this wording in the session chat on 2026-12-23 at 16:46 UTC, and the specification records it. The branch is rebased onto `develop` at `a6c2f4374`, the evidence searches ran again there, and rows A2 and A3 name the principle.
 - Current-tree verification: Read the principle and policy 11 in `AGENTS.md`, rows A2 and A3 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`, and section V1 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/manual-verification-evidence.md`.
 - Resolution reference: docs(agents): [#3312] build policy 11 on the right-option principle; docs(issues): [#3312] record the wording of group A that builds on the principle of #3300; docs(issues): [#3312] run the group A searches again on the rebased text
 - Follow-up PR URL: N/A
@@ -179,6 +179,7 @@ F7 and F8 come from da2ce7's review 6478149223 of the head `docs(pr-reviews): [#
 - 2026-12-23 16:53 UTC - Rebased the branch onto `develop` at `e0535df38` and pushed the fixes of F7 and F8 from review 6478149223.
 - 2026-12-23 16:53 UTC - Updated the pull request description and replied to F7 and F8.
 - 2026-12-23 16:53 UTC - `validate-audit-record.py` exited 0; resolved the threads of F7 and F8.
+- 2026-12-23 18:22 UTC - Correction of the entry of 16:53 UTC: the rebase put the branch on `develop` at `a6c2f4374`, not at `e0535df38`. The Solution of F8 named the same wrong commit and left out what policy 11 adds on effort; both are corrected there.
 
 ## Completion Rules
 
