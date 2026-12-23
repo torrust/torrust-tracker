@@ -9,7 +9,7 @@ github-issue: 3323
 spec-path: docs/issues/open/3323-3321-si-2-document-the-process/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-23 16:28"
+last-updated-utc: "2026-12-23 18:32"
 semantic-links:
   skill-links:
     - create-issue
@@ -135,7 +135,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- | --- |
 | T1 | DONE | Get the answers to the open questions | Q1 to Q3 were answered on 2026-12-16, Q4 on 2026-12-22 |
 | T2 | TODO | Write the roles table and steps 1 to 6 | Also adds a short note to the document that points to decision Q4 and says which reports the new rule on the reporter covers, until T3 rewrites the rule on disclosure paths, so that a reader who starts from `SECURITY.md` finds the decision. No dependency on SI-1 or on Q4. Each statement about GitHub is marked as tested or as taken from its documentation, with a date |
-| T3 | TODO | Write steps 7 to 10 | Step 8 uses SI-1's result if it exists, or the fallback with a pointer to SI-1. Steps 7 to 9 follow decision Q4, and the existing rule on disclosure paths and the confidentiality boundary are rewritten with them, together with what the step on release and disclosure says about the reporter. The document's list of the required private case record gets what is recorded about telling the reporter. The ADR for that change, the reporter's part included, is written in the same task. Depends on T1 |
+| T3 | TODO | Write steps 7 to 10 | Step 8 uses SI-1's result if it exists, or the fallback with a pointer to SI-1. Steps 7 to 9 follow decision Q4, and the existing rule on disclosure paths and the confidentiality boundary are rewritten with them, together with what the step on release and disclosure says about the reporter. The document's list of the required private case record gets what is recorded about telling the reporter. The ADR for that change, the reporter's part included, is written in the same task. T3 also settles the four points of the last review of pull request #3324, `review-finding:pr-3324-f35` to `review-finding:pr-3324-f38` in `docs/pr-reviews/pr-3324-review/PR-REVIEW.md`. Depends on T1 |
 | T4 | TODO | Align `SECURITY.md`, the root `AGENTS.md` and the related documents | No two documents give different instructions. `SECURITY.md` offers the private report form next to the email address (Q2). Depends on T3 |
 | T5 | TODO | Write the skill and its index entry | Decided in Q1. Depends on T3 |
 | T6 | TODO | Walk through the document | Scenarios M1 to M3. Depends on T4 and T5 |
@@ -194,6 +194,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-23 16:26 UTC - Claude Code (Claude Fable 5.2) - Processed the seventh review of da2ce7 on pull request #3324: steps 3 and 8 wait for the maintainer's confirmation that the reporter's part is done, because the contributor cannot see what the reporter was told.
 - 2026-12-23 16:27 UTC - Claude Code (Claude Fable 5.2) - Processed the seventh review of da2ce7 on pull request #3324: the ADR entry names the rejected alternative and the reason for the decision on advisories after a release.
 - 2026-12-23 16:28 UTC - Claude Code (Claude Fable 5.2) - Processed the seventh review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-23, given in the authoring session, that the private case record holds the reason for every time to answer, not only for a short one.
+- 2026-12-23 18:32 UTC - Claude Code (Claude Fable 5.2) - Pull request #3324 merged on 2026-12-23. Its last review, by da2ce7, left four points that the maintainer chose on 2026-12-23, in the authoring session, to leave to this issue. T3 names them.
 
 ## Acceptance Criteria
 
