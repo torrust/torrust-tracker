@@ -9,7 +9,7 @@ github-issue: 3323
 spec-path: docs/issues/open/3323-3321-si-2-document-the-process/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-23 16:26"
+last-updated-utc: "2026-12-23 16:27"
 semantic-links:
   skill-links:
     - create-issue
@@ -113,7 +113,7 @@ The reporter's part after a release (maintainer decision, 2026-12-23, in the aut
 ## Architectural Decisions
 
 - Related ADRs: the one SI-1 creates for the merge.
-- ADRs to create: one ADR for two decisions. The change of the disclosure rule and of the confidentiality boundary decided in Q4, with the reporter's part, chosen over keeping the rules. And the decision of 2026-12-23 that an advisory after a release needs no agreement of the reporter, which changes the boundary and the step on release and disclosure. Repository-wide, so in `docs/adrs/`. It is written in T3.
+- ADRs to create: one ADR for two decisions. The change of the disclosure rule and of the confidentiality boundary decided in Q4, with the reporter's part, chosen over keeping the rules. And the decision of 2026-12-23 that an advisory after a release needs no agreement of the reporter, which changes the boundary and the step on release and disclosure. The rejected alternative for it was to keep the agreement for an advisory after a release: the usual path would then need the agreement that the exceptional one does not, and a reporter could hold back the advisory for a fix that is already released. Repository-wide, so in `docs/adrs/`. It is written in T3.
 
 ## Design and Ownership Review
 
@@ -192,6 +192,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-23 09:08 UTC - Claude Code (Claude Fable 5.2) - Processed the sixth review of da2ce7 on pull request #3324: the background, the ADR entry and the commit point of T3 also name the decision of 2026-12-23 on the reporter's part after a release and the step on release and disclosure.
 - 2026-12-23 16:25 UTC - Claude Code (Claude Fable 5.2) - Processed the seventh review of da2ce7 on pull request #3324: T3 and AC8 carry what is recorded about telling the reporter to the document's list of the required private case record.
 - 2026-12-23 16:26 UTC - Claude Code (Claude Fable 5.2) - Processed the seventh review of da2ce7 on pull request #3324: steps 3 and 8 wait for the maintainer's confirmation that the reporter's part is done, because the contributor cannot see what the reporter was told.
+- 2026-12-23 16:27 UTC - Claude Code (Claude Fable 5.2) - Processed the seventh review of da2ce7 on pull request #3324: the ADR entry names the rejected alternative and the reason for the decision on advisories after a release.
 
 ## Acceptance Criteria
 
