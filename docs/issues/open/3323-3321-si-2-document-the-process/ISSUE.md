@@ -9,7 +9,7 @@ github-issue: 3323
 spec-path: docs/issues/open/3323-3321-si-2-document-the-process/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-23 16:25"
+last-updated-utc: "2026-12-23 16:26"
 semantic-links:
   skill-links:
     - create-issue
@@ -73,12 +73,12 @@ For each step the document says who does it, what must be true before it starts,
 
 1. **Receive.** The channels (email, GitHub's private report form, a finding made during other work). Whoever finds a possible vulnerability stops, publishes nothing and tells a maintainer privately. The maintainer acknowledges the report and checks the handled-report catalog.
 2. **Open the draft advisory.** The maintainer creates it as the private case record. The contributor may prepare the text. The affected versions are worked out from tagged sources. Creation through the API needs the affected package even for a draft.
-3. **Prepare the fix.** The contributor works on a local branch that is not pushed to a public fork before the decision of step 7 allows it: reproduction, specification, regression test first, fix, the usual gates. Commit messages, branch name and test names do not describe the weakness more than the change itself does.
+3. **Prepare the fix.** The contributor works on a local branch that is not pushed to a public fork before the decision of step 7 allows it and the maintainer has confirmed that the reporter's part, described under decision Q4, is done: reproduction, specification, regression test first, fix, the usual gates. Commit messages, branch name and test names do not describe the weakness more than the change itself does.
 4. **Open the private fork and its pull request.** The maintainer creates the fork, pushes the contributor's branch and opens the pull request. An external-contributor account is not invited, with the reason. The branch is rebased onto the current `develop` first, and the checks are repeated on the result.
 5. **Review privately.** Who is invited, how the contributor receives the findings and answers them, and how the review and the maintainer's approval of one exact commit are recorded outside the fork.
 6. **Check on other platforms.** When local checks are not enough, use a private repository that the maintainer creates or approves. What to run there, which triggered workflows to cancel, the cost of hosted minutes, and which log lines to keep before it is deleted.
 7. **Choose the disclosure path.** The existing paths, plus the public pull request merged at once. For each: when it fits, how long the fix is public before users are told, and who decides. For an exploitable finding that becomes public before a release, the step also says how the reporter is told and can object.
-8. **Merge.** The result of SI-1. Until it exists, the fallback, under the conditions of Q4: when everything is ready, including the advisory text, the contributor opens the public pull request, the maintainer merges it with the normal merge tool, and publication follows. Public CI runs on the fix for the first time on that pull request, so the fix is public while the checks run. The step says which checks to wait for, and what to check on `develop` afterwards.
+8. **Merge.** The result of SI-1. Until it exists, the fallback, under the conditions of Q4: when everything is ready, including the advisory text, and the maintainer has confirmed that the reporter's part, described under decision Q4, is done, the contributor opens the public pull request, the maintainer merges it with the normal merge tool, and publication follows. Public CI runs on the fix for the first time on that pull request, so the fix is public while the checks run. The step says which checks to wait for, and what to check on `develop` afterwards.
 9. **Publish.** With a release: the patched version. Without one, under the conditions of Q4: the patched version stays empty and the description names the fixing commit on `develop`. The document states the cost of the second: Dependabot may alert users who have no fixed version to move to. Credit and CVE follow the existing rules. Publication deletes the private fork, so a checklist of what to save comes before it.
 10. **Close out.** The handled-report record, the specification moved to its final place without confidentiality notes, the test repository deleted, the reporter told, and the lessons brought back to the document.
 
@@ -191,6 +191,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-23 09:07 UTC - Claude Code (Claude Fable 5.2) - Processed the sixth review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-23, given in the authoring session, on the time to answer: no fixed shortest time, the private case record holds when the reporter was told, the time named and the reason for a short one, and the reporter is told the answer before anything becomes public.
 - 2026-12-23 09:08 UTC - Claude Code (Claude Fable 5.2) - Processed the sixth review of da2ce7 on pull request #3324: the background, the ADR entry and the commit point of T3 also name the decision of 2026-12-23 on the reporter's part after a release and the step on release and disclosure.
 - 2026-12-23 16:25 UTC - Claude Code (Claude Fable 5.2) - Processed the seventh review of da2ce7 on pull request #3324: T3 and AC8 carry what is recorded about telling the reporter to the document's list of the required private case record.
+- 2026-12-23 16:26 UTC - Claude Code (Claude Fable 5.2) - Processed the seventh review of da2ce7 on pull request #3324: steps 3 and 8 wait for the maintainer's confirmation that the reporter's part is done, because the contributor cannot see what the reporter was told.
 
 ## Acceptance Criteria
 
