@@ -50,6 +50,8 @@ F1 comes from CodeRabbit (`coderabbitai[bot]`) review 6371335594 (round 1, head 
 
 F2 to F13 come from da2ce7's review 6389020678 (round 2, head `docs(pr-reviews): [#3312] record the reply and resolution of round 1`). F2 to F12 are its inline threads. F13 is in the review body only, so it has no thread. The other findings of the body repeat the inline ones.
 
+F14 to F20 come from da2ce7's review 6468264569 (round 3, head `docs(pr-reviews): [#3312] record the findings and replies of round 2`). All are inline threads, and the body repeats them.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3313-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
@@ -65,6 +67,13 @@ F2 to F13 come from da2ce7's review 6389020678 (round 2, head `docs(pr-reviews):
 | F11 | review-finding:pr-3313-f11 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3313-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F13 | review-finding:pr-3313-f13 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F14 | review-finding:pr-3313-f14 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3313-f15 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3313-f16 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3313-f17 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3313-f18 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3313-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3313-f20 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -237,6 +246,97 @@ F2 to F13 come from da2ce7's review 6389020678 (round 2, head `docs(pr-reviews):
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7966349807
 
+### F14 - Record the approval of the later changes
+
+- PR number: 3313
+- Source review ID: 6468264569
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5023767267
+- Concern: Background said that the maintainer's review of the pull request covers the later changes, but no such decision was on record, and the EPIC sentence gave the approval without a limit.
+- Solution: The maintainer approved the later rule changes in the session chat. Background, the progress log and the note on row 38 in the EPIC record it, with its date and where it was given.
+- Current-tree verification: Read the second paragraph of "Background" and the last progress-log entry in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`, and the note on row 38 in the specification of EPIC #2003.
+- Resolution reference: docs(issues): [#3312] record the approval of the changes made after review
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029010223
+
+### F15 - Add the EPIC label to the tracked label list
+
+- PR number: 3313
+- Source review ID: 6468264569
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5023767278
+- Concern: B3 keeps the `EPIC` label, but `.github/labels.json` does not list it and the label workflow deletes labels that are not in that file.
+- Solution: B3 and the commit points plan to add `EPIC` to `.github/labels.json`.
+- Current-tree verification: Read row B3 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`. On `develop`, `.github/labels.json` has no `EPIC` entry and `labels.yaml` sets `delete-other-labels: true`; GitHub lists a label named `EPIC`.
+- Resolution reference: docs(issues): [#3312] add the EPIC label to the tracked label list in the plan
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029010703
+
+### F16 - Give a session decision its clock
+
+- PR number: 3313
+- Source review ID: 6468264569
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5023767287
+- Concern: B6 gave no clock for an event that neither Git nor GitHub records, such as an approval in a session chat, and would contradict "Reviews Submitted After Merge".
+- Solution: B6 limits the event rule to events whose time Git, the command output or GitHub gives. A decision given in a session takes `date -u` when it is recorded.
+- Current-tree verification: Read row B6 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md` next to step 2 of "Reviews Submitted After Merge" in `process-pr-review`: the two agree.
+- Resolution reference: docs(issues): [#3312] give a session decision its clock in the log time rule
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029011206
+
+### F17 - Name the two skills that set last-updated-utc
+
+- PR number: 3313
+- Source review ID: 6468264569
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5023767295
+- Concern: The "Today" cell of B6 missed `cleanup-completed-issues` and `reopen-issue`, which set the field.
+- Solution: The cell names both, and the Change cell aligns them: the field takes the date and the time.
+- Current-tree verification: Read row B6 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`. `cleanup-completed-issues` says "current date" and `reopen-issue` says "current time" for the field.
+- Resolution reference: docs(issues): [#3312] name the two skills that set last-updated-utc
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029011541
+
+### F18 - Correct what process-pr-review already says about the body
+
+- PR number: 3313
+- Source review ID: 6468264569
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5023767312
+- Concern: C3 said "Not stated", but step 6 of `process-pr-review` now rechecks the pull request body after each push.
+- Solution: "Today" says "In part" and names step 6. C3 extends that sentence to an edit without a push, and adds only the other two checks to "Statements in Your Own Records".
+- Current-tree verification: Read row C3 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md` next to step 6 of `process-pr-review`.
+- Resolution reference: docs(issues): [#3312] correct what process-pr-review already says about the body
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029011912
+
+### F19 - List the draft that edits the closing keyword rules
+
+- PR number: 3313
+- Source review ID: 6468264569
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5023767324
+- Concern: Coordination did not list the draft `2003-check-acceptance-criteria-before-archiving-a-spec`, whose task T4 changes the same rule as B4.
+- Solution: Coordination lists it, and says why the two rules are read together.
+- Current-tree verification: Read "Coordination" in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md` against task T4 of the draft on `develop`.
+- Resolution reference: docs(issues): [#3312] list the draft that edits the closing keyword rules
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029012216
+
+### F20 - Let a rule be stated in every document its row names
+
+- PR number: 3313
+- Source review ID: 6468264569
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5023767341
+- Concern: AC1 and M1 asked for each rule once in one document, but four rules go into several documents.
+- Solution: AC1 and M1 ask for the rule once in each document that its row or its group heading names.
+- Current-tree verification: Read AC1 and M1 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`.
+- Resolution reference: docs(issues): [#3312] let a rule be stated in every document its row names
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029012481
+
 ## Processing Log
 
 - 2026-12-16 12:45 UTC - Started audit. Recorded F1 from review 6371335594; its fix was committed at 12:44 UTC.
@@ -245,6 +345,9 @@ F2 to F13 come from da2ce7's review 6389020678 (round 2, head `docs(pr-reviews):
 - 2026-12-22 20:21 UTC - Rebased on `develop` to solve a conflict in the specification of EPIC #2003, and pushed the fixes of F2 to F12 from review 6389020678.
 - 2026-12-22 20:22 UTC - Edited the pull request description (F13) and replied to F2 to F13.
 - 2026-12-22 20:22 UTC - `validate-audit-record.py` exited 0; resolved the threads of F2 to F12.
+- 2026-12-23 07:08 UTC - Pushed the fixes of F14 to F20 from review 6468264569, with the record of the maintainer's approval.
+- 2026-12-23 07:09 UTC - Updated the pull request description and replied to F14 to F20.
+- 2026-12-23 07:09 UTC - `validate-audit-record.py` exited 0; resolved the threads of F14 to F20.
 
 ## Completion Rules
 
