@@ -37,6 +37,7 @@ Dijke
 Dmqcd
 Dockerfiles
 EADDRINUSE
+ECDH
 EINTR
 EINVAL
 ESRCH
@@ -330,6 +331,7 @@ gnutimeout
 goaway
 gpgsign
 grantpt
+graviola
 gzprintf
 gzvprintf
 gzwrite
@@ -578,6 +580,7 @@ savepath
 scanf
 sccache
 schemars
+secp
 sendmsg
 sendto
 serde

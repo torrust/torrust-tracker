@@ -719,7 +719,7 @@ mod tests {
     #[tokio::test]
     async fn it_should_close_a_tls_connection_that_completes_the_handshake_and_sends_nothing() {
         // Arrange
-        rustls::crypto::ring::default_provider().install_default().ok();
+        rustls::crypto::aws_lc_rs::default_provider().install_default().ok();
         let scenario = ServerStartWithAvailableHttpBinding::new();
         let cancellation_token = CancellationToken::new();
         let mut launcher = scenario.launcher().await;
@@ -746,7 +746,9 @@ mod tests {
         roots
             .add(rustls::pki_types::CertificateDer::from_pem_slice(TEST_CERTIFICATE).expect("the test certificate should parse"))
             .expect("the test certificate should be a valid root");
-        let client_config = rustls::ClientConfig::builder()
+        let client_config = rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::aws_lc_rs::default_provider()))
+            .with_safe_default_protocol_versions()
+            .expect("aws-lc-rs should support the default protocol versions")
             .with_root_certificates(roots)
             .with_no_client_auth();
         let server_name = rustls::pki_types::ServerName::try_from("127.0.0.1").expect("an IP address is a valid server name");
