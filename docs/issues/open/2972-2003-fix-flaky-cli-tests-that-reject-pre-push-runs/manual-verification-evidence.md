@@ -215,8 +215,9 @@ the command and the error to the file that `LOOKUP_ERROR_LOG` names. Checked on 
 <process id> <directory>/fake: `<directory>/fake` cannot be started: Text file busy (os error 26)
 ```
 
-This shows that the patch records such an error. It does not show that F3 has this cause: the loops with
-the patch have not run yet. The patch was removed from the working tree after the check.
+This shows that the patch records such an error. It does not show that F3 has this cause: at the time of
+this check the loops with the patch had not run (R6 is the first run). The patch was removed from the
+working tree after the check.
 
 ### R6 - A short run with the patch
 
@@ -231,9 +232,9 @@ shipped-features-check: rounds=198 failed=0
 wait-for-pr-review: rounds=13 failed=2
 ```
 
-The failure of `clippy-allow-reasons` is again the `git` error "File exists", in a test other than F4. In
-the two failed rounds of `wait-for-pr-review`, one test failed each time because the fake command did not
-start, and the kept lookup errors have the reason (process id and path shortened):
+The failure of `clippy-allow-reasons` is again the `git` error "File exists", in a test other than F4. Each
+of the two failed rounds of `wait-for-pr-review` had one failed test and a recorded `Text file busy` lookup
+error (process id and path shortened):
 
 ```text
 round 8, failed: it_should_name_the_command_in_a_gh_api_error (gh_unavailable, expected gh_api_error)
@@ -243,10 +244,11 @@ round 9, failed: it_should_leave_stdout_empty_and_exit_one_when_gh_is_not_authen
 ```
 
 So the real tests of this binary do get `Text file busy` when they start the fake command. The line has no
-test name; that it comes from the failed test of its round is likely, not proved. F2 and F3 did not fail in
-this run, so their own cause is still not shown. This run was a check of the script: it is not in the
-totals of R1, and the numbers of rounds in the specification do not use it yet. The patch was removed from
-the working tree afterwards.
+test name, and all tests of a round write to the same file. It comes from the login lookup, while each of
+these two tests reports the error of a later call. So the run does not show why the two tests failed.
+F2 and F3 did not fail in this run, so their own cause is still not shown. This run was a check of the
+script: it is not in the totals of R1, and the numbers of rounds in the specification do not use it yet.
+The patch was removed from the working tree afterwards.
 
 ## Failures and Follow-up
 
