@@ -143,6 +143,14 @@ These policies are repository-wide and apply to all agents and workflows.
    state exists only on GitHub and is authoritative there: assignment, labels, CI results,
    review-thread state, `ACK` comments and recorded `ACK` waivers, merge state. See
    [`docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md`](docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md).
+10. **Bugs and security fixes first**: when you order work, including the sub-issues of an EPIC, a
+    bug or a security fix goes before features and refactors. Other implementation that would overlap
+    it waits until it is merged.
+11. **The right design over the quick one**: recommend the option that leaves the repository in the
+    best state. When effort is the only reason to recommend a smaller one, say so and let the
+    maintainer choose. Split a large design into an EPIC with small pull requests instead of
+    shrinking it. Another CI run or a second `ACK` is not a reason to leave out a commit that belongs
+    in the pull request. The exception is an urgent pull request, such as a security fix.
 
 Implementation workflow skills (same location): `update-dependencies`, `add-rust-dependency`,
 `write-unit-test`, `implement-task`, `implement-workflow`.
