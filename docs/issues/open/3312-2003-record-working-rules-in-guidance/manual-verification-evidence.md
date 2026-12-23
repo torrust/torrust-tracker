@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
-last-updated-utc: "2026-12-23 16:48"
+last-updated-utc: "2026-12-23 18:20"
 ---
 
 # Manual Verification Evidence
@@ -17,7 +17,7 @@ AC1 asks for each rule in the passages that its row or its group heading says to
 ## Environment and Prerequisites
 
 - Date and time (UTC): 2026-12-23 16:48
-- Artifact under test: `AGENTS.md` at the commit `docs(agents): [#3312] build policy 11 on the right-option principle`, on `develop` at `e0535df38`
+- Artifact under test: `AGENTS.md` at the commit `docs(agents): [#3312] build policy 11 on the right-option principle`, on `develop` at `a6c2f4374`
 - Operating system / environment: Linux, `git grep` on the tracked files
 - Prerequisites and setup performed: none
 
