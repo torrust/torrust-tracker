@@ -49,8 +49,15 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3343-f1 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3343-f2 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3343-f3 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F4 | review-finding:pr-3343-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F5 | review-finding:pr-3343-f5 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F6 | review-finding:pr-3343-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 F1 comes from Greptile's review 6476366347 of the first head, `docs(issues): [#3312] record the evidence of group A and start the EPIC row`. Its summary comment repeats it. CodeRabbit reviewed up to `docs(issues): [#3312] record the pull request of group A` and reported no actionable comments.
+
+F2 to F6 come from da2ce7's review 6476853628 of the head `docs(pr-reviews): [#3312] record the review of PR 3343`. The review approved that head and says that none of them needs a push before the merge. The maintainer chose to fix them in this pull request.
 
 ## Finding Details
 
@@ -67,10 +74,78 @@ F1 comes from Greptile's review 6476366347 of the first head, `docs(issues): [#3
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5030340435
 
+### F2 - Say what overlaps a fix and when to ask
+
+- PR number: 3343
+- Source review ID: 6476853628
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5030660603
+- Concern: Policy 10 did not say what overlaps, who decides, or what to do when no fix has started. 10 of the 11 open bug specifications are `planned`.
+- Solution: Overlap now means touching the same files, and when no fix is in progress, or the overlap is unclear, the agent asks the maintainer. The maintainer approved the new wording in the session chat on 2026-12-23 at 10:27 UTC, and the specification records it.
+- Current-tree verification: Read policy 10 in `AGENTS.md` and row A1 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`: the text is the same.
+- Resolution reference: docs(agents): [#3312] say what overlaps a fix and what the best state is
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5031203073
+
+### F3 - Say what the best state is measured by
+
+- PR number: 3343
+- Source review ID: 6476853628
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5030660622
+- Concern: "Best state" named no measure, so two agents could claim it for opposite designs.
+- Solution: Policy 11 says "in the best state by the Development Principles below". The maintainer approved the new wording in the session chat on 2026-12-23 at 10:27 UTC, and the specification records it.
+- Current-tree verification: Read policy 11 in `AGENTS.md` and row A2 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`: the text is the same.
+- Resolution reference: docs(agents): [#3312] say what overlaps a fix and what the best state is
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5031203466
+
+### F4 - Bound the sentence on CI runs and a second ACK
+
+- PR number: 3343
+- Source review ID: 6476853628
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5030660628
+- Concern: The sentence was bounded only by "belongs", did not ask to tell anybody, and its exception could be read as covering the whole policy.
+- Solution: Policy 11 asks to tell the maintainer when the push makes an `ACK` stale. The last sentence now says what an urgent pull request may do: leave such a commit for a follow-up. The maintainer approved the new wording in the session chat on 2026-12-23 at 10:27 UTC, and the specification records it. The policy does not decide whether a non-blocking finding belongs in the pull request, so the open row in the matrix of #2278 stays open.
+- Current-tree verification: Read policy 11 in `AGENTS.md` and row A3 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`: the text is the same.
+- Resolution reference: docs(agents): [#3312] say what overlaps a fix and what the best state is
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5031203864
+
+### F5 - Search the passages closest to policy 11
+
+- PR number: 3343
+- Source review ID: 6476853628
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5030660638
+- Concern: The recorded searches missed `fix-bug`, `implement-task` and the `ACK` passages of `review-pr` and `wait-for-pr-review`, and the description claimed more than they show.
+- Solution: The searches are wider and ran again on the present wording. The result says how "the smallest production change" of `fix-bug` and policy 11 fit: one sets the size of a change, the other the design to recommend. The description now names the recorded searches.
+- Current-tree verification: Read section V1 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/manual-verification-evidence.md`: the output lists the four skills.
+- Resolution reference: docs(issues): [#3312] widen the evidence search of group A
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5031204262
+
+### F6 - Name the source of the approval time
+
+- PR number: 3343
+- Source review ID: 6476853628
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5030660644
+- Concern: The time of the post-merge approval, 08:56 UTC, had no source.
+- Solution: The record says that the time comes from the log of the session, which is not in the repository.
+- Current-tree verification: Read "Ownership" in `docs/pr-reviews/pr-3313-review/PR-REVIEW.md`.
+- Resolution reference: docs(pr-reviews): [#3312] name the source of the approval time for PR 3313
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5031204678
+
 ## Processing Log
 
 - 2026-12-23 09:20 UTC - Started audit with F1. The fix was already pushed, in the commit that records the number of this pull request.
 - 2026-12-23 09:20 UTC - Replied to F1. The thread was already resolved: GitHub names `greptile-apps[bot]` as the account that resolved it.
+- 2026-12-23 10:34 UTC - Pushed the fixes of F2 to F6 from review 6476853628.
+- 2026-12-23 10:34 UTC - Updated the pull request description and replied to F2 to F6.
+- 2026-12-23 10:34 UTC - `validate-audit-record.py` exited 0; resolved the threads of F2 to F6.
 
 ## Completion Rules
 
