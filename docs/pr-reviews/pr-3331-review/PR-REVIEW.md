@@ -69,7 +69,7 @@ Round 3, on the head `docs(pr-reviews): [#1166] add round 2 and the processing l
 | F11 | review-finding:pr-3331-f11 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3331-f12 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 | F13 | review-finding:pr-3331-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
-| F14 | review-finding:pr-3331-f14 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | OPEN |
+| F14 | review-finding:pr-3331-f14 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -253,7 +253,7 @@ Round 3, on the head `docs(pr-reviews): [#1166] add round 2 and the processing l
 - Current-tree verification: `grep -n 'One exception: a health check request' docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md` finds it in rule 6.
 - Resolution reference: docs(adrs): [#1166] state one ERROR line for each failed probe job
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030314282
 
 ## Processing Log
 
