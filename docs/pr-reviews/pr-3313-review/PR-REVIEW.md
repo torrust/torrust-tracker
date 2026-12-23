@@ -201,7 +201,7 @@ F14 to F20 come from da2ce7's review 6468264569 (round 3, head `docs(pr-reviews)
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r4960403740
 - Concern: The approval at 12:28 UTC predates the text that B2 received at 12:44 UTC, and no entry recorded a decision on it.
-- Solution: Background says that the approval does not cover the later changes, and that the maintainer has not decided on them separately. The second of the two proposed options.
+- Solution: Background says that the approval does not cover the later changes, and that the maintainer has not decided on them separately. The second of the two proposed options. Later, F14 replaced the statement that he has not decided: his approval is now recorded.
 - Current-tree verification: Read the second paragraph of "Background" in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`.
 - Resolution reference: docs(issues): [#3312] state what the approval of the specification covers
 - Follow-up PR URL: N/A
