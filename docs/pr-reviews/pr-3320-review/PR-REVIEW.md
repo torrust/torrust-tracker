@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), round 1, F5 from the body of its review 6461254255, round 2, and F6 from the body of its review 6461418195, round 3. Rows F7 to F14 are the eight inline threads of review 6461759170 by `da2ce7`, in source order, and rows F15 to F21 the seven inline threads of its review 6468261721. F1 and F2 are inline threads; F3 and F4 are the two "Additional comments" of the review body, which have no thread.
+Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), round 1, F5 from the body of its review 6461254255, round 2, and F6 from the body of its review 6461418195, round 3. Rows F7 to F14 are the eight inline threads of review 6461759170 by `da2ce7`, in source order, and rows F15 to F21 the seven inline threads of its review 6468261721. F22 is the inline thread of review 6474924188 by Greptile (`greptile-apps[bot]`) and F23 the inline thread of review 6474951396 by CodeRabbit; both read the commit before the audit commit of round 4. F1 and F2 are inline threads; F3 and F4 are the two "Additional comments" of the review body, which have no thread.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -71,6 +71,8 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 | F19 | review-finding:pr-3320-f19 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F20 | review-finding:pr-3320-f20 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 | F21 | review-finding:pr-3320-f21 | da2ce7 | Nit | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F22 | review-finding:pr-3320-f22 | greptile-apps[bot] | Minor (inferred) | metadata | ORIGINAL | FIXED | RESOLVED |
+| F23 | review-finding:pr-3320-f23 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -347,6 +349,32 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029067606
 
+### F22 - Latest review findings are missing
+
+- PR number: 3320
+- Source review ID: 6474924188
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029085106
+- Concern: At the commit the review read, the audit stops at the reviews of 2026-12-22, while the specification records changes for the second review of `da2ce7` with seven findings; those findings have no audit rows. The reviewer marks it P2.
+- Solution: The rows and entries F15 to F21 were added by the audit commit of round 4, which was pushed after the commit the review read. No further change.
+- Current-tree verification: Read rows F15 to F21 and their detail entries in this record; `validate-audit-record.py --pr-number 3320` reported 21 rows and 0 failures on that commit.
+- Resolution reference: docs(pr-reviews): [#3318] record review round 4 of pull request 3320
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029166417
+
+### F23 - Give an observed failure precedence over BLOCKED
+
+- PR number: 3320
+- Source review ID: 6474951396
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029107037
+- Concern: After an Infeasible or Trigger only reproduction, a recheck can observe that the bug is still present; the recheck sentence of point 1 classifies every recheck that shows no difference as `BLOCKED`, while point 5 requires an observed failure to be `FAILED`.
+- Solution: Point 1 says that a recheck which shows the wrong outcome on the fixed artifact is `FAILED`, and that `BLOCKED` applies only when the run cannot tell the fixed artifact from the broken one. The specification lists the sentence among the changes not put to the maintainer as questions of their own.
+- Current-tree verification: Read point 1 and the list under "Changes after the approval of the draft" in the specification.
+- Resolution reference: docs(issues): [#3318] give an observed failure in the recheck precedence over BLOCKED
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029166635
+
 ## Processing Log
 
 - 2026-12-22 13:51 UTC - Started audit, late: the four fixes were committed (13:43 to 13:47 UTC, commit times) and pushed, and the three replies were posted (13:50 UTC, GitHub `created_at` of the two thread replies), before this record was created. The two threads are not resolved yet.
@@ -356,6 +384,7 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - 2026-12-22 20:20 UTC - Resolved the eight threads of review 6461759170 (F7 to F14) after their replies; a GraphQL fetch then showed 0 unresolved threads. `validate-audit-record.py --pr-number 3320` reported 14 rows and 0 failures before this entry was added.
 - 2026-12-23 07:15 UTC - Round 4: review 6468261721 (`da2ce7`, approved, seven inline findings, F15 to F21). The maintainer answered four more questions in the session on 2026-12-23; six fix commits were made (07:07 to 07:12 UTC, commit times) and pushed, the pull request description was edited for F19, and seven thread replies were posted (07:15 UTC, GitHub `created_at`). The verification commands of F5 and F6 were changed for F21. The push makes the `ACK` comments of `josecelano` and `da2ce7` on the previous head stale. The seven threads are not resolved yet.
 - 2026-12-23 07:17 UTC - Resolved the seven threads of review 6468261721 (F15 to F21) after their replies; a GraphQL fetch then showed 0 unresolved threads. `validate-audit-record.py --pr-number 3320` reported 21 rows and 0 failures before this entry was added.
+- 2026-12-23 07:26 UTC - Round 5: review 6474924188 (Greptile, F22) and review 6474951396 (CodeRabbit, F23), both on the commit before the audit commit of round 4. F22 was already met by that audit commit; F23 got one fix commit (07:22 UTC, commit time), which was pushed. Each reviewer then resolved its own thread (`resolvedBy` in the GraphQL thread data) before a reply existed; a first attempt to reply failed without posting anything, and both replies were posted afterwards on the resolved threads. A GraphQL fetch shows 0 unresolved threads.
 
 ## Completion Rules
 
