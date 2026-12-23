@@ -9,7 +9,7 @@ github-issue: 3323
 spec-path: docs/issues/open/3323-3321-si-2-document-the-process/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-23 07:08"
+last-updated-utc: "2026-12-23 07:09"
 semantic-links:
   skill-links:
     - create-issue
@@ -108,6 +108,8 @@ How the reporter objects (maintainer decisions, 2026-12-22 and 2026-12-23, in th
 
 The rule without the reporter's agreement covers only reports received after the published document states it (maintainer decision, 2026-12-22, in the authoring session). For a report received earlier the reporter's agreement stays required, because the reporter relied on the published text.
 
+The reporter's part after a release (maintainer decision, 2026-12-23, in the authoring session): an advisory published after the fix is released, the usual path, does not need the reporter's agreement either. The reporter is told the date beforehand where practical. This covers the same reports as the rule above. T3 writes the confidentiality boundary this way, and brings the step of the document on release and disclosure, which speaks of "the agreed moment" and of coordinating the date with the reporter, in line with it.
+
 ## Architectural Decisions
 
 - Related ADRs: the one SI-1 creates for the merge.
@@ -133,7 +135,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- | --- |
 | T1 | DONE | Get the answers to the open questions | Q1 to Q3 were answered on 2026-12-16, Q4 on 2026-12-22 |
 | T2 | TODO | Write the roles table and steps 1 to 6 | Also adds a short note to the document that points to decision Q4 and says which reports the new rule on the reporter covers, until T3 rewrites the rule on disclosure paths, so that a reader who starts from `SECURITY.md` finds the decision. No dependency on SI-1 or on Q4. Each statement about GitHub is marked as tested or as taken from its documentation, with a date |
-| T3 | TODO | Write steps 7 to 10 | Step 8 uses SI-1's result if it exists, or the fallback with a pointer to SI-1. Steps 7 to 9 follow decision Q4, and the existing rule on disclosure paths and the confidentiality boundary are rewritten with them. The ADR for that change, the reporter's part included, is written in the same task. Depends on T1 |
+| T3 | TODO | Write steps 7 to 10 | Step 8 uses SI-1's result if it exists, or the fallback with a pointer to SI-1. Steps 7 to 9 follow decision Q4, and the existing rule on disclosure paths and the confidentiality boundary are rewritten with them, together with what the step on release and disclosure says about the reporter. The ADR for that change, the reporter's part included, is written in the same task. Depends on T1 |
 | T4 | TODO | Align `SECURITY.md`, the root `AGENTS.md` and the related documents | No two documents give different instructions. `SECURITY.md` offers the private report form next to the email address (Q2). Depends on T3 |
 | T5 | TODO | Write the skill and its index entry | Decided in Q1. Depends on T3 |
 | T6 | TODO | Walk through the document | Scenarios M1 to M3. Depends on T4 and T5 |
@@ -183,6 +185,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 20:04 UTC - Claude Code (Claude Fable 5.2) - Processed the fourth review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-22, given in the authoring session, on how a reporter objects: the maintainer who owns the case tells the reporter and names a time to answer, weighs an objection and decides, and records both in the private case record before publishing. Step 7 and the new AC8 carry it.
 - 2026-12-22 20:05 UTC - Claude Code (Claude Fable 5.2) - Processed the fourth review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-22, given in the authoring session, on which reports the rule without the reporter's agreement covers: only those received after the published document states it.
 - 2026-12-23 07:08 UTC - Claude Code (Claude Fable 5.2) - Processed the fifth review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-23, given in the authoring session, on what waits for the reporter: nothing becomes public, the pull request of the fallback included, until the reporter answers or the named time ends, silence after that time counts as no objection, and the reporter is told the answer to an objection.
+- 2026-12-23 07:09 UTC - Claude Code (Claude Fable 5.2) - Processed the fifth review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-23, given in the authoring session, that an advisory published after a release does not need the reporter's agreement either, for the same reports, and that the reporter is told the date beforehand where practical. T3 and AC8 carry it.
 
 ## Acceptance Criteria
 
@@ -193,7 +196,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [ ] AC5: `SECURITY.md` names exactly the channels that are open, and the root `AGENTS.md` does not contradict it.
 - [ ] AC6: No step is described in two places; other documents and the skill link to it.
 - [ ] AC7: No changed file names or hints at a specific advisory, or refers to a personal environment.
-- [ ] AC8: The document says how the reporter is told and can object before an exploitable finding becomes public without their agreement, and which reports that rule covers.
+- [ ] AC8: The document says how the reporter is told and can object before an exploitable finding becomes public without their agreement, and which reports that rule covers. It also says what the reporter is told before an advisory is published after a release.
 - [ ] `linter all` exits with code `0`
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
