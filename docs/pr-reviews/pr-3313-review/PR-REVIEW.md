@@ -54,6 +54,8 @@ F14 to F20 come from da2ce7's review 6468264569 (round 3, head `docs(pr-reviews)
 
 F21 to F23 come from CodeRabbit's review 6474948657 (round 4, head `docs(pr-reviews): [#3312] record the findings and replies of round 3`). F21 and F22 share one inline comment, so they share one thread and one reply. F23 is in the review body only.
 
+F24 to F28 come from da2ce7's review 6475467218 (round 5, head `docs(pr-reviews): [#3312] record who resolved the thread of round 4`). All are inline threads, and the body repeats them.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3313-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
@@ -79,6 +81,11 @@ F21 to F23 come from CodeRabbit's review 6474948657 (round 4, head `docs(pr-revi
 | F21 | review-finding:pr-3313-f21 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F22 | review-finding:pr-3313-f22 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F23 | review-finding:pr-3313-f23 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F24 | review-finding:pr-3313-f24 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F25 | review-finding:pr-3313-f25 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F26 | review-finding:pr-3313-f26 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F27 | review-finding:pr-3313-f27 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F28 | review-finding:pr-3313-f28 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -381,6 +388,71 @@ F21 to F23 come from CodeRabbit's review 6474948657 (round 4, head `docs(pr-revi
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7983740618
 
+### F24 - Name every file the plan edits
+
+- PR number: 3313
+- Source review ID: 6475467218
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029529926
+- Concern: The EPIC row, the description and the commit policy of T3 did not name `.github/labels.json`, `cleanup-completed-issues` and `reopen-issue`.
+- Solution: The row and the description name the three files. The label file gets its own `ci` commit.
+- Current-tree verification: Read row 38 in the specification of EPIC #2003, the T3 row of "Commit Points" in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`, and the description read back through the API.
+- Resolution reference: docs(issues): [#3312] name every file the plan edits and where approval was given
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029630036
+
+### F25 - Record the decision on C3 and the criteria
+
+- PR number: 3313
+- Source review ID: 6475467218
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029529936
+- Concern: The approved list left out C3 and the changed criteria AC1, AC2, M1 and M2, and called the criteria corrections.
+- Solution: The maintainer approved them in the session chat on 2026-12-23. Background lists them in a second step.
+- Current-tree verification: Read the list in "Background" in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`.
+- Resolution reference: docs(issues): [#3312] record which changes each approval covered
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029630372
+
+### F26 - Keep the date of a decision that is recorded later
+
+- PR number: 3313
+- Source review ID: 6475467218
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029529943
+- Concern: B6 did not keep the date of a decision that is recorded on a later day, which policy 9 of `AGENTS.md` asks for.
+- Solution: B6 says that the entry also names the date of the decision when that is another day. Background now says when the first approval was given: 2026-12-23 07:04 UTC, from the log of the session.
+- Current-tree verification: Read row B6 and "Background" in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`.
+- Resolution reference: docs(issues): [#3312] keep the date of a decision that is recorded later
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029630782
+
+### F27 - Say what each approval covered and where it was given
+
+- PR number: 3313
+- Source review ID: 6475467218
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029529952
+- Concern: The log entry on the approval covered less than Background, and the EPIC note did not say where the approval was given.
+- Solution: A new log entry corrects the earlier one, in the specification and in the EPIC. The EPIC note names the session chat and the date.
+- Current-tree verification: Read the last progress-log entry in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md` and in the specification of EPIC #2003, and the note on row 38.
+- Resolution reference: docs(issues): [#3312] record which changes each approval covered
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029631125
+
+### F28 - Tie the first criterion to the passages each row changes
+
+- PR number: 3313
+- Source review ID: 6475467218
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029529963
+- Concern: "Once in each" also failed for B4 and B6, and "names" was too wide for B2.
+- Solution: AC1 uses the proposed form without a count: each rule is stated in the passages that its row or its group heading says to change. This replaces the wording of F20 to F22.
+- Current-tree verification: Read AC1 and M1 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`.
+- Resolution reference: docs(issues): [#3312] tie the first criterion to the passages each row changes
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029631451
+
 ## Processing Log
 
 - 2026-12-16 12:45 UTC - Started audit. Recorded F1 from review 6371335594; its fix was committed at 12:44 UTC.
@@ -395,6 +467,9 @@ F21 to F23 come from CodeRabbit's review 6474948657 (round 4, head `docs(pr-revi
 - 2026-12-23 07:24 UTC - Pushed the fixes of F21 to F23 from review 6474948657.
 - 2026-12-23 07:24 UTC - Replied to F21 to F23.
 - 2026-12-23 07:25 UTC - `validate-audit-record.py` exited 0. The thread of F21 and F22 was already resolved, by `coderabbitai[bot]`; GitHub shows no unresolved thread.
+- 2026-12-23 08:14 UTC - Pushed the fixes of F24 to F28 from review 6475467218, with the record of the maintainer's second approval.
+- 2026-12-23 08:15 UTC - Updated the pull request description and replied to F24 to F28.
+- 2026-12-23 08:15 UTC - `validate-audit-record.py` exited 0; resolved the threads of F24 to F28.
 
 ## Completion Rules
 
