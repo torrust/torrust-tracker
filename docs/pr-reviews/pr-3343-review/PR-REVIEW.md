@@ -54,10 +54,14 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F4 | review-finding:pr-3343-f4 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3343-f5 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3343-f6 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F7 | review-finding:pr-3343-f7 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F8 | review-finding:pr-3343-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 
 F1 comes from Greptile's review 6476366347 of the first head, `docs(issues): [#3312] record the evidence of group A and start the EPIC row`. Its summary comment repeats it. CodeRabbit reviewed up to `docs(issues): [#3312] record the pull request of group A` and reported no actionable comments.
 
 F2 to F6 come from da2ce7's review 6476853628 of the head `docs(pr-reviews): [#3312] record the review of PR 3343`. The review approved that head and says that none of them needs a push before the merge. The maintainer chose to fix them in this pull request.
+
+F7 and F8 come from da2ce7's review 6478149223 of the head `docs(pr-reviews): [#3312] record the findings and replies of da2ce7's review of PR 3343`, before the rebase. The review approved that head, and neither finding blocks. The maintainer chose to fix them in this pull request.
 
 ## Finding Details
 
@@ -139,6 +143,32 @@ F2 to F6 come from da2ce7's review 6476853628 of the head `docs(pr-reviews): [#3
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5031204678
 
+### F7 - Ask about a missing fix only when there is a bug
+
+- PR number: 3343
+- Source review ID: 6478149223
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5031653072
+- Concern: "When no fix is in progress" is also true in an area without any bug, and read alone it would send the maintainer a question every time.
+- Solution: Policy 10 now says "When a known bug concerns those files and no fix is in progress, or the overlap is unclear, ask the maintainer". The maintainer approved this wording in the session chat on 2026-12-23 at 16:46 UTC, and the specification records it.
+- Current-tree verification: Read policy 10 in `AGENTS.md` and row A1 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`: the text is the same.
+- Resolution reference: docs(agents): [#3312] build policy 11 on the right-option principle
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5035745827
+
+### F8 - Remove the overlap with the principle of PR 3300
+
+- PR number: 3343
+- Source review ID: 6478149223
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5031653081
+- Concern: #3300 added "Choose the right option before the fast one" to `AGENTS.md`. Policy 11 differed from it on effort and on urgency, and nothing said which rule prevails.
+- Solution: The principle stays as it is and holds the rules on CI runs, another `ACK`, agent work and urgency. Policy 11 points to it and keeps only what it adds: the measure of a design, the split into an EPIC, and the word to the maintainer about a stale `ACK`. For effort alone it now says to recommend the better design. This replaces the sentences on CI runs and on urgent pull requests of F4. The maintainer approved this wording in the session chat on 2026-12-23 at 16:46 UTC, and the specification records it. The branch is rebased onto `develop` at `e0535df38`, the evidence searches ran again there, and rows A2 and A3 name the principle.
+- Current-tree verification: Read the principle and policy 11 in `AGENTS.md`, rows A2 and A3 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`, and section V1 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/manual-verification-evidence.md`.
+- Resolution reference: docs(agents): [#3312] build policy 11 on the right-option principle; docs(issues): [#3312] record the wording of group A that builds on the principle of #3300; docs(issues): [#3312] run the group A searches again on the rebased text
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3343#discussion_r5035746192
+
 ## Processing Log
 
 - 2026-12-23 09:20 UTC - Started audit with F1. The fix was already pushed, in the commit that records the number of this pull request.
@@ -146,6 +176,9 @@ F2 to F6 come from da2ce7's review 6476853628 of the head `docs(pr-reviews): [#3
 - 2026-12-23 10:34 UTC - Pushed the fixes of F2 to F6 from review 6476853628.
 - 2026-12-23 10:34 UTC - Updated the pull request description and replied to F2 to F6.
 - 2026-12-23 10:34 UTC - `validate-audit-record.py` exited 0; resolved the threads of F2 to F6.
+- 2026-12-23 16:53 UTC - Rebased the branch onto `develop` at `e0535df38` and pushed the fixes of F7 and F8 from review 6478149223.
+- 2026-12-23 16:53 UTC - Updated the pull request description and replied to F7 and F8.
+- 2026-12-23 16:53 UTC - `validate-audit-record.py` exited 0; resolved the threads of F7 and F8.
 
 ## Completion Rules
 
