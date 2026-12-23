@@ -9,7 +9,7 @@ github-issue: 3312
 spec-path: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
 branch: "3312-record-working-rules-in-guidance-spec"
 related-pr: 3313
-last-updated-utc: "2026-12-23 07:05"
+last-updated-utc: "2026-12-23 07:20"
 semantic-links:
   skill-links:
     - create-issue
@@ -183,10 +183,11 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - 2026-12-16 12:44 UTC - AI assistant (Claude Code, Claude Opus 5.5) - B2 now defines the branch name and the issue reference of a pull request for a draft without an issue, after a review finding on #3313. The form follows recent pull requests of that kind (#3148, #3277, #3305, #3306).
 - 2026-12-22 20:15 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Rebased on `develop` at `c746546b4` and changed the specification after da2ce7's review of #3313. B1: who decides the exception, and which later changes need a spec-only pull request. B2: the branch form is now `chore/{epic-issue-number}-{short-description}-spec`, which replaces the form of the entry above. B3: two security skills added; the security, priority and `EPIC` labels stay. B4: the present sentence is amended, and the place of a follow-up is named. B6: an entry about an event takes the time of the event. C4: the check moves to step 6, before the push. A1: cites the decision of 2026-11-23. AC2, M2 and Coordination are wider. Third result for T2: the organization offers the types `Task`, `Bug` and `Feature`, read with the GraphQL field `issueTypes`.
 - 2026-12-23 07:05 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The maintainer approved the changes made after 2026-12-16 to B1, B2, B3, B4, B6 and C4 in the session chat, by choosing "Approve all" for a list of them. The list included the changes that follow da2ce7's second review of #3313: B3 adds the `EPIC` label to `.github/labels.json`; B6 gives a decision taken in a session the time of `date -u`, and an event the time that Git, the command output or GitHub gives. Also after that review: the "Today" cells of B6 and C3 corrected, a draft added to Coordination, and AC1 and M1 reworded.
+- 2026-12-23 07:20 UTC - AI assistant (Claude Code, Claude Opus 5.6) - AC1 and M1 reworded again after CodeRabbit's review of #3313: B1 is stated in several passages of `create-issue`, and a supporting file does not state a rule. No rule changed.
 
 ## Acceptance Criteria
 
-- [ ] AC1: Each of A1 to A3, B1 to B6 and C1 to C5 is stated in each document that its row or its group heading names, and only once in each.
+- [ ] AC1: Each of A1 to A3, B1 to B6 and C1 to C5 is stated in each guidance document (`AGENTS.md`, a skill or a template) that its row or its group heading names. It is stated once in each, except B1, which also changes every passage of `create-issue` that its row lists. A supporting file, such as `.github/labels.json` for B3, gets its change but does not state the rule.
 - [ ] AC2: No passage in `AGENTS.md`, in any skill under `.claude/skills/` or in the two templates contradicts one of the 14 rules. The evidence file records the search that found the skills to read.
 - [ ] AC3: The specification of #2982 records the answer to D6, with its date and where it was given.
 - [ ] AC4: The text names no person, account, machine or private document as the reason for a rule.
@@ -208,7 +209,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1 | Find each rule from its document | For each ID, open the target document and read the passage and the passages around it | The rule is once in each document that its row or its group heading names, and nothing near it says the opposite | TODO | `manual-verification-evidence.md` section V1 |
+| M1 | Find each rule from its document | For each ID, open the target document and read the passage and the passages around it | The rule is stated as AC1 says, and nothing near it says the opposite | TODO | `manual-verification-evidence.md` section V1 |
 | M2 | Run the `ACK` check of C4 | Run the documented command on a merged pull request that has an `ACK` in a comment, and on one that has an `ACK` in a review body | It lists each `ACK` with its author and commit, from both places | TODO | `manual-verification-evidence.md` section V2 |
 
 ### Acceptance Verification
