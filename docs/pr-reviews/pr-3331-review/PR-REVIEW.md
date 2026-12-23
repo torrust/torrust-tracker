@@ -56,6 +56,8 @@ Round 3, on the head `docs(pr-reviews): [#1166] add round 2 and the processing l
 
 Round 4, on the head `docs(pr-reviews): [#1166] record the reply of review round 3 of PR 3331`: CodeRabbit review 6476586570 (four inline threads and three findings in its body, seven Minor findings, all fixed).
 
+Round 5, on the head `docs(pr-reviews): [#1166] record the replies of review round 4 of PR 3331`: da2ce7 review 6477031882 (approved, five inline threads, five findings: one Minor, one Suggestion and three Nits, all fixed). The maintainer asked in the session to fix them in this pull request. The comment 7988201037 of da2ce7 is about existing code and not about this pull request, so it has no row; where it goes is for the maintainer to decide.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3331-f1 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -79,6 +81,11 @@ Round 4, on the head `docs(pr-reviews): [#1166] record the reply of review round
 | F19 | review-finding:pr-3331-f19 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F20 | review-finding:pr-3331-f20 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F21 | review-finding:pr-3331-f21 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F22 | review-finding:pr-3331-f22 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
+| F23 | review-finding:pr-3331-f23 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
+| F24 | review-finding:pr-3331-f24 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F25 | review-finding:pr-3331-f25 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F26 | review-finding:pr-3331-f26 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -355,6 +362,71 @@ Round 4, on the head `docs(pr-reviews): [#1166] record the reply of review round
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#issuecomment-7987508257
 
+### F22 - A UDP tracker that does not answer its probe writes no warning
+
+- PR number: 3331
+- Source review ID: 6477031882
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030802897
+- Concern: Row C4 and rule 8 say that a probe that cannot reach its service writes a `WARN`, but the UDP probe writes none when no reply comes within two seconds, and the inventory names only the HTTP and REST lines.
+- Solution: Valid; read in the code. Row C4 of the inventory has the two UDP lines and the silent timeout. The ADR gives the timeout the same `WARN`, and the draft SI-4 has it in scope with a task (T8) and a criterion (AC9). It applies rule 8 to a case that has no line today, and the maintainer confirms it with the draft.
+- Current-tree verification: `grep -c 'AC9' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` prints 4.
+- Resolution reference: docs: [#1166] fix the findings of review round 5 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F23 - The probe jobs follow rule 6, so they need no exception
+
+- PR number: 3331
+- Source review ID: 6477031882
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030802910
+- Concern: Rule 6 counts per failure, so one line for each failed job is the rule applied. An exception would need an answer from the maintainer.
+- Solution: Valid. The ADR, the `ERROR` row of `docs/logging.md` and the draft SI-4 say that the count is per failure, and none of them calls it an exception.
+- Current-tree verification: `grep -n 'The count is per failure' docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md` finds it.
+- Resolution reference: docs: [#1166] fix the findings of review round 5 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F24 - `grep` alone is not enough for the `pretty` style
+
+- PR number: 3331
+- Source review ID: 6477031882
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030802924
+- Concern: `pretty` writes one event over several lines, so `grep` prints only a part of it.
+- Solution: Valid. The text names `full` and `compact` for the `grep` alone, and lines of context or another style for `pretty`.
+- Current-tree verification: `grep -n 'grep -C 3' docs/logging.md` finds it.
+- Resolution reference: docs: [#1166] fix the findings of review round 5 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F25 - T7 comes after the recheck that has to follow it
+
+- PR number: 3331
+- Source review ID: 6477031882
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030802934
+- Concern: TG repeats the scenarios on the build of the last production change, and T7 changes production code after it.
+- Solution: Valid. T7, and the new T8, come before TG in the plan and in the commit points.
+- Current-tree verification: `grep -nE '^. (T7|T8|TG|T6) ' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` lists them in the order T7, T8, TG, T6, twice.
+- Resolution reference: docs: [#1166] fix the findings of review round 5 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F26 - The update stamp is older than the last log entries
+
+- PR number: 3331
+- Source review ID: 6477031882
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030802945
+- Concern: `last-updated-utc` of the #1166 specification was not changed with the last log entries.
+- Solution: Valid. The stamp has the time of the last entry of the log.
+- Current-tree verification: `grep -n 'last-updated-utc' docs/issues/open/1166-review-tracing-levels/ISSUE.md` shows the time of the log entry of round 5.
+- Resolution reference: docs: [#1166] fix the findings of review round 5 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-22 20:42 UTC - Started this log late, in round 2. The record itself was created on 2026-12-22 at 20:13 UTC, before the first reply of round 1.
@@ -363,6 +435,7 @@ Round 4, on the head `docs(pr-reviews): [#1166] record the reply of review round
 - 2026-12-23 09:09 UTC - Round 2: pushed the fixes, posted the four replies and resolved the four threads.
 - 2026-12-23 09:13 UTC - Round 3: added the finding of Greptile review 6476351776, fixed.
 - 2026-12-23 09:32 UTC - Round 4: added the seven findings of CodeRabbit review 6476586570, all fixed. Corrected the reviewer finding ID of F14 from the priority badge to `N/A`.
+- 2026-12-23 16:26 UTC - Round 5: added the five findings of da2ce7 review 6477031882, all fixed.
 
 <!-- Copied verbatim into each audit record. -->
 
