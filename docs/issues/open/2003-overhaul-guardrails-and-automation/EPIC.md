@@ -6,7 +6,7 @@ epic: null
 github-issue: 2003
 spec-path: docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-22 19:03"
+last-updated-utc: "2026-12-23 08:11"
 semantic-links:
   skill-links:
     - create-issue
@@ -217,12 +217,15 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | 35 | #2980 - Skill wording fixes from the retrospectives of seven reviewed pull requests | `docs/issues/open/2980-2003-skill-wording-fixes-from-seven-pr-retrospectives/ISSUE.md` | TODO | Text-only fixes rebuilt from the review retrospectives of PRs #2805 to #2815, plus one disagreement and one wording gap between Status Values and Completion Rules in `docs/templates/PR-REVIEW-TEMPLATE.md`. Names its overlaps with #3073, #2362 and #2503 and leaves those edits to them; it should start after #3073 merges. |
 | 36 | #2981 - Maintainer tools for contributor pull requests: queue, request reviews, approve runs | `docs/issues/open/2981-2003-maintainer-tools-for-contributor-pull-requests/ISSUE.md` | TODO | Feature, and not a Scope exception as written: it adds tool crates, and its approve-runs helper leads to contributor code running on the self-hosted runner. Location, split, shape and whether two of the three tools are still wanted are open decisions for the maintainer; implementation waits for them. |
 | 37 | #3263 - Process pull-request reviews only from listed reviewers | `docs/issues/open/3263-2003-reviewer-allowlist-for-pr-review/ISSUE.md` | TODO | Partly reverses #3037 (row 25): findings are processed the same way for every listed reviewer, and a review or comment from any other account is not processed. The default list is a tracked file read from the base branch, the poller refuses to start without a list, and an unlisted account rides on the poller's next result without waking it or causing a push. Changes the same poller and skills as #2976 and #2977 (rows 31 and 32). A new ADR partly supersedes the ADR of 2026-11-24. |
+| 38 | #3312 - Record working rules that only agent notes hold in the repository guidance | `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md` | TODO | 14 rules the repository does not state, or states only in part, go to `AGENTS.md`, `create-issue`, `open-pull-request`, `process-pr-review`, two security skills, `cleanup-completed-issues`, `reopen-issue` and the issue and EPIC templates, in three pull requests. Text only, except that `.github/labels.json` also gets the `EPIC` label. Its Coordination section lists the open issues that edit the same passages. Answers decision D6 of #2982. |
 
 Rows 27 to 36 were filed as GitHub issues on 2026-11-19 without a specification, and received one on 2026-12-03 to bring this file in step with GitHub. They are listed by issue number, which is not an order of work. No order is fixed ahead: the next row is chosen each time a session is free, and a bug goes first (see "No order of work is fixed ahead" under Decisions Recorded on This EPIC). Each specification was written from the issue text and checked against `develop` at `939c3dd79`; the maintainer has not yet reviewed them one by one, and each may be refined in its own pull request before its implementation starts.
 
 Row 37 (#3263) was added on 2026-12-14. Unlike rows 27 to 36, the maintainer reviewed its specification: he answered its open questions and merged it in PR #3253. Its implementation starts when he says so.
 
-Issue #2982 (a review-round tool) was filed the same day under the child EPIC #2278 and is order 12 of that EPIC's table.
+Row 38 (#3312) was added on 2026-12-16. The maintainer reviewed and approved its specification the same day, and approved the later changes in the session chat on 2026-12-23, while PR #3313 was in review; the Background section of the specification lists them.
+
+Issue #2982 (a review-round tool) was filed on 2026-11-19 under the child EPIC #2278 and is order 12 of that EPIC's table.
 
 Also linked as GitHub sub-issues, outside the order:
 
@@ -511,7 +514,11 @@ For each completed subissue in this EPIC, the default completion policy is:
 - 2026-12-03 13:35 UTC - AI assistant (Claude Code, Claude Fable 5.2, EPIC #2003 coordinator session) - Brought this file in step with GitHub, at the maintainer's request and by his decision of 2026-12-02 that the specifications are the source of truth: added rows 27 to 36 with their new open specifications (#2969, #2972 to #2974, #2976 to #2981) and noted #2982 under #2278; named #2972 as the owner of `clippy-allow-reasons-cli-test-flake`; recorded five decisions (source of truth, child EPIC bodies, #2360 stays, the former Committer checkpoint, the placed follow-ups); linked the research findings of PR #3155. Late entry: row 25's subissue #3037 was closed out by PR #3077 on 2026-11-26, and GitHub issue #2904 is closed and linked as a sub-issue since 2026-12-02.
 - 2026-12-14 12:56 UTC - AI assistant (Claude Code, Claude Fable 5.2, issue #3263 session) - Added row 37 for #3263 (process pull-request reviews only from listed reviewers), `TODO`. The maintainer decided on 2026-12-14 that it is a subissue of this EPIC and linked it on GitHub; its specification was merged in PR #3253.
 - 2026-12-14 18:50 UTC - AI assistant (Claude Code, Claude Fable 5.2, EPIC #2003 coordinator session) - Listed the draft `docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md` under Drafts Awaiting Issues, at the maintainer's request of 2026-12-14: a guard against archiving a specification with unticked acceptance criteria, as happened with #3175.
+- 2026-12-16 12:28 UTC - AI assistant (Claude Code, Claude Opus 5.5, issue #3312 session) - Added row 38 for #3312 (record working rules that only agent notes hold in the repository guidance), `TODO`. The maintainer approved its specification, with this EPIC as its parent, on 2026-12-16 in the session chat.
 - 2026-12-22 19:03 UTC - AI assistant (Claude Code, Claude Fable 5.2) - Changed the entry of the draft `docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md` under Drafts Awaiting Issues: it now waits for eight decisions (D1 to D8); D8 asks whether the work may go ahead of the architecture decision of this EPIC, for the pre-commit step and for the CI step. Changed after da2ce7's reviews of PR #3277.
+- 2026-12-22 20:15 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - Row 38 (#3312) also names two security skills and its Coordination section. Wrote out the date on which #2982 was filed, because "the same day" pointed to the paragraph about row 38. Changed after da2ce7's review of PR #3313.
+- 2026-12-23 07:05 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - The note on row 38 (#3312) says that the maintainer also approved the changes made to its rules after 2026-12-16, and where that is recorded.
+- 2026-12-23 08:11 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - Row 38 (#3312) names every file its plan edits, and its note says that the later changes were approved in the session chat on 2026-12-23. That approval also covers the changes made on 2026-12-16 after 12:28 UTC, which the entry of 07:05 UTC left out.
 
 ## Acceptance Criteria
 
