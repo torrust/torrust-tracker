@@ -136,7 +136,7 @@ with the narrow affected scope, and sign every commit with GPG.
 - [ ] Folder-style spec drafted in `docs/issues/drafts/{short-description}/ISSUE.md`
 - [ ] Spec reviewed and approved by user/maintainer
 - [ ] GitHub issue created and issue number added to this spec
-- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [ ] Spec-only PR merged into `develop` before implementation, or the progress log records that the maintainer agreed that the task is really simple
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`

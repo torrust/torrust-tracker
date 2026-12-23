@@ -33,6 +33,7 @@ Use drafts when:
 - The work is still being refined.
 - The issue title/scope is not final.
 - Supporting references and acceptance criteria are still being assembled.
+- The specification is approved, but the maintainer has not scheduled the work yet.
 
 ## References
 
