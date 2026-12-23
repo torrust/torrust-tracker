@@ -64,10 +64,10 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 | F11 | review-finding:pr-3340-f11 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3340-f12 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F13 | review-finding:pr-3340-f13 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | RESOLVED |
-| F14 | review-finding:pr-3340-f14 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F15 | review-finding:pr-3340-f15 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
-| F16 | review-finding:pr-3340-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F17 | review-finding:pr-3340-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F14 | review-finding:pr-3340-f14 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3340-f15 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3340-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3340-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -251,7 +251,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'When to look for passing runs' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
 - Resolution reference: `docs(issues): say when to look for passing runs of the trial`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5031225926
 
 ### F15 - The edit history shows that the failed run on pull request 3275 read the added sentence
 
@@ -264,7 +264,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'That run read the added sentence' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`. The version is in the `userContentEdits` of the CodeRabbit summary comment on pull request 3275.
 - Resolution reference: `docs(issues): record what the failed scope check of PR 3275 read`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5031226315
 
 ### F16 - After a failure, part of the kept paragraph still talks about the removed sentence
 
@@ -277,7 +277,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'the part of the flag paragraph' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
 - Resolution reference: `docs(issues): say which part of the flag paragraph goes after a failure`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5031226724
 
 ### F17 - A follow-up now opens with a record, but the scope says that no pull request does
 
@@ -290,7 +290,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Current-tree verification: `grep -c 'only a follow-up after a merge opens with a record' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
 - Resolution reference: `docs(issues): name the follow-up that opens with an audit record`
 - Follow-up PR URL: N/A
-- Reply URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5031227134
 
 ## Processing Log
 
@@ -303,6 +303,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - 2026-12-22 22:34 UTC - Claude Code (Opus 5.6). Round 4: review 6469432229 by `coderabbitai[bot]`, finding F13, valid; the fix is committed and not yet pushed.
 - 2026-12-22 22:37 UTC - Claude Code (Opus 5.6). Pushed the round 4 fix, replied on the thread of F13, resolved it and recorded the reply URL.
 - 2026-12-23 10:32 UTC - Claude Code (Opus 5.6). Round 5: review 6474968479, findings F14 to F17, all valid. The maintainer chose in the session chat to fix them now instead of with T2. The fixes are committed and not yet pushed.
+- 2026-12-23 10:36 UTC - Claude Code (Opus 5.6). Edited the pull request description, pushed the round 5 fixes, replied on the four threads, resolved them and recorded the reply URLs.
 
 ## Completion Rules
 
