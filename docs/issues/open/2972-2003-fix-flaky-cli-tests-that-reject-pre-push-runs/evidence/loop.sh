@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Repeats the `cli` test binary of each package for a number of seconds, all packages at the same
-# time, so that the loops load each other. Counts the rounds that fail and prints their panics.
+# time, so that the loops load each other. Counts the rounds that fail and prints their panics. The
+# full output of each failed round is kept in the output directory as `<package>.round-<number>.log`.
 #
 # A round fails only when the test harness reports failed tests (exit status 101 and its result line). Any other result,
 # for example a binary that does not start or runs no test, ends that loop without a count, and the
@@ -39,6 +40,7 @@ repeat() {
             return 1
         else
             failed=$((failed + 1))
+            cp "$output/$package.last" "$output/$package.round-$rounds.log"
             {
                 echo "--- round $rounds"
                 grep -A4 'panicked at' "$output/$package.last" || true
