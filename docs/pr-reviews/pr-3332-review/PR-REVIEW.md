@@ -68,6 +68,13 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F18 | review-finding:pr-3332-f18 | da2ce7 | Suggestion | correctness | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3332-f19 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | RESOLVED |
 | F20 | review-finding:pr-3332-f20 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F21 | review-finding:pr-3332-f21 | greptile-apps[bot] | Minor (inferred) | testing | ORIGINAL | FIXED | RESOLVED |
+| F22 | review-finding:pr-3332-f22 | greptile-apps[bot] | Minor (inferred) | testing | ORIGINAL | FIXED | RESOLVED |
+| F23 | review-finding:pr-3332-f23 | coderabbitai[bot] | Minor | testing | RE_RAISE_OF:F21 | NO_ACTION | SUPERSEDED |
+| F24 | review-finding:pr-3332-f24 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F25 | review-finding:pr-3332-f25 | coderabbitai[bot] | Minor | testing | RE_RAISE_OF:F22 | NO_ACTION | SUPERSEDED |
+| F26 | review-finding:pr-3332-f26 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F27 | review-finding:pr-3332-f27 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -331,6 +338,97 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5024214468>
 
+### F21 - Failed rounds lose their output
+
+- PR number: 3332
+- Source review ID: 6476370525
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5030265833>
+- Concern: The script printed only the lines after a panic and lines with two known errors, and the next round overwrote the rest.
+- Solution: `evidence/loop.sh` copies the full output of each failed round to `<package>.round-<number>.log`.
+- Current-tree verification: Ran the script with a stand-in binary that prints a line before its panic in every third round: that line is in the file of each failed round. `shellcheck` passes.
+- Resolution reference: `docs(issues): [#2972] keep the full output of each failed round in the loop`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5030410272>
+
+### F22 - T18 cannot show why F3 failed
+
+- PR number: 3332
+- Source review ID: 6476370525
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5030265847>
+- Concern: `report_identity` drops every lookup error except an interruption, so the output of the tool does not contain the cause. F1 has the same gap.
+- Solution: The loops run with `evidence/lookup-error.patch`, a temporary edit that appends the dropped error to a file and changes no record of the tool. The plan, T18, AC4 and the scenarios say so, and AC4 asks F1 and F3 to show the calls that the fake received instead.
+- Current-tree verification: With the patch the 40 tests of the binary pass, and a fake command that is held open for writing gives a null login and `Text file busy (os error 26)` in the file (section R5 of the evidence). The tool itself is unchanged.
+- Resolution reference: `docs(issues): [#2972] record the lookup error that the poller drops in the loops`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5030410617>
+
+### F23 - Preserve the complete output of each failed round
+
+- PR number: 3332
+- Source review ID: 6476433849
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5030318811>
+- Concern: Diagnostics before the panic are lost when the next round overwrites the output.
+- Solution: Superseded by F21: the same change keeps the full output of each failed round.
+- Current-tree verification: Read `evidence/loop.sh` after the fix of F21.
+- Resolution reference: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5030410915>
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5030410915>
+
+### F24 - The probe does not work with a relative directory
+
+- PR number: 3332
+- Source review ID: 6476433849
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5030318821>
+- Concern: The target of a link is resolved from the folder of the link, so with a relative directory the mode `link` starts no script.
+- Solution: The probe makes the directory absolute first. The recorded runs are not affected: all 6,400 scripts started in each.
+- Current-tree verification: Before the change `link` with a relative directory gave `started=0 other=6400`; after it `started=6400`, with a relative and with an absolute directory.
+- Resolution reference: `docs(issues): [#2972] accept a relative directory in the start probe`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5030411264>
+
+### F25 - Capture the identity lookup error before reproducing F3
+
+- PR number: 3332
+- Source review ID: 6476433849
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5030318833>
+- Concern: The poller prints a null login and drops the lookup error.
+- Solution: Superseded by F22: the loops record the dropped lookup error through a temporary edit.
+- Current-tree verification: Read the plan after the fix of F22.
+- Resolution reference: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5030411637>
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5030411637>
+
+### F26 - One `Text file busy` in any test does not show the cause of F2 and F3
+
+- PR number: 3332
+- Source review ID: 6476433849
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5030318838>
+- Concern: That error in one test took F2 and F3 out of the outcome "The cause is not shown", although they are in two test binaries.
+- Solution: F2 and F3 each need a failure of their own that shows `Text file busy`; without it the item stays blocked and the issue open. The fixture change is still applied to all fixtures once the error is seen in a real test, because the pattern then is a known cause. For F1, which is not reproduced, a failure of any test with its fixture is enough.
+- Current-tree verification: Read the plan, the outcome, "Decisions" and AC3 together after the edit.
+- Resolution reference: `docs(issues): [#2972] ask for a failure of its own to show the cause of F2 and F3`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5030411964>
+
+### F27 - Name the failing test for each count
+
+- PR number: 3332
+- Source review ID: 6476433849
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#pullrequestreview-6476433849>
+- Concern: F4 and F13 of this record said that F4 failed in 3 of 2,149 rounds and again in 1 of 2,037. Those are the failed rounds of the test binary.
+- Solution: Both texts name the binary and the test. F4 itself failed in two rounds, both in the second run. The progress log of the specification has a correction for the same statement.
+- Current-tree verification: Compared the texts with the output in section R1 of the evidence and with the table of totals, which was right.
+- Resolution reference: `docs(pr-reviews): correct which test failed in the loops of PR 3332`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#issuecomment-7987198721>
+
 ## Processing Log
 
 - 2026-12-22 19:03 UTC - Triaged review 6466458775 of `da2ce7` (approved, ten inline findings) and committed the fixes locally; drafted this record.
@@ -350,6 +448,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-22 21:29 UTC - Committed the fixes in two commits.
 - 2026-12-22 21:33 UTC - Confirmed the two fix commits as the head of the pull request and replied on the two threads.
 - 2026-12-22 21:33 UTC - Resolved the two threads.
+- 2026-12-23 09:08 UTC - Rebased the branch on `develop` because of a conflict in the EPIC specification; both sides are kept and the other files are unchanged.
+- 2026-12-23 09:17 UTC - Triaged review 6476370525 of `greptile-apps[bot]` (two inline findings, F21 and F22).
+- 2026-12-23 09:20 UTC - Triaged review 6476433849 of `coderabbitai[bot]` (four inline findings, F23 to F26, and F27 in the review body).
+- 2026-12-23 09:23 UTC - Committed the fixes in five commits. One of them corrects the text of F4 and F13 in this record (F27); no log entry is changed.
+- 2026-12-23 09:26 UTC - Confirmed the fix commits as the head of the pull request, replied on the six threads and answered F27 in the conversation.
+- 2026-12-23 09:26 UTC - Resolved the six threads.
 
 ## Completion Rules
 
