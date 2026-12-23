@@ -52,6 +52,8 @@ Round 1, on the head `docs(issues): [#1166] record the ADR in the specification 
 
 Round 2, on the head `docs(pr-reviews): [#1166] add the review record of round 1 of PR 3331`: da2ce7 review 6468085792 (a comment, four inline threads, four findings: one Minor, one Suggestion and two Nits, all fixed). The body says that an approval follows once the record has the reply links of round 1.
 
+Round 3, on the head `docs(pr-reviews): [#1166] add round 2 and the processing log to the review record of PR 3331`: Greptile review 6476351776 (one inline thread, one finding, fixed).
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3331-f1 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -67,6 +69,7 @@ Round 2, on the head `docs(pr-reviews): [#1166] add the review record of round 1
 | F11 | review-finding:pr-3331-f11 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3331-f12 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 | F13 | review-finding:pr-3331-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3331-f14 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -239,12 +242,26 @@ Round 2, on the head `docs(pr-reviews): [#1166] add the review record of round 1
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030220250
 
+### F14 - One poll logs several errors
+
+- PR number: 3331
+- Source review ID: 6476351776
+- Reviewer finding ID: P2
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030250905
+- Concern: Rule 6 promises one `ERROR` line for each failed request, but one health check request runs several probe jobs and each one that panics or is cancelled writes its own line.
+- Solution: Valid; read in `probe_services`. The behavior stays, because each line names a different service, and rule 6 and row C3 of the ADR now state the exception. The draft SI-4 and its AC8 say one record for each failed job.
+- Current-tree verification: `grep -n 'One exception: a health check request' docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md` finds it in rule 6.
+- Resolution reference: docs(adrs): [#1166] state one ERROR line for each failed probe job
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-22 20:42 UTC - Started this log late, in round 2. The record itself was created on 2026-12-22 at 20:13 UTC, before the first reply of round 1.
 - 2026-12-22 20:42 UTC - Round 1: the last of the nine replies was posted at 2026-12-22 20:18 UTC and the nine threads were resolved after it; the validator passed with nine rows.
 - 2026-12-22 20:42 UTC - Round 2: added the four findings of review 6468085792, all fixed.
 - 2026-12-23 09:09 UTC - Round 2: pushed the fixes, posted the four replies and resolved the four threads.
+- 2026-12-23 09:13 UTC - Round 3: added the finding of Greptile review 6476351776, fixed.
 
 <!-- Copied verbatim into each audit record. -->
 
