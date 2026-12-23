@@ -212,7 +212,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | DONE | Add the sentence to `process-pr-review` | The sentence, and when to add it: after creating the record, before pushing it. |
-| T2 | TODO | Use it on later pull requests that get an audit record and record each outcome | One evidence entry per run, counted as "How the trial is counted" says; stop at three passes or the first failure. Whoever works on this issue collects the evidence and changes `process-pr-review` at the end. After three passes, remove only the words "on trial" with the issue number, and "because that flag can end the trial"; the agent still tells the maintainer about a flag. On a failure, remove the sentence, the text about when to add it and its checklist item, keep the instruction to keep the file and answer `NO_ACTION`, and record that Option A stays. |
+| T2 | TODO | Use it on later pull requests that get an audit record and record each outcome | One evidence entry per run, counted as "How the trial is counted" says; stop at three passes or the first failure. Whoever works on this issue collects the evidence, at the time that section names, and changes `process-pr-review` at the end. After three passes, remove only the words "on trial" with the issue number, and "because that flag can end the trial"; the agent still tells the maintainer about a flag. On a failure, remove the sentence, the text about when to add it and its checklist item, keep the instruction to keep the file and answer `NO_ACTION`, and record that Option A stays. |
 
 ## Commit Points
 
@@ -297,6 +297,11 @@ An agent never triggers a CodeRabbit review (ADR 20261124182709); the scenario r
   of the pull request description, which show when the sentence was there. Checked on 2026-12-22: it
   returned the failed results of PR 3275 of 2026-12-14. Match a version with the review it belongs to:
   after a rate-limited push the comment still shows the result of an earlier commit.
+- **When to look for passing runs:** a failure is reported to the maintainer, but nothing announces a
+  pass. Look when three pull requests that were opened after T1 merged, each with a closing keyword and
+  an audit record, have merged, or on 2027-01-31, whichever comes first. The folders in
+  `docs/pr-reviews/` show which pull requests to look at. If the trial has not ended by then, record the
+  runs found so far and the next date to look in the progress log.
 - **If the wording of the sentence changes** during the trial, the count starts again. This does not
   apply after a failure, which means Option A.
 - **What three passes mean:** "not flagged in three runs", not proof that the sentence works. Few audit
