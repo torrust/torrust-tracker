@@ -198,6 +198,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-23 17:53 UTC - Claude Code (Claude Sonnet 5.6) - The probe script changed once after the merge: its health
   request uses `--fail` (`review-finding:pr-3327-f22`, pull request #3344).
   [manual-verification-evidence.md](manual-verification-evidence.md)
+- 2026-12-23 21:00 UTC - Claude Code (Claude Opus 5.6) - Correction to the entry of 17:53: the script did not change
+  after the merge. The change was made and run on 2026-12-22, before the merge, which did not
+  include it, and was brought in by pull request #3344.
 
 ## Acceptance Criteria
 

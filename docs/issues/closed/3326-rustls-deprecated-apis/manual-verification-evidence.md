@@ -437,9 +437,10 @@ wall clock and the uptime agree within 0.02 s.
   counts and the HTTP codes are those of V4. An announce to a path that the tracker answers with
   HTTP 404 exited with 1, a probe with an unknown group exited with 1 and printed the message of
   `openssl`, and a run cancelled with `SIGTERM` exited with 143.
-- Review 6468277031 of pull request #3327 (finding `review-finding:pr-3327-f22`), processed after
-  the merge, found that the readiness wait took an HTTP error answer of the health
-  check for readiness. The health request now uses `--fail`. The new version was run on 2026-12-22
+- Review 6468277031 of pull request #3327 (finding `review-finding:pr-3327-f22`) found that
+  the readiness wait took an HTTP error answer of the health check for readiness. The health
+  request now uses `--fail`. The change was made and run before the merge, which did not include
+  it, and was brought in by pull request #3344. The new version was run on 2026-12-22
   at 20:56 UTC with both binaries, with the groups, `ClientHello` counts and HTTP codes of V4. A
   copy that asks a path that the health check API answers with HTTP 404 exited with 1 before any
   probe. The output of this run was not kept.
