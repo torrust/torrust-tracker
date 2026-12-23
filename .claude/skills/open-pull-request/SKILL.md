@@ -3,7 +3,7 @@ name: open-pull-request
 description: "Open a pull request from a feature branch with the GitHub CLI: fork base and head, title and body conventions, checks after. Use when asked to open a PR or submit a branch for review."
 metadata:
   author: torrust
-  version: "1.5"
+  version: "1.6"
 ---
 
 # Open a Pull Request
@@ -206,7 +206,10 @@ Choose the correct keyword based on what the PR contains:
 | **Related** — PR informs the issue or implements part of it, without resolving it       | `Related to #N` | `Related to #1780` |
 | **Implementation** — PR implements the issue (whether or not it also includes the spec) | `Closes #N`     | `Closes #1780`     |
 
-> **Rule:** only use `Closes`/`Fixes`/`Resolves` when the PR fully resolves the issue.
+> **Rule:** only use `Closes`/`Fixes`/`Resolves` when the PR fully resolves the issue. The last
+> implementation PR of an issue does, also when it leaves a known gap, if each known gap is recorded as
+> a follow-up: in a specification that is updated, in a new draft, or in an issue created with its open
+> specification. A gap that only a GitHub comment or an issue body names is not recorded.
 > A spec-only PR does **not** resolve the issue — use `Related to #N` to avoid auto-closing it.
 > Exception: the spec-only PR that records a legacy issue which is already done (the `create-issue` skill, "Legacy
 > Issues") puts the spec in `docs/issues/closed/` and says `Closes #N`, because merging it closes the issue.
@@ -260,9 +263,9 @@ git diff <upstream-remote>/develop...HEAD --name-only
 - Diff touches source code, tests, or other non-spec files → implementation → use `Closes #N`
 - Diff touches both spec and implementation → combined → use `Closes #N`
 
-A `Closes #N` above holds only when the PR fully resolves the issue (see the rule under the table):
-a PR that implements one slice of an issue that later PRs finish, or that only informs the issue,
-uses `Related to #N`.
+A `Closes #N` above holds only when the PR fully resolves the issue (see the rule under the table,
+which also covers a known gap recorded as a follow-up): a PR that implements one slice of an issue
+that later PRs finish, or that only informs the issue, uses `Related to #N`.
 
 ## Option A (Preferred): GitHub CLI
 
