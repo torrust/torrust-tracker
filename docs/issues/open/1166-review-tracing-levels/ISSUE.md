@@ -619,6 +619,7 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-22 20:13 UTC - Claude Code (Claude Opus 5.6) - The maintainer answered, in the session of this issue, the two points the ADR proposed and a third one that the review of pull request 3331 raised. They are three new rows of the Decision History, and the ADR no longer leaves the `Handling Packets` line undecided. Finding 3 of the review is fixed with this.
 - 2026-12-22 20:42 UTC - Claude Code (Claude Opus 5.6) - Review round 2 of pull request 3331 (da2ce7, a comment, four findings): `docs/logging.md` says which refusals `debug` does not show, the ADR names the HTTP scrape without a valid key, and the draft SI-5 is corrected.
 - 2026-12-23 09:13 UTC - Claude Code (Claude Opus 5.6) - Review round 3 of pull request 3331 (Greptile, one finding): rule 6 of the ADR states its exception for the probe jobs of a health check, which keeps what the code does.
+- 2026-12-23 09:32 UTC - Claude Code (Claude Opus 5.6) - Review round 4 of pull request 3331 (CodeRabbit, seven findings): the ADR names the `panic` record of a probe job, `docs/logging.md` has the health check exception and the style its command needs, and the drafts SI-4 and SI-5 are completed.
 
 ## Acceptance Criteria
 

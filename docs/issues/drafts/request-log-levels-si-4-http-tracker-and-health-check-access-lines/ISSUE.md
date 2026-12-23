@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-4-http-tracker-and-health-check-access-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-23 09:13"
+last-updated-utc: "2026-12-23 09:32"
 semantic-links:
   skill-links:
     - create-issue
@@ -112,6 +112,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T4 | TODO | One `ERROR` line for an unclassified `5xx` | A test that forces a `5xx` in each server |
 | T5 | TODO | HTTP tracker: the reason of a refusal in the `DEBUG` response line | Tests: one refusal from each of the four places has its reason; a good request and an internal failure have none. A scrape zeroed because of its key has its own record |
 | TG | TODO | Green run and recheck | TR passes; the manual scenarios are repeated on the build of the last production change, both recorded in `manual-verification-evidence.md` |
+| T7 | TODO | Health check API: the request id in the `ERROR` line of a failed probe job | Tests: a job that panics and a job that is cancelled, each with one `ERROR` line that has the service binding and the request id (AC8) |
 | T6 | TODO | Document | The entries in "Changes in 4.0.0" |
 
 ## Commit Points
@@ -125,6 +126,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T4 | One `ERROR` line for an unclassified `5xx` | Commit after focused validation and review. |
 | T5 | HTTP tracker: the reason of a refusal in the `DEBUG` response line | Commit after focused validation and review. |
 | TG | Green run and recheck | Commit the evidence. |
+| T7 | Health check API: the request id in the `ERROR` line of a failed probe job | Commit after focused validation and review. |
 | T6 | Document | Commit after focused validation and review. |
 
 For test-producing work, use the `write-unit-test` skill and complete the design review it requires after each passing test increment. Use a Conventional Commit message with the narrow affected scope, and sign every commit with GPG.
@@ -162,6 +164,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-22 16:54 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 7 of PR 3276 (da2ce7): the tests capture every level (F32); the timeout design is shared with SI-5 (F33). The plan has a task for the green run and the recheck (F35), and the reason for committing the test with its fix is corrected (F36).
 - 2026-12-22 18:58 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 1 of PR 3331 (da2ce7): the `ERROR` line of a failed probe job gains the request id (row C3).
 - 2026-12-23 09:13 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 3 of PR 3331 (Greptile): a poll writes one `ERROR` line for each failed probe job, not one for the request (row C3, AC8).
+- 2026-12-23 09:32 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 4 of PR 3331 (CodeRabbit): AC8 covers a cancelled probe job too and does not count the `panic` record, and the request id of row C3 has its task, T7, and its commit point.
 
 ## Acceptance Criteria
 
@@ -172,7 +175,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - [ ] AC5: At `debug`, the response line of a refused HTTP tracker request has its reason, a value of the closed list with nothing the client sent; the line of a good request, of a scrape answered with zeroed data and of a failure inside the tracker has none.
 - [ ] AC6: At `debug`, an HTTP scrape answered with zeroed data because it has no key or its key is rejected leaves a record that says so.
 - [ ] AC7: A request to the HTTP tracker over the handler timeout writes no record at the default threshold and, at `debug`, one record with the status `408` and the request id.
-- [ ] AC8: Each probe job that panicked writes exactly one `ERROR` record, with its service binding and the request id of the health check request.
+- [ ] AC8: Each probe job that panicked or was cancelled writes exactly one `ERROR` record, with its service binding and the request id of the health check request. The `panic` record that a panic also writes is not counted. A test covers each of the two cases.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`

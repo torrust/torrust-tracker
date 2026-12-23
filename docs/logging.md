@@ -334,7 +334,7 @@ of each line are in the ADR
 
 | Level | Meaning for a request |
 | ----- | --------------------- |
-| `ERROR` | the tracker failed: look at it. One line per failed request, with the request id the client was told |
+| `ERROR` | the tracker failed: look at it. One line per failed request, with the request id the client was told. One exception: a health check poll writes one line for each probe job that panicked or was cancelled |
 | `WARN` | the tracker continues correctly, but the operator should know, for example a health check that cannot reach its service. Never one refused request |
 | `INFO` | the access lines of an authenticated REST API request: the record of an administrative action |
 | `DEBUG` | the detail of one request: why it was refused, and the access lines of the other services |
@@ -359,7 +359,7 @@ trace_filter = "debug"
 ```
 
 Then select the records by a value you know, such as the request id, the info hash or the client
-address:
+address. The command needs the default `trace_style`, `json`; with a text style, use the `grep` alone:
 
 ```bash
 grep -F '<value>' tracker.log | jq -c .
