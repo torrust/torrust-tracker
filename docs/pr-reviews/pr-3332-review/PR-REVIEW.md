@@ -118,7 +118,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5022278096>
 - Concern: The probe source, the environment and a classified reproduction outcome are missing, and the probe is not quite what the fixtures do.
 - Solution: Added `manual-verification-evidence.md` with the environment, the outcome of each of F1 to F4 and the output, and the probe sources in `evidence/`. The probes were rewritten and run again for this, so the numbers in the specification are the new ones. The probe is described as a simplified version whose rate says nothing about the real tests.
-- Current-tree verification: The recorded output comes from running the three files in `evidence/` on 2026-12-22; `rustfmt` then formatted them. F4 is reproduced in the unchanged test binary: 3 of 2,149 rounds failed.
+- Current-tree verification: The recorded output comes from running the three files in `evidence/` on 2026-12-22; `rustfmt` then formatted them. The binary of F4 failed in 3 of 2,149 rounds; F4 itself failed in two of them, and the other test that failed in two rounds showed the same kind of `git` error.
 - Resolution reference: `docs(issues): [#2972] add the reproduction evidence and the probe sources`
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5022463733>
@@ -234,7 +234,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Reviewer finding ID: N/A
 - Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5022814841>
 - Concern: The loop script is not in the folder, M4 names another load, T12 does not point to the result, and a loop of the same length after the fix could pass by chance.
-- Solution: The loop is kept as `evidence/loop.sh`. The first runs were typed as shell loops, so the script was run again and its result is recorded: F4 failed again (1 of 2,037 rounds), and F3 failed for the first time in a loop (1 of 28). T12 is done and points to it, M4 and T15 use this loop and load, and AC3 asks for at least three times the rounds (6,500 for F4). The script and its run are in the commit `docs(issues): [#2972] keep the reproduction loop and record its new run`.
+- Solution: The loop is kept as `evidence/loop.sh`. The first runs were typed as shell loops, so the script was run again and its result is recorded: the binary of F4 failed again (1 of 2,037 rounds, in another test than F4, with the same kind of `git` error), and F3 failed for the first time in a loop (1 of 28). T12 is done and points to it, M4 and T15 use this loop and load, and AC3 asks for at least three times the rounds (6,500 for F4). The script and its run are in the commit `docs(issues): [#2972] keep the reproduction loop and record its new run`.
 - Current-tree verification: Ran `evidence/loop.sh` for 90 seconds on 2026-12-22 20:18 UTC. At 3 failures in 2,149 rounds, a loop of the same length passes with a chance of about 5%, and one three times as long with about 0.01%.
 - Resolution reference: `docs(issues): [#2972] name the additions to the decisions and the recheck size`
 - Follow-up PR URL: N/A
