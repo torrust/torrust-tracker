@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), round 1, F5 from the body of its review 6461254255, round 2, and F6 from the body of its review 6461418195, round 3. Rows F7 to F14 are the eight inline threads of review 6461759170 by `da2ce7`, in source order. F1 and F2 are inline threads; F3 and F4 are the two "Additional comments" of the review body, which have no thread.
+Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), round 1, F5 from the body of its review 6461254255, round 2, and F6 from the body of its review 6461418195, round 3. Rows F7 to F14 are the eight inline threads of review 6461759170 by `da2ce7`, in source order, and rows F15 to F21 the seven inline threads of its review 6468261721. F1 and F2 are inline threads; F3 and F4 are the two "Additional comments" of the review body, which have no thread.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -64,6 +64,13 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 | F12 | review-finding:pr-3320-f12 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
 | F13 | review-finding:pr-3320-f13 | da2ce7 | Nit | formatting | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3320-f14 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | RESOLVED |
+| F15 | review-finding:pr-3320-f15 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3320-f16 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3320-f17 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3320-f18 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3320-f19 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F20 | review-finding:pr-3320-f20 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
+| F21 | review-finding:pr-3320-f21 | da2ce7 | Nit | maintainability | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -249,6 +256,97 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5023355704
 
+### F15 - A recheck that shows nothing new would be recorded as DONE
+
+- PR number: 3320
+- Source review ID: 6468261721
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5023764711
+- Concern: Two different reproductions have the outcome Infeasible, and the recheck sentence fits only the one that could not be run: after an intermittent bug that never appeared, the same commands run safely on the fixed artifact, show nothing again, and the recheck would be `DONE`, while point 5 makes it `BLOCKED`. The recheck after Trigger only has no sentence.
+- Solution: Point 1 says that after an Infeasible or Trigger only reproduction the recheck is `DONE` only if the original commands run safely on the fixed artifact and show a result the broken artifact would not have shown, and `BLOCKED` otherwise. Scenario M5 covers an intermittent bug. Maintainer decision D9, which replaces the recheck part of D8.
+- Current-tree verification: Read point 1, row M5, rows T2 and T5 and entries D8 and D9 in the specification.
+- Resolution reference: docs(issues): [#3318] make the recheck DONE only when it shows a difference
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029065678
+
+### F16 - Say which status a reproduction gets when the run shows correct behaviour
+
+- PR number: 3320
+- Source review ID: 6468261721
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5023764730
+- Concern: For the reproduction row the expected result is the bug, so a run that behaves correctly "contradicts the expected one" and reads as `FAILED`, which cannot be accepted, while point 1 gives the same run the outcome Infeasible.
+- Solution: Point 5 says a reproduction that runs to the end without showing the bug is never `FAILED`: the row is `BLOCKED`, and only a recheck can be `FAILED`. Maintainer decision D10.
+- Current-tree verification: Read point 5 and entry D10 in the specification.
+- Resolution reference: docs(issues): [#3318] say that a reproduction without the bug is never FAILED
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029066056
+
+### F17 - Name the intermittent bug among the valid reasons
+
+- PR number: 3320
+- Source review ID: 6468261721
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5023764747
+- Concern: Stopping after bounded attempts is a limit on effort, which point 6 says is not a valid reason, and point 2 asks for a blocking constraint that this case does not have in the usual sense.
+- Solution: Point 6 adds the example and says the reason is that no known way triggers the bug, not the number of attempts, and that this sentence is the blocking constraint of point 2. Maintainer decision D10.
+- Current-tree verification: Read point 6 in the specification.
+- Resolution reference: docs(issues): [#3318] name the bug that never appears among the valid reasons
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029066369
+
+### F18 - The EPIC template needs more than one sentence if pull request 3316 merges first
+
+- PR number: 3320
+- Source review ID: 6468261721
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5023764758
+- Concern: The list of sentences is written as complete, but pull request 3316 has more that block completion (the MV criterion and the two-outcome table in both templates, a note, and a sentence in `commit-changes`), and one allowed sentence in the EPIC template cannot satisfy AC10.
+- Solution: The list is presented as examples and extended; T1 lists every such sentence from the merged text; in that case only the EPIC template may change for whatever AC10 needs, and the out-of-scope line says the same. Maintainer decision D11.
+- Current-tree verification: Read the "If it is merged" bullet, the out-of-scope list and entry D11 in the specification.
+- Resolution reference: docs(issues): [#3318] allow the EPIC template changes that AC10 needs
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029066698
+
+### F19 - The pull request description still describes the approved draft
+
+- PR number: 3320
+- Source review ID: 6468261721
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5023764770
+- Concern: The description says the maintainer approved the draft and the five decisions, and mentions neither the later decisions nor the open point; its summary covers only a scenario that cannot be run.
+- Solution: Edited the description: the summary covers a result that cannot be observed, and the Files entry names decisions D6 to D12 and the changes not put to the maintainer as questions of their own. The fix is outside the repository tree.
+- Current-tree verification: Read the description returned by the GitHub API after the edit.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029067027
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029067027
+
+### F20 - Quote the questions behind D7 and D8
+
+- PR number: 3320
+- Source review ID: 6468261721
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5023764779
+- Concern: The quoted answers cover less than D7 and D8 record (the narrowing to two rows, the recheck sentence), the new wording of the last item of point 4 is not listed, and a later reader has only this record of the session.
+- Solution: D6 to D8 quote the question and the chosen option with its description; D9 to D12 record the four questions of 2026-12-23, including the change that was listed as not confirmed; a separate list names what was not asked as a question of its own.
+- Current-tree verification: Read "Changes after the approval of the draft" in the specification and compared each quoted question and answer with the session.
+- Resolution reference: docs(issues): [#3318] quote the questions behind the decisions made after the approval
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029067306
+
+### F21 - The audit record brings the branch commit id back
+
+- PR number: 3320
+- Source review ID: 6468261721
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5023764788
+- Concern: The F5 and F6 entries of this audit hold the commit id of the pull request 3316 branch inside a `grep` command, and review audits must not cite a branch commit by id.
+- Solution: Both entries now verify with the pattern the reviewer proposed, which does not contain the id.
+- Current-tree verification: A search of `docs/pr-reviews/pr-3320-review` and of the specification folder for the id finds nothing; `grep -c '(open, head'` on the specification prints 0.
+- Resolution reference: docs(pr-reviews): [#3318] verify the log edit without a branch commit id
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029067606
+
 ## Processing Log
 
 - 2026-12-22 13:51 UTC - Started audit, late: the four fixes were committed (13:43 to 13:47 UTC, commit times) and pushed, and the three replies were posted (13:50 UTC, GitHub `created_at` of the two thread replies), before this record was created. The two threads are not resolved yet.
@@ -256,6 +354,8 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - 2026-12-22 13:56 UTC - Round 2: review 6461254255 re-raised F4 as one body finding, recorded as F5 with `NO_ACTION`. Replied in a pull-request comment (13:56 UTC, GitHub `created_at`), then edited that comment once to correct the time it gives for the correction entry (13:45, not 13:47). The review has no inline thread.
 - 2026-12-22 20:19 UTC - Round 3: review 6461418195 (CodeRabbit, one body finding, F6) and review 6461759170 (`da2ce7`, eight inline findings, F7 to F14). The maintainer answered four questions in the session; nine fix commits were made (20:05 to 20:13 UTC, commit times) and pushed, then eight thread replies (20:18 UTC, GitHub `created_at`) and one pull-request comment for F5 and F6 were posted. F5 changed from `NO_ACTION` to `FIXED`: the maintainer decided to rewrite the log entry. The push makes the `ACK` comments of `da2ce7` and `josecelano` on the previous head stale. The eight threads are not resolved yet.
 - 2026-12-22 20:20 UTC - Resolved the eight threads of review 6461759170 (F7 to F14) after their replies; a GraphQL fetch then showed 0 unresolved threads. `validate-audit-record.py --pr-number 3320` reported 14 rows and 0 failures before this entry was added.
+- 2026-12-23 07:15 UTC - Round 4: review 6468261721 (`da2ce7`, approved, seven inline findings, F15 to F21). The maintainer answered four more questions in the session on 2026-12-23; six fix commits were made (07:07 to 07:12 UTC, commit times) and pushed, the pull request description was edited for F19, and seven thread replies were posted (07:15 UTC, GitHub `created_at`). The verification commands of F5 and F6 were changed for F21. The push makes the `ACK` comments of `josecelano` and `da2ce7` on the previous head stale. The seven threads are not resolved yet.
+- 2026-12-23 07:17 UTC - Resolved the seven threads of review 6468261721 (F15 to F21) after their replies; a GraphQL fetch then showed 0 unresolved threads. `validate-audit-record.py --pr-number 3320` reported 21 rows and 0 failures before this entry was added.
 
 ## Completion Rules
 
