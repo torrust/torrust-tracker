@@ -9,7 +9,7 @@ github-issue: 3202
 spec-path: docs/issues/open/3202-macos-ci-runner-not-acquired/ISSUE.md
 branch: "3202-macos-ci-runner-not-acquired"
 related-pr: null
-last-updated-utc: "2026-12-09 21:12"
+last-updated-utc: "2026-12-22 20:49"
 semantic-links:
   skill-links:
     - create-issue
@@ -139,13 +139,13 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T0 | TODO | Maintainer checks the organization's concurrent macOS job limit and whether other Torrust repositories use macOS runners. | Confirms or rules out the organization-limit part of H2. Needs the maintainer's account; the bot cannot read it. |
+| T0 | TODO | Maintainer checks the organization's concurrent macOS job limit and whether other Torrust repositories use macOS runners. | Not done here. Moved to T9 of issue #3337. Confirms or rules out the organization-limit part of H2. Needs the maintainer's account; the bot cannot read it. |
 | T1 | DONE | Add the pull-request `concurrency` block (option 1). | Same expression as `testing.yaml`. |
 | T2 | DONE | Restrict macOS nightly to `push` (option 2). | Matrix `exclude` for `pull_request`, or an `include` list; the job names of the other four jobs stay the same. |
 | T3 | DONE | Add `timeout-minutes` (option 3). | 30 minutes: the longest successful job from 2026-12-01 to 2026-12-09 took 10 minutes (Windows); queue time does not count. |
-| T4 | BLOCKED | Check whether any required status check names a removed job. | If a required check is "Build on macos-latest (nightly)", the maintainer updates the branch rules before merge. |
-| T5 | TODO | Measure for the acceptance window and record the result. | `manual-verification-evidence.md`, same method as the baseline. |
-| T6 | TODO | If AC1 fails, write the follow-up for option 4. | New spec, not part of this issue's PR. |
+| T4 | DONE | Check whether any required status check names a removed job. | If a required check is "Build on macos-latest (nightly)", the maintainer updates the branch rules before merge. |
+| T5 | DONE | Measure for the acceptance window and record the result. | `manual-verification-evidence.md`, same method as the baseline. |
+| T6 | DONE | If AC1 fails, write the follow-up for option 4. | AC1 failed. Follow-up: issue #3337, `docs/issues/open/3337-rerun-macos-jobs-without-runner/ISSUE.md`. |
 
 ## Commit Points
 
@@ -164,9 +164,9 @@ Every commit is GPG-signed and uses a Conventional Commit message (`ci(os-compat
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
 - [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
+- [x] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -188,6 +188,19 @@ Every commit is GPG-signed and uses a Conventional Commit message (`ci(os-compat
   (pull-request `concurrency` group, macOS nightly excluded on `pull_request`, `timeout-minutes: 30`).
   T4 blocked: the bot account cannot read the branch rules; the maintainer checks whether
   "Build on macos-latest (nightly)" is a required status check. - implementation PR
+- 2026-12-10 09:14 UTC - Maintainer - Merged PR #3215 (T1 to T3), after confirming that "Build on
+  macos-latest (nightly)" is not a required status check (T4).
+  - https://github.com/torrust/torrust-tracker/pull/3215
+- 2026-12-22 17:23 UTC - Claude Code (Claude Opus 5.6) - T5 done: AC1 is not met, 6 of the first 40 executed
+  attempts failed (target: at most 2). Every manual re-run that was not superseded got a runner.
+  Started T6, the draft for an automatic re-run.
+  - [manual-verification-evidence.md](manual-verification-evidence.md)
+- 2026-12-22 20:09 UTC - Claude Code (Claude Opus 5.6) - T6 done: issue #3337 created. The maintainer decided in this
+  session to close this issue with AC1 recorded as not met; issue #3337 carries the target.
+  - https://github.com/torrust/torrust-tracker/issues/3337
+- 2026-12-22 20:49 UTC - Claude Code (Claude Opus 5.6) - T0 was never done. Moved it to T9 of issue #3337, after a review
+  finding on PR #3338. The completion review of this issue is settled in the pull request that moves
+  this folder to `docs/issues/closed/`.
 
 ## Acceptance Criteria
 
@@ -217,9 +230,9 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| M1 | Failure rate after the change | Repeat the API queries of [baseline-evidence.md](baseline-evidence.md) for the acceptance window. | AC1 holds. | TODO | `manual-verification-evidence.md` section V1 |
-| M2 | Superseded run is cancelled | Push two heads to one pull request in quick succession and read both runs. | The older run ends `cancelled` by the concurrency group. | TODO | `manual-verification-evidence.md` section V2 |
-| M3 | Matrix per event | Read the jobs of one `pull_request` run and one `push` run after the change. | The job list matches the options adopted. | TODO | `manual-verification-evidence.md` section V3 |
+| M1 | Failure rate after the change | Repeat the API queries of [baseline-evidence.md](baseline-evidence.md) for the acceptance window. | AC1 holds. | FAILED | `manual-verification-evidence.md` section V1 |
+| M2 | Superseded run is cancelled | Push two heads to one pull request in quick succession and read both runs. | The older run ends `cancelled` by the concurrency group. | DONE | `manual-verification-evidence.md` section V2 |
+| M3 | Matrix per event | Read the jobs of one `pull_request` run and one `push` run after the change. | The job list matches the options adopted. | DONE | `manual-verification-evidence.md` section V3 |
 
 Notes:
 
@@ -234,10 +247,10 @@ None planned. The measurement uses the GitHub API queries listed in the baseline
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | M1 |
-| AC2 | TODO | M3 |
-| AC3 | TODO | M2 |
-| AC4 | TODO | M3, branch rules |
+| AC1 | TODO | M1: not met, 6 of 40 |
+| AC2 | DONE | M3 |
+| AC3 | DONE | M2 |
+| AC4 | DONE | M3, maintainer confirmation of 2026-12-10 |
 
 ## Risks and Trade-offs
 
