@@ -8,8 +8,8 @@ epic: 2003
 github-issue: 3312
 spec-path: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
 branch: "3312-working-rules-agents-md"
-related-pr: 3313
-last-updated-utc: "2026-12-23 09:05"
+related-pr: 3343
+last-updated-utc: "2026-12-23 09:11"
 semantic-links:
   skill-links:
     - create-issue
@@ -192,6 +192,7 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - 2026-12-23 08:11 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Correction of the entry of 07:05 UTC: the list that the maintainer approved at 07:04 UTC on 2026-12-23 covered every change to B1, B2, B3, B4, B6 and C4 since his approval of 2026-12-16 12:28 UTC, also the branch form and the pull request body that B2 got at 12:44 UTC that day. It did not name C3, AC1, AC2, M1 or M2. After da2ce7's third review of #3313, the maintainer approved those in the session chat, by choosing "Approve and fix" for a list of them, with two new changes: B6 names the date of a decision that is recorded on another day, and the label file gets a `ci` commit.
 - 2026-12-23 09:03 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Correction of the entry of 08:11 UTC: the list approved at 08:08 UTC held three changes that were new in that push, not two: also the wording of AC1 without a count. Background names the source of both approval times and the change to Out of Scope, and B2 names the document it changes. These answer the four nits of da2ce7's last review of #3313; no rule changed.
 - 2026-12-23 09:05 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The spec-only pull request #3313 was merged on 2026-12-23 at 09:00 UTC. Implemented T1: policies 10 (A1) and 11 (A2, A3) in `AGENTS.md`, with the proposed wording. M1 is done for group A, and `manual-verification-evidence.md` records it.
+- 2026-12-23 09:11 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Opened pull request #3343 for group A, the first of the three implementation pull requests.
 
 ## Acceptance Criteria
 

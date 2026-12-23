@@ -466,10 +466,10 @@ F29 to F32 come from the body of da2ce7's review 6475896249, submitted on 2026-1
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3313#pullrequestreview-6475896249
 - Concern: Background gives the time of the first approval, but only the time at which the second was recorded, and does not say that the first comes from the log of the session.
-- Solution: Planned: Background gives both times and names their source.
+- Solution: In the follow-up pull request: Background gives both times and says that they come from the log of the session, which is not in the repository.
 - Current-tree verification: Read the passage in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md` on `develop` at `e35aab53a`: the concern holds.
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7985842265
-- Follow-up PR URL: N/A
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3343
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7985842265
 
 ### F30 - Name every change of the second approval in the log
@@ -479,10 +479,10 @@ F29 to F32 come from the body of da2ce7's review 6475896249, submitted on 2026-1
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3313#pullrequestreview-6475896249
 - Concern: The progress log counts two new changes in the second list, but AC1 was reworded in the same push.
-- Solution: Planned: a correction entry in the progress log.
+- Solution: In the follow-up pull request: A correction entry in the progress log names the three changes that were new in that push.
 - Current-tree verification: Read the passage in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md` on `develop` at `e35aab53a`: the concern holds.
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7985842265
-- Follow-up PR URL: N/A
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3343
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7985842265
 
 ### F31 - Say how AC1 is read for B2 and the label file
@@ -492,10 +492,10 @@ F29 to F32 come from the body of da2ce7's review 6475896249, submitted on 2026-1
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3313#pullrequestreview-6475896249
 - Concern: The Change cell of B2 names no document to edit, and the label file of B3 changes but cannot state a rule.
-- Solution: Planned: B2 names `create-issue`, and the evidence file says how AC1 is read for a supporting file.
+- Solution: In the follow-up pull request: B2 names `create-issue`. The section "How AC1 is read" of the evidence file covers the label file.
 - Current-tree verification: Read the passage in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md` on `develop` at `e35aab53a`: the concern holds.
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7985842265
-- Follow-up PR URL: N/A
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3343
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7985842265
 
 ### F32 - Say that Out of Scope changed after the approval
@@ -505,10 +505,10 @@ F29 to F32 come from the body of da2ce7's review 6475896249, submitted on 2026-1
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3313#pullrequestreview-6475896249
 - Concern: Background calls the remaining changes facts and references, but Out of Scope also gained three specifications.
-- Solution: Planned: Background names that change.
+- Solution: In the follow-up pull request: Background says that #3263, #2969 and #2978 were added to Out of Scope.
 - Current-tree verification: Read the passage in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md` on `develop` at `e35aab53a`: the concern holds.
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7985842265
-- Follow-up PR URL: N/A
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3343
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7985842265
 
 ## Processing Log
@@ -530,6 +530,7 @@ F29 to F32 come from the body of da2ce7's review 6475896249, submitted on 2026-1
 - 2026-12-23 08:15 UTC - `validate-audit-record.py` exited 0; resolved the threads of F24 to F28.
 - 2026-12-23 08:40 UTC - Replied to review 6475896249: its four nits go to the implementation pull requests.
 - 2026-12-23 09:02 UTC - Recorded F29 to F32 and the maintainer's approval of the follow-up, after the merge.
+- 2026-12-23 09:11 UTC - Opened the follow-up pull request #3343, which holds the fixes of F29 to F32.
 
 ## Completion Rules
 
