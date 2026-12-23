@@ -35,4 +35,6 @@ torrust-bencode = "3.0.0"
 ignored = [ "serde_bytes" ]
 
 [dev-dependencies]
+quickcheck = { version = "1", default-features = false }
+quickcheck_macros = "1"
 rstest = "0.29.0"

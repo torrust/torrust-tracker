@@ -245,11 +245,13 @@ impl std::fmt::Display for FieldValuePairSet {
 mod tests {
 
     mod url_query {
+        use rstest::rstest;
+
         use crate::test_helpers::assert_names_no_source_path;
-        use crate::v1::query::Query;
+        use crate::v1::query::{ParseQueryError, Query};
 
         #[test]
-        fn should_parse_the_query_params_from_an_url_query_string() {
+        fn it_should_parse_the_query_params_from_an_url_query_string() {
             let raw_query =
                 "info_hash=%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0&peer_id=-RC3000-000000000001&port=17548";
 
@@ -264,7 +266,7 @@ mod tests {
         }
 
         #[test]
-        fn should_be_instantiated_from_a_string_pair_vector() {
+        fn it_should_be_instantiated_from_a_string_pair_vector() {
             let query = Query::from(vec![("param1", "value1"), ("param2", "value2")]);
 
             assert_eq!(query.get_param("param1").unwrap(), Some("value1".to_string()));
@@ -387,13 +389,23 @@ mod tests {
             }
         }
 
+        #[rstest]
+        #[case::an_unescaped_equal_sign_in_the_value("name=value=value")]
+        #[case::a_name_without_an_equal_sign("flag")]
+        fn it_should_fail_naming_the_raw_param_that_is_not_one_name_and_one_value(#[case] raw_param: &str) {
+            let error = format!("port=17548&{raw_param}").parse::<Query>().unwrap_err();
+
+            assert!(matches!(
+                &error,
+                ParseQueryError::InvalidParam { raw_param: rejected } if rejected == raw_param
+            ));
+        }
+
         #[test]
-        fn should_fail_parsing_an_invalid_query_string() {
-            let invalid_raw_query = "name=value=value";
+        fn it_should_keep_an_empty_value_as_an_empty_string() {
+            let query = "ip=".parse::<Query>().unwrap();
 
-            let query = invalid_raw_query.parse::<Query>();
-
-            assert!(query.is_err());
+            assert_eq!(query.get_param("ip"), Ok(Some(String::new())));
         }
 
         #[test]
@@ -417,7 +429,7 @@ mod tests {
         }
 
         #[test]
-        fn should_ignore_the_preceding_question_mark_if_it_exists() {
+        fn it_should_ignore_the_preceding_question_mark_if_it_exists() {
             let raw_query = "?name=value";
 
             let query = raw_query.parse::<Query>().unwrap();
@@ -426,7 +438,7 @@ mod tests {
         }
 
         #[test]
-        fn should_trim_whitespaces() {
+        fn it_should_trim_whitespaces() {
             let raw_query = " name=value ";
 
             let query = raw_query.parse::<Query>().unwrap();
@@ -434,29 +446,21 @@ mod tests {
             assert_eq!(query.get_param("name").unwrap(), Some("value".to_string()));
         }
 
-        mod should_allow_more_than_one_value_for_the_same_param {
+        mod it_should_allow_more_than_one_value_for_the_same_param {
             use crate::v1::query::Query;
 
             #[test]
-            fn instantiated_from_a_vector() {
-                let query1 = Query::from(vec![("param1", "value1"), ("param1", "value2")]);
-                assert_eq!(
-                    query1.get_param_vec("param1"),
-                    Some(vec!["value1".to_string(), "value2".to_string()])
-                );
-            }
+            fn when_instantiated_from_a_vector() {
+                let query = Query::from(vec![("param1", "value1"), ("param1", "value2")]);
 
-            #[test]
-            fn parsed_from_an_string() {
-                let query2 = "param1=value1&param1=value2".parse::<Query>().unwrap();
                 assert_eq!(
-                    query2.get_param_vec("param1"),
+                    query.get_param_vec("param1"),
                     Some(vec!["value1".to_string(), "value2".to_string()])
                 );
             }
         }
 
-        mod should_be_displayed {
+        mod it_should_be_displayed {
             use crate::v1::query::Query;
 
             #[test]
@@ -464,16 +468,135 @@ mod tests {
                 assert_eq!("param1=value1".parse::<Query>().unwrap().to_string(), "param1=value1");
             }
 
+            // The order of different names is not deterministic (the params are kept in a hash map), so the
+            // displayed text is checked by parsing it back.
             #[test]
             fn with_multiple_params() {
-                let query = "param1=value1&param2=value2".parse::<Query>().unwrap().to_string();
-                assert!(query == "param1=value1&param2=value2" || query == "param2=value2&param1=value1");
+                let displayed = "param1=value1&param2=value2".parse::<Query>().unwrap().to_string();
+
+                let query = displayed.parse::<Query>().unwrap();
+
+                assert_eq!(query.get_param("param1"), Ok(Some("value1".to_string())));
+                assert_eq!(query.get_param("param2"), Ok(Some("value2".to_string())));
             }
 
             #[test]
-            fn with_multiple_values_for_the_same_param() {
+            fn with_multiple_values_for_the_same_param_in_the_order_they_were_given() {
                 let query = "param1=value1&param1=value2".parse::<Query>().unwrap().to_string();
-                assert!(query == "param1=value1&param1=value2" || query == "param1=value2&param1=value1");
+
+                assert_eq!(query, "param1=value1&param1=value2");
+            }
+        }
+
+        /// The query is the entry of every byte an unauthenticated client sends. This property stands in for
+        /// a fuzz target (issue #3192, maintainer decision Q2): whatever the text, parsing it as a query, then
+        /// as an announce and as a scrape, and describing any error, returns instead of panicking.
+        mod whatever_the_text_of_the_query {
+            use quickcheck::{Arbitrary, Gen};
+            use quickcheck_macros::quickcheck;
+
+            use crate::v1::query::Query;
+            use crate::v1::requests::announce::Announce;
+            use crate::v1::requests::scrape::Scrape;
+
+            /// An announce in which every param is valid. The generator replaces one value of it, so that each
+            /// param's own parser receives untrusted text instead of the query being refused before it.
+            const VALID_ANNOUNCE: &[(&str, &str)] = &[
+                ("info_hash", "%3B%24U%04%CF%5F%11%BB%DB%E1%20%1C%EAjk%F4Z%EE%1B%C0"),
+                ("peer_id", "-RC3000-000000000001"),
+                ("port", "17548"),
+                ("downloaded", "0"),
+                ("uploaded", "0"),
+                ("left", "0"),
+                ("event", "started"),
+                ("compact", "1"),
+                ("numwant", "50"),
+                ("ip", "2.137.87.41"),
+            ];
+
+            const SEPARATORS: &[&str] = &["&", "=", "?"];
+
+            /// Pieces that matter to the parsers of the values: escapes (valid, cut and invalid), signs, digits,
+            /// letters, address characters, whitespace and non-ASCII characters.
+            const PIECES: &[&str] = &[
+                "%", "%4", "%41", "%zz", "%FF", "+", "-", "0", "9", "a", "Z", ".", ":", " ", "\n", "é", "✓",
+            ];
+
+            #[derive(Clone, Debug)]
+            struct UntrustedQuery(String);
+
+            /// Text that mixes the pieces above with any character at all.
+            fn untrusted_text(g: &mut Gen) -> String {
+                let length = usize::arbitrary(g) % 40;
+
+                (0..length)
+                    .map(|_| {
+                        if bool::arbitrary(g) {
+                            (*g.choose(PIECES).unwrap()).to_string()
+                        } else {
+                            char::arbitrary(g).to_string()
+                        }
+                    })
+                    .collect()
+            }
+
+            /// Untrusted text with separators in any place, for the query parser itself.
+            fn query_without_structure(g: &mut Gen) -> String {
+                let length = usize::arbitrary(g) % 8;
+
+                (0..length)
+                    .flat_map(|_| [untrusted_text(g), (*g.choose(SEPARATORS).unwrap()).to_string()])
+                    .collect()
+            }
+
+            /// A valid announce with untrusted text as the value of one param, for the parsers of the params.
+            fn announce_with_one_untrusted_value(g: &mut Gen) -> String {
+                let (untrusted_name, _) = *g.choose(VALID_ANNOUNCE).unwrap();
+                let untrusted_value = untrusted_text(g);
+
+                VALID_ANNOUNCE
+                    .iter()
+                    .map(|&(name, valid_value)| {
+                        let value = if name == untrusted_name {
+                            &untrusted_value
+                        } else {
+                            valid_value
+                        };
+                        format!("{name}={value}")
+                    })
+                    .collect::<Vec<_>>()
+                    .join("&")
+            }
+
+            impl Arbitrary for UntrustedQuery {
+                fn arbitrary(g: &mut Gen) -> Self {
+                    if bool::arbitrary(g) {
+                        Self(query_without_structure(g))
+                    } else {
+                        Self(announce_with_one_untrusted_value(g))
+                    }
+                }
+
+                fn shrink(&self) -> Box<dyn Iterator<Item = Self>> {
+                    Box::new(self.0.shrink().map(Self))
+                }
+            }
+
+            #[quickcheck]
+            fn it_should_never_panic(query: UntrustedQuery) -> bool {
+                let UntrustedQuery(text) = query;
+
+                match text.parse::<Query>() {
+                    Ok(parsed) => {
+                        let _announce = Announce::try_from(parsed).map_err(|error| error.to_string());
+                        let _scrape = Scrape::try_from(text.parse::<Query>().unwrap()).map_err(|error| error.to_string());
+                    }
+                    Err(error) => {
+                        let _message = error.to_string();
+                    }
+                }
+
+                true
             }
         }
 
@@ -481,7 +604,7 @@ mod tests {
             use crate::v1::query::NameValuePair;
 
             #[test]
-            fn should_parse_a_single_query_param() {
+            fn it_should_parse_a_single_query_param() {
                 let raw_param = "name=value";
 
                 let param = raw_param.parse::<NameValuePair>().unwrap();
@@ -496,16 +619,7 @@ mod tests {
             }
 
             #[test]
-            fn should_fail_parsing_an_invalid_query_param() {
-                let invalid_raw_param = "name=value=value";
-
-                let query = invalid_raw_param.parse::<NameValuePair>();
-
-                assert!(query.is_err());
-            }
-
-            #[test]
-            fn should_be_displayed() {
+            fn it_should_be_displayed() {
                 assert_eq!("name=value".parse::<NameValuePair>().unwrap().to_string(), "name=value");
             }
         }
