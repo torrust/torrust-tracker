@@ -63,10 +63,10 @@ Round 2, on the head `docs(pr-reviews): [#1166] add the review record of round 1
 | F7 | review-finding:pr-3331-f7 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F8 | review-finding:pr-3331-f8 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F9 | review-finding:pr-3331-f9 | da2ce7 | Minor | metadata | ORIGINAL | FIXED | RESOLVED |
-| F10 | review-finding:pr-3331-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F11 | review-finding:pr-3331-f11 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
-| F12 | review-finding:pr-3331-f12 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | OPEN |
-| F13 | review-finding:pr-3331-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F10 | review-finding:pr-3331-f10 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F11 | review-finding:pr-3331-f11 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F12 | review-finding:pr-3331-f12 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F13 | review-finding:pr-3331-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -198,7 +198,7 @@ Round 2, on the head `docs(pr-reviews): [#1166] add the review record of round 1
 - Current-tree verification: `grep -n 'Two cases need more' docs/logging.md` finds the paragraph.
 - Resolution reference: docs: [#1166] fix the findings of review round 2 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030219203
 
 ### F11 - The number of deleted rows does not reach the REST API server
 
@@ -211,7 +211,7 @@ Round 2, on the head `docs(pr-reviews): [#1166] add the review record of round 1
 - Current-tree verification: `grep -n 'rest-api-runtime-adapter/src/v1/adapters/auth_key.rs' docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md` finds the scope item.
 - Resolution reference: docs: [#1166] fix the findings of review round 2 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030219545
 
 ### F12 - An older clause still makes the access lines depend on who failed
 
@@ -224,7 +224,7 @@ Round 2, on the head `docs(pr-reviews): [#1166] add the review record of round 1
 - Current-tree verification: `grep -n 'neither on the status nor on who failed' docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md` finds it.
 - Resolution reference: docs: [#1166] fix the findings of review round 2 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030219933
 
 ### F13 - The record has no processing log
 
@@ -237,13 +237,14 @@ Round 2, on the head `docs(pr-reviews): [#1166] add the review record of round 1
 - Current-tree verification: `grep -c '^## Completion Rules' docs/pr-reviews/pr-3331-review/PR-REVIEW.md` prints 1.
 - Resolution reference: docs(pr-reviews): [#1166] add round 2 and the processing log to the review record of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030220250
 
 ## Processing Log
 
 - 2026-12-22 20:42 UTC - Started this log late, in round 2. The record itself was created on 2026-12-22 at 20:13 UTC, before the first reply of round 1.
 - 2026-12-22 20:42 UTC - Round 1: the last of the nine replies was posted at 2026-12-22 20:18 UTC and the nine threads were resolved after it; the validator passed with nine rows.
 - 2026-12-22 20:42 UTC - Round 2: added the four findings of review 6468085792, all fixed.
+- 2026-12-23 09:09 UTC - Round 2: pushed the fixes, posted the four replies and resolved the four threads.
 
 <!-- Copied verbatim into each audit record. -->
 
