@@ -17,7 +17,7 @@ Source: pull-request reviews and inline review threads for https://github.com/to
 The PR author owns this tracked audit record. Reviewers, including repository review agents,
 deliver findings through GitHub and have no repository-artifact obligation.
 
-- Post-merge workflow approval: N/A
+- Post-merge workflow approval: recorded 2026-12-23 09:02 UTC. Given in the session chat on 2026-12-23 at 08:56 UTC, before the merge at 09:00 UTC. The proposal was to merge as it is, fix the four nits of review 6475896249 in the first implementation pull request of #3312, and add them to this record there. The maintainer's words: "OK, I will merge". Disposition: a new follow-up branch and pull request.
 
 ## Status Values
 
@@ -56,6 +56,8 @@ F21 to F23 come from CodeRabbit's review 6474948657 (round 4, head `docs(pr-revi
 
 F24 to F28 come from da2ce7's review 6475467218 (round 5, head `docs(pr-reviews): [#3312] record who resolved the thread of round 4`). All are inline threads, and the body repeats them.
 
+F29 to F32 come from the body of da2ce7's review 6475896249, submitted on 2026-12-23 at 08:38 UTC, before the merge, on the head `docs(pr-reviews): [#3312] record the findings and replies of round 5`. They have no thread. The review says that none of them needs a push before the merge.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3313-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
@@ -86,6 +88,10 @@ F24 to F28 come from da2ce7's review 6475467218 (round 5, head `docs(pr-reviews)
 | F26 | review-finding:pr-3313-f26 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 | F27 | review-finding:pr-3313-f27 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F28 | review-finding:pr-3313-f28 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F29 | review-finding:pr-3313-f29 | da2ce7 | Nit | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
+| F30 | review-finding:pr-3313-f30 | da2ce7 | Nit | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
+| F31 | review-finding:pr-3313-f31 | da2ce7 | Nit | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
+| F32 | review-finding:pr-3313-f32 | da2ce7 | Nit | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -453,6 +459,58 @@ F24 to F28 come from da2ce7's review 6475467218 (round 5, head `docs(pr-reviews)
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029631451
 
+### F29 - Say where the times of the two approvals come from
+
+- PR number: 3313
+- Source review ID: 6475896249
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#pullrequestreview-6475896249
+- Concern: Background gives the time of the first approval, but only the time at which the second was recorded, and does not say that the first comes from the log of the session.
+- Solution: Planned: Background gives both times and names their source.
+- Current-tree verification: Read the passage in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md` on `develop` at `e35aab53a`: the concern holds.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7985842265
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7985842265
+
+### F30 - Name every change of the second approval in the log
+
+- PR number: 3313
+- Source review ID: 6475896249
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#pullrequestreview-6475896249
+- Concern: The progress log counts two new changes in the second list, but AC1 was reworded in the same push.
+- Solution: Planned: a correction entry in the progress log.
+- Current-tree verification: Read the passage in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md` on `develop` at `e35aab53a`: the concern holds.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7985842265
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7985842265
+
+### F31 - Say how AC1 is read for B2 and the label file
+
+- PR number: 3313
+- Source review ID: 6475896249
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#pullrequestreview-6475896249
+- Concern: The Change cell of B2 names no document to edit, and the label file of B3 changes but cannot state a rule.
+- Solution: Planned: B2 names `create-issue`, and the evidence file says how AC1 is read for a supporting file.
+- Current-tree verification: Read the passage in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md` on `develop` at `e35aab53a`: the concern holds.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7985842265
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7985842265
+
+### F32 - Say that Out of Scope changed after the approval
+
+- PR number: 3313
+- Source review ID: 6475896249
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#pullrequestreview-6475896249
+- Concern: Background calls the remaining changes facts and references, but Out of Scope also gained three specifications.
+- Solution: Planned: Background names that change.
+- Current-tree verification: Read the passage in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md` on `develop` at `e35aab53a`: the concern holds.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7985842265
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7985842265
+
 ## Processing Log
 
 - 2026-12-16 12:45 UTC - Started audit. Recorded F1 from review 6371335594; its fix was committed at 12:44 UTC.
@@ -470,6 +528,8 @@ F24 to F28 come from da2ce7's review 6475467218 (round 5, head `docs(pr-reviews)
 - 2026-12-23 08:14 UTC - Pushed the fixes of F24 to F28 from review 6475467218, with the record of the maintainer's second approval.
 - 2026-12-23 08:15 UTC - Updated the pull request description and replied to F24 to F28.
 - 2026-12-23 08:15 UTC - `validate-audit-record.py` exited 0; resolved the threads of F24 to F28.
+- 2026-12-23 08:40 UTC - Replied to review 6475896249: its four nits go to the implementation pull requests.
+- 2026-12-23 09:02 UTC - Recorded F29 to F32 and the maintainer's approval of the follow-up, after the merge.
 
 ## Completion Rules
 
