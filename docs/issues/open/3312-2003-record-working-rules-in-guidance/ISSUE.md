@@ -9,7 +9,7 @@ github-issue: 3312
 spec-path: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
 branch: "3312-working-rules-agents-md"
 related-pr: 3343
-last-updated-utc: "2026-12-23 10:28"
+last-updated-utc: "2026-12-23 16:46"
 semantic-links:
   skill-links:
     - create-issue
@@ -57,13 +57,14 @@ Write 14 working rules into the document that owns each of them, so that every c
 
 AI agents keep notes outside Git about how to work on this repository. `AGENTS.md` policy 7 says that such state is not a source of truth. On 2026-12-16 the notes of one agent product (Claude Code) on one workstation were compared with `develop` at `80e90485c`. Most of them repeated guidance that the repository already has, or were out of date. The 14 rules below are still valid, and the repository does not state them, states them only in part, or says something different.
 
-The maintainer approved the list of 14 rules and their target documents on 2026-12-16, in the session chat. He approved this specification, with the proposed wording, later that day (12:28 UTC) in the same session. That approval does not cover the changes made after it, which answer review findings on #3313: the branch form and the pull request body in B2, and the changes that the progress log lists from 2026-12-22 on. He approved those later changes in the session chat on 2026-12-23, in three steps:
+The maintainer approved the list of 14 rules and their target documents on 2026-12-16, in the session chat. He approved this specification, with the proposed wording, later that day (12:28 UTC) in the same session. That approval does not cover the changes made after it, which answer review findings on #3313: the branch form and the pull request body in B2, and the changes that the progress log lists from 2026-12-22 on. He approved those later changes in the session chat on 2026-12-23, in four steps:
 
 - 07:04 UTC, recorded at 07:05 UTC: the changes to B1, B2 (with the text of 2026-12-16 12:44 UTC), B3, B4, B6 and C4.
 - 08:08 UTC, recorded at 08:11 UTC: the move of the body check of C3 to step 6, the date of a decision in B6, the present wording of AC1, AC2, M1 and M2, and the `ci` commit for the label file.
-- 10:27 UTC, recorded at 10:28 UTC: the present wording of A1, A2 and A3, which answers three findings of da2ce7's review of #3343.
+- 10:27 UTC, recorded at 10:28 UTC: a new wording of A1, A2 and A3, which answers three findings of da2ce7's review of #3343.
+- 16:46 UTC, recorded at 16:46 UTC: the present wording of A1, A2 and A3, which replaces that of 10:27 UTC. It answers da2ce7's second review of #3343, after #3300 added a principle on the same subject.
 
-The three times of approval come from the log of the session, which is not in the repository. The remaining changes made after review correct facts and references, and add #3263, #2969 and #2978 to Out of Scope.
+The four times of approval come from the log of the session, which is not in the repository. The remaining changes made after review correct facts and references, and add #3263, #2969 and #2978 to Out of Scope.
 
 The draft `2003-mine-ai-agent-memories` does the same work for two other stores of notes (GitHub Copilot Memory and VS Code Copilot Chat) and leaves other agent products to a follow-up. This issue is that follow-up for one store. It does not change that draft.
 
@@ -77,9 +78,9 @@ The wording is a proposal. The implementation reads each passage again and may a
 
 | ID | Rule | Today | Proposed text |
 | -- | ---- | ----- | ------------- |
-| A1 | Bugs and security fixes first | Not in `AGENTS.md`. The first sentence is already a decision of the maintainer "for all scheduling" (2026-11-23), recorded in EPIC #2003 under "No order of work is fixed ahead, and bugs go first". The second sentence is new. | "**Bugs and security fixes first**: when you order work, including the sub-issues of an EPIC, a bug or a security fix goes before features and refactors. Other implementation that would touch the same files waits until the fix is merged. When no fix is in progress, or the overlap is unclear, ask the maintainer." |
-| A2 | Effort alone does not decide a design | Not stated | "**The right design over the quick one**: recommend the option that leaves the repository in the best state by the Development Principles below. When effort is the only reason to recommend a smaller one, say so and let the maintainer choose. Split a large design into an EPIC with small pull requests instead of shrinking it." |
-| A3 | The proper way over a fast merge | Not stated | Added to A2: "Another CI run or a second `ACK` is not a reason to leave out a commit that belongs in the pull request; tell the maintainer when the push makes an `ACK` stale. An urgent pull request, such as a security fix, may leave such a commit for a follow-up." |
+| A1 | Bugs and security fixes first | Not in `AGENTS.md`. The first sentence is already a decision of the maintainer "for all scheduling" (2026-11-23), recorded in EPIC #2003 under "No order of work is fixed ahead, and bugs go first". The second sentence is new. | "**Bugs and security fixes first**: when you order work, including the sub-issues of an EPIC, a bug or a security fix goes before features and refactors. Other implementation that would touch the same files waits until the fix is merged. When a known bug concerns those files and no fix is in progress, or the overlap is unclear, ask the maintainer." |
+| A2 | Effort alone does not decide a design | Stated in part: #3300 (merged on 2026-12-23) added "Choose the right option before the fast one" to the Collaboration Principles. It does not say how to measure a design, or to split a large one. | "**The right design over the quick one**: the Collaboration Principles above say to choose the right option before the fast one. For a design, the right option is the one that leaves the repository in the best state by the Development Principles below. When effort is the only argument for a smaller design, recommend the better one, say so, and let the maintainer choose. Split a large design into an EPIC with small pull requests instead of shrinking it." |
+| A3 | The proper way over a fast merge | Stated since #3300: the same principle says that another CI run or another `ACK` is not a reason to defer work, and what an urgent change must record. | The principle holds the rule and is not repeated. Added to A2: "Tell the maintainer when a push makes an `ACK` stale." |
 
 #### Group B: issues and specifications
 
@@ -195,6 +196,7 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - 2026-12-23 09:05 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The spec-only pull request #3313 was merged on 2026-12-23 at 09:00 UTC. Implemented T1: policies 10 (A1) and 11 (A2, A3) in `AGENTS.md`, with the proposed wording. M1 is done for group A, and `manual-verification-evidence.md` records it.
 - 2026-12-23 09:11 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Opened pull request #3343 for group A, the first of the three implementation pull requests.
 - 2026-12-23 10:28 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The maintainer approved in the session chat (2026-12-23 10:27 UTC, after da2ce7's review 6476853628 of #3343) a new wording of A1 (what overlaps, and when to ask), A2 (what the best state is measured by) and A3 (tell the maintainer about a stale `ACK`, and what an urgent pull request may do). He chose to change it in #3343 and not in a later pull request.
+- 2026-12-23 16:46 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Pull request #3300 added "Choose the right option before the fast one" to the Collaboration Principles of `AGENTS.md` on 2026-12-23 at 10:39 UTC. The maintainer decided in the session chat (16:46 UTC, after da2ce7's review 6478149223 of #3343) that this principle stays as it is, and that policy 11 points to it and keeps only what it adds. He also approved that A1 asks the maintainer only when a known bug concerns the files. Rebased the branch onto `develop` at `e0535df38`.
 
 ## Acceptance Criteria
 
