@@ -218,6 +218,36 @@ the command and the error to the file that `LOOKUP_ERROR_LOG` names. Checked on 
 This shows that the patch records such an error. It does not show that F3 has this cause: the loops with
 the patch have not run yet. The patch was removed from the working tree after the check.
 
+### R6 - A short run with the patch
+
+`evidence/loop.sh` now sets `LOOKUP_ERROR_LOG` itself, empties that file before each round and keeps it for
+each failed round. This was checked with stand-in binaries (each kept file has only the error of its own
+round, and a binary that writes no error leaves no file), and with the real binaries for 40 seconds, with
+the patch applied, on 2026-12-23 10:27 UTC (load average 1.5 before the start):
+
+```text
+clippy-allow-reasons: rounds=1139 failed=1
+shipped-features-check: rounds=198 failed=0
+wait-for-pr-review: rounds=13 failed=2
+```
+
+The failure of `clippy-allow-reasons` is again the `git` error "File exists", in a test other than F4. In
+the two failed rounds of `wait-for-pr-review`, one test failed each time because the fake command did not
+start, and the kept lookup errors have the reason (process id and path shortened):
+
+```text
+round 8, failed: it_should_name_the_command_in_a_gh_api_error (gh_unavailable, expected gh_api_error)
+<process id> <directory>/gh: `<directory>/gh` cannot be started: Text file busy (os error 26)
+round 9, failed: it_should_leave_stdout_empty_and_exit_one_when_gh_is_not_authenticated (gh_unavailable, expected gh_not_authenticated)
+<process id> gh: `gh` cannot be started: Text file busy (os error 26)
+```
+
+So the real tests of this binary do get `Text file busy` when they start the fake command. The line has no
+test name; that it comes from the failed test of its round is likely, not proved. F2 and F3 did not fail in
+this run, so their own cause is still not shown. This run was a check of the script: it is not in the
+totals of R1, and the numbers of rounds in the specification do not use it yet. The patch was removed from
+the working tree afterwards.
+
 ## Failures and Follow-up
 
 None. The fixes have not started.

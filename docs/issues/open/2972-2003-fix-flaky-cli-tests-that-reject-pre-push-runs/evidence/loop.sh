@@ -3,6 +3,9 @@
 # time, so that the loops load each other. Counts the rounds that fail and prints their panics. The
 # full output of each failed round is kept in the output directory as `<package>.round-<number>.log`.
 #
+# With `lookup-error.patch` applied, the poller also writes each lookup error that it drops. The errors
+# of a failed round are kept as `<package>.round-<number>.lookup-errors`, so they belong to one round.
+#
 # A round fails only when the test harness reports failed tests (exit status 101 and its result line). Any other result,
 # for example a binary that does not start or runs no test, ends that loop without a count, and the
 # script exits 1. An interrupt ends all loops; a round that is running then ends by itself.
@@ -26,9 +29,11 @@ repeat() {
     local end=$((SECONDS + seconds))
     cd "$directory"
     : >"$output/$package.failures"
+    export LOOKUP_ERROR_LOG="$output/$package.lookup-errors"
     while [ "$SECONDS" -lt "$end" ]; do
         rounds=$((rounds + 1))
         status=0
+        : >"$LOOKUP_ERROR_LOG"
         "$binary" --test-threads=64 >"$output/$package.last" 2>&1 || status=$?
         if [ "$status" -eq 0 ]; then
             if ! grep -qE '^test result: ok\. [1-9]' "$output/$package.last"; then
@@ -41,6 +46,9 @@ repeat() {
         else
             failed=$((failed + 1))
             cp "$output/$package.last" "$output/$package.round-$rounds.log"
+            if [ -s "$LOOKUP_ERROR_LOG" ]; then
+                cp "$LOOKUP_ERROR_LOG" "$output/$package.round-$rounds.lookup-errors"
+            fi
             {
                 echo "--- round $rounds"
                 grep -A4 'panicked at' "$output/$package.last" || true
