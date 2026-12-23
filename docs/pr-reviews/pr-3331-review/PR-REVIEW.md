@@ -81,11 +81,11 @@ Round 5, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 | F19 | review-finding:pr-3331-f19 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F20 | review-finding:pr-3331-f20 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F21 | review-finding:pr-3331-f21 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F22 | review-finding:pr-3331-f22 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F23 | review-finding:pr-3331-f23 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
-| F24 | review-finding:pr-3331-f24 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F25 | review-finding:pr-3331-f25 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F26 | review-finding:pr-3331-f26 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
+| F22 | review-finding:pr-3331-f22 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F23 | review-finding:pr-3331-f23 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F24 | review-finding:pr-3331-f24 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F25 | review-finding:pr-3331-f25 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F26 | review-finding:pr-3331-f26 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -373,7 +373,7 @@ Round 5, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Current-tree verification: `grep -c 'AC9' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` prints 4.
 - Resolution reference: docs: [#1166] fix the findings of review round 5 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5035468500
 
 ### F23 - The probe jobs follow rule 6, so they need no exception
 
@@ -386,7 +386,7 @@ Round 5, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Current-tree verification: `grep -n 'The count is per failure' docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md` finds it.
 - Resolution reference: docs: [#1166] fix the findings of review round 5 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5035468916
 
 ### F24 - `grep` alone is not enough for the `pretty` style
 
@@ -399,7 +399,7 @@ Round 5, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Current-tree verification: `grep -n 'grep -C 3' docs/logging.md` finds it.
 - Resolution reference: docs: [#1166] fix the findings of review round 5 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5035469325
 
 ### F25 - T7 comes after the recheck that has to follow it
 
@@ -412,7 +412,7 @@ Round 5, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Current-tree verification: `grep -nE '^. (T7|T8|TG|T6) ' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` lists them in the order T7, T8, TG, T6, twice.
 - Resolution reference: docs: [#1166] fix the findings of review round 5 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5035469750
 
 ### F26 - The update stamp is older than the last log entries
 
@@ -425,7 +425,7 @@ Round 5, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Current-tree verification: `grep -n 'last-updated-utc' docs/issues/open/1166-review-tracing-levels/ISSUE.md` shows the time of the log entry of round 5.
 - Resolution reference: docs: [#1166] fix the findings of review round 5 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5035470143
 
 ## Processing Log
 
