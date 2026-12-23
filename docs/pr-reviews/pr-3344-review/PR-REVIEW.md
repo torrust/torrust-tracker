@@ -49,6 +49,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 F1 and F2 come from the inline threads of review 6483119723 by `greptile-apps[bot]`, and F3 and F4 from the body of review 6483201416 by `coderabbitai[bot]`.
 F5 to F8 come from the inline threads of review 6484232661 by `da2ce7`, which requested changes, and F9 to F11 from its body.
 F12 comes from the body of review 6484813933 by `coderabbitai[bot]`.
+F13 comes from the inline thread of review 6485405520 by `da2ce7`, which approved, and F14 and F15 from its body.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -64,6 +65,9 @@ F12 comes from the body of review 6484813933 by `coderabbitai[bot]`.
 | F10 | review-finding:pr-3344-f10 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F11 | review-finding:pr-3344-f11 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F12 | review-finding:pr-3344-f12 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F13 | review-finding:pr-3344-f13 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3344-f14 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F15 | review-finding:pr-3344-f15 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -223,6 +227,45 @@ F12 comes from the body of review 6484813933 by `coderabbitai[bot]`.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3344#issuecomment-8004001594
 
+### F13 - The archived folder does not give the true order of the script fix
+
+- PR number: 3344
+- Source review ID: 6485405520
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3344#discussion_r5037367643
+- Concern: The evidence and the progress log placed the script change after the merge, but it was made and run before it.
+- Solution: The evidence gives the order, and the progress log has a dated correction.
+- Current-tree verification: Read the entry in the evidence file and the last entries of the progress log.
+- Resolution reference: docs(issues): [#3326] give the true order of the last change of the TLS probe script
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3344#discussion_r5038602339
+
+### F14 - The approval field does not say that it is retrospective
+
+- PR number: 3344
+- Source review ID: 6485405520
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3344#pullrequestreview-6485405520
+- Concern: The approval in the audit of #3327 was recorded after this pull request and the reply to F22 were published, and the field did not say so.
+- Solution: The field says that it is a retrospective record and gives both times.
+- Current-tree verification: Read the Ownership section of the audit of #3327; the times match `created_at` on GitHub.
+- Resolution reference: docs(pr-reviews): [#3326] mark the approval of the F22 follow-up as a retrospective record
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3344#issuecomment-8008814385
+
+### F15 - The Acceptance Verification table covers only three of the criteria
+
+- PR number: 3344
+- Source review ID: 6485405520
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3344#pullrequestreview-6485405520
+- Concern: The description and the progress log placed the evidence of all the criteria in the table, which covers AC1 to AC3.
+- Solution: The description and a dated correction in the progress log say where the evidence of the others is.
+- Current-tree verification: Read the description on GitHub, the table and the progress log.
+- Resolution reference: docs(issues): [#3326] say where the evidence of each acceptance criterion is
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3344#issuecomment-8008814385
+
 ## Processing Log
 
 - 2026-12-23 16:44 UTC - Recorded reviews 6483119723 and 6483201416: F1 to F4 fixed, pushed and answered. The threads of
@@ -230,6 +273,9 @@ F12 comes from the body of review 6484813933 by `coderabbitai[bot]`.
 - 2026-12-23 18:24 UTC - Recorded review 6484232661: F5 to F11 fixed, pushed and answered, and the threads of F5 to F8
   resolved. The maintainer approved the push although their `ACK` named the earlier head.
 - 2026-12-23 18:27 UTC - Recorded review 6484813933: F12 was already fixed by the next commit, and was answered.
+- 2026-12-23 21:05 UTC - Recorded review 6485405520, an approval: F13 to F15 fixed, pushed and answered, and the thread of F13
+  resolved. The maintainer chose to push the fixes here, not in a follow-up, although two `ACK` comments
+  named the earlier head.
 
 ## Completion Rules
 
