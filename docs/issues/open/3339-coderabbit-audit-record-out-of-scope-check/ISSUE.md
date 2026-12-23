@@ -9,7 +9,7 @@ github-issue: 3339
 spec-path: docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md
 branch: "3339-coderabbit-audit-record-out-of-scope-check"
 related-pr: null
-last-updated-utc: "2026-12-22 21:57"
+last-updated-utc: "2026-12-23 10:31"
 semantic-links:
   skill-links:
     - create-issue
@@ -249,6 +249,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 21:00 UTC - Claude Code (Opus 5.6) - Review 6468313403 of PR 3340: `process-pr-review` now says which description gets the sentence, what to do when the record is already pushed or is flagged anyway, and who saves the evidence of a run (a comment on issue #3339, which T2 copies into the evidence file). Updated the stale-text section, which described the skill before T1.
 - 2026-12-22 21:29 UTC - Claude Code (Opus 5.6) - Review 6468743906 of PR 3340: the flag rule of `process-pr-review` covers a description with and without the sentence and only a failed check; the agent reads the summary comment to find passing runs, and a comment on issue #3339 announces the end of the trial. T2 now names what is removed from the skill at the end and what stays.
 - 2026-12-22 21:57 UTC - Claude Code (Opus 5.6) - Review 6469209138 of PR 3340: removed the request to save the evidence as comments on issue #3339, which the entries of 21:00 and 21:29 UTC describe. GitHub keeps every version of the summary comment, so T2 reads the evidence there. T2 names what leaves the skill after three passes and after a failure.
+- 2026-12-23 10:31 UTC - Claude Code (Opus 5.6) - Review 6474968479 of PR 3340: the edit history shows that the failed run on PR 3275 read the added sentence and did not accept the workflow as a reason, so the new sentence can fail in the same way; recorded in "The trial on PR 3275" and in the risks. Added when to look for passing runs (the date is the author's proposal), completed what T2 removes after a failure, and named the follow-up that opens with a record.
 
 ## Acceptance Criteria
 
