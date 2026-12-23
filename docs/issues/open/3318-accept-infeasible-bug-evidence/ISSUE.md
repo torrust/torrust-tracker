@@ -106,6 +106,26 @@ The implementation writes this rule once, in `fix-bug`, and the other files poin
 9. **Review and completion.** The task reviewer checks that every `BLOCKED` reproduction or recheck has the record of point 4, and does not report the task as passed without it. The completion-commit check does the same.
 10. **Name.** The texts call this an "accepted limitation". They do not call it "non-applicability" or a "waiver".
 
+### Status of each row
+
+`fix-bug` carries this table, so that a person who fills in the two rows does not have to combine points 1, 5, 7 and 8.
+
+| What the reproduction showed                                                     | Outcome          | Row status | Acceptance needed |
+| -------------------------------------------------------------------------------- | ---------------- | ---------- | ----------------- |
+| The wrong outcome, in all or only some attempts, or in a linked CI failure       | **Reproduced**   | `DONE`     | No                |
+| The wrong value, in a seam test                                                  | **Reproduced**   | `DONE`     | No                |
+| The faulty path, while a seam test in its own row observed the wrong value       | **Trigger only** | `DONE`     | No                |
+| The faulty path, and nothing observed the wrong outcome                          | **Trigger only** | `BLOCKED`  | Yes               |
+| Neither the wrong outcome nor the faulty path, in the recorded attempts          | **Infeasible**   | `BLOCKED`  | Yes               |
+| Nothing, because it could not be run                                             | **Infeasible**   | `BLOCKED`  | Yes               |
+
+| What the recheck showed on the fixed artifact, or at the seam for a seam test                    | Row status | Acceptance needed                   |
+| ------------------------------------------------------------------------------------------------ | ---------- | ----------------------------------- |
+| The wrong outcome                                                                                | `FAILED`   | Not possible: the bug is still there |
+| A result that bears on the bug and that the broken artifact would not, or would hardly, have shown | `DONE`     | No                                  |
+| A result that the broken artifact could as well have shown                                       | `BLOCKED`  | Yes                                 |
+| Nothing, because it could not be run                                                             | `BLOCKED`  | Yes                                 |
+
 ## Relation to Issue #3216 and Pull Request #3316
 
 Issue #3216 adds a recorded non-applicability path for work that changes no runtime-observable behaviour. Pull request #3316 implements it and is open (state read on 2026-12-22 13:20 UTC, when it had one commit, `docs: record approved non-applicability for manual verification`). It changes `fix-bug`, `create-issue`, `review-task`, `commit-changes`, `implement-task`, `docs/templates/ISSUE.md`, `docs/templates/EPIC.md` and `docs/testing.md`: every file of this issue except the evidence template.
@@ -208,7 +228,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID  | Status | Task                                             | Notes / Expected Output                                                                                                                                                                                              |
 | --- | ------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T1  | TODO   | Check pull request #3316 and choose the base text | A progress-log line that says whether #3316 is merged and which of the two cases in "Relation to Issue #3216 and Pull Request #3316" applies. Verified by reading `develop`. No dependency.                          |
-| T2  | TODO   | Write the rule in `fix-bug`                      | The ten points of "Proposed Rule" in the sections named in the scope; #2853 and #2673 cited as examples. Verified by `linter all` and a read-back of the changed sections against the ten points; scenarios M1 to M3, M5 and M6 run in T5. Depends on T1.                                             |
+| T2  | TODO   | Write the rule in `fix-bug`                      | The ten points and the two tables of "Proposed Rule" in the sections named in the scope; #2853 and #2673 cited as examples. Verified by `linter all` and a read-back of the changed sections against the ten points; scenarios M1 to M3, M5 and M6 run in T5. Depends on T1.                                             |
 | T3  | TODO   | Align `create-issue` and the two templates       | The "For bug work" paragraph, `docs/templates/ISSUE.md` and `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` state the status and the record and point to `fix-bug`. Verified by `linter all` and a read-back against `fix-bug`; M1 runs in T5. Depends on T2. |
 | T4  | TODO   | Align review, completion and testing guidance    | `review-task`, `commit-changes`, `implement-task` and, if needed, `docs/testing.md` agree with the rule; a file that already agrees is left unchanged and the log says so. Verified by `linter all` and a read-back against `fix-bug`; M4 runs in T5. Depends on T2. |
 | T5  | TODO   | Run the manual scenarios and record the evidence | `manual-verification-evidence.md` with sections V1 to V6. Depends on T2 to T4.                                                                                                                                       |
@@ -268,6 +288,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - [ ] AC9: `fix-bug` cites issue #2853 as an example of an infeasible reproduction, and issue #2673 as an example of a recorded maintainer decision on a `BLOCKED` row: a trigger that could not be reproduced after the symptom was.
 - [ ] AC10: The result is consistent with pull request #3316 in the state T1 found, and uses no term that exists only in an unmerged pull request. If that pull request merged first, no sentence it added keeps a bug with an accepted limitation from being completed, in the issue template and in the EPIC template.
 - [ ] AC11: `fix-bug` says that an accepted reproduction or recheck row keeps the status `BLOCKED`, that its evidence cell names the accepted limitation, that a `TODO`, `IN_PROGRESS` or `FAILED` reproduction or recheck row blocks completion, and that `FAILED` and `BLOCKED` differ by what was observed.
+- [ ] AC12: `fix-bug` has the two tables of "Status of each row", and its text agrees with them. In particular: a reproduction without the bug is never `FAILED`, a recheck is `DONE` only when its result bears on the bug and the broken artifact would not have shown it, and a recheck that shows the bug is `FAILED`.
 - [ ] `linter all` exits with code `0`
 - [ ] Every manual verification scenario is `DONE` and documented in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
@@ -319,6 +340,7 @@ None planned.
 | AC9   | TODO                   |          |
 | AC10  | TODO                   |          |
 | AC11  | TODO                   |          |
+| AC12  | TODO                   |          |
 
 ## Risks and Trade-offs
 
