@@ -540,10 +540,10 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6484627859
 - Concern: Steps 3 and 8 wait until the reporter's part is done. For a low-severity hardening gap and for a report with an earlier intake date that part is the reporter's agreement; for other exploitable findings it is the notice, the time to answer and the answer to an objection. "Done" could be read as "told" where agreement is needed.
-- Solution: Left to T3 of issue #3323, as the maintainer chose (see the Ownership section). T3 of the SI-2 specification names this finding. The steps will name both conditions.
+- Solution: Left to the SI-2 document work, as the maintainer chose (see the Ownership section). The author placed it in T3 of issue #3323, and the SI-2 specification names this finding there. The steps will name both conditions.
 - Current-tree verification: Read on `develop` after the merge: the text is unchanged, so the point is live. Steps 3 and 8 of the SI-2 specification.
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8004291939
-- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3348
+- Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8004291939
 
 ### F36 - The case record list leaves out the objection and its answer
@@ -553,10 +553,10 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6484627859
 - Concern: T3 and AC8 bring "what is recorded about telling the reporter" into the document's list. Read literally, that leaves out the objection and the answer to it, which the specification also records.
-- Solution: Left to T3 of issue #3323, as the maintainer chose (see the Ownership section). T3 of the SI-2 specification names this finding. The list will name them too.
+- Solution: Left to the SI-2 document work, as the maintainer chose (see the Ownership section). The author placed it in T3 of issue #3323, and the SI-2 specification names this finding there. The list will name them too.
 - Current-tree verification: Read on `develop` after the merge: the text is unchanged, so the point is live. The T3 row and AC8 of the SI-2 specification.
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8004291939
-- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3348
+- Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8004291939
 
 ### F37 - T2 says that it has no dependency on Q4
@@ -566,10 +566,10 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6484627859
 - Concern: T2 writes step 3, which now points to the reporter's part under Q4, and the document gets that rule only with T3.
-- Solution: Left to T3 of issue #3323, as the maintainer chose (see the Ownership section). T3 of the SI-2 specification names this finding. The T2 row will be corrected.
+- Solution: Left to the SI-2 document work, as the maintainer chose (see the Ownership section). The author placed it in T3 of issue #3323, and the SI-2 specification names this finding there. The T2 row will be corrected.
 - Current-tree verification: Read on `develop` after the merge: the text is unchanged, so the point is live. The T2 row of the SI-2 specification.
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8004291939
-- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3348
+- Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8004291939
 
 ### F38 - The ADR entry does not say whose reasons it gives
@@ -579,10 +579,10 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6484627859
 - Concern: The entry gives two reasons for the decision on advisories after a release. The second, that a reporter could hold back the advisory, is in no earlier comment, and neither the log nor this record says that the maintainer gave it.
-- Solution: Left to T3 of issue #3323, as the maintainer chose (see the Ownership section). T3 of the SI-2 specification names this finding. That reason was the author's wording in the option the maintainer chose. The maintainer confirms or removes it before the ADR is written.
+- Solution: Left to the SI-2 document work, as the maintainer chose (see the Ownership section). The author placed it in T3 of issue #3323, and the SI-2 specification names this finding there. That reason was the author's wording in the option the maintainer chose. The maintainer confirms or removes it before the ADR is written.
 - Current-tree verification: Read on `develop` after the merge: the text is unchanged, so the point is live. The section on architectural decisions of the SI-2 specification.
 - Resolution reference: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8004291939
-- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3348
+- Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8004291939
 
 ## Processing Log
@@ -626,6 +626,7 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - 2026-12-23 18:29 UTC - The pull request merged with review 6484627859 unprocessed.
 - 2026-12-23 18:32 UTC - Recorded the maintainer's approval in the Ownership section and named F35 to F38 in T3 of the SI-2 specification, in two signed commits on a follow-up branch cut from `develop`.
 - 2026-12-23 18:36 UTC - Opened the follow-up pull request and replied to F35 to F38 in the conversation of pull request #3324.
+- 2026-12-23 19:13 UTC - Corrected two fields of F35 to F38 after the first review of pull request #3348: the maintainer chose the SI-2 document work and the author chose T3, and pull request #3348 settles none of the four, so it is no longer named as their follow-up. The T2 row of the SI-2 specification also names F35 and F37.
 
 ## Completion Rules
 
