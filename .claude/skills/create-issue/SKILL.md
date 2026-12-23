@@ -294,6 +294,8 @@ GitHub issue. Its pull request follows Step 6, with these differences:
   number of the issue itself.
 - **Body**: say that no GitHub issue exists yet. Write `Related to #<number>` only for the parent EPIC
   or another related issue.
+- **Implementation**: it does not start when this pull request merges. It starts after the maintainer
+  schedules the work and the issue exists (Steps 3 to 5).
 
 ### Step 3: Create the GitHub Issue
 
