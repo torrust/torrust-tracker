@@ -9,7 +9,7 @@ github-issue: 3323
 spec-path: docs/issues/open/3323-3321-si-2-document-the-process/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-23 09:08"
+last-updated-utc: "2026-12-23 16:25"
 semantic-links:
   skill-links:
     - create-issue
@@ -135,7 +135,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | --- | --- | --- |
 | T1 | DONE | Get the answers to the open questions | Q1 to Q3 were answered on 2026-12-16, Q4 on 2026-12-22 |
 | T2 | TODO | Write the roles table and steps 1 to 6 | Also adds a short note to the document that points to decision Q4 and says which reports the new rule on the reporter covers, until T3 rewrites the rule on disclosure paths, so that a reader who starts from `SECURITY.md` finds the decision. No dependency on SI-1 or on Q4. Each statement about GitHub is marked as tested or as taken from its documentation, with a date |
-| T3 | TODO | Write steps 7 to 10 | Step 8 uses SI-1's result if it exists, or the fallback with a pointer to SI-1. Steps 7 to 9 follow decision Q4, and the existing rule on disclosure paths and the confidentiality boundary are rewritten with them, together with what the step on release and disclosure says about the reporter. The ADR for that change, the reporter's part included, is written in the same task. Depends on T1 |
+| T3 | TODO | Write steps 7 to 10 | Step 8 uses SI-1's result if it exists, or the fallback with a pointer to SI-1. Steps 7 to 9 follow decision Q4, and the existing rule on disclosure paths and the confidentiality boundary are rewritten with them, together with what the step on release and disclosure says about the reporter. The document's list of the required private case record gets what is recorded about telling the reporter. The ADR for that change, the reporter's part included, is written in the same task. Depends on T1 |
 | T4 | TODO | Align `SECURITY.md`, the root `AGENTS.md` and the related documents | No two documents give different instructions. `SECURITY.md` offers the private report form next to the email address (Q2). Depends on T3 |
 | T5 | TODO | Write the skill and its index entry | Decided in Q1. Depends on T3 |
 | T6 | TODO | Walk through the document | Scenarios M1 to M3. Depends on T4 and T5 |
@@ -190,6 +190,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-23 09:06 UTC - Claude Code (Claude Fable 5.2) - Processed the sixth review of da2ce7 on pull request #3324: T3 keeps "the agreed moment" and the reporter's agreement for a low-severity hardening gap, and changes only the sentence on coordinating the date for an advisory after a release.
 - 2026-12-23 09:07 UTC - Claude Code (Claude Fable 5.2) - Processed the sixth review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-23, given in the authoring session, on the time to answer: no fixed shortest time, the private case record holds when the reporter was told, the time named and the reason for a short one, and the reporter is told the answer before anything becomes public.
 - 2026-12-23 09:08 UTC - Claude Code (Claude Fable 5.2) - Processed the sixth review of da2ce7 on pull request #3324: the background, the ADR entry and the commit point of T3 also name the decision of 2026-12-23 on the reporter's part after a release and the step on release and disclosure.
+- 2026-12-23 16:25 UTC - Claude Code (Claude Fable 5.2) - Processed the seventh review of da2ce7 on pull request #3324: T3 and AC8 carry what is recorded about telling the reporter to the document's list of the required private case record.
 
 ## Acceptance Criteria
 
@@ -200,7 +201,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [ ] AC5: `SECURITY.md` names exactly the channels that are open, and the root `AGENTS.md` does not contradict it.
 - [ ] AC6: No step is described in two places; other documents and the skill link to it.
 - [ ] AC7: No changed file names or hints at a specific advisory, or refers to a personal environment.
-- [ ] AC8: The document says how the reporter is told and can object before an exploitable finding becomes public without their agreement, and which reports that rule covers. It also says what the reporter is told before an advisory is published after a release.
+- [ ] AC8: The document says how the reporter is told and can object before an exploitable finding becomes public without their agreement, and which reports that rule covers. It also says what the reporter is told before an advisory is published after a release, and its list of the required private case record names what is recorded about telling the reporter.
 - [ ] `linter all` exits with code `0`
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
