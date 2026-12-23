@@ -9,7 +9,7 @@ github-issue: 3202
 spec-path: docs/issues/closed/3202-macos-ci-runner-not-acquired/ISSUE.md
 branch: "3202-macos-ci-runner-not-acquired"
 related-pr: 3215
-last-updated-utc: "2026-12-23 17:55"
+last-updated-utc: "2026-12-23 17:56"
 semantic-links:
   skill-links:
     - create-issue
@@ -281,8 +281,9 @@ None planned. The measurement uses the GitHub API queries listed in the baseline
 
 - Retrospective: `Not needed`
 - Review (2026-12-23 16:41 UTC): AC2 to AC4 are met (M2, M3 and the maintainer's confirmation of 2026-12-10).
-  AC1 is not met: fewer macOS jobs per pull request did not bring the failure rate down to the target,
-  because GitHub's runner capacity is outside our control. No retrospective was needed: that lesson
+  AC1 is not met: fewer macOS jobs per pull request did not bring the failure rate down to the target.
+  GitHub's annotation names its macOS capacity as the cause. Whether the organization's own limit on
+  concurrent macOS jobs (H2) adds to it is not known; T9 of issue #3337 checks it. No retrospective was needed: that lesson
   and the design it led to are in the background and the plan of issue #3337, and the measurements
   are in `manual-verification-evidence.md`.
 - If needed, create `implementation-retrospective.md` from
