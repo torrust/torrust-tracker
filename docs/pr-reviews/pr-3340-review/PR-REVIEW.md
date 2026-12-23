@@ -47,7 +47,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(skills): explain the audit record in the pull request description`; its body summarizes the same four and makes no other request. F5 to F8 come from review 6468743906 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 1 of PR 3340`, and F9 to F12 from review 6469209138 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 2 of PR 3340`; their bodies summarize them and make no other request. F13 comes from review 6469432229 by `coderabbitai[bot]`, whose body only links to it. Review 6467994201 by `claude[bot]` and the summary comment of `coderabbitai[bot]` hold no finding and have no row.
+F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(skills): explain the audit record in the pull request description`; its body summarizes the same four and makes no other request. F5 to F8 come from review 6468743906 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 1 of PR 3340`, and F9 to F12 from review 6469209138 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 2 of PR 3340`; their bodies summarize them and make no other request. F13 comes from review 6469432229 by `coderabbitai[bot]`, whose body only links to it. F14 to F17 come from review 6474968479 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 4 of PR 3340`; its body summarizes them and makes no other request. Review 6467994201 by `claude[bot]` and the summary comment of `coderabbitai[bot]` hold no finding and have no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -64,6 +64,10 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 | F11 | review-finding:pr-3340-f11 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F12 | review-finding:pr-3340-f12 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F13 | review-finding:pr-3340-f13 | coderabbitai[bot] | Major | correctness | ORIGINAL | FIXED | RESOLVED |
+| F14 | review-finding:pr-3340-f14 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F15 | review-finding:pr-3340-f15 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
+| F16 | review-finding:pr-3340-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F17 | review-finding:pr-3340-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -236,6 +240,58 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5024896741
 
+### F14 - Nobody is told when to look for passing runs
+
+- PR number: 3340
+- Source review ID: 6474968479
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5029121229
+- Concern: A failure is reported to the maintainer, but a pass has no signal, and no event or date says when to collect the evidence.
+- Solution: The counting rules say when to look: when three pull requests opened after T1 merged, each with a closing keyword and an audit record, have merged, or on 2027-01-31, whichever comes first. They also say where to find those pull requests and what to do if the trial has not ended by then. T2 points to that rule.
+- Current-tree verification: `grep -c 'When to look for passing runs' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
+- Resolution reference: `docs(issues): say when to look for passing runs of the trial`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F15 - The edit history shows that the failed run on pull request 3275 read the added sentence
+
+- PR number: 3340
+- Source review ID: 6474968479
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5029121235
+- Concern: The specification says that the repository does not show which text that run read, but the version of 18:23:53Z repeats the first wording and does not accept the workflow as a reason.
+- Solution: Confirmed in the edit history. The section about that trial says what the run read, that the new sentence gives the same reason and can fail in the same way, and in which two points it differs. The risk says so too.
+- Current-tree verification: `grep -c 'That run read the added sentence' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`. The version is in the `userContentEdits` of the CodeRabbit summary comment on pull request 3275.
+- Resolution reference: `docs(issues): record what the failed scope check of PR 3275 read`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F16 - After a failure, part of the kept paragraph still talks about the removed sentence
+
+- PR number: 3340
+- Source review ID: 6474968479
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5029121242
+- Concern: Followed literally, T2 keeps the text about a description with or without the sentence, without the sentence it refers to.
+- Solution: T2 also removes that part of the flag paragraph after a failure, and names what stays: keep the file, give the flag its own row, answer `NO_ACTION`, and the rule for findings about what the record says.
+- Current-tree verification: `grep -c 'the part of the flag paragraph' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
+- Resolution reference: `docs(issues): say which part of the flag paragraph goes after a failure`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F17 - A follow-up now opens with a record, but the scope says that no pull request does
+
+- PR number: 3340
+- Source review ID: 6474968479
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5029121250
+- Concern: The skill says that a follow-up after a merge opens with its record, so the reason given for not using `open-pull-request` is no longer exact.
+- Solution: The scope item names that follow-up as the only pull request that opens with a record, and says that `process-pr-review` covers it.
+- Current-tree verification: `grep -c 'only a follow-up after a merge opens with a record' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
+- Resolution reference: `docs(issues): name the follow-up that opens with an audit record`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-22 21:01 UTC - Claude Code (Opus 5.6). Started audit. Round 1: review 6468313403, findings F1 to F4, all valid; the fixes are committed and not yet pushed.
@@ -246,6 +302,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - 2026-12-22 22:01 UTC - Claude Code (Opus 5.6). Edited the pull request description, pushed the round 3 fixes, replied on the four threads, resolved them and recorded the reply URLs.
 - 2026-12-22 22:34 UTC - Claude Code (Opus 5.6). Round 4: review 6469432229 by `coderabbitai[bot]`, finding F13, valid; the fix is committed and not yet pushed.
 - 2026-12-22 22:37 UTC - Claude Code (Opus 5.6). Pushed the round 4 fix, replied on the thread of F13, resolved it and recorded the reply URL.
+- 2026-12-23 10:32 UTC - Claude Code (Opus 5.6). Round 5: review 6474968479, findings F14 to F17, all valid. The maintainer chose in the session chat to fix them now instead of with T2. The fixes are committed and not yet pushed.
 
 ## Completion Rules
 
