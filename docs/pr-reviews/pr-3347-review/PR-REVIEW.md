@@ -53,6 +53,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F3 | review-finding:pr-3347-f3 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F4 | review-finding:pr-3347-f4 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F5 | review-finding:pr-3347-f5 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F6 | review-finding:pr-3347-f6 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -121,12 +122,27 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3347#issuecomment-8003178071
 
+### F6 - The output of T9 does not answer its question
+
+- PR number: 3347
+- Source review ID: 6484408295
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3347#pullrequestreview-6484408295
+- Concern: The limit and the list of repositories do not show whether the repositories reach the limit together, so T9 could deliver its output and leave its question open.
+- Solution: T9 also asks how many macOS jobs the repositories ran at the same time during at least one burst of failures, or a record that the question stays open.
+- Current-tree verification: Read the T9 row of the specification of issue #3337.
+- Resolution reference: docs(issues): [#3337] ask for the concurrent macOS jobs in the organization limit check
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3347#issuecomment-8003473148
+
 ## Processing Log
 
 - 2026-12-23 18:00 UTC - Started audit, after the push of the fixes and before the first reply. Review
   6484240622 by `da2ce7` (approved) holds five findings, F1 to F5. The Greptile summary has no finding.
 - 2026-12-23 18:00 UTC - Replied on the thread of F1 and answered F2 to F5 in one conversation comment.
 - 2026-12-23 18:00 UTC - Resolved the thread of F1.
+- 2026-12-23 18:10 UTC - Second round: review 6484408295 by `coderabbitai[bot]` holds one finding, F6. Its fix is pushed.
+- 2026-12-23 18:10 UTC - Answered F6 in a conversation comment. It has no thread.
 
 ## Completion Rules
 
