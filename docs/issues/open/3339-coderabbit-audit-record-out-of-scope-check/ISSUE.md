@@ -8,8 +8,8 @@ epic: null
 github-issue: 3339
 spec-path: docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md
 branch: "3339-coderabbit-audit-record-out-of-scope-check"
-related-pr: null
-last-updated-utc: "2026-12-23 16:51"
+related-pr: 3340
+last-updated-utc: "2026-12-23 18:16"
 semantic-links:
   skill-links:
     - create-issue
@@ -251,6 +251,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 21:57 UTC - Claude Code (Opus 5.6) - Review 6469209138 of PR 3340: removed the request to save the evidence as comments on issue #3339, which the entries of 21:00 and 21:29 UTC describe. GitHub keeps every version of the summary comment, so T2 reads the evidence there. T2 names what leaves the skill after three passes and after a failure.
 - 2026-12-23 10:31 UTC - Claude Code (Opus 5.6) - Review 6474968479 of PR 3340: the edit history shows that the failed run on PR 3275 read the added sentence and did not accept the workflow as a reason, so the new sentence can fail in the same way; recorded in "The trial on PR 3275" and in the risks. Added when to look for passing runs (the date is the author's proposal), completed what T2 removes after a failure, and named the follow-up that opens with a record.
 - 2026-12-23 16:51 UTC - Claude Code (Opus 5.6) - Review 6477591929 of PR 3340 (CodeRabbit): a run also counts on a pull request that closes without merging, so T2 looks for runs in every pull request opened after T1 merged, not only in the folders of `docs/pr-reviews/`.
+- 2026-12-23 18:16 UTC - Claude Code (Opus 5.6) - Review 6484250672 of PR 3340: T2 finds the runs by searching the descriptions for the sentence; the example search, run on 2026-12-23 without the date, returned pull requests 3305 and 3340. Named the replacement as the second kind of pull request that opens with a record, and filled in `related-pr`. Correction of the entry of 2026-12-22 20:29 UTC: `develop` also raised `process-pr-review` to 1.14, with another text, so the version that has the sentence is 1.15.
 
 ## Acceptance Criteria
 
