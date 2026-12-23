@@ -65,11 +65,12 @@ F1 is the one finding of the review 6483195728 by `coderabbitai[bot]`, at head `
 - Current-tree verification: Read V4 in `docs/issues/closed/3333-3194-specs-recent-bugs-and-chores/manual-verification-evidence.md`.
 - Resolution reference: docs(issues): [#3333] record the commands and output of V4
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3346#issuecomment-8000865466
 
 ## Processing Log
 
 - 2026-12-23 16:43 UTC - Started audit after the review of `coderabbitai[bot]` (16:39 UTC) on head `9619067d4`. No reply had been posted yet; no ACK was on the pull request.
+- 2026-12-23 16:47 UTC - Pushed head `13374ff9e` (the fix and the audit start) and posted the response to F1; recorded its URL. The maintainer's `ACK` of 16:46 UTC on `9619067d4` is stale; the new head needs one.
 
 ## Completion Rules
 
