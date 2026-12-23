@@ -58,6 +58,8 @@ Round 4, on the head `docs(pr-reviews): [#1166] record the reply of review round
 
 Round 5, on the head `docs(pr-reviews): [#1166] record the replies of review round 4 of PR 3331`: da2ce7 review 6477031882 (approved, five inline threads, five findings: one Minor, one Suggestion and three Nits, all fixed). The maintainer asked in the session to fix them in this pull request. The comment 7988201037 of da2ce7 is about existing code and not about this pull request, so it has no row; where it goes is for the maintainer to decide.
 
+Round 6, on the head `docs(pr-reviews): [#1166] record the replies of review round 5 of PR 3331`: CodeRabbit review 6483156443 (one Minor finding in its body, fixed) and da2ce7 review 6484623104 (approved, four inline threads, four findings: one Minor and three Nits, all fixed). The maintainer chose in the session on 2026-12-23 to fix them before the merge. The comment 8003652687 of da2ce7 is about existing code and not about this pull request, so it has no row.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3331-f1 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
@@ -86,6 +88,11 @@ Round 5, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 | F24 | review-finding:pr-3331-f24 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F25 | review-finding:pr-3331-f25 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F26 | review-finding:pr-3331-f26 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
+| F27 | review-finding:pr-3331-f27 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F28 | review-finding:pr-3331-f28 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F29 | review-finding:pr-3331-f29 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F30 | review-finding:pr-3331-f30 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
+| F31 | review-finding:pr-3331-f31 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -427,6 +434,71 @@ Round 5, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5035470143
 
+### F27 - A UDP reply that cannot be read is not a connect response either
+
+- PR number: 3331
+- Source review ID: 6483156443
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#pullrequestreview-6483156443
+- Concern: The draft SI-4 says that a reply that is not a connect response writes no line, but one that cannot be read writes a `WARN` today, and that one stays.
+- Solution: Valid; read in the code. The draft says that only a valid reply has no line, and that a reply the probe cannot read keeps its `WARN`.
+- Current-tree verification: `grep -n 'A reply that the probe cannot read keeps' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` finds it.
+- Resolution reference: docs: [#1166] fix the findings of review round 6 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: TBD-COMMENT
+
+### F28 - The new warning is settled in the ADR and open in the draft
+
+- PR number: 3331
+- Source review ID: 6484623104
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5036729014
+- Concern: Row C4 of the ADR gives a silent UDP tracker a `WARN`, but the draft SI-4 says that the maintainer still has to confirm it, and rule 8 only says that the warning stays.
+- Solution: Valid. The maintainer confirmed the `WARN` in the session on 2026-12-23. The decision is in the Decision History of the specification, rule 8 of the ADR names the case, and the draft SI-4 no longer calls it open.
+- Current-tree verification: `grep -n 'It also covers a UDP tracker' docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md` finds rule 8.
+- Resolution reference: docs: [#1166] fix the findings of review round 6 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F29 - The code list of the ADR leaves out the UDP probe
+
+- PR number: 3331
+- Source review ID: 6484623104
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5036729028
+- Concern: Row C4 changes `packages/tracker-client/src/udp/client.rs`, which neither the affected code nor the scope of the ADR names.
+- Solution: Valid. Both name it.
+- Current-tree verification: `grep -c 'tracker-client' docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md` prints 2.
+- Resolution reference: docs: [#1166] fix the findings of review round 6 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F30 - One expected result still counts per request
+
+- PR number: 3331
+- Source review ID: 6484623104
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5036729039
+- Concern: Scenario M2 of the draft SI-6 expects one `ERROR` record per failed request, but a health check poll can have several failed probe jobs.
+- Solution: Valid. The scenario counts per failure and leaves out the `panic` record.
+- Current-tree verification: `grep -n 'record per failure, with the request id' docs/issues/drafts/request-log-levels-si-6-close-out/ISSUE.md` finds it.
+- Resolution reference: docs: [#1166] fix the findings of review round 6 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
+### F31 - Row C4 is listed as a level change
+
+- PR number: 3331
+- Source review ID: 6484623104
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5036729048
+- Concern: The scope of the draft EPIC lists C4 with the changes of level, but the row keeps its level and gains a line.
+- Solution: Valid. The scope has a sentence for row C4, and the goal names the new line.
+- Current-tree verification: `grep -n 'Row C4 keeps its' docs/issues/drafts/request-log-levels/EPIC.md` finds it.
+- Resolution reference: docs: [#1166] fix the findings of review round 6 of PR 3331
+- Follow-up PR URL: N/A
+- Reply URL: PENDING
+
 ## Processing Log
 
 - 2026-12-22 20:42 UTC - Started this log late, in round 2. The record itself was created on 2026-12-22 at 20:13 UTC, before the first reply of round 1.
@@ -436,6 +508,7 @@ Round 5, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - 2026-12-23 09:13 UTC - Round 3: added the finding of Greptile review 6476351776, fixed.
 - 2026-12-23 09:32 UTC - Round 4: added the seven findings of CodeRabbit review 6476586570, all fixed. Corrected the reviewer finding ID of F14 from the priority badge to `N/A`.
 - 2026-12-23 16:26 UTC - Round 5: added the five findings of da2ce7 review 6477031882, all fixed.
+- 2026-12-23 20:55 UTC - Round 6: added the finding of CodeRabbit review 6483156443 and the four of da2ce7 review 6484623104, all fixed. A verification command describes the tree of its own round: round 5 replaced the wording that the commands of F14, F17 and F18 search for, and F23 and F24 cover the new wording.
 
 <!-- Copied verbatim into each audit record. -->
 
