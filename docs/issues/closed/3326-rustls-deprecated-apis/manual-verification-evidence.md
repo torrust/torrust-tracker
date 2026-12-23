@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/closed/3326-rustls-deprecated-apis/ISSUE.md
-last-updated-utc: "2026-12-23 16:26"
+last-updated-utc: "2026-12-23 16:37"
 ---
 
 # Manual Verification Evidence
@@ -69,8 +69,8 @@ and which process listens on the HTTPS port.
 
 V1 and V2 ran the first version of the script, which makes three handshakes and one announce. V3
 ran the second version, which adds probes P5 to P7 and the count of `ClientHello` messages. V4 ran
-the third version, which also has time limits and stops on a failure. The script changed once more
-after V4, as the last entries of [Failures and Follow-up](#failures-and-follow-up) say; the part
+the third version, which also has time limits and stops on a failure. The script changed again after
+V4; [Failures and Follow-up](#failures-and-follow-up) records each change and its runs. The part
 that makes the handshakes did not change. The probes are:
 
 - P1: the client offers `X25519` first and `X25519MLKEM768` second.
