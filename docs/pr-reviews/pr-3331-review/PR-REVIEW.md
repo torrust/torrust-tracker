@@ -72,10 +72,10 @@ Round 4, on the head `docs(pr-reviews): [#1166] record the reply of review round
 | F12 | review-finding:pr-3331-f12 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 | F13 | review-finding:pr-3331-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F14 | review-finding:pr-3331-f14 | greptile-apps[bot] | Minor (inferred) | correctness | ORIGINAL | FIXED | RESOLVED |
-| F15 | review-finding:pr-3331-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F16 | review-finding:pr-3331-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
-| F17 | review-finding:pr-3331-f17 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F18 | review-finding:pr-3331-f18 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F15 | review-finding:pr-3331-f15 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F16 | review-finding:pr-3331-f16 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F17 | review-finding:pr-3331-f17 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3331-f18 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3331-f19 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F20 | review-finding:pr-3331-f20 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F21 | review-finding:pr-3331-f21 | coderabbitai[bot] | Minor | metadata | ORIGINAL | FIXED | NON_RESOLVABLE |
@@ -275,7 +275,7 @@ Round 4, on the head `docs(pr-reviews): [#1166] record the reply of review round
 - Current-tree verification: `grep -n 'is not the line of the request' docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md` finds it.
 - Resolution reference: docs: [#1166] fix the findings of review round 4 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030526151
 
 ### F16 - A delete that removes no row does not prove that the key is unknown
 
@@ -288,7 +288,7 @@ Round 4, on the head `docs(pr-reviews): [#1166] record the reply of review round
 - Current-tree verification: `grep -n 'in neither the database nor the memory of the tracker' docs/issues/drafts/request-log-levels-si-5-rest-api-request-lines/ISSUE.md` finds the rule.
 - Resolution reference: docs: [#1166] fix the findings of review round 4 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030526508
 
 ### F17 - The table of levels lacks the health check exception
 
@@ -301,7 +301,7 @@ Round 4, on the head `docs(pr-reviews): [#1166] record the reply of review round
 - Current-tree verification: `grep -n 'One exception: a health check poll' docs/logging.md` finds it.
 - Resolution reference: docs: [#1166] fix the findings of review round 4 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030526854
 
 ### F18 - The search command fails on a text log
 
@@ -314,7 +314,7 @@ Round 4, on the head `docs(pr-reviews): [#1166] record the reply of review round
 - Current-tree verification: `grep -n 'with a text style, use the' docs/logging.md` finds it.
 - Resolution reference: docs: [#1166] fix the findings of review round 4 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5030527174
 
 ### F19 - AC8 does not cover a cancelled probe job
 
@@ -327,7 +327,7 @@ Round 4, on the head `docs(pr-reviews): [#1166] record the reply of review round
 - Current-tree verification: `grep -n 'AC8: Each probe job that panicked or was cancelled' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` finds it.
 - Resolution reference: docs: [#1166] fix the findings of review round 4 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: TBD-COMMENT
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#issuecomment-7987508257
 
 ### F20 - The request id of row C3 has no task and no commit point
 
@@ -340,7 +340,7 @@ Round 4, on the head `docs(pr-reviews): [#1166] record the reply of review round
 - Current-tree verification: `grep -c '^| T7 ' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` prints 2.
 - Resolution reference: docs: [#1166] fix the findings of review round 4 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: TBD-COMMENT
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#issuecomment-7987508257
 
 ### F21 - `P2` is a badge and not a finding ID
 
@@ -353,7 +353,7 @@ Round 4, on the head `docs(pr-reviews): [#1166] record the reply of review round
 - Current-tree verification: `grep -c '^- Reviewer finding ID: P2' docs/pr-reviews/pr-3331-review/PR-REVIEW.md` prints 0.
 - Resolution reference: docs(pr-reviews): [#1166] add round 4 to the review record of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: TBD-COMMENT
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#issuecomment-7987508257
 
 ## Processing Log
 
