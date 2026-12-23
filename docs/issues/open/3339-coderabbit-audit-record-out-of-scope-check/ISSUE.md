@@ -303,9 +303,12 @@ An agent never triggers a CodeRabbit review (ADR 20261124182709); the scenario r
   pass. Look when three pull requests that were opened after T1 merged, each with a closing keyword and
   an audit record, have been merged or closed, or on 2027-01-31, whichever comes first. A run also
   counts on a pull request that is closed without merging, and the record of such a pull request never
-  reaches `docs/pr-reviews/` on `develop`. So list every pull request opened after T1 merged, in any
-  state, and look for the record in its changed files. If the trial has not ended by then, record the
-  runs found so far and the next date to look in the progress log.
+  reaches `docs/pr-reviews/` on `develop`. So do not rely on those folders: search the descriptions, in
+  any state, for the fixed part of the sentence, for example
+  `is:pr in:body "is in scope of this pull request" created:>=<date of the T1 merge>`, and check the
+  conditions of a run on each result. The search reads only the current description, so it misses a
+  sentence that was removed later. If the trial has not ended by then, record the runs found so far and
+  the next date to look in the progress log.
 - **If the wording of the sentence changes** during the trial, the count starts again. This does not
   apply after a failure, which means Option A.
 - **What three passes mean:** "not flagged in three runs", not proof that the sentence works. Few audit
