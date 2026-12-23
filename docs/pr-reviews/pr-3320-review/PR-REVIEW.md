@@ -127,7 +127,7 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3320#pullrequestreview-6461254255
 - Concern: After F4, the first progress-log entry of the specification still shows the commit id of the pull request 3316 branch; the correction entry adds the commit subject but does not remove the id. The reviewer proposes to edit the entry as a stated exception, or to state in the log policy that such an id may remain when a correction names the subject.
 - Solution: First answered with no change (round 2), because the progress log is append-only and the choice between the two rules was the maintainer's. He then decided, in the session on 2026-12-22, to rewrite the entry as an exception. The id in the 13:20 entry is replaced by "one commit" and the commit subject, and a new log entry records the edit and the decision.
-- Current-tree verification: `grep -c d2297a95e docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md` prints 0; read the progress log: the 13:20 entry names the commit subject and a later entry records the edit.
+- Current-tree verification: `grep -c '(open, head' docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md` prints 0 (it printed 1 before the edit); read the progress log: the 13:20 entry names the commit subject and a later entry records the edit.
 - Resolution reference: docs(issues): [#3318] replace the branch commit id in the first progress-log entry
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-7953600496; https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-7966222689
@@ -140,7 +140,7 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3320#pullrequestreview-6461418195
 - Concern: The audit marks F4 `FIXED` although F4 asked to replace both branch-id references and the first progress-log entry still contains one, as the F5 entry also records.
 - Solution: The remaining reference was replaced after the maintainer decided to rewrite the log entry (see F5), so the `FIXED` row of F4 now matches the tree. The F4 entry is left as written; F5 and this entry record what happened after it.
-- Current-tree verification: `grep -c d2297a95e docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md` prints 0.
+- Current-tree verification: `grep -c '(open, head' docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md` prints 0 (it printed 1 before the edit).
 - Resolution reference: docs(issues): [#3318] replace the branch commit id in the first progress-log entry
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#issuecomment-7966222689
