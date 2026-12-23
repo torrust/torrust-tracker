@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review has no inline thread. F2 to F4 come from the inline threads of review 6464660364 by `da2ce7`, an approval at the head it reviewed. Its body has one more suggestion, for after the merge: point the issue bodies to the specifications in `open/`. It asks for no change in this pull request. F5 comes from the inline thread of review 6465288664 by `coderabbitai[bot]`, and F6 and F7 from its body. F8 comes from the inline thread of review 6465530089 by `coderabbitai[bot]`, and F9 and F10 from its body. F8 and F10 correct the rule added for F5. F11 to F15 come from the inline threads of review 6466304061 by `da2ce7`, an approval at the head it reviewed, and F16 and F17 from its body. F18 and F19 come from the inline threads of review 6466612971 by `coderabbitai[bot]`, and F20 from its body. F21 to F23 come from the inline threads of review 6467127364 by `da2ce7`, an approval at the head it reviewed; its body has no separate request. F24 to F26 come from the inline threads of review 6468016440 by `da2ce7`, also an approval; its body has no separate request. F27 to F30 come from the inline threads of review 6475445232 by `da2ce7`, an approval as well; its body has no separate request. F31 to F34 come from the body of review 6476628845 by `da2ce7`, an approval with no inline thread.
+F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review has no inline thread. F2 to F4 come from the inline threads of review 6464660364 by `da2ce7`, an approval at the head it reviewed. Its body has one more suggestion, for after the merge: point the issue bodies to the specifications in `open/`. It asks for no change in this pull request. F5 comes from the inline thread of review 6465288664 by `coderabbitai[bot]`, and F6 and F7 from its body. F8 comes from the inline thread of review 6465530089 by `coderabbitai[bot]`, and F9 and F10 from its body. F8 and F10 correct the rule added for F5. F11 to F15 come from the inline threads of review 6466304061 by `da2ce7`, an approval at the head it reviewed, and F16 and F17 from its body. F18 and F19 come from the inline threads of review 6466612971 by `coderabbitai[bot]`, and F20 from its body. F21 to F23 come from the inline threads of review 6467127364 by `da2ce7`, an approval at the head it reviewed; its body has no separate request. F24 to F26 come from the inline threads of review 6468016440 by `da2ce7`, also an approval; its body has no separate request. F27 to F30 come from the inline threads of review 6475445232 by `da2ce7`, an approval as well; its body has no separate request. F31 to F34 come from the body of review 6476628845 by `da2ce7`, an approval with no inline thread. F35 to F38 come from the body of review 6484627859 by `da2ce7`, an approval with no inline thread, submitted on 2026-12-23 at 18:16 UTC, 13 minutes before the merge. They were recorded after the merge.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -84,6 +84,10 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 | F32 | review-finding:pr-3324-f32 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F33 | review-finding:pr-3324-f33 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F34 | review-finding:pr-3324-f34 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F35 | review-finding:pr-3324-f35 | da2ce7 | Nit | correctness | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
+| F36 | review-finding:pr-3324-f36 | da2ce7 | Nit | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
+| F37 | review-finding:pr-3324-f37 | da2ce7 | Nit | correctness | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
+| F38 | review-finding:pr-3324-f38 | da2ce7 | Nit | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -529,6 +533,58 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8000353770
 
+### F35 - "The reporter's part is done" differs by path
+
+- PR number: 3324
+- Source review ID: 6484627859
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6484627859
+- Concern: Steps 3 and 8 wait until the reporter's part is done. For a low-severity hardening gap and for a report with an earlier intake date that part is the reporter's agreement; for other exploitable findings it is the notice, the time to answer and the answer to an objection. "Done" could be read as "told" where agreement is needed.
+- Solution: Left to T3 of issue #3323, as the maintainer chose (see the Ownership section). T3 of the SI-2 specification names this finding. The steps will name both conditions.
+- Current-tree verification: Read on `develop` after the merge: the text is unchanged, so the point is live. Steps 3 and 8 of the SI-2 specification.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8004291939
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3348
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8004291939
+
+### F36 - The case record list leaves out the objection and its answer
+
+- PR number: 3324
+- Source review ID: 6484627859
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6484627859
+- Concern: T3 and AC8 bring "what is recorded about telling the reporter" into the document's list. Read literally, that leaves out the objection and the answer to it, which the specification also records.
+- Solution: Left to T3 of issue #3323, as the maintainer chose (see the Ownership section). T3 of the SI-2 specification names this finding. The list will name them too.
+- Current-tree verification: Read on `develop` after the merge: the text is unchanged, so the point is live. The T3 row and AC8 of the SI-2 specification.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8004291939
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3348
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8004291939
+
+### F37 - T2 says that it has no dependency on Q4
+
+- PR number: 3324
+- Source review ID: 6484627859
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6484627859
+- Concern: T2 writes step 3, which now points to the reporter's part under Q4, and the document gets that rule only with T3.
+- Solution: Left to T3 of issue #3323, as the maintainer chose (see the Ownership section). T3 of the SI-2 specification names this finding. The T2 row will be corrected.
+- Current-tree verification: Read on `develop` after the merge: the text is unchanged, so the point is live. The T2 row of the SI-2 specification.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8004291939
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3348
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8004291939
+
+### F38 - The ADR entry does not say whose reasons it gives
+
+- PR number: 3324
+- Source review ID: 6484627859
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6484627859
+- Concern: The entry gives two reasons for the decision on advisories after a release. The second, that a reporter could hold back the advisory, is in no earlier comment, and neither the log nor this record says that the maintainer gave it.
+- Solution: Left to T3 of issue #3323, as the maintainer chose (see the Ownership section). T3 of the SI-2 specification names this finding. That reason was the author's wording in the option the maintainer chose. The maintainer confirms or removes it before the ADR is written.
+- Current-tree verification: Read on `develop` after the merge: the text is unchanged, so the point is live. The section on architectural decisions of the SI-2 specification.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8004291939
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3348
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8004291939
+
 ## Processing Log
 
 - 2026-12-22 16:36 UTC - Fixed F1 in a signed commit.
@@ -567,6 +623,9 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - 2026-12-23 16:28 UTC - Fixed F31 to F34 in four signed commits. This is a ninth round of fixes: the maintainer chose in the authoring session to fix them in this pull request, and answered the question of F34.
 - 2026-12-23 16:31 UTC - Pushed the fixes. The push makes the `ACK` comments of the maintainer and of da2ce7 on the previous head stale.
 - 2026-12-23 16:31 UTC - Replied to F31 to F34 in the pull request conversation.
+- 2026-12-23 18:29 UTC - The pull request merged with review 6484627859 unprocessed.
+- 2026-12-23 18:32 UTC - Recorded the maintainer's approval in the Ownership section and named F35 to F38 in T3 of the SI-2 specification, in two signed commits on a follow-up branch cut from `develop`.
+- 2026-12-23 18:36 UTC - Opened the follow-up pull request and replied to F35 to F38 in the conversation of pull request #3324.
 
 ## Completion Rules
 
