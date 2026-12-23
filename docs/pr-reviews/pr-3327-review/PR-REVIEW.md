@@ -17,7 +17,11 @@ Source: pull-request reviews and inline review threads for https://github.com/to
 The PR author owns this tracked audit record. Reviewers, including repository review agents,
 deliver findings through GitHub and have no repository-artifact obligation.
 
-- Post-merge workflow approval: N/A
+- Post-merge workflow approval: follow-up branch and pull request for F22, a finding submitted on
+  2026-12-22 20:54 UTC and still unprocessed when the pull request merged on 2026-12-23 16:23 UTC.
+  Recorded 2026-12-23 16:24 UTC. Given in the session chat: the author had said that the fix for the open
+  CodeRabbit comment goes into the close-out pull request, and "After you merge, tell me and I'll
+  open the close-out PR". The maintainer answered "PR 3327 has been merged".
 
 ## Status Values
 
@@ -52,6 +56,7 @@ F11 to F13 come from the inline threads of review 6466483754 by `coderabbitai[bo
 F16 to F18 come from the inline threads of review 6466626176 by `da2ce7`, an approval at the head it reviewed.
 F19 and F20 come from the inline threads of review 6467183865 by `da2ce7`, also an approval.
 F21 comes from the inline thread of review 6468019144 by `da2ce7`, also an approval.
+F22 comes from the inline thread of review 6468277031 by `coderabbitai[bot]`, processed after the merge.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -76,6 +81,7 @@ F21 comes from the inline thread of review 6468019144 by `da2ce7`, also an appro
 | F19 | review-finding:pr-3327-f19 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F20 | review-finding:pr-3327-f20 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F21 | review-finding:pr-3327-f21 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F22 | review-finding:pr-3327-f22 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FOLLOW_UP | OPEN |
 
 ## Finding Details
 
@@ -352,6 +358,19 @@ F21 comes from the inline thread of review 6468019144 by `da2ce7`, also an appro
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5023670048
 
+### F22 - The probe script takes an HTTP error of the health check for readiness
+
+- PR number: 3327
+- Source review ID: 6468277031
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5023777529
+- Concern: Without `--fail`, `curl` succeeds on an HTTP error, so the script could take the tracker for ready while the health check answers 503.
+- Solution: The health request uses `--fail`. The change is in the close-out pull request.
+- Current-tree verification: Read the readiness loop of the script on the follow-up branch: the health request has `--fail`. The evidence file records the runs of this version.
+- Resolution reference: docs(issues): [#3326] do not take an HTTP error of the health check for readiness in the TLS probe script
+- Follow-up PR URL: pending
+- Reply URL: pending
+
 ## Processing Log
 
 - 2026-12-22 17:45 UTC - Started audit. Late start: the replies to F2 to F5 were posted at 17:39, before this
@@ -379,6 +398,8 @@ F21 comes from the inline thread of review 6468019144 by `da2ce7`, also an appro
   unresolved thread remains. `da2ce7` had posted an `ACK` at 20:35 for the head that the review
   covers, and five rounds of fixes had been pushed. The maintainer was asked where the fix should
   go and answered "Push it now" in his working session, so the current head needs new `ACK`s.
+- 2026-12-23 16:24 UTC - Recorded review 6468277031 after the merge: F22 is fixed on the close-out branch and its
+  thread stays open until that branch is merged.
 
 ## Completion Rules
 
