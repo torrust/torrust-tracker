@@ -9,7 +9,7 @@ github-issue: 3323
 spec-path: docs/issues/open/3323-3321-si-2-document-the-process/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-23 16:27"
+last-updated-utc: "2026-12-23 16:28"
 semantic-links:
   skill-links:
     - create-issue
@@ -104,7 +104,7 @@ The rule in `docs/security/vulnerability-remediation.md` is rewritten in T3, in 
 
 The existing rule also has two conditions for a public pull request as disclosure: the maintainers judge the added risk negligible, and the reporter agrees. For an exploitable finding under Q4, the maintainer's decision for the case replaces the first one, which such a finding cannot meet. The reporter is told beforehand and can object, but their agreement is not required (maintainer decision, 2026-12-22, in the authoring session). Both conditions stay as they are for a low-severity hardening gap with no demonstrated exploit. T3 writes the rule this way.
 
-How the reporter objects (maintainer decisions, 2026-12-22 and 2026-12-23, in the authoring session, the second day in two answers): the maintainer who owns the case tells the reporter, through the reporter's preferred channel, before anything becomes public, the pull request of the fallback included, and names a time to answer, set for the case. There is no fixed shortest time, because an urgent case may need a short one. Nothing becomes public until the reporter answers or that time ends. After that time, silence counts as no objection. The maintainer weighs an objection, decides, and tells the reporter the answer before anything becomes public. The private case record holds, also before anything becomes public: when the reporter was told, the time that was named and, when it is short, the reason, and the objection and the answer to it.
+How the reporter objects (maintainer decisions, 2026-12-22 and 2026-12-23, in the authoring session, the second day in three answers): the maintainer who owns the case tells the reporter, through the reporter's preferred channel, before anything becomes public, the pull request of the fallback included, and names a time to answer, set for the case. There is no fixed shortest time, because an urgent case may need a short one. Nothing becomes public until the reporter answers or that time ends. After that time, silence counts as no objection. The maintainer weighs an objection, decides, and tells the reporter the answer before anything becomes public. The private case record holds, also before anything becomes public: when the reporter was told, the time that was named and the reason for it, and the objection and the answer to it.
 
 The rule without the reporter's agreement covers only reports received after the published document states it (maintainer decision, 2026-12-22, in the authoring session). The rule starts with the merge of the pull request of T3, and the date of a report is the intake date in its private case record (maintainer decision, 2026-12-23, in the authoring session). For a report with an intake date on that day or earlier the reporter's agreement stays required, because the reporter relied on the published text.
 
@@ -193,6 +193,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-23 16:25 UTC - Claude Code (Claude Fable 5.2) - Processed the seventh review of da2ce7 on pull request #3324: T3 and AC8 carry what is recorded about telling the reporter to the document's list of the required private case record.
 - 2026-12-23 16:26 UTC - Claude Code (Claude Fable 5.2) - Processed the seventh review of da2ce7 on pull request #3324: steps 3 and 8 wait for the maintainer's confirmation that the reporter's part is done, because the contributor cannot see what the reporter was told.
 - 2026-12-23 16:27 UTC - Claude Code (Claude Fable 5.2) - Processed the seventh review of da2ce7 on pull request #3324: the ADR entry names the rejected alternative and the reason for the decision on advisories after a release.
+- 2026-12-23 16:28 UTC - Claude Code (Claude Fable 5.2) - Processed the seventh review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-23, given in the authoring session, that the private case record holds the reason for every time to answer, not only for a short one.
 
 ## Acceptance Criteria
 
