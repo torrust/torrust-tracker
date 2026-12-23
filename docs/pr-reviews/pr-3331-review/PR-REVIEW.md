@@ -89,10 +89,10 @@ Round 6, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 | F25 | review-finding:pr-3331-f25 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F26 | review-finding:pr-3331-f26 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 | F27 | review-finding:pr-3331-f27 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
-| F28 | review-finding:pr-3331-f28 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
-| F29 | review-finding:pr-3331-f29 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
-| F30 | review-finding:pr-3331-f30 | da2ce7 | Nit | testing | ORIGINAL | FIXED | OPEN |
-| F31 | review-finding:pr-3331-f31 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F28 | review-finding:pr-3331-f28 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F29 | review-finding:pr-3331-f29 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F30 | review-finding:pr-3331-f30 | da2ce7 | Nit | testing | ORIGINAL | FIXED | RESOLVED |
+| F31 | review-finding:pr-3331-f31 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -445,7 +445,7 @@ Round 6, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Current-tree verification: `grep -n 'A reply that the probe cannot read keeps' docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md` finds it.
 - Resolution reference: docs: [#1166] fix the findings of review round 6 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: TBD-COMMENT
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#issuecomment-8008646610
 
 ### F28 - The new warning is settled in the ADR and open in the draft
 
@@ -458,7 +458,7 @@ Round 6, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Current-tree verification: `grep -n 'It also covers a UDP tracker' docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md` finds rule 8.
 - Resolution reference: docs: [#1166] fix the findings of review round 6 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5038547776
 
 ### F29 - The code list of the ADR leaves out the UDP probe
 
@@ -471,7 +471,7 @@ Round 6, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Current-tree verification: `grep -c 'tracker-client' docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md` prints 2.
 - Resolution reference: docs: [#1166] fix the findings of review round 6 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5038548097
 
 ### F30 - One expected result still counts per request
 
@@ -484,7 +484,7 @@ Round 6, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Current-tree verification: `grep -n 'record per failure, with the request id' docs/issues/drafts/request-log-levels-si-6-close-out/ISSUE.md` finds it.
 - Resolution reference: docs: [#1166] fix the findings of review round 6 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5038548460
 
 ### F31 - Row C4 is listed as a level change
 
@@ -497,7 +497,7 @@ Round 6, on the head `docs(pr-reviews): [#1166] record the replies of review rou
 - Current-tree verification: `grep -n 'Row C4 keeps its' docs/issues/drafts/request-log-levels/EPIC.md` finds it.
 - Resolution reference: docs: [#1166] fix the findings of review round 6 of PR 3331
 - Follow-up PR URL: N/A
-- Reply URL: PENDING
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3331#discussion_r5038548740
 
 ## Processing Log
 
