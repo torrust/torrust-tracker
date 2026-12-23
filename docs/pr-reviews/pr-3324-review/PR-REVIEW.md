@@ -17,7 +17,7 @@ Source: pull-request reviews and inline review threads for https://github.com/to
 The PR author owns this tracked audit record. Reviewers, including repository review agents,
 deliver findings through GitHub and have no repository-artifact obligation.
 
-- Post-merge workflow approval: N/A
+- Post-merge workflow approval: review 6484627859 by `da2ce7` was submitted on 2026-12-23 at 18:16 UTC and was unprocessed when the pull request merged at 18:29 UTC. Before the merge the author asked the maintainer in the session chat: "Merge PR 3324 now and leave Cameron's four nits for the SI-2 document work?", and proposed to record them in this audit after the merge as follow-ups. The maintainer answered: "Yes, leave them". Disposition: the existing issue #3323 owns the four points, in its task T3, and this audit records them in a follow-up pull request. Given in the session chat on 2026-12-23; recorded here on 2026-12-23 18:30 UTC.
 
 ## Status Values
 
