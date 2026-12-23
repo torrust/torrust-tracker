@@ -52,6 +52,8 @@ F2 to F13 come from da2ce7's review 6389020678 (round 2, head `docs(pr-reviews):
 
 F14 to F20 come from da2ce7's review 6468264569 (round 3, head `docs(pr-reviews): [#3312] record the findings and replies of round 2`). All are inline threads, and the body repeats them.
 
+F21 to F23 come from CodeRabbit's review 6474948657 (round 4, head `docs(pr-reviews): [#3312] record the findings and replies of round 3`). F21 and F22 share one inline comment, so they share one thread and one reply. F23 is in the review body only.
+
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3313-f1 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
@@ -74,6 +76,9 @@ F14 to F20 come from da2ce7's review 6468264569 (round 3, head `docs(pr-reviews)
 | F18 | review-finding:pr-3313-f18 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3313-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F20 | review-finding:pr-3313-f20 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
+| F21 | review-finding:pr-3313-f21 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F22 | review-finding:pr-3313-f22 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F23 | review-finding:pr-3313-f23 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -337,6 +342,45 @@ F14 to F20 come from da2ce7's review 6468264569 (round 3, head `docs(pr-reviews)
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029012481
 
+### F21 - Allow B1 in several passages
+
+- PR number: 3313
+- Source review ID: 6474948657
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029104781
+- Concern: AC1 asked for each rule once per document, but B1 changes several passages of `create-issue`.
+- Solution: AC1 makes an exception for B1, and M1 refers to AC1.
+- Current-tree verification: Read AC1, M1 and row B1 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`.
+- Resolution reference: docs(issues): [#3312] say which documents and passages the first criterion covers
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029147108
+
+### F22 - Limit the first criterion to guidance documents
+
+- PR number: 3313
+- Source review ID: 6474948657
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029104781
+- Concern: AC1 also asked for the rule of B3 in `.github/labels.json`, which is a label configuration.
+- Solution: AC1 covers `AGENTS.md`, skills and templates, and says that a supporting file does not state the rule.
+- Current-tree verification: Read AC1 and row B3 in `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md`.
+- Resolution reference: docs(issues): [#3312] say which documents and passages the first criterion covers
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#discussion_r5029147108
+
+### F23 - Link the Solution of F10 to F14
+
+- PR number: 3313
+- Source review ID: 6474948657
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3313#pullrequestreview-6474948657
+- Concern: The Solution of F10 says that the maintainer has not decided on the later changes, while F14 records the approval.
+- Solution: The Solution of F10 keeps its text and points to F14.
+- Current-tree verification: Read the Solution of F10 in this record.
+- Resolution reference: docs(pr-reviews): [#3312] point F10 to the approval recorded for F14
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3313#issuecomment-7983740618
+
 ## Processing Log
 
 - 2026-12-16 12:45 UTC - Started audit. Recorded F1 from review 6371335594; its fix was committed at 12:44 UTC.
@@ -348,6 +392,8 @@ F14 to F20 come from da2ce7's review 6468264569 (round 3, head `docs(pr-reviews)
 - 2026-12-23 07:08 UTC - Pushed the fixes of F14 to F20 from review 6468264569, with the record of the maintainer's approval.
 - 2026-12-23 07:09 UTC - Updated the pull request description and replied to F14 to F20.
 - 2026-12-23 07:09 UTC - `validate-audit-record.py` exited 0; resolved the threads of F14 to F20.
+- 2026-12-23 07:24 UTC - Pushed the fixes of F21 to F23 from review 6474948657.
+- 2026-12-23 07:24 UTC - Replied to F21 to F23.
 
 ## Completion Rules
 
