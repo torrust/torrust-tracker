@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3333-3194-specs-recent-bugs-and-chores/ISSUE.md
-last-updated-utc: "2026-12-22 18:55"
+issue-spec: docs/issues/closed/3333-3194-specs-recent-bugs-and-chores/ISSUE.md
+last-updated-utc: "2026-12-23 16:32"
 ---
 
 # Manual Verification Evidence
@@ -109,6 +109,26 @@ Met. The only differences are formatting needed for `linter all`: in #3069 four 
 #### Conclusion
 
 Met for the body file. The same scan on the opened PR #3334 (created 2026-12-22 19:02 UTC, head `05aa2ff01`), run at 2026-12-22 20:21 UTC with `gh-bot api repos/torrust/torrust-tracker/pulls/3334` for the title and body and `git log torrust/develop..HEAD` for the commits, matched nothing; `grep -c '^Related to #'` on the body returned 7.
+
+### V4 - Check the merged result (AC1 to AC3)
+
+- Goal: the merged `develop` holds the specs the acceptance criteria describe.
+- Status: `DONE`
+
+#### Steps Performed
+
+1. At 2026-12-23 16:32 UTC, on `torrust/develop` at `e2691317e` (the merge of PR #3334): `ls -d docs/issues/*/<n>-*` for the six issues, #2986 and #3095.
+2. Listed every non-blank line of each current issue body that is absent from its spec.
+
+#### Observed Result
+
+Each of the six issues has one folder, in `docs/issues/open/`; #2986 and #3095 have only their earlier folder in
+`docs/issues/closed/`. The only absent lines are the five bold labels of #3069 that became headings (V2). The #2941 line
+of V2 is found, because this check matches a line anywhere inside a spec line.
+
+#### Conclusion
+
+Met.
 
 ## Failures and Follow-up
 

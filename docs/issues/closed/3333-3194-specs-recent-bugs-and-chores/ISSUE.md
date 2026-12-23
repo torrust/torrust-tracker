@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: done
 priority: p2
 epic: 3194
 github-issue: 3333
-spec-path: docs/issues/open/3333-3194-specs-recent-bugs-and-chores/ISSUE.md
+spec-path: docs/issues/closed/3333-3194-specs-recent-bugs-and-chores/ISSUE.md
 branch: "3333-batch-2-recent-specs"
-related-pr: null
-last-updated-utc: "2026-12-22 18:52"
+related-pr: 3334
+last-updated-utc: "2026-12-23 16:32"
 semantic-links:
   skill-links:
     - create-issue
@@ -119,8 +119,8 @@ Not applicable (documentation only).
 - [x] Implementation completed (six copied specs written)
 - [x] Automatic verification completed
 - [x] Manual verification executed and recorded in `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Reviewer validated acceptance criteria
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Reviewer validated acceptance criteria
 
 ### Progress Log
 
@@ -128,16 +128,17 @@ Not applicable (documentation only).
 - 2026-12-22 18:52 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Maintainer approved the spec; created issue #3333 as josecelano-bot; wrote the six copied specs.
 - 2026-12-22 19:02 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Opened PR #3334 (head `05aa2ff01`).
 - 2026-12-22 20:21 UTC - AI assistant (Claude Code, Claude Sonnet 5.5) - Scanned the opened PR #3334 with the `open-pull-request` closing-keyword pattern: no match in its title, body or commit messages, and the body has seven `Related to #` lines (M3).
+- 2026-12-23 16:32 UTC - AI assistant (Claude Code, Claude Sonnet 5.6) - PR #3334 merged by josecelano at 2026-12-23 16:31 UTC (merge `e2691317e`), with their `ACK bdbe4a635` of 16:26 UTC and da2ce7's approval of that head. Reviewed the acceptance criteria on the merged `develop` (V4), set the status to `done` and moved the folder to `docs/issues/closed/`.
 
 ## Acceptance Criteria
 
-- [ ] AC1: `docs/issues/open/` has a folder-style `ISSUE.md` for each of #3124, #3069, #3085, #2941, #3058 and #2332,
+- [x] AC1: `docs/issues/open/` has a folder-style `ISSUE.md` for each of #3124, #3069, #3085, #2941, #3058 and #2332,
   with the issue number first in the folder name, and none for #2986 or #3095.
-- [ ] AC2: Each spec's `github-issue` and `spec-path` agree with its folder and the GitHub issue.
-- [ ] AC3: Each spec is a copy of the issue body, without changes of scope, with a visible "copied, not reviewed" note.
-- [ ] AC4: The pull request body says `Related to #<n>` for each issue and this sub-issue, and has no closing keyword.
-- [ ] `linter all` exits with code `0`
-- [ ] Manual verification is executed and documented in `manual-verification-evidence.md`
+- [x] AC2: Each spec's `github-issue` and `spec-path` agree with its folder and the GitHub issue.
+- [x] AC3: Each spec is a copy of the issue body, without changes of scope, with a visible "copied, not reviewed" note.
+- [x] AC4: The pull request body says `Related to #<n>` for each issue and this sub-issue, and has no closing keyword.
+- [x] `linter all` exits with code `0`
+- [x] Manual verification is executed and documented in `manual-verification-evidence.md`
 
 ## Verification Plan
 
@@ -162,10 +163,10 @@ runs on the pull request branch before the merge. No exception to the template's
 
 | AC ID | Status | Evidence |
 | ----- | ------ | -------- |
-| AC1 | DONE | `manual-verification-evidence.md` |
-| AC2 | DONE | `manual-verification-evidence.md` |
-| AC3 | DONE | `manual-verification-evidence.md` |
-| AC4 | DONE | `manual-verification-evidence.md` |
+| AC1 | DONE | PR #3334 diff; `manual-verification-evidence.md` V4 |
+| AC2 | DONE | M1, `manual-verification-evidence.md` V1 |
+| AC3 | DONE | M2, `manual-verification-evidence.md` V2 and V4 |
+| AC4 | DONE | M3, `manual-verification-evidence.md` V3 |
 
 ## Risks and Trade-offs
 
@@ -185,9 +186,10 @@ runs on the pull request branch before the merge. No exception to the template's
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: nothing invalidated the spec. Two points stay with the maintainer: the pre-commit validator requires a `branch` in every spec under `docs/issues/open/`, so each copied spec names a branch that does not exist yet; and EPIC decisions 1 and 4 conflict on where the specs of the finished #3069 and #3058 belong (see Risks). PR #3334 merged them in `open/`.
 
 ## References
 
 - Parent EPIC: #3194
 - Related issues: #3124, #3069, #3085, #2941, #3058, #2332, #2986, #3095
+- Related PRs: #3334 (merged 2026-12-23 16:31 UTC)
