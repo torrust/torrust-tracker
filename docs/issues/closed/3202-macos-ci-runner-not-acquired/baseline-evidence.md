@@ -1,3 +1,15 @@
+---
+spec-path: docs/issues/closed/3202-macos-ci-runner-not-acquired/baseline-evidence.md
+last-updated-utc: "2026-12-23 17:56"
+semantic-links:
+  skill-links:
+    - create-issue
+  related-artifacts:
+    - docs/issues/closed/3202-macos-ci-runner-not-acquired/ISSUE.md
+---
+
+<!-- skill-link: create-issue -->
+
 # Baseline evidence: macOS jobs not acquired by a hosted runner
 
 Collected 2026-12-09 17:50 UTC by Claude Code (Claude Opus 5.5) with the bot account, from the

@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: in-progress
+status: done
 priority: p2
 epic: null
 github-issue: 3202
-spec-path: docs/issues/open/3202-macos-ci-runner-not-acquired/ISSUE.md
+spec-path: docs/issues/closed/3202-macos-ci-runner-not-acquired/ISSUE.md
 branch: "3202-macos-ci-runner-not-acquired"
-related-pr: null
-last-updated-utc: "2026-12-22 20:49"
+related-pr: 3215
+last-updated-utc: "2026-12-23 17:56"
 semantic-links:
   skill-links:
     - create-issue
@@ -20,7 +20,7 @@ semantic-links:
     - .claude/skills/create-issue/SKILL.md
     - .github/workflows/os-compatibility.yaml
     - .github/workflows/testing.yaml
-    - docs/issues/open/3202-macos-ci-runner-not-acquired/baseline-evidence.md
+    - docs/issues/closed/3202-macos-ci-runner-not-acquired/baseline-evidence.md
 ---
 
 <!-- skill-link: create-issue -->
@@ -165,14 +165,14 @@ Every commit is GPG-signed and uses a Conventional Commit message (`ci(os-compat
 - [x] GitHub issue created and issue number added to this spec
 - [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
 - [x] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [ ] Reviewer validated acceptance criteria and updated checkboxes (no separate reviewer check of AC2 to AC4 is recorded; the maintainer accepted AC1 as not met)
+- [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification (none: no reply file was produced)
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -201,12 +201,27 @@ Every commit is GPG-signed and uses a Conventional Commit message (`ci(os-compat
 - 2026-12-22 20:49 UTC - Claude Code (Claude Opus 5.6) - T0 was never done. Moved it to T9 of issue #3337, after a review
   finding on PR #3338. The completion review of this issue is settled in the pull request that moves
   this folder to `docs/issues/closed/`.
+- 2026-12-23 16:41 UTC - Claude Code (Claude Opus 5.6) - PR #3338 was merged on 2026-12-23, which closed this
+  issue. Close-out: `status: done`, folder moved to `docs/issues/closed/`, checkpoints and acceptance
+  criteria updated. AC1 stays unticked because it is not met, and T0 stays `TODO` because it moved to
+  T9 of issue #3337. No retrospective: see the completion review below.
+  - https://github.com/torrust/torrust-tracker/pull/3338
+- 2026-12-23 17:54 UTC - Claude Code (Claude Opus 5.6) - Correction of the entry above, after a review of PR #3347: the
+  acceptance criteria boxes are open again, because their author had ticked them. The evidence for
+  AC2 to AC4 did not change. - https://github.com/torrust/torrust-tracker/pull/3347
+- 2026-12-23 17:55 UTC - Claude Code (Claude Opus 5.6) - Evidence for the automatic verification checkpoint: the pre-commit
+  gate, which runs `linter all`, passed on 2026-12-23 for the commit that moved this folder. The
+  pre-push gate passed for the same commit.
 
 ## Acceptance Criteria
 
+The boxes are open because no reviewer check of each criterion is recorded. The table in Acceptance
+Verification is the author's evidence.
+
 - [ ] AC1: Over at least 40 consecutive executed `pull_request` attempts after the change is
       merged (approval-gate attempts not counted), at most 2 (5 %) fail because a macOS job was
-      not acquired. Baseline: 25 %.
+      not acquired. Baseline: 25 %. **Not met** (6 of 40, 15 %). The maintainer decided on
+      2026-12-22 to close the issue with this result; issue #3337 carries the target.
 - [ ] AC2: The Ubuntu and Windows jobs, and the macOS stable job, still run on every pull request
       with the same build command.
 - [ ] AC3: Pushing a new head to a pull request cancels the older head's OS Compatibility run
@@ -247,7 +262,7 @@ None planned. The measurement uses the GitHub API queries listed in the baseline
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | --- | --- | --- |
-| AC1 | TODO | M1: not met, 6 of 40 |
+| AC1 | TODO | M1: not met, 6 of 40. Closed with this result; the target moved to issue #3337 |
 | AC2 | DONE | M3 |
 | AC3 | DONE | M2 |
 | AC4 | DONE | M3, maintainer confirmation of 2026-12-10 |
@@ -264,7 +279,13 @@ None planned. The measurement uses the GitHub API queries listed in the baseline
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: `Not needed`
+- Review (2026-12-23 16:41 UTC): AC2 to AC4 are met (M2, M3 and the maintainer's confirmation of 2026-12-10).
+  AC1 is not met: fewer macOS jobs per pull request did not bring the failure rate down to the target.
+  GitHub's annotation names its macOS capacity as the cause. Whether the organization's own limit on
+  concurrent macOS jobs (H2) adds to it is not known; T9 of issue #3337 checks it. No retrospective was needed: that lesson
+  and the design it led to are in the background and the plan of issue #3337, and the measurements
+  are in `manual-verification-evidence.md`.
 - If needed, create `implementation-retrospective.md` from
   `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md` in this directory.
 - If no retrospective is needed, add a concise progress-log entry explaining why.
