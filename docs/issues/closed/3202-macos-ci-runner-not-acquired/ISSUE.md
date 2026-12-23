@@ -9,7 +9,7 @@ github-issue: 3202
 spec-path: docs/issues/closed/3202-macos-ci-runner-not-acquired/ISSUE.md
 branch: "3202-macos-ci-runner-not-acquired"
 related-pr: 3215
-last-updated-utc: "2026-12-23 17:54"
+last-updated-utc: "2026-12-23 17:55"
 semantic-links:
   skill-links:
     - create-issue
@@ -209,6 +209,9 @@ Every commit is GPG-signed and uses a Conventional Commit message (`ci(os-compat
 - 2026-12-23 17:54 UTC - Claude Code (Claude Opus 5.6) - Correction of the entry above, after a review of PR #3347: the
   acceptance criteria boxes are open again, because their author had ticked them. The evidence for
   AC2 to AC4 did not change. - https://github.com/torrust/torrust-tracker/pull/3347
+- 2026-12-23 17:55 UTC - Claude Code (Claude Opus 5.6) - Evidence for the automatic verification checkpoint: the pre-commit
+  gate, which runs `linter all`, passed on 2026-12-23 for the commit that moved this folder. The
+  pre-push gate passed for the same commit.
 
 ## Acceptance Criteria
 
