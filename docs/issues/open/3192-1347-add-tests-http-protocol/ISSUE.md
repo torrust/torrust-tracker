@@ -7,9 +7,9 @@ priority: p2
 epic: 1347
 github-issue: 3192
 spec-path: docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md
-branch: "3192-1347-add-tests-http-protocol-announce-parsing"
+branch: "3192-1347-add-tests-http-protocol-scrape-and-builders"
 related-pr: 3300
-last-updated-utc: "2026-12-22 20:55"
+last-updated-utc: "2026-12-23 10:45"
 semantic-links:
   skill-links:
     - create-issue
@@ -281,8 +281,8 @@ for the maintainer's approval (Q6), ordered by risk: untrusted-input parsing fir
 | Slice | Content | Ledger rows | Branch | PR | Status |
 | --- | --- | --- | --- | --- | --- |
 | S0 | This specification and the T1 evidence. After the issue exists, its row is added to the EPIC's subissue table and to its Package Coverage Tracking tables (the move to `docs/issues/open/` is `create-issue` step 4) | - | `1347-add-tests-http-protocol-spec`, then `3192-1347-add-tests-http-protocol-spec` (the move to `open/`) | #3161 (merged), then #3193 (merged) | DONE |
-| S1 | T2, then the announce parsing path: `requests/announce.rs` (the parse side, `PeerIp`, `Event`, `Compact`, `NumberOfBytes`, the `failure reason` conversions), `query.rs`, `percent_encoding.rs`, and the decided F5 values as accepted (a leading `+`, leading zeros, `+` in an info-hash). Property tests: parsers never panic; percent round trip. | 1-3 | `3192-1347-add-tests-http-protocol-announce-parsing` | [#3300](https://github.com/torrust/torrust-tracker/pull/3300) | IN_PROGRESS |
-| S2 | The scrape parser and the client-side request builders: `requests/scrape.rs` (cap, errors), `requests/scrape_builder.rs` (0 tests), `AnnounceBuilder` and `Display for Announce`. Property: announce round trip. | 4-5 | `3192-1347-add-tests-http-protocol-scrape-and-builders` | [To be assigned] | TODO |
+| S1 | T2, then the announce parsing path: `requests/announce.rs` (the parse side, `PeerIp`, `Event`, `Compact`, `NumberOfBytes`, the `failure reason` conversions), `query.rs`, `percent_encoding.rs`, and the decided F5 values as accepted (a leading `+`, leading zeros, `+` in an info-hash). Property tests: parsers never panic; percent round trip. | 1-3 | `3192-1347-add-tests-http-protocol-announce-parsing` | [#3300](https://github.com/torrust/torrust-tracker/pull/3300) (merged) | DONE |
+| S2 | The scrape parser and the client-side request builders: `requests/scrape.rs` (cap, errors), `requests/scrape_builder.rs` (0 tests), `AnnounceBuilder` and `Display for Announce`. Property: announce round trip. | 1, 4-5 | `3192-1347-add-tests-http-protocol-scrape-and-builders` | [To be assigned] | IN_PROGRESS |
 | S3 | Responses: `responses/announce/encoding.rs`, `deserialization.rs` and `data.rs`, `responses/scrape/*`, `responses/error.rs`. Property: compact encode and decode round trip, length law. | 6-12 | `3192-1347-add-tests-http-protocol-responses` | [To be assigned] | TODO |
 | S4 | `services/peer_ip_resolver.rs`, no-change decisions for the covered and wiring files, then T4 (mutation); updates the EPIC tables with the interim figures | 13-15 | `3192-1347-add-tests-http-protocol-resolver` | [To be assigned] | TODO |
 | S5 | Final review: reconciliation (T5), final verification and manual scenarios (T6), acceptance review, retrospective, the independent task review (`review-task` skill, `task-reviewer` agent) of the completed issue before this PR; updates the EPIC tables; `Closes #3192`. The spec moves to `docs/issues/closed/` in a separate `cleanup-completed-issues` PR after the issue closes. | - | `3192-1347-add-tests-http-protocol-final` | [To be assigned] | TODO |
@@ -340,7 +340,7 @@ States: `PENDING`, `IN_PROGRESS`, `BLOCKED`, `DONE`. Unit-only lines are the bas
 | 1 | `v1/requests/announce.rs` (the whole file: the parse side in S1, `AnnounceBuilder` and `Display` in S2) | 1 | S1, S2 | 459 / 533 | Test candidate (74 lines); property candidate; findings F4, F5 | IN_PROGRESS (S1 parse side done; S2 part pending) |
 | 2 | `v1/query.rs` | 1 | S1 | 155 / 155 | Review breadth (empty segments, `=` in a value, duplicates); property candidate (never panics); finding F5 | DONE |
 | 3 | `percent_encoding.rs` | 1 | S1 | 49 / 49 | Review breadth; property candidate (round trip); finding F1 | DONE |
-| 4 | `v1/requests/scrape.rs` | 1 | S2 | 98 / 103 | Test candidate (error conversion); breadth of the cap; owner of the over-cap policy is PR #3143 | PENDING |
+| 4 | `v1/requests/scrape.rs` | 1 | S2 | 98 / 103 | Test candidate (error conversion); breadth of the cap; owner of the over-cap policy is PR #3143 | IN_PROGRESS |
 | 5 | `v1/requests/scrape_builder.rs` | 2 | S2 | 24 / 69 | Test candidate; property candidate (round trip) | PENDING |
 | 6 | `v1/responses/announce/encoding.rs` | 3 | S3 | 132 / 161 | Test candidate (IPv6, compact); property candidate; finding F2 | PENDING |
 | 7 | `v1/responses/announce/deserialization.rs` | 3 | S3 | 0 / 19 | Test candidate; finding F3 | PENDING |
@@ -396,6 +396,7 @@ The 15 rows cover every `.rs` file under `packages/http-protocol/src/` (23 files
 - 2026-12-22 17:51 UTC - Claude Code (Opus 5.6) - PR #3300 review round 2: `da2ce7` approved the previous head on 2026-12-17 with 12 findings (audit in `docs/pr-reviews/pr-3300-review/PR-REVIEW.md`). Rebased on `torrust/develop` to resolve a conflict in the `open-pull-request` skill. Correction to the entries of 2026-12-15 07:41 and 14:07 UTC: at least four mutants of `percent_encoding.rs` survived the old tests of the whole package, not three (P2, the encoder that leaves `+` unescaped, was not counted). The info-hash length tests now assert too short or too long, and the malformed-query `failure reason` test no longer pins the text that finding F7 changes. Added `lessons.md`; refreshed the ownership list. Re-measured S1: lines 88.32% (1,755 / 1,987), regions 89.08%, functions 85.76%, 224 unit tests; these replace the 2026-12-15 19:53 UTC figures.
 - 2026-12-22 20:02 UTC - Claude Code (Opus 5.6) - PR #3300 review round 3: `da2ce7` approved again with four findings (F14 to F17 in the audit). Addition to the previous entry: round 2 also added a sentence to the new `AGENTS.md` rule, on a suggestion of `da2ce7` and without the maintainer's approval, saying that recorded decisions which already weigh the pipeline cost still stand. The maintainer approved the clearer wording of `da2ce7` in this issue's implementation session on 2026-12-22 ("Yes, hold and push"): only decisions the maintainer has recorded count. The two replaced tests are marked in their records, and the ownership list names the two older tests that assert the `InvalidParam` text.
 - 2026-12-22 20:55 UTC - Claude Code (Opus 5.6) - PR #3300 review round 5: `da2ce7` approved with three small findings (F19 to F21 in the audit). Addition to the previous entry, for the quoted approval: the question put to the maintainer was "Hold the merge of PR 3300 so I can push da2ce7's wording and the last fixes?", asked after both wordings of the sentence were shown to him in full. "Hold" is the merge, not a commit.
+- 2026-12-23 10:45 UTC - Claude Code (Opus 5.6) - PR #3300 merged (`e0535df38`); S1 is done. Slice S2 started on `3192-1347-add-tests-http-protocol-scrape-and-builders`. Re-measured unit-only coverage at `e0535df38`: unchanged (1,755 / 1,987 lines, 224 unit tests). Re-checked the owners: nothing changed since 2026-12-22. Wrote the `v1-requests-scrape.md` record (ledger row 4); it waits for gate 1 with one question, the untested use of `echo` in the messages of `announce.rs`.
 
 ## Open Design Questions
 

@@ -3,7 +3,7 @@ doc-type: test-refactor-plan-guidance
 issue: 3192
 package: torrust-tracker-http-protocol
 status: in-progress
-last-updated-utc: "2026-12-22 20:55"
+last-updated-utc: "2026-12-23 10:45"
 ---
 
 # `http-protocol` File Test Plan Guidance
@@ -34,6 +34,7 @@ changes nor work on another file until the maintainer approves it. Files with no
 | 1 | [v1-requests-announce.md](v1-requests-announce.md) (ledger row 1, parse side) | S1 | DONE for the parse side (gates 1 and 2 on 2026-12-14); the S2 part follows |
 | 2 | [v1-query.md](v1-query.md) (ledger row 2) | S1 | DONE (gate 1 on 2026-12-14, gate 2 on 2026-12-15) |
 | 3 | [percent-encoding.md](percent-encoding.md) (ledger row 3) | S1 | DONE (gate 1 and gate 2 on 2026-12-15) |
+| 4 | [v1-requests-scrape.md](v1-requests-scrape.md) (ledger row 4) | S2 | PROPOSED (waiting for gate 1) |
 
 ## Shared Guardrails
 
@@ -46,7 +47,8 @@ changes nor work on another file until the maintainer approves it. Files with no
   no production-derived expectations, no logic in the test). List concrete smells; "clean" is also a
   recorded conclusion.
 - **Prose-First AAA Review** row for every added or changed test, before the completed-file review.
-- **Ownership.** No test pins behavior owned by another spec until that work merges (Q7). State read on 2026-12-22:
+- **Ownership.** No test pins behavior owned by another spec until that work merges (Q7). State read on
+  2026-12-22, unchanged on 2026-12-23:
   merged, so their behavior is settled and tested by their own work: the empty and `empty` event values (#3187),
   malformed percent escapes in `info_hash` and `peer_id` (#3198), repeated parameters (#3234), compact peer
   decoding (#3207), announce `port=0` (#3169), `numwant` (#3173), the `ip` parameter policy (#3175) and the scrape

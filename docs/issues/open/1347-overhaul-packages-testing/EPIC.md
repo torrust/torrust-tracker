@@ -6,7 +6,7 @@ epic: null
 github-issue: 1347
 spec-path: docs/issues/open/1347-overhaul-packages-testing/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-22 17:52"
+last-updated-utc: "2026-12-23 10:45"
 semantic-links:
   skill-links:
     - create-issue
@@ -100,7 +100,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | 12    | #2838 - UDP tracker accepts announces with a negative left, uploaded or downloaded | `docs/issues/closed/2838-1347-udp-reject-negative-announce-bytes/ISSUE.md` | DONE | Bug found by the #2824 primitives tests work. Fixed by the standalone issue #2850 (`docs/issues/closed/2850-non-negative-number-of-bytes/ISSUE.md`): its implementation PR #2872 merged on 2026-11-16 and closed this issue. The patch of PR #2839 was not merged; its tests were taken over by PR #2872. |
 | 13    | #2876 - Move `peer::Id::new` to a realistic test helper and decide whether `peer::fixture` goes behind a `testing` feature | `docs/issues/closed/2876-1347-peer-id-test-helper/ISSUE.md` | DONE | Finding F5 of #2824. Spec through #2878, implementation through #2888: `Id::new` removed, `qbittorrent_peer_id` helper, `peer::fixture` behind the new `testing` feature of `primitives`, test-support ADR amended. Breaking for the published `primitives` 3.0.0; adds to the 4.0.0 it owes (#2583). |
 | 14    | #2902 - Add tests to the tracker-core package | `docs/issues/closed/2902-1347-add-tests-tracker-core/ISSUE.md` | DONE | Lowest unit-only lines of the packages in the EPIC coverage table: 79.32% (MySQL/PostgreSQL drivers 0-4%, SQLite failure branches, `statistics/` reached only by the integration binary). Slices S0-S5 merged; S5 (#3098) closed the issue on 2026-12-01. Final unit-only lines 88.87% (aggregate 88.87%). |
-| 15    | #3192 - Add tests to the http-protocol package | `docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md` | IN PROGRESS | S0 (the spec and the T1 baseline) merged through #3161; S1 to S5 follow, one PR each. Unit-only lines 81.40% at the start (measured 2026-12-03 at `939c3dd79`). Findings F1, F2 with F3, F4 and the duplicate parameters of F5 are handed to their own specs (#3181, #3183, #3167, #3182). |
+| 15    | #3192 - Add tests to the http-protocol package | `docs/issues/open/3192-1347-add-tests-http-protocol/ISSUE.md` | IN PROGRESS | S0 (the spec and the T1 baseline) merged through #3161 and S1 (announce parsing) through #3300; S2 to S5 follow, one PR each. Unit-only lines 81.40% at the start (measured 2026-12-03 at `939c3dd79`). Findings F1, F2 with F3, F4 and the duplicate parameters of F5 are handed to their own specs (#3181, #3183, #3167, #3182). |
 | 16    | Additional package-testing subissues              | Create a folder-style spec when a concrete package need is identified             | TODO   | Permitted but not required upfront; retain scope in this EPIC. The packages still to assess are listed in [Remaining Package Needs](#remaining-package-needs). |
 
 **Publishing gate (maintainer decision of 2026-11-18).** A workspace crate may be published
@@ -418,6 +418,7 @@ For each subissue implementation, the completion policy is:
 - 2026-12-15 17:16 UTC - Claude Code (Opus 5.5) - #3192 S1 (announce parsing: the parse side of `announce.rs`, `query.rs`, `percent_encoding.rs`) re-measured `http-protocol` unit-only (= aggregate) at lines 88.14% (1,724 / 1,956), regions 88.92%, functions 85.48%, 224 unit tests. Both coverage tables carry the new values.
 - 2026-12-15 19:53 UTC - Claude Code (Opus 5.5) - #3192 S1 was re-measured after review round 1 of PR #3300 changed a test generator in `query.rs`: lines 88.29% (1,749 / 1,981), regions 89.04%, functions 85.71%, 224 unit tests. Both coverage tables carry these values, which replace the 17:16 UTC ones.
 - 2026-12-22 17:53 UTC - Claude Code (Opus 5.6) - #3192 S1 was re-measured after review round 2 of PR #3300 split one length test in `percent_encoding.rs`: lines 88.32% (1,755 / 1,987), regions 89.08%, functions 85.76%, 224 unit tests. Both coverage tables carry the new values.
+- 2026-12-23 10:45 UTC - Claude Code (Opus 5.6) - #3192 S1 merged through PR #3300 (`e0535df38`); S2 (the scrape parser and the request builders) started. The coverage values are unchanged.
 
 ## Acceptance Criteria
 
