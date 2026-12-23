@@ -78,6 +78,11 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F28 | review-finding:pr-3332-f28 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F29 | review-finding:pr-3332-f29 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F30 | review-finding:pr-3332-f30 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | RESOLVED |
+| F31 | review-finding:pr-3332-f31 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F32 | review-finding:pr-3332-f32 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F33 | review-finding:pr-3332-f33 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F34 | review-finding:pr-3332-f34 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F35 | review-finding:pr-3332-f35 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -471,6 +476,71 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5031196536>
 
+### F31 - Keep F1 open if the planned loops reproduce it
+
+- PR number: 3332
+- Source review ID: 6477654576
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5031302323>
+- Concern: If F1 fails in the loops and its cause stays unknown, the plan closes it under D2, which is only for failures that cannot be reproduced. The paragraph before that outcome has the same gap.
+- Solution: D2 applies to F1 only while F1 itself never failed. If it fails before the fix, it needs a failure of its own that shows the cause, and without that T5 is `BLOCKED` and the issue stays open, as for F2 and F3. "Decisions" and the expected results of the manual scenarios say the same.
+- Current-tree verification: Read the plan, the outcome, "Decisions" and the scenarios together after the edit.
+- Resolution reference: `docs(issues): [#2972] keep F1 open when it fails and check both pull requests for the patch`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5035502338>
+
+### F32 - Keep the failure cause at round level
+
+- PR number: 3332
+- Source review ID: 6477654576
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5031302334>
+- Concern: Section R6 said that the kept lookup errors have the reason of the two failed tests, but all tests of a round share one file.
+- Solution: R6 says only that each of the two rounds had one failed test and a recorded `Text file busy` lookup error, and that the run does not show why the two tests failed.
+- Current-tree verification: Read the two tests and `main.rs`: the recorded error comes from the login lookup, and each test reports the error of a later call.
+- Resolution reference: `docs(issues): [#2972] keep the failure cause of the short run at round level`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5035502750>
+
+### F33 - Date the statement about the patched loops
+
+- PR number: 3332
+- Source review ID: 6477654576
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#pullrequestreview-6477654576>
+- Concern: Section R5 says that the loops with the patch have not run yet, but R6 records such a run.
+- Solution: R5 says that they had not run at the time of its check, and points to R6 as the first run.
+- Current-tree verification: Compared the times of the two sections: 09:17 UTC and 10:27 UTC.
+- Resolution reference: `docs(issues): [#2972] keep the failure cause of the short run at round level`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#issuecomment-8000426001>
+
+### F34 - Check both pull requests for the patch, and say when
+
+- PR number: 3332
+- Source review ID: 6478151013
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5031654541>
+- Concern: T17 checked only the first pull request, although the loops of the second one run with the patch too, and it did not say when the check is made.
+- Solution: T17 is done for each of the two pull requests, after its last loop and before it is opened. The plan says that the loops of the second one follow the same rules for the patch.
+- Current-tree verification: Read T17 together with the work order and the scenario M4.
+- Resolution reference: `docs(issues): [#2972] keep F1 open when it fails and check both pull requests for the patch`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5035503187>
+
+### F35 - Notice when the patch is missing
+
+- PR number: 3332
+- Source review ID: 6478151013
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5031654557>
+- Concern: A loop without the patch gives no sign of it, so a long run could record a failure of F3 without its reason.
+- Solution: `evidence/loop.sh` stops the loop of `wait-for-pr-review` and exits 1 when its first round records no lookup error.
+- Current-tree verification: Ran it with the real binaries. Without the patch that loop stopped after round 1 and the script exited 1; with the patch it ran to the end with 27 recorded errors in a round and the script exited 0. `shellcheck` passes.
+- Resolution reference: `docs(issues): [#2972] stop the poller loop when the temporary patch is missing`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5035503554>
+
 ## Processing Log
 
 - 2026-12-22 19:03 UTC - Triaged review 6466458775 of `da2ce7` (approved, ten inline findings) and committed the fixes locally; drafted this record.
@@ -500,6 +570,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-23 10:30 UTC - Committed the fixes in two commits.
 - 2026-12-23 10:33 UTC - Confirmed the two fix commits as the head of the pull request and replied on the three threads.
 - 2026-12-23 10:33 UTC - Resolved the three threads.
+- 2026-12-23 16:28 UTC - Triaged review 6477654576 of `coderabbitai[bot]` (two inline findings, F31 and F32, and F33 in the review body) and review 6478151013 of `da2ce7` (approved, two inline findings, F34 and F35). The maintainer asked for this seventh round of fixes in the session.
+- 2026-12-23 16:30 UTC - Committed the fixes in three commits.
+- 2026-12-23 16:33 UTC - Confirmed the three fix commits as the head of the pull request, replied on the four threads and answered F33 in the conversation.
+- 2026-12-23 16:33 UTC - Resolved the four threads.
 
 ## Completion Rules
 
