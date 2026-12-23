@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-4-http-tracker-and-health-check-access-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-23 16:26"
+last-updated-utc: "2026-12-23 20:55"
 semantic-links:
   skill-links:
     - create-issue
@@ -64,7 +64,7 @@ The runtime check also found row C5: the health check API probes the HTTP tracke
 - A second scrape case has no line at any level: on a private tracker, an HTTP scrape with no key, or with a key that authentication rejects, also succeeds with zeroed data (`packages/http-core/src/services/scrape.rs:109`). Authentication rejects an unknown key, and an expired one unless `private_mode.check_keys_expiration` is `false`: then the expired key is accepted and the scrape is a normal one (`packages/tracker-core/src/authentication/service.rs:94-109`). Its response line does not say "refused", because the reply is not an error. The specification proposes how this case is visible at `DEBUG` (for example a record where the key is checked).
 - Find the tests that match an access line of these two servers (the specification of #1166 did not count them) and change them.
 - The `ERROR` line of a probe job that panicked or was cancelled (row C3, `packages/axum-health-check-api-server/src/handlers.rs:65`) gains the request id. There is one line for each failed job, because each is a failure of its own and names a different service (rule 6 of the ADR counts per failure). Today it has only the service binding and the error, and the JSON record has no span fields.
-- The UDP probe (row C4, `packages/tracker-client/src/udp/client.rs:278`) writes a `WARN` line with the address of the service when no reply comes within two seconds, like the HTTP probes when their service does not answer (rule 8 of the ADR). Today it writes nothing and only the report of the health check says so. A reply that is not a connect response stays without a line: the service did answer. The review of PR 3331 added this item: it applies rule 8 to a case that has no line today, and the maintainer confirms it when he approves this draft.
+- The UDP probe (row C4, `packages/tracker-client/src/udp/client.rs:278`) writes a `WARN` line with the address of the service when no reply comes within two seconds, like the HTTP probes when their service does not answer (rule 8 of the ADR). Today it writes nothing and only the report of the health check says so. A valid reply that is not a connect response stays without a line: as with an HTTP service that answers an error status, the report says what came back. A reply that the probe cannot read keeps the `WARN` it has today (`client.rs:290`). The maintainer confirmed this item on 2026-12-23 (Decision History of the specification of #1166).
 - The entries in "Changes in 4.0.0".
 
 ### Out of Scope
@@ -170,6 +170,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-23 09:13 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 3 of PR 3331 (Greptile): a poll writes one `ERROR` line for each failed probe job, not one for the request (row C3, AC8).
 - 2026-12-23 09:32 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 4 of PR 3331 (CodeRabbit): AC8 covers a cancelled probe job too and does not count the `panic` record, and the request id of row C3 has its task, T7, and its commit point.
 - 2026-12-23 16:26 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 5 of PR 3331 (da2ce7): the UDP probe gains a `WARN` line when no reply comes in time (row C4, T8, AC9), which the maintainer confirms with this draft. T7 and T8 come before the recheck TG. Rule 6 of the ADR counts per failure, so the probe jobs are no exception to it; this corrects the wording of rounds 3 and 4.
+- 2026-12-23 20:55 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3331 (da2ce7 and CodeRabbit): the maintainer confirmed the `WARN` of the UDP probe, so it is no longer open in this draft. Only a valid reply that is not a connect response has no line; one that cannot be read keeps its `WARN`.
 
 ## Acceptance Criteria
 

@@ -6,7 +6,7 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/request-log-levels/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-23 16:26"
+last-updated-utc: "2026-12-23 20:55"
 semantic-links:
   skill-links:
     - create-issue
@@ -43,8 +43,9 @@ lines stay at `INFO` whatever its status, because they are the record of an admi
 even when the request is refused (for example a malformed info hash, `400`, or a key that already
 exists, to which API v1 answers `500`).
 
-This EPIC changes log levels, and adds one field: the reason of a refusal in the `DEBUG` response
-line of the HTTP tracker (Question 7). The metrics for the data that leaves the default log are a
+This EPIC changes log levels, and adds one field, the reason of a refusal in the `DEBUG` response
+line of the HTTP tracker (Question 7), and one line, the `WARN` of a UDP tracker that does not reply to
+its health probe in time (row C4). The metrics for the data that leaves the default log are a
 follow-up after 4.0.0 (decision of 2026-12-15, below).
 
 ## Why This Is Needed
@@ -91,7 +92,8 @@ text once it is merged.
 
 - The level changes of the inventory rows of #1166: U1 to U4, U7, U8, U11 (UDP tracker and
   `tracker-core`), H1, H2, H4, H5 (HTTP tracker), A1 to A5 (REST API
-  and the key stores of `tracker-core`), C1 to C5 (health check API). Row U9 keeps its level and gains the request id.
+  and the key stores of `tracker-core`), C1, C2, C3, C5 (health check API). Row U9 keeps its level and gains the request id. Row C4 keeps its
+  level and gains a `WARN` line when a UDP tracker does not reply to its health probe in time.
 - The reason of a refusal in the `DEBUG` response line of the HTTP tracker, which no line carries today
   (SI-4, Question 7).
 - One `ERROR` event for a failure inside the tracker, where a request writes two or three today.
@@ -300,6 +302,7 @@ the model that produced them.
 - 2026-12-22 17:22 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 8 of PR 3276 (da2ce7): the notes of SI-3, SI-4 and SI-5 name the design they share (F40); the timeout risk says that an authenticated REST API request is at `INFO` (F41).
 - 2026-12-22 18:58 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 1 of PR 3331 (da2ce7): row A5 (the key stores) is new and belongs to SI-5; row C3 gains the request id in SI-4; the access lines of an authenticated REST API request stay at `INFO` when the tracker failed too.
 - 2026-12-23 16:26 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 5 of PR 3331 (da2ce7): row C4 is in SI-4, for the UDP probe that writes no line when its service does not reply in time.
+- 2026-12-23 20:55 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3331 (da2ce7 and CodeRabbit): row C4 is not a change of level: it gains one `WARN` line, which the maintainer confirmed on 2026-12-23.
 
 ## Acceptance Criteria
 

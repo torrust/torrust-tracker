@@ -24,8 +24,8 @@ semantic-links:
 
 Repository-level. The decision sets the level of every log line that a request can cause on the
 four servers: the UDP tracker (`udp-server`, `udp-core`), the HTTP tracker (`axum-http-server`), the
-REST API (`axum-rest-api-server`) and the health check API (`axum-health-check-api-server`), and in
-`tracker-core`, which they share. Lines about starting and stopping follow
+REST API (`axum-rest-api-server`) and the health check API (`axum-health-check-api-server`), in
+`tracker-core`, which they share, and in the UDP health probe of `tracker-client`. Lines about starting and stopping follow
 [Define the Lifecycle Logging Convention](20261214173840_define_the_lifecycle_logging_convention.md).
 
 ## Description
@@ -176,7 +176,8 @@ requests, a UDP reply that could not be sent, and a request over the handler tim
   redacted.
 - **The warning of a failed probe stays** (`WARN`, when a health check cannot reach its service). It
   repeats with each poll, but only while a service of the tracker does not answer, which the operator
-  has to know.
+  has to know. It also covers a UDP tracker that does not reply to its probe in time, which writes no
+  line today.
 
 *Alternative rejected:* keeping the `WARN` per request. It says nothing after the first line and
 floods the log during the incident.
@@ -275,7 +276,8 @@ The change that implements the rules adds a comment in these files that points h
 - REST API: `packages/axum-rest-api-server/src/routes.rs`,
   `packages/axum-rest-api-server/src/v1/responses.rs`.
 - Health check API: `packages/axum-health-check-api-server/src/server.rs`,
-  `packages/axum-health-check-api-server/src/handlers.rs`.
+  `packages/axum-health-check-api-server/src/handlers.rs`, and its UDP probe in
+  `packages/tracker-client/src/udp/client.rs`.
 
 ## Date
 

@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
 related-pr: 3262
-last-updated-utc: "2026-12-23 16:26"
+last-updated-utc: "2026-12-23 20:55"
 semantic-links:
   skill-links:
     - create-issue
@@ -621,6 +621,7 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-23 09:13 UTC - Claude Code (Claude Opus 5.6) - Review round 3 of pull request 3331 (Greptile, one finding): rule 6 of the ADR states its exception for the probe jobs of a health check, which keeps what the code does.
 - 2026-12-23 09:32 UTC - Claude Code (Claude Opus 5.6) - Review round 4 of pull request 3331 (CodeRabbit, seven findings): the ADR names the `panic` record of a probe job, `docs/logging.md` has the health check exception and the style its command needs, and the drafts SI-4 and SI-5 are completed.
 - 2026-12-23 16:26 UTC - Claude Code (Claude Opus 5.6) - Review round 5 of pull request 3331 (da2ce7, approved, five findings; the maintainer asked in the session to fix them in the same pull request): inventory row C4 names the two warnings of the UDP probe and its silent timeout, which gets a `WARN` by rule 8 in the draft SI-4; rule 6 of the ADR counts per failure, so the probe jobs are not an exception, which corrects the two entries before this one; `docs/logging.md` says how to search a `pretty` log.
+- 2026-12-23 20:55 UTC - Claude Code (Claude Opus 5.6) - Review round 6 of pull request 3331 (CodeRabbit, one finding; da2ce7, approved, four findings). The maintainer confirmed the `WARN` of a UDP tracker that does not reply to its health probe in time (Decision History), so the ADR and the draft SI-4 no longer disagree on whether it is settled. The scope and the affected code of the ADR name the UDP probe, and the drafts SI-4, SI-6 and the draft EPIC are corrected.
 
 ## Acceptance Criteria
 
@@ -738,6 +739,7 @@ whitelisted, an invalid announce event) and print the replies.
 | 2026-12-22 | Session of this issue, on three points of the ADR (review round 1 of pull request 3331) | While the database is down, every request that fails because of it writes its `ERROR` line (rule 8 of the ADR) | It may help to rebuild an inconsistent database, by knowing what was attempted. The session answered that the lines help to investigate but do not hold enough to rebuild from | Decided. Recorded in the ADR |
 | 2026-12-22 | Session of this issue, on three points of the ADR (review round 1 of pull request 3331) | The `Handling Packets` line of the UDP server stays at `DEBUG` with the raw packet | He agreed with the proposal of the ADR | Decided. Recorded in the ADR |
 | 2026-12-22 | Session of this issue, on three points of the ADR (review round 1 of pull request 3331) | An authenticated REST API request keeps its `INFO` access lines also when the tracker failed, next to the one `ERROR` line. This replaces "unless the tracker failed" in the row about review round 6 above | He chose it after seeing an example: the `ERROR` line has neither the method nor the path, so the access lines are the only record of what was attempted | Decided. Recorded in rule 5 of the ADR, the draft EPIC and the draft SI-5 |
+| 2026-12-23 | Session of this issue, about the health probe of the UDP tracker (review rounds 5 and 6 of pull request 3331) | A UDP tracker that does not reply to its health probe in time writes a `WARN` line. Today it writes none | The session recommended it: the operator has to know, and the HTTP probes already warn when they cannot reach their service. His words: "Fix, WARN confirmed" | Decided. Recorded in rule 8 and row C4 of the ADR and in the draft SI-4 |
 
 ## Open Questions for the Maintainer
 
