@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3202-macos-ci-runner-not-acquired/ISSUE.md
-last-updated-utc: "2026-12-22 20:47"
+issue-spec: docs/issues/closed/3202-macos-ci-runner-not-acquired/ISSUE.md
+last-updated-utc: "2026-12-23 16:41"
 ---
 
 # Manual Verification Evidence

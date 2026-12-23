@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3337-rerun-macos-jobs-without-runner/ISSUE.md
-last-updated-utc: "2026-12-22 20:47"
+last-updated-utc: "2026-12-23 16:41"
 ---
 
 # Manual Verification Evidence
@@ -19,7 +19,7 @@ last-updated-utc: "2026-12-22 20:47"
 
 1. Read the runs, attempts, jobs and annotations of the OS Compatibility workflow from 2026-12-10
    to 2026-12-22. The queries and the tables of failed attempts and runs are in section V1 of the
-   [evidence of issue #3202](../3202-macos-ci-runner-not-acquired/manual-verification-evidence.md).
+   [evidence of issue #3202](../../closed/3202-macos-ci-runner-not-acquired/manual-verification-evidence.md).
 2. Read attempt 3 of the six recovered runs with `actions/runs/<run>/attempts/3/jobs`.
 
 #### Observed Result

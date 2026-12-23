@@ -9,7 +9,7 @@ github-issue: 3337
 spec-path: docs/issues/open/3337-rerun-macos-jobs-without-runner/ISSUE.md
 branch: "3337-rerun-macos-jobs-without-runner-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 21:20"
+last-updated-utc: "2026-12-23 16:41"
 semantic-links:
   skill-links:
     - create-issue
@@ -21,7 +21,7 @@ semantic-links:
     - .claude/skills/implement-workflow/SKILL.md
     - .github/workflows/os-compatibility.yaml
     - contrib/dev-tools/checks/ci-gate/Cargo.toml
-    - docs/issues/open/3202-macos-ci-runner-not-acquired/ISSUE.md
+    - docs/issues/closed/3202-macos-ci-runner-not-acquired/ISSUE.md
 ---
 
 <!-- skill-link: create-issue -->
