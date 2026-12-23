@@ -1,0 +1,42 @@
+//! A thread that reloads to `off` while a second thread installs a subscriber without a level hint.
+use std::sync::{Arc, Mutex};
+use tracing::level_filters::LevelFilter;
+use tracing_subscriber::{fmt, layer::SubscriberExt, reload, Layer};
+
+#[derive(Clone, Default)]
+struct Sink(Arc<Mutex<Vec<u8>>>);
+impl std::io::Write for Sink {
+    fn write(&mut self, b: &[u8]) -> std::io::Result<usize> { self.0.lock().unwrap().extend_from_slice(b); Ok(b.len()) }
+    fn flush(&mut self) -> std::io::Result<()> { Ok(()) }
+}
+
+static LOCK: Mutex<()> = Mutex::new(());
+
+fn guard() -> Option<std::sync::MutexGuard<'static, ()>> {
+    std::env::var_os("WITH_LOCK").is_some().then(|| LOCK.lock().unwrap())
+}
+
+fn main() {
+    const ROUNDS: usize = 200_000;
+    let reloader = std::thread::spawn(|| {
+        for _ in 0..ROUNDS {
+            let _held = guard();
+            let (level, handle) = reload::Layer::new(LevelFilter::INFO);
+            let subscriber = tracing_subscriber::registry().with(level);
+            tracing::subscriber::with_default(subscriber, || handle.reload(LevelFilter::OFF).unwrap());
+        }
+    });
+    let mut misses = 0;
+    for _ in 0..ROUNDS {
+        let _held = guard();
+        let sink = Sink::default();
+        let writer = sink.clone();
+        let subscriber = tracing_subscriber::registry().with(fmt::layer().with_writer(move || writer.clone()).boxed());
+        tracing::subscriber::with_default(subscriber, || tracing::info!("a record"));
+        if sink.0.lock().unwrap().is_empty() {
+            misses += 1;
+        }
+    }
+    reloader.join().unwrap();
+    println!("total={ROUNDS} misses={misses}");
+}

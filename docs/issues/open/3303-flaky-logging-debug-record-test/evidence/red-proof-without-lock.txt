@@ -1,0 +1,10 @@
+stress test alone, lock removed, 30 runs: 30 failures
+missed debug records per run:
+58 of 80000;83 of 80000;65 of 80000;84 of 80000;81 of 80000;72 of 80000;96 of 80000;66 of 80000;88 of 80000;85 of 80000;62 of 80000;57 of 80000;59 of 80000;68 of 80000;77 of 80000;77 of 80000;79 of 80000;60 of 80000;72 of 80000;72 of 80000;67 of 80000;74 of 80000;65 of 80000;66 of 80000;78 of 80000;70 of 80000;77 of 80000;83 of 80000;70 of 80000;73 of 80000
+bootstrap::logging module (41 tests), lock removed, 30 runs: 30 failed runs, each with one failed test,
+it_should_write_every_debug_record_while_other_threads_change_the_level
+
+repeated on 2026-12-23, tracing 0.1.45, tracing-subscriber 0.3.24, tracing-core 0.1.37, lock removed:
+stress test alone, 30 runs: 30 failures, 46 to 80 of 80000 debug records missed per run
+bootstrap::logging module (41 tests), 30 runs: 30 failed runs, each with one failed test,
+it_should_write_every_debug_record_while_other_threads_change_the_level
