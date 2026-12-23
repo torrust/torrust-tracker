@@ -88,10 +88,10 @@ F29 to F32 come from the body of da2ce7's review 6475896249, submitted on 2026-1
 | F26 | review-finding:pr-3313-f26 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
 | F27 | review-finding:pr-3313-f27 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F28 | review-finding:pr-3313-f28 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | RESOLVED |
-| F29 | review-finding:pr-3313-f29 | da2ce7 | Nit | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
-| F30 | review-finding:pr-3313-f30 | da2ce7 | Nit | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
-| F31 | review-finding:pr-3313-f31 | da2ce7 | Nit | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
-| F32 | review-finding:pr-3313-f32 | da2ce7 | Nit | documentation | ORIGINAL | FOLLOW_UP | NON_RESOLVABLE |
+| F29 | review-finding:pr-3313-f29 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F30 | review-finding:pr-3313-f30 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F31 | review-finding:pr-3313-f31 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F32 | review-finding:pr-3313-f32 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -532,6 +532,7 @@ F29 to F32 come from the body of da2ce7's review 6475896249, submitted on 2026-1
 - 2026-12-23 09:02 UTC - Recorded F29 to F32 and the maintainer's approval of the follow-up, after the merge.
 - 2026-12-23 09:11 UTC - Opened the follow-up pull request #3343, which holds the fixes of F29 to F32.
 - 2026-12-23 10:30 UTC - Named the source of the time of the post-merge approval, after a finding on #3343.
+- 2026-12-23 21:10 UTC - The follow-up pull request #3343 was merged on 2026-12-23 at 21:03 UTC, as `ba8c3fb34` on `develop`. F29 to F32 are now `FIXED`; they have no thread to resolve.
 
 ## Completion Rules
 
