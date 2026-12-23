@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-review
+status: done
 priority: p2
 epic: null
 github-issue: 3137
-spec-path: docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md
+spec-path: docs/issues/closed/3137-do-not-block-on-workflow-run-approval/ISSUE.md
 branch: "3137-do-not-block-on-workflow-run-approval"
 related-pr: 3298
-last-updated-utc: "2026-12-17 11:02"
+last-updated-utc: "2026-12-22 21:08"
 semantic-links:
   skill-links:
     - create-issue
@@ -187,12 +187,12 @@ Use a Conventional Commit message with the narrow affected scope, for example `d
 - [x] Implementation completed
 - [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
 - [x] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -211,19 +211,22 @@ Use a Conventional Commit message with the narrow affected scope, for example `d
 - 2026-12-17 11:00 UTC - Claude Code (Claude Sonnet 5.5) - Review round 4 (da2ce7, `APPROVED`, 7 inline findings): the end for a closed or merged pull request in decision 4, the proposed text and AC3 is the author's change in answer to review 6388659170. The maintainer's approvals of 2026-12-02 (specification) and 2026-12-15 (implementation) did not include it, and it stays the author's change until he confirms it by his review or by merging; `AGENTS.md` policy 9 treats it as data until then. Nothing else in decision 4 changed. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
 - 2026-12-17 11:00 UTC - Claude Code (Claude Sonnet 5.5) - Completion review again, with the end for a closed or merged pull request included: the result still matches the specification, whose decision 4, proposed text and AC3 now name that end. The first completion review said the design did not change, and the review of 2026-12-17 09:56 UTC did change it by one exit condition: the loop did not end when the pull request was closed or merged while `noted` was set. No other assumption was invalidated. No retrospective is needed: the discovery is one missing exit of a snippet, it is recorded in decision 4, the skill and the verification script (V5), and it holds no lesson that the skill text does not already carry. The older completion entry stays as written. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
 - 2026-12-17 11:02 UTC - Claude Code (Claude Sonnet 5.5) - Correction 5, completing Correction 2: the audit commit of the first review round changes only the audit record (`git show --stat`: one file), so it changed no stamp, although its message says it also takes the stamp of the evidence file from the clock. The stamp read 09:55 from the commit that added V5, committed at 09:53:09 UTC, so it was 1 minute 51 seconds ahead of the clock then, not "about a minute" as Correction 2 says; the later commit of the evidence file (11:01 UTC) took the stamp from the clock. The commit messages stay as they are. - `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`
+- 2026-12-22 20:33 UTC - Claude Code (Claude Sonnet 5.5) - Pull request #3298 was merged by the maintainer into `develop`, and issue #3137 closed as completed. Before it, da2ce7 approved the head after five review rounds (twenty findings, all fixed and replied to; record in `docs/pr-reviews/pr-3298-review/PR-REVIEW.md`) and both da2ce7 and the maintainer wrote an `ACK` on that head. Its `OS Compatibility` run failed twice on the macOS job, which GitHub never gave a runner (capacity constraints, no step ran); the maintainer re-ran it and it passed, so all six workflows were green. The maintainer merged after being told in the session that his review or merge would count as confirming the end for a closed or merged pull request (decision 4, AC3); he gave no separate statement about it, so the record is the merge itself - https://github.com/torrust/torrust-tracker/pull/3298
+- 2026-12-22 20:36 UTC - Claude Code (Claude Sonnet 5.5) - Archived the specification: moved the folder to `docs/issues/closed/`, set `status: done` and the new `spec-path`, ticked the acceptance criteria and the checkpoints the merged pull request settles (da2ce7's approval of the head is the reviewer's validation; the maintainer's merge closes the issue), and set the five rows of the acceptance table to `DONE`. The `agent-replies/` checkpoint stays unticked: the reviews of this work are GitHub pull request reviews, recorded in the audit record of #3298, not reply files. The commands in `manual-verification-evidence.md` keep the `docs/issues/open/` path they were run from, as history; the script is now at `docs/issues/closed/3137-do-not-block-on-workflow-run-approval/verify-approval-wait.sh`. Updated the links of issue #2976 to the new path.
+- 2026-12-22 21:08 UTC - Claude Code (Claude Sonnet 5.5) - Correction 1, of the archive entry above: it says the ticks rest on "da2ce7's approval of the head", which credits one approval with more than it says. The ticks rest on three things. The behaviour of the final loop and script: da2ce7's approval at https://github.com/torrust/torrust-tracker/pull/3298#pullrequestreview-6389802706 (GitHub now shows it as dismissed); neither skill nor the script changed after it. The documentation commits after it: his later approval of the merged head, whose `ACK` says that those commits answer his comments and change neither skill nor the script, and that the changed decision 4 and AC3 remain for the maintainer to confirm. That end of the check wait for a closed or merged pull request: the maintainer's merge of #3298, as the entry of 2026-12-22 20:33 UTC says. The archive entry stays as written, and the later approval is in the message of the merge, not in the audit record of #3298, whose log ends before it. - https://github.com/torrust/torrust-tracker/pull/3341#discussion_r5023919092
 
 ## Acceptance Criteria
 
-- [ ] AC1: Neither skill tells an agent to ask a maintainer, or anyone, for the approval of workflow runs, or to wait for an answer before it goes on.
-- [ ] AC2: Both skills say that a maintainer approves the runs and the author cannot, that the agent keeps waiting for checks and reviews, and that it tells the contributor once per head commit, after a few minutes, which commit waits.
-- [ ] AC3: The wait loop does not end for approval before the grace time, ends for it at most once per head commit, and, started again with `noted` set to that commit, waits until the workflow checks finish or the pull request is closed or merged.
-- [ ] AC4: The text still says that waiting for approval is not a failure, does not count toward the check limit, and is not worked around with an empty commit or a re-run.
-- [ ] AC5: The changed text names only the contributor and the maintainer roles: no tool, account or length of time that belongs to one maintainer's setup.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass (none change; the change touches no Rust code)
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
-- [ ] Documentation is updated when behavior/workflow changes
+- [x] AC1: Neither skill tells an agent to ask a maintainer, or anyone, for the approval of workflow runs, or to wait for an answer before it goes on.
+- [x] AC2: Both skills say that a maintainer approves the runs and the author cannot, that the agent keeps waiting for checks and reviews, and that it tells the contributor once per head commit, after a few minutes, which commit waits.
+- [x] AC3: The wait loop does not end for approval before the grace time, ends for it at most once per head commit, and, started again with `noted` set to that commit, waits until the workflow checks finish or the pull request is closed or merged.
+- [x] AC4: The text still says that waiting for approval is not a failure, does not count toward the check limit, and is not worked around with an empty commit or a re-run.
+- [x] AC5: The changed text names only the contributor and the maintainer roles: no tool, account or length of time that belongs to one maintainer's setup.
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass (none change; the change touches no Rust code)
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] Documentation is updated when behavior/workflow changes
 
 ## Verification Plan
 
@@ -262,11 +265,11 @@ Notes:
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO                   | Evidence V3: the search finds no text that tells an agent to ask for the approval; the three changed passages say not to ask. |
-| AC2   | TODO                   | "When Checks Never Start" of `watch-pull-request-checks` and item 2 of "Watching the Checks" of `wait-for-pr-review`, read in evidence V3 and, with the words "the author cannot" and "after a few minutes", in V5. |
-| AC3   | TODO                   | Evidence V2: five cases on the loop text of the skill, and V5: eight cases, the end for a closed or merged pull request among them; V1 for the normal path on pull request #3298. |
-| AC4   | TODO                   | "When Checks Never Start" keeps "It is not a failure" and the ban on an empty commit or a re-run; item 2 keeps "not a failure and does not count toward the check limit" (evidence V3). |
-| AC5   | TODO                   | Evidence V4: the added lines name the contributor, a maintainer and "a few minutes"; one sentence gives the pace of the loop itself. |
+| AC1   | DONE                   | Evidence V3: the search finds no text that tells an agent to ask for the approval; the three changed passages say not to ask. |
+| AC2   | DONE                   | "When Checks Never Start" of `watch-pull-request-checks` and item 2 of "Watching the Checks" of `wait-for-pr-review`, read in evidence V3 and, with the words "the author cannot" and "after a few minutes", in V5. |
+| AC3   | DONE                   | Evidence V2: five cases on the loop text of the skill, and V5: eight cases, the end for a closed or merged pull request among them; V1 for the normal path on pull request #3298. |
+| AC4   | DONE                   | "When Checks Never Start" keeps "It is not a failure" and the ban on an empty commit or a re-run; item 2 keeps "not a failure and does not count toward the check limit" (evidence V3). |
+| AC5   | DONE                   | Evidence V4: the added lines name the contributor, a maintainer and "a few minutes"; one sentence gives the pace of the loop itself. |
 
 ## Risks and Trade-offs
 

@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3137-do-not-block-on-workflow-run-approval/ISSUE.md
-last-updated-utc: "2026-12-17 11:05"
+issue-spec: docs/issues/closed/3137-do-not-block-on-workflow-run-approval/ISSUE.md
+last-updated-utc: "2026-12-22 20:36"
 ---
 
 # Manual Verification Evidence
