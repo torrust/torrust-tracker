@@ -75,6 +75,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F25 | review-finding:pr-3332-f25 | coderabbitai[bot] | Minor | testing | RE_RAISE_OF:F22 | NO_ACTION | SUPERSEDED |
 | F26 | review-finding:pr-3332-f26 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F27 | review-finding:pr-3332-f27 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F28 | review-finding:pr-3332-f28 | da2ce7 | Minor | testing | ORIGINAL | FIXED | RESOLVED |
+| F29 | review-finding:pr-3332-f29 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
+| F30 | review-finding:pr-3332-f30 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -429,6 +432,45 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#issuecomment-7987198721>
 
+### F28 - The 20 hook runs must come before the fixture change
+
+- PR number: 3332
+- Source review ID: 6476986431
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5030764759>
+- Concern: The work order went from the loops to the fix and did not name the pre-push repetitions, so F2 or F3 could stay blocked with no way left to show its cause.
+- Solution: The work order has the repetitions as a point of its own before the design review and the fix, for each of F1, F2 and F3 that still lacks its evidence, with the patch applied and `LOOKUP_ERROR_LOG` set. The outcome "The cause is not shown" points to it.
+- Current-tree verification: Read the work order, the paragraph after it and the outcome together after the edit.
+- Resolution reference: `docs(issues): [#2972] order the hook repetitions and the patch steps before the fix`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5031195655>
+
+### F29 - Take the patch out before the fix is committed
+
+- PR number: 3332
+- Source review ID: 6476986431
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5030764769>
+- Concern: The patch stayed in the working tree while the evidence and the fixtures were committed, and nothing checked that it was not committed.
+- Solution: The patch is removed before the evidence is committed, applied again only for the loops after the fix, and removed before the fix is committed. T17 checks that the first pull request changes nothing under `tool/src`.
+- Current-tree verification: Read the work order and T17. The patch applies to the tool at this head and is not in the branch diff.
+- Resolution reference: `docs(issues): [#2972] order the hook repetitions and the patch steps before the fix`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5031196028>
+
+### F30 - Keep the lookup errors of a failed repetition with its output
+
+- PR number: 3332
+- Source review ID: 6476986431
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5030764777>
+- Concern: One file for all repetitions mixes the errors of thousands of rounds, and most lines name only `gh`.
+- Solution: `evidence/loop.sh` sets `LOOKUP_ERROR_LOG` itself, empties the file before each round and keeps it as `<package>.round-<number>.lookup-errors` when the round fails.
+- Current-tree verification: Ran it with stand-in binaries, and for 40 seconds with the real binaries and the patch. Two rounds of the poller failed, in other tests than F1 and F3, and both kept files have `Text file busy (os error 26)` (section R6 of the evidence). `shellcheck` passes.
+- Resolution reference: `docs(issues): [#2972] keep the lookup errors of each failed round in the loop`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5031196536>
+
 ## Processing Log
 
 - 2026-12-22 19:03 UTC - Triaged review 6466458775 of `da2ce7` (approved, ten inline findings) and committed the fixes locally; drafted this record.
@@ -454,6 +496,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-23 09:23 UTC - Committed the fixes in five commits. One of them corrects the text of F4 and F13 in this record (F27); no log entry is changed.
 - 2026-12-23 09:26 UTC - Confirmed the fix commits as the head of the pull request, replied on the six threads and answered F27 in the conversation.
 - 2026-12-23 09:26 UTC - Resolved the six threads.
+- 2026-12-23 10:27 UTC - Triaged review 6476986431 of `da2ce7` (approved, three inline findings, F28 to F30). The maintainer asked for this sixth round of fixes in the session.
+- 2026-12-23 10:30 UTC - Committed the fixes in two commits.
+- 2026-12-23 10:33 UTC - Confirmed the two fix commits as the head of the pull request and replied on the three threads.
+- 2026-12-23 10:33 UTC - Resolved the three threads.
 
 ## Completion Rules
 
