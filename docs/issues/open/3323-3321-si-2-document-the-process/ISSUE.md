@@ -9,7 +9,7 @@ github-issue: 3323
 spec-path: docs/issues/open/3323-3321-si-2-document-the-process/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-22 20:05"
+last-updated-utc: "2026-12-23 07:08"
 semantic-links:
   skill-links:
     - create-issue
@@ -104,7 +104,7 @@ The rule in `docs/security/vulnerability-remediation.md` is rewritten in T3, in 
 
 The existing rule also has two conditions for a public pull request as disclosure: the maintainers judge the added risk negligible, and the reporter agrees. For an exploitable finding under Q4, the maintainer's decision for the case replaces the first one, which such a finding cannot meet. The reporter is told beforehand and can object, but their agreement is not required (maintainer decision, 2026-12-22, in the authoring session). Both conditions stay as they are for a low-severity hardening gap with no demonstrated exploit. T3 writes the rule this way.
 
-How the reporter objects (maintainer decision, 2026-12-22, in the authoring session): the maintainer who owns the case tells the reporter before publishing and names a time to answer, set for the case. The maintainer weighs an objection and decides. The objection and the answer to it are recorded in the private case record before publishing.
+How the reporter objects (maintainer decisions, 2026-12-22 and 2026-12-23, in the authoring session): the maintainer who owns the case tells the reporter, through the reporter's preferred channel, before anything becomes public, the pull request of the fallback included, and names a time to answer, set for the case. Nothing becomes public until the reporter answers or that time ends. After that time, silence counts as no objection. The maintainer weighs an objection, decides, and tells the reporter the answer. The objection and the answer to it are recorded in the private case record before anything becomes public.
 
 The rule without the reporter's agreement covers only reports received after the published document states it (maintainer decision, 2026-12-22, in the authoring session). For a report received earlier the reporter's agreement stays required, because the reporter relied on the published text.
 
@@ -182,6 +182,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 20:03 UTC - Claude Code (Claude Fable 5.2) - Processed the fourth reviews of CodeRabbit and da2ce7 on pull request #3324: the confidentiality boundary is the second rule that Q4 changes, T3 rewrites it, and the ADR covers the reporter's part.
 - 2026-12-22 20:04 UTC - Claude Code (Claude Fable 5.2) - Processed the fourth review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-22, given in the authoring session, on how a reporter objects: the maintainer who owns the case tells the reporter and names a time to answer, weighs an objection and decides, and records both in the private case record before publishing. Step 7 and the new AC8 carry it.
 - 2026-12-22 20:05 UTC - Claude Code (Claude Fable 5.2) - Processed the fourth review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-22, given in the authoring session, on which reports the rule without the reporter's agreement covers: only those received after the published document states it.
+- 2026-12-23 07:08 UTC - Claude Code (Claude Fable 5.2) - Processed the fifth review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-23, given in the authoring session, on what waits for the reporter: nothing becomes public, the pull request of the fallback included, until the reporter answers or the named time ends, silence after that time counts as no objection, and the reporter is told the answer to an objection.
 
 ## Acceptance Criteria
 
