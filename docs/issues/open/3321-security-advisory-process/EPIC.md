@@ -1,12 +1,12 @@
 ---
 schema-version: 1
 doc-type: epic
-status: draft
+status: planned
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/security-advisory-process/EPIC.md
+github-issue: 3321
+spec-path: docs/issues/open/3321-security-advisory-process/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-17 10:19"
+last-updated-utc: "2026-12-23 09:08"
 semantic-links:
   skill-links:
     - create-issue
@@ -16,13 +16,13 @@ semantic-links:
     - docs/security/vulnerability-remediation.md
     - docs/github-rulesets.md
     - SECURITY.md
-    - docs/issues/drafts/security-advisory-si-1-merge-private-fork-with-rulesets/ISSUE.md
-    - docs/issues/drafts/security-advisory-si-2-document-the-process/ISSUE.md
+    - docs/issues/open/3322-3321-si-1-merge-private-fork-with-rulesets/ISSUE.md
+    - docs/issues/open/3323-3321-si-2-document-the-process/ISSUE.md
 ---
 
 <!-- skill-link: create-issue -->
 
-# EPIC #[To be assigned] - Handle GitHub Security Advisories with a Documented Process
+# EPIC #3321 - Handle GitHub Security Advisories with a Documented Process
 
 ## Goal
 
@@ -86,8 +86,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | Order | Issue | Local Spec | Status | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | #[To be assigned] - SI-1: Find out how to merge an advisory's private fork with the repository's rulesets | [`security-advisory-si-1-merge-private-fork-with-rulesets/ISSUE.md`](../security-advisory-si-1-merge-private-fork-with-rulesets/ISSUE.md) | TODO | No dependency. Needs a maintainer's account and clicks |
-| 2 | #[To be assigned] - SI-2: Document the security advisory process from report to close-out | [`security-advisory-si-2-document-the-process/ISSUE.md`](../security-advisory-si-2-document-the-process/ISSUE.md) | TODO | Only its merge step depends on SI-1; the rest can start at once |
+| 1 | #3322 - SI-1: Find out how to merge an advisory's private fork with the repository's rulesets | [`3322-3321-si-1-merge-private-fork-with-rulesets/ISSUE.md`](../3322-3321-si-1-merge-private-fork-with-rulesets/ISSUE.md) | TODO | No dependency. Needs a maintainer's account and clicks |
+| 2 | #3323 - SI-2: Document the security advisory process from report to close-out | [`3323-3321-si-2-document-the-process/ISSUE.md`](../3323-3321-si-2-document-the-process/ISSUE.md) | TODO | Only its merge step depends on SI-1. Q4 is answered, so every other step can start at once |
 
 More sub-issues are added when a case shows a gap that these two do not cover.
 
@@ -95,7 +95,7 @@ More sub-issues are added when a case shows a gap that these two do not cover.
 
 The order is by risk: SI-1 answers the question nobody can answer from the documentation, and SI-2 writes down the rest. They can run in parallel, because SI-2 documents the known fallback (a public pull request merged at once) until SI-1 has a result.
 
-A real case that arrives before the EPIC is complete does not wait for it. It follows the current `vulnerability-remediation.md`, and uses the fallback, or a publication without a release, only where that document accepts disclosure before a release, until the maintainer answers Q4 of SI-2.
+A real case that arrives before the EPIC is complete does not wait for it. It follows the current `vulnerability-remediation.md`, and uses the fallback, or a publication without a release, under the conditions of decision Q4 of SI-2 (2026-12-22): for an exploitable finding, only when the maintainer decides it for that case, and with the reporter's agreement when the intake date of the report is the day the published document changes, or earlier.
 
 For each subissue implementation in this EPIC, the default completion policy is:
 
@@ -119,9 +119,9 @@ For each subissue implementation in this EPIC, the default completion policy is:
 ### Workflow Checkpoints
 
 - [x] Epic spec drafted in `docs/issues/drafts/`
-- [ ] Epic spec reviewed and approved by user/maintainer
-- [ ] GitHub epic issue created and issue number added to this spec
-- [ ] Subissues created and linked in this spec
+- [x] Epic spec reviewed and approved by user/maintainer (PR #3306, merged 2026-12-22)
+- [x] GitHub epic issue created and issue number added to this spec
+- [x] Subissues created and linked in this spec
 - [ ] Subissue statuses kept up to date in the `Subissues` table
 - [ ] For each implemented subissue: automatic checks completed and recorded
 - [ ] For each implemented subissue: manual verification completed and recorded
@@ -135,6 +135,12 @@ For each subissue implementation in this EPIC, the default completion policy is:
 - 2026-12-15 19:20 UTC - Claude Code (Claude Opus 5.5) - Drafted the EPIC and the SI-1 and SI-2 specifications from the maintainer's decisions of 2026-12-15 and the experience of the first advisory with a private fork. No GitHub issue is created until the maintainer asks for it.
 - 2026-12-17 09:53 UTC - Claude Code (Claude Opus 5.5) - Processed the review of da2ce7 on the specification pull request: the account of one case is removed from the three drafts, and the fallback is limited to what the existing disclosure rule accepts until the maintainer answers Q4 of SI-2.
 - 2026-12-17 10:19 UTC - Claude Code (Claude Opus 5.5) - Processed the review of CodeRabbit: phase 1 needs a permitted merge path for every kind of finding, and Q4 of SI-2 also covers a publication without a release.
+- 2026-12-22 16:28 UTC - Claude Code (Claude Opus 5.6) - The specification pull request #3306 was merged. On the maintainer's instruction of 2026-12-22, given in the authoring session, created the issues #3321 (this EPIC), #3322 (SI-1) and #3323 (SI-2), and moved the three specifications to `docs/issues/open/`. Q4 of SI-2 is still open.
+- 2026-12-22 16:36 UTC - Claude Code (Claude Opus 5.6) - Processed the review of CodeRabbit: unticked the acceptance criterion about created and linked subissues, because the author of the work does not tick a criterion. A reviewer ticks it after checking it.
+- 2026-12-22 17:05 UTC - Claude Code (Claude Opus 5.6) - Processed the review of da2ce7 on pull request #3324: the note of SI-2 in the subissues table says that its steps 7 to 10 wait for Q4.
+- 2026-12-22 17:25 UTC - Claude Code (Claude Fable 5.2) - The maintainer answered Q4 of SI-2 on 2026-12-22, in the authoring session: exploitable findings may also become public before a release, when the maintainer decides it for that case. No step of SI-2 waits for a question now.
+- 2026-12-22 20:05 UTC - Claude Code (Claude Fable 5.2) - The maintainer decided on 2026-12-22, in the authoring session, how a reporter objects under Q4 of SI-2 and which reports the rule covers. A report received before the published document changes still needs the reporter's agreement.
+- 2026-12-23 09:08 UTC - Claude Code (Claude Fable 5.2) - Processed the sixth review of da2ce7 on pull request #3324: the sentence on a real case uses the intake date of the report, as SI-2 does.
 
 ## Acceptance Criteria
 

@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: planned
 priority: p1
-epic: null
-github-issue: null
-spec-path: docs/issues/drafts/security-advisory-si-1-merge-private-fork-with-rulesets/ISSUE.md
-branch: "{issue-number}-{epic-number}-si-1-merge-private-fork-with-rulesets"
-related-pr: null
-last-updated-utc: "2026-12-17 10:19"
+epic: 3321
+github-issue: 3322
+spec-path: docs/issues/open/3322-3321-si-1-merge-private-fork-with-rulesets/ISSUE.md
+branch: "3321-security-advisory-process-spec"
+related-pr: 3306
+last-updated-utc: "2026-12-22 20:03"
 semantic-links:
   skill-links:
     - create-issue
@@ -17,16 +17,16 @@ semantic-links:
     - merge-pull-request
   related-artifacts:
     - .claude/skills/create-issue/SKILL.md
-    - docs/issues/drafts/security-advisory-process/EPIC.md
+    - docs/issues/open/3321-security-advisory-process/EPIC.md
     - docs/github-rulesets.md
     - docs/security/vulnerability-remediation.md
 ---
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Find out how to merge an advisory's private fork with the repository's rulesets
+# Issue #3322 - Find out how to merge an advisory's private fork with the repository's rulesets
 
-**Parent EPIC:** [Handle GitHub Security Advisories with a Documented Process](../security-advisory-process/EPIC.md) (no issue number yet). Sub-issue SI-1.
+**Parent EPIC:** #3321 - [Handle GitHub Security Advisories with a Documented Process](../3321-security-advisory-process/EPIC.md). Sub-issue SI-1.
 
 ## Goal
 
@@ -84,10 +84,12 @@ The two user reports suggest that GitHub performs the merge as a push to the bra
 | E4 | Each pair of rulesets that do not block alone in E3 | None | Does a combination block too? |
 | E5 | All three | Pull requests only | Is this narrower bypass enough? |
 | E6 | All three | Always | Does the reported workaround work here? |
-| E7 | All three | Always, on every ruleset that blocks alone in E3 and on one member of each pair that blocks in E4, trying each member. If nothing smaller than all three blocks, on one ruleset at a time first | What is the smallest bypass? |
-| E8 | 87085 split by rule, only if E3 shows that it blocks | Always, on one rule at a time | Is one rule the cause, so that the others can stay without a bypass? |
+| E7 | All three | The narrowest tested mode that worked, on every ruleset that blocks alone in E3 and on one member of each pair that blocks in E4, trying each member. If nothing smaller than all three blocks, on one ruleset at a time first | What is the smallest bypass? |
+| E8 | 87085 split by rule, only if it blocks, alone or together with other rulesets | The narrowest tested mode that worked, on one rule at a time | Is one rule the cause, so that the others can stay without a bypass? |
 
-If GitHub offers another bypass mode when the experiment runs, add it as a scenario next to E5.
+If GitHub offers another bypass mode when the experiment runs, add it as a scenario next to E5. E7 and E8 choose among every mode tested, not only those of E5 and E6.
+
+If no tested mode shows the button, no bypass mode qualifies. E7 is then skipped, and the evidence records that no tested bypass works. If 87085 blocks, alone or together with other rulesets, E8 is still read, without a bypass and with those other rulesets active: one rule of 87085 is removed at a time, because option D needs to know whether a single rule is the cause.
 
 The applied rules of a branch do not show a bypass, and E5 to E7 differ only in it, so a reading without the bypass lists is not evidence.
 
@@ -128,8 +130,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
 | T1 | TODO | Prepare the experiment | Ruleset definitions copied from the live ones, with their differences listed; the exact commands; the observation sheet. The maintainer approves it before anything is created |
-| T2 | TODO | Create the repository and run E1 and E2 | Done when E2 reproduces the warning, or the difference is explained. Depends on T1 |
-| T3 | TODO | Run E3 to E8 | Every scenario has a reading, or a reason why it was not needed. Depends on T2 |
+| T2 | TODO | Create the repository and run E1 and E2 | If E1 shows no button without any ruleset, stop: no later scenario can then name a ruleset as the cause. The evidence records the result, T2 is set to `BLOCKED`, AC1 and AC2 stay open with that reason, and the maintainer decides how the issue goes on. A difference that can be removed in the test repository is removed, and E2 is repeated. Done when E2 reproduces the warning, or the difference is explained and cannot be removed. Depends on T1 |
+| T3 | TODO | Run E3 to E8 | Every scenario has a reading, or a reason why it was not needed. If T2 stopped after E1, T3 waits for the maintainer's decision. If E2 never reproduced the block, E3 to E8 are not run and are recorded as not needed. Depends on T2 |
 | T4 | TODO | Write the evidence | `manual-verification-evidence.md` with facts separated from conclusions. Depends on T3 |
 | T5 | TODO | Write the ADR | The options with the measured costs. The maintainer chooses. Depends on T4 |
 | T6 | TODO | Update `docs/github-rulesets.md` | The policy covers bypass actors, and names the decision. Depends on T5 |
@@ -152,10 +154,10 @@ T2, T3 and T8 change nothing in this repository.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/security-advisory-si-1-merge-private-fork-with-rulesets/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Folder-style spec drafted in `docs/issues/drafts/`
+- [x] Spec reviewed and approved by user/maintainer (PR #3306, merged 2026-12-22)
+- [x] GitHub issue created and issue number added to this spec
+- [x] Spec-only PR merged into `develop` before implementation (PR #3306)
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -170,11 +172,21 @@ T2, T3 and T8 change nothing in this repository.
 - 2026-12-15 19:30 UTC - Claude Code (Claude Opus 5.5) - Removed a wrong statement and the scenario built on it: the private fork's default branch was `develop`, not `main`. The session that handled the first case read it from the fork itself with `git ls-remote`. The scenarios are renumbered.
 - 2026-12-17 09:53 UTC - Claude Code (Claude Opus 5.5) - Processed the review of da2ce7: test commits need verified signatures, E7 also uses a pair found by E4, each reading records the bypass lists, and M2 is now task T7, before the clean-up (T8).
 - 2026-12-17 10:19 UTC - Claude Code (Claude Opus 5.5) - Processed the review of CodeRabbit: E4 tests every pair of rulesets that do not block alone, E7 follows from it, and the conditions for a retrospective are stated.
+- 2026-12-22 16:28 UTC - Claude Code (Claude Opus 5.6) - The specification pull request #3306 was merged. Created the issue #3322 on the maintainer's instruction of 2026-12-22, and moved this specification to `docs/issues/open/`. The implementation branch is `3322-3321-si-1-merge-private-fork-with-rulesets`.
+- 2026-12-22 17:04 UTC - Claude Code (Claude Opus 5.6) - Processed the review of da2ce7 on pull request #3324: E7 and E8 use the narrowest bypass mode that worked in E5 or E6, and AC2 also covers a block that is not reproduced.
+- 2026-12-22 17:05 UTC - Claude Code (Claude Opus 5.6) - Processed the review of da2ce7 on pull request #3324: the maintainer gave the instruction of 2026-12-22 to create this issue in the authoring session. The entry of 16:28 UTC does not say where.
+- 2026-12-22 17:41 UTC - Claude Code (Claude Fable 5.2) - Processed the second review of CodeRabbit on pull request #3324: the experiment says what E7 and E8 do when neither E5 nor E6 shows the merge button.
+- 2026-12-22 17:59 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of CodeRabbit on pull request #3324: E7 and E8 choose among every bypass mode tested, including one added next to E5.
+- 2026-12-22 17:59 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of CodeRabbit on pull request #3324: when no bypass mode works, E8 is read only if E3 shows that 87085 blocks, as its row says.
+- 2026-12-22 18:00 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of CodeRabbit on pull request #3324: T2 and T3 say what happens when E2 does not reproduce the block.
+- 2026-12-22 18:46 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of da2ce7 on pull request #3324: T2 stops when E1 shows no button, and E8 is read when 87085 blocks alone or together with other rulesets.
+- 2026-12-22 18:46 UTC - Claude Code (Claude Fable 5.2) - Processed the third review of da2ce7 on pull request #3324: AC2 speaks of the tested bypasses, because the configuration without rulesets may allow the merge.
+- 2026-12-22 20:03 UTC - Claude Code (Claude Fable 5.2) - Processed the fourth review of CodeRabbit on pull request #3324: a stop after E1 sets T2 to `BLOCKED`, leaves AC1 and AC2 open with that reason, and goes to the maintainer.
 
 ## Acceptance Criteria
 
 - [ ] AC1: The missing merge button is reproduced in the test repository, or the evidence explains which difference prevents it.
-- [ ] AC2: The evidence names the ruleset, rule or combination that blocks the merge, and the smallest bypass that allows it, or shows that no tested configuration allows it.
+- [ ] AC2: The evidence names the ruleset, rule or combination that blocks the merge, and the smallest bypass that allows it, or shows that no tested bypass allows it. If the block was not reproduced with all three rulesets active, it says so and names the difference instead.
 - [ ] AC3: For at least one successful merge, the evidence records the commit shape, the signatures, the workflows started and what became public. If no merge succeeded, it says so.
 - [ ] AC4: An accepted ADR records the maintainer's choice among the options.
 - [ ] AC5: `docs/github-rulesets.md` covers bypass actors in its policy and agrees with the ADR.
@@ -229,7 +241,7 @@ M2 is task T7 and runs before T8 deletes the repository. If the choice is option
 
 ## References
 
-- Parent EPIC: [`EPIC.md`](../security-advisory-process/EPIC.md)
+- Parent EPIC: [`EPIC.md`](../3321-security-advisory-process/EPIC.md)
 - [GitHub: collaborating in a temporary private fork](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/collaborating-in-a-temporary-private-fork-to-resolve-a-repository-security-vulnerability)
 - [GitHub: creating rulesets, with the bypass modes](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)
 - Related issues: #2507, #2639
