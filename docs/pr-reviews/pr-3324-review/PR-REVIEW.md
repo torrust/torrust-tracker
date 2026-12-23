@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review has no inline thread. F2 to F4 come from the inline threads of review 6464660364 by `da2ce7`, an approval at the head it reviewed. Its body has one more suggestion, for after the merge: point the issue bodies to the specifications in `open/`. It asks for no change in this pull request. F5 comes from the inline thread of review 6465288664 by `coderabbitai[bot]`, and F6 and F7 from its body. F8 comes from the inline thread of review 6465530089 by `coderabbitai[bot]`, and F9 and F10 from its body. F8 and F10 correct the rule added for F5. F11 to F15 come from the inline threads of review 6466304061 by `da2ce7`, an approval at the head it reviewed, and F16 and F17 from its body. F18 and F19 come from the inline threads of review 6466612971 by `coderabbitai[bot]`, and F20 from its body. F21 to F23 come from the inline threads of review 6467127364 by `da2ce7`, an approval at the head it reviewed; its body has no separate request. F24 to F26 come from the inline threads of review 6468016440 by `da2ce7`, also an approval; its body has no separate request. F27 to F30 come from the inline threads of review 6475445232 by `da2ce7`, an approval as well; its body has no separate request.
+F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review has no inline thread. F2 to F4 come from the inline threads of review 6464660364 by `da2ce7`, an approval at the head it reviewed. Its body has one more suggestion, for after the merge: point the issue bodies to the specifications in `open/`. It asks for no change in this pull request. F5 comes from the inline thread of review 6465288664 by `coderabbitai[bot]`, and F6 and F7 from its body. F8 comes from the inline thread of review 6465530089 by `coderabbitai[bot]`, and F9 and F10 from its body. F8 and F10 correct the rule added for F5. F11 to F15 come from the inline threads of review 6466304061 by `da2ce7`, an approval at the head it reviewed, and F16 and F17 from its body. F18 and F19 come from the inline threads of review 6466612971 by `coderabbitai[bot]`, and F20 from its body. F21 to F23 come from the inline threads of review 6467127364 by `da2ce7`, an approval at the head it reviewed; its body has no separate request. F24 to F26 come from the inline threads of review 6468016440 by `da2ce7`, also an approval; its body has no separate request. F27 to F30 come from the inline threads of review 6475445232 by `da2ce7`, an approval as well; its body has no separate request. F31 to F34 come from the body of review 6476628845 by `da2ce7`, an approval with no inline thread.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -80,6 +80,10 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 | F28 | review-finding:pr-3324-f28 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F29 | review-finding:pr-3324-f29 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F30 | review-finding:pr-3324-f30 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F31 | review-finding:pr-3324-f31 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F32 | review-finding:pr-3324-f32 | da2ce7 | Nit | correctness | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F33 | review-finding:pr-3324-f33 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F34 | review-finding:pr-3324-f34 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -473,6 +477,58 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5030245612
 
+### F31 - The added case record items do not reach the document's list
+
+- PR number: 3324
+- Source review ID: 6476628845
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6476628845
+- Concern: The specification puts more into the private case record, but neither T3 nor AC8 carries it to the document's list of the required private case record.
+- Solution: T3 adds it to that list, and AC8 asks for it.
+- Current-tree verification: Read the T3 row and AC8 in the SI-2 specification.
+- Resolution reference: docs(issues): carry the reporter's record to the case record list in SI-2
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8000353770
+
+### F32 - Two steps of the contributor do not point to the rule on the reporter
+
+- PR number: 3324
+- Source review ID: 6476628845
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6476628845
+- Concern: Step 3 ties the push to a public fork only to the decision on the path, and step 8 lets the contributor open the pull request when everything is ready. The contributor cannot see what the maintainer told the reporter.
+- Solution: Both steps wait for the maintainer's confirmation that the reporter's part, described under decision Q4, is done.
+- Current-tree verification: Read steps 3 and 8 in the SI-2 specification.
+- Resolution reference: docs(issues): tie the contributor's public steps to the reporter in SI-2
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8000353770
+
+### F33 - The ADR entry gives no alternative for its second decision
+
+- PR number: 3324
+- Source review ID: 6476628845
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6476628845
+- Concern: The entry names the rejected alternative for the first decision, but neither the alternative nor the reason for the decision on advisories after a release.
+- Solution: The entry names the alternative, to keep the agreement after a release, and why it was rejected.
+- Current-tree verification: Read the section on architectural decisions in the SI-2 specification.
+- Resolution reference: docs(issues): name the rejected alternative of the second ADR decision
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8000353770
+
+### F34 - A reason only "when it is short" needs a judgement
+
+- PR number: 3324
+- Source review ID: 6476628845
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#pullrequestreview-6476628845
+- Concern: Nobody is named who decides what a short time is. A reason recorded for every time would need no such judgement.
+- Solution: Asked the maintainer, who decided on 2026-12-23 in the authoring session: the private case record holds the reason for every time to answer.
+- Current-tree verification: Read the paragraph on how the reporter objects in the SI-2 specification.
+- Resolution reference: docs(issues): record a reason for every time to answer in SI-2
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#issuecomment-8000353770
+
 ## Processing Log
 
 - 2026-12-22 16:36 UTC - Fixed F1 in a signed commit.
@@ -508,6 +564,9 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - 2026-12-23 09:12 UTC - Pushed the fixes. The push makes the `ACK` comments of the maintainer and of da2ce7 on the previous head stale.
 - 2026-12-23 09:12 UTC - Replied to F27 to F30 on their threads.
 - 2026-12-23 09:12 UTC - Resolved the four threads.
+- 2026-12-23 16:28 UTC - Fixed F31 to F34 in four signed commits. This is a ninth round of fixes: the maintainer chose in the authoring session to fix them in this pull request, and answered the question of F34.
+- 2026-12-23 16:31 UTC - Pushed the fixes. The push makes the `ACK` comments of the maintainer and of da2ce7 on the previous head stale.
+- 2026-12-23 16:31 UTC - Replied to F31 to F34 in the pull request conversation.
 
 ## Completion Rules
 
