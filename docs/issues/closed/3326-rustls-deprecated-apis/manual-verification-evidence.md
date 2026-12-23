@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/closed/3326-rustls-deprecated-apis/ISSUE.md
-last-updated-utc: "2026-12-23 16:37"
+last-updated-utc: "2026-12-23 17:53"
 ---
 
 # Manual Verification Evidence
@@ -437,10 +437,11 @@ wall clock and the uptime agree within 0.02 s.
   counts and the HTTP codes are those of V4. An announce to a path that the tracker answers with
   HTTP 404 exited with 1, a probe with an unknown group exited with 1 and printed the message of
   `openssl`, and a run cancelled with `SIGTERM` exited with 143.
-- A fourth review round found that the readiness wait took an HTTP error answer of the health
+- Review 6468277031 of pull request #3327 (finding `review-finding:pr-3327-f22`), processed after
+  the merge, found that the readiness wait took an HTTP error answer of the health
   check for readiness. The health request now uses `--fail`. The new version was run on 2026-12-22
   at 20:56 UTC with both binaries, with the groups, `ClientHello` counts and HTTP codes of V4. A
   copy that asks a path that the health check API answers with HTTP 404 exited with 1 before any
-  probe.
+  probe. The output of this run was not kept.
 - Not measured: the size and the latency of the handshakes, and the server CPU cost of a
   `secp384r1` key exchange.

@@ -9,7 +9,7 @@ github-issue: 3326
 spec-path: docs/issues/closed/3326-rustls-deprecated-apis/ISSUE.md
 branch: "3326-rustls-deprecated-apis"
 related-pr: 3327
-last-updated-utc: "2026-12-23 16:36"
+last-updated-utc: "2026-12-23 17:53"
 semantic-links:
   skill-links:
     - create-issue
@@ -193,6 +193,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-23 16:36 UTC - Claude Code (Claude Sonnet 5.6) - Correction to the entry that records the archive: the
   author of the work leaves the acceptance criteria unticked (`docs/templates/ISSUE.md`), so they
   are unticked again. Their evidence stays in [Acceptance Verification](#acceptance-verification).
+- 2026-12-23 17:53 UTC - Claude Code (Claude Sonnet 5.6) - The probe script changed once after the merge: its health
+  request uses `--fail` (`review-finding:pr-3327-f22`, pull request #3344).
+  [manual-verification-evidence.md](manual-verification-evidence.md)
 
 ## Acceptance Criteria
 
