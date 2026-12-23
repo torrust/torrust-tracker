@@ -17,11 +17,14 @@ Source: pull-request reviews and inline review threads for https://github.com/to
 The PR author owns this tracked audit record. Reviewers, including repository review agents,
 deliver findings through GitHub and have no repository-artifact obligation.
 
-- Post-merge workflow approval: follow-up branch and pull request for F22, a finding submitted on
-  2026-12-22 20:54 UTC and still unprocessed when the pull request merged on 2026-12-23 16:23 UTC.
-  Recorded 2026-12-23 16:24 UTC. Given in the session chat: the author had said that the fix for the open
-  CodeRabbit comment goes into the close-out pull request, and "After you merge, tell me and I'll
-  open the close-out PR". The maintainer answered "PR 3327 has been merged".
+- Post-merge workflow approval: follow-up branch and pull request #3344 for F22, a finding submitted
+  on 2026-12-22 20:54 UTC and still unprocessed when the pull request merged on 2026-12-23 16:23 UTC.
+  Recorded 2026-12-23 18:20 UTC, given in the session chat. The author asked: "Do you approve fixing F22 in PR
+  3344, and may I push the two local commits plus the approval record to it, even though that makes
+  your ACK stale?" The maintainer answered: "Yes, approve and push". Before the merge, the author had
+  written that the fix for the open CodeRabbit comment "is committed locally and goes into the
+  close-out PR", and "After you merge, tell me and I'll open the close-out PR"; the maintainer then
+  wrote "PR 3327 has been merged".
 
 ## Status Values
 
