@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/open/1166-review-tracing-levels/ISSUE.md
 branch: "1166-review-tracing-levels-spec"
 related-pr: 3262
-last-updated-utc: "2026-12-22 20:13"
+last-updated-utc: "2026-12-23 16:26"
 semantic-links:
   skill-links:
     - create-issue
@@ -164,7 +164,7 @@ It reads nothing from the client but the path, so it has no client-caused refusa
 | C1 | `packages/axum-health-check-api-server/src/server.rs:166` (`request`), `:183` (`response`) | `INFO` | Every request. A report with a failed probe is still `200` | client; tracker | None |
 | C2 | `packages/axum-health-check-api-server/src/server.rs:179` (`response`) and `:192` (`response failed`) | `ERROR`, twice | `503` while the tracker shuts down (`handlers.rs:30`), the only `5xx` it builds. It is the expected reply of a tracker that is stopping (issue #2697), and an orchestrator that polls it writes two `ERROR` lines per poll | lifecycle | None |
 | C3 | `packages/axum-health-check-api-server/src/handlers.rs:65` | `ERROR` | A probe job panicked or was cancelled | tracker | None |
-| C4 | `packages/axum-http-server/src/server.rs:334`, `packages/axum-rest-api-server/src/server.rs:273` | `WARN` | A probe could not reach its service | tracker or operator | None |
+| C4 | `packages/axum-http-server/src/server.rs:334`, `packages/axum-rest-api-server/src/server.rs:273`, `packages/tracker-client/src/udp/client.rs:257` (no socket) and `:290` (the reply could not be read) | `WARN` | A probe could not reach its service. A UDP tracker that does not reply within two seconds (`client.rs:278`) writes no line: only the report says so | tracker or operator | None |
 
 Added by the runtime check of 2026-12-14 ([evidence](manual-verification-evidence.md)):
 
@@ -620,6 +620,7 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-22 20:42 UTC - Claude Code (Claude Opus 5.6) - Review round 2 of pull request 3331 (da2ce7, a comment, four findings): `docs/logging.md` says which refusals `debug` does not show, the ADR names the HTTP scrape without a valid key, and the draft SI-5 is corrected.
 - 2026-12-23 09:13 UTC - Claude Code (Claude Opus 5.6) - Review round 3 of pull request 3331 (Greptile, one finding): rule 6 of the ADR states its exception for the probe jobs of a health check, which keeps what the code does.
 - 2026-12-23 09:32 UTC - Claude Code (Claude Opus 5.6) - Review round 4 of pull request 3331 (CodeRabbit, seven findings): the ADR names the `panic` record of a probe job, `docs/logging.md` has the health check exception and the style its command needs, and the drafts SI-4 and SI-5 are completed.
+- 2026-12-23 16:26 UTC - Claude Code (Claude Opus 5.6) - Review round 5 of pull request 3331 (da2ce7, approved, five findings; the maintainer asked in the session to fix them in the same pull request): inventory row C4 names the two warnings of the UDP probe and its silent timeout, which gets a `WARN` by rule 8 in the draft SI-4; rule 6 of the ADR counts per failure, so the probe jobs are not an exception, which corrects the two entries before this one; `docs/logging.md` says how to search a `pretty` log.
 
 ## Acceptance Criteria
 

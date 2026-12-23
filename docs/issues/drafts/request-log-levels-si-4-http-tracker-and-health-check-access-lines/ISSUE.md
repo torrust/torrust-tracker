@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-4-http-tracker-and-health-check-access-lines/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-4-http-tracker-and-health-check-access-lines-spec"
 related-pr: null
-last-updated-utc: "2026-12-23 09:32"
+last-updated-utc: "2026-12-23 16:26"
 semantic-links:
   skill-links:
     - create-issue
@@ -20,6 +20,7 @@ semantic-links:
     - packages/axum-http-server/src/v1/routes.rs
     - packages/axum-health-check-api-server/src/server.rs
     - packages/axum-health-check-api-server/src/handlers.rs
+    - packages/tracker-client/src/udp/client.rs
     - docs/issues/drafts/2387-si-19-request-log-latency-field/ISSUE.md
 ---
 
@@ -31,7 +32,7 @@ semantic-links:
 
 **Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
 
-- Implements: decision 5; inventory rows H1, H4, H5, C1, C2 and C5. The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
+- Implements: decision 5; inventory rows H1, H4, H5 and C1 to C5. The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
 - Depends on: SI-1 (the absence assertion).
 - Working order and rules common to all sub-issues: [EPIC.md](../request-log-levels/EPIC.md), section Delivery Strategy.
 - Evidence of today's behavior: the [runtime check of #1166](../../open/1166-review-tracing-levels/manual-verification-evidence.md). Line numbers are those of `develop` at `8d788161f`.
@@ -62,7 +63,8 @@ The runtime check also found row C5: the health check API probes the HTTP tracke
 - The `DEBUG` record that SI-1 keeps for a whitelist refusal stays; the response line does not replace it. It is written in `tracker-core` for UDP and HTTP, and a scrape needs it: a scrape gives zeroed data for an info hash that is not whitelisted (`packages/tracker-core/src/scrape_handler.rs:170-190`) and succeeds, so no refusal reaches the response line. A refused HTTP announce then has both at `debug`.
 - A second scrape case has no line at any level: on a private tracker, an HTTP scrape with no key, or with a key that authentication rejects, also succeeds with zeroed data (`packages/http-core/src/services/scrape.rs:109`). Authentication rejects an unknown key, and an expired one unless `private_mode.check_keys_expiration` is `false`: then the expired key is accepted and the scrape is a normal one (`packages/tracker-core/src/authentication/service.rs:94-109`). Its response line does not say "refused", because the reply is not an error. The specification proposes how this case is visible at `DEBUG` (for example a record where the key is checked).
 - Find the tests that match an access line of these two servers (the specification of #1166 did not count them) and change them.
-- The `ERROR` line of a probe job that panicked or was cancelled (row C3, `packages/axum-health-check-api-server/src/handlers.rs:65`) gains the request id. There is one line for each failed job, because each names a different service (the exception in rule 6 of the ADR). Today it has only the service binding and the error, and the JSON record has no span fields.
+- The `ERROR` line of a probe job that panicked or was cancelled (row C3, `packages/axum-health-check-api-server/src/handlers.rs:65`) gains the request id. There is one line for each failed job, because each is a failure of its own and names a different service (rule 6 of the ADR counts per failure). Today it has only the service binding and the error, and the JSON record has no span fields.
+- The UDP probe (row C4, `packages/tracker-client/src/udp/client.rs:278`) writes a `WARN` line with the address of the service when no reply comes within two seconds, like the HTTP probes when their service does not answer (rule 8 of the ADR). Today it writes nothing and only the report of the health check says so. A reply that is not a connect response stays without a line: the service did answer. The review of PR 3331 added this item: it applies rule 8 to a case that has no line today, and the maintainer confirms it when he approves this draft.
 - The entries in "Changes in 4.0.0".
 
 ### Out of Scope
@@ -70,7 +72,7 @@ The runtime check also found row C5: the health check API probes the HTTP tracke
 - The REST API (SI-5).
 - Counters for requests by status and latency: the follow-up draft [`http-request-metrics`](../http-request-metrics/ISSUE.md), not part of this EPIC and not planned for 4.0.0. Until it is done, this data is at `DEBUG` only (decision 3).
 - The `latency_ms` field name (SI-19 of EPIC #2387, same blocks: the second one to land rebases).
-- The `ERROR` line of rule 7 of the HTTP tracker (row H3) and the probe warnings (row C4): unchanged.
+- The `ERROR` line of rule 7 of the HTTP tracker (row H3) and the probe warnings that exist today (row C4): unchanged.
 - The `503` status itself (issue #2697).
 
 ## Architectural Decisions
@@ -111,8 +113,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T3 | TODO | Health check API: levels of the request layer | Tests: no `ERROR` for a `503` during shutdown |
 | T4 | TODO | One `ERROR` line for an unclassified `5xx` | A test that forces a `5xx` in each server |
 | T5 | TODO | HTTP tracker: the reason of a refusal in the `DEBUG` response line | Tests: one refusal from each of the four places has its reason; a good request and an internal failure have none. A scrape zeroed because of its key has its own record |
-| TG | TODO | Green run and recheck | TR passes; the manual scenarios are repeated on the build of the last production change, both recorded in `manual-verification-evidence.md` |
 | T7 | TODO | Health check API: the request id in the `ERROR` line of a failed probe job | Tests: a job that panics and a job that is cancelled, each with one `ERROR` line that has the service binding and the request id (AC8) |
+| T8 | TODO | UDP probe: a `WARN` line when no reply comes in time | Test: a UDP peer that never replies leaves one `WARN` line with its address (AC9) |
+| TG | TODO | Green run and recheck | TR passes; the manual scenarios are repeated on the build of the last production change, both recorded in `manual-verification-evidence.md` |
 | T6 | TODO | Document | The entries in "Changes in 4.0.0" |
 
 ## Commit Points
@@ -125,8 +128,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T3 | Health check API: levels of the request layer | Commit after focused validation and review. |
 | T4 | One `ERROR` line for an unclassified `5xx` | Commit after focused validation and review. |
 | T5 | HTTP tracker: the reason of a refusal in the `DEBUG` response line | Commit after focused validation and review. |
-| TG | Green run and recheck | Commit the evidence. |
 | T7 | Health check API: the request id in the `ERROR` line of a failed probe job | Commit after focused validation and review. |
+| T8 | UDP probe: a `WARN` line when no reply comes in time | Commit after focused validation and review. |
+| TG | Green run and recheck | Commit the evidence. |
 | T6 | Document | Commit after focused validation and review. |
 
 For test-producing work, use the `write-unit-test` skill and complete the design review it requires after each passing test increment. Use a Conventional Commit message with the narrow affected scope, and sign every commit with GPG.
@@ -165,6 +169,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-22 18:58 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 1 of PR 3331 (da2ce7): the `ERROR` line of a failed probe job gains the request id (row C3).
 - 2026-12-23 09:13 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 3 of PR 3331 (Greptile): a poll writes one `ERROR` line for each failed probe job, not one for the request (row C3, AC8).
 - 2026-12-23 09:32 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 4 of PR 3331 (CodeRabbit): AC8 covers a cancelled probe job too and does not count the `panic` record, and the request id of row C3 has its task, T7, and its commit point.
+- 2026-12-23 16:26 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 5 of PR 3331 (da2ce7): the UDP probe gains a `WARN` line when no reply comes in time (row C4, T8, AC9), which the maintainer confirms with this draft. T7 and T8 come before the recheck TG. Rule 6 of the ADR counts per failure, so the probe jobs are no exception to it; this corrects the wording of rounds 3 and 4.
 
 ## Acceptance Criteria
 
@@ -176,6 +181,7 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - [ ] AC6: At `debug`, an HTTP scrape answered with zeroed data because it has no key or its key is rejected leaves a record that says so.
 - [ ] AC7: A request to the HTTP tracker over the handler timeout writes no record at the default threshold and, at `debug`, one record with the status `408` and the request id.
 - [ ] AC8: Each probe job that panicked or was cancelled writes exactly one `ERROR` record, with its service binding and the request id of the health check request. The `panic` record that a panic also writes is not counted. A test covers each of the two cases.
+- [ ] AC9: A UDP probe that gets no reply in time writes exactly one `WARN` record, with the address of the service.
 - [ ] `linter all` exits with code `0`
 - [ ] Relevant tests pass
 - [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
@@ -221,6 +227,7 @@ None planned. If one is needed, record its path, purpose and removal owner here 
 | AC6 | TODO | Not yet verified |
 | AC7 | TODO | Not yet verified |
 | AC8 | TODO | Not yet verified |
+| AC9 | TODO | Not yet verified |
 
 ## Risks and Trade-offs
 

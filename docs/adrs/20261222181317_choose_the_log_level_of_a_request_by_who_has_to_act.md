@@ -142,9 +142,9 @@ with the request id. A request layer does not repeat it at `ERROR`. A `5xx` or a
 code does not classify is treated as a failure of the tracker and writes one `ERROR` line too: the
 rules lower only what the code recognizes, so an unknown failure stays loud.
 
-One exception: a health check request runs one probe job for each service, and each job that panics or
-is cancelled is a failure of its own. It writes one `ERROR` line for each failed job, which names the
-service, and all of them have the request id of the poll. A job that panics also writes the `panic`
+The count is per failure, not per request or per layer. A health check request runs one probe job for
+each service, and each job that panics or is cancelled is a failure of its own: each writes its own
+`ERROR` line, with its service and the request id of the poll. A job that panics also writes the `panic`
 record of the process, as any panic does ([`docs/logging.md`](../logging.md)): that record says where
 the code failed and is not the line of the request, so this ADR does not change it.
 
@@ -230,7 +230,7 @@ at `develop` `8d788161f`.
 | C1 | Health check API: access lines | `INFO`, two | `DEBUG` | 4 |
 | C2 | Health check API: `503` during shutdown | `ERROR`, two | `DEBUG` access lines | 4, 7 |
 | C3 | Health check API: a probe job panicked or was cancelled | `ERROR`, without the request id | `ERROR`, one for each failed job, and it gains the request id | 6 |
-| C4 | A probe could not reach its service | `WARN` | unchanged | 8 |
+| C4 | A probe could not reach its service | `WARN`; no line when a UDP tracker does not reply in time | `WARN`, also when a UDP tracker does not reply in time | 8 |
 | C5 | The access lines that a health check poll causes on the servers it probes | `INFO`, two per server | `DEBUG` | 4 |
 
 **Not in the inventory:** the `Handling Packets` line of the UDP server, which writes every raw packet
