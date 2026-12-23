@@ -17,7 +17,7 @@ Source: pull-request reviews and inline review threads for https://github.com/to
 The PR author owns this tracked audit record. Reviewers, including repository review agents,
 deliver findings through GitHub and have no repository-artifact obligation.
 
-- Post-merge workflow approval: recorded 2026-12-23 09:02 UTC. Given in the session chat on 2026-12-23 at 08:56 UTC, before the merge at 09:00 UTC. The proposal was to merge as it is, fix the four nits of review 6475896249 in the first implementation pull request of #3312, and add them to this record there. The maintainer's words: "OK, I will merge". Disposition: a new follow-up branch and pull request.
+- Post-merge workflow approval: recorded 2026-12-23 09:02 UTC. Given in the session chat on 2026-12-23 at 08:56 UTC (from the log of the session, which is not in the repository), before the merge at 09:00 UTC. The proposal was to merge as it is, fix the four nits of review 6475896249 in the first implementation pull request of #3312, and add them to this record there. The maintainer's words: "OK, I will merge". Disposition: a new follow-up branch and pull request.
 
 ## Status Values
 
@@ -531,6 +531,7 @@ F29 to F32 come from the body of da2ce7's review 6475896249, submitted on 2026-1
 - 2026-12-23 08:40 UTC - Replied to review 6475896249: its four nits go to the implementation pull requests.
 - 2026-12-23 09:02 UTC - Recorded F29 to F32 and the maintainer's approval of the follow-up, after the merge.
 - 2026-12-23 09:11 UTC - Opened the follow-up pull request #3343, which holds the fixes of F29 to F32.
+- 2026-12-23 10:30 UTC - Named the source of the time of the post-merge approval, after a finding on #3343.
 
 ## Completion Rules
 
