@@ -128,11 +128,17 @@ only redirect stubs since #2866.
 A sentence was added to the description of PR 3275 by hand. The audit logs the edit at 18:19 UTC on
 2026-12-14, and review 6336985729, submitted at 18:23:56Z, still carries the failed check. The
 description kept in merge commit `4b51fb4aa` says the record "is the review audit that
-`process-pr-review` requires" and "is not part of the requirement of #3268 or #2387". One run is not
-proof, and the repository does not show which text that run read.
+`process-pr-review` requires" and "is not part of the requirement of #3268 or #2387".
 
-The check asked which requirement the file implements, and that wording answered "none". The
-proposed sentence answers with a requirement and claims the file is in scope:
+That run read the added sentence. The edit history of CodeRabbit's summary comment (read on
+2026-12-23) has a version of 18:23:53Z whose explanation repeats both statements: the file is not part
+of the requirement of either issue, and it is kept only because the workflow requires an audit for
+every pull request. It concludes that the file "therefore has no concrete connection to the linked
+issue". So the check knew the workflow reason and did not accept it. One run is not proof.
+
+The proposed sentence gives the same reason, so it can fail in the same way. It differs in two points:
+it no longer says that the file is outside the requirement of the issue, and it claims that the file is
+in scope. The trial measures whether that is enough:
 
 > The review audit `docs/pr-reviews/pr-<N>-review/PR-REVIEW.md` is in scope of this pull request: the repository's `process-pr-review` workflow requires it on every pull request with review findings, whatever issue the pull request links.
 
@@ -306,7 +312,7 @@ An agent never triggers a CodeRabbit review (ADR 20261124182709); the scenario r
 
 ## Risks and Trade-offs
 
-- The sentence may not silence the check; Option A is the accepted fallback.
+- The sentence may not silence the check, which already rejected the same reason in another wording (see "The trial on PR 3275"); Option A is the accepted fallback.
 - CodeRabbit may skip a review on the free limit, so M1 can stay inconclusive for several pull requests.
 - CodeRabbit may be replaced before the sentence proves anything; then everything T1 added to `process-pr-review` is removed, and the requirement for the future review agent is the only lasting result.
 
