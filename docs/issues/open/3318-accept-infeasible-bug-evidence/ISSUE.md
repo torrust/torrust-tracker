@@ -9,7 +9,7 @@ github-issue: 3318
 spec-path: docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md
 branch: "3318-accept-infeasible-bug-evidence-spec"
 related-pr: null
-last-updated-utc: "2026-12-23 07:21"
+last-updated-utc: "2026-12-23 08:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -196,13 +196,26 @@ Asked on 2026-12-23:
   - Question: "PR 3320: the spec still lists one change as not confirmed by you: the reproduction outcome (Reproduced / Trigger only / Infeasible) is a separate record from the row status, so a blocked recheck does not change a 'Reproduced' outcome. Do you confirm it?"
   - Answer: "Confirm": "Outcome and row status stay separate records; the spec moves this to the confirmed list."
 
+Asked later on 2026-12-23, after the third review of da2ce7:
+
+- **D13. A bug that only a seam test shows** (points 5 and 7).
+  - Question: "PR 3320: the sentence 'a reproduction that runs to the end without showing the bug is BLOCKED' has no exception for a bug that only a temporary seam test shows (issue 2345, scenario M3), which the rule elsewhere counts as Reproduced. Add the exception, and which run is the recheck then?"
+  - Answer: "Seam check is the recheck": "Add 'unless a seam test observed the wrong value (point 7)'. The real-artifact run stays 'Trigger only' and DONE with no acceptance, and the recheck is the same seam check run on the fixed code, which must show the right value."
+- **D14. A bug that appears only sometimes** (point 1).
+  - Question: "PR 3320: a bug that appears only sometimes (say 2 of 10 attempts) is 'Reproduced', and one clean run after the fix would make the recheck DONE although it proves little. What should the rule say?"
+  - Answer: "Record rates, judge likelihood": "A recheck is DONE only when its result bears on the bug and the broken artifact would not have shown it. For a bug seen in only some attempts, the evidence records how often it appeared before the fix and how many clean attempts followed; DONE when that many clean attempts would be unlikely on the broken artifact, else BLOCKED. No fixed number."
+- **D15. Evidence for a bug that never appears** (point 6).
+  - Question: "PR 3320: for the reason 'the bug did not appear and the author knows no way to make it appear', da2ce7 asks for evidence that makes the attempts convincing, and whether a recorded CI failure of the same test counts as Reproduced. What should the rule say?"
+  - Answer: "Require it; CI failure counts": "The evidence says where and how often the bug was seen before, how many attempts were made and under which conditions, and why they could have shown it; running more often or under the same load is a known way and must be tried first. A recorded CI failure of the same test on the broken code, linked in the evidence, counts as Reproduced."
+
 Changed in answer to a review finding and **not put to the maintainer as a question of its own**:
 
 - The first review round added to point 5 that a `TODO`, `IN_PROGRESS` or `FAILED` row blocks completion and that a `FAILED` row cannot be accepted. D7 and D10 rest on it, but no question asked it directly.
 - The last item of point 4 records "the result that could not be observed" where the approved draft said "the step that was not run". It follows the wording of D7.
 - Point 3 points to policy 9 of `AGENTS.md` for a decision given in a session, and says the author does not ask again before the completion commit when one acceptance named both rows.
-- The manual scenario M5 (an intermittent bug that never appears) was added for D9 and D10.
+- The manual scenario M5 (an intermittent bug that never appears) was added for D9 and D10, and M6 (a bug that appears only sometimes) for D14.
 - Point 1 says that a recheck which shows the wrong outcome on the fixed artifact is `FAILED` also after an **Infeasible** or **Trigger only** reproduction. It applies the definition of D7 to the sentence of D9, whose quoted answer names only `DONE` and `BLOCKED`.
+- The two tables of "Status of each row" and AC12 restate points 1, 5, 7 and 8 for every case. They were added on the suggestion of a review.
 
 ## Architectural Decisions
 
@@ -274,6 +287,7 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - 2026-12-22 20:13 UTC - Claude Code (Claude Fable 5.2) - Changed the rule for the review of da2ce7 on pull request #3320 (eight findings) after the maintainer answered four questions in the session; the answers and what is still unconfirmed are in "Changes after the approval of the draft". One commit per finding, from `docs(issues): [#3318] say what the recheck becomes after an infeasible reproduction` to this one.
 - 2026-12-23 07:10 UTC - Claude Code (Claude Fable 5.2) - Changed the rule for the second review of da2ce7 on pull request #3320 (seven findings) after the maintainer answered four more questions in the session (D9 to D12). "Changes after the approval of the draft" now quotes every question and the chosen answer, and lists what was not asked as a question of its own.
 - 2026-12-23 07:21 UTC - Claude Code (Claude Fable 5.2) - Point 1: an observed wrong result in the recheck is `FAILED` before `BLOCKED` applies (finding of a CodeRabbit review of pull request #3320 on the previous text).
+- 2026-12-23 08:13 UTC - Claude Code (Claude Opus 5.6) - Changed the rule for the third review of da2ce7 on pull request #3320 after the maintainer answered three more questions in the session (D13 to D15) and chose one last round of fixes before the merge. Added the two tables of row statuses, AC12 and scenario M6.
 
 ## Acceptance Criteria
 
