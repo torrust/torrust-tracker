@@ -33,7 +33,11 @@ recorded traffic, which can be decrypted later. This is why key exchange
 
 - Documentation: keep the example, add a note that the key type is the operator's choice and
   that RSA and elliptic-curve certificates are deprecated after 2030.
-- Do not recommend a specific replacement key type until there is a source for it.
+- The NSA advisory (S3) names key types for root certificates: RSA 3072 or P-384, with RSA 2048
+  only where legacy support needs it. The documentation example is not a root of a certificate
+  hierarchy: it is a self-signed certificate for local testing. So the advisory is a source for
+  the key types, not a rule for this example. The specification decides whether the note
+  recommends them.
 - Private certificate hierarchies can already use post-quantum signatures:
   [AWS Private CA issues ML-DSA certificates](https://aws.amazon.com/about-aws/whats-new/2025/11/aws-private-ca-post-quantum-digital-certificates/)
   (announced 2025-11-10), and `rustls` 0.23.47 has ML-DSA signing keys in its `aws-lc-rs`
@@ -52,10 +56,14 @@ recorded traffic, which can be decrypted later. This is why key exchange
   table 2 says NIST will deprecate all quantum-vulnerable digital signature algorithms after
   2030. The dates do not differ by security strength in this edition.
 - S1, table 3 lists ML-DSA and SLH-DSA as the post-quantum signature algorithms.
+- S3, action 3 and its footnote: root certificates of RSA 3072 bits or P-384; 2048 bits may be
+  needed for legacy support. Its appendix lists CNSA 1.0, where RSA needs at least 3072 bits and
+  ECDSA uses P-384.
 
 ## Not verified
 
-- Which key type to recommend instead of RSA-2048. **No source yet.**
+- Which key type to recommend instead of RSA-2048. S3 names RSA 3072 and P-384 for root
+  certificates; whether that advice fits a self-signed test certificate is not settled.
 - Whether any public certificate authority issues post-quantum certificates.
 - Whether the tracker's build of `rustls` loads and serves an ML-DSA certificate, and which
   clients verify one. Only the presence of the code in the `rustls` source was checked.

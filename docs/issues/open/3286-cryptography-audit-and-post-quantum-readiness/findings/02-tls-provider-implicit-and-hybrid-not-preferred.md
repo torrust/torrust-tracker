@@ -76,6 +76,10 @@ tracker authentication keys (they travel in the URL path) and REST API tokens.
    baseline itself become that test, so a dependency update that drops the hybrid group fails
    CI?
 5. Keep the classical groups enabled as a fallback. Only the preference changes.
+6. Open point: the NSA advisory (S3) also asks to remove weaker elliptic curves and deprecated
+   Diffie-Hellman groups from the key exchange preferences, and to leave no classical defaults
+   in place. The current classical defaults are X25519, P-256 and P-384. The specification
+   decides which of them stay, against idea 5; the maintainer has not decided it.
 
 ## Evidence
 
