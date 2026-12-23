@@ -187,7 +187,7 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 
 ## Acceptance Criteria
 
-- [ ] AC1: Each of A1 to A3, B1 to B6 and C1 to C5 is stated in each guidance document (`AGENTS.md`, a skill or a template) that its row or its group heading names. It is stated once in each, except B1, which also changes every passage of `create-issue` that its row lists. A supporting file, such as `.github/labels.json` for B3, gets its change but does not state the rule.
+- [ ] AC1: Each of A1 to A3, B1 to B6 and C1 to C5 is stated in the passages that its row or its group heading says to change.
 - [ ] AC2: No passage in `AGENTS.md`, in any skill under `.claude/skills/` or in the two templates contradicts one of the 14 rules. The evidence file records the search that found the skills to read.
 - [ ] AC3: The specification of #2982 records the answer to D6, with its date and where it was given.
 - [ ] AC4: The text names no person, account, machine or private document as the reason for a rule.
