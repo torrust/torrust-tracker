@@ -49,7 +49,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
 F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 6361044882, 6361139913,
 6361373677, 6361424971 and 6361632042. F8 to F16 come from the inline threads of `da2ce7`'s review
 6389155226, which requested changes. F17 to F20 come from the inline threads of
-`da2ce7`'s approving review 6467341080.
+`da2ce7`'s approving review 6467341080. F21 to F24 come from the inline threads of
+`da2ce7`'s approving review 6475440888, and F25 to F27 from the body of CodeRabbit review
+6467650217.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -73,6 +75,13 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 | F18 | review-finding:pr-3309-f18 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F19 | review-finding:pr-3309-f19 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F20 | review-finding:pr-3309-f20 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F21 | review-finding:pr-3309-f21 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F22 | review-finding:pr-3309-f22 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | OPEN |
+| F23 | review-finding:pr-3309-f23 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F24 | review-finding:pr-3309-f24 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F25 | review-finding:pr-3309-f25 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
+| F26 | review-finding:pr-3309-f26 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F27 | review-finding:pr-3309-f27 | coderabbitai[bot] | Minor | documentation | ORIGINAL | NO_ACTION | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -336,6 +345,97 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5023133969
 
+### F21 - The listed dependency versions are no longer those of the lock file
+
+- PR number: 3309
+- Source review ID: 6475440888
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5029509504
+- Concern: The evidence and the specification call the versions of the runs the versions of `Cargo.lock`, which the rebase moved.
+- Solution: Both say the versions are those of the runs, and V3 was repeated with the locked versions.
+- Current-tree verification: V3 rerun on 2026-12-23: red in 30 of 30 runs, alone and as the module; record in `evidence/red-proof-without-lock.txt`.
+- Resolution reference: docs(issues): [#3303] date the dependency versions and repeat the red proof
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F22 - The record leaves out review 6467650217
+
+- PR number: 3309
+- Source review ID: 6475440888
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5029509508
+- Concern: The two review-body points of CodeRabbit review 6467650217 had no row.
+- Solution: Added F25 to F27 for that review body and answered them in one pull request comment.
+- Current-tree verification: Read the rows F25 to F27 and the Processing Log.
+- Resolution reference: docs(pr-reviews): [#3303] record review 6475440888 of PR 3309
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F23 - The EPIC row still calls the cause likely
+
+- PR number: 3309
+- Source review ID: 6475440888
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5029509514
+- Concern: Order 14 calls the cause likely and names only tests that reload.
+- Solution: The row states the cause as known and covers a test that does not reload.
+- Current-tree verification: Read the order 14 row of the EPIC.
+- Resolution reference: docs(issues): [#3303] date the dependency versions and repeat the red proof
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F24 - V5 does not say which lock each caller holds
+
+- PR number: 3309
+- Source review ID: 6475440888
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#discussion_r5029509521
+- Concern: V5 names a lock of the dispatcher list without its kind.
+- Solution: V5 names the write lock, the shared read lock and the case without a lock.
+- Current-tree verification: Read V5 of the evidence file.
+- Resolution reference: docs(issues): [#3303] date the dependency versions and repeat the red proof
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F25 - The sub-issue link check is missing from AC1 of the EPIC
+
+- PR number: 3309
+- Source review ID: 6467650217
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#pullrequestreview-6467650217
+- Concern: AC1 of the EPIC was marked done without a link check for order 14.
+- Solution: No change in this pull request: `develop` set AC1 to TODO until #3303 is linked.
+- Current-tree verification: Read the AC1 row of the EPIC after the rebase.
+- Resolution reference: N/A
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F26 - The specification status is still planned
+
+- PR number: 3309
+- Source review ID: 6467650217
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#pullrequestreview-6467650217
+- Concern: The specification of an issue with a fix in review says `planned`.
+- Solution: Set to `in-progress`.
+- Current-tree verification: Read the frontmatter of `ISSUE.md`.
+- Resolution reference: docs(issues): [#3303] date the dependency versions and repeat the red proof
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F27 - The out-of-scope check flags the audit record
+
+- PR number: 3309
+- Source review ID: 6467650217
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3309#pullrequestreview-6467650217
+- Concern: A pre-merge check asks to remove this audit record from the pull request.
+- Solution: No change: the review process of the repository keeps the record in the pull request it audits.
+- Current-tree verification: Read the `process-pr-review` skill.
+- Resolution reference: N/A
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-15 22:06 UTC - Started audit of review 6361044882 (one finding, valid); fix committed locally before the reply.
@@ -354,6 +454,7 @@ F1 to F7 come from CodeRabbit (`coderabbitai[bot]`) inline threads of reviews 63
 - 2026-12-22 19:20 UTC - Pushed the fixes for review 6389155226, replied on the nine threads and resolved them.
 - 2026-12-22 19:54 UTC - Review 6467341080 (`da2ce7`, approved): four documentation findings, F17 to F20, all valid. The maintainer decided in this session to fix them before the merge.
 - 2026-12-22 19:58 UTC - Pushed the fixes for review 6467341080, replied on the four threads and resolved them.
+- 2026-12-23 08:58 UTC - Review 6475440888 (`da2ce7`, approved) and the body of CodeRabbit review 6467650217: F21 to F27. The maintainer decided in this session to fix the findings before the merge.
 
 ## Completion Rules
 
