@@ -285,8 +285,8 @@ are proposed here, and merging this specification accepts them:
 - The loops use the load that reproduced F2, F3 and F4 (the test binaries of three packages at the same
   time), not the workspace test run that option A of D1 names. Their length is set by the failures to
   expect (see "Regression Test Strategy").
-- If the cause of F2 and F3 cannot be shown, they stay open, because they are reproduced and D2 is only
-  about failures that are not.
+- If the cause of F2 or F3 cannot be shown by a failure of that test itself, it stays open, because it is
+  reproduced and D2 is only about failures that are not.
 - The poller keeps dropping the error of a failed login lookup, so AC4 asks F1 and F3 to show the calls
   that the fake received instead of that error. The loops read the error through a temporary edit.
 
@@ -450,20 +450,24 @@ With decision D3, T18, T3 to T11 and T19 are one work stream and one pull reques
 5. Run the same loops again, with the same patch, then remove the patch.
 
 D5 is applied to F1 in every case, because its reasons do not depend on H1. Once `Text file busy` is
-seen in any real test, D4 is applied to F1, F2 and F3, whether or not each of them failed itself. The
-outcome "The cause is not shown" below then does not apply to them.
+seen in any real test, D4 is applied to every fixture with the pattern, because the pattern then is a
+known cause of failures. That alone does not show the cause of F2 or F3: each of them needs a failure of
+its own, in a loop before the fix, whose output or recorded lookup error is `Text file busy`. F1 is not
+reproduced, so such a failure of any test that uses its fixture is enough.
 
 T13 to T16 are the second pull request. T12 is done and is committed with this specification.
 
 Two outcomes that this plan allows change the tasks of an item:
 
-- **The cause is not shown.** This outcome begins only after the loops of T3, T6 and T9 had the number
-  of rounds in the table of "Regression Test Strategy", and 20 repetitions of the test step of the
-  pre-push hook (option B of D1) followed, all without `Text file busy` in a real test and without
-  another cause. F1 then follows decision D2, option A: the infeasibility record says what was tried,
-  T18 has already delivered the clear failure report of AC4, T5 changes only the wait (D5), and the
-  item is closed. F2 and F3 are reproduced, so D2 does not cover them: T8, T11 and T19 are `BLOCKED`,
-  this issue stays open, and the maintainer decides how to go on.
+- **The cause is not shown.** This outcome is decided for each of F1, F2 and F3 on its own. It begins
+  only after the loops of T3, T6 and T9 had the number of rounds in the table of "Regression Test
+  Strategy", and 20 repetitions of the test step of the pre-push hook (option B of D1) followed, all
+  without the evidence that the paragraph above asks for and without another cause. F1 then follows
+  decision D2, option A: the infeasibility record says what was tried, T18 has already delivered the
+  clear failure report of AC4, and the item is closed. F2 and F3 are reproduced, so D2 does not cover
+  them: the task of the item (T8 or T11) is `BLOCKED`, also when D4 is already applied to its fixture,
+  this issue stays open, and the maintainer decides how to go on. If no real test showed `Text file
+  busy`, D4 is not applied: T5 then changes only the wait (D5), and T19 is `BLOCKED` too.
 - **F3 is not identified** (T2). T9, T10 and T11 are dropped and marked not applicable with the
   reason of T2, and M3 is not run.
 
@@ -516,6 +520,7 @@ GPG.
 - 2026-12-22 20:59 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the third review of `da2ce7` on PR #3332 and rebased on `develop`. `evidence/loop.sh` now counts only failed tests; in the run that checked it, F2 failed for the first time in a loop, so F2, F3 and F4 are reproduced. The length of each loop follows from its failure rate, "The cause is not shown" has a minimum effort and no longer closes F2 and F3, and M1 to M4 use one loop.
 - 2026-12-22 21:27 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the fourth review of `da2ce7` on PR #3332: the loops before the fix also run to the full length, and `evidence/loop.sh` counts a failed round only with the result line of the test harness.
 - 2026-12-23 09:17 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Rebased PR #3332 on `develop` and processed the review of `greptile-apps[bot]`: `evidence/loop.sh` keeps the full output of each failed round, and `evidence/lookup-error.patch`, a temporary edit for the loops, records the lookup error that the poller drops, without which the cause of F1 and F3 could not be shown. AC4 and T18 say what F1 and F3 report instead. No test or tool is changed yet.
+- 2026-12-23 09:20 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the review of `coderabbitai[bot]` on PR #3332: F2 and F3 each need a failure of their own to show their cause, and `evidence/start_probe.rs` accepts a relative directory. Correction to the entry of 2026-12-22 20:21 UTC: in that run another test of `clippy-allow-reasons` failed with the same kind of error, not F4. F4 itself failed in two rounds, both in the run of 18:53 UTC.
 
 ## Acceptance Criteria
 
