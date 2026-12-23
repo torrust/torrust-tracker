@@ -9,7 +9,7 @@ github-issue: 3205
 spec-path: docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md
 branch: "3205-announce-event-paused-bep-21-spec-decisions"
 related-pr: null
-last-updated-utc: "2026-12-14 14:16"
+last-updated-utc: "2026-12-22 18:58"
 semantic-links:
   skill-links:
     - create-issue
@@ -259,7 +259,7 @@ What would change the decision later, and where to record it:
 
 ### Out of Scope
 
-- The scrape `downloaders` field and any partial-seed state (option D): its own feature issue.
+- The scrape `downloaders` field and any partial-seed state (option D): its own feature issue, [issue #3329](../3329-bep-21-partial-seeds/ISSUE.md).
 - The empty `event=` value and the word `empty`
   ([http-announce-empty-event](../../closed/3187-http-announce-empty-event/ISSUE.md)).
 - The rejection counter itself ([inbound-rejection-counter](../../drafts/inbound-rejection-counter/ISSUE.md)).
@@ -322,12 +322,13 @@ Design constraints under B or C:
   `packages/udp-server/src/handlers/error.rs` already writes for it then shows the number, and so
   does the `UdpError` event. No new log line and no level change: a client can already cause one
   line per packet, and whether that line should exist at `ERROR` is issue #1166.
-- Where `paused` becomes "no event", for the BEP 21 feature issue to change. HTTP: one place, the
+- Where `paused` becomes "no event", for the BEP 21 feature issue (#3329) to change. HTTP: one place, the
   conversion in `http-core` from `Event::Paused` to the domain `None`. UDP: two places, the
   `udp-protocol` conversion above, which turns 4 into its own `None`, and then the domain mapping
-  in `peer_builder::from_request`. The feature issue must change both on UDP. How `udp-protocol`
-  represents `paused` (a new enum variant, or the raw number read in `udp-core`) is left open
-  until the BEP 21 design is decided; this issue adds no `Paused` variant to `udp-protocol`.
+  in `peer_builder::from_request`. Whether the feature issue (#3329) changes the `udp-protocol`
+  conversion too, or only the domain mapping, is its design question 9: how `udp-protocol`
+  represents `paused` (a new enum variant, or the raw number read in `udp-core`, its
+  recommendation 9A, not yet decided). This issue adds no `Paused` variant to `udp-protocol`.
 
 ## Design and Ownership Review
 
@@ -436,6 +437,8 @@ for maintainer review after the final increment, before final verification or a 
 - 2026-12-09 19:13 UTC - Claude Code (Claude Sonnet 5.5) - PR #3189 merged (merge commit `9d6287a55`) after two rebases that only repointed links to sibling specs that moved to `open/`. Created GitHub issue #3205 and moved the spec to `docs/issues/open/3205-announce-event-paused-bep-21/`. The issue Type field (Bug) could not be set by the bot account and is left to the maintainer. The decision among options A to D is still open.
 - 2026-12-14 11:37 UTC - Claude Code (Claude Fable 5.2) - Recorded the maintainer's answers of 2026-12-14 to the eight open questions: option B here and full BEP 21 as a separate feature issue; HTTP `paused` specification-allowed and UDP 4 a registered tolerance; the UDP event check moves to `udp-core`; the capture is made during implementation in containers with pinned versions; the refused event number goes in the error value with no new log line and no level change; priority `p2`. Added AC9. Found that no ADR records the rule about not logging client errors: it is issue #1166, which gets its own specification.
 - 2026-12-14 14:16 UTC - Claude Code (Claude Fable 5.2) - PR #3260, review round 1 (`coderabbitai[bot]`, three Minor findings, all valid against the code and all applied): the UDP check must read the raw wire value, because the `udp-protocol` conversion already turns every unknown number into `None`; the reply text of a refused UDP event changes to the `Invalid announce request:` form, as for `port = 0`, and no mapping is added to keep the old text; the connection id is checked before the event. The second and third correct what the spec and the session told the maintainer on question 5 ("the reply text stays"). The branch was also rebased once on `develop` to resolve a conflict on `last-updated-utc`. - [audit](../../../pr-reviews/pr-3260-review/PR-REVIEW.md)
+- 2026-12-22 18:44 UTC - Claude Code (Claude Opus 5.5) - The BEP 21 feature issue now exists: #3329. The places that called it "its own feature issue" or "the feature issue" name it (pull request #3330, on a suggestion by da2ce7). - [issue #3329](https://github.com/torrust/torrust-tracker/issues/3329)
+- 2026-12-22 18:58 UTC - Claude Code (Claude Opus 5.5) - Correction of the previous entry's change (pull request #3330, review by CodeRabbit): the note on where `paused` becomes "no event" no longer says that #3329 must change both UDP places; whether it changes the `udp-protocol` conversion is its design question 9, still open. - [issue #3329](https://github.com/torrust/torrust-tracker/issues/3329)
 
 ## Acceptance Criteria
 
@@ -503,7 +506,7 @@ Python's standard library builds the packet with no build step. The maintained c
 - **Accepting `paused` without `downloaders` is half of BEP 21.** A reader may take it as support
   for the extension. Mitigation: the docs say the event is accepted as a regular announce and that
   the scrape extension is not implemented. The maintainer decided on 2026-12-14 that the rest of
-  BEP 21 follows in its own feature issue.
+  BEP 21 follows in its own feature issue, #3329.
 - **The UDP number 4 is a convention of one client.** If a future BEP assigns another number, the
   tolerance is wrong. Mitigation: the register row's "reconsider when".
 - **A peer that sends `paused` never sends `started` or `completed`.** Any statistic or logic keyed

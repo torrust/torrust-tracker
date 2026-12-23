@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: feature
-status: draft
+status: planned
 priority: p2
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/bep-21-partial-seeds/ISSUE.md
-branch: "bep-21-partial-seeds-spec"
+github-issue: 3329
+spec-path: docs/issues/open/3329-bep-21-partial-seeds/ISSUE.md
+branch: "3329-bep-21-partial-seeds-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 14:02"
+last-updated-utc: "2026-12-22 18:44"
 semantic-links:
   skill-links:
     - create-issue
@@ -17,7 +17,7 @@ semantic-links:
   related-artifacts:
     - .claude/skills/create-issue/SKILL.md
     - .claude/skills/research-external-evidence/SKILL.md
-    - docs/issues/drafts/bep-21-partial-seeds/external-evidence.md
+    - docs/issues/open/3329-bep-21-partial-seeds/external-evidence.md
     - docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md
     - docs/issues/open/3205-announce-event-paused-bep-21/external-evidence.md
     - docs/issues/open/3290-registry-peerless-removal-loses-announced-peer/ISSUE.md
@@ -43,7 +43,7 @@ semantic-links:
 
 <!-- cspell:ignore downloaders downloadersi arvidn opentracker chihaya tcpdump -->
 
-# Issue #[To be assigned] - Implement BEP 21: record partial seeds and return `downloaders` in the scrape reply
+# Issue #3329 - Implement BEP 21: record partial seeds and return `downloaders` in the scrape reply
 
 ## Goal
 
@@ -74,7 +74,7 @@ reader takes that as five peers that want data. Nobody in that swarm wants data.
 
 On 2026-12-14 the maintainer decided that the tracker is to implement BEP 21, and split the work in
 two (recorded in the
-[specification of issue #3205](../../open/3205-announce-event-paused-bep-21/ISSUE.md); the
+[specification of issue #3205](../3205-announce-event-paused-bep-21/ISSUE.md); the
 pull request that records the decision is #3260):
 
 | Part | Issue | What it does |
@@ -93,7 +93,7 @@ domain. The wire-level values #3205 accepts (`Event::Paused` in `http-protocol`,
 ### What BEP 21 says
 
 Quotes and sources are in the
-[evidence of issue #3205](../../open/3205-announce-event-paused-bep-21/external-evidence.md) and in
+[evidence of issue #3205](../3205-announce-event-paused-bep-21/external-evidence.md) and in
 this issue's [external-evidence.md](external-evidence.md).
 
 - Status **Draft**. Created 2008-05-08, last modified 2016-07-21.
@@ -409,7 +409,7 @@ What would change these decisions later, and where to record it:
   reading of `downloaders`.
 - Persisting peers or partial-seed counts.
 - The rejection and tolerance counters
-  ([inbound-rejection-counter](../inbound-rejection-counter/ISSUE.md)).
+  ([inbound-rejection-counter](../../drafts/inbound-rejection-counter/ISSUE.md)).
 
 ## Architectural Decisions
 
@@ -446,7 +446,7 @@ Design constraints, under the recommended options:
   one is needed, it follows
   [Events Are Objective Facts](../../../adrs/20260727000000_events_are_objective_facts.md).
 - The gauge must not stay too high when a swarm is removed. This is a confirmed bug of today's
-  code, issue #3290 ([specification](../../open/3290-registry-peerless-removal-loses-announced-peer/ISSUE.md)), reproduced there with tests at the registry boundary:
+  code, issue #3290 ([specification](../3290-registry-peerless-removal-loses-announced-peer/ISSUE.md)), reproduced there with tests at the registry boundary:
   `Registry::remove_peerless_torrents` and an announce do not exclude each other. The announce
   only has to take the swarm's entry from the map before the cleanup removes it; it can add its
   peer before or after the removal. It then sends `PeerAdded` for a peer that is dropped with the
@@ -548,10 +548,10 @@ the push and the pull request. The earlier local commits stay as they are.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/bep-21-partial-seeds/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
-- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [x] Folder-style spec drafted in `docs/issues/drafts/bep-21-partial-seeds/ISSUE.md`, now `docs/issues/open/3329-bep-21-partial-seeds/ISSUE.md`
+- [x] Spec reviewed and approved by user/maintainer (#3267 ACKed and merged 2026-12-22; the nine design questions stay open)
+- [x] GitHub issue created and issue number added to this spec
+- [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -568,7 +568,7 @@ the push and the pull request. The earlier local commits stay as they are.
 - 2026-12-14 14:19 UTC - Claude Code (Claude Fable 5.2) - Review round 1 of the spec pull request (CodeRabbit, four findings): T3 names the exhaustive matches it must update and checks the whole workspace; the capture setup says how the announces are observed (debug level and a packet capture); the commit points say where the maintainer review comes; the possible stale gauge after a swarm removal is recorded as a constraint, a risk and an unverified point, and T9 tests it first. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 - 2026-12-14 14:23 UTC - Claude Code (Claude Fable 5.2) - Added design question 9 after a note from the session of issue #3205: over UDP `paused` becomes no event in two places, the `udp-protocol` conversion and `peer_builder::from_request`. Checked against `packages/udp-protocol/src/announce.rs` and `packages/udp-core/src/peer_builder.rs` on `develop` at `a28fcedd8`. The background, the design constraints and T5 now say so.
 - 2026-12-14 14:29 UTC - Claude Code (Claude Fable 5.2) - Review round 2 (CodeRabbit, one re-raised finding): the final increment of each pull request is committed only after the maintainer review. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
-- 2026-12-15 12:41 UTC - Claude Code (Claude Fable 5.2) - Update to the 14:19 entry: the swarm-removal ordering is no longer a possible bug. Issue #3290 confirmed and reproduced it; the constraint, the risk, T9 and the unverified list now say so, and T9 depends on its fix. Recorded the maintainer's decision that the feature is included in 4.0.0 without `#[non_exhaustive]`. - [issue #3290](../../open/3290-registry-peerless-removal-loses-announced-peer/ISSUE.md)
+- 2026-12-15 12:41 UTC - Claude Code (Claude Fable 5.2) - Update to the 14:19 entry: the swarm-removal ordering is no longer a possible bug. Issue #3290 confirmed and reproduced it; the constraint, the risk, T9 and the unverified list now say so, and T9 depends on its fix. Recorded the maintainer's decision that the feature is included in 4.0.0 without `#[non_exhaustive]`. - [issue #3290](../3290-registry-peerless-removal-loses-announced-peer/ISSUE.md)
 - 2026-12-15 12:54 UTC - Claude Code (Claude Fable 5.2) - Review round 3 of the spec pull request (CodeRabbit, three findings): the event-loss limit of the gauge is a design constraint, a risk and an open question; M4 needs Transmission 4.1.0 or later; the audit record has a dated note on its first finding. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 - 2026-12-15 15:31 UTC - Claude Code (Claude Opus 5.5) - Recorded the maintainer's decision on lost statistics events: the limit is accepted for gauges too, so the open question of review round 3 is closed; the constraint and the risk say so. The decision existed since 2025-05-05 only as a comment in issue #1449; a separate session records it in an ADR. - [issue #1449](https://github.com/torrust/torrust-tracker/issues/1449#issuecomment-2851485982)
 - 2026-12-17 09:43 UTC - Claude Code (Claude Opus 5.5) - Review by da2ce7 of the spec pull request (approved, with minor findings): the project's own strict scrape reader is named as an exception; the counter and the gauge need a comparison outside the role check; T4 checks the whole workspace; T5 changes two expectations of #3205; the client output moves from T10 to T6; the REST fields have a default; M6 reads the gauge, and T12 no longer depends on T9. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
@@ -577,6 +577,8 @@ the push and the pull request. The earlier local commits stay as they are.
 - 2026-12-22 16:14 UTC - Claude Code (Claude Opus 5.5) - Review round 6 of the spec pull request (da2ce7, approved with minor findings): T9 is a pull request of its own, so only the close-out waits for issue #3290; the release-note line names the 3.0.0 `http_tracker_client` and `tracker_checker` and is kept in the client README until the release; M1 names the probe's fixed port 6882 and info hash. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 - 2026-12-22 16:45 UTC - Claude Code (Claude Opus 5.5) - Review round 7 of the spec pull request (CodeRabbit): T9 depends on T5, which scenario M6 needs; the release-note line names the client built from the tracker's 4.0.0 tag, since the client package has its own version. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
 - 2026-12-22 17:21 UTC - Claude Code (Claude Opus 5.5) - Review round 8 of the spec pull request (da2ce7, approved with minor findings): T12 runs scenario M1 as well; the risk of issue #3290 says a late fix delays 4.0.0 only if the release is held for the gauge, which is the maintainer's choice. - [audit](../../../pr-reviews/pr-3267-review/PR-REVIEW.md)
+- 2026-12-22 18:03 UTC - Claude Code (Claude Opus 5.5) - The spec pull request #3267 was merged into `develop` after eight review rounds. GitHub issue #3329 was created with Type Feature, and the folder moved from `docs/issues/drafts/bep-21-partial-seeds/` to `docs/issues/open/3329-bep-21-partial-seeds/`. The nine design questions are still open. - [issue #3329](https://github.com/torrust/torrust-tracker/issues/3329)
+- 2026-12-22 18:44 UTC - Claude Code (Claude Opus 5.5) - Review round 1 of the spec-move pull request #3330 (da2ce7, approved): the approval checkpoint names its source and says the nine design questions stay open; the evidence file has a new update time; the spec of #3205 names this issue. - [audit](../../../pr-reviews/pr-3330-review/PR-REVIEW.md)
 
 ## Acceptance Criteria
 
