@@ -6,7 +6,7 @@ epic: null
 github-issue: 2003
 spec-path: docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-22 20:15"
+last-updated-utc: "2026-12-23 07:05"
 semantic-links:
   skill-links:
     - create-issue
@@ -223,7 +223,7 @@ Rows 27 to 36 were filed as GitHub issues on 2026-11-19 without a specification,
 
 Row 37 (#3263) was added on 2026-12-14. Unlike rows 27 to 36, the maintainer reviewed its specification: he answered its open questions and merged it in PR #3253. Its implementation starts when he says so.
 
-Row 38 (#3312) was added on 2026-12-16. The maintainer reviewed and approved its specification the same day.
+Row 38 (#3312) was added on 2026-12-16. The maintainer reviewed and approved its specification the same day, and approved the later changes to its rules during the review of PR #3313; the Background section of the specification records both.
 
 Issue #2982 (a review-round tool) was filed on 2026-11-19 under the child EPIC #2278 and is order 12 of that EPIC's table.
 
@@ -517,6 +517,7 @@ For each completed subissue in this EPIC, the default completion policy is:
 - 2026-12-16 12:28 UTC - AI assistant (Claude Code, Claude Opus 5.5, issue #3312 session) - Added row 38 for #3312 (record working rules that only agent notes hold in the repository guidance), `TODO`. The maintainer approved its specification, with this EPIC as its parent, on 2026-12-16 in the session chat.
 - 2026-12-22 19:03 UTC - AI assistant (Claude Code, Claude Fable 5.2) - Changed the entry of the draft `docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md` under Drafts Awaiting Issues: it now waits for eight decisions (D1 to D8); D8 asks whether the work may go ahead of the architecture decision of this EPIC, for the pre-commit step and for the CI step. Changed after da2ce7's reviews of PR #3277.
 - 2026-12-22 20:15 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - Row 38 (#3312) also names two security skills and its Coordination section. Wrote out the date on which #2982 was filed, because "the same day" pointed to the paragraph about row 38. Changed after da2ce7's review of PR #3313.
+- 2026-12-23 07:05 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - The note on row 38 (#3312) says that the maintainer also approved the changes made to its rules after 2026-12-16, and where that is recorded.
 
 ## Acceptance Criteria
 

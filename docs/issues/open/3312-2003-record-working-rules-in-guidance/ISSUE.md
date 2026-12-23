@@ -9,7 +9,7 @@ github-issue: 3312
 spec-path: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
 branch: "3312-record-working-rules-in-guidance-spec"
 related-pr: 3313
-last-updated-utc: "2026-12-22 20:15"
+last-updated-utc: "2026-12-23 07:05"
 semantic-links:
   skill-links:
     - create-issue
@@ -57,7 +57,7 @@ Write 14 working rules into the document that owns each of them, so that every c
 
 AI agents keep notes outside Git about how to work on this repository. `AGENTS.md` policy 7 says that such state is not a source of truth. On 2026-12-16 the notes of one agent product (Claude Code) on one workstation were compared with `develop` at `80e90485c`. Most of them repeated guidance that the repository already has, or were out of date. The 14 rules below are still valid, and the repository does not state them, states them only in part, or says something different.
 
-The maintainer approved the list of 14 rules and their target documents on 2026-12-16, in the session chat. He approved this specification, with the proposed wording, later that day (12:28 UTC) in the same session. That approval does not cover the changes made after it, which answer review findings on #3313: the branch form and the pull request body in B2, and the changes of 2026-12-22 in the progress log. He has not decided on them separately; his review of #3313 covers them.
+The maintainer approved the list of 14 rules and their target documents on 2026-12-16, in the session chat. He approved this specification, with the proposed wording, later that day (12:28 UTC) in the same session. That approval does not cover the changes made after it, which answer review findings on #3313: the branch form and the pull request body in B2, and the changes that the progress log lists from 2026-12-22 on. He approved those later changes, to B1, B2, B3, B4, B6 and C4, in the session chat; the approval was recorded on 2026-12-23 07:05 UTC. The other changes made after review correct facts, references and the acceptance and verification text, and change no rule.
 
 The draft `2003-mine-ai-agent-memories` does the same work for two other stores of notes (GitHub Copilot Memory and VS Code Copilot Chat) and leaves other agent products to a follow-up. This issue is that follow-up for one store. It does not change that draft.
 
@@ -182,6 +182,7 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - 2026-12-16 12:32 UTC - AI assistant (Claude Code, Claude Opus 5.5) - Opened the spec-only pull request #3313. Second result for T2: the maintainer set the type `Task` on #3312 with `PATCH repos/torrust/torrust-tracker/issues/3312` and `type=Task`, so the same field works for an account with maintainer rights. He also linked #3312 to #2003 as a sub-issue.
 - 2026-12-16 12:44 UTC - AI assistant (Claude Code, Claude Opus 5.5) - B2 now defines the branch name and the issue reference of a pull request for a draft without an issue, after a review finding on #3313. The form follows recent pull requests of that kind (#3148, #3277, #3305, #3306).
 - 2026-12-22 20:15 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Rebased on `develop` at `c746546b4` and changed the specification after da2ce7's review of #3313. B1: who decides the exception, and which later changes need a spec-only pull request. B2: the branch form is now `chore/{epic-issue-number}-{short-description}-spec`, which replaces the form of the entry above. B3: two security skills added; the security, priority and `EPIC` labels stay. B4: the present sentence is amended, and the place of a follow-up is named. B6: an entry about an event takes the time of the event. C4: the check moves to step 6, before the push. A1: cites the decision of 2026-11-23. AC2, M2 and Coordination are wider. Third result for T2: the organization offers the types `Task`, `Bug` and `Feature`, read with the GraphQL field `issueTypes`.
+- 2026-12-23 07:05 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The maintainer approved the changes made after 2026-12-16 to B1, B2, B3, B4, B6 and C4 in the session chat, by choosing "Approve all" for a list of them. The list included the changes that follow da2ce7's second review of #3313: B3 adds the `EPIC` label to `.github/labels.json`; B6 gives a decision taken in a session the time of `date -u`, and an event the time that Git, the command output or GitHub gives. Also after that review: the "Today" cells of B6 and C3 corrected, a draft added to Coordination, and AC1 and M1 reworded.
 
 ## Acceptance Criteria
 
