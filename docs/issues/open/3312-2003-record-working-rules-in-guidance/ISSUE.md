@@ -8,8 +8,8 @@ epic: 2003
 github-issue: 3312
 spec-path: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
 branch: "3312-working-rules-issue-skills"
-related-pr: 3343
-last-updated-utc: "2026-12-23 21:11"
+related-pr: 3349
+last-updated-utc: "2026-12-23 21:14"
 semantic-links:
   skill-links:
     - create-issue
@@ -199,6 +199,7 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - 2026-12-23 16:46 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Pull request #3300 added "Choose the right option before the fast one" to the Collaboration Principles of `AGENTS.md` on 2026-12-23 at 10:39 UTC. The maintainer decided in the session chat (16:46 UTC, after da2ce7's review 6478149223 of #3343) that this principle stays as it is, and that policy 11 points to it and keeps only what it adds. He also approved that A1 asks the maintainer only when a known bug concerns the files. Rebased the branch onto `develop` at `e0535df38`.
 - 2026-12-23 18:20 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Correction of the entry of 16:46 UTC: the rebase put the branch on `develop` at `a6c2f4374` (the merge of #3338), not at `e0535df38` (the merge of #3300). The evidence file named the same wrong commit and is corrected. `git diff --quiet e0535df38 a6c2f4374` on `AGENTS.md`, `.claude/skills`, `.claude/agents`, `docs/templates` and `docs/agents` exits 0, so the recorded searches still hold.
 - 2026-12-23 21:11 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Pull request #3343 (group A) was merged on 2026-12-23 at 21:03 UTC. T2: only an account with push access can set the type or the labels of an issue, and GitHub drops them without an error otherwise; the evidence file has the details. T3: implemented B1 to B6. `docs/issues/drafts/README.md` also names the case of B2, which no row lists. M1 is done for group B.
+- 2026-12-23 21:14 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Opened pull request #3349 for group B, the second of the three implementation pull requests.
 
 ## Acceptance Criteria
 

@@ -6,7 +6,7 @@ epic: null
 github-issue: 2003
 spec-path: docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-23 09:05"
+last-updated-utc: "2026-12-23 21:14"
 semantic-links:
   skill-links:
     - create-issue
@@ -521,6 +521,7 @@ For each completed subissue in this EPIC, the default completion policy is:
 - 2026-12-23 07:05 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - The note on row 38 (#3312) says that the maintainer also approved the changes made to its rules after 2026-12-16, and where that is recorded.
 - 2026-12-23 08:11 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - Row 38 (#3312) names every file its plan edits, and its note says that the later changes were approved in the session chat on 2026-12-23. That approval also covers the changes made on 2026-12-16 after 12:28 UTC, which the entry of 07:05 UTC left out.
 - 2026-12-23 09:05 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - Marked row 38 (#3312) IN_PROGRESS: its specification was merged in PR #3313, and the first of its three implementation pull requests adds policies 10 and 11 to `AGENTS.md`.
+- 2026-12-23 21:14 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - Row 38 (#3312) stays IN_PROGRESS: pull request #3343 (group A) was merged on 2026-12-23, and #3349 (group B) is open.
 
 ## Acceptance Criteria
 
