@@ -201,6 +201,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-23 21:00 UTC - Claude Code (Claude Opus 5.6) - Correction to the entry of 17:53: the script did not change
   after the merge. The change was made and run on 2026-12-22, before the merge, which did not
   include it, and was brought in by pull request #3344.
+- 2026-12-23 21:01 UTC - Claude Code (Claude Opus 5.6) - Correction to the entry of 16:36: the Acceptance Verification
+  table has the evidence of AC1 to AC3 only. The evidence of the other criteria is in this progress
+  log and in [manual-verification-evidence.md](manual-verification-evidence.md).
 
 ## Acceptance Criteria
 
