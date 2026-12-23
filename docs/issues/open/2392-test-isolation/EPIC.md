@@ -6,7 +6,7 @@ epic: null
 github-issue: 2392
 spec-path: docs/issues/open/2392-test-isolation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-23 07:05"
+last-updated-utc: "2026-12-23 08:56"
 semantic-links:
   skill-links:
     - create-issue
@@ -122,7 +122,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | 11 | #2943 - Keep `figment::Jail` tests from changing the environment other tests see | `docs/issues/open/2943-2392-figment-jail-process-environment/ISSUE.md` | TODO | Bug, found by #2907. The `Jail` tests of `packages/configuration` clear and set the process environment and change the current directory while tests of the same binary that do not use `Jail` run. The order 2 audit classified this resource (G2) as isolated; this issue corrects that row and rechecks G1. The maintainer chooses the design in its T2. Independent of the other orders. |
 | 12 | #3171 - Fix the flaky UDP listener release test | `docs/issues/closed/3171-2392-flaky-udp-listener-release-test/ISSUE.md` | DONE | Bug. `app::tests::it_should_release_udp_listener_before_returning_from_start_after_setup_when_later_http_startup_fails` failed 7 of 300 whole-binary runs with `AddrInUse`, never alone. T1 supports, without a direct observation, that a child process of a concurrent `tracker_checker` test holds an inherited copy of the socket for a moment. Fixed in PR 3289: an abandoned startup now returns and logs how its started components stopped, and three tests assert those outcomes instead of rebinding the port. Independent of the other orders. |
 | 13 | #2986 - Replace the fixed listener-start sleep in the tracker-core `TestEnv` | `docs/issues/closed/2986-2392-replace-testenv-listener-start-sleep/ISSUE.md` | DONE | Task. Removes the 100 ms sleep in `TestEnv::run_jobs`: the listeners subscribe before they are spawned, so buffered events reach them. Proved by a test that publishes right after `started()` and by repeated runs. Linked as a subissue by the maintainer on 2026-12-11. |
-| 14 | #3303 - Fix the flaky `bootstrap::logging` debug-record test | `docs/issues/open/3303-flaky-logging-debug-record-test/ISSUE.md` | IN_PROGRESS | Bug, found by the repeated runs of order 12. `bootstrap::logging::tests::it_should_write_the_debug_records_when_the_configuration_asks_for_them` failed 2 of 1000 runs of the lib test binary built with `--workspace --all-features`. The likely cause is process-global state (rule 5): `tracing` keeps one maximum level per process, and tests that run in parallel each reload it. The order 2 audit (G3) covers the global subscriber and the captured-log buffer, not this level. Gates AC2. PR 3309 makes the tests that install a subscriber run one at a time. Independent of the other orders. |
+| 14 | #3303 - Fix the flaky `bootstrap::logging` debug-record test | `docs/issues/open/3303-flaky-logging-debug-record-test/ISSUE.md` | IN_PROGRESS | Bug, found by the repeated runs of order 12. `bootstrap::logging::tests::it_should_write_the_debug_records_when_the_configuration_asks_for_them` failed 2 of 1000 runs of the lib test binary built with `--workspace --all-features`. The cause is process-global state (rule 5): `tracing` keeps one maximum level per process, and a test that reloads its level can leave a stale one for another test. The order 2 audit (G3) covers the global subscriber and the captured-log buffer, not this level. Gates AC2. PR 3309 makes the tests that install a subscriber run one at a time. Independent of the other orders. |
 
 ## Delivery Strategy
 
@@ -385,6 +385,7 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 - 2026-12-22 19:52 UTC - Claude Code (Claude Opus 5.5) - CodeRabbit review of PR #3307: the Phase 4 outcome now says that the #3171 lesson covers only tests that rebind an address, and that a test of a contract that holds before a call returns asserts that contract, as the #3171 tests do.
 - 2026-12-22 20:23 UTC - Claude Code (Claude Opus 5.5) - Third review of PR #3307 by da2ce7. The #3171 lesson in Phase 4 now also covers tests that expect a released address to be dead, and names what the #3171 tests prove (the `Cancelled` outcome). The order 14 paragraph lists its runs as examples and adds the `cargo llvm-cov` run of `generate_coverage_pr.yaml`; the entry of 19:37 UTC said it listed every run.
 - 2026-12-23 07:05 UTC - Claude Code (Claude Sonnet 5.6) - Order 14 (#3303) is IN_PROGRESS: PR 3309 takes one lock in every test of the lib test binary that installs a subscriber.
+- 2026-12-23 08:56 UTC - Claude Code (Claude Sonnet 5.6) - Order 14 row: the cause is stated as known, and covers a test that does not reload (review of PR 3309).
 
 ## Acceptance Criteria
 

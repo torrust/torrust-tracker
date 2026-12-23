@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: bug
-status: planned
+status: in-progress
 priority: p2
 epic: 2392
 github-issue: 3303
 spec-path: docs/issues/open/3303-flaky-logging-debug-record-test/ISSUE.md
 branch: "3303-flaky-logging-debug-record-test-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 19:52"
+last-updated-utc: "2026-12-23 08:56"
 semantic-links:
   skill-links:
     - create-issue
@@ -76,7 +76,7 @@ exposure (it also depends on the global maximum level).
 ### Reproduction status (see `manual-verification-evidence.md`)
 
 - **Reproduced in isolation (V1):** a stand-alone program with the same dependency versions
-  (`tracing` 0.1.44, `tracing-subscriber` 0.3.23, `tracing-core` 0.1.36, the versions of `Cargo.lock`), 16 threads, each building a
+  (`tracing` 0.1.44, `tracing-subscriber` 0.3.23, `tracing-core` 0.1.36, the versions in `Cargo.lock` on 2026-12-15), 16 threads, each building a
   subscriber with a reload layer and a capturing writer, half of them reloading to `off` or `error`
   first, all then reloading to `debug`, missed the debug record 36 and 29 times in two runs of 320 000 attempts, and
   in every miss the global maximum level read just before the call was below `debug`. The same program
@@ -206,6 +206,9 @@ Sign every commit with GPG; Conventional Commit messages with the `logging` scop
 - 2026-12-22 19:52 UTC - Claude Code (Claude Sonnet 5.6) - Second review of PR 3309 (approved, four
   documentation findings): stated which case each proof covers, corrected the explanation in V1,
   dated the runs and named the current place of the lock. - `manual-verification-evidence.md`
+- 2026-12-23 08:56 UTC - Claude Code (Claude Sonnet 5.6) - After the rebase onto a
+  newer `develop`, repeated V3 with the dependency versions now locked: red in 30 of 30 runs, alone
+  and as the module. Status set to `in-progress`. - `manual-verification-evidence.md`
 
 ## Acceptance Criteria
 
