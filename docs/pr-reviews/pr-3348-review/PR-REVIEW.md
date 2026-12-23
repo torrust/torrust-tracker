@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 comes from the inline thread of review 6484978369 by `greptile-apps[bot]`, whose body is empty. F2 comes from the inline thread of review 6485414423 by `da2ce7`, an approval at the head it reviewed, and F3 to F6 from its body. Review 6484952507 by `claude[bot]` only says that automated review is disabled for a pull request from a fork, and the comment of `coderabbitai[bot]` only says that its review limit was reached; neither has a finding.
+F1 comes from the inline thread of review 6484978369 by `greptile-apps[bot]`, whose body is empty. F2 comes from the inline thread of review 6485414423 by `da2ce7`, an approval at the head it reviewed, and F3 to F6 from its body. Review 6484952507 by `claude[bot]` only says that automated review is disabled for a pull request from a fork, and the comment of `coderabbitai[bot]` only says that its review limit was reached; neither has a finding. F7 comes from the body of review 6485587415 by `coderabbitai[bot]`, which names one location in this record and has no resolvable thread of its own.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -56,6 +56,7 @@ F1 comes from the inline thread of review 6484978369 by `greptile-apps[bot]`, wh
 | F4 | review-finding:pr-3348-f4 | da2ce7 | Nit | other | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F5 | review-finding:pr-3348-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F6 | review-finding:pr-3348-f6 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F7 | review-finding:pr-3348-f7 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -107,7 +108,7 @@ F1 comes from the inline thread of review 6484978369 by `greptile-apps[bot]`, wh
 - Concern: The thread of `greptile-apps[bot]` was resolved without a reply, and this pull request had no review record.
 - Solution: Replied on the thread, which its reviewer had resolved, and created this record.
 - Current-tree verification: Read this record and the reply on the thread of F1.
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3348#issuecomment-8005555134
+- Resolution reference: docs(pr-reviews): audit the first review round of PR 3348; https://github.com/torrust/torrust-tracker/pull/3348#issuecomment-8005555134
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3348#issuecomment-8005555134
 
@@ -133,9 +134,22 @@ F1 comes from the inline thread of review 6484978369 by `greptile-apps[bot]`, wh
 - Concern: F35 to F38 named this pull request as their follow-up, but it settles none of them, and T3 did not say that their rows then get a final disposition.
 - Solution: The follow-up field of the four entries is `N/A`, and T3 says that the pull request which settles a point gives its row the final disposition.
 - Current-tree verification: Read the detail entries F35 to F38 of `docs/pr-reviews/pr-3324-review/PR-REVIEW.md` and the T3 row of the SI-2 specification.
-- Resolution reference: docs(issues): say who closes the late review rows of PR 3324
+- Resolution reference: docs(pr-reviews): correct two fields of the late findings of PR 3324; docs(issues): say who closes the late review rows of PR 3324
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3348#issuecomment-8005555134
+
+### F7 - F4 and F6 do not cite every commit that fixed them
+
+- PR number: 3348
+- Source review ID: 6485587415
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3348#pullrequestreview-6485587415
+- Concern: F4 cited only the conversation reply, although creating this record is a repository change. F6 cited the commit on T3 and left out the one that removed the four follow-up URLs.
+- Solution: F4 cites the commit that created this record together with the reply, and F6 cites both commits.
+- Current-tree verification: Read the Resolution reference fields of F4 and F6 in this record.
+- Resolution reference: docs(pr-reviews): cite every fixing commit in the audit of PR 3348
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3348#issuecomment-8005829047
 
 ## Processing Log
 
@@ -144,6 +158,7 @@ F1 comes from the inline thread of review 6484978369 by `greptile-apps[bot]`, wh
 - 2026-12-23 19:16 UTC - Pushed the fixes. The push makes the `ACK` comment of da2ce7 on the previous head stale.
 - 2026-12-23 19:16 UTC - Edited the description for F5, replied to F1 and F2 on their threads, and resolved the thread of F2. The thread of F1 was already resolved by its reviewer.
 - 2026-12-23 19:16 UTC - Replied to F3 to F6 in the pull request conversation and created this record for F4.
+- 2026-12-23 19:25 UTC - Replied to F7 in the pull request conversation and fixed it in this record. F4 could not cite its own commit before that commit existed.
 
 ## Completion Rules
 
