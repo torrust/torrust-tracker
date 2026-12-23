@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review has no inline thread. F2 to F4 come from the inline threads of review 6464660364 by `da2ce7`, an approval at the head it reviewed. Its body has one more suggestion, for after the merge: point the issue bodies to the specifications in `open/`. It asks for no change in this pull request. F5 comes from the inline thread of review 6465288664 by `coderabbitai[bot]`, and F6 and F7 from its body. F8 comes from the inline thread of review 6465530089 by `coderabbitai[bot]`, and F9 and F10 from its body. F8 and F10 correct the rule added for F5. F11 to F15 come from the inline threads of review 6466304061 by `da2ce7`, an approval at the head it reviewed, and F16 and F17 from its body. F18 and F19 come from the inline threads of review 6466612971 by `coderabbitai[bot]`, and F20 from its body. F21 to F23 come from the inline threads of review 6467127364 by `da2ce7`, an approval at the head it reviewed; its body has no separate request.
+F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review has no inline thread. F2 to F4 come from the inline threads of review 6464660364 by `da2ce7`, an approval at the head it reviewed. Its body has one more suggestion, for after the merge: point the issue bodies to the specifications in `open/`. It asks for no change in this pull request. F5 comes from the inline thread of review 6465288664 by `coderabbitai[bot]`, and F6 and F7 from its body. F8 comes from the inline thread of review 6465530089 by `coderabbitai[bot]`, and F9 and F10 from its body. F8 and F10 correct the rule added for F5. F11 to F15 come from the inline threads of review 6466304061 by `da2ce7`, an approval at the head it reviewed, and F16 and F17 from its body. F18 and F19 come from the inline threads of review 6466612971 by `coderabbitai[bot]`, and F20 from its body. F21 to F23 come from the inline threads of review 6467127364 by `da2ce7`, an approval at the head it reviewed; its body has no separate request. F24 to F26 come from the inline threads of review 6468016440 by `da2ce7`, also an approval; its body has no separate request.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -73,6 +73,9 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 | F21 | review-finding:pr-3324-f21 | da2ce7 | Minor | correctness | RE_RAISE_OF:F20 | FIXED | RESOLVED |
 | F22 | review-finding:pr-3324-f22 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
 | F23 | review-finding:pr-3324-f23 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F24 | review-finding:pr-3324-f24 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F25 | review-finding:pr-3324-f25 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F26 | review-finding:pr-3324-f26 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -375,6 +378,45 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5023248250
 
+### F24 - The procedure does not say that publication waits for the reporter
+
+- PR number: 3324
+- Source review ID: 6468016440
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5023556467
+- Concern: "Before publishing" can be read as the advisory, while the fallback makes the finding public when the pull request opens. Nothing says that the maintainer waits for the answer or the end of the named time, what silence means, or that the reporter hears the answer to an objection.
+- Solution: Asked the maintainer, who decided on 2026-12-23 in the authoring session: the reporter is told through their preferred channel before anything becomes public, the pull request of the fallback included; nothing becomes public until the reporter answers or the named time ends; silence after that time counts as no objection; and the reporter is told the answer.
+- Current-tree verification: Read the paragraph on how the reporter objects in the SI-2 specification.
+- Resolution reference: docs(issues): say what waits for the reporter's answer in SI-2
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5029050419
+
+### F25 - The plan does not say what the confidentiality boundary asks after a release
+
+- PR number: 3324
+- Source review ID: 6468016440
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5023556481
+- Concern: The boundary asks for the reporter's agreement to every disclosure. The decision dropped it only for an exploitable finding that becomes public before a release, so the usual path would keep it and the exceptional one would not.
+- Solution: Asked the maintainer, who decided on 2026-12-23 in the authoring session: an advisory published after a release does not need the reporter's agreement either, for the same reports, and the reporter is told the date beforehand where practical. T3 rewrites the boundary this way and brings the step on release and disclosure in line with it. AC8 covers it.
+- Current-tree verification: Read the paragraph on the reporter's part after a release, the T3 row and AC8 in the SI-2 specification, and the step on release and disclosure of `docs/security/vulnerability-remediation.md`.
+- Resolution reference: docs(issues): say what the boundary asks after a release in SI-2
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5029050643
+
+### F26 - "Received" has no recorded moment
+
+- PR number: 3324
+- Source review ID: 6468016440
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5023556493
+- Concern: A report can be sent, received and acknowledged on different days, so the report's side of the rule had no date that anyone can check.
+- Solution: Asked the maintainer, who decided on 2026-12-23 in the authoring session: the intake date in the private case record is the date of a report, and the old rule applies when it is the day of the merge of the pull request of T3 or earlier.
+- Current-tree verification: Read the paragraph on which reports the rule covers in the SI-2 specification, and the list of the private case record in `docs/security/vulnerability-remediation.md`.
+- Resolution reference: docs(issues): name the date that counts for a report in SI-2
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3324#discussion_r5029050908
+
 ## Processing Log
 
 - 2026-12-22 16:36 UTC - Fixed F1 in a signed commit.
@@ -402,6 +444,10 @@ F1 comes from the body of review 6464205682 by `coderabbitai[bot]`. That review 
 - 2026-12-22 20:08 UTC - Pushed the fixes. The push makes the `ACK` comments of the maintainer and of da2ce7 on the previous head stale.
 - 2026-12-22 20:09 UTC - Replied to F18, F19 and F21 to F23 on their threads, and to F20 in the pull request conversation.
 - 2026-12-22 20:09 UTC - Resolved the five threads.
+- 2026-12-23 07:10 UTC - Fixed F24 to F26 in three signed commits. This is a seventh round of fixes: the maintainer chose in the authoring session to fix them in this pull request, and answered the three questions.
+- 2026-12-23 07:13 UTC - Pushed the fixes. The push makes the `ACK` comments of the maintainer and of da2ce7 on the previous head stale.
+- 2026-12-23 07:13 UTC - Replied to F24 to F26 on their threads.
+- 2026-12-23 07:13 UTC - Resolved the three threads.
 
 ## Completion Rules
 
