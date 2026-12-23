@@ -1,0 +1,135 @@
+---
+semantic-links:
+  skill-links:
+    - process-pr-review
+  related-artifacts:
+    - .claude/skills/process-pr-review/SKILL.md
+---
+
+<!-- skill-link: process-pr-review -->
+
+# PR #3344 Review Audit
+
+Source: pull-request reviews and inline review threads for https://github.com/torrust/torrust-tracker/pull/3344.
+
+## Ownership
+
+The PR author owns this tracked audit record. Reviewers, including repository review agents,
+deliver findings through GitHub and have no repository-artifact obligation.
+
+- Post-merge workflow approval: N/A
+
+## Status Values
+
+- Relationship: `ORIGINAL`, `RE_RAISE_OF:<FindingId>`
+- Disposition: `FIXED`, `NO_ACTION`, `SUPERSEDED`, `FOLLOW_UP`
+- Thread state: `OPEN`, `RESOLVED`, `NON_RESOLVABLE`, `SUPERSEDED`. `OPEN` applies prospectively
+  to audits created or updated for approved follow-up work; historical audits remain valid without
+  bulk migration.
+- Severity: `Blocker`, `Major`, `Minor`, `Nit`, `Suggestion`; append `(inferred)` when derived
+  from free prose.
+- Reviewer: the author's GitHub login, for example `da2ce7` or `coderabbitai[bot]`; `unknown`
+  when GitHub shows no author
+- Category: `link-integrity`, `formatting`, `metadata`, `testing`, `correctness`,
+  `documentation`, `maintainability`, `security`, `other`
+- An outdated thread whose concern was fixed is `FIXED`/`RESOLVED`, even when GitHub marks the
+  original thread outdated after the push. For in-PR feedback, use `NO_ACTION`/`SUPERSEDED` only
+  for a duplicate, superseded, or no-change concern. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work.
+- Read `isResolved` first: a resolved thread is never `OPEN`. GitHub also returns
+  `viewerCanResolve=false` for a thread that is already resolved, so consult `viewerCanResolve` only
+  while `isResolved` is `false`.
+- When the current identity cannot resolve an unresolved thread (`isResolved` and `viewerCanResolve`
+  are both `false`), keep the disposition established from the current tree and record
+  `Thread state=OPEN`. The reviewer or PR author resolves it; permission says nothing about whether
+  the concern was fixed.
+
+## Findings
+
+F1 and F2 come from the inline threads of review 6483119723 by `greptile-apps[bot]`, and F3 and F4 from the body of review 6483201416 by `coderabbitai[bot]`.
+
+| Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1 | review-finding:pr-3344-f1 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3344-f2 | greptile-apps[bot] | Minor (inferred) | documentation | ORIGINAL | FIXED | RESOLVED |
+| F3 | review-finding:pr-3344-f3 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F4 | review-finding:pr-3344-f4 | coderabbitai[bot] | Minor | documentation | RE_RAISE_OF:F2 | FIXED | NON_RESOLVABLE |
+
+## Finding Details
+
+### F1 - Acceptance checks bypass the reviewer
+
+- PR number: 3344
+- Source review ID: 6483119723
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3344#discussion_r5035517709
+- Concern: The close-out ticked the acceptance criteria, which the author of the work leaves unticked (`docs/templates/ISSUE.md`).
+- Solution: The criteria are unticked again, with a dated correction in the progress log.
+- Current-tree verification: Read the Acceptance Criteria section of the spec: every box is empty.
+- Resolution reference: docs(issues): [#3326] leave the acceptance criteria for a reviewer to tick
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3344#discussion_r5035632957
+
+### F2 - The script history contradicts itself
+
+- PR number: 3344
+- Source review ID: 6483119723
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3344#discussion_r5035517743
+- Concern: The evidence said the script changed once more after V4, but its entries record two changes.
+- Solution: The sentence no longer counts the changes.
+- Current-tree verification: Searched the evidence file for "once more": no match.
+- Resolution reference: docs(issues): [#3326] stop counting the changes of the TLS probe script after V4
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3344#discussion_r5035633424
+
+### F3 - A follow-up finding needs a reply URL as its resolution reference
+
+- PR number: 3344
+- Source review ID: 6483201416
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3344#pullrequestreview-6483201416
+- Concern: F22 of the audit of #3327 has disposition FOLLOW_UP and gave a commit subject as its resolution reference.
+- Solution: The reference is the reply URL of the thread.
+- Current-tree verification: Read F22 in the audit of #3327: the resolution reference is the reply URL.
+- Resolution reference: docs(pr-reviews): [#3326] use the reply URL as the resolution reference of F22 of PR #3327
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3344#issuecomment-8000764847
+
+### F4 - The count of the changes after V4 is out of date
+
+- PR number: 3344
+- Source review ID: 6483201416
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3344#pullrequestreview-6483201416
+- Concern: The same point as F2.
+- Solution: Fixed with F2.
+- Current-tree verification: Searched the evidence file for "once more": no match.
+- Resolution reference: docs(issues): [#3326] stop counting the changes of the TLS probe script after V4
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3344#issuecomment-8000764847
+
+## Processing Log
+
+- 2026-12-23 16:44 UTC - Recorded reviews 6483119723 and 6483201416: F1 to F4 fixed, pushed and answered. The threads of
+  F1 and F2 were resolved after the replies.
+
+## Completion Rules
+
+- Re-derive the reply claim against the current tree before replying or resolving a thread.
+- Reply on every resolvable thread before resolving it.
+- For an outdated thread whose concern was fixed, record `Disposition=FIXED` and
+  `Thread state=RESOLVED`, even if GitHub marks the thread outdated after the push. For a
+  duplicate, superseded, or no-change in-PR thread, reply exactly
+  `Superseded by <FindingId>: <reason>.`, record `Disposition=NO_ACTION` and
+  `Thread state=SUPERSEDED`, then resolve it. A post-merge `NO_ACTION` requires maintainer
+  approval to decline the follow-up work. When the current identity cannot resolve an
+  unresolved thread (`isResolved` and `viewerCanResolve` are both `false`), still reply, keep the
+  disposition established from the current tree, and record `Thread state=OPEN`; the reviewer or PR
+  author resolves it.
+- A consolidated PR conversation response may cover multiple review rounds only when it names
+  every review ID and every finding ID with its disposition and resolution reference. Record its
+  durable URL in each related row.
+- Cite a fix by its unique Conventional Commit subject or durable reply URL, never by a branch SHA
+  that can change after a rebase.
+- Refresh review threads using GraphQL and confirm that no unresolved actionable thread remains.
