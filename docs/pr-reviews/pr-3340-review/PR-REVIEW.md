@@ -47,7 +47,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(skills): explain the audit record in the pull request description`; its body summarizes the same four and makes no other request. F5 to F8 come from review 6468743906 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 1 of PR 3340`, and F9 to F12 from review 6469209138 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 2 of PR 3340`; their bodies summarize them and make no other request. F13 comes from review 6469432229 by `coderabbitai[bot]`, whose body only links to it. F14 to F17 come from review 6474968479 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 4 of PR 3340`; its body summarizes them and makes no other request. F18 comes from review 6477591929 by `coderabbitai[bot]`, whose body only links to it. Review 6467994201 by `claude[bot]`, review 6478164518 by `da2ce7` (an approval), and the summary comments of `coderabbitai[bot]` and `greptile-apps[bot]` hold no finding and have no row.
+F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(skills): explain the audit record in the pull request description`; its body summarizes the same four and makes no other request. F5 to F8 come from review 6468743906 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 1 of PR 3340`, and F9 to F12 from review 6469209138 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 2 of PR 3340`; their bodies summarize them and make no other request. F13 comes from review 6469432229 by `coderabbitai[bot]`, whose body only links to it. F14 to F17 come from review 6474968479 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 4 of PR 3340`; its body summarizes them and makes no other request. F18 comes from review 6477591929 by `coderabbitai[bot]`, whose body only links to it. F19 to F22 come from review 6484250672 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 6 of PR 3340`; its body summarizes them and makes no other request. Review 6467994201 by `claude[bot]`, review 6478164518 by `da2ce7` (an approval), and the summary comments of `coderabbitai[bot]` and `greptile-apps[bot]` hold no finding and have no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -69,6 +69,10 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 | F16 | review-finding:pr-3340-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3340-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F18 | review-finding:pr-3340-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F19 | review-finding:pr-3340-f19 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | OPEN |
+| F20 | review-finding:pr-3340-f20 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
+| F21 | review-finding:pr-3340-f21 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | OPEN |
+| F22 | review-finding:pr-3340-f22 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -288,7 +292,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5029121250
 - Concern: The skill says that a follow-up after a merge opens with its record, so the reason given for not using `open-pull-request` is no longer exact.
 - Solution: The scope item names that follow-up as the only pull request that opens with a record, and says that `process-pr-review` covers it.
-- Current-tree verification: `grep -c 'only a follow-up after a merge opens with a record' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
+- Current-tree verification: `grep -c 'only a follow-up after a merge, or a pull request that replaces another, opens with a record' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`. F21 added the replacement.
 - Resolution reference: `docs(issues): name the follow-up that opens with an audit record`
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5031227134
@@ -301,10 +305,62 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5031258892
 - Concern: A run does not require its pull request to merge, but the folders in `docs/pr-reviews/` show only merged ones, so T2 can miss a run.
 - Solution: T2 now lists every pull request opened after T1 merged, in any state, and looks for the record in its changed files. A pull request closed without merging also counts for the time to look.
-- Current-tree verification: `grep -c 'list every pull request opened after T1 merged' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
+- Current-tree verification: `grep -c 'So do not rely on those folders' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`. F19 later replaced the list of pull requests with a search.
 - Resolution reference: `docs(issues): look for trial runs on unmerged pull requests too`
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5035774203
+
+### F19 - Search the descriptions for the sentence instead of listing every pull request
+
+- PR number: 3340
+- Source review ID: 6484250672
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5036461137
+- Concern: The rule is correct, but it means checking the changed files of roughly 300 pull requests.
+- Solution: T2 now searches the descriptions, in any state, for the fixed part of the sentence and checks the conditions of a run on each result. The text says that a sentence removed later is missed.
+- Current-tree verification: `grep -c 'search the descriptions, in' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`. The search, run without the date, returned pull requests 3305 and 3340.
+- Resolution reference: `docs(issues): find the trial runs by searching the descriptions`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F20 - After the merge, version 1.14 names two different texts
+
+- PR number: 3340
+- Source review ID: 6484250672
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5036461151
+- Concern: `develop` raised the skill from 1.13 to 1.14 with another change, and both sides made the same edit to the line, so the merge is clean but the number is not unique.
+- Solution: `develop` is merged into the branch and the skill has version 1.15. A progress-log entry corrects the version that the specification names.
+- Current-tree verification: `grep -c 'version: "1.15"' .claude/skills/process-pr-review/SKILL.md` prints `1`.
+- Resolution reference: `docs(skills): give process-pr-review its own version after merging develop`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F21 - A pull request that replaces another can also open with a record
+
+- PR number: 3340
+- Source review ID: 6484250672
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5036461177
+- Concern: Pull request 2389 replaced 2383 and brought its record with it, so a follow-up after a merge is not the only case.
+- Solution: The scope item names both kinds of pull request and says that `process-pr-review` covers both.
+- Current-tree verification: `grep -c 'or a pull request that replaces another' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
+- Resolution reference: `docs(issues): name the replacement that opens with an audit record`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
+### F22 - `related-pr` is still empty
+
+- PR number: 3340
+- Source review ID: 6484250672
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5036461196
+- Concern: `open-pull-request` on `develop` now asks for the number of the pull request in the specification.
+- Solution: The field names this pull request.
+- Current-tree verification: `grep -c 'related-pr: 3340' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
+- Resolution reference: `docs(issues): record the pull request and the skill version of issue #3339`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
 
 ## Processing Log
 
@@ -320,6 +376,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - 2026-12-23 10:36 UTC - Claude Code (Opus 5.6). Edited the pull request description, pushed the round 5 fixes, replied on the four threads, resolved them and recorded the reply URLs.
 - 2026-12-23 16:52 UTC - Claude Code (Opus 5.6). Round 6: review 6477591929 by `coderabbitai[bot]`, finding F18, valid. This is one round over the limit of five; the maintainer asked for it in the session chat, knowing that it makes the ACK of the previous head stale. The fix is committed and not yet pushed.
 - 2026-12-23 16:55 UTC - Claude Code (Opus 5.6). Pushed the round 6 fix, replied on the thread of F18, resolved it and recorded the reply URL.
+- 2026-12-23 18:17 UTC - Claude Code (Opus 5.6). Round 7: review 6484250672, findings F19 to F22, all valid. The maintainer asked for this round in the session chat, knowing that it makes the ACKs of the previous head stale. Merged `develop` first, because the version of the skill changed on both sides. The fixes are committed and not yet pushed. The verifications of F17 and F18 were updated, because this round rewrote the text they quoted.
 
 ## Completion Rules
 
