@@ -368,8 +368,8 @@ F22 comes from the inline thread of review 6468277031 by `coderabbitai[bot]`, pr
 - Solution: The health request uses `--fail`. The change is in the close-out pull request.
 - Current-tree verification: Read the readiness loop of the script on the follow-up branch: the health request has `--fail`. The evidence file records the runs of this version.
 - Resolution reference: docs(issues): [#3326] do not take an HTTP error of the health check for readiness in the TLS probe script
-- Follow-up PR URL: pending
-- Reply URL: pending
+- Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3344
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5035480035
 
 ## Processing Log
 
