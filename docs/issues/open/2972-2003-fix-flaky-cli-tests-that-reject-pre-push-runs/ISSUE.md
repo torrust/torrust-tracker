@@ -9,7 +9,7 @@ github-issue: 2972
 spec-path: docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/ISSUE.md
 branch: "2972-fix-flaky-cli-tests-that-reject-pre-push-runs"
 related-pr: null
-last-updated-utc: "2026-12-22 21:27"
+last-updated-utc: "2026-12-23 09:17"
 semantic-links:
   skill-links:
     - create-issue
@@ -207,7 +207,9 @@ so the plan does not depend on it.
   symbolic link to one existing script, or with a process-wide lock around "write" and "start", 0 of
   19,200 starts failed.
 - Not yet shown: the error text from the real tests, because they do not print the reason that the
-  poller reports. The other rows fit H1 but do not single it out: exit code `1` is returned for every
+  poller reports. For F1 and F3 the poller does not report it either: `report_identity` in `main.rs`
+  drops the error of a failed login lookup and prints a null login. The other rows fit H1 but do not single it
+  out: exit code `1` is returned for every
   failure that ends the poller, a null login follows any failed lookup, and the F2 message also fits a
   failed `cargo tree`. A start can fail for other reasons too, for example no free process.
 - F1 itself is in none of the logs and did not fail in the 105 recorded rounds. That it has the same
@@ -256,8 +258,8 @@ and lets `git commit` start it at once. No failure of it is recorded.
 - Tests that fail because a loaded machine does not reach a point within a short budget. Five poller
   tests expect a result within 2, 3 or 8 seconds: only the listed logins, resume from a cursor, plain
   timeout, hung call after the baseline, and stalled lookup. The fixture change does not remove that
-  cause, so a later failure of that kind does not count against this fix. The error text of T18 tells
-  the two apart.
+  cause, so a later failure of that kind does not count against this fix. The output of T18 tells
+  the two apart: the calls that the fake received show whether it started.
 - Other flaky tests, unless the same cause explains them. If one cause is shared (for example H1),
   the fix covers every test that uses the shared fixture.
 - Changing what the pre-push hook runs, or adding a retry to it.
@@ -285,6 +287,8 @@ are proposed here, and merging this specification accepts them:
   expect (see "Regression Test Strategy").
 - If the cause of F2 and F3 cannot be shown, they stay open, because they are reproduced and D2 is only
   about failures that are not.
+- The poller keeps dropping the error of a failed login lookup, so AC4 asks F1 and F3 to show the calls
+  that the fake received instead of that error. The loops read the error through a temporary edit.
 
 | ID  | Decision                                                                                          |
 | --- | ------------------------------------------------------------------------------------------------- |
@@ -368,7 +372,7 @@ Follow `.claude/skills/fix-bug/SKILL.md` for each of F1 to F4, in this order:
    failure output. Reproduction outcome on 2026-12-22: F2, F3 and F4 **reproduced**; F1 **trigger
    only** (the fake command failed to start in another test of the binary). The reason of the F2 and
    F3 failures is not shown yet, so T3, T6 and T9 repeat the attempts once the tests print the error
-   of the tool (T18).
+   of the tool (T18) and the temporary edit records the error that the poller drops.
 3. Regression-test boundary (see below).
 4. Red evidence: the recorded failing rounds before the fix.
 5. The fix.
@@ -428,17 +432,22 @@ each other unless H1 is true. Each stream follows the `fix-bug` order.
 | T15 | TODO   | F4: fix and recheck                                     | As T5, with the loop of T12: `evidence/loop.sh`, the same three packages, with the rounds of "Regression Test Strategy".                                                                                                                                                                    |
 | T16 | TODO   | Update the EPIC record                                  | The EPIC finding `clippy-allow-reasons-cli-test-flake` names #2972 as its owner and its register row is updated when F4 is done.                                                                |
 | T17 | TODO   | Final verification                                      | `linter all` exits `0`. The pre-push hook passes. Acceptance criteria reviewed.                                                                                                                 |
-| T18 | TODO   | Print the tool's diagnostics when an affected test fails | Runs first, before T3. The tests of `wait-for-pr-review` and `shipped-features-check` that use a fake command show the command and the error text (AC4).                                       |
+| T18 | TODO   | Print the tool's diagnostics when an affected test fails | Runs first, before T3. The tests of `wait-for-pr-review` and `shipped-features-check` that use a fake command show the command, everything the tool printed and, for the poller, the calls that the fake received (AC4).                                       |
 | T19 | TODO   | Hook fixture of `frontmatter-validator`                 | Runs with T5, T8 and T11. The fixture no longer writes a script and starts it (D4), or the evidence says why it is safe.                                                                       |
 
 With decision D3, T18, T3 to T11 and T19 are one work stream and one pull request, in this order:
 
 1. T18: make the affected tests print the diagnostics of the tool when they fail. This is a commit
    of its own, before any fix, so the reproduction rounds show the error text.
-2. Run the reproduction loops (T3, T6, T9). They must show `Text file busy` in a real test. If they
+2. Apply `evidence/lookup-error.patch` to the working tree. It is never committed as a change of the
+   tool. T18 cannot show why the lookup of F1 and F3 failed, because the poller drops that error. With
+   the patch, the poller appends it to the file that `LOOKUP_ERROR_LOG` names, and its records stay
+   the same.
+3. Run the reproduction loops (T3, T6, T9) with `LOOKUP_ERROR_LOG` set to an absolute path. They
+   must show `Text file busy` in a real test. If they
    show another cause, stop and correct this specification.
-3. Do one design review (T4, T7, T10) and one fix of the fixtures (T5, T8, T11, T19), with D5.
-4. Run the same loops again.
+4. Do one design review (T4, T7, T10) and one fix of the fixtures (T5, T8, T11, T19), with D5.
+5. Run the same loops again, with the same patch, then remove the patch.
 
 D5 is applied to F1 in every case, because its reasons do not depend on H1. Once `Text file busy` is
 seen in any real test, D4 is applied to F1, F2 and F3, whether or not each of them failed itself. The
@@ -506,6 +515,7 @@ GPG.
 - 2026-12-22 20:21 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the second review of `da2ce7` on PR #3332. Kept the reproduction loop as `evidence/loop.sh` and ran it: F4 failed again and F3 failed for the first time in a loop. T12 is done. The loop after a fix now needs three times the rounds. D5 applies in every case, and the points added after the maintainer's answer are listed under "Decisions".
 - 2026-12-22 20:59 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the third review of `da2ce7` on PR #3332 and rebased on `develop`. `evidence/loop.sh` now counts only failed tests; in the run that checked it, F2 failed for the first time in a loop, so F2, F3 and F4 are reproduced. The length of each loop follows from its failure rate, "The cause is not shown" has a minimum effort and no longer closes F2 and F3, and M1 to M4 use one loop.
 - 2026-12-22 21:27 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the fourth review of `da2ce7` on PR #3332: the loops before the fix also run to the full length, and `evidence/loop.sh` counts a failed round only with the result line of the test harness.
+- 2026-12-23 09:17 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Rebased PR #3332 on `develop` and processed the review of `greptile-apps[bot]`: `evidence/loop.sh` keeps the full output of each failed round, and `evidence/lookup-error.patch`, a temporary edit for the loops, records the lookup error that the poller drops, without which the cause of F1 and F3 could not be shown. AC4 and T18 say what F1 and F3 report instead. No test or tool is changed yet.
 
 ## Acceptance Criteria
 
@@ -518,7 +528,9 @@ GPG.
       same loop, with the same load and the number of rounds that "Regression Test Strategy" asks
       for, runs after the fix with no failure.
 - [ ] AC4: Each of F1 to F4, reproduced or not, now reports the command it ran and the error text
-      when it fails (decision D2, widened here to the reproduced ones).
+      when it fails (decision D2, widened here to the reproduced ones). The poller does not print why
+      a login lookup failed, so for that case F1 and F3 report everything the poller printed and the
+      calls that the fake received, which show whether the command started.
 - [ ] AC5: The `git` helper of `contrib/dev-tools/checks/clippy-allow-reasons/tests/cli.rs`
       reports the command and its stderr when a `git` command fails, and a fixture root that
       already exists is reported as an error that names the path.
@@ -555,7 +567,8 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 The loop of M1 to M4 is `evidence/loop.sh`, which is option A of decision D1 with another load: the
 loops of three packages at the same time, as that load reproduced F2, F3 and F4. One run covers all four
-scenarios if it has enough rounds of each binary.
+scenarios if it has enough rounds of each binary. It runs with `evidence/lookup-error.patch` applied and
+`LOOKUP_ERROR_LOG` set, before and after the fix. The script keeps the full output of each failed round.
 
 Each loop of M1 to M4 runs the whole test binary. It does not select one test with a name filter.
 Hypothesis H1 needs the other tests of the same binary: they run as threads of the same process

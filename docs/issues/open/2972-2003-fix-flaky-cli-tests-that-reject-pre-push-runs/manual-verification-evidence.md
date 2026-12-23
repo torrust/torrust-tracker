@@ -29,7 +29,8 @@ when they are.
 
 What prevents a full observation for F1, and hides the reason of the F2 and F3 failures: the tests do not print the diagnostics of the tool, so
 the reason why the command did not start is lost. Task T18 adds that output, and T3, T6 and T9 then
-repeat the attempts.
+repeat the attempts. For F1 and F3 the tool itself drops the reason, so those loops also need the patch
+of section R5.
 
 ### R1 - Loops of the real test binaries
 
@@ -131,6 +132,11 @@ FAILED`. The stand-in binaries were run again, with one more that exits 101 with
 failure of the fourth run has its panic text, so its count does not change. A check of 5 seconds with
 the real `clippy-allow-reasons` binary (153 rounds, no failure) is not in the totals.
 
+On 2026-12-23 it was changed again: it keeps the full output of each failed round, because the lines
+printed above leave out what a test prints before its panic. This was checked with a stand-in binary
+that prints one line before a panic in every third round: that line is in the kept file of each failed
+round, and the counts did not change.
+
 Totals of the four runs:
 
 | Test binary              | Rounds | Failed | Failures by test                                      |
@@ -186,6 +192,26 @@ pairs=400 pairs_with_a_failure=376
   37 error: could not lock config file <dir>/.git/config: File exists
   86 fatal: cannot copy '/usr/share/git-core/templates/description' to '<dir>/.git/description': File exists
 ```
+
+### R5 - Reading the lookup error that the poller drops
+
+`report_identity` in `wait-for-pr-review` prints a null login for every failed lookup and drops the
+error, so a failure of F1 or F3 cannot name its cause. [`evidence/lookup-error.patch`](evidence/lookup-error.patch)
+is a temporary edit for the loops, not a change of the tool: with it, the poller appends the process id,
+the command and the error to the file that `LOOKUP_ERROR_LOG` names. Checked on 2026-12-23 09:17 UTC:
+
+- With the patch, the 40 tests of the `cli` test binary passed, and the file had the 27 lookup errors
+  that these tests cause on purpose.
+- With a fake command that another process holds open for writing, the poller printed the same null login
+  as in the failure of F3, and the file had the cause (path and process id shortened):
+
+```text
+{"kind":"gh_identity","gh_command":"<directory>/fake","gh_login":null}
+<process id> <directory>/fake: `<directory>/fake` cannot be started: Text file busy (os error 26)
+```
+
+This shows that the patch records such an error. It does not show that F3 has this cause: the loops with
+the patch have not run yet. The patch was removed from the working tree after the check.
 
 ## Failures and Follow-up
 
