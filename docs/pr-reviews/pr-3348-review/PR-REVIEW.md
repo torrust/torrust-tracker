@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 comes from the inline thread of review 6484978369 by `greptile-apps[bot]`, whose body is empty. F2 comes from the inline thread of review 6485414423 by `da2ce7`, an approval at the head it reviewed, and F3 to F6 from its body. Review 6484952507 by `claude[bot]` only says that automated review is disabled for a pull request from a fork, and the comment of `coderabbitai[bot]` only says that its review limit was reached; neither has a finding. F7 comes from the body of review 6485587415 by `coderabbitai[bot]`, which names one location in this record and has no resolvable thread of its own.
+F1 comes from the inline thread of review 6484978369 by `greptile-apps[bot]`, whose body is empty. F2 comes from the inline thread of review 6485414423 by `da2ce7`, an approval at the head it reviewed, and F3 to F6 from its body. Review 6484952507 by `claude[bot]` only says that automated review is disabled for a pull request from a fork, and the comment of `coderabbitai[bot]` only says that its review limit was reached; neither has a finding. F7 comes from the body of review 6485587415 by `coderabbitai[bot]`, which names two locations in this record, the entries of F4 and F6, and has no resolvable thread of its own. F8 comes from the body of review 6485704988 by `coderabbitai[bot]`, which names one location in this record, this paragraph, and has no resolvable thread either.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -57,6 +57,7 @@ F1 comes from the inline thread of review 6484978369 by `greptile-apps[bot]`, wh
 | F5 | review-finding:pr-3348-f5 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F6 | review-finding:pr-3348-f6 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F7 | review-finding:pr-3348-f7 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F8 | review-finding:pr-3348-f8 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 ## Finding Details
 
@@ -151,6 +152,19 @@ F1 comes from the inline thread of review 6484978369 by `greptile-apps[bot]`, wh
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3348#issuecomment-8005829047
 
+### F8 - The summary names one location of F7 where the review named two
+
+- PR number: 3348
+- Source review ID: 6485704988
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3348#pullrequestreview-6485704988
+- Concern: Review 6485587415 names one line of this record and says that its finding also applies to a second. The paragraph above the table said that it names one location.
+- Solution: The paragraph says that the review names two locations, the entries of F4 and F6.
+- Current-tree verification: Read the paragraph above the findings table in this record.
+- Resolution reference: docs(pr-reviews): name both locations of F7 in the audit of PR 3348
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3348#issuecomment-8006139607
+
 ## Processing Log
 
 - 2026-12-23 18:37 UTC - The commit that fixes F1 was made, before its thread was opened at 18:38 UTC.
@@ -159,6 +173,7 @@ F1 comes from the inline thread of review 6484978369 by `greptile-apps[bot]`, wh
 - 2026-12-23 19:16 UTC - Edited the description for F5, replied to F1 and F2 on their threads, and resolved the thread of F2. The thread of F1 was already resolved by its reviewer.
 - 2026-12-23 19:16 UTC - Replied to F3 to F6 in the pull request conversation and created this record for F4.
 - 2026-12-23 19:25 UTC - Replied to F7 in the pull request conversation and fixed it in this record. F4 could not cite its own commit before that commit existed.
+- 2026-12-23 19:35 UTC - Replied to F8 in the pull request conversation and fixed it in this record.
 
 ## Completion Rules
 
