@@ -47,7 +47,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(skills): explain the audit record in the pull request description`; its body summarizes the same four and makes no other request. F5 to F8 come from review 6468743906 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 1 of PR 3340`, and F9 to F12 from review 6469209138 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 2 of PR 3340`; their bodies summarize them and make no other request. F13 comes from review 6469432229 by `coderabbitai[bot]`, whose body only links to it. F14 to F17 come from review 6474968479 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 4 of PR 3340`; its body summarizes them and makes no other request. Review 6467994201 by `claude[bot]` and the summary comment of `coderabbitai[bot]` hold no finding and have no row.
+F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(skills): explain the audit record in the pull request description`; its body summarizes the same four and makes no other request. F5 to F8 come from review 6468743906 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 1 of PR 3340`, and F9 to F12 from review 6469209138 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 2 of PR 3340`; their bodies summarize them and make no other request. F13 comes from review 6469432229 by `coderabbitai[bot]`, whose body only links to it. F14 to F17 come from review 6474968479 by `da2ce7`, an approval of the head `docs(pr-reviews): record the replies of review round 4 of PR 3340`; its body summarizes them and makes no other request. F18 comes from review 6477591929 by `coderabbitai[bot]`, whose body only links to it. Review 6467994201 by `claude[bot]`, review 6478164518 by `da2ce7` (an approval), and the summary comments of `coderabbitai[bot]` and `greptile-apps[bot]` hold no finding and have no row.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -68,6 +68,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 | F15 | review-finding:pr-3340-f15 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
 | F16 | review-finding:pr-3340-f16 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
 | F17 | review-finding:pr-3340-f17 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F18 | review-finding:pr-3340-f18 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | OPEN |
 
 ## Finding Details
 
@@ -292,6 +293,19 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5031227134
 
+### F18 - Discover qualifying runs on unmerged pull requests
+
+- PR number: 3340
+- Source review ID: 6477591929
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3340#discussion_r5031258892
+- Concern: A run does not require its pull request to merge, but the folders in `docs/pr-reviews/` show only merged ones, so T2 can miss a run.
+- Solution: T2 now lists every pull request opened after T1 merged, in any state, and looks for the record in its changed files. A pull request closed without merging also counts for the time to look.
+- Current-tree verification: `grep -c 'list every pull request opened after T1 merged' docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md` prints `1`.
+- Resolution reference: `docs(issues): look for trial runs on unmerged pull requests too`
+- Follow-up PR URL: N/A
+- Reply URL: N/A
+
 ## Processing Log
 
 - 2026-12-22 21:01 UTC - Claude Code (Opus 5.6). Started audit. Round 1: review 6468313403, findings F1 to F4, all valid; the fixes are committed and not yet pushed.
@@ -304,6 +318,7 @@ F1 to F4 come from review 6468313403 by `da2ce7`, an approval of the head `docs(
 - 2026-12-22 22:37 UTC - Claude Code (Opus 5.6). Pushed the round 4 fix, replied on the thread of F13, resolved it and recorded the reply URL.
 - 2026-12-23 10:32 UTC - Claude Code (Opus 5.6). Round 5: review 6474968479, findings F14 to F17, all valid. The maintainer chose in the session chat to fix them now instead of with T2. The fixes are committed and not yet pushed.
 - 2026-12-23 10:36 UTC - Claude Code (Opus 5.6). Edited the pull request description, pushed the round 5 fixes, replied on the four threads, resolved them and recorded the reply URLs.
+- 2026-12-23 16:52 UTC - Claude Code (Opus 5.6). Round 6: review 6477591929 by `coderabbitai[bot]`, finding F18, valid. This is one round over the limit of five; the maintainer asked for it in the session chat, knowing that it makes the ACK of the previous head stale. The fix is committed and not yet pushed.
 
 ## Completion Rules
 
