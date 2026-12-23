@@ -188,7 +188,9 @@ PR body must include:
 - Summary of changes
 - Files/packages touched
 - Validation performed
-- Issue link (see rules below)
+- Issue link (see rules below). Only the PR of a draft specification that has no parent EPIC and no
+  related issue has none: its body says that no GitHub issue exists yet, as
+  [create-issue](../create-issue/SKILL.md#keep-an-approved-draft-without-an-issue) describes
 
 PR body must not include:
 
@@ -322,7 +324,7 @@ problem with the agent or the harness, not with the code.
 - [ ] Head branch is correct
 - [ ] CI workflows started
 - [ ] The issue spec records the PR number, when it has a place for it, and that commit is pushed
-- [ ] Issue linked with the correct keyword (`Related to` for a spec-only PR or one that does not resolve the issue, `Closes` for a PR that resolves it, including the closed spec of a legacy issue that is already done)
+- [ ] Issue linked with the correct keyword (`Related to` for a spec-only PR or one that does not resolve the issue, `Closes` for a PR that resolves it, including the closed spec of a legacy issue that is already done), or the body says that no issue exists yet, for a draft without a related issue
 - [ ] Title, body and branch commit messages scanned with the closing-keyword commands from [Issue Linking Rules](#issue-linking-rules); every match is an issue this PR closes
 - [ ] PR body still matches branch diff and commit history after final rebases/edits
 - [ ] The review loop is running (or the contributor said not to run it)
