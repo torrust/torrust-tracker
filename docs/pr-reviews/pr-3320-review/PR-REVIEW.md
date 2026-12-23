@@ -46,7 +46,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 ## Findings
 
-Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), round 1, F5 from the body of its review 6461254255, round 2, and F6 from the body of its review 6461418195, round 3. Rows F7 to F14 are the eight inline threads of review 6461759170 by `da2ce7`, in source order, and rows F15 to F21 the seven inline threads of its review 6468261721. F22 is the inline thread of review 6474924188 by Greptile (`greptile-apps[bot]`) and F23 the inline thread of review 6474951396 by CodeRabbit; both read the commit before the audit commit of round 4. F1 and F2 are inline threads; F3 and F4 are the two "Additional comments" of the review body, which have no thread.
+Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), round 1, F5 from the body of its review 6461254255, round 2, and F6 from the body of its review 6461418195, round 3. Rows F7 to F14 are the eight inline threads of review 6461759170 by `da2ce7`, in source order, and rows F15 to F21 the seven inline threads of its review 6468261721. F22 is the inline thread of review 6474924188 by Greptile (`greptile-apps[bot]`) and F23 the inline thread of review 6474951396 by CodeRabbit; both read the commit before the audit commit of round 4. Rows F24 to F29 are the six inline threads of review 6475472364 by `da2ce7`. F1 and F2 are inline threads; F3 and F4 are the two "Additional comments" of the review body, which have no thread.
 
 | Finding ID | Review finding reference | Reviewer | Severity | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------ | -------- | -------- | -------- | ------------ | ----------- | ------------ |
@@ -73,6 +73,12 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 | F21 | review-finding:pr-3320-f21 | da2ce7 | Nit | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F22 | review-finding:pr-3320-f22 | greptile-apps[bot] | Minor (inferred) | metadata | ORIGINAL | FIXED | RESOLVED |
 | F23 | review-finding:pr-3320-f23 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F24 | review-finding:pr-3320-f24 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F25 | review-finding:pr-3320-f25 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
+| F26 | review-finding:pr-3320-f26 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
+| F27 | review-finding:pr-3320-f27 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | RESOLVED |
+| F28 | review-finding:pr-3320-f28 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | RESOLVED |
+| F29 | review-finding:pr-3320-f29 | da2ce7 | Nit | metadata | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -375,6 +381,84 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029166635
 
+### F24 - A bug that appears only sometimes can get a DONE recheck that proves nothing
+
+- PR number: 3320
+- Source review ID: 6475472364
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029533797
+- Concern: The test for the recheck applies only after an Infeasible or Trigger only reproduction, so a bug seen in two of ten attempts is Reproduced and one clean run makes the recheck `DONE`. The test is also loose where it applies: a result can differ and say nothing about the bug.
+- Solution: Point 1 says the result has to bear on the bug, and applies the test to a bug that appeared in only some attempts: the evidence records how often it appeared and how many clean attempts followed, and the recheck is `DONE` when that many would be unlikely on the broken artifact, else `BLOCKED`. Scenario M6 covers it. Maintainer decision D14.
+- Current-tree verification: Read point 1, scenario M6 and entry D14 in the specification.
+- Resolution reference: docs(issues): [#3318] require a recheck that can tell a sometimes-appearing bug is gone
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029650405
+
+### F25 - A bug that only a seam test shows gets two answers
+
+- PR number: 3320
+- Source review ID: 6475472364
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029533805
+- Concern: The sentence that makes a reproduction without the bug `BLOCKED` has no exception for a seam test, so the real-tracker row of #2345 would need an acceptance that point 7 and scenario M3 say is not asked; which run is the recheck is not said.
+- Solution: Point 5 has the exception. Point 7 says the real-artifact run keeps its row as Trigger only and `DONE` without an acceptance, and that the recheck that decides is the same observation at the seam on the fixed code. Maintainer decision D13.
+- Current-tree verification: Read points 5 and 7 and entry D13 in the specification, and rows M1 to M4 of the closed #2345 specification.
+- Resolution reference: docs(issues): [#3318] except a bug that a seam test shows from the BLOCKED rule
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029650769
+
+### F26 - Ask for what makes the attempts convincing
+
+- PR number: 3320
+- Source review ID: 6475472364
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029533815
+- Concern: The reason for a bug that never appears rests on the author's own statements, with no lower limit on attempts; the sentence that the number of attempts is not the reason was neither in the answer quoted in D10 nor listed as not asked; and it is not said whether a recorded CI failure counts as Reproduced.
+- Solution: Point 6 asks where and how often the bug was seen, how many attempts were made and under which conditions, and why they could have shown it; running more often or under the same load is tried first; a linked CI failure of the same test on the broken code counts as Reproduced. The sentence about the number of attempts is removed. Maintainer decision D15.
+- Current-tree verification: Read point 6 and entry D15 in the specification.
+- Resolution reference: docs(issues): [#3318] ask for the evidence that makes the attempts convincing
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029651080
+
+### F27 - Write the statuses as one table, and give the new ones a criterion
+
+- PR number: 3320
+- Source review ID: 6475472364
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029533825
+- Concern: Four points decide the status together, and no criterion covers that a reproduction without the bug is never `FAILED`, that a recheck is `DONE` only when it shows a difference, and that a recheck showing the bug is `FAILED`.
+- Solution: Added "Status of each row" with one table for the reproduction and one for the recheck, to be carried by `fix-bug`, and AC12 for the tables and the three rules. Both are listed as not put to the maintainer as a question of their own.
+- Current-tree verification: Read the two tables against points 1, 5, 7 and 8, and AC12 with its verification row, in the specification.
+- Resolution reference: docs(issues): [#3318] give one table for the status of each row
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029651414
+
+### F28 - The description counts four of these changes, and there are five
+
+- PR number: 3320
+- Source review ID: 6475472364
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029533836
+- Concern: The pull request description says the list has four changes not put to the maintainer, and does not name the one that changes what a status means.
+- Solution: Edited the description: it names that change, gives no count any more, and adds decisions D13 to D15. The fix is outside the repository tree.
+- Current-tree verification: Read the description returned by the GitHub API after the edit.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029651753
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029651753
+
+### F29 - The commit times in the round 4 log entry are up to a minute late
+
+- PR number: 3320
+- Source review ID: 6475472364
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029533850
+- Concern: The round 4 log entry gives the six fix commits as 07:07 to 07:12 UTC, while `git log --format=%cI` gives 07:06:21 to 07:11:28.
+- Solution: The log is append-only, so the round 6 entry has the correction.
+- Current-tree verification: Ran `git log --format=%cI` on the six commits: 07:06:21 to 07:11:28.
+- Resolution reference: docs(pr-reviews): [#3318] record review round 6 of pull request 3320
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3320#discussion_r5029652079
+
 ## Processing Log
 
 - 2026-12-22 13:51 UTC - Started audit, late: the four fixes were committed (13:43 to 13:47 UTC, commit times) and pushed, and the three replies were posted (13:50 UTC, GitHub `created_at` of the two thread replies), before this record was created. The two threads are not resolved yet.
@@ -385,6 +469,7 @@ Rows F1 to F4 come from review 6461032941 by CodeRabbit (`coderabbitai[bot]`), r
 - 2026-12-23 07:15 UTC - Round 4: review 6468261721 (`da2ce7`, approved, seven inline findings, F15 to F21). The maintainer answered four more questions in the session on 2026-12-23; six fix commits were made (07:07 to 07:12 UTC, commit times) and pushed, the pull request description was edited for F19, and seven thread replies were posted (07:15 UTC, GitHub `created_at`). The verification commands of F5 and F6 were changed for F21. The push makes the `ACK` comments of `josecelano` and `da2ce7` on the previous head stale. The seven threads are not resolved yet.
 - 2026-12-23 07:17 UTC - Resolved the seven threads of review 6468261721 (F15 to F21) after their replies; a GraphQL fetch then showed 0 unresolved threads. `validate-audit-record.py --pr-number 3320` reported 21 rows and 0 failures before this entry was added.
 - 2026-12-23 07:26 UTC - Round 5: review 6474924188 (Greptile, F22) and review 6474951396 (CodeRabbit, F23), both on the commit before the audit commit of round 4. F22 was already met by that audit commit; F23 got one fix commit (07:22 UTC, commit time), which was pushed. Each reviewer then resolved its own thread (`resolvedBy` in the GraphQL thread data) before a reply existed; a first attempt to reply failed without posting anything, and both replies were posted afterwards on the resolved threads. A GraphQL fetch shows 0 unresolved threads.
+- 2026-12-23 08:17 UTC - Round 6: review 6475472364 (`da2ce7`, approved, six inline findings, F24 to F29). The maintainer answered four questions in the session: one last round of fixes before the merge, and decisions D13 to D15. Five commits to the specification were made (08:10 to 08:13 UTC, commit times) and pushed, the description was edited for F28, and six thread replies were posted (from 08:16 to 08:17 UTC, GitHub `createdAt`). The push makes the `ACK` of `da2ce7` on the previous head stale. Correction of the round 4 entry (F29): its six fix commits were made from 07:06 to 07:11 UTC, not 07:07 to 07:12. The threads are not resolved yet; they are resolved after the commit that adds this entry is pushed, because the reply on F29 cites it.
 
 ## Completion Rules
 
