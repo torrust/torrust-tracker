@@ -142,6 +142,10 @@ with the request id. A request layer does not repeat it at `ERROR`. A `5xx` or a
 code does not classify is treated as a failure of the tracker and writes one `ERROR` line too: the
 rules lower only what the code recognizes, so an unknown failure stays loud.
 
+One exception: a health check request runs one probe job for each service, and each job that panics or
+is cancelled is a failure of its own. It writes one `ERROR` line for each failed job, which names the
+service, and all of them have the request id of the poll.
+
 *Alternative rejected:* one line per layer. Three `ERROR` lines for one failure make three problems
 of one, and only some of them have the request id.
 
@@ -223,7 +227,7 @@ at `develop` `8d788161f`.
 | A5 | `tracker-core` key stores: a delete that does not remove exactly one row, an insert that affects no rows | `WARN`, and then the `ERROR` lines of A4 | the `WARN` goes to `DEBUG`. Deleting a key that does not exist is the caller's mistake: `INFO` access lines and no `ERROR`. The other cases are failures of the tracker: one `ERROR` | 3, 5, 6 |
 | C1 | Health check API: access lines | `INFO`, two | `DEBUG` | 4 |
 | C2 | Health check API: `503` during shutdown | `ERROR`, two | `DEBUG` access lines | 4, 7 |
-| C3 | Health check API: a probe job panicked or was cancelled | `ERROR`, without the request id | `ERROR`, and it gains the request id | 6 |
+| C3 | Health check API: a probe job panicked or was cancelled | `ERROR`, without the request id | `ERROR`, one for each failed job, and it gains the request id | 6 |
 | C4 | A probe could not reach its service | `WARN` | unchanged | 8 |
 | C5 | The access lines that a health check poll causes on the servers it probes | `INFO`, two per server | `DEBUG` | 4 |
 

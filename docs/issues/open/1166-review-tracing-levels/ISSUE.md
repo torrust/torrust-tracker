@@ -618,6 +618,7 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-22 18:58 UTC - Claude Code (Claude Opus 5.6) - Review round 1 of pull request 3331 (da2ce7, approved, nine findings). Added inventory row A5. The author had ticked AC2, AC4, AC5, AC6, AC8 and AC9, which is for a reviewer to do; da2ce7 checked the six and found them met, and the evidence rows now say so. The answers to the points the ADR proposes are still to come from the maintainer.
 - 2026-12-22 20:13 UTC - Claude Code (Claude Opus 5.6) - The maintainer answered, in the session of this issue, the two points the ADR proposed and a third one that the review of pull request 3331 raised. They are three new rows of the Decision History, and the ADR no longer leaves the `Handling Packets` line undecided. Finding 3 of the review is fixed with this.
 - 2026-12-22 20:42 UTC - Claude Code (Claude Opus 5.6) - Review round 2 of pull request 3331 (da2ce7, a comment, four findings): `docs/logging.md` says which refusals `debug` does not show, the ADR names the HTTP scrape without a valid key, and the draft SI-5 is corrected.
+- 2026-12-23 09:13 UTC - Claude Code (Claude Opus 5.6) - Review round 3 of pull request 3331 (Greptile, one finding): rule 6 of the ADR states its exception for the probe jobs of a health check, which keeps what the code does.
 
 ## Acceptance Criteria
 
