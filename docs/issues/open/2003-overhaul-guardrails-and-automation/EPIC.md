@@ -6,7 +6,7 @@ epic: null
 github-issue: 2003
 spec-path: docs/issues/open/2003-overhaul-guardrails-and-automation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-23 08:11"
+last-updated-utc: "2026-12-23 09:05"
 semantic-links:
   skill-links:
     - create-issue
@@ -217,7 +217,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | 35 | #2980 - Skill wording fixes from the retrospectives of seven reviewed pull requests | `docs/issues/open/2980-2003-skill-wording-fixes-from-seven-pr-retrospectives/ISSUE.md` | TODO | Text-only fixes rebuilt from the review retrospectives of PRs #2805 to #2815, plus one disagreement and one wording gap between Status Values and Completion Rules in `docs/templates/PR-REVIEW-TEMPLATE.md`. Names its overlaps with #3073, #2362 and #2503 and leaves those edits to them; it should start after #3073 merges. |
 | 36 | #2981 - Maintainer tools for contributor pull requests: queue, request reviews, approve runs | `docs/issues/open/2981-2003-maintainer-tools-for-contributor-pull-requests/ISSUE.md` | TODO | Feature, and not a Scope exception as written: it adds tool crates, and its approve-runs helper leads to contributor code running on the self-hosted runner. Location, split, shape and whether two of the three tools are still wanted are open decisions for the maintainer; implementation waits for them. |
 | 37 | #3263 - Process pull-request reviews only from listed reviewers | `docs/issues/open/3263-2003-reviewer-allowlist-for-pr-review/ISSUE.md` | TODO | Partly reverses #3037 (row 25): findings are processed the same way for every listed reviewer, and a review or comment from any other account is not processed. The default list is a tracked file read from the base branch, the poller refuses to start without a list, and an unlisted account rides on the poller's next result without waking it or causing a push. Changes the same poller and skills as #2976 and #2977 (rows 31 and 32). A new ADR partly supersedes the ADR of 2026-11-24. |
-| 38 | #3312 - Record working rules that only agent notes hold in the repository guidance | `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md` | TODO | 14 rules the repository does not state, or states only in part, go to `AGENTS.md`, `create-issue`, `open-pull-request`, `process-pr-review`, two security skills, `cleanup-completed-issues`, `reopen-issue` and the issue and EPIC templates, in three pull requests. Text only, except that `.github/labels.json` also gets the `EPIC` label. Its Coordination section lists the open issues that edit the same passages. Answers decision D6 of #2982. |
+| 38 | #3312 - Record working rules that only agent notes hold in the repository guidance | `docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md` | IN_PROGRESS | 14 rules the repository does not state, or states only in part, go to `AGENTS.md`, `create-issue`, `open-pull-request`, `process-pr-review`, two security skills, `cleanup-completed-issues`, `reopen-issue` and the issue and EPIC templates, in three pull requests. Text only, except that `.github/labels.json` also gets the `EPIC` label. Its Coordination section lists the open issues that edit the same passages. Answers decision D6 of #2982. |
 
 Rows 27 to 36 were filed as GitHub issues on 2026-11-19 without a specification, and received one on 2026-12-03 to bring this file in step with GitHub. They are listed by issue number, which is not an order of work. No order is fixed ahead: the next row is chosen each time a session is free, and a bug goes first (see "No order of work is fixed ahead" under Decisions Recorded on This EPIC). Each specification was written from the issue text and checked against `develop` at `939c3dd79`; the maintainer has not yet reviewed them one by one, and each may be refined in its own pull request before its implementation starts.
 
@@ -519,6 +519,7 @@ For each completed subissue in this EPIC, the default completion policy is:
 - 2026-12-22 20:15 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - Row 38 (#3312) also names two security skills and its Coordination section. Wrote out the date on which #2982 was filed, because "the same day" pointed to the paragraph about row 38. Changed after da2ce7's review of PR #3313.
 - 2026-12-23 07:05 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - The note on row 38 (#3312) says that the maintainer also approved the changes made to its rules after 2026-12-16, and where that is recorded.
 - 2026-12-23 08:11 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - Row 38 (#3312) names every file its plan edits, and its note says that the later changes were approved in the session chat on 2026-12-23. That approval also covers the changes made on 2026-12-16 after 12:28 UTC, which the entry of 07:05 UTC left out.
+- 2026-12-23 09:05 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #3312 session) - Marked row 38 (#3312) IN_PROGRESS: its specification was merged in PR #3313, and the first of its three implementation pull requests adds policies 10 and 11 to `AGENTS.md`.
 
 ## Acceptance Criteria
 

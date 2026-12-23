@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: in-progress
 priority: p2
 epic: 2003
 github-issue: 3312
 spec-path: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
-branch: "3312-record-working-rules-in-guidance-spec"
+branch: "3312-working-rules-agents-md"
 related-pr: 3313
-last-updated-utc: "2026-12-23 09:03"
+last-updated-utc: "2026-12-23 09:05"
 semantic-links:
   skill-links:
     - create-issue
@@ -145,7 +145,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | -- | ------ | ---- | ----------------------- |
-| T1 | TODO | Group A | A1 to A3 in `AGENTS.md`, as two policies. First pull request. |
+| T1 | DONE | Group A | A1 to A3 in `AGENTS.md`, as two policies. First pull request. |
 | T2 | TODO | Find out how an issue type is set | Which types the organization offers, the `gh` command or REST field that sets one, and whether an account without triage access can set it. Recorded in the evidence file. |
 | T3 | TODO | Group B | B1 to B6. Second pull request. B3 uses the result of T2. |
 | T4 | TODO | Group C | C1 to C5, and D6 in the specification of #2982. Third pull request. |
@@ -169,7 +169,7 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - [x] Folder-style spec drafted in `docs/issues/drafts/2003-record-working-rules-in-guidance/ISSUE.md`
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] Spec-only PR merged into `develop` before implementation
+- [x] Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
@@ -191,6 +191,7 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - 2026-12-23 07:20 UTC - AI assistant (Claude Code, Claude Opus 5.6) - AC1 and M1 reworded again after CodeRabbit's review of #3313: B1 is stated in several passages of `create-issue`, and a supporting file does not state a rule. No rule changed.
 - 2026-12-23 08:11 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Correction of the entry of 07:05 UTC: the list that the maintainer approved at 07:04 UTC on 2026-12-23 covered every change to B1, B2, B3, B4, B6 and C4 since his approval of 2026-12-16 12:28 UTC, also the branch form and the pull request body that B2 got at 12:44 UTC that day. It did not name C3, AC1, AC2, M1 or M2. After da2ce7's third review of #3313, the maintainer approved those in the session chat, by choosing "Approve and fix" for a list of them, with two new changes: B6 names the date of a decision that is recorded on another day, and the label file gets a `ci` commit.
 - 2026-12-23 09:03 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Correction of the entry of 08:11 UTC: the list approved at 08:08 UTC held three changes that were new in that push, not two: also the wording of AC1 without a count. Background names the source of both approval times and the change to Out of Scope, and B2 names the document it changes. These answer the four nits of da2ce7's last review of #3313; no rule changed.
+- 2026-12-23 09:05 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The spec-only pull request #3313 was merged on 2026-12-23 at 09:00 UTC. Implemented T1: policies 10 (A1) and 11 (A2, A3) in `AGENTS.md`, with the proposed wording. M1 is done for group A, and `manual-verification-evidence.md` records it.
 
 ## Acceptance Criteria
 
@@ -216,7 +217,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1 | Find each rule from its document | For each ID, open the target document and read the passage and the passages around it | The rule is stated as AC1 says, and nothing near it says the opposite | TODO | `manual-verification-evidence.md` section V1 |
+| M1 | Find each rule from its document | For each ID, open the target document and read the passage and the passages around it | The rule is stated as AC1 says, and nothing near it says the opposite | IN_PROGRESS | `manual-verification-evidence.md` section V1 |
 | M2 | Run the `ACK` check of C4 | Run the documented command on a merged pull request that has an `ACK` in a comment, and on one that has an `ACK` in a review body | It lists each `ACK` with its author and commit, from both places | TODO | `manual-verification-evidence.md` section V2 |
 
 ### Acceptance Verification
