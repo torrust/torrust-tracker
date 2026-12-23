@@ -9,7 +9,7 @@ github-issue: 3339
 spec-path: docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md
 branch: "3339-coderabbit-audit-record-out-of-scope-check"
 related-pr: null
-last-updated-utc: "2026-12-23 10:31"
+last-updated-utc: "2026-12-23 16:51"
 semantic-links:
   skill-links:
     - create-issue
@@ -250,6 +250,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 21:29 UTC - Claude Code (Opus 5.6) - Review 6468743906 of PR 3340: the flag rule of `process-pr-review` covers a description with and without the sentence and only a failed check; the agent reads the summary comment to find passing runs, and a comment on issue #3339 announces the end of the trial. T2 now names what is removed from the skill at the end and what stays.
 - 2026-12-22 21:57 UTC - Claude Code (Opus 5.6) - Review 6469209138 of PR 3340: removed the request to save the evidence as comments on issue #3339, which the entries of 21:00 and 21:29 UTC describe. GitHub keeps every version of the summary comment, so T2 reads the evidence there. T2 names what leaves the skill after three passes and after a failure.
 - 2026-12-23 10:31 UTC - Claude Code (Opus 5.6) - Review 6474968479 of PR 3340: the edit history shows that the failed run on PR 3275 read the added sentence and did not accept the workflow as a reason, so the new sentence can fail in the same way; recorded in "The trial on PR 3275" and in the risks. Added when to look for passing runs (the date is the author's proposal), completed what T2 removes after a failure, and named the follow-up that opens with a record.
+- 2026-12-23 16:51 UTC - Claude Code (Opus 5.6) - Review 6477591929 of PR 3340 (CodeRabbit): a run also counts on a pull request that closes without merging, so T2 looks for runs in every pull request opened after T1 merged, not only in the folders of `docs/pr-reviews/`.
 
 ## Acceptance Criteria
 
@@ -300,8 +301,10 @@ An agent never triggers a CodeRabbit review (ADR 20261124182709); the scenario r
   after a rate-limited push the comment still shows the result of an earlier commit.
 - **When to look for passing runs:** a failure is reported to the maintainer, but nothing announces a
   pass. Look when three pull requests that were opened after T1 merged, each with a closing keyword and
-  an audit record, have merged, or on 2027-01-31, whichever comes first. The folders in
-  `docs/pr-reviews/` show which pull requests to look at. If the trial has not ended by then, record the
+  an audit record, have been merged or closed, or on 2027-01-31, whichever comes first. A run also
+  counts on a pull request that is closed without merging, and the record of such a pull request never
+  reaches `docs/pr-reviews/` on `develop`. So list every pull request opened after T1 merged, in any
+  state, and look for the record in its changed files. If the trial has not ended by then, record the
   runs found so far and the next date to look in the progress log.
 - **If the wording of the sentence changes** during the trial, the count starts again. This does not
   apply after a failure, which means Option A.
