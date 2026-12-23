@@ -19,7 +19,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 - Post-merge workflow approval: follow-up branch and pull request #3344 for F22, a finding submitted
   on 2026-12-22 20:54 UTC and still unprocessed when the pull request merged on 2026-12-23 16:23 UTC.
-  Recorded 2026-12-23 18:20 UTC, given in the session chat. The author asked: "Do you approve fixing F22 in PR
+  Recorded 2026-12-23 18:20 UTC, given in the session chat. This is a retrospective record: pull
+  request #3344 (16:31:34 UTC) and the reply to F22 (16:31:45 UTC) were already published. The author asked: "Do you approve fixing F22 in PR
   3344, and may I push the two local commits plus the approval record to it, even though that makes
   your ACK stale?" The maintainer answered: "Yes, approve and push". Before the merge, the author had
   written that the fix for the open CodeRabbit comment "is committed locally and goes into the
