@@ -9,7 +9,7 @@ github-issue: 3326
 spec-path: docs/issues/closed/3326-rustls-deprecated-apis/ISSUE.md
 branch: "3326-rustls-deprecated-apis"
 related-pr: 3327
-last-updated-utc: "2026-12-23 17:53"
+last-updated-utc: "2026-12-23 17:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -28,6 +28,8 @@ semantic-links:
 
 The workspace builds under `-D warnings` with the latest `rustls`, and the tests of the Axum
 server crates use the same TLS crypto provider as the shipped binary.
+
+Outcome: pull request #3327 did both. The Background below describes the state before it.
 
 ## Background
 
@@ -271,4 +273,4 @@ its maintained test, the implementer of that work decides whether to remove it.
 ## References
 
 - Related issues: #3286
-- Related PRs: #3319, and #3280 (Dependabot, the same `rustls` bump, to be closed once this lands)
+- Related PRs: #3319, and #3280 (Dependabot, the same `rustls` bump, since closed)
