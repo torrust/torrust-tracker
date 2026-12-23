@@ -9,7 +9,7 @@ github-issue: 3323
 spec-path: docs/issues/open/3323-3321-si-2-document-the-process/ISSUE.md
 branch: "3321-security-advisory-process-spec"
 related-pr: 3306
-last-updated-utc: "2026-12-23 09:07"
+last-updated-utc: "2026-12-23 09:08"
 semantic-links:
   skill-links:
     - create-issue
@@ -38,7 +38,7 @@ semantic-links:
 
 ## Background
 
-The document covers confidentiality, triage, disclosure paths, credit and the public record. These rules stay, except two that decision Q4 changes: the one on disclosure paths, and the confidentiality boundary, which keeps a report confidential until the project and the reporter agree that disclosure is permitted. The separate consent for the reporter's name and for the original report stays. What it does not cover:
+The document covers confidentiality, triage, disclosure paths, credit and the public record. These rules stay, except three. Decision Q4 changes the one on disclosure paths and the confidentiality boundary, which keeps a report confidential until the project and the reporter agree that disclosure is permitted. The decision of 2026-12-23 on the reporter's part after a release, recorded with Q4 below, changes the boundary too, and the step on release and disclosure. The separate consent for the reporter's name and for the original report stays. What it does not cover:
 
 | Step | Gap |
 | --- | --- |
@@ -113,7 +113,7 @@ The reporter's part after a release (maintainer decision, 2026-12-23, in the aut
 ## Architectural Decisions
 
 - Related ADRs: the one SI-1 creates for the merge.
-- ADRs to create: the change of the disclosure rule and of the confidentiality boundary decided in Q4, with the reporter's part, chosen over keeping the rules. Repository-wide, so in `docs/adrs/`. It is written in T3.
+- ADRs to create: one ADR for two decisions. The change of the disclosure rule and of the confidentiality boundary decided in Q4, with the reporter's part, chosen over keeping the rules. And the decision of 2026-12-23 that an advisory after a release needs no agreement of the reporter, which changes the boundary and the step on release and disclosure. Repository-wide, so in `docs/adrs/`. It is written in T3.
 
 ## Design and Ownership Review
 
@@ -146,7 +146,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Task | Coherent change set | Commit policy |
 | --- | --- | --- |
 | T2 | Roles and steps 1 to 6 | Commit after focused validation and review |
-| T3 | Steps 7 to 10, the two rewritten rules and their ADR | Commit after focused validation and review |
+| T3 | Steps 7 to 10, the two rewritten rules, the changed step on release and disclosure, and their ADR | Commit after focused validation and review |
 | T4 | `SECURITY.md`, `AGENTS.md` and related documents | Commit after focused validation and review |
 | T5 | Skill and index | Commit after the skill checks pass |
 
@@ -189,6 +189,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-23 07:10 UTC - Claude Code (Claude Fable 5.2) - Processed the fifth review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-23, given in the authoring session, that the intake date in the private case record is the date of a report, and that the old rule applies when it is the day the document changes or earlier.
 - 2026-12-23 09:06 UTC - Claude Code (Claude Fable 5.2) - Processed the sixth review of da2ce7 on pull request #3324: T3 keeps "the agreed moment" and the reporter's agreement for a low-severity hardening gap, and changes only the sentence on coordinating the date for an advisory after a release.
 - 2026-12-23 09:07 UTC - Claude Code (Claude Fable 5.2) - Processed the sixth review of da2ce7 on pull request #3324: recorded the maintainer's decision of 2026-12-23, given in the authoring session, on the time to answer: no fixed shortest time, the private case record holds when the reporter was told, the time named and the reason for a short one, and the reporter is told the answer before anything becomes public.
+- 2026-12-23 09:08 UTC - Claude Code (Claude Fable 5.2) - Processed the sixth review of da2ce7 on pull request #3324: the background, the ADR entry and the commit point of T3 also name the decision of 2026-12-23 on the reporter's part after a release and the step on release and disclosure.
 
 ## Acceptance Criteria
 
