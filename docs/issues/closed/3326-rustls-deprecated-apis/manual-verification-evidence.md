@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3326-rustls-deprecated-apis/ISSUE.md
-last-updated-utc: "2026-12-22 19:08"
+issue-spec: docs/issues/closed/3326-rustls-deprecated-apis/ISSUE.md
+last-updated-utc: "2026-12-23 16:26"
 ---
 
 # Manual Verification Evidence

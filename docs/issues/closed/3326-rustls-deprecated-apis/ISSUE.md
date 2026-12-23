@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-review
+status: done
 priority: p2
 epic: null
 github-issue: 3326
-spec-path: docs/issues/open/3326-rustls-deprecated-apis/ISSUE.md
+spec-path: docs/issues/closed/3326-rustls-deprecated-apis/ISSUE.md
 branch: "3326-rustls-deprecated-apis"
-related-pr: null
-last-updated-utc: "2026-12-22 18:57"
+related-pr: 3327
+last-updated-utc: "2026-12-23 16:24"
 semantic-links:
   skill-links:
     - create-issue
@@ -61,7 +61,7 @@ Inside a tier, the client's order still decides. Two kinds of client are affecte
 Manual verifications M2 and M3 observed both cases on a running tracker.
 
 This task is related to
-[finding 02](../3286-cryptography-audit-and-post-quantum-readiness/findings/02-tls-provider-implicit-and-hybrid-not-preferred.md)
+[finding 02](../../open/3286-cryptography-audit-and-post-quantum-readiness/findings/02-tls-provider-implicit-and-hybrid-not-preferred.md)
 of the cryptography audit EPIC (#3286) and does not close it. The new preference comes from a
 transitive default in `Cargo.lock`: nothing pins it and no test checks it. Finding 02 still has to
 select the provider in production code, pin the preference and test it.
@@ -140,7 +140,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -187,16 +187,19 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   pays the extra round trip in TLS 1.3, only one that sent no key share for `secp384r1`, as
   [Risks and Trade-offs](#risks-and-trade-offs) says. The maintainer was told that the move
   "can cost" an extra round trip.
+- 2026-12-23 16:24 UTC - Claude Code (Claude Sonnet 5.6) - Pull request #3327 was merged on 2026-12-23 and
+  closed the issue. Ticked the acceptance criteria from the Acceptance Verification table and the
+  evidence file, and moved the spec to `docs/issues/closed/`.
 
 ## Acceptance Criteria
 
-- [ ] AC1: No first-party code calls a deprecated `rustls` API.
-- [ ] AC2: `Cargo.lock` has the latest `rustls` 0.23 release.
-- [ ] AC3: No first-party manifest enables the `ring` feature of `rustls` or `tokio-rustls`.
-- [ ] `linter all` exits with code `0`
-- [ ] Relevant tests pass
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] AC1: No first-party code calls a deprecated `rustls` API.
+- [x] AC2: `Cargo.lock` has the latest `rustls` 0.23 release.
+- [x] AC3: No first-party manifest enables the `ring` feature of `rustls` or `tokio-rustls`.
+- [x] `linter all` exits with code `0`
+- [x] Relevant tests pass
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
