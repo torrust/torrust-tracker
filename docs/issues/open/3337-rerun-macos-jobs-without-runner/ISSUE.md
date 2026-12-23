@@ -9,7 +9,7 @@ github-issue: 3337
 spec-path: docs/issues/open/3337-rerun-macos-jobs-without-runner/ISSUE.md
 branch: "3337-rerun-macos-jobs-without-runner-spec"
 related-pr: null
-last-updated-utc: "2026-12-23 16:41"
+last-updated-utc: "2026-12-23 17:57"
 semantic-links:
   skill-links:
     - create-issue
@@ -242,7 +242,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T6 | TODO | Read the report-only decisions on real runs, then add the `rerun` job with `actions: write` in a second pull request. | Before that pull request: M3 is done, and there is at least one correct "re-run" and one correct "no re-run" decision. |
 | T7 | TODO | Measure and record the result. | AC1. |
 | T8 | TODO | Write the ADR and document the behavior for contributors. | |
-| T9 | TODO | Maintainer checks the organization's limit on concurrent macOS jobs and whether other Torrust repositories use macOS runners. | Moved from T0 of issue #3202. Needs the maintainer's account. It does not block T1 to T6. |
+| T9 | TODO | Maintainer checks the organization's limit on concurrent macOS jobs and whether other Torrust repositories use macOS runners. | Moved from T0 of issue #3202. Expected output: the limit and the list of repositories, recorded in `manual-verification-evidence.md` of this folder. It answers whether our own demand adds to GitHub's lack of capacity: if the Torrust repositories together reach the limit, a re-run during a burst joins the same queue (see Risks). Needs the maintainer's account. It does not block T1 to T6. |
 
 ## Commit Points
 
@@ -292,6 +292,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 21:20 UTC - Claude Code (Claude Opus 5.6) - Changed the spec after the second review of PR #3338: rule 3 names
   jobs that were not acquired, four more test cases, M5 for the attempt check, and the order of M3
   in AC2. - docs/pr-reviews/pr-3338-review/PR-REVIEW.md
+- 2026-12-23 17:57 UTC - Claude Code (Claude Opus 5.6) - T9 now names its expected output, where to record it and the
+  question it answers, after a review of PR #3347. - https://github.com/torrust/torrust-tracker/pull/3347
 
 ## Acceptance Criteria
 
