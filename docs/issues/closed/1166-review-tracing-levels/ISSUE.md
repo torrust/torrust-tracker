@@ -9,7 +9,7 @@ github-issue: 1166
 spec-path: docs/issues/closed/1166-review-tracing-levels/ISSUE.md
 branch: "1166-request-log-levels-adr"
 related-pr: 3331
-last-updated-utc: "2026-12-24 12:12"
+last-updated-utc: "2026-12-24 12:18"
 semantic-links:
   skill-links:
     - create-issue
@@ -623,6 +623,7 @@ decision, then the ADR text, then the follow-up scopes).
 - 2026-12-23 16:26 UTC - Claude Code (Claude Opus 5.6) - Review round 5 of pull request 3331 (da2ce7, approved, five findings; the maintainer asked in the session to fix them in the same pull request): inventory row C4 names the two warnings of the UDP probe and its silent timeout, which gets a `WARN` by rule 8 in the draft SI-4; rule 6 of the ADR counts per failure, so the probe jobs are not an exception, which corrects the two entries before this one; `docs/logging.md` says how to search a `pretty` log.
 - 2026-12-23 20:55 UTC - Claude Code (Claude Opus 5.6) - Review round 6 of pull request 3331 (CodeRabbit, one finding; da2ce7, approved, four findings). The maintainer confirmed the `WARN` of a UDP tracker that does not reply to its health probe in time (Decision History), so the ADR and the draft SI-4 no longer disagree on whether it is settled. The scope and the affected code of the ADR name the UDP probe, and the drafts SI-4, SI-6 and the draft EPIC are corrected.
 - 2026-12-24 12:12 UTC - Claude Code (Claude Opus 5.6) - Pull request 3331 was merged (12:11 UTC), which closed this issue. Ran M2: the ADR names each of the 26 inventory rows (AC3). T6 (AC7): the decision is now in the progress log of the specification of #3205 and of the draft `inbound-rejection-counter`. Issue #1448 has no specification; its author and assignee is the maintainer, who took the decision, so nothing was posted there, and the draft SI-6 of the EPIC `request-log-levels` handles its closing. No retrospective: see Implementation Completion Review. Moved this folder to `docs/issues/closed/`. - `manual-verification-evidence.md` section V2
+- 2026-12-24 12:18 UTC - Claude Code (Claude Opus 5.6) - Correction to the entry of 12:12: issue #1448 closes with the draft SI-2 (table of sub-issues of the draft EPIC), not SI-6. - `docs/issues/drafts/request-log-levels/EPIC.md`
 
 ## Acceptance Criteria
 
@@ -689,7 +690,7 @@ whitelisted, an invalid announce event) and print the replies.
 | AC4 | DONE | Rule 7 and the Amendments section of `20261125175726`. Verified by da2ce7 in the same review |
 | AC5 | DONE | "Levels of request lines" in `docs/logging.md`. Verified by da2ce7 in the same review |
 | AC6 | DONE | Pull request 3276: the draft EPIC `request-log-levels`, its six sub-issue drafts and the follow-up drafts. Verified by da2ce7 in the same review |
-| AC7 | DONE | Progress Log, last entry. No reviewer check is recorded |
+| AC7 | DONE | Progress Log, entries of 2026-12-24. No reviewer check is recorded |
 | AC8 | DONE | Row A9 of `docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md`. Verified by da2ce7 in the same review |
 | AC9 | DONE | Table of rule 9 of the ADR. Verified by da2ce7 in the same review |
 
