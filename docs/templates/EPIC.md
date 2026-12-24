@@ -117,6 +117,8 @@ the model that produced them.
 Record the manual verification (MV) outcome by subissue and scope in the evidence cell. Include both
 outcomes for mixed work. Keep MV `TODO` while any scenario is blocked, failed or outstanding,
 or any substitute results, explicit approval or independent confirmation are missing.
+An infeasible bug reproduction or recheck still follows
+[fix-bug](../../.claude/skills/fix-bug/SKILL.md).
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence                                                                                                             |
 | ----- | ---------------------- | -------------------------------------------------------------------------------------------------------------------- |

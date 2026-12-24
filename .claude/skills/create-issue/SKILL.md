@@ -210,10 +210,8 @@ For bug work, even when the metadata is wrong or missing, the draft must include
 and `Regression Test Strategy` sections that link to
 [fix-bug](../fix-bug/SKILL.md). The verification plan must require issue-local
 `manual-verification-evidence.md` for the initial real-artifact reproduction and final like-for-like
-recheck. If either is infeasible, record the attempted commands, blocking constraint, and
-strongest substitute evidence in that file. For runtime fixes, keep the affected scenario
-`BLOCKED` until it can run. Keep manual verification `TODO` until the bug is reproduced and
-the final recheck passes.
+recheck. If reproduction is infeasible, the evidence file must record the attempted commands,
+blocking constraint, and strongest substitute evidence.
 
 When the plan adds or changes tests, include a progressive test-development loop: use the
 `write-unit-test` skill; make the smallest behavior-focused increment; and, after it passes focused
@@ -396,7 +394,8 @@ before implementation starts:
 Assess each distinct scope within each issue or epic subissue. If it changes behavior observable
 at runtime, require actual execution against the finished artifact. Record commands or interactions,
 output, relevant logs and conclusions in issue-local `manual-verification-evidence.md`. If execution
-is impossible, mark the scenario `BLOCKED` until it can run.
+is impossible, mark the scenario `BLOCKED` until it can run. An infeasible bug reproduction or
+recheck still follows the infeasibility rule in [fix-bug](../fix-bug/SKILL.md).
 
 For a scope with no runtime-observable change, the author may propose non-applicability. Record:
 

@@ -215,7 +215,9 @@ Notes:
   `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` when executing these
   scenarios. Record actual prerequisites, actions, commands, program output,
   relevant tracker logs, and outcomes there.
-- If execution is impossible, mark the scenario `BLOCKED` until it can run.
+- If execution is impossible, mark the scenario `BLOCKED` until it can run. An infeasible bug
+  reproduction or recheck still follows the infeasibility rule in
+  [fix-bug](../../.claude/skills/fix-bug/SKILL.md).
 - If a scenario fails, record the failure and diagnosis in the progress log before proceeding.
 
 ### Disposable Verification Scripts
@@ -240,6 +242,8 @@ automatic tests when practical, then remove the disposable script.
 Record the manual verification (MV) outcome by scope in the evidence cell. Include both
 outcomes for mixed work. Keep MV `TODO` while any scenario is blocked, failed or outstanding,
 or any substitute results, explicit approval or independent confirmation are missing.
+An infeasible bug reproduction or recheck still follows
+[fix-bug](../../.claude/skills/fix-bug/SKILL.md).
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence                                                                                       |
 | ----- | ---------------------- | ---------------------------------------------------------------------------------------------- |

@@ -177,6 +177,7 @@ Run these before you stage, so a commit never lands under a stale or wrong issue
    a rationale, linked substitute results, attributable maintainer approval and independent reviewer
    confirmation against the final diff. Mixed work requires both. Pending, blocked or stale records
    prevent completion (see the [verification types](../../../docs/testing.md#verification-types)).
+   An infeasible bug reproduction or recheck still follows [fix-bug](../fix-bug/SKILL.md).
 2. **The branch's issue number has an open specification.** When the branch name starts with an
    issue number (for example `42-some-description`), `docs/issues/open/` must hold a file or folder
    that starts with that number. When it does not, the issue may be closed (look in

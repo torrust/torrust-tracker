@@ -27,10 +27,7 @@ sections or evidence are required, but should not duplicate the operational proc
 ## Required Sequence
 
 Complete these steps in order unless a step is infeasible. When a step is infeasible, record why,
-what was attempted, and the strongest substitute evidence before moving on. For runtime fixes,
-if the initial real-artifact reproduction or final recheck cannot run, mark the affected scenario
-`BLOCKED`. Other work may continue, but keep manual verification `TODO` until the bug is
-reproduced on the broken artifact and the like-for-like recheck passes on the fixed artifact.
+what was attempted, and the strongest substitute evidence before moving on.
 
 1. **Analyze the defect.** Read the issue, reproduction notes, nearby code, and relevant tests.
    Identify the code path that decides the broken behavior and write down the current local
@@ -51,8 +48,8 @@ reproduced on the broken artifact and the like-for-like recheck passes on the fi
 5. **Fix the code.** Make the smallest production change that addresses the root cause. Keep the
    change scoped to the behavior under investigation.
 6. **Verify green and recheck like-for-like.** Rerun the regression test and any focused affected
-   tests. Then rerun the original real-artifact reproduction. If the recheck cannot run, record the
-   attempt and apply the infeasibility rule above.
+   tests. Then rerun the original real-artifact reproduction, or record the infeasibility constraint
+   and strongest substitute evidence if the original reproduction cannot be repeated.
 
 A passing automated test is not a substitute for the final real-artifact recheck. The recheck proves
 that the artifact-level symptom observed at the start is gone.
@@ -79,7 +76,7 @@ For every bug, create or update `manual-verification-evidence.md` from
 - red regression-test output for every maintained regression test;
 - green regression-test output after the fix;
 - the final like-for-like manual recheck output; and
-- when reproduction or recheck is infeasible, or no maintained regression test is practical,
+- when real-artifact reproduction is infeasible, or no maintained regression test is practical,
   the attempted commands, blocking constraint, and strongest substitute evidence.
 
 Keep every artifact the evidence relies on in the issue folder, never only under a git-ignored
@@ -124,8 +121,8 @@ work as a bug:
   and any infeasibility constraints.
 
 The issue spec must also require issue-local `manual-verification-evidence.md` for the initial
-reproduction and final recheck. If either is infeasible, require the evidence listed above and
-keep the affected runtime scenario `BLOCKED` until it can run.
+reproduction and final recheck. If reproduction is not possible, the file records the attempted
+commands, blocking constraint, and strongest substitute evidence.
 
 ### Explain the Bug in Plain Terms
 
