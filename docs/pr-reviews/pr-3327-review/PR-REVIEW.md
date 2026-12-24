@@ -85,7 +85,7 @@ F22 comes from the inline thread of review 6468277031 by `coderabbitai[bot]`, pr
 | F19 | review-finding:pr-3327-f19 | da2ce7 | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 | F20 | review-finding:pr-3327-f20 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F21 | review-finding:pr-3327-f21 | da2ce7 | Minor | documentation | ORIGINAL | FIXED | RESOLVED |
-| F22 | review-finding:pr-3327-f22 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FOLLOW_UP | OPEN |
+| F22 | review-finding:pr-3327-f22 | coderabbitai[bot] | Minor | correctness | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -369,11 +369,11 @@ F22 comes from the inline thread of review 6468277031 by `coderabbitai[bot]`, pr
 - Reviewer finding ID: N/A
 - Source URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5023777529
 - Concern: Without `--fail`, `curl` succeeds on an HTTP error, so the script could take the tracker for ready while the health check answers 503.
-- Solution: The health request uses `--fail`. The change is in the close-out pull request.
-- Current-tree verification: Read the readiness loop of the script on the follow-up branch: the health request has `--fail`. The evidence file records the runs of this version.
-- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5035480035
+- Solution: The health request uses `--fail`. The change was merged to `develop` with pull request #3344, as `065e51aba`.
+- Current-tree verification: Read the readiness loop of the script on `develop` after that merge: the health request has `--fail`. The evidence file records the runs of this version.
+- Resolution reference: docs(issues): [#3326] do not take an HTTP error of the health check for readiness in the TLS probe script
 - Follow-up PR URL: https://github.com/torrust/torrust-tracker/pull/3344
-- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5035480035
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3327#discussion_r5046297713
 
 ## Processing Log
 
@@ -404,6 +404,8 @@ F22 comes from the inline thread of review 6468277031 by `coderabbitai[bot]`, pr
   go and answered "Push it now" in his working session, so the current head needs new `ACK`s.
 - 2026-12-23 16:24 UTC - Recorded review 6468277031 after the merge: F22 is fixed on the close-out branch and its
   thread stays open until that branch is merged.
+- 2026-12-24 12:41 UTC - Pull request #3344 was merged on 2026-12-24 at 12:24 UTC as `065e51aba`, so F22 is now `FIXED`. A
+  second reply was posted on its thread, and the thread was resolved. No unresolved thread remains.
 
 ## Completion Rules
 
