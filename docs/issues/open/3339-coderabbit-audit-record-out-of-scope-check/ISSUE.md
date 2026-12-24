@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: in-progress
 priority: p3
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md
-branch: "chore/coderabbit-audit-record-scope-spec"
-related-pr: null
-last-updated-utc: "2026-12-22 19:38"
+github-issue: 3339
+spec-path: docs/issues/open/3339-coderabbit-audit-record-out-of-scope-check/ISSUE.md
+branch: "3339-coderabbit-audit-record-out-of-scope-check"
+related-pr: 3340
+last-updated-utc: "2026-12-23 18:16"
 semantic-links:
   skill-links:
     - create-issue
@@ -28,7 +28,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Stop CodeRabbit From Flagging PR Audit Records as Out of Scope
+# Issue #3339 - Stop CodeRabbit From Flagging PR Audit Records as Out of Scope
 
 ## Goal
 
@@ -104,8 +104,8 @@ and where each setting comes from.
 
 ### Stale-text check of the process docs
 
-Option E makes one process doc stale: `process-pr-review` has no step that edits the pull request
-description when it creates the record, and the implementation adds it. `wait-for-pr-review` and
+Option E made one process doc stale: when this was drafted, `process-pr-review` had no step that edits
+the pull request description when it creates the record. T1 adds it. `wait-for-pr-review` and
 `watch-pull-request-checks` say only that a review service's check run does not gate readiness and
 that an agent never triggers a review, so they stay correct. ADR 20261124182709 names the service and
 one of its commands; the bot's login is an example reviewer in `process-pr-review` and the review
@@ -121,18 +121,24 @@ only redirect stubs since #2866.
 | B. `issue_assessment.mode: off` in `.coderabbit.yaml` | Switches off the linked-issue check for all pull requests. | Silences the warning for sure. | Loses the linked-issue and real out-of-scope assessment. |
 | C. `path_filters: ["!docs/pr-reviews/**"]` | Audit records leave the review. | Possibly silences the warning (untested). | Loses the review of reply text and verification commands (F5, F6 of PR 3275); the filter may not silence the check at all. |
 | D. `issue_assessment` off plus a custom check | A custom check exempts audit records in prose. | Keeps the scope check and the review of audit records. | Needs a plan that allows custom checks, which a free open-source plan may not; prose can be ignored; one more thing to maintain. |
-| E. A standard sentence in the pull request description | `process-pr-review` gives a sentence that the author adds to the description when the audit record is created. | No configuration, nothing lost. Only the sentence in the skill has to go when CodeRabbit is replaced. | A first wording, added by hand on PR 3275, did not pass the next run (see "The trial on PR 3275"). |
+| E. A standard sentence in the pull request description | `process-pr-review` gives a sentence that the author adds to the description when the audit record is created. | No configuration, nothing lost. Only the text that T1 added to the skill has to go when CodeRabbit is replaced. | A first wording, added by hand on PR 3275, did not pass the next run (see "The trial on PR 3275"). |
 
 ## The trial on PR 3275
 
 A sentence was added to the description of PR 3275 by hand. The audit logs the edit at 18:19 UTC on
 2026-12-14, and review 6336985729, submitted at 18:23:56Z, still carries the failed check. The
 description kept in merge commit `4b51fb4aa` says the record "is the review audit that
-`process-pr-review` requires" and "is not part of the requirement of #3268 or #2387". One run is not
-proof, and the repository does not show which text that run read.
+`process-pr-review` requires" and "is not part of the requirement of #3268 or #2387".
 
-The check asked which requirement the file implements, and that wording answered "none". The
-proposed sentence answers with a requirement and claims the file is in scope:
+That run read the added sentence. The edit history of CodeRabbit's summary comment (read on
+2026-12-23) has a version of 18:23:53Z whose explanation repeats both statements: the file is not part
+of the requirement of either issue, and it is kept only because the workflow requires an audit for
+every pull request. It concludes that the file "therefore has no concrete connection to the linked
+issue". So the check knew the workflow reason and did not accept it. One run is not proof.
+
+The proposed sentence gives the same reason, so it can fail in the same way. It differs in two points:
+it no longer says that the file is outside the requirement of the issue, and it claims that the file is
+in scope. The trial measures whether that is enough:
 
 > The review audit `docs/pr-reviews/pr-<N>-review/PR-REVIEW.md` is in scope of this pull request: the repository's `process-pr-review` workflow requires it on every pull request with review findings, whatever issue the pull request links.
 
@@ -150,12 +156,16 @@ specification:
 4. **Option E stays first after the trial on PR 3275** (decided on 2026-12-22, in the same session
    chat, once the failed run was pointed out in review), with a new wording and this rule: three
    completed runs with no failure mean success, and the first failure means Option A. How a run and a
-   failure are counted (see "How the trial is counted") is the author's proposal, not part of the
-   decision.
+   failure are counted (see "How the trial is counted") was the author's proposal, not part of that
+   decision; the maintainer confirmed it later (decision 6).
 5. **Reason for the narrow scope:** the maintainer is using the free open-source subscription and
    plans to stop using CodeRabbit for an own review agent on an own server with own rules. A
    configuration would be work to remove later, and CodeRabbit's free review limit makes
    experiments costly.
+6. **The counting rules are confirmed, and the implementation starts** (decided on 2026-12-22, in the
+   same session chat, after pull request 3305 merged). The session listed the rules (what counts as a
+   run, three runs as success, the first failure as the end of the trial, a new count after a changed
+   wording) and the implementation steps; the maintainer answered "Confirm and start".
 
 ### Carried to the future review agent
 
@@ -167,8 +177,8 @@ no issue ever covers it. This is a requirement for that project, not work of thi
 
 ### In Scope
 
-- Document the proposed sentence in the `process-pr-review` skill, at the point where it creates the audit record: the author edits the pull request description before pushing the record, so the next run sees both. `open-pull-request` is not the owner: no pull request opens with a record, and it forbids describing changes that are not in the diff.
-- Try the sentence as "How the trial is counted" says and record the outcome. On a failure, remove the sentence from the skill again and keep Option A.
+- Document the proposed sentence in the `process-pr-review` skill, at the point where it creates the audit record: the author edits the pull request description before pushing the record, so the next run sees both. `open-pull-request` is not the owner: only a follow-up after a merge, or a pull request that replaces another, opens with a record, and `process-pr-review` covers both; every other pull request opens without one, and `open-pull-request` forbids describing changes that are not in the diff.
+- Try the sentence as "How the trial is counted" says and record the outcome. At the end, remove from the skill what T2 names; on a failure, that includes the sentence, and Option A stays.
 
 ### Out of Scope
 
@@ -201,24 +211,24 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | TODO | Add the sentence to `process-pr-review` | The sentence, and when to add it: after creating the record, before pushing it. |
-| T2 | TODO | Use it on later pull requests that get an audit record and record each outcome | One evidence entry per run, counted as "How the trial is counted" says; stop at three passes or the first failure. On a failure, remove the sentence from `process-pr-review` and record that Option A stays. |
+| T1 | DONE | Add the sentence to `process-pr-review` | The sentence, and when to add it: after creating the record, before pushing it. |
+| T2 | TODO | Use it on later pull requests that get an audit record and record each outcome | One evidence entry per run, counted as "How the trial is counted" says; stop at three passes or the first failure. Whoever works on this issue collects the evidence, at the time that section names, and changes `process-pr-review` at the end. After three passes, remove only the words "on trial" with the issue number, and "because that flag can end the trial"; the agent still tells the maintainer about a flag. On a failure, remove the sentence, the text about when to add it, its checklist item, and the part of the flag paragraph about a description with or without the sentence, up to "because that flag can end the trial". Keep the instruction to keep the file, give the flag its own row and answer `NO_ACTION`, and the rule for findings about what the record says. Record that Option A stays. |
 
 ## Commit Points
 
 | Task | Coherent change set | Commit policy |
 | --- | --- | --- |
 | T1 | The skill text. | Commit after `linter all`, GPG-signed. |
-| T2 | The evidence of each run in `manual-verification-evidence.md` and, on a failure, the removal of the sentence. | Commit with the progress-log entry on a branch of this issue, never on the pull request under test: the evidence file is outside the issue linked there and could itself fail the check. |
+| T2 | The evidence of each run in `manual-verification-evidence.md` and the removal from `process-pr-review` that T2 describes. | Commit with the progress-log entry on a branch of this issue, never on the pull request under test: the evidence file is outside the issue linked there and could itself fail the check. |
 
 ## Progress Tracking
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/coderabbit-audit-record-out-of-scope-check/ISSUE.md`
+- [x] Folder-style spec drafted in `docs/issues/drafts/`
 - [x] Decisions taken by the maintainer (2026-12-15 and 2026-12-22, session chat; see "Decisions")
-- [ ] Spec merged
-- [ ] GitHub issue created and spec moved to `docs/issues/open/`, after the maintainer approves and before implementation
+- [x] Spec merged (pull request 3305, 2026-12-22)
+- [x] GitHub issue created and spec moved to `docs/issues/open/`, after the maintainer approves and before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`)
 - [ ] Manual verification scenario M1 executed and recorded in issue-local `manual-verification-evidence.md`
@@ -234,11 +244,19 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-22 18:43 UTC - Claude Code (Opus 5.6) - Correction of the entry of 17:51 UTC, after review 6466300708 of PR 3305: the success rule is part of the maintainer's decision of 2026-12-22, not only an addition of the author. The question put to the maintainer in the session chat proposed Option E with a new wording, "3 completed runs with no failure" as success and Option A at the first failure, and the maintainer chose it.
 - 2026-12-22 19:00 UTC - Claude Code (Opus 5.6) - Review 6466581877 of PR 3305 (CodeRabbit): a run must be a review of a commit that contains the audit record. The same run listed the out-of-scope check as passed although it was skipped, so the evidence of a pass now needs the explanation text; it also showed that the out-of-scope part is reported as its own check, which the settings table denied.
 - 2026-12-22 19:38 UTC - Claude Code (Opus 5.6) - Review 6467132555 of PR 3305: rewrote how the trial is counted. A skipped check is not a run, an inconclusive review uses nothing up, any flag that names the audit record ends the trial, the evidence names the reviewed commit, and a changed sentence restarts the count. The bug-fix sections say plainly that the workflow does not apply. These rules are the author's proposal.
+- 2026-12-22 20:28 UTC - Claude Code (Opus 5.6) - The draft merged with pull request 3305. The maintainer confirmed the counting rules and the start of the implementation in the session chat (decision 6). Created issue #3339 and moved the spec to `docs/issues/open/`.
+- 2026-12-22 20:29 UTC - Claude Code (Opus 5.6) - T1: added the sentence to `process-pr-review` (version 1.14), after the creation of the record and before its push, with an item in the completion checklist. T2 starts when T1 merges.
+- 2026-12-22 21:00 UTC - Claude Code (Opus 5.6) - Review 6468313403 of PR 3340: `process-pr-review` now says which description gets the sentence, what to do when the record is already pushed or is flagged anyway, and who saves the evidence of a run (a comment on issue #3339, which T2 copies into the evidence file). Updated the stale-text section, which described the skill before T1.
+- 2026-12-22 21:29 UTC - Claude Code (Opus 5.6) - Review 6468743906 of PR 3340: the flag rule of `process-pr-review` covers a description with and without the sentence and only a failed check; the agent reads the summary comment to find passing runs, and a comment on issue #3339 announces the end of the trial. T2 now names what is removed from the skill at the end and what stays.
+- 2026-12-22 21:57 UTC - Claude Code (Opus 5.6) - Review 6469209138 of PR 3340: removed the request to save the evidence as comments on issue #3339, which the entries of 21:00 and 21:29 UTC describe. GitHub keeps every version of the summary comment, so T2 reads the evidence there. T2 names what leaves the skill after three passes and after a failure.
+- 2026-12-23 10:31 UTC - Claude Code (Opus 5.6) - Review 6474968479 of PR 3340: the edit history shows that the failed run on PR 3275 read the added sentence and did not accept the workflow as a reason, so the new sentence can fail in the same way; recorded in "The trial on PR 3275" and in the risks. Added when to look for passing runs (the date is the author's proposal), completed what T2 removes after a failure, and named the follow-up that opens with a record.
+- 2026-12-23 16:51 UTC - Claude Code (Opus 5.6) - Review 6477591929 of PR 3340 (CodeRabbit): a run also counts on a pull request that closes without merging, so T2 looks for runs in every pull request opened after T1 merged, not only in the folders of `docs/pr-reviews/`.
+- 2026-12-23 18:16 UTC - Claude Code (Opus 5.6) - Review 6484250672 of PR 3340: T2 finds the runs by searching the descriptions for the sentence; the example search, run on 2026-12-23 without the date, returned pull requests 3305 and 3340. Named the replacement as the second kind of pull request that opens with a record, and filled in `related-pr`. Correction of the entry of 2026-12-22 20:29 UTC: `develop` also raised `process-pr-review` to 1.14, with another text, so the version that has the sentence is 1.15.
 
 ## Acceptance Criteria
 
 - [ ] AC1: T1 added the sentence to `process-pr-review`, with the instruction to add it to the description before pushing the audit record.
-- [ ] AC2: The outcome is recorded, counted as "How the trial is counted" says: "not flagged in three runs", or, at the first failure, the sentence is removed from `process-pr-review` and the issue records that Option A stays.
+- [ ] AC2: The outcome is recorded, counted as "How the trial is counted" says: "not flagged in three runs", or, at the first failure, the sentence is removed from `process-pr-review` as T2 says and the issue records that Option A stays.
 - [ ] `linter all` exits with code `0`
 - [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
@@ -275,9 +293,23 @@ An agent never triggers a CodeRabbit review (ADR 20261124182709); the scenario r
   record while the description carries the sentence, whether or not that review counts as a run. The
   first one ends the trial. Another failed check, or this check failing only because of another file,
   is not a failure of the trial.
-- **Evidence of a run** is the URL of the review or comment, the reviewed commit and the quoted
-  explanation of the check. Save it before the next push: CodeRabbit edits its summary comment in
-  place, and after a rate-limited push the comment still shows the result of an earlier commit.
+- **Evidence of a run** is the URL of the review or comment, the subject of the reviewed commit and the
+  quoted explanation of the check. CodeRabbit edits its summary comment in place, but GitHub keeps every
+  version with its time, so T2 collects the evidence afterwards and nobody saves anything on the pull
+  request under test. The GraphQL field `userContentEdits` returns the versions of the comment, and those
+  of the pull request description, which show when the sentence was there. Checked on 2026-12-22: it
+  returned the failed results of PR 3275 of 2026-12-14. Match a version with the review it belongs to:
+  after a rate-limited push the comment still shows the result of an earlier commit.
+- **When to look for passing runs:** a failure is reported to the maintainer, but nothing announces a
+  pass. Look when three pull requests that were opened after T1 merged, each with a closing keyword and
+  an audit record, have been merged or closed, or on 2027-01-31, whichever comes first. A run also
+  counts on a pull request that is closed without merging, and the record of such a pull request never
+  reaches `docs/pr-reviews/` on `develop`. So do not rely on those folders: search the descriptions, in
+  any state, for the fixed part of the sentence, for example
+  `is:pr in:body "is in scope of this pull request" created:>=<date of the T1 merge>`, and check the
+  conditions of a run on each result. The search reads only the current description, so it misses a
+  sentence that was removed later. If the trial has not ended by then, record the runs found so far and
+  the next date to look in the progress log.
 - **If the wording of the sentence changes** during the trial, the count starts again. This does not
   apply after a failure, which means Option A.
 - **What three passes mean:** "not flagged in three runs", not proof that the sentence works. Few audit
@@ -293,9 +325,9 @@ An agent never triggers a CodeRabbit review (ADR 20261124182709); the scenario r
 
 ## Risks and Trade-offs
 
-- The sentence may not silence the check; Option A is the accepted fallback.
+- The sentence may not silence the check, which already rejected the same reason in another wording (see "The trial on PR 3275"); Option A is the accepted fallback.
 - CodeRabbit may skip a review on the free limit, so M1 can stay inconclusive for several pull requests.
-- CodeRabbit may be replaced before the sentence proves anything; then the sentence is removed from `process-pr-review`, and the requirement for the future review agent is the only lasting result.
+- CodeRabbit may be replaced before the sentence proves anything; then everything T1 added to `process-pr-review` is removed, and the requirement for the future review agent is the only lasting result.
 
 ## Implementation Completion Review
 

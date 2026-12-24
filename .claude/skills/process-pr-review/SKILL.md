@@ -3,7 +3,7 @@ name: process-pr-review
 description: "Process every pull-request review finding, from any reviewer, person or bot: fix, reply, record. Use when addressing PR review feedback, even after merge or on a replaced PR."
 metadata:
   author: torrust
-  version: "1.14"
+  version: "1.15"
   semantic-links:
     related-artifacts:
       - docs/issues/closed/2219-2003-unify-pr-review-processing/ISSUE.md
@@ -54,6 +54,20 @@ Start this workflow, and create the audit record `PR-REVIEW.md` from
 reply or a fix arrives, before the first reply. If a reply was already posted
 without it, create the record now from the template and log the late start in the Processing Log.
 A row's reply URL exists only after replying: create the record, reply, then fill in the reply URLs.
+
+After you create the record and before you push it, add this sentence, with the record's real path, to
+the description of the pull request that carries the record. For a follow-up after a merge, that is the
+follow-up, not the merged pull request: its record is pushed before it is opened, so open it with the
+sentence in the description. If the record is already pushed to an open pull request, add the sentence
+before the next push. It tells an automated scope check why the file is in the diff (on trial,
+issue #3339):
+
+> The review audit `docs/pr-reviews/pr-<N>-review/PR-REVIEW.md` is in scope of this pull request: the repository's `process-pr-review` workflow requires it on every pull request with review findings, whatever issue the pull request links.
+
+If CodeRabbit's "Out of Scope Changes" check fails because of the record, keep the file, give the flag its
+own row and answer `NO_ACTION`, because this skill requires the file. If the description did not have the
+sentence, add it before the next push. If it did, do not reword it, and tell the maintainer, because that
+flag can end the trial. A finding about what the record says is processed like any other.
 
 1. **Fetch the source of truth.** Use `fetch-review-threads`' GitHub CLI-backed Rust tool to
    collect all threads, including resolved and outdated threads. Also fetch each
@@ -395,6 +409,8 @@ audit detail before resolving the finding.
 - [ ] GraphQL data collected for all review threads
 - [ ] Review bodies split into independent findings
 - [ ] Re-raises mapped to their original finding before action
+- [ ] The sentence about the audit record is in the description of the pull request that carries the
+      record
 - [ ] Every action verified against the current tree, validated, and committed
 - [ ] `scripts/validate-audit-record.py` exits `0` against the committed audit
 - [ ] The PR-branch commit-id check in [`open-pull-request`](../open-pull-request/SKILL.md)
