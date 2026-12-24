@@ -9,13 +9,13 @@ github-issue: null
 spec-path: docs/issues/drafts/repeated-request-timeout-warning/ISSUE.md
 branch: "{issue-number}-repeated-request-timeout-warning-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 17:22"
+last-updated-utc: "2026-12-24 12:12"
 semantic-links:
   skill-links:
     - create-issue
   related-artifacts:
     - docs/issues/drafts/request-log-levels/EPIC.md
-    - docs/issues/open/1166-review-tracing-levels/ISSUE.md
+    - docs/issues/closed/1166-review-tracing-levels/ISSUE.md
     - .claude/skills/create-issue/SKILL.md
     - packages/axum-http-server/src/v1/routes.rs
     - packages/axum-rest-api-server/src/routes.rs
@@ -30,7 +30,7 @@ semantic-links:
 
 **Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
 
-- Implements: decision 6 (a condition that repeats per request is reported as a state, not as a line per request), for inventory row H5 and the same case in the REST API. The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
+- Implements: decision 6 (a condition that repeats per request is reported as a state, not as a line per request), for inventory row H5 and the same case in the REST API. The decisions and the inventory are in the [specification of #1166](../../closed/1166-review-tracing-levels/ISSUE.md).
 - Depends on: sub-issues SI-4 and SI-5 of the EPIC, which write the `408` record of one request. It does not need the error-event contract, because it adds a log line and no event.
 - Line numbers are those of `develop` at `8d788161f`.
 
@@ -68,7 +68,7 @@ Without this issue the default log does not show that situation: the lines are a
 
 ## Architectural Decisions
 
-- Related decisions: the [maintainer's decisions of 2026-12-14](../../open/1166-review-tracing-levels/ISSUE.md#maintainer-decisions-2026-12-14). After the ADR of issue #1166 is merged, that ADR governs this work.
+- Related decisions: the [maintainer's decisions of 2026-12-14](../../closed/1166-review-tracing-levels/ISSUE.md#maintainer-decisions-2026-12-14). After the ADR of issue #1166 is merged, that ADR governs this work.
 - ADRs to create: none known.
 
 During implementation, stop and create an ADR when a decision affects project architecture or design patterns, selects an approach among meaningful alternatives, or has consequences future contributors need to understand. If a decision of the EPIC does not hold in the code, stop, record the finding and ask the maintainer.
@@ -197,5 +197,5 @@ After implementation, compare the result with this specification. Record invalid
 ## References
 
 - The EPIC this follows (draft): [EPIC.md](../request-log-levels/EPIC.md)
-- Decisions and inventory: [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md)
-- Runtime check: [manual-verification-evidence.md](../../open/1166-review-tracing-levels/manual-verification-evidence.md)
+- Decisions and inventory: [specification of #1166](../../closed/1166-review-tracing-levels/ISSUE.md)
+- Runtime check: [manual-verification-evidence.md](../../closed/1166-review-tracing-levels/manual-verification-evidence.md)

@@ -9,13 +9,13 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-2-udp-refusals-at-debug/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-2-udp-refusals-at-debug-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 16:54"
+last-updated-utc: "2026-12-24 12:12"
 semantic-links:
   skill-links:
     - create-issue
   related-artifacts:
     - docs/issues/drafts/request-log-levels/EPIC.md
-    - docs/issues/open/1166-review-tracing-levels/ISSUE.md
+    - docs/issues/closed/1166-review-tracing-levels/ISSUE.md
     - .claude/skills/create-issue/SKILL.md
     - packages/udp-server/src/handlers/error.rs
     - packages/udp-server/src/error.rs
@@ -31,10 +31,10 @@ semantic-links:
 
 **Draft.** This draft fixes the goal, the scope and the decisions it implements. The session that takes this sub-issue completes it (file lists, exact messages, test boundaries) and stops for the maintainer to review and approve it. Only after that approval it creates the GitHub issue and opens the specification pull request, before any code.
 
-- Implements: decisions 1, 2 and 4; inventory rows U1, U2 and U3, and the missing fields of row U9. The decisions and the inventory are in the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md).
+- Implements: decisions 1, 2 and 4; inventory rows U1, U2 and U3, and the missing fields of row U9. The decisions and the inventory are in the [specification of #1166](../../closed/1166-review-tracing-levels/ISSUE.md).
 - Depends on: SI-1 (the absence assertion).
 - Working order and rules common to all sub-issues: [EPIC.md](../request-log-levels/EPIC.md), section Delivery Strategy.
-- Evidence of today's behavior: the [runtime check of #1166](../../open/1166-review-tracing-levels/manual-verification-evidence.md). Line numbers are those of `develop` at `8d788161f`.
+- Evidence of today's behavior: the [runtime check of #1166](../../closed/1166-review-tracing-levels/manual-verification-evidence.md). Line numbers are those of `develop` at `8d788161f`.
 
 ## Goal
 
@@ -71,7 +71,7 @@ Decision 2 moves the connection-id line to `DEBUG` too. That reverses issue #144
 
 ## Architectural Decisions
 
-- Related decisions: the [maintainer's decisions of 2026-12-14](../../open/1166-review-tracing-levels/ISSUE.md#maintainer-decisions-2026-12-14). After the ADR of issue #1166 is merged, that ADR governs this work.
+- Related decisions: the [maintainer's decisions of 2026-12-14](../../closed/1166-review-tracing-levels/ISSUE.md#maintainer-decisions-2026-12-14). After the ADR of issue #1166 is merged, that ADR governs this work.
 - ADRs to create: none known.
 
 During implementation, stop and create an ADR when a decision affects project architecture or design patterns, selects an approach among meaningful alternatives, or has consequences future contributors need to understand. If a decision of the EPIC does not hold in the code, stop, record the finding and ask the maintainer.
@@ -82,10 +82,10 @@ Not applicable at draft time. The session that completes this draft fills it in 
 
 ## Bug-Fix Process
 
-The work changes levels by a decision, but what it changes is a defect in substance (Bug-Fix Process of the [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md#bug-fix-process)), so the session follows the [`fix-bug`](../../../../.claude/skills/fix-bug/SKILL.md) skill:
+The work changes levels by a decision, but what it changes is a defect in substance (Bug-Fix Process of the [specification of #1166](../../closed/1166-review-tracing-levels/ISSUE.md#bug-fix-process)), so the session follows the [`fix-bug`](../../../../.claude/skills/fix-bug/SKILL.md) skill:
 
 - Defect: a client's mistake and a failure of the tracker share one `ERROR` line, and a forged packet of 16 bytes writes a record of 471 bytes, so a client controls the volume of the log.
-- Reproduction: section V1 of the [evidence of #1166](../../open/1166-review-tracing-levels/manual-verification-evidence.md) shows it on a tracker built from `develop` `8d788161f`. The session repeats it on the current `develop` before the specification is reviewed.
+- Reproduction: section V1 of the [evidence of #1166](../../closed/1166-review-tracing-levels/manual-verification-evidence.md) shows it on a tracker built from `develop` `8d788161f`. The session repeats it on the current `develop` before the specification is reviewed.
 - Red before green: task TR adds the regression test and records its failing run in `manual-verification-evidence.md` before the fix.
 - Recheck: the manual scenarios below repeat the reproduction on the fixed build, after the last production change.
 
@@ -212,5 +212,5 @@ After implementation, compare the result with this specification. Record invalid
 ## References
 
 - Parent EPIC (draft): [EPIC.md](../request-log-levels/EPIC.md)
-- Decisions and inventory: [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md)
-- Runtime check: [manual-verification-evidence.md](../../open/1166-review-tracing-levels/manual-verification-evidence.md)
+- Decisions and inventory: [specification of #1166](../../closed/1166-review-tracing-levels/ISSUE.md)
+- Runtime check: [manual-verification-evidence.md](../../closed/1166-review-tracing-levels/manual-verification-evidence.md)

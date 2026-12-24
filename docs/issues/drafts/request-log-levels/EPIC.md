@@ -6,14 +6,14 @@ epic: null
 github-issue: null
 spec-path: docs/issues/drafts/request-log-levels/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-23 20:55"
+last-updated-utc: "2026-12-24 12:12"
 semantic-links:
   skill-links:
     - create-issue
   related-artifacts:
     - .claude/skills/create-issue/SKILL.md
-    - docs/issues/open/1166-review-tracing-levels/ISSUE.md
-    - docs/issues/open/1166-review-tracing-levels/manual-verification-evidence.md
+    - docs/issues/closed/1166-review-tracing-levels/ISSUE.md
+    - docs/issues/closed/1166-review-tracing-levels/manual-verification-evidence.md
     - docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md
     - docs/issues/open/2387-review-tracker-lifecycle-logs/EPIC.md
     - docs/issues/drafts/generalize-error-events/EPIC.md
@@ -29,7 +29,7 @@ semantic-links:
 # EPIC #[To be assigned] - Log refused requests at DEBUG
 
 **Draft.** Written by issue #1166 (task T4 of its
-[specification](../../open/1166-review-tracing-levels/ISSUE.md)). It is not approved: the
+[specification](../../closed/1166-review-tracing-levels/ISSUE.md)). It is not approved: the
 maintainer reviews this EPIC and its sub-issue drafts first. No GitHub issue is created before that
 approval.
 
@@ -52,7 +52,7 @@ follow-up after 4.0.0 (decision of 2026-12-15, below).
 
 Issue #1166 took an inventory of the log lines a request can cause on the four servers and checked
 it on a running tracker
-([evidence](../../open/1166-review-tracing-levels/manual-verification-evidence.md)). It found:
+([evidence](../../closed/1166-review-tracing-levels/manual-verification-evidence.md)). It found:
 
 - **A client controls the volume of the log.** A bad UDP packet of 16 bytes writes an `ERROR`
   record of 471 bytes, and two records when the torrent is not whitelisted. UDP needs no handshake
@@ -66,7 +66,7 @@ it on a running tracker
   writes six, because its probes go through the access lines of the servers it probes.
 
 The maintainer decided the rule on 2026-12-14
-([Maintainer Decisions](../../open/1166-review-tracing-levels/ISSUE.md#maintainer-decisions-2026-12-14)).
+([Maintainer Decisions](../../closed/1166-review-tracing-levels/ISSUE.md#maintainer-decisions-2026-12-14)).
 Issue #1166 delivers the rule as an ADR and this plan. This EPIC delivers the level changes. The
 counters are follow-up work ([Follow-up after this EPIC](#follow-up-after-this-epic)).
 
@@ -105,7 +105,7 @@ text once it is merged.
 ### Out of Scope
 
 - New counters, metrics and events. The seven metrics the specification of #1166 lists as missing
-  ([table](../../open/1166-review-tracing-levels/ISSUE.md#metrics-that-are-missing-today)) are
+  ([table](../../closed/1166-review-tracing-levels/ISSUE.md#metrics-that-are-missing-today)) are
   follow-up work ([Follow-up after this EPIC](#follow-up-after-this-epic)).
 - The ADR itself, the amended sentence in ADR `20261125175726` and the section on request levels in
   `docs/logging.md`: issue #1166 writes them (its task T5), before any code of this EPIC.
@@ -287,10 +287,10 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 agent, for example `GitHub Copilot (Claude Opus 5.5)`, so later reviews can relate outcomes to
 the model that produced them.
 
-- 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with its eight sub-issue drafts from the maintainer's decisions of 2026-12-14 and the inventory of #1166 (read at `develop` `8d788161f`, checked at runtime the same day). Not approved; no GitHub issue created. - [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md)
+- 2026-12-14 18:03 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Drafted with its eight sub-issue drafts from the maintainer's decisions of 2026-12-14 and the inventory of #1166 (read at `develop` `8d788161f`, checked at runtime the same day). Not approved; no GitHub issue created. - [specification of #1166](../../closed/1166-review-tracing-levels/ISSUE.md)
 - 2026-12-14 18:20 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 1 of PR 3276 (CodeRabbit, six findings, all fixed in the sub-issue drafts SI-1, SI-2, SI-3, SI-7 and SI-8); Open Question 7 now says that the whitelist refusal keeps its `DEBUG` record in SI-1. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 - 2026-12-14 18:41 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 2 of PR 3276 (CodeRabbit, five findings, all fixed). One is a new inventory row, U11: a scrape writes one `ERROR` line per info hash that is not whitelisted. SI-1 covers it. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
-- 2026-12-15 12:51 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer answered Open Question 1 in that session: the counters are split out of this EPIC and wait for the error-event contract; they are not planned for 4.0.0. Sub-issues SI-6 (refusal counters) and SI-7 (HTTP request metrics) became the follow-up drafts `request-refusal-counters` and `http-request-metrics`; the failed-send counter moved from SI-3 to the first; the close-out is SI-6 of 6 (it was SI-8); open questions 2, 3 and 4 moved with the drafts; the title lost "and count them". Questions 5, 6 and 7 are still open. - [specification of #1166](../../open/1166-review-tracing-levels/ISSUE.md#later-decision-2026-12-15-the-counters-are-split-out)
+- 2026-12-15 12:51 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer answered Open Question 1 in that session: the counters are split out of this EPIC and wait for the error-event contract; they are not planned for 4.0.0. Sub-issues SI-6 (refusal counters) and SI-7 (HTTP request metrics) became the follow-up drafts `request-refusal-counters` and `http-request-metrics`; the failed-send counter moved from SI-3 to the first; the close-out is SI-6 of 6 (it was SI-8); open questions 2, 3 and 4 moved with the drafts; the title lost "and count them". Questions 5, 6 and 7 are still open. - [specification of #1166](../../closed/1166-review-tracing-levels/ISSUE.md#later-decision-2026-12-15-the-counters-are-split-out)
 - 2026-12-15 13:04 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - Review round 3 of PR 3276 (CodeRabbit, findings F12 to F16). The goal and AC1 name the exception of decision 5 (an authenticated REST API request keeps its `INFO` access records even when refused); the observability risk says that the reason of an HTTP tracker refusal reaches `DEBUG` only if Open Question 7 is answered yes. - `docs/pr-reviews/pr-3276-review/PR-REVIEW.md`
 - 2026-12-15 13:07 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Open Question 5 in that session: this EPIC is in 4.0.0 ("it should be an easy change"); the sub-issues keep `p2`. Questions 6 and 7 are still open.
 - 2026-12-15 16:19 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - The maintainer answered Open Question 6 in that session: the access lines of the public health route of the REST API go to `DEBUG`. SI-5 assumed it, so its scope does not change. Question 7 is still open.
@@ -361,9 +361,9 @@ the model that produced them.
 
 ## References
 
-- Issue #1166 and its specification: [ISSUE.md](../../open/1166-review-tracing-levels/ISSUE.md)
+- Issue #1166 and its specification: [ISSUE.md](../../closed/1166-review-tracing-levels/ISSUE.md)
   (inventory, decisions, missing metrics, tests that assert on log lines)
-- Runtime check: [manual-verification-evidence.md](../../open/1166-review-tracing-levels/manual-verification-evidence.md)
+- Runtime check: [manual-verification-evidence.md](../../closed/1166-review-tracing-levels/manual-verification-evidence.md)
 - Related issues: #1448 (noise at `ERROR`), #1447 (closed; reversed for row U1), #3205 (refused UDP
   event number), #2411 (case A9), #2387 (lifecycle logs)
 - Follow-up drafts: [`request-refusal-counters`](../request-refusal-counters/ISSUE.md), [`http-request-metrics`](../http-request-metrics/ISSUE.md), [`repeated-request-timeout-warning`](../repeated-request-timeout-warning/ISSUE.md)

@@ -6,7 +6,7 @@ epic: null
 github-issue: 2411
 spec-path: docs/issues/open/2411-spam-and-abuse-resistance/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-15 16:53"
+last-updated-utc: "2026-12-24 12:12"
 semantic-links:
   skill-links:
     - create-issue
@@ -61,7 +61,7 @@ Add a row for every new case. "Source" says where it was found.
 | A6 | Scrape reads the database for authorized info hashes absent from memory when persistence is enabled | UDP, HTTP tracker | Database load via scrape; no memory growth, since a scrape adds no swarm | Confirmed: after the fix, a scrape with persistence enabled loads authorized info hashes absent from memory in one uncached batch (at most 100 per query) and never adds a swarm, so it reads the database on every such request but does not grow memory. Hypothesis: database load from repeated or large HTTP scrapes (A3); confirm by counting queries and latency per scrape rate and size | #2406 |
 | A7 | Announces with many distinct peer addresses grow a swarm's peer list | UDP, HTTP tracker | Memory is retained per peer until `max_peer_timeout` expires it | Confirmed: a swarm keys peers by address with no per-swarm or per-client cap; only the announce response is capped. Hypothesis: memory per peer and its growth rate; confirm by measuring resident memory against announced peers on an isolated local tracker | Inventory review, 2026-10-05 |
 | A8 | Invalid UDP connection IDs from many source addresses grow the ban counter | UDP tracker | One counter per source IP is retained until the ban reset | Confirmed: the exact counter map is unbounded until the reset, as its ADR records. Hypothesis: memory growth rate; confirm by measuring resident memory against distinct invalid sources. Removal of the ban, and of this counter with it, is specified in #3295 | [UDP banning ADR](../../../../packages/udp-core/docs/adrs/20260829204258_use_exact_ip_counters_for_udp_banning.md) |
-| A9 | A refused or failed request writes a log line, so a client controls the volume of the log | UDP tracker mainly; REST API | Log volume and disk use grow with the attacker's traffic, and real failures are hidden among the lines | Confirmed: a UDP packet that does not parse writes one `ERROR` line while a good packet writes none at the default level, and a REST API request without a token writes two `ERROR` lines (read from the code at `8d788161f`, not reproduced). Hypothesis: the disk growth rate; confirm by measuring the log size under a flood of malformed packets. Mitigation decided in #1166 on 2026-12-14: such lines go to `DEBUG` and the cases are counted | [Issue #1166 specification](../1166-review-tracing-levels/ISSUE.md) |
+| A9 | A refused or failed request writes a log line, so a client controls the volume of the log | UDP tracker mainly; REST API | Log volume and disk use grow with the attacker's traffic, and real failures are hidden among the lines | Confirmed: a UDP packet that does not parse writes one `ERROR` line while a good packet writes none at the default level, and a REST API request without a token writes two `ERROR` lines (read from the code at `8d788161f`, not reproduced). Hypothesis: the disk growth rate; confirm by measuring the log size under a flood of malformed packets. Mitigation decided in #1166 on 2026-12-14: such lines go to `DEBUG` and the cases are counted | [Issue #1166 specification](../../closed/1166-review-tracing-levels/ISSUE.md) |
 
 Notes:
 
