@@ -37,7 +37,7 @@ ready=false
 for _ in $(seq 1 50); do
     # When the tracker is gone, an answer on the port would come from another process.
     kill -0 "$pid" 2>/dev/null || break
-    if curl -s --max-time 2 -o /dev/null "http://127.0.0.1:$health_port/health_check" &&
+    if curl -s --fail --max-time 2 -o /dev/null "http://127.0.0.1:$health_port/health_check" &&
         kill -0 "$pid" 2>/dev/null; then
         ready=true
         break

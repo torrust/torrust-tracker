@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/open/3326-rustls-deprecated-apis/ISSUE.md
-last-updated-utc: "2026-12-22 19:08"
+issue-spec: docs/issues/closed/3326-rustls-deprecated-apis/ISSUE.md
+last-updated-utc: "2026-12-23 17:53"
 ---
 
 # Manual Verification Evidence
@@ -69,8 +69,8 @@ and which process listens on the HTTPS port.
 
 V1 and V2 ran the first version of the script, which makes three handshakes and one announce. V3
 ran the second version, which adds probes P5 to P7 and the count of `ClientHello` messages. V4 ran
-the third version, which also has time limits and stops on a failure. The script changed once more
-after V4, as the last entries of [Failures and Follow-up](#failures-and-follow-up) say; the part
+the third version, which also has time limits and stops on a failure. The script changed again after
+V4; [Failures and Follow-up](#failures-and-follow-up) records each change and its runs. The part
 that makes the handshakes did not change. The probes are:
 
 - P1: the client offers `X25519` first and `X25519MLKEM768` second.
@@ -437,5 +437,12 @@ wall clock and the uptime agree within 0.02 s.
   counts and the HTTP codes are those of V4. An announce to a path that the tracker answers with
   HTTP 404 exited with 1, a probe with an unknown group exited with 1 and printed the message of
   `openssl`, and a run cancelled with `SIGTERM` exited with 143.
+- Review 6468277031 of pull request #3327 (finding `review-finding:pr-3327-f22`) found that
+  the readiness wait took an HTTP error answer of the health check for readiness. The health
+  request now uses `--fail`. The change was made and run before the merge, which did not include
+  it, and was brought in by pull request #3344. The new version was run on 2026-12-22
+  at 20:56 UTC with both binaries, with the groups, `ClientHello` counts and HTTP codes of V4. A
+  copy that asks a path that the health check API answers with HTTP 404 exited with 1 before any
+  probe. The output of this run was not kept.
 - Not measured: the size and the latency of the handshakes, and the server CPU cost of a
   `secp384r1` key exchange.

@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: in-review
+status: done
 priority: p2
 epic: null
 github-issue: 3326
-spec-path: docs/issues/open/3326-rustls-deprecated-apis/ISSUE.md
+spec-path: docs/issues/closed/3326-rustls-deprecated-apis/ISSUE.md
 branch: "3326-rustls-deprecated-apis"
-related-pr: null
-last-updated-utc: "2026-12-22 18:57"
+related-pr: 3327
+last-updated-utc: "2026-12-23 17:54"
 semantic-links:
   skill-links:
     - create-issue
@@ -28,6 +28,8 @@ semantic-links:
 
 The workspace builds under `-D warnings` with the latest `rustls`, and the tests of the Axum
 server crates use the same TLS crypto provider as the shipped binary.
+
+Outcome: pull request #3327 did both. The Background below describes the state before it.
 
 ## Background
 
@@ -61,7 +63,7 @@ Inside a tier, the client's order still decides. Two kinds of client are affecte
 Manual verifications M2 and M3 observed both cases on a running tracker.
 
 This task is related to
-[finding 02](../3286-cryptography-audit-and-post-quantum-readiness/findings/02-tls-provider-implicit-and-hybrid-not-preferred.md)
+[finding 02](../../open/3286-cryptography-audit-and-post-quantum-readiness/findings/02-tls-provider-implicit-and-hybrid-not-preferred.md)
 of the cryptography audit EPIC (#3286) and does not close it. The new preference comes from a
 transitive default in `Cargo.lock`: nothing pins it and no test checks it. Finding 02 still has to
 select the provider in production code, pin the preference and test it.
@@ -140,7 +142,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Implementation completion review recorded
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
 
 ### Progress Log
 
@@ -187,6 +189,21 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   pays the extra round trip in TLS 1.3, only one that sent no key share for `secp384r1`, as
   [Risks and Trade-offs](#risks-and-trade-offs) says. The maintainer was told that the move
   "can cost" an extra round trip.
+- 2026-12-23 16:24 UTC - Claude Code (Claude Sonnet 5.6) - Pull request #3327 was merged on 2026-12-23 and
+  closed the issue. Ticked the acceptance criteria from the Acceptance Verification table and the
+  evidence file, and moved the spec to `docs/issues/closed/`.
+- 2026-12-23 16:36 UTC - Claude Code (Claude Sonnet 5.6) - Correction to the entry that records the archive: the
+  author of the work leaves the acceptance criteria unticked (`docs/templates/ISSUE.md`), so they
+  are unticked again. Their evidence stays in [Acceptance Verification](#acceptance-verification).
+- 2026-12-23 17:53 UTC - Claude Code (Claude Sonnet 5.6) - The probe script changed once after the merge: its health
+  request uses `--fail` (`review-finding:pr-3327-f22`, pull request #3344).
+  [manual-verification-evidence.md](manual-verification-evidence.md)
+- 2026-12-23 21:00 UTC - Claude Code (Claude Opus 5.6) - Correction to the entry of 17:53: the script did not change
+  after the merge. The change was made and run on 2026-12-22, before the merge, which did not
+  include it, and was brought in by pull request #3344.
+- 2026-12-23 21:01 UTC - Claude Code (Claude Opus 5.6) - Correction to the entry of 16:36: the Acceptance Verification
+  table has the evidence of AC1 to AC3 only. The evidence of the other criteria is in this progress
+  log and in [manual-verification-evidence.md](manual-verification-evidence.md).
 
 ## Acceptance Criteria
 
@@ -262,4 +279,4 @@ its maintained test, the implementer of that work decides whether to remove it.
 ## References
 
 - Related issues: #3286
-- Related PRs: #3319, and #3280 (Dependabot, the same `rustls` bump, to be closed once this lands)
+- Related PRs: #3319, and #3280 (Dependabot, the same `rustls` bump, since closed)
