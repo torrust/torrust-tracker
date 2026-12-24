@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-6-close-out/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-6-close-out-spec"
 related-pr: null
-last-updated-utc: "2026-12-15 13:04"
+last-updated-utc: "2026-12-23 20:55"
 semantic-links:
   skill-links:
     - create-issue
@@ -50,7 +50,7 @@ Five sub-issues change log levels in several packages. Each one documents its ow
 - Repeat the runtime check of #1166 (its scenario M1 and `evidence/` files) at the default threshold and at `debug`, and record both captures.
 - Force one internal failure per server and record the `ERROR` record it writes (scenario M2). The runtime check of #1166 did not produce one.
 - A table with every inventory row of #1166 in scope: the sub-issue that changed it, or why it was not changed.
-- Read "Changes in 4.0.0" and the request-level section of `docs/logging.md` against the captures.
+- Read "Changes in 4.0.0" and the section "Levels of request lines" of `docs/logging.md` against the captures, and remove the paragraph of that section that says the code does not follow it yet.
 - Check that each row of "Metrics that are missing today" names the follow-up draft or issue that owns it, that the ADR's list says the same, and that "Changes in 4.0.0" names, for each moved line, the metric that already carries its data (for example `udp_tracker_server_requests_aborted_total` for row U7) or, when there is none, says so and names the follow-up that owns it. The metrics themselves are not part of this EPIC (decision of 2026-12-15).
 - Update case A9 of EPIC #2411 with the result.
 - Tell the owners of issues #1448 and #3205 and of the draft `inbound-rejection-counter` what changed for them.
@@ -127,6 +127,8 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-14 18:41 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - Review round 2 of PR 3276 (finding F9): scenario M2 no longer suggests an unreachable database as the fault; with the configuration of V1 the HTTP handlers do not query it.
 - 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. This draft was sub-issue SI-8 of 8 (folder `request-log-levels-si-8-close-out`) and is now SI-6 of 6. It no longer checks that the metrics exist, only that each missing one has an owner. Priority `p2`, like the level changes it closes.
 - 2026-12-15 13:04 UTC - Claude Code (Claude Opus 5.5), session of issue #1166 - Review round 3 of PR 3276 (findings F12, F13): "Changes in 4.0.0" names an existing metric where there is one (row U7); M1 and AC1 allow the `INFO` access records of the authenticated REST API request of step 5.
+- 2026-12-22 18:13 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - The section on request levels of `docs/logging.md` is written by issue #1166 as a target state; this sub-issue removes that note.
+- 2026-12-23 20:55 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3331 (da2ce7 and CodeRabbit): scenario M2 counts one `ERROR` record per failure and not per request, because a health check poll can have several failed probe jobs.
 
 ## Acceptance Criteria
 
@@ -154,7 +156,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | M1 | Repeat M1 of #1166 | The commands of its `manual-verification-evidence.md`, section V1, on the new build | No record at `INFO` or above for the refused requests. The one exception is step 5 (a REST API request with a valid token and a malformed info hash): its two access records stay at `INFO` by decision 5, and no `ERROR` record | TODO | `manual-verification-evidence.md` section V1 |
-| M2 | Forced internal failure | Section V1 of #1166 has no internal failure, so this is a scenario of its own. Make one request of each server fail inside the tracker; the specification names a fault for each server and shows that it reaches the handler. An unreachable database alone is not enough with the configuration of section V1: persistent completed statistics are off there, so an HTTP announce or scrape does not query the database (`packages/tracker-core/src/container.rs:109-135`, `packages/tracker-core/src/torrent/persisted_downloads.rs:45-49`) | Exactly one `ERROR` record per failed request, with its request id. If a server's failure cannot be produced by hand, the specification names the test that covers it | TODO | `manual-verification-evidence.md` section V2 |
+| M2 | Forced internal failure | Section V1 of #1166 has no internal failure, so this is a scenario of its own. Make one request of each server fail inside the tracker; the specification names a fault for each server and shows that it reaches the handler. An unreachable database alone is not enough with the configuration of section V1: persistent completed statistics are off there, so an HTTP announce or scrape does not query the database (`packages/tracker-core/src/container.rs:109-135`, `packages/tracker-core/src/torrent/persisted_downloads.rs:45-49`) | Exactly one `ERROR` record per failure, with the request id. On the health check API the failure is a probe job, so one poll can have several; the `panic` record that a panic also writes is not counted. If a server's failure cannot be produced by hand, the specification names the test that covers it | TODO | `manual-verification-evidence.md` section V2 |
 
 Notes:
 

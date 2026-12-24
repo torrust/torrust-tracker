@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/request-log-levels-si-3-udp-per-request-warnings/ISSUE.md
 branch: "{issue-number}-request-log-levels-si-3-udp-per-request-warnings-spec"
 related-pr: null
-last-updated-utc: "2026-12-22 16:54"
+last-updated-utc: "2026-12-22 20:13"
 semantic-links:
   skill-links:
     - create-issue
@@ -64,7 +64,7 @@ Decision 6: a condition that repeats per request is a state and a counter. Under
 - The size or the policy of the request ring.
 - Row U9 (its fields are in SI-2) and row U10.
 - The payload of a successful send. `processor.rs:171-175` adds `?payload` to the `sent ...` record only when the `TRACE` level is enabled, so it is never written at the `debug` threshold or above. It stays as it is.
-- The `Handling Packets` record (`packages/udp-server/src/handlers/mod.rs:92`), which writes the raw request with its payload at `DEBUG`. It is a developer's line that is off by default; whether a payload belongs at `DEBUG` is a question for the ADR of #1166, not for this sub-issue.
+- The `Handling Packets` record (`packages/udp-server/src/handlers/mod.rs:92`), which writes the raw request with its payload at `DEBUG`. It is a developer's line that is off by default, and the [ADR of #1166](../../../adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md) leaves it as it is.
 - Refusals (SI-2).
 
 ## Architectural Decisions
@@ -143,6 +143,8 @@ Append one line per meaningful update. When an AI agent did the work, name its m
 - 2026-12-15 12:50 UTC - Claude Code (Claude Fable 5.2), session of issue #1166 - The maintainer split the counters out of the EPIC on 2026-12-15: the EPIC changes log levels only. The failed-send event and counter left this draft (scope item, task T3, the second half of AC2) and are in the follow-up draft `request-refusal-counters`; the title changed with it.
 - 2026-12-22 16:21 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 6 of PR 3276 (da2ce7): the failed-send line gains the client address and the request id, which it does not have today, and the span no longer records the reply (finding F20); the bug sections link `fix-bug` and name the regression test (finding F23), with task TR before the fix.
 - 2026-12-22 16:54 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - Review round 7 of PR 3276 (da2ce7): the regression test and AC2 fit both answers to T1 (F34); the span does not print the decoded request either (F38). The plan has a task for the green run and the recheck (F35), and the reason for committing the test with its fix is corrected (F36).
+- 2026-12-22 18:13 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - The ADR of issue #1166 is written: it does not decide the level of the `Handling Packets` record, which stays as it is.
+- 2026-12-22 20:13 UTC - Claude Code (Claude Opus 5.6), session of issue #1166 - The maintainer decided on 2026-12-22 that the `Handling Packets` record stays at `DEBUG` with the raw packet; the ADR now says so, which corrects the entry of 18:13 UTC.
 
 ## Acceptance Criteria
 
