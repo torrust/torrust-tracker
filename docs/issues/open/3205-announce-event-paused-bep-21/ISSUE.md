@@ -9,7 +9,7 @@ github-issue: 3205
 spec-path: docs/issues/open/3205-announce-event-paused-bep-21/ISSUE.md
 branch: "3205-announce-event-paused-bep-21-spec-decisions"
 related-pr: null
-last-updated-utc: "2026-12-22 18:58"
+last-updated-utc: "2026-12-24 12:12"
 semantic-links:
   skill-links:
     - create-issue
@@ -439,6 +439,7 @@ for maintainer review after the final increment, before final verification or a 
 - 2026-12-14 14:16 UTC - Claude Code (Claude Fable 5.2) - PR #3260, review round 1 (`coderabbitai[bot]`, three Minor findings, all valid against the code and all applied): the UDP check must read the raw wire value, because the `udp-protocol` conversion already turns every unknown number into `None`; the reply text of a refused UDP event changes to the `Invalid announce request:` form, as for `port = 0`, and no mapping is added to keep the old text; the connection id is checked before the event. The second and third correct what the spec and the session told the maintainer on question 5 ("the reply text stays"). The branch was also rebased once on `develop` to resolve a conflict on `last-updated-utc`. - [audit](../../../pr-reviews/pr-3260-review/PR-REVIEW.md)
 - 2026-12-22 18:44 UTC - Claude Code (Claude Opus 5.5) - The BEP 21 feature issue now exists: #3329. The places that called it "its own feature issue" or "the feature issue" name it (pull request #3330, on a suggestion by da2ce7). - [issue #3329](https://github.com/torrust/torrust-tracker/issues/3329)
 - 2026-12-22 18:58 UTC - Claude Code (Claude Opus 5.5) - Correction of the previous entry's change (pull request #3330, review by CodeRabbit): the note on where `paused` becomes "no event" no longer says that #3329 must change both UDP places; whether it changes the `udp-protocol` conversion is its design question 9, still open. - [issue #3329](https://github.com/torrust/torrust-tracker/issues/3329)
+- 2026-12-24 12:12 UTC - Claude Code (Claude Opus 5.6) - Issue #1166 is decided and closed: a request refused because of the client is logged at `DEBUG`. The line that shows the refused event number is still at `ERROR` in the code; the draft `request-log-levels-si-2-udp-refusals-at-debug` moves it. After that, reading the number from the log needs `trace_filter = "debug"`. No change to the scope of this issue. - `docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md`
 
 ## Acceptance Criteria
 
