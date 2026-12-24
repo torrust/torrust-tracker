@@ -139,7 +139,8 @@ with the narrow affected scope, and sign every commit with GPG.
 - [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
 - [ ] Implementation completed
 - [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Run applicable scenarios and collect substitute evidence for each approved scope
+- [ ] Applicable manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] (Only when a non-applicability record exists) Each record approved by the maintainer and confirmed by the independent reviewer
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
 - [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
@@ -183,12 +184,11 @@ in this record. Leave outstanding results, approval and review pending until sup
 - Exact scope: {files or work covered}
 - Reason: {why runtime-observable behavior is unchanged}
 - Substitute evidence: {named checks or reviews and links to results}
-- Maintainer approval: {name and link to explicit decision}
+- Maintainer approval: {name and reference to the explicit decision: a link, or a progress-log entry with its date and where it was given}
 - Independent task review: {reviewer and conclusion against the final diff}
 
-A proposal stays pending until explicitly approved. Labels, passing tests, cost or inability to
-run a scenario do not justify exclusion. A later runtime change invalidates approval for the
-affected scope and requires scenarios.
+The full rule, including what does not justify exclusion and what invalidates an approval, is in the
+"Manual Verification Applicability" section of `.claude/skills/create-issue/SKILL.md`.
 
 ### Manual Verification Scenarios
 
@@ -217,7 +217,7 @@ Notes:
   relevant tracker logs, and outcomes there.
 - If execution is impossible, mark the scenario `BLOCKED` until it can run. An infeasible bug
   reproduction or recheck still follows the infeasibility rule in
-  [fix-bug](../../.claude/skills/fix-bug/SKILL.md).
+  `.claude/skills/fix-bug/SKILL.md`.
 - If a scenario fails, record the failure and diagnosis in the progress log before proceeding.
 
 ### Disposable Verification Scripts
@@ -243,7 +243,7 @@ Record the manual verification (MV) outcome by scope in the evidence cell. Inclu
 outcomes for mixed work. Keep MV `TODO` while any scenario is blocked, failed or outstanding,
 or any substitute results, explicit approval or independent confirmation are missing.
 An infeasible bug reproduction or recheck still follows
-[fix-bug](../../.claude/skills/fix-bug/SKILL.md).
+`.claude/skills/fix-bug/SKILL.md`.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence                                                                                       |
 | ----- | ---------------------- | ---------------------------------------------------------------------------------------------- |

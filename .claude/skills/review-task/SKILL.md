@@ -38,7 +38,9 @@ an issue/task is complete and ready to be pushed.
    execution for every runtime change. Reject stale or unsupported decisions, including any
    approval invalidated by later runtime changes. Record your conclusion in each applicability
    record and identify missing evidence in the review. List scenarios belonging to later
-   tasks as `PENDING` with that reason (see the result rule in the Output section).
+   tasks as `PENDING` with that reason (see the result rule in the Output section). Do not require
+   an applicability record from a specification that predates the rule (see
+   [Manual Verification Applicability](../create-issue/SKILL.md#manual-verification-applicability)).
 9. Record the review (see [Recording The Review](#recording-the-review)), then report the overall
    result with remediation for any gaps.
 
@@ -58,8 +60,9 @@ an issue/task is complete and ready to be pushed.
 - [ ] Docs updates are present when behavior changed.
 - [ ] New terms are added to `project-words.txt` when needed.
 - [ ] Every runtime change in this task has scenario coverage, including in mixed work.
-- [ ] For each other scope, I verified the rationale, attributable maintainer approval and linked
-      substitute results and recorded whether the final diff supports non-applicability.
+- [ ] For each other scope, unless the specification predates the applicability record, I verified
+      the rationale, attributable maintainer approval and linked substitute results and recorded
+      whether the final diff supports non-applicability.
 - [ ] Every applicable manual scenario of the task under review was executed against the finished
       artifact and is recorded in `manual-verification-evidence.md` with the actual commands or
       interactions, the observed output, the relevant logs and the conclusions. A scenario that

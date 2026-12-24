@@ -172,11 +172,12 @@ Run these before you stage, so a commit never lands under a stale or wrong issue
    `docs/issues/`, check that the progress log, the task table and the evidence show the current
    state, and that only criteria a reviewer verified are ticked (the author of the work never ticks
    a criterion itself). When the specification is out of date, update it first. For a completion
-   commit, check each scope of each issue or subissue. Require successful execution evidence in
-   issue-local `manual-verification-evidence.md` for runtime changes. For each other scope, require
-   a rationale, linked substitute results, attributable maintainer approval and independent reviewer
-   confirmation against the final diff. Mixed work requires both. Pending, blocked or stale records
-   prevent completion (see the [verification types](../../../docs/testing.md#verification-types)).
+   commit, check that each scope of each issue or subissue has the execution evidence or the
+   approved, reviewed record that
+   [Manual Verification Applicability](../create-issue/SKILL.md#manual-verification-applicability)
+   requires. Pending, blocked or stale records prevent completion, and test output or a disposable
+   script is not execution evidence (see the
+   [verification types](../../../docs/testing.md#verification-types)).
    An infeasible bug reproduction or recheck still follows [fix-bug](../fix-bug/SKILL.md).
 2. **The branch's issue number has an open specification.** When the branch name starts with an
    issue number (for example `42-some-description`), `docs/issues/open/` must hold a file or folder

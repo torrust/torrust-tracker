@@ -413,6 +413,10 @@ For mixed work, require both outcomes by scope. Keep the manual verification cri
 until every applicable scenario passes with execution evidence and every other scope has a
 complete, approved record confirmed by independent review. All other criteria still apply.
 
+A specification created before this section was added keeps its existing manual verification section
+and is reviewed against it. The applicability record is required only for specifications created or
+re-planned afterwards.
+
 ## Naming Convention
 
 Use one of these layouts:
