@@ -63,11 +63,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read `log_non_cookie_error` in `packages/udp-server/src/handlers/error.rs`, which calls `tracing::error!`, and the last progress-log entry of the draft.
 - Resolution reference: docs(issues): [#1166] say that the refusal level is decided and not implemented yet
 - Follow-up PR URL: N/A
-- Reply URL: TBD-COMMENT
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3350#issuecomment-8032949134
 
 ## Processing Log
 
 - 2026-12-24 12:27 UTC - Started audit. Review 6496138514 by `coderabbitai[bot]` holds one finding, F1, in its body, so it has no thread. The Greptile summary (comment 8032761547) has no finding, and review 6496098674 of `claude[bot]` is an automatic notice with no request in it, so neither has a row.
+- 2026-12-24 12:30 UTC - The fix is pushed. Answered F1 in a conversation comment.
 
 ## Completion Rules
 
