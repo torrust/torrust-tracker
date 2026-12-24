@@ -9,7 +9,7 @@ github-issue: null
 spec-path: docs/issues/drafts/inbound-rejection-counter/ISSUE.md
 branch: "docs/inbound-rejection-counter-spec"
 related-pr: null
-last-updated-utc: "2026-12-24 12:12"
+last-updated-utc: "2026-12-24 12:27"
 semantic-links:
   skill-links:
     - create-issue
@@ -415,6 +415,7 @@ owns the decision for its field; the parity test only pins the verdict that issu
 - 2026-12-04 19:26 UTC - Claude Code (Opus 5.5) - Added the maintainer's guidance given on 2026-12-04 in the coordinating session (relayed to this agent): not a priority now (`priority: p3`), and a cardinality and monitoring-load review (T0, AC9) approved before any implementation.
 - 2026-12-04 19:48 UTC - Claude Code (Opus 5.5) - Added Open Question 10 (audience and exposure), raised by the maintainer on 2026-12-04 in the coordinating session (relayed to this agent); no decision was taken. AC5, T6, Counter and the manual scenarios note that the endpoint and the on/off default follow it, and T0 compares the exposure options. Also addressed CodeRabbit comment 4805096743: T0 reviews the final label sets, and a later label change needs an updated review and approval (T0, gate section, AC9).
 - 2026-12-24 12:12 UTC - Claude Code (Claude Opus 5.6) - Issue #1166 is decided and closed: a request refused because of the client is logged at `DEBUG`. Recheck the sentence "a maintainer who needs the version has the existing request logs" when this draft is completed: once the draft EPIC `request-log-levels` is implemented, those logs need `trace_filter = "debug"`. - `docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md`
+- 2026-12-24 12:27 UTC - Claude Code (Claude Opus 5.6) - Correction to the entry of 12:12 (review of pull request 3350): `DEBUG` is the level the ADR decides, not what the code does. Today a malformed UDP request is still logged at `ERROR` (`log_non_cookie_error` in `packages/udp-server/src/handlers/error.rs`), and the draft EPIC `request-log-levels` will move it.
 
 ## Acceptance Criteria
 
