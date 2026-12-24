@@ -138,14 +138,6 @@ unchanged runtime behavior. It never counts as an executed manual scenario.
 | Change the HTTP announce response                  | Refuse even if tests pass or the tracker cannot start          | Actual announce request, response and relevant logs, or `BLOCKED` until execution is possible |
 | Update documentation and change UDP error handling | Assess the two scopes separately                               | Approved documentation record and actual UDP error reproduction evidence                      |
 
-To test the [issue](templates/ISSUE.md#acceptance-verification) and
-[epic](templates/EPIC.md#acceptance-verification) templates, draft each case above. Try the
-mixed case both within one issue and across two subissues. Verify that the documentation
-scope needs no placeholder scenario and that its approval cannot cover the UDP change.
-Remove approval, substitute results or independent review in turn and check that each omission
-keeps the criterion `TODO`. Then add a runtime change to an approved scope and verify that it
-requires a scenario again. A blocked scenario must never appear as `Executed`.
-
 **Completed example (fictional).** The following references illustrate entries in an issue log.
 
 - Scope: ADR 12, explanation of the existing timeout only.
