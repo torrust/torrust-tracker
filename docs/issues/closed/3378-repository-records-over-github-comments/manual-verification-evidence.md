@@ -1,6 +1,6 @@
 ---
 doc-type: manual-verification-evidence
-issue-spec: docs/issues/drafts/repository-records-over-github-comments/ISSUE.md
+issue-spec: docs/issues/closed/3378-repository-records-over-github-comments/ISSUE.md
 last-updated-utc: "2026-12-09 20:16"
 ---
 
