@@ -124,7 +124,7 @@ The implementation writes this rule once, in `fix-bug`, and the other files poin
 | The wrong outcome                                                                                | `FAILED`   | Not possible: the bug is still there |
 | A result that bears on the bug and that the broken artifact would not, or would hardly, have shown | `DONE`     | No                                  |
 | The same as before the fix, in a rerun of the real artifact, while the check at the seam in its own row shows the right value | `DONE` | No |
-| Too few clean attempts for a bug that appears only sometimes, and more can be run | `IN_PROGRESS` | No: run more attempts |
+| Too few clean attempts for a bug that the reproduction showed in some attempts, and more can be run | `IN_PROGRESS` | No: run more attempts |
 | A result that the broken artifact could as well have shown, in any other case                    | `BLOCKED`  | Yes                                 |
 | Nothing, because it could not be run                                                             | `BLOCKED`  | Yes                                 |
 

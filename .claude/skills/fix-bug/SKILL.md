@@ -137,7 +137,7 @@ response, a metric or a log can show is not one, and does not replace either row
 | The wrong outcome                                                                                  | `FAILED`   | Not possible: the bug is still there |
 | A result that bears on the bug and that the broken artifact would not, or would hardly, have shown | `DONE`     | No                                   |
 | The same as before the fix, in a real-artifact rerun, while the seam check in its own row shows the right value | `DONE` | No                          |
-| Too few clean attempts for a bug that appears only sometimes, and more can be run                  | `IN_PROGRESS` | No: run more attempts             |
+| Too few clean attempts for a bug that the reproduction showed in some attempts, and more can be run | `IN_PROGRESS` | No: run more attempts             |
 | A result that the broken artifact could as well have shown, in any other case                      | `BLOCKED`  | Yes                                  |
 | Nothing, because it could not be run                                                               | `BLOCKED`  | Yes                                  |
 
@@ -154,7 +154,10 @@ response, a metric or a log can show is not one, and does not replace either row
   clean runs in a row still happen about one time in nine on the broken artifact (0.8 to the power of
   ten), and thirty about one time in eight hundred. The recheck is `DONE` when the clean runs would be
   unlikely on the broken artifact. Until then it is `IN_PROGRESS`: run more attempts. It is `BLOCKED` only
-  when no more can be run.
+  when no more can be run. This applies only to a bug that the reproduction showed at least once. For one
+  that never appeared there is no such estimate: after the attempts that
+  [Valid Reasons](#valid-reasons) asks for, its recheck is `BLOCKED` when it shows the same as the broken
+  artifact did.
 - **A recorded CI failure** counts as **Reproduced** only when the same test failed on the broken code. Link
   the run, name the commit it ran on, and copy the relevant output, because a linked log can disappear.
   Any other earlier sighting, such as a report or a log from production, is substitute evidence and not

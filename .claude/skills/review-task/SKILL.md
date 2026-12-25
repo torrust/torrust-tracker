@@ -65,8 +65,9 @@ an issue/task is complete and ready to be pushed.
       artifact and is recorded in `manual-verification-evidence.md` with the actual commands or
       interactions, the observed output, the relevant logs and the conclusions. A scenario that
       belongs to a later task is listed as `PENDING` with that reason. Output of automated tests or
-      of a disposable script is not manual evidence.
-- [ ] For a bug, the reproduction and the final recheck each have at least one row, and its status is the one that
+      of a disposable script is not manual evidence. The rows of a bug follow the next item.
+- [ ] For a bug, the reproduction (run on the broken artifact) and the final recheck (run on the finished
+      one) each have at least one row, and its status is the one that
       the tables of [fix-bug](../fix-bug/SKILL.md#status-of-each-row) give. Every `BLOCKED` one has the
       acceptance record: who, date, where and what. For a bug that appeared in only some attempts, the
       evidence states the estimate behind the clean runs, and I checked it.
