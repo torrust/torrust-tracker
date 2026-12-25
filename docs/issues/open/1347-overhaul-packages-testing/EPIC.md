@@ -124,7 +124,7 @@ above) or not applicable.
 
 | Order | Package | Unit-only lines (2026-11-09) | Risk | Recommendation | Blockers and notes |
 | ----- | ------- | ---------------------------- | ---- | -------------- | ------------------ |
-| 1 | `http-protocol` | 79.0% (1068 / 1352) | High: parses untrusted network input (bencode, request parsing) | Subissue #3192 (row 15) started; property tests, no fuzzing (maintainer decision of 2026-12-08) | None. Largest gaps after S2: `responses/scrape/deserialization.rs`, `responses/announce/encoding.rs`, `responses/announce/deserialization.rs` |
+| 1 | `http-protocol` | 79.0% (1068 / 1352) | High: parses untrusted network input (bencode, request parsing) | Subissue #3192 (row 15) started; property tests, no fuzzing (maintainer decision of 2026-12-08) | None. Largest gaps after S2: `responses/scrape/deserialization.rs`, `services/peer_ip_resolver.rs`, `responses/announce/encoding.rs` |
 | 1 | `udp-protocol` | 83.1% (443 / 533) | High: parses untrusted UDP bytes | New subissue, one per protocol or combined (maintainer's choice); round-trip and malformed-packet tests | None. Largest gaps: `request.rs`, `response.rs`, `announce.rs`, `common.rs` |
 | 2 | `configuration` | 91.0% (2934 / 3224) | Medium-high: parses and validates operator configuration, published | New small subissue (validation and error paths, logging, database configuration) | None |
 | 3 | REST API support packages: `rest-api-application` (0%), `rest-api-runtime-adapter` (31.3%), `rest-api-protocol` (78.6%) | see the left | Medium | One grouped subissue | Their code is exercised by the `axum-rest-api-server` integration tests, which per-package coverage does not attribute |
