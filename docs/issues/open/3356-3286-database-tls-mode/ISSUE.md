@@ -8,8 +8,8 @@ epic: 3286
 github-issue: 3356
 spec-path: docs/issues/open/3356-3286-database-tls-mode/ISSUE.md
 branch: "3356-database-tls-mode-spec"
-related-pr: null
-last-updated-utc: "2026-12-25 12:57"
+related-pr: 3362
+last-updated-utc: "2026-12-25 13:07"
 semantic-links:
   skill-links:
     - create-issue
@@ -425,6 +425,7 @@ the model that produced them.
   `docs/issues/open/`, which also changed the relative links of the earlier entries. The request
   to attach #3356 to #3286 as a GitHub sub-issue returned 404 for the contributor account, so
   that link is left to a maintainer. - [Decisions](#decisions)
+- 2026-12-25 13:07 UTC - Claude Code (Claude Fable 5.2) - Opened the spec-only pull request #3362. - PR #3362
 
 ## Acceptance Criteria
 
