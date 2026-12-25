@@ -54,8 +54,11 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F4 | review-finding:pr-3359-f4 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F5 | review-finding:pr-3359-f5 | coderabbitai[bot] | Minor | testing | ORIGINAL | FIXED | RESOLVED |
 | F6 | review-finding:pr-3359-f6 | coderabbitai[bot] | Minor | documentation | RE_RAISE_OF:F2 | FIXED | NON_RESOLVABLE |
+| F7 | review-finding:pr-3359-f7 | greptile-apps[bot] | Minor (inferred) | testing | ORIGINAL | FIXED | RESOLVED |
 
 F1 and F2 come from Greptile's review 6507892724, and F3 to F6 from CodeRabbit's review 6507896239. Both are of the head `docs(issues): [#3358] add the specification of the label workflow bug`. F4 and F5 are two findings in one inline comment. F6 is in the review body and has no thread.
+
+F7 comes from Greptile's review 6507998110 of the head `docs(issues): [#3358] make the trigger and label checks of the label workflow reliable`.
 
 ## Finding Details
 
@@ -137,11 +140,27 @@ F1 and F2 come from Greptile's review 6507892724, and F3 to F6 from CodeRabbit's
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3359#issuecomment-8067311122
 
+### F7 - Say why no automatic regression test is practical
+
+- PR number: 3359
+- Source review ID: 6507998110
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3359#discussion_r5055250815
+- Concern: The strategy was manual only, without the reason and the condition that `fix-bug` asks for.
+- Solution: The strategy says for the trigger and for the deletion why a maintained test is not practical, and what would make it possible.
+- Current-tree verification: Read "Regression Test Strategy" in `docs/issues/open/3358-label-workflow-trigger-and-missing-labels/ISSUE.md` next to "Regression-Test Boundary Rules" in `.claude/skills/fix-bug/SKILL.md`.
+- Resolution reference: docs(issues): [#3358] say why the label workflow has no automatic regression test
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3359#discussion_r5055280662
+
 ## Processing Log
 
 - 2026-12-25 13:19 UTC - Pushed the fixes of F1 to F6 and started this audit.
 - 2026-12-25 13:19 UTC - Replied to F1 to F5 on their threads, and to F6 in a comment.
 - 2026-12-25 13:19 UTC - `validate-audit-record.py` exited 0; resolved the four threads.
+- 2026-12-25 13:27 UTC - Pushed the fix of F7 from review 6507998110.
+- 2026-12-25 13:27 UTC - Replied to F7 on its thread.
+- 2026-12-25 13:28 UTC - `validate-audit-record.py` exited 0; resolved the thread of F7.
 
 ## Completion Rules
 
