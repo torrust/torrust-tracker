@@ -87,9 +87,9 @@ For every bug, create or update `manual-verification-evidence.md` from
 - red regression-test output for every maintained regression test;
 - green regression-test output after the fix;
 - the final like-for-like manual recheck output;
-- when the real-artifact reproduction or the final recheck is infeasible, or no maintained regression
-  test is practical, the attempted commands, blocking constraint, and strongest substitute evidence;
-  and
+- when the row of the reproduction or the final recheck is `BLOCKED`, also when the step ran and could
+  not show its result, or when no maintained regression test is practical: the attempted commands, the
+  blocking constraint (what prevented observing the result), and the strongest substitute evidence; and
 - for a `BLOCKED` reproduction or recheck, the acceptance record that
   [Accepted Limitations](#accepted-limitations) describes.
 
@@ -261,7 +261,8 @@ record it in `manual-verification-evidence.md`. State the outcome as exactly one
 
 - **Reproduced**: the wrong outcome itself was observed, in every attempt or in some of them.
 - **Trigger only**: the faulty code path was reached, but the wrong outcome was not observed. This
-  is not a reproduction. Say what prevented observing the outcome and what would observe it.
+  is not a reproduction. Say what prevented observing the outcome and what would observe it. When no
+  seam test observed the outcome either, also record the strongest substitute evidence.
 - **Infeasible**: the reproduction could not be run, or it ran in a bounded number of recorded attempts
   and showed neither the wrong outcome nor the faulty path. Record the attempted commands, blocking
   constraint, and strongest substitute evidence.

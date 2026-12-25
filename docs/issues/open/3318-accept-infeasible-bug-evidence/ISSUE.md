@@ -9,7 +9,7 @@ github-issue: 3318
 spec-path: docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md
 branch: "3318-accept-infeasible-bug-evidence"
 related-pr: null
-last-updated-utc: "2026-12-25 13:05"
+last-updated-utc: "2026-12-25 19:44"
 semantic-links:
   skill-links:
     - create-issue
@@ -92,7 +92,7 @@ The maintainer decided the direction on 2026-12-22, in a session that reviewed p
 The implementation writes this rule once, in `fix-bug`, and the other files point to it.
 
 1. **Status.** When the initial real-artifact reproduction or the final like-for-like recheck cannot be run, its row in the manual scenarios table and its section in `manual-verification-evidence.md` are `BLOCKED`. They are never `DONE`, and the step is never left out of the table. The status and the reproduction outcome are separate records. The outcome of the initial reproduction is recorded as it was: **Infeasible** when the reproduction could not be run, and also when it ran in a bounded number of recorded attempts and showed neither the wrong outcome nor that the faulty path was reached, as an intermittent bug can. A recheck that cannot be run makes the recheck `BLOCKED` and does not change the outcome of the reproduction, which stays, for example, **Reproduced**. After an **Infeasible** or **Trigger only** reproduction, the recheck has no observed wrong outcome to compare with. It is `DONE` only if the original commands run safely on the fixed artifact and show a result that bears on the bug and that the broken artifact would not have shown; if it shows the wrong outcome on the fixed artifact, the bug is still there and it is `FAILED`, as after any reproduction; otherwise it is `BLOCKED`, because a run that cannot tell the fixed artifact from the broken one observes nothing. In #2853 the uncapped build could not be repeated, but the build with the new default ran and showed the cap in effect, which the broken build could not show. The same test applies to a bug that appeared in only some attempts, although its outcome is **Reproduced**: one clean run proves little, because the broken artifact also runs clean sometimes. The evidence records how often the bug appeared before the fix and how many clean attempts followed it. The recheck is `DONE` when that many clean attempts would be unlikely on the broken artifact. Until then it is `IN_PROGRESS` and more attempts are run, and it is `BLOCKED` only when no more can be run. The rule sets no fixed number, so the evidence states the estimate: a bug that appeared in two of ten attempts still leaves ten clean attempts in a row about one time in nine (0.8 to the power of ten) on the broken artifact, so ten clean attempts are weak evidence and thirty are strong (about one time in eight hundred).
-2. **Evidence.** The evidence section records, as today, the attempted commands, the blocking constraint and the strongest substitute evidence.
+2. **Evidence.** For every `BLOCKED` reproduction or recheck, also one that ran and could not show its result, the evidence section records, as today, the attempted commands, the blocking constraint and the strongest substitute evidence.
 3. **Acceptance.** The issue is not complete while such a scenario is `BLOCKED` without an acceptance. A maintainer of the repository can accept the limitation. The acceptance is a decision by a person. A comment or a commit from an account that an agent operates, the maintainer bot account included, only records that decision and is never the acceptance itself. A maintainer may accept a limitation of a fix that they wrote or directed. A decision given in a session is recorded as policy 9 of `AGENTS.md` says. The author asks as soon as the limitation is known: for the reproduction, when the specification is presented for review; for the recheck, before the completion commit. Approving the specification or the pull request is not an acceptance by itself: the maintainer has to say that the limitation is accepted. One acceptance may name both the reproduction and the recheck when it says so and the reason is the same; the author then does not ask again before the completion commit.
 4. **Record.** The acceptance is recorded in the scenario's evidence section and in one progress-log line:
    - who accepted it;
@@ -203,12 +203,18 @@ Asked later on 2026-12-23, after the third review of da2ce7:
 - **D13. A bug that only a seam test shows** (points 5 and 7).
   - Question: "PR 3320: the sentence 'a reproduction that runs to the end without showing the bug is BLOCKED' has no exception for a bug that only a temporary seam test shows (issue 2345, scenario M3), which the rule elsewhere counts as Reproduced. Add the exception, and which run is the recheck then?"
   - Answer: "Seam check is the recheck": "Add 'unless a seam test observed the wrong value (point 7)'. The real-artifact run stays 'Trigger only' and DONE with no acceptance, and the recheck is the same seam check run on the fixed code, which must show the right value."
-- **D14. A bug that appears only sometimes** (point 1).
+- **D14. A bug that appears only sometimes** (point 1; "else BLOCKED" is replaced by D16).
   - Question: "PR 3320: a bug that appears only sometimes (say 2 of 10 attempts) is 'Reproduced', and one clean run after the fix would make the recheck DONE although it proves little. What should the rule say?"
   - Answer: "Record rates, judge likelihood": "A recheck is DONE only when its result bears on the bug and the broken artifact would not have shown it. For a bug seen in only some attempts, the evidence records how often it appeared before the fix and how many clean attempts followed; DONE when that many clean attempts would be unlikely on the broken artifact, else BLOCKED. No fixed number."
 - **D15. Evidence for a bug that never appears** (point 6).
   - Question: "PR 3320: for the reason 'the bug did not appear and the author knows no way to make it appear', da2ce7 asks for evidence that makes the attempts convincing, and whether a recorded CI failure of the same test counts as Reproduced. What should the rule say?"
   - Answer: "Require it; CI failure counts": "The evidence says where and how often the bug was seen before, how many attempts were made and under which conditions, and why they could have shown it; running more often or under the same load is a known way and must be tried first. A recorded CI failure of the same test on the broken code, linked in the evidence, counts as Reproduced."
+
+Asked on 2026-12-25, during the implementation, after a review of the finished work:
+
+- **D16. Too few clean attempts** (point 1). It replaces "else BLOCKED" in the answer of D14.
+  - Question: "Issue 3318, bug that appears only sometimes: on 2026-12-23 you decided the recheck is DONE when the number of clean attempts would be unlikely on the broken artifact, 'else BLOCKED'. The test runs showed a problem: after one clean run, BLOCKED would ask you to accept a limitation although the author can simply run more attempts. The text now says IN_PROGRESS while more attempts can be run, and BLOCKED only when no more can be run. Do you confirm this change to your decision?"
+  - Answer: "Confirm": "Too few clean attempts is IN_PROGRESS: the author runs more, and nobody asks you. It becomes BLOCKED, and needs your acceptance, only when no more attempts can be run. Stricter than before, because the issue cannot be completed early with an acceptance."
 
 Changed in answer to a review finding and **not put to the maintainer as a question of its own**:
 
@@ -219,7 +225,7 @@ Changed in answer to a review finding and **not put to the maintainer as a quest
 - Point 1 says that a recheck which shows the wrong outcome on the fixed artifact is `FAILED` also after an **Infeasible** or **Trigger only** reproduction. It applies the definition of D7 to the sentence of D9, whose quoted answer names only `DONE` and `BLOCKED`.
 - The two tables of "Status of each row" and AC12 restate points 1, 5, 7 and 8 for every case. They were added on the suggestion of a review.
 - After the merge of pull request #3320, the last review of da2ce7 led to more changes: the third row of the recheck table and the narrower exception in point 5, the estimate in point 1 and its check in point 9, the evidence of a CI failure in point 6, AC13 and the three variants of M6. The maintainer approved making these fixes on 2026-12-25 ("Start it here", to a plan that named the two table contradictions and "the six smaller points"); the wording was not put to him.
-- The first run of the manual scenarios showed that the text could be misread, so these were made explicit: the seam-test rows are only for an internal wrong outcome; a recheck with too few clean attempts is `IN_PROGRESS` while more can be run; an earlier sighting other than a CI failure of the same test (a report or a log from production) is substitute evidence and not a reproduction, as #2853 recorded it; and the reviewer classifies an accepted limitation as `PASS`.
+- The first run of the manual scenarios showed that the text could be misread, so these were made explicit: the seam-test rows are only for an internal wrong outcome; an earlier sighting other than a CI failure of the same test (a report or a log from production) is substitute evidence and not a reproduction, as #2853 recorded it; and the reviewer classifies an accepted limitation as `PASS`.
 
 ## Architectural Decisions
 
@@ -249,7 +255,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T3  | DONE   | Align `create-issue` and the two templates       | The "For bug work" paragraph, `docs/templates/ISSUE.md` and `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` state the status and the record and point to `fix-bug`. Verified by `linter all` and a read-back against `fix-bug`; M1 runs in T5. Depends on T2. |
 | T4  | DONE   | Align review, completion and testing guidance    | `review-task`, `commit-changes`, `implement-task` and, if needed, `docs/testing.md` agree with the rule; a file that already agrees is left unchanged and the log says so. Verified by `linter all` and a read-back against `fix-bug`; M4 runs in T5. Depends on T2. |
 | T5  | DONE   | Run the manual scenarios and record the evidence | `manual-verification-evidence.md` with sections V1 to V6. Depends on T2 to T4.                                                                                                                                       |
-| T6  | DONE   | Completion review                                | Acceptance criteria re-read against the final text; retrospective, or a progress-log line that says why none is needed. Depends on T5.                                                                               |
+| T6  | IN_PROGRESS | Completion review                                | Acceptance criteria re-read against the final text; retrospective, or a progress-log line that says why none is needed. Depends on T5.                                                                               |
 
 ## Commit Points
 
@@ -273,9 +279,9 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 - [x] Implementation completed
 - [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
 - [x] Every manual verification scenario is `DONE` and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
 - [x] Evidence-based implementation completion review recorded: issue-local retrospective created for reusable lessons, material design changes, or meaningful deviations from the plan, or progress log states why none was needed
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/`
       when reviewers received this folder-style specification (the independent reviewers are
       named in [Agents and Artifacts](../../../agents/orchestration.md#agents-and-artifacts))
@@ -297,22 +303,22 @@ T1 changes no file besides the progress log; its line rides with the T2 commit.
 
 ## Acceptance Criteria
 
-- [ ] AC1: `fix-bug` says that an initial real-artifact reproduction or a final like-for-like recheck that cannot be run is `BLOCKED`, never `DONE`, and stays in the manual scenarios table.
-- [ ] AC2: `fix-bug` still requires the attempted commands, the blocking constraint and the strongest substitute evidence for such a step.
-- [ ] AC3: `fix-bug` says that the issue is completed only after a maintainer explicitly accepts the limitation, that the acceptance is a decision by a person which an agent-operated account can only record, that the record carries who, the date, where it was given and what was accepted, and that approving the specification or the pull request is not an acceptance by itself.
-- [ ] AC4: `fix-bug` says that cost or effort alone, or a passing automated test, is not a valid reason.
-- [ ] AC5: `fix-bug` says that the temporary seam test for an internal wrong outcome is a reproduction and needs no acceptance, and says what applies to a **Trigger only** outcome (point 8).
-- [ ] AC6: The texts name this an "accepted limitation" and keep it distinct from non-applicability.
-- [ ] AC7: The "For bug work" paragraph of `create-issue`, `docs/templates/ISSUE.md` and `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` agree with `fix-bug` and do not restate the whole rule.
-- [ ] AC8: `review-task`, `commit-changes`, `implement-task` and `docs/testing.md` do not contradict the rule: a `BLOCKED` reproduction or recheck without the record blocks a passed review and a completion commit, and one with the record does not.
-- [ ] AC9: `fix-bug` cites issue #2853 as an example of an infeasible reproduction, and issue #2673 as an example of a recorded maintainer decision on a `BLOCKED` row: a trigger that could not be reproduced after the symptom was.
-- [ ] AC10: The result is consistent with pull request #3316 in the state T1 found, and uses no term that exists only in an unmerged pull request. If that pull request merged first, no sentence it added keeps a bug with an accepted limitation from being completed, in the issue template and in the EPIC template.
-- [ ] AC11: `fix-bug` says that an accepted reproduction or recheck row keeps the status `BLOCKED`, that its evidence cell names the accepted limitation, that a `TODO`, `IN_PROGRESS` or `FAILED` reproduction or recheck row blocks completion, and that `FAILED` and `BLOCKED` differ by what was observed.
-- [ ] AC12: `fix-bug` has the two tables of "Status of each row", and its text agrees with them. In particular: a reproduction without the bug is never `FAILED`, a recheck is `DONE` only when its result bears on the bug and the broken artifact would not, or would hardly, have shown it, with the estimate stated in the second case, and a recheck that shows the bug is `FAILED`.
-- [ ] AC13: `fix-bug` says that a recorded CI failure counts as a reproduction only when the same test failed on the broken code, and that the evidence links the run, names the commit and copies the output.
-- [ ] `linter all` exits with code `0`
-- [ ] Every manual verification scenario is `DONE` and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] AC1: `fix-bug` says that an initial real-artifact reproduction or a final like-for-like recheck that cannot be run is `BLOCKED`, never `DONE`, and stays in the manual scenarios table.
+- [x] AC2: `fix-bug` still requires the attempted commands, the blocking constraint and the strongest substitute evidence for such a step.
+- [x] AC3: `fix-bug` says that the issue is completed only after a maintainer explicitly accepts the limitation, that the acceptance is a decision by a person which an agent-operated account can only record, that the record carries who, the date, where it was given and what was accepted, and that approving the specification or the pull request is not an acceptance by itself.
+- [x] AC4: `fix-bug` says that cost or effort alone, or a passing automated test, is not a valid reason.
+- [x] AC5: `fix-bug` says that the temporary seam test for an internal wrong outcome is a reproduction and needs no acceptance, and says what applies to a **Trigger only** outcome (point 8).
+- [x] AC6: The texts name this an "accepted limitation" and keep it distinct from non-applicability.
+- [x] AC7: The "For bug work" paragraph of `create-issue`, `docs/templates/ISSUE.md` and `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md` agree with `fix-bug` and do not restate the whole rule.
+- [x] AC8: `review-task`, `commit-changes`, `implement-task` and `docs/testing.md` do not contradict the rule: a `BLOCKED` reproduction or recheck without the record blocks a passed review and a completion commit, and one with the record does not.
+- [x] AC9: `fix-bug` cites issue #2853 as an example of an infeasible reproduction, and issue #2673 as an example of a recorded maintainer decision on a `BLOCKED` row: a trigger that could not be reproduced after the symptom was.
+- [x] AC10: The result is consistent with pull request #3316 in the state T1 found, and uses no term that exists only in an unmerged pull request. If that pull request merged first, no sentence it added keeps a bug with an accepted limitation from being completed, in the issue template and in the EPIC template.
+- [x] AC11: `fix-bug` says that an accepted reproduction or recheck row keeps the status `BLOCKED`, that its evidence cell names the accepted limitation, that a `TODO`, `IN_PROGRESS` or `FAILED` reproduction or recheck row blocks completion, and that `FAILED` and `BLOCKED` differ by what was observed.
+- [x] AC12: `fix-bug` has the two tables of "Status of each row", and its text agrees with them. In particular: a reproduction without the bug is never `FAILED`, a recheck is `DONE` only when its result bears on the bug and the broken artifact would not, or would hardly, have shown it, with the estimate stated in the second case, and a recheck that shows the bug is `FAILED`.
+- [x] AC13: `fix-bug` says that a recorded CI failure counts as a reproduction only when the same test failed on the broken code, and that the evidence links the run, names the commit and copies the output.
+- [x] `linter all` exits with code `0`
+- [x] Every manual verification scenario is `DONE` and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
@@ -350,19 +356,19 @@ None planned.
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1   | TODO                   |          |
-| AC2   | TODO                   |          |
-| AC3   | TODO                   |          |
-| AC4   | TODO                   |          |
-| AC5   | TODO                   |          |
-| AC6   | TODO                   |          |
-| AC7   | TODO                   |          |
-| AC8   | TODO                   |          |
-| AC9   | TODO                   |          |
-| AC10  | TODO                   |          |
-| AC11  | TODO                   |          |
-| AC12  | TODO                   |          |
-| AC13  | TODO                   |          |
+| AC1   | DONE                   | `fix-bug`: Required Sequence, step 6, and Status of Each Row (both rows always in the table) |
+| AC2   | DONE                   | `fix-bug`: Required Sequence, Evidence Requirements, Issue-Spec Requirements |
+| AC3   | DONE                   | `fix-bug`: Acceptance (person, agent account only records, four fields, approval is not acceptance) and Completion |
+| AC4   | DONE                   | `fix-bug`: Valid Reasons, last paragraph; scenario M2 |
+| AC5   | DONE                   | `fix-bug`: Reproduce Before Review and the first table; scenario M3 |
+| AC6   | DONE                   | `fix-bug`: Accepted Limitations, opening paragraph; no use of "waiver" or "non-applicability" in the changed skills and templates |
+| AC7   | DONE                   | Diff of `create-issue` and the two templates: status, record and a pointer to `fix-bug` only |
+| AC8   | DONE                   | `review-task` step 8 and checklist, `commit-changes` check 1, `implement-task` step 5; `docs/testing.md` read, no contradiction; scenario M4 |
+| AC9   | DONE                   | `fix-bug`: Status of Each Row and Worked Example (#2853), Acceptance (#2673) |
+| AC10  | DONE                   | Pull request #3316 is open (read again on 2026-12-25); no term of it is used and `docs/templates/EPIC.md` is unchanged |
+| AC11  | DONE                   | `fix-bug`: Acceptance (last paragraph), Completion, and the `FAILED`/`BLOCKED` bullet |
+| AC12  | DONE                   | The two tables compared row by row with this specification; scenarios M5 and M6 |
+| AC13  | DONE                   | `fix-bug`: "A recorded CI failure" bullet |
 
 ## Risks and Trade-offs
 
