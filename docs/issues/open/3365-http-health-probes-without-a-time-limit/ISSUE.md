@@ -1,0 +1,247 @@
+---
+schema-version: 1
+doc-type: issue
+issue-type: bug
+status: planned
+priority: p3
+epic: null
+github-issue: 3365
+spec-path: docs/issues/open/3365-http-health-probes-without-a-time-limit/ISSUE.md
+branch: "3365-http-health-probes-without-a-time-limit-spec"
+related-pr: null
+last-updated-utc: "2026-12-25 13:10"
+semantic-links:
+  skill-links:
+    - create-issue
+    - fix-bug
+  related-artifacts:
+    - .claude/skills/fix-bug/SKILL.md
+    - .claude/skills/create-issue/SKILL.md
+    - packages/axum-http-server/src/server.rs
+    - packages/axum-rest-api-server/src/server.rs
+    - packages/axum-health-check-api-server/src/handlers.rs
+    - docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md
+---
+
+<!-- skill-link: create-issue -->
+
+# Issue #3365 - The health check never answers when an HTTP service accepts the probe and stays silent
+
+## Goal
+
+The health check always answers within a few seconds. A service that accepts the connection but does not reply is
+reported as a failed check, with a `WARN` line in the log.
+
+## Background
+
+Source: da2ce7's hardening note on PR 3331,
+[comment 8003652687](https://github.com/torrust/torrust-tracker/pull/3331#issuecomment-8003652687). The maintainer
+asked to file it on 2026-12-25, in the session that closed issue #1166. The behavior predates that pull request.
+
+### What happens
+
+`GET /health_check` asks each service of the tracker whether it is well, waits for all the answers and builds one
+report.
+
+1. The probes of the HTTP tracker and of the REST API send one request with `reqwest::Client::new()`, which has no time
+   limit (`check_fn` in `packages/axum-http-server/src/server.rs` and `packages/axum-rest-api-server/src/server.rs`).
+2. If the service accepts the connection and then stays silent, that probe never ends.
+3. `probe_services` in `packages/axum-health-check-api-server/src/handlers.rs` waits for every probe with `join_all`,
+   also without a limit. So the whole report waits, including the services that are well.
+4. The client of the health check gives up. The probe is a separate task, so it goes on waiting. It keeps its
+   connection open, and each new health check adds one more.
+
+The UDP probe is different: it gives up after 2 seconds and reports a failed check.
+
+### What it violates
+
+The health check exists to say which service is not working. When a service refuses the connection, it does that within
+milliseconds and writes a `WARN`. When a service is stuck, it says nothing, to the client or in the log. Rule 8 of the
+ADR on request log levels expects a `WARN` when a health check cannot reach its service.
+
+### Impact
+
+- A monitor sees a timeout and cannot tell which service is stuck. The container image is still marked unhealthy,
+  because its `HEALTHCHECK` has its own limit of 5 seconds.
+- The tracker collects one waiting task and one open connection per health check while the service stays stuck.
+- It should not happen in normal operation: the probed services are the tracker's own, and their requests have a time
+  limit of 5 seconds. It is a gap for the day one of them is stuck, which is when the health check matters most.
+- Nobody can cause it through the health check itself.
+
+### Verified against `torrust/develop` at `bd8aebd13` (2026-12-25)
+
+Reproduction outcome: **Reproduced** for the HTTP tracker, in `manual-verification-evidence.md`. A network rule
+simulated the stuck service. The REST API probe has the same code and was not run.
+
+| Service | Answer of the health check | Log line about the service |
+| ------- | -------------------------- | -------------------------- |
+| Works | `200` in 5 ms, status `Ok` | none |
+| Refuses the connection | `200` in 17 ms, status `Error`, "the service did not answer" | `WARN` |
+| Accepts and stays silent | none in 30 s | none |
+
+After seven health checks whose clients gave up, the tracker still had seven connections open to the silent service,
+also 10 seconds later.
+
+## Scope
+
+### In Scope
+
+- A time limit on the probes of the HTTP tracker and of the REST API, that covers the whole request.
+- A failed check with a clear message, and the existing `WARN` line, when the limit is reached.
+- Regression tests for both probes.
+
+### Out of Scope
+
+- The UDP probe, which already has a limit.
+- The time limits of the probed services themselves.
+- Repeated `WARN` lines while a service stays down: the ADR accepts them.
+
+## Design Decisions
+
+The maintainer (josecelano) approved this specification with every recommendation of the table on 2026-12-25, in the
+session that wrote it, with the words "Approve, open both". So the answers are Q1 (a) and Q2 (a).
+
+| ID | Question | Options | Recommendation |
+| -- | -------- | ------- | -------------- |
+| Q1 | How long does a probe wait? | (a) 2 seconds, fixed, as the UDP probe does. (b) Another fixed value. (c) A configuration option. | (a). The probes run at the same time, so the report takes about 2 seconds at worst. That is inside the 5 seconds of the container `HEALTHCHECK`. Nobody has asked for an option. |
+| Q2 | Does the health check API also limit how long it waits for any probe? | (a) No, each probe owns its limit. (b) Yes, as a second protection against a future probe without one. | (a). It is the smaller change, and each probe can say why it failed. With (b) the handler must also stop the task, or tasks still pile up. |
+
+## Architectural Decisions
+
+- Related ADRs: `docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md`, rule 8 (a health
+  check that cannot reach its service writes a `WARN`).
+- ADRs to create: `None known`.
+
+## Design and Ownership Review
+
+- **Responsibility:** each probe owns its time limit and turns it into a failed check. The handler only collects
+  results.
+- **Where the limit goes:** on the request inside `check_fn_with_client`, not on the client that `check_fn` builds.
+  Then it also holds for callers that pass their own client, as the tests do.
+- **Lifetime:** when the limit is reached the request is dropped, which closes the connection and ends the task, also
+  when the client of the health check has already gone.
+- **Deadline:** one limit covers connecting, sending and waiting for the answer.
+
+## Bug-Fix Process
+
+Follows [fix-bug](../../../../.claude/skills/fix-bug/SKILL.md):
+
+- Analysis: the section "What happens".
+- Reproduction: done, V1 in `manual-verification-evidence.md`.
+- Regression tests: written and seen red before the fix (T1).
+- Fix, green run and like-for-like recheck with the same script (T2 and T3).
+
+## Regression Test Strategy
+
+The boundary is the contract tests of the health check API,
+`packages/axum-health-check-api-server/tests/server/contract.rs`, one per service. They already cover a service that
+refuses the connection, and a UDP service that never answers. The new tests register a listener that accepts and never
+replies. Each asserts the failed check in the report, inside an absolute limit, so that the red run fails instead of
+hanging. A unit test of the probe alone would not show that the report is delivered, which is what the user sees.
+
+## Implementation Plan
+
+Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+
+| ID  | Status | Task | Notes / Expected Output |
+| --- | ------ | ---- | ----------------------- |
+| T1  | TODO | Regression tests, seen red | One test per service with a listener that accepts and stays silent; the red output is in the evidence file. |
+| T2  | TODO | Add the time limit to both probes | The tests of T1 pass. The message says that the service did not answer in time, like the UDP one. The `WARN` line is written. |
+| T3  | TODO | Recheck and close | V1 repeated with the same script on the final code; acceptance criteria and completion review. |
+
+## Commit Points
+
+| Task | Coherent change set | Commit policy |
+| ---- | ------------------- | ------------- |
+| T1, T2 | The regression tests and the fix, so that no commit has failing tests; the red run is in the evidence file | Commit after focused validation and required review. |
+| T3 | Recheck evidence and acceptance updates | Commit after review. |
+
+For tests, follow the `write-unit-test` skill and record the design review of each increment before its commit.
+
+## Progress Tracking
+
+### Workflow Checkpoints
+
+- [x] Folder-style spec drafted in `docs/issues/drafts/http-health-probes-without-a-time-limit/ISSUE.md`
+- [x] Spec reviewed and approved by user/maintainer (open questions answered)
+- [x] GitHub issue created and issue number added to this spec
+- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [ ] Implementation completed
+- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria reviewed after implementation and updated with evidence
+- [ ] Evidence-based implementation completion review recorded
+- [ ] Reviewer validated acceptance criteria and updated checkboxes
+- [ ] Spec progress is up to date before each commit
+- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+
+### Progress Log
+
+- 2026-12-25 12:55 UTC - Claude Code (Claude Opus 5.6) - Drafted from da2ce7's note on PR 3331. Reproduced for the HTTP tracker, and found that every abandoned health check leaves a connection open. Q1 and Q2 are open for the maintainer - `manual-verification-evidence.md`
+- 2026-12-25 13:09 UTC - Claude Code (Claude Opus 5.6) - The maintainer approved the specification and the recommended answers: Q1 (a) and Q2 (a). The approval includes creating the public GitHub issue.
+- 2026-12-25 13:10 UTC - Claude Code (Claude Opus 5.6) - Created GitHub issue #3365 and moved this specification from `docs/issues/drafts/` to `docs/issues/open/`. - <https://github.com/torrust/torrust-tracker/issues/3365>
+
+## Acceptance Criteria
+
+A reviewer ticks a criterion once it is verified; the author of the work leaves the criteria unticked.
+
+- [ ] AC1: When the HTTP tracker or the REST API accepts the probe and does not answer, the health check answers within
+      the limit of Q1 plus one second.
+- [ ] AC2: That report has the status `Error`, names the stuck service as failed, and shows the real result of the other
+      services.
+- [ ] AC3: The tracker writes one `WARN` for each probe that reaches the limit.
+- [ ] AC4: No connection of a probe stays open after its limit, also when the client of the health check gave up first.
+- [ ] AC5: The reports for a service that works and for one that refuses the connection do not change.
+- [ ] `linter all` exits with code `0`
+- [ ] Relevant tests pass
+- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [ ] Documentation is updated when behavior/workflow changes
+
+## Verification Plan
+
+### Automatic Checks
+
+- `linter all`
+- `cargo test -p torrust-tracker-axum-health-check-api-server`, and the tests of the two server packages
+- Pre-push checks
+
+### Manual Verification Scenarios
+
+| ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | -------- | ---------------------------- | --------------- | ------ | -------- |
+| M1  | The HTTP tracker accepts and stays silent | `unshare -rn bash evidence/v1-stuck-service.sh` | Before the fix: no answer in 30 s and connections pile up. After it: a failed check, a `WARN` and no open connections | IN_PROGRESS | V1 (before the fix, done) |
+| M2  | The same for the REST API | The same script with the port of the REST API | As M1 | TODO | |
+
+The scripts in `evidence/` are disposable: they automate a reproduction that needs a real tracker and an outside
+actor, and the maintained protection is the regression tests. They stay in this folder with the closed spec. The short
+Python parts only hold a lock, open a listener or edit a configuration file, where a Rust program would add a crate for
+a few lines.
+
+### Acceptance Verification
+
+| AC ID | Status (`TODO`/`DONE`) | Evidence |
+| ----- | ---------------------- | -------- |
+| AC1 | TODO | |
+| AC2 | TODO | |
+| AC3 | TODO | |
+| AC4 | TODO | |
+| AC5 | TODO | |
+
+## Risks and Trade-offs
+
+- A service that is well but slower than the limit is reported as failed. Mitigation: the health endpoints do no work
+  that waits, and 2 seconds is what the UDP probe already allows.
+- The tests need about 2 seconds each. Mitigation: they run at the same time as the others.
+
+## Implementation Completion Review
+
+- Retrospective: `Not yet assessed`
+- If no retrospective is needed, add a concise progress-log entry explaining why the work had no material discovery.
+
+## References
+
+- Source comment: <https://github.com/torrust/torrust-tracker/pull/3331#issuecomment-8003652687>
+- Related issues: #1166, #2867 (a UDP probe that panicked)
+- Related PRs: #3331
+- Related ADRs: `docs/adrs/20261222181317_choose_the_log_level_of_a_request_by_who_has_to_act.md`
