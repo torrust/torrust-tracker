@@ -62,10 +62,13 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F12 | review-finding:pr-3349-f12 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F13 | review-finding:pr-3349-f13 | da2ce7 | Nit | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F14 | review-finding:pr-3349-f14 | da2ce7 | Suggestion | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
+| F15 | review-finding:pr-3349-f15 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 
 F1 to F4 come from CodeRabbit's review 6487158283 of the head `docs(issues): [#3312] record pull request 3349 for group B`. F1 is an inline comment; F2 to F4 are in the review body and have no thread. Greptile's summary, last edited on 2026-12-23 at 21:35 UTC, covers the commits up to `docs(pr-reviews): [#3312] record the review of PR 3349 by CodeRabbit` and reports no actionable issues.
 
 F5 to F14 come from da2ce7's review 6487577531, which approved the head `docs(pr-reviews): [#3312] record the review of PR 3349 by CodeRabbit`. F5 to F8 are inline comments; F9 to F14 are in the review body and have no thread.
+
+F15 comes from CodeRabbit's review 6507663899 of the head `docs(pr-reviews): [#3312] record da2ce7's review of PR 3349`. It is in the review body and has no thread.
 
 ## Finding Details
 
@@ -251,6 +254,19 @@ F5 to F14 come from da2ce7's review 6487577531, which approved the head `docs(pr
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3349#issuecomment-8065905740
 
+### F15 - Name the commits that the evidence tested
+
+- PR number: 3349
+- Source review ID: 6507663899
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3349#pullrequestreview-6507663899
+- Concern: The steps of group B said only "the group B commits", and the evidence template asks for the subjects of the commits.
+- Solution: The evidence names the commit whose tree was searched, and the first and the last group B commit in it, by their subjects.
+- Current-tree verification: Read "Group B: steps performed" in `docs/issues/open/3312-2003-record-working-rules-in-guidance/manual-verification-evidence.md`; `git log torrust/develop..HEAD` has each of the two subjects once.
+- Resolution reference: docs(issues): [#3312] name the commits that the evidence of group B tested
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3349#issuecomment-8066448541
+
 ## Processing Log
 
 - 2026-12-23 21:30 UTC - Started audit with F1 to F4 from review 6487158283. Their fixes were pushed at 21:30 UTC.
@@ -259,6 +275,8 @@ F5 to F14 come from da2ce7's review 6487577531, which approved the head `docs(pr
 - 2026-12-25 12:20 UTC - Pushed the fixes of F5 to F9 and F12 to F14 from review 6487577531, after the maintainer decided to hold the merge.
 - 2026-12-25 12:20 UTC - Replied to F5 to F8 on their threads, and to F9 to F14 in one comment.
 - 2026-12-25 12:21 UTC - `validate-audit-record.py` exited 0; resolved the threads of F5 to F8.
+- 2026-12-25 12:40 UTC - Pushed the fix of F15 from review 6507663899.
+- 2026-12-25 12:40 UTC - Replied to F15 in a comment.
 
 ## Completion Rules
 
