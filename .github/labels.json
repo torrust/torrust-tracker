@@ -90,12 +90,6 @@
     "aliases": []
   },
   {
-    "name": "EPIC",
-    "color": "e99695",
-    "description": "Contains several subissues",
-    "aliases": []
-  },
-  {
     "name": "External Tools",
     "color": "a6006b",
     "description": "3rd Party Systems",
