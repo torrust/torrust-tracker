@@ -6,7 +6,7 @@ epic: null
 github-issue: 3286
 spec-path: docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
 epic-owner: null
-last-updated-utc: "2026-12-22 21:25"
+last-updated-utc: "2026-12-25 12:58"
 semantic-links:
   skill-links:
     - create-issue
@@ -108,7 +108,7 @@ author's proposal, not a decision.
 | --- | --------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------ | ------- |
 | 01  | [Database connections do not require or verify TLS](findings/01-database-tls-not-enforced.md)                               | High     | Our change                           | No      |
 | 02  | [TLS provider chosen by accident; hybrid key exchange not preferred](findings/02-tls-provider-implicit-and-hybrid-not-preferred.md) | Medium   | Our change                           | Yes     |
-| 03  | [The minimum TLS version is not a decision](findings/03-minimum-tls-version-not-decided.md)                                 | Medium   | Our change                           | Yes     |
+| 03  | [The minimum TLS version is not a decision](findings/03-minimum-tls-version-not-decided.md) (#3357)                         | Medium   | Our change                           | Yes     |
 | 04  | [The database driver uses a second TLS library (OpenSSL)](findings/04-database-driver-uses-openssl.md)                      | Low      | Switch a crate feature               | Partly  |
 | 05  | [Database authentication pulls the `rsa` and `md-5` crates](findings/05-database-authentication-pulls-rsa-and-md5.md)       | Low      | Research, then wait upstream         | Partly  |
 | 06  | [Documentation shows RSA-2048 certificates](findings/06-documentation-recommends-rsa-2048-certificates.md)                  | Low      | Documentation; wait for third parties | Yes     |
@@ -188,7 +188,12 @@ are handled in public.
 
 ## Subissues
 
-None filed yet. A subissue, with its GitHub issue and its spec, is created when work on a
+Filed:
+
+- Finding 03: #3357,
+  [`ISSUE.md`](../3357-3286-tls-1-3-default-minimum-version/ISSUE.md).
+
+A subissue, with its GitHub issue and its spec, is created when work on a
 finding starts. The finding file is the input for that spec. On 2026-12-14 the specs for finding
 01, finding 03, the installer pin of finding 10 and the security section in the documentation
 are being drafted. The API change of finding 07 is planned as a subissue of EPIC #2993; that
@@ -349,6 +354,8 @@ the model that produced them.
   groups is an open point of finding 02. Finding 06 cites the advisory. The text written while
   the advisory was unread now agrees with it. The actions left out are named. Open question 3
   asks whether the release plan stays. - [Open Questions](#open-questions)
+- 2026-12-25 12:58 UTC - Claude Code (Claude Fable 5.2) - Filed the subissue of finding 03, #3357, and linked it from the
+  findings table, the subissue list and the finding file. - [Subissues](#subissues)
 
 ## Acceptance Criteria
 
