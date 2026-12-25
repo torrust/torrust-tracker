@@ -66,7 +66,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Fetched <https://go.dev/doc/go1.13> through a subagent on 2026-12-25; it says "As announced in Go 1.12, Go 1.13 enables support for TLS 1.3 in the `crypto/tls` package by default." Read the summary and the row in the current tree.
 - Resolution reference: docs(issues): [#3357] qualify the Go clients by Go version in the client evidence
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_F1
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#discussion_r5056982179
 
 ### F2 - The RFC 9325 row describes a MUST as a recommendation
 
@@ -79,7 +79,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Fetched <https://www.rfc-editor.org/rfc/rfc9325.html> through a subagent on 2026-12-25; section 3.1.1 says "Implementations MUST support TLS 1.2", "Implementations SHOULD support TLS 1.3" and "if implemented, MUST prefer to negotiate TLS 1.3 over earlier versions of TLS." `grep -n 9325` over the two files of the specification finds the two corrected places only.
 - Resolution reference: docs(issues): [#3357] separate the requirement levels of RFC 9325 section 3.1.1
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_F2
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#issuecomment-8075672451
 
 ### F3 - The aria2 row states that builds older than 1.35.0 lack TLS 1.3, with a source that does not say it
 
@@ -92,7 +92,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Fetched <https://raw.githubusercontent.com/aria2/aria2/release-1.35.0/NEWS> through a subagent on 2026-12-25; its TLS lines are "Drop SSLv3.0 and TLSv1.0 and add TLSv1.3" and "TLSv1.3 support is added for GNUTLS and OpenSSL.", and nothing about earlier builds. Read the row in the current tree.
 - Resolution reference: docs(issues): [#3357] mark aria2 builds older than 1.35.0 as not verified
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_F3
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#issuecomment-8075672451
 
 ### F4 - Finding 03 says the specification settles the points it leaves open, but some client compatibility stays open
 
@@ -105,11 +105,13 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: Read the paragraph after the sources note in `findings/03-minimum-tls-version-not-decided.md`, and the "Unknown" line of the summary of `tls-1-3-client-support.md`, in the current tree.
 - Resolution reference: docs(issues): [#3286] say that the client evidence of finding 03 has gaps
 - Follow-up PR URL: N/A
-- Reply URL: REPLY_F4
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3363#issuecomment-8075672451
 
 ## Processing Log
 
 - 2026-12-25 20:18 UTC - Started audit. Review 6510109073 by `coderabbitai[bot]` holds four findings: F1 in an inline thread, F2 to F4 in its body only, so they have no thread. The Greptile summary (comment of 2026-12-25 13:11 UTC) has no finding, and review 6507912561 of `claude[bot]` is an automatic notice with no request in it, so neither has a row.
+- 2026-12-25 20:25 UTC - The four fixes and this record are pushed (round 1 of fixes). Replied to F1 in its thread and to F2, F3 and F4 in one conversation comment that names the review and each finding.
+- 2026-12-25 20:26 UTC - `validate-audit-record.py --pr-number 3363 --base torrust/develop` reported 4 rows and 0 failures. Resolved the thread of F1.
 
 ## Completion Rules
 
