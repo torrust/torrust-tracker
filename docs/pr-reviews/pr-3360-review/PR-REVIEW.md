@@ -48,7 +48,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 | Finding ID | Review finding reference  | Reviewer           | Severity         | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------- | ------------------ | ---------------- | -------- | ------------ | ----------- | ------------ |
-| F1         | review-finding:pr-3360-f1 | greptile-apps[bot] | Minor (inferred) | testing  | ORIGINAL     | FIXED       | OPEN         |
+| F1         | review-finding:pr-3360-f1 | greptile-apps[bot] | Minor (inferred) | testing  | ORIGINAL     | FIXED       | RESOLVED     |
 
 ## Finding Details
 
@@ -72,7 +72,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
   prints the M3 row.
 - Resolution reference: docs(issues): [#3353] check the installer pin of finding 10 in the security guide spec
 - Follow-up PR URL: N/A
-- Reply URL: pending
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3360#discussion_r5055232574
 
 ## Processing Log
 
@@ -80,6 +80,9 @@ deliver findings through GitHub and have no repository-artifact obligation.
   finding, F1. Review 6507893068 comes from `claude[bot]`, an account that is not among the
   reviewers this pull request's author processes; it is not processed here and the maintainer
   was told.
+- 2026-12-25 13:17 UTC - Pushed the fix of F1 and this record, replied on the thread of F1
+  (2026-12-25T13:17:09Z) and resolved it. A GraphQL read of the review threads before the
+  resolution showed one thread, unresolved; the resolution answered `isResolved: true`.
 
 ## Completion Rules
 
