@@ -48,7 +48,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 
 | Finding ID | Review finding reference  | Reviewer           | Severity         | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------- | ------------------ | ---------------- | -------- | ------------ | ----------- | ------------ |
-| F1         | review-finding:pr-3360-f1 | greptile-apps[bot] | Minor (inferred) | testing  | ORIGINAL     | FIXED       | RESOLVED     |
+| F1 | review-finding:pr-3360-f1 | greptile-apps[bot] | Minor (inferred) | testing | ORIGINAL | FIXED | RESOLVED |
 
 ## Finding Details
 
@@ -83,6 +83,10 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-25 13:17 UTC - Pushed the fix of F1 and this record, replied on the thread of F1
   (2026-12-25T13:17:09Z) and resolved it. A GraphQL read of the review threads before the
   resolution showed one thread, unresolved; the resolution answered `isResolved: true`.
+- 2026-12-25 13:22 UTC - Correction: the commit "docs(pr-reviews): [#3353] record the reply of the
+  review of PR 3360" was made although `validate-audit-record.py` had failed, because the
+  tracking row of F1 was padded with spaces and did not parse. Removed the padding; the
+  validator then passed. That commit was not pushed alone.
 
 ## Completion Rules
 
