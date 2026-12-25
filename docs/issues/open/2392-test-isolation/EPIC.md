@@ -6,7 +6,7 @@ epic: null
 github-issue: 2392
 spec-path: docs/issues/open/2392-test-isolation/EPIC.md
 epic-owner: josecelano
-last-updated-utc: "2026-12-25 12:51"
+last-updated-utc: "2026-12-25 19:42"
 semantic-links:
   skill-links:
     - create-issue
@@ -114,7 +114,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | 3 | #2395 - Use dynamic host ports in the E2E runner | `docs/issues/open/2395-2392-e2e-runner-dynamic-host-ports/ISSUE.md` | TODO | Task. Removes fixed E2E host ports. Independent of orders 1 and 2. |
 | 4 | #2396 - Use a unique tracker image tag per CI run | `docs/issues/open/2396-2392-e2e-unique-tracker-image-tag/ISSUE.md` | TODO | Task. Prevents one run from testing another run's image. Latent today (one runner instance per server). Independent of order 3. |
 | 5 | #1419 - Allow multiple integration tests at the main app level | `docs/issues/closed/1419-allow-multiple-integration-tests-at-main-app-level/ISSUE.md` | DONE | Existing issue, linked as a subissue. R8, AC8a and R9 completed; PRs #2961, #2971, #2983. |
-| 6 | #2906 - Let two runs of the fixed-port metrics test share a machine | `docs/issues/open/2906-2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md` | TODO | Bug (#2394 D1, P2). `tests/metrics/fixed_ports.rs` binds `0.0.0.0:17091`-`17094`, so two runs on one machine collide (20 of 20 paired runs had one failure). The proposed fix uses the loopback helper beyond the #2393 tests, which needs a maintainer decision before implementation starts (the Decisions section limits the helper to those tests). |
+| 6 | #2906 - Let two runs of the fixed-port metrics test share a machine | `docs/issues/open/2906-2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md` | IN_PROGRESS | Bug (#2394 D1, P2). `tests/metrics/fixed_ports.rs` binds `0.0.0.0:17091`-`17094`, so two runs on one machine collide (20 of 20 paired runs had one failure). The proposed fix uses the loopback helper beyond the #2393 tests, which the maintainer approved on 2026-12-25 (Decisions section). |
 | 7 | #2907 - Remove the temporary TOML and PEM files tests leave behind | `docs/issues/closed/2907-2392-remove-leaked-test-temporary-files/ISSUE.md` | DONE | Bug (#2394 D2, F2). Narrowed on 2026-11-17 to the `test_config_*.toml` and PEM files that tests leave in the system temporary directory. The `data_*.db` files, 301 of the 303 files one full run leaves, moved to orders 9 and 10. PR #2938 moved the two TOML tests into a `TempDir` and made the TLS helper return a `NamedTempFile`; after it, a full run leaves 0 TOML and 0 PEM files (V2). Found during the work: 18 `figment::Jail` tests in `packages/configuration/src/lib.rs` call `clear_env()`, which removes `TMPDIR` from the whole process while they run, so leaked-file counts are lower bounds (tracked by #2943, order 11). |
 | 8 | #2908 - Tear down the qBittorrent E2E stack when it fails to start | `docs/issues/open/2908-2392-compose-cleanup-after-failed-start/ISSUE.md` | TODO | Bug (#2394 D3, C9). A failed `docker compose up` leaves the stack running on the Docker host. Touches the qBittorrent E2E runner, like order 4. |
 | 9 | #2924 - Add a guard-owned SQLite test database | `docs/issues/closed/2924-2392-sqlite-test-database-guard/ISSUE.md` | DONE | Bug, split from order 7. Adds to the test helpers a guard that owns the SQLite database's directory and a factory that returns a configuration with its guard, next to the existing `ephemeral*()` functions; converts the helpers outside `tracker-core` that build the database path themselves. PR #2923 (#2902) fixes `tracker-core` with the same shape. Done with PRs #3011 (spec), #3029 (guard, factory and the `http-core` conversion) and #3035 (close-out). |
@@ -235,9 +235,14 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
   and restore the 9 tests of the tracker's socket-release contract on a unique loopback address.
 - 2026-11-15 (maintainer, #2393 T5): one shared test helper in `torrust-tracker-test-helpers`
   returns a random loopback address in `127.0.0.0/8`. It chooses an IP address, not a port, so it
-  does not contradict the "no new port helper" decision; only the 9 restored tests use it, and they
-  are ignored off Linux. The #2393 spec's Architectural Decisions section has the details. Since
-  PR #3289 (#3171) 8 of them remain: tests of the startup outcomes replaced the ninth.
+  does not contradict the "no new port helper" decision; at first only the 9 restored tests use
+  it, and they are ignored off Linux. The #2393 spec's Architectural Decisions section has the
+  details. Since PR #3289 (#3171) 8 of them remain: tests of the startup outcomes replaced the
+  ninth.
+- 2026-12-25 (maintainer, #2906): the fixed-port metrics test also uses the loopback helper: it
+  binds its four fixed ports on a random loopback address instead of `0.0.0.0`, and is ignored off
+  Linux ("OK, use the loopback helper", given in a Claude Code session). Deleting the test is
+  rejected.
 - 2026-11-17 (maintainer, #2907 T2): the temporary-file work is split into focused subissues of
   this EPIC, with no nested EPIC, so that each pull request is easy to review. #2907 keeps the
   TOML and PEM files; the SQLite files go to two new subissues, #2924 and #2925 (orders 9 and 10).
@@ -387,6 +392,7 @@ Decisions taken while delivering the EPIC. They apply to every subissue.
 - 2026-12-23 07:05 UTC - Claude Code (Claude Sonnet 5.6) - Order 14 (#3303) is IN_PROGRESS: PR 3309 takes one lock in every test of the lib test binary that installs a subscriber.
 - 2026-12-23 08:56 UTC - Claude Code (Claude Sonnet 5.6) - Order 14 row: the cause is stated as known, and covers a test that does not reload (review of PR 3309).
 - 2026-12-25 12:51 UTC - Claude Code (Claude Sonnet 5.6) - Order 14 (#3303) is DONE: PR 3309 merged on 2026-12-23; the spec moved to `closed/`.
+- 2026-12-25 19:42 UTC - Claude Code (Claude Opus 5.5) - The maintainer decided the approach of order 6 (#2906) on 2026-12-25 in a Claude Code session ("OK, use the loopback helper"): the fixed-port metrics test binds its ports on a random loopback address. Recorded it in the Decisions section, which no longer says that only the #2393 tests use the helper, and in the order 6 row, now IN_PROGRESS.
 
 ## Acceptance Criteria
 
