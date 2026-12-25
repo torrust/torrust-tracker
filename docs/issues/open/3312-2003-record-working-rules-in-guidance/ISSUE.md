@@ -36,7 +36,7 @@ semantic-links:
     - .claude/skills/implement-task/SKILL.md
     - docs/templates/ISSUE.md
     - docs/templates/EPIC.md
-    - docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
+    - docs/issues/open/3374-2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
     - docs/issues/drafts/2003-mine-ai-agent-memories/ISSUE.md
     - docs/issues/open/2362-2278-reconcile-residual-audit-contract-rules/ISSUE.md
     - docs/issues/open/2503-2278-author-self-audit-gate/ISSUE.md
