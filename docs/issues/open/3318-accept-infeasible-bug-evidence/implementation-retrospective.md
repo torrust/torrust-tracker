@@ -36,9 +36,11 @@ the valid reasons and the acceptance record. The other skills and templates poin
 - **"Seam test" got a definition.** Read alone, the first table let an ordinary unit test pass for a
   reproduction, which would have completed a bug without the acceptance that this issue adds.
 - **A correction added a new misreading.** The first `IN_PROGRESS` row could also cover a bug that never
-  appeared. Only the next run showed it.
+  appeared. Run 1 had already said that the rule did not fit such a bug, and that was not answered;
+  run 2 repeated it.
 - **The evidence rule was too narrow.** It named steps that are "infeasible" and left out one that ran and
-  could not show its result. The task review found it, not the scenarios.
+  could not show its result. Run 2 reported the same gap in two other sentences, which was not answered
+  either; the task review found it.
 
 ## Root Cause
 
@@ -53,7 +55,7 @@ did not compare it with the quoted answer.
 
 1. When a skill or template changes what a person or an agent decides, verify it with fresh sessions that
    get the finished text and a case, are not told the expected result, and must list what was unclear.
-   Repeat after each correction. Owner: the "Verification Types" section of `docs/testing.md`, which has no
+   Give every "unclear" point a recorded answer, and repeat after each correction. Owner: the "Verification Types" section of `docs/testing.md`, which has no
    example for workflow text. Not changed here, because it is outside the scope of this issue.
 2. Keep the reports of every run from the start. Those of the first run had to be recovered later.
 3. Before describing a change as a clarification, compare it with the quoted decision it touches. If any

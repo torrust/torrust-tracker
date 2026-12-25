@@ -55,8 +55,9 @@ issue is not complete until a maintainer accepts it: see [Accepted Limitations](
 5. **Fix the code.** Make the smallest production change that addresses the root cause. Keep the
    change scoped to the behavior under investigation.
 6. **Verify green and recheck like-for-like.** Rerun the regression test and any focused affected
-   tests. Then rerun the original real-artifact reproduction. If it cannot be repeated, record the
-   blocking constraint and the strongest substitute evidence, and follow
+   tests. Then rerun the original real-artifact reproduction. If it cannot be repeated, or if
+   [Status of Each Row](#status-of-each-row) makes its row `BLOCKED` because it could not show its
+   result, record the blocking constraint and the strongest substitute evidence, and follow
    [Accepted Limitations](#accepted-limitations).
 
 A passing automated test is not a substitute for the final real-artifact recheck. The recheck proves
@@ -87,9 +88,10 @@ For every bug, create or update `manual-verification-evidence.md` from
 - red regression-test output for every maintained regression test;
 - green regression-test output after the fix;
 - the final like-for-like manual recheck output;
-- when the row of the reproduction or the final recheck is `BLOCKED`, also when the step ran and could
-  not show its result, or when no maintained regression test is practical: the attempted commands, the
-  blocking constraint (what prevented observing the result), and the strongest substitute evidence; and
+- for every `BLOCKED` reproduction or recheck row, whether the step could not be run or ran without
+  showing its result: the attempted commands, the blocking constraint (what prevented observing the
+  result), and the strongest substitute evidence;
+- when no maintained regression test is practical, the same three things for that test; and
 - for a `BLOCKED` reproduction or recheck, the acceptance record that
   [Accepted Limitations](#accepted-limitations) describes.
 
@@ -106,8 +108,8 @@ of the project quality bar.
 
 ## Accepted Limitations
 
-An **accepted limitation** is a reproduction or a final recheck that could not show its result and that
-a maintainer explicitly accepted. The fix changes behavior, so manual verification still applies to it;
+An **accepted limitation** is a reproduction or a final recheck whose row is `BLOCKED`, because it could
+not show its result, and that a maintainer explicitly accepted. The fix changes behavior, so manual verification still applies to it;
 one part of it could not be observed. This section covers those two kinds of row only. It adds no way
 to finish, and no new condition, for any other scenario.
 
@@ -242,8 +244,8 @@ work as a bug:
   and any infeasibility constraints.
 
 The issue spec must also require issue-local `manual-verification-evidence.md` for the initial
-reproduction and final recheck, and its manual scenarios table must have at least one row for each. If one of them
-is not possible, the file records the attempted commands, blocking constraint, and strongest substitute
+reproduction and final recheck, and its manual scenarios table must have at least one row for each. When one of those
+rows is `BLOCKED`, the file records the attempted commands, blocking constraint, and strongest substitute
 evidence, and [Accepted Limitations](#accepted-limitations) applies.
 
 ### Explain the Bug in Plain Terms

@@ -226,6 +226,7 @@ Changed in answer to a review finding and **not put to the maintainer as a quest
 - The two tables of "Status of each row" and AC12 restate points 1, 5, 7 and 8 for every case. They were added on the suggestion of a review.
 - After the merge of pull request #3320, the last review of da2ce7 led to more changes: the third row of the recheck table and the narrower exception in point 5, the estimate in point 1 and its check in point 9, the evidence of a CI failure in point 6, AC13 and the three variants of M6. The maintainer approved making these fixes on 2026-12-25 ("Start it here", to a plan that named the two table contradictions and "the six smaller points"); the wording was not put to him.
 - The first run of the manual scenarios showed that the text could be misread, so these were made explicit: the seam-test rows are only for an internal wrong outcome; an earlier sighting other than a CI failure of the same test (a report or a log from production) is substitute evidence and not a reproduction, as #2853 recorded it; and the reviewer classifies an accepted limitation as `PASS`.
+- The task review led to one more: point 2 asks for the evidence of every `BLOCKED` reproduction or recheck, also one that ran, where the approved text named only a step that cannot be run.
 
 ## Architectural Decisions
 
