@@ -193,7 +193,8 @@ record, is a different failure. That time is the last activity of the reporting 
 The report may still have meant another test that checks the record. All of them use the same fixture,
 so the plan does not depend on it.
 
-**H1 is very likely the cause of F1, F2 and F3.**
+**H1 is the cause of F1, F2 and F3.** The loops of 2026-12-25 show it for each of them (sections R8 to R10 of
+the evidence).
 
 - Two rows have the kind `gh_unavailable`. The poller reports it when it cannot start the command, and
   also when waiting for a started command fails (`wait_for` in `gh.rs`).
@@ -208,14 +209,11 @@ so the plan does not depend on it.
   19,200 starts failed.
 - `Text file busy` was recorded in the real poller tests on 2026-12-23, in two of 13 rounds with the
   temporary patch. In both, another test than F1 or F3 failed (section R6 of the evidence).
-- Not yet shown: the cause of F2 and F3 themselves, because the tests do not print the reason that the
-  poller reports. For F1 and F3 the poller does not report it either: `report_identity` in `main.rs`
-  drops the error of a failed login lookup and prints a null login. The other rows fit H1 but do not single it
-  out: exit code `1` is returned for every
-  failure that ends the poller, a null login follows any failed lookup, and the F2 message also fits a
-  failed `cargo tree`. A start can fail for other reasons too, for example no free process.
-- F1 itself is in none of the logs and did not fail in the 105 recorded rounds. That it has the same
-  cause is an inference from the shared fixture.
+- On 2026-12-25, with the reports of T18 and the temporary patch, F1 failed 6 times, F2 16 times and F3 twice,
+  each time with `Text file busy` for the fake command of the same test.
+- The recorded pre-push failures themselves do not single out H1: exit code `1` is returned for every failure
+  that ends the poller, a null login follows any failed lookup, and the F2 message also fits a failed
+  `cargo tree`. They have the same assertions as the failures of the loops.
 
 The mechanism: while one test thread has the script open for writing, another thread forks a child.
 The child holds a copy of the open file until it executes its own program. If the script is started in
@@ -402,7 +400,8 @@ one failure each and can be far off. For that reason the loops before the fix (T
 to the numbers of this table, in every case, also when `Text file busy` appears early; one run covers
 the three tasks. The numbers for the loop after the fix are then calculated again from all recorded
 rounds before the fix, and written down before that loop starts. F1 has no rate of its own; it shares the binary, the
-fixture and the loop of F3.
+fixture and the loop of F3. These numbers were calculated on 2026-12-25 and are in section R10 of the evidence:
+5,400 rounds of `shipped-features-check` and 5,400 of `wait-for-pr-review`.
 
 When the cause is at a seam that a unit test can reach (for example the helper that creates a
 fixture root, or the helper that writes and starts a script), add a deterministic unit test at that
@@ -425,7 +424,7 @@ each other unless H1 is true. Each stream follows the `fix-bug` order.
 | T6  | DONE   | F2: reproduce the `shipped-features-check` test failure | As T3.                                                                                                                                                                                          |
 | T7  | TODO   | F2: design review of the fix                            | As T4. Says whether the cause is the same as F1's.                                                                                                                                              |
 | T8  | TODO   | F2: fix and recheck                                     | As T5, with the loop of T6.                                                                                                                                                                     |
-| T9  | TODO   | F3: reproduce the failure of the test found in T2       | As T3. Depends on T2.                                                                                                                                                                           |
+| T9  | DONE   | F3: reproduce the failure of the test found in T2       | As T3. Depends on T2.                                                                                                                                                                           |
 | T10 | TODO   | F3: design review of the fix                            | As T4. Says whether the cause is the same as F1's.                                                                                                                                              |
 | T11 | TODO   | F3: fix and recheck                                     | As T5, with the loop of T9.                                                                                                                                                                     |
 | T12 | DONE   | F4: reproduce the `clippy-allow-reasons` test failure   | Section R1 of the evidence file: `evidence/loop.sh`, 4 failures in 6,031 rounds, with the `git` error text.                                                                                                                                                |
@@ -535,6 +534,7 @@ GPG.
 - 2026-12-23 16:28 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - Processed the second review of `coderabbitai[bot]` and the sixth of `da2ce7` on PR #3332; the maintainer asked for this seventh round of fixes in the session. F1 stays open like F2 and F3 if it fails before the fix and its cause is not shown, T17 checks both pull requests for the patch, and `evidence/loop.sh` stops the poller loop when the patch is missing. Section R6 of the evidence no longer gives the recorded lookup error as the reason of the two failed tests. No test or tool is changed yet.
 - 2026-12-25 12:50 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - The specification was merged with PR #3332 on 2026-12-23, and the maintainer said to start the implementation in the session ("Start now"). The first pull request begins with the two findings that were left for it: the loop checks for the patch after every round, and one condition, "F1 fails again before the fix", is used in every place.
 - 2026-12-25 12:56 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - T18 is done: a failing test that uses a fake command prints the command, its output and, for the poller, the calls that the fake received. The reports are shown in section R7 of the evidence with a fake that is held open on purpose. No fixture is fixed yet.
+- 2026-12-25 14:15 UTC - AI assistant (Claude Code, Claude Opus 5.6, issue #2972 session) - T3, T6 and T9 are done. F1, F2 and F3 each failed in the loops before the fix with `Text file busy`, so H1 is shown for all three and the pre-push repetitions are not needed. F3 needed a second run with four loops of the poller tests. The lengths of the loops after the fix are recorded. No fixture is fixed yet.
 
 ## Acceptance Criteria
 

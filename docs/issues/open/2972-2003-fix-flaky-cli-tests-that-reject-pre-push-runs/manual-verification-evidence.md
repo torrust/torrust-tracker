@@ -24,13 +24,12 @@ when they are.
 | --- | ---------------- | ----------------------------------------------------------------------------------------------------------- |
 | F1  | Reproduced       | R8: F1 failed in 6 of 2,202 rounds. Each report has `Text file busy`.                                       |
 | F2  | Reproduced       | R1 and R9: F2 failed in 17 of 13,069 rounds. The 16 reports of R9 have `Text file busy`.                    |
-| F3  | Reproduced       | R1, third run: F3 failed in 1 of 28 rounds, with the output of its recorded pre-push failure.               |
+| F3  | Reproduced       | R1 and R10: F3 failed in 3 of 2,307 rounds. The two of R10 have `Text file busy`.                           |
 | F4  | Reproduced       | R1: 4 of 6,031 rounds failed, three of them with the `git` error "File exists". F4 itself failed in two rounds. |
 
-What prevents a full observation for F1, and hides the reason of the F2 and F3 failures: the tests do not print the diagnostics of the tool, so
-the reason why the command did not start is lost. Task T18 adds that output, and T3, T6 and T9 then
-repeat the attempts. For F1 and F3 the tool itself drops the reason, so those loops also need the patch
-of section R5.
+In the runs of R1 the tests did not print the diagnostics of the tool, so the reason was lost. Task T18 added that
+output, and T3, T6 and T9 repeated the attempts (R8 to R10). For F1 and F3 the tool itself drops the error of the
+login lookup, so those loops also used the patch of section R5.
 
 ### R1 - Loops of the real test binaries
 
@@ -391,6 +390,47 @@ stderr:
 
 So the check could not start the fake `cargo`. The message has no `` `b` ``, which is why the last assertion of
 the test fails.
+
+### R10 - F3 before the fix (T9), and the length of the loops after it
+
+F3 failed in two rounds of the second run of R8. The dropped lookup error names the fake command of the same
+test, because the directory is different for every test. In the first of the two only one start failed:
+
+```text
+assertion `left == right` failed
+  left: Null
+ right: "some-account"
+command: PATH="/usr/bin:/bin" "<target>/wait-for-pr-review" "--pr-number" "7" "--gh-command" "<directory>/gh"
+exit status: 0
+stdout:
+{"kind":"pr_merged","head_sha":"abc1234"}
+stderr:
+{"kind":"wait_started","gh_command":"<directory>/gh","pr_number":7,"watch":"all_except_author","reviewers":[],"timeout_seconds":900,"poll_interval_seconds":120}
+{"kind":"gh_identity","gh_command":"<directory>/gh","gh_login":null}
+calls of the fake gh: [four calls of "api ...", no "api user"]
+
+the dropped lookup error, recorded through the patch:
+<process id> <directory>/gh: `<directory>/gh` cannot be started: Text file busy (os error 26)
+```
+
+In the other one, the start failed again in the next call, so the report itself also has `Text file busy`, as in
+F1. Without the patch the first failure would show only that `api user` is missing from the calls.
+
+F1, F2 and F3 now each have a failure of their own that shows the cause, so the 20 repetitions of the pre-push
+test step (option B of D1) are not needed. The patch was removed from the working tree before this was committed.
+
+All recorded rounds before the fix (R1, R8), and the rounds in which the same rate would give seven failures:
+
+| Item | Failed rounds | Rounds for seven failures |
+| ---- | ------------- | ------------------------- |
+| F1   | 6 of 2,307    | 2,700                     |
+| F2   | 17 of 13,069  | 5,400                     |
+| F3   | 3 of 2,307    | 5,400                     |
+
+Written down before the loops after the fix: the loop of three packages runs for at least 5,400 rounds of
+`shipped-features-check`, and the four loops of the poller run for at least 5,400 rounds together. Both have the
+load of the run before the fix that they are compared with. The expected result is no failed round of these two
+binaries.
 
 ## Failures and Follow-up
 
