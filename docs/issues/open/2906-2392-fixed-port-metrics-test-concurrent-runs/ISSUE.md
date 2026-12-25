@@ -9,7 +9,7 @@ github-issue: 2906
 spec-path: docs/issues/open/2906-2392-fixed-port-metrics-test-concurrent-runs/ISSUE.md
 branch: "2906-fixed-port-metrics-test-concurrent-runs"
 related-pr: null
-last-updated-utc: "2026-12-25 19:42"
+last-updated-utc: "2026-12-25 19:44"
 semantic-links:
   skill-links:
     - create-issue
@@ -152,7 +152,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID | Status | Task | Notes / Expected Output |
 | --- | --- | --- | --- |
-| T1 | TODO | Reproduce on the current `develop` | Held-port and paired-run failures recorded (V1). |
+| T1 | DONE | Reproduce on the current `develop` | Held-port and paired-run failures recorded (V1 rerun at `bd8aebd13`: 20 of 20 pairs had one failure). |
 | T2 | TODO | Isolate the fixed-port listeners per run | Bind on a random loopback address (decided 2026-12-25, Architectural Decisions); test documents why the ports are fixed. |
 | T3 | TODO | Recheck | 20 paired runs, all green (V2); `linter all` passes. |
 
@@ -198,6 +198,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
   `tests/AGENTS.md` on concurrent fixed-port binaries and confirmed that the wildcard bind is not
   part of the test's contract. Checked the spec against `develop` at `bd8aebd13`: the test and the
   helper are unchanged. Scope, Architectural Decisions, Risks and T2 updated.
+- 2026-12-25 19:44 UTC - Claude Code (Claude Opus 5.5) - T1 done: reproduced at `bd8aebd13`, the
+  held port fails the test and 20 of 20 paired runs had one failure (V1 rerun in
+  `manual-verification-evidence.md`).
 
 ## Acceptance Criteria
 
