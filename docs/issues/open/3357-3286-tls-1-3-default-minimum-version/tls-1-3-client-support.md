@@ -29,8 +29,9 @@ Cut off by a listener that accepts only TLS 1.3:
    `proxy_ssl_protocols`.
 
 Not cut off: qBittorrent 5.0 or later (it needs OpenSSL 3.0.2 or later), the official Windows builds of
-Transmission 3.00 or later, clients written in Go or for Node.js, Prometheus, Uptime Kuma, and current nginx,
-Apache httpd, Caddy and HAProxy built with OpenSSL 1.1.1 or later.
+Transmission 3.00 or later, clients built with Go 1.13 or later (the first release with TLS 1.3 on by default),
+clients for Node.js, Prometheus, Uptime Kuma, and current nginx, Apache httpd, Caddy and HAProxy built with
+OpenSSL 1.1.1 or later.
 
 Unknown: µTorrent and BitTorrent (mainline), Tixati, KTorrent, old macOS applications, and the OpenSSL version
 inside the official Windows installers of qBittorrent 4.x.
@@ -51,7 +52,7 @@ No source gives the share of tracker announces that use TLS 1.2 today. Nobody me
 | aria2, GnuTLS or OpenSSL builds | GnuTLS or OpenSSL | 1.35.0 or later | Older than 1.35.0 | [`NEWS`, release 1.35.0](https://raw.githubusercontent.com/aria2/aria2/release-1.35.0/NEWS) | Read |
 | aria2, official Windows build | Windows TLS (Schannel): built without GnuTLS and OpenSSL | Never: the code enables the TLS 1.1 and 1.2 flags only | Always | [`mingw-config`](https://raw.githubusercontent.com/aria2/aria2/master/mingw-config), [`WinTLSContext.cc`](https://raw.githubusercontent.com/aria2/aria2/master/src/WinTLSContext.cc) | Read |
 | BiglyBT, Vuze | Java (JSSE); BiglyBT targets Java 8 | Java 11 or later. Java 8: available from 8u261 but off by default for clients, on by default from about 8u341 | Java 8 before those updates | [BiglyBT `pom.xml`](https://raw.githubusercontent.com/BiglySoftware/BiglyBT/master/pom.xml) (read); [Oracle 8u261 notes](https://www.oracle.com/java/technologies/javase/8u261-relnotes.html), [Oracle 8u341 notes](https://www.oracle.com/java/technologies/javase/8u341-relnotes.html) (snippet) | Snippet for the Java versions |
-| anacrolix/torrent | Go `crypto/tls` | Go 1.13 or later, by default | Never for a current build | [Go 1.13 release notes](https://go.dev/doc/go1.13) | Read |
+| anacrolix/torrent | Go `crypto/tls` | Go 1.13 or later, by default | Never for a current build. Not on by default in a build with Go older than 1.13; what such a build can negotiate was not read | [Go 1.13 release notes](https://go.dev/doc/go1.13) | Read |
 | WebTorrent `bittorrent-tracker` | Node.js; it needs Node.js 16 or later | Node.js 12 or later | Never for a supported version | [Node.js 12.0.0 release](https://nodejs.org/en/blog/release/v12.0.0), [`package.json`](https://raw.githubusercontent.com/webtorrent/bittorrent-tracker/master/package.json) | Read |
 | µTorrent, BitTorrent (mainline) | Unknown | Unknown | Unknown | None | Not found |
 | Tixati | Unknown | Unknown | Unknown | None | Not found |
