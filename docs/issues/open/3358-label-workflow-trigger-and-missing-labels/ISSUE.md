@@ -9,7 +9,7 @@ github-issue: 3358
 spec-path: docs/issues/open/3358-label-workflow-trigger-and-missing-labels/ISSUE.md
 branch: "3358-label-workflow-trigger-and-missing-labels-spec"
 related-pr: 3359
-last-updated-utc: "2026-12-25 13:14"
+last-updated-utc: "2026-12-25 13:24"
 semantic-links:
   skill-links:
     - create-issue
@@ -82,7 +82,12 @@ Follow `.claude/skills/fix-bug/SKILL.md`. The deletion must not be reproduced on
 
 ## Regression Test Strategy
 
-Manual only: the trigger is evaluated by GitHub, and the labels exist only there. With D1 as recommended, a label that is missing from the file no longer does harm, so a maintained check that compares both lists is not needed.
+Manual only, because no maintained automatic test is practical:
+
+- **Trigger:** GitHub evaluates the path filter. A test in this repository could only compare the text in `labels.yaml` with a copy of the text that we expect, so it would not show that a push starts a run. A workflow linter that knows the filter rules of GitHub would make it testable. The repository has none today.
+- **Deletion:** a test of `delete-other-labels: false` would also only repeat the setting. A check that compares the file with the labels on GitHub would need network access, and its result would change with each label that someone creates. With D1, such a difference does no harm. A dry run of the sync in CI would make it testable, if the setting ever goes back to `true`.
+
+M1 to M3 are the evidence instead.
 
 ## Implementation Plan
 
@@ -127,6 +132,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-25 12:58 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The maintainer approved the specification with D1, D2 and D3 as recommended, in the session chat on 2026-12-25. Created issue #3358 and moved the specification to `docs/issues/open/`. The issue has no type yet: the account that created it cannot set one.
 - 2026-12-25 13:03 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Opened pull request #3359 for the specification.
 - 2026-12-25 13:14 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Changed M2, M3 and the completion review after the reviews of #3359 by Greptile and CodeRabbit.
+- 2026-12-25 13:24 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The regression test strategy says why no automatic test is practical and what would make one possible, after Greptile's second review of #3359. The maintainer has set the type of the issue to `Bug` since the entry about its creation.
 
 ## Acceptance Criteria
 
