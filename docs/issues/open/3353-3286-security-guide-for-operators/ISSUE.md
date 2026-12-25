@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: planned
+status: in-progress
 priority: p2
 epic: 3286
 github-issue: 3353
 spec-path: docs/issues/open/3353-3286-security-guide-for-operators/ISSUE.md
-branch: "3353-3286-security-guide-for-operators-spec"
+branch: "3353-3286-security-guide-for-operators"
 related-pr: null
-last-updated-utc: "2026-12-25 19:56"
+last-updated-utc: "2026-12-25 20:55"
 semantic-links:
   skill-links:
     - create-issue
@@ -18,6 +18,7 @@ semantic-links:
     - .claude/skills/create-issue/SKILL.md
     - .claude/skills/write-markdown-docs/SKILL.md
     - docs/security/README.md
+    - docs/security/operator-guide.md
     - docs/index.md
     - docs/containers.md
     - docs/issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
@@ -123,9 +124,9 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 | ID  | Status | Task                                      | Notes / Expected Output                                                                                                            |
 | --- | ------ | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| T1  | TODO   | Write `docs/security/operator-guide.md`   | The page has the parts listed in scope. Verified by M1 and M2                                                                      |
-| T2  | TODO   | Link the page                             | `docs/index.md`, `docs/security/README.md` and `docs/containers.md` link to it. Depends on T1                                    |
-| T3  | TODO   | Re-check `develop` before the pull request | Findings 01, 03 and 07 and the installer pin of finding 10: what is merged is described as it is, the rest stays marked as planned. The stated commit is updated |
+| T1  | DONE   | Write `docs/security/operator-guide.md`   | The page has the parts listed in scope. Verified by M1 and M2                                                                      |
+| T2  | DONE   | Link the page                             | `docs/index.md`, `docs/security/README.md` and `docs/containers.md` link to it. Depends on T1                                    |
+| T3  | DONE   | Re-check `develop` before the pull request | Findings 01, 03 and 07 and the installer pin of finding 10: what is merged is described as it is, the rest stays marked as planned. The stated commit is updated |
 | T4  | TODO   | Update the audit EPIC's progress log      | One line with the link to the issue and the pull request. Depends on T1                                                            |
 
 Strategy: a spec-only pull request first (maintainer's decision of 2026-12-25, given in the
@@ -152,14 +153,14 @@ Use a Conventional Commit message with the `docs` type, and sign every commit wi
 ### Workflow Checkpoints
 
 - [x] Folder-style spec drafted in `docs/issues/drafts/3286-security-guide-for-operators/ISSUE.md`
-- [ ] Spec reviewed and approved by user/maintainer
+- [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
-- [ ] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] (Optional, recommended for complex issues) Spec-only PR merged into `develop` before implementation
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Spec progress is up to date before each commit
 - [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
@@ -196,6 +197,15 @@ the model that produced them.
 - 2026-12-25 19:56 UTC - Claude Code (Claude Fable 5.2) - A review of the spec-only pull request found
   that the strategy said the pull request contains only this file, although it also carries the
   audit record of its reviews. The strategy now names both files. - `review-finding:pr-3360-f5`
+- 2026-12-25 20:55 UTC - Claude Code (Claude Fable 5.2) - The spec-only pull request #3360 was merged; the
+  maintainer approved the specification there. Added the page and the links to it (T1, T2) from
+  the branch `3353-3286-security-guide-for-operators`. Re-checked `develop` at commit `c56dcdcf5`
+  (T3): none of the four planned changes is merged, so the page marks the four as planned. Two
+  statements of the first version were out of date and were corrected: since issue #3326 updated
+  `rustls` to 0.23.49 the server prefers the hybrid key exchange group, and finding 06 now cites
+  a source for certificate key types. Ran M1, M2 and M3. Completion review: the result matches
+  the specification; no retrospective was needed, because the only discovery, the two outdated
+  statements, is what T3 exists to find. - `manual-verification-evidence.md`
 
 ## Acceptance Criteria
 
@@ -227,9 +237,9 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID  | Scenario                                 | Human-oriented command/steps                                                                                                                             | Expected Result                                                                 | Status | Evidence                                     |
 | --- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
-| M1  | Every claim has evidence                 | Read the page statement by statement. For each one, open the linked file or source and check that it says what the page says                             | No statement without a link, and no link that does not support its statement    | TODO   | `manual-verification-evidence.md` section V1 |
-| M2  | Links resolve                            | List every relative link of the page and check that its target exists at the head of the branch                                                          | Every target exists                                                             | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | Merged versus planned matches `develop`  | At the head of `develop`, check the four places: a TLS field in `[core.database]`, a TLS version setting in `tls_config`, the `token` query parameter in the REST API authentication middleware, and the lines of the `Containerfile` that download the `cargo-binstall` installer (pinned to a release or not) | The page describes each as it is at that commit | TODO   | `manual-verification-evidence.md` section V3 |
+| M1  | Every claim has evidence                 | Read the page statement by statement. For each one, open the linked file or source and check that it says what the page says                             | No statement without a link, and no link that does not support its statement    | DONE   | `manual-verification-evidence.md` section V1 |
+| M2  | Links resolve                            | List every relative link of the page and check that its target exists at the head of the branch                                                          | Every target exists                                                             | DONE   | `manual-verification-evidence.md` section V2 |
+| M3  | Merged versus planned matches `develop`  | At the head of `develop`, check the four places: a TLS field in `[core.database]`, a TLS version setting in `tls_config`, the `token` query parameter in the REST API authentication middleware, and the lines of the `Containerfile` that download the `cargo-binstall` installer (pinned to a release or not) | The page describes each as it is at that commit | DONE   | `manual-verification-evidence.md` section V3 |
 
 ### Disposable Verification Scripts
 
