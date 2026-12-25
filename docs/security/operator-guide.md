@@ -33,9 +33,9 @@ To report a vulnerability, follow [`SECURITY.md`](../../SECURITY.md). Do not ope
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | HTTP tracker traffic          | TLS, only when the listener has a `tls_config` table. TLS 1.2 and 1.3 are accepted                                                                    | [`tls.rs`][code-tls], [`http_tracker.rs`][code-http-tracker], [finding 03][f03]                                                                       |
 | REST API traffic              | TLS, only when `[http_api]` has a `tls_config` table                                                                                                  | [`tracker_api.rs`][code-tracker-api]                                                                                                                  |
-| REST API access               | An access token that the operator defines. The comparison takes the same time for a right and a wrong token                                           | [`auth.rs`][code-auth], [inventory][inventory]                                                                                                        |
-| UDP tracker, spoofed senders  | The connection ID. It is an encrypted value that depends on the client address and the time, valid for 120 seconds by default. The key is random and new on every start | [`connection_cookie.rs`][code-cookie], [`udp_tracker.rs`][code-udp-tracker], S14                                                    |
-| Access to a private tracker   | With `private = true`, an HTTP announce needs a key: 32 random letters and digits                                                                     | [`peer_key.rs`][code-peer-key]                                                                                                                        |
+| REST API access               | An access token that the operator defines. The time of the comparison does not depend on the content of the token; its length can still be observed                                     | [`auth.rs`][code-auth], [inventory][inventory]                                                                                                        |
+| UDP tracker, spoofed senders  | The connection ID. It is an encrypted value that depends on the client address and the time, valid for 120 seconds by default. The key is random and new on every start. It has no integrity check ([finding 09][f09]) | [`connection_cookie.rs`][code-cookie], [`udp_tracker.rs`][code-udp-tracker], S14                                                    |
+| Access to a private tracker   | With `private = true`, an HTTP announce needs a key of 32 letters and digits. A key that the tracker generates is random; a key that the operator supplies is not checked for randomness ([finding 08][f08]) | [`peer_key.rs`][code-peer-key]                                                                                                                        |
 | Secrets in the request logs   | The logs show `***` in place of the key in the path and of the `token` query parameter                                                                | [`request_log.rs`][code-request-log]                                                                                                                  |
 
 ## What the Tracker Does Not Protect
@@ -73,12 +73,14 @@ There are two ways:
 - **TLS in a reverse proxy.** The proxy holds the certificate and forwards the requests to the
   tracker. An example is in
   [containers.md, Caddy example](../containers.md#caddy-example). Two things to know:
-  - Set `core.net.on_reverse_proxy = true` only when the tracker really is behind a proxy. With
-    it, the tracker takes the peer address from the right-most value of the `X-Forwarded-For`
-    header ([`network.rs`][code-network], [`peer_ip_resolver.rs`][code-peer-ip]). Without a proxy
-    in front, a client could write that header itself.
+  - Set `on_reverse_proxy = true` in the `network` table of an HTTP tracker listener
+    (`[http_trackers.network]`) only when that listener really is behind a proxy
+    ([`http_tracker.rs`][code-http-tracker], [`network.rs`][code-network]). With it, the tracker
+    takes the peer address from the right-most value of the `X-Forwarded-For` header
+    ([`peer_ip_resolver.rs`][code-peer-ip]). Without a proxy in front, a client could write that
+    header itself. The setting is per listener: schema 3.0.0 has no `core.net.on_reverse_proxy`.
   - The connection from the proxy to the tracker is plain HTTP, unless that listener also has a
-    `tls_config`.
+    `tls_config` ([finding 03][f03]).
 
 About the certificate:
 
@@ -88,8 +90,8 @@ About the certificate:
   names RSA 3072 and P-384 for root certificates (S3); whether that advice fits the certificate
   of a tracker is not settled ([finding 06][f06]).
 
-On a private tracker, use only HTTPS announce URLs: the key is part of the URL
-([finding 08][f08]).
+On a private tracker the key is part of the announce URL ([finding 08][f08]). Over plain HTTP,
+anyone on the network path can read it.
 
 ### 2. Protect the REST API
 
@@ -112,7 +114,8 @@ On a private tracker, use only HTTPS announce URLs: the key is part of the URL
 
 - **Bind the API to a private interface.** Every token gives full access. The default address
   in the code is `127.0.0.1:1212` ([`tracker_api.rs`][code-tracker-api]), but the example
-  configurations use `0.0.0.0:1212`. In a container, publish the port on a private host address,
+  configurations use `0.0.0.0:1212`
+  ([`tracker.development.sqlite3.toml`](../../share/default/config/tracker.development.sqlite3.toml)). In a container, publish the port on a private host address,
   for example `--publish 127.0.0.1:1212:1212/tcp`
   ([containers.md, Sockets](../containers.md#sockets)).
 
@@ -121,7 +124,9 @@ On a private tracker, use only HTTPS announce URLs: the key is part of the URL
 - Leave it on its default address, `127.0.0.1:1313`
   ([`health_check_api.rs`][code-health-check]), and do not publish its port. The health check of
   the container image calls it on `localhost` inside the container
-  ([`Containerfile`](../../Containerfile)).
+  ([`Containerfile`](../../Containerfile)). One example configuration,
+  [`tracker.container.no-persistence.toml`](../../share/default/config/tracker.container.no-persistence.toml),
+  binds it to `0.0.0.0:1313`.
 - Do not put a key in the `public_url` of a service. The health check response repeats that URL
   ([finding 11][f11]).
 
@@ -134,14 +139,15 @@ On a private tracker, use only HTTPS announce URLs: the key is part of the URL
 - **MySQL and PostgreSQL, planned before 4.0.0:** a mandatory TLS `mode` for the database, with
   no default. `verify_full` is the mode that protects against someone in the middle (S12). See
   [Planned before 4.0.0](#planned-before-400).
-- **Private trackers:** restrict who can read the database, its dumps and its backups, because
-  the keys are stored as they are ([finding 08][f08]).
+- **Private trackers:** the keys are stored as they are, so a leak of the database is a leak of
+  the access to the tracker ([finding 08][f08]). That includes its dumps and its backups.
 
 ### 5. Keep UDP Connection ID Validation On
 
 Leave `connection_id_validation = "strict"`, which is the default
-([`udp_tracker_server.rs`][code-udp-server]). The connection ID is what stops a sender with a
-spoofed address (S14). The `disabled` value removes that protection.
+([`udp_tracker_server.rs`][code-udp-server]). The connection ID exists so that a sender with a
+spoofed address cannot use the tracker (S14). It has no integrity check, so it is not a
+guarantee ([finding 09][f09]). The `disabled` value removes the check.
 
 ## Planned Before 4.0.0
 
@@ -198,8 +204,8 @@ this means:
   so nothing changes for them ([inventory][inventory]).
 
 The dates in use are those of NIST IR 8547: quantum-vulnerable algorithms are deprecated after
-2030 and disallowed after 2035 (S1). NIST announced a revised and more aggressive timeline on
-2026-12-03 (S2). What the project waits for is in the audit's [watch list][watch-list].
+2030 and disallowed after 2035 (S1). On 2026-12-03 NIST said it will soon release a revised
+and more aggressive timeline (S2). What the project waits for is in the audit's [watch list][watch-list].
 
 [audit]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md
 [sources]: ../issues/open/3286-cryptography-audit-and-post-quantum-readiness/EPIC.md#sources
