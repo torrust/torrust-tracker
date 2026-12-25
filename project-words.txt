@@ -90,6 +90,7 @@ NOASSERTION
 NOCTTY
 NOGLOB
 NOSYSTEM
+NOWAIT
 Naim
 Naur
 Norberg
@@ -511,6 +512,7 @@ promtool
 proot
 proptest
 proto
+psql
 ptsname
 pullrequestreview
 pushmirrors
