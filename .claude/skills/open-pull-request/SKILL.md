@@ -188,9 +188,7 @@ PR body must include:
 - Summary of changes
 - Files/packages touched
 - Validation performed
-- Issue link (see rules below). Only the PR of a draft specification that has no parent EPIC and no
-  related issue has none: its body says that no GitHub issue exists yet, as
-  [create-issue](../create-issue/SKILL.md#keep-an-approved-draft-without-an-issue) describes
+- Issue link, unless the PR is for work without an issue (see [Issue Linking Rules](#issue-linking-rules))
 
 PR body must not include:
 
@@ -215,6 +213,11 @@ Choose the correct keyword based on what the PR contains:
 > A spec-only PR does **not** resolve the issue — use `Related to #N` to avoid auto-closing it.
 > Exception: the spec-only PR that records a legacy issue which is already done (the `create-issue` skill, "Legacy
 > Issues") puts the spec in `docs/issues/closed/` and says `Closes #N`, because merging it closes the issue.
+
+A PR for work without an issue, such as a trivial dependency update, has no issue link. When that work is
+a draft specification, the body says that no GitHub issue exists yet, and it says `Related to #N` only for
+the parent EPIC or another related issue, as
+[create-issue](../create-issue/SKILL.md#keep-an-approved-draft-without-an-issue) describes.
 
 The keyword closes the issue wherever it appears in the body, including a sentence that only
 mentions it (for example "the link will change to `Closes #N` later"): the merge tool copies the
@@ -261,7 +264,7 @@ Before writing the PR body, check the diff:
 git diff <upstream-remote>/develop...HEAD --name-only
 ```
 
-- Diff touches only `docs/issues/` → spec-only → use `Related to #N` (`Closes #N` only for the closed spec of a legacy issue that is already done)
+- Diff touches only `docs/issues/` → spec-only → use `Related to #N` (`Closes #N` only for the closed spec of a legacy issue that is already done; a draft without an issue follows the paragraph under the table)
 - Diff touches source code, tests, or other non-spec files → implementation → use `Closes #N`
 - Diff touches both spec and implementation → combined → use `Closes #N`
 
@@ -324,7 +327,7 @@ problem with the agent or the harness, not with the code.
 - [ ] Head branch is correct
 - [ ] CI workflows started
 - [ ] The issue spec records the PR number, when it has a place for it, and that commit is pushed
-- [ ] Issue linked with the correct keyword (`Related to` for a spec-only PR or one that does not resolve the issue, `Closes` for a PR that resolves it, including the closed spec of a legacy issue that is already done), or the body says that no issue exists yet, for a draft without a related issue
+- [ ] Issue linked with the correct keyword (`Related to` for a spec-only PR or one that does not resolve the issue, `Closes` for a PR that resolves it, including the closed spec of a legacy issue that is already done), or the PR is for work without an issue, and the body of a draft specification says that no issue exists yet
 - [ ] Title, body and branch commit messages scanned with the closing-keyword commands from [Issue Linking Rules](#issue-linking-rules); every match is an issue this PR closes
 - [ ] PR body still matches branch diff and commit history after final rebases/edits
 - [ ] The review loop is running (or the contributor said not to run it)
