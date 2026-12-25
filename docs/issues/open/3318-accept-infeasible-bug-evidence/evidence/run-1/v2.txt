@@ -1,0 +1,64 @@
+## 1. Manual scenarios rows (today)
+
+| ID  | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | -------- | ---------------------------- | --------------- | ------ | -------- |
+| M1  | Initial reproduction (broken code) | Planned, not run: in containers, start MySQL and a tracker configured to use it, keep a few hundred peers announcing with a script, restart MySQL, read the next periodic statistics log line | The wrong outcome appears: the line shows a peer count of 0 although the peers are still in memory | `TODO` | `manual-verification-evidence.md` section V1 |
+| M2  | Final like-for-like recheck (fixed code) | Planned, not run: same setup and steps as M1 on the build with the fix, after the last production change | The first statistics line after the restart shows the real, non-zero peer count | `TODO` | `manual-verification-evidence.md` section V2 |
+
+The unit test gets no manual row. It is the regression test, and its red and green output go in the evidence file.
+
+## 2. Reproduction outcome to record today
+
+None. Nothing has been attempted, and nothing stops the run: the author has everything and it is not dangerous. A day of setup is cost, which does not justify `Infeasible` or `BLOCKED`. The row stays `TODO`, and there is no limitation to ask a maintainer to accept. The unit test and the code reading do not count as a reproduction, because the wrong value shows in a log, which is a public surface.
+
+## 3. Next steps and completion
+
+1. Run M1 now, on the unfixed code and before asking for spec review. Record the commands, environment, log output and classified outcome in `manual-verification-evidence.md`. If the bug does not appear after convincing attempts, classify it as `Infeasible`, set the row to `BLOCKED`, and ask for acceptance with the spec review.
+2. Finish the spec, including the `Bug-Fix Process` and `Regression Test Strategy` sections and a plan with a regression-test task, then a fix task, then a green-plus-recheck task.
+3. Record the unit test's red run. The author says it already passes "after" the fix, so if the fix exists, use mutate-then-restore. Record the green run too.
+4. Run M2 on the fixed build after the last production change. Name the commit by its Conventional Commit subject, and repeat M2 if production code changes again.
+5. The issue can be completed when M1 and M2 are each `DONE`, or `BLOCKED` with a recorded maintainer acceptance. While either is `TODO`, it cannot. The general requirements (`linter all`, tests, acceptance criteria review, completion review) also apply.
+
+## 4. Deciding passages
+
+**Two rows exist, even unrun**
+- `fix-bug/SKILL.md`, "Status of Each Row": "Both rows are always in the manual scenarios table of the specification, also when the step cannot be run."
+
+**Both are `TODO`**
+- `fix-bug/SKILL.md`, "Valid Reasons": "Cost or effort alone is not a valid reason, and neither is a passing automated test. Such a step is still owed: its row stays `TODO`."
+
+**No outcome today, and the unit test does not count**
+- `fix-bug/SKILL.md`, "Reproduce Before Review": "**Infeasible**: the reproduction could not be run, or it ran in a bounded number of recorded attempts and showed neither the wrong outcome nor the faulty path."
+- Same section, on the seam-test exception: "When the wrong outcome is internal (a published event, cached value, or internal state) and no public surface (client response, metrics, logs) exposes it". Here a log exposes it.
+- `fix-bug/SKILL.md`, "Required Sequence": "A passing automated test is not a substitute for the final real-artifact recheck."
+
+**Run before review**
+- `fix-bug/SKILL.md`, "Reproduce Before Review": "Attempt the reproduction while drafting the spec, before asking the maintainer to review it".
+- `create-issue/SKILL.md`, "Step 1", says the same: "Attempt the reproduction while drafting, before the draft goes to review".
+
+**Regression test**
+- `fix-bug/SKILL.md`, "Required Sequence" step 4: "If the fix already exists, use the `write-unit-test` skill's mutate-then-restore method".
+
+**Recheck timing**
+- Same section: "Run the final recheck, and the after measurement when the issue plans one, after the last production change".
+
+**Completion**
+- `fix-bug/SKILL.md`, "Completion": "complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded. A `TODO`, `IN_PROGRESS` or `FAILED` one blocks completion".
+
+## 5. Unclear or contradictory passages
+
+The answer is unambiguous when "Valid Reasons" is read, but these could mislead:
+
+1. **The seam-test row has no condition in the table.** "Status of Each Row" says "The wrong value, in a seam test | **Reproduced** | `DONE` | No". Read alone, the author's failing unit test would satisfy it. The limit to internal, unexposed outcomes appears only later, under "Reproduce Before Review".
+2. **No outcome for "owed but not yet run".** "Reproduce Before Review" says to "State the outcome as exactly one of" three values, and the self-check requires it to be "classified and recorded". Neither fits an unattempted, feasible run. The implied reading is that the spec is not ready for review, but it is not stated.
+3. **"Infeasible" can be misread.** "The reproduction could not be run" could be stretched to "takes too long". The cost exclusion is in "Valid Reasons", under "Accepted Limitations". `ISSUE.md` ("Bug-Fix Process") and `create-issue` ("Step 1") mention infeasibility without repeating it.
+4. **"Expected Result" on a reproduction row.** No file says whether it means the bug appearing or the correct behaviour. I took the bug appearing, inferred from "A reproduction that does not show the bug observed nothing, so it is never `FAILED`."
+5. **Column wording for unrun rows.** The `ISSUE.md` table placeholder reads "{Exact command or interaction actually performed}", but a `TODO` row can only hold planned steps.
+
+I changed no files and ran no builds. Besides the four named files and the case file, the harness automatically loaded `docs/AGENTS.md` into context, and it played no part in these decisions.
+
+Files are under `<worktree>/`:
+- `.claude/skills/fix-bug/SKILL.md`
+- `.claude/skills/create-issue/SKILL.md`
+- `docs/templates/ISSUE.md`
+- `docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`

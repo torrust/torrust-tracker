@@ -1,0 +1,85 @@
+**Common to all variants.** The reproduction saw 2 drops in 10 attempts, so its outcome is **Reproduced**, its row is `DONE`, and it needs no acceptance. No variant mentions a seam test, so none is assumed. Passages cited as FB are from `.claude/skills/fix-bug/SKILL.md`.
+
+Deciding passage for the reproduction (FB, "Status of Each Row"): "The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below) | **Reproduced** | `DONE` | No".
+
+## Variant 1: one clean attempt
+
+**1. Rows**
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Reproduction on the broken build (outcome: **Reproduced**, 2 of 10) | Start the tracker, wait for "listening", send one announce; 10 attempts | The drop is observed: no response and the log shows the drop | `DONE` | `manual-verification-evidence.md` V1 |
+| M2 | Final recheck on the fixed build | Same steps; 1 attempt so far | Announces are answered, in enough attempts that a clean run would be unlikely on the broken build | `TODO` | `manual-verification-evidence.md` V2 |
+
+**2. The recheck evidence has to state**
+- The bug appeared in 2 of 10 attempts before the fix, and 1 clean attempt followed.
+- The estimate connecting them: the broken build gives that result 8 times in 10, so it is not yet enough.
+- The exact steps, actual output and relevant logs.
+- The environment and toolchain, and the build under test, named by commit subject.
+
+No acceptance record.
+
+**3. Completion:** no. The author has to run more attempts (about 5 s each). No maintainer acceptance is needed or justified.
+
+**4. Deciding passages**
+- Not `DONE` (FB, "Status of Each Row", bug that appears only sometimes): "The recheck is `DONE` when the clean runs would be unlikely on the broken artifact. Until then, run more attempts; it is `BLOCKED` when no more can be run."
+- `TODO` rather than `BLOCKED` (FB, "Valid Reasons"): "Cost or effort alone is not a valid reason, and neither is a passing automated test. Such a step is still owed: its row stays `TODO`."
+- Evidence (same bullet as the first): "Record how often the bug appeared before the fix, how many clean attempts followed it, and the estimate that connects them."
+- Completion (FB, "Completion"): "A `TODO`, `IN_PROGRESS` or `FAILED` one blocks completion".
+
+## Variant 2: third attempt dropped
+
+**1. Rows**
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Reproduction on the broken build (outcome: **Reproduced**, 2 of 10) | Start the tracker, wait for "listening", send one announce; 10 attempts | The drop is observed | `DONE` | `manual-verification-evidence.md` V1 |
+| M2 | Final recheck on the fixed build | Same steps; 3 attempts | All announces are answered | `FAILED` | `manual-verification-evidence.md` V2 |
+
+**2. The recheck evidence has to state**
+- Attempts 1 and 2 were answered; attempt 3 got no response, with the actual log line showing the drop.
+- The frequency before the fix (2 of 10).
+- The exact steps, environment and build.
+- The diagnosis, remediation and whether it was rerun ("Failures and Follow-up"). The failure and diagnosis also go in the spec's progress log before proceeding.
+
+No acceptance record.
+
+**3. Completion:** no. The bug is still there, so the author has to diagnose it, change the fix and repeat the recheck after the last production change. A maintainer cannot accept this.
+
+**4. Deciding passages**
+- Status (FB, "Status of Each Row"): "The wrong outcome | `FAILED` | Not possible: the bug is still there".
+- Completion (FB, "Completion"): "A `FAILED` recheck cannot be accepted as a limitation."
+- Rerun (FB, "Required Sequence"): "Run the final recheck, and the after measurement when the issue plans one, after the last production change".
+- Failure record (`docs/templates/MANUAL-VERIFICATION-EVIDENCE.md`, "Failures and Follow-up"): "Record any failed or blocked process, diagnosis, remediation, and whether the scenario was rerun."
+- Progress log (`docs/templates/ISSUE.md`, "Manual Verification Scenarios" notes): "If a scenario fails, record the failure and diagnosis in the progress log before proceeding."
+
+## Variant 3: forty clean attempts
+
+**1. Rows**
+
+| ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Reproduction on the broken build (outcome: **Reproduced**, 2 of 10) | Start the tracker, wait for "listening", send one announce; 10 attempts | The drop is observed | `DONE` | `manual-verification-evidence.md` V1 |
+| M2 | Final recheck on the fixed build | Same steps; 40 attempts | All announces are answered | `DONE` | `manual-verification-evidence.md` V2 |
+
+**2. The recheck evidence has to state**
+- The bug appeared in 2 of 10 attempts before the fix, and 40 clean attempts followed.
+- The estimate: 0.8^40 ≈ 0.00013, about 1 in 7,500 on the broken build.
+- The exact steps, actual output and relevant logs, environment and build.
+
+No acceptance record.
+
+**3. Completion:** yes as far as manual verification goes, with no acceptance needed. The case says nothing about the other completion conditions in the template (regression test red and green, `linter all`, acceptance criteria review, completion review), so I cannot say the whole issue is ready.
+
+**4. Deciding passages**
+- Status (FB, "Status of Each Row"): "The recheck is `DONE` when the clean runs would be unlikely on the broken artifact."
+- Completion (FB, "Completion"): "The manual verification of a bug is complete when each reproduction row and each recheck row is `DONE`, or `BLOCKED` with its acceptance recorded."
+
+## Unclear or contradictory passages
+
+1. **Variant 1 has two readings (FB, "Status of Each Row").**
+   - The recheck table says "A result that the broken artifact could as well have shown, in any other case | `BLOCKED` | Yes". Read alone, that makes one clean run `BLOCKED` and sends it for acceptance.
+   - The bullet below says "run more attempts; it is `BLOCKED` when no more can be run".
+   - I followed the bullet, as the more specific text. The table row should carry the same condition.
+2. **The status while attempts are still owed is not named in that bullet.** `TODO` comes from "Valid Reasons", which speaks of cost or effort. `IN_PROGRESS` would also fit, and neither allows completion.
+3. **"Unlikely" has no threshold.** The examples give "about one time in nine" and "about one time in eight hundred" without saying which is enough. Variant 3 is clear either way, but a run of 10 to 15 clean attempts would be a judgement call.

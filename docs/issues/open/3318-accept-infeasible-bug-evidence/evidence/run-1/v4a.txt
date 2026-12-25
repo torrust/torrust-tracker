@@ -1,0 +1,48 @@
+**1. Result: `REVIEW FAILED`** (manual scenarios only; all other checks assumed passed)
+
+| Scenario | Finding |
+| --- | --- |
+| M1, reproduction | `PASS`. Outcome **Reproduced**, row `DONE`, no acceptance needed. |
+| M2, final recheck | `PENDING` (no recheck evidence and no acceptance), which fails the review. `BLOCKED` is the correct status because the recheck could not be run. The missing item is a maintainer's acceptance of the limitation: V2 says `Accepted limitation: pending`. The regression test is substitute evidence and does not replace the acceptance. |
+
+Issue-local report skipped: no folder-style issue specification was supplied. I changed nothing.
+
+**2. What the author has to do**
+- Ask a maintainer of the repository to explicitly accept that the M2 recheck could not be run. The reason to give: the test server was decommissioned after V1, and no other machine available to the author has a separate data disk that can be filled safely. Approving the spec or the PR does not count, and nor does a comment or commit from an agent-operated account.
+- Record in V2 who accepted it, the date (UTC), where it was given, and in one sentence what was accepted. Add one line to the progress log.
+- Keep M2 as `BLOCKED`, and make its evidence cell name the accepted limitation.
+- Then have the task reviewed again.
+
+**3. Deciding passages**
+
+*Result and missing acceptance*, `.claude/skills/review-task/SKILL.md`, Workflow step 8:
+> "A `BLOCKED` reproduction or final recheck of a bug is not a gap when the acceptance that [Accepted Limitations](../fix-bug/SKILL.md#accepted-limitations) requires is recorded. Without that record, the task does not pass: name the missing acceptance."
+
+Same file, Output item 6:
+> "Any other `PENDING` required criterion (partial, unclear or without evidence) gives `REVIEW FAILED`."
+
+*M1*, `.claude/skills/fix-bug/SKILL.md`, "Status of Each Row":
+> "| The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below)  | **Reproduced**   | `DONE`     | No                |"
+
+*M2 status*, same section:
+> "| Nothing, because it could not be run                                               | `BLOCKED`  | Yes                                  |"
+
+*Substitute evidence is not enough*, same file, "Valid Reasons":
+> "Cost or effort alone is not a valid reason, and neither is a passing automated test."
+
+The reason V2 gives looks like a listed valid one ("it needs an environment, hardware or a permission that the author does not have"), but "The maintainer decides."
+
+*What to record*, same file, "Acceptance":
+> "Approving the specification or the pull request is not an acceptance by itself."
+
+> "A comment or a commit from an account that an agent operates only records the decision. It is never the acceptance."
+
+> "Record it in the evidence section of the scenario and in one line of the progress log"
+
+> "The row keeps the status `BLOCKED` after the acceptance, and its evidence cell names the accepted limitation."
+
+**4. Unclear or contradictory passages**
+- **Finished artifact against reproduction.** `review-task` step 8 and the checklist require every mandatory scenario to have been "executed against the finished artifact". A reproduction like M1 necessarily runs on the broken build. I did not count this against M1.
+- **`PENDING` or `FAIL`.** `review-task` says a task with no acceptance record "does not pass" but does not say how to classify the scenario. I chose `PENDING` ("without evidence") from step 4. The overall result is the same either way.
+- **Depth of M1 evidence.** The checklist asks for "the actual commands or interactions, the observed output, the relevant logs and the conclusions". V1 gives no command for stopping the tracker and no tracker logs. I passed it because the file is an extract and you said to assume the other checks passed. On a full evidence file, this could be a finding.
+- **Timing of the acceptance.** `fix-bug` says to ask for a recheck "before the completion commit", while `review-task` fails any review without the record. A review run before the author has had the answer will therefore fail, even if the request is already pending.

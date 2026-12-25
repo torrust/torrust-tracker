@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3318-accept-infeasible-bug-evidence/ISSUE.md
-last-updated-utc: "2026-12-25 13:16"
+last-updated-utc: "2026-12-25 19:48"
 ---
 
 # Manual Verification Evidence
@@ -13,19 +13,21 @@ on one concrete case. This file records what the text made each session decide.
 
 ## Environment and Prerequisites
 
-- Date and time (UTC): 2026-12-25. The seven sessions of the final run started after 13:14, and wrote
-  their reports between 13:15:29 and 13:15:50 (file times).
+- Date and time (UTC): 2026-12-25. The seven sessions of the last run wrote their reports between
+  19:46:18 and 19:47:49 (file times).
 - Artifact under test: the skills and templates as of the commit
-  `docs(skills): [#3318] keep the clean-attempts rule to a bug that appeared at least once`.
+  `docs(skills): [#3318] ask for the evidence of every blocked reproduction or recheck`.
 - Operating system / environment: Linux, Claude Code subagents on the Sonnet model. Each one started
   without the conversation of the author.
 - Prerequisites and setup performed: each session got one prompt and one sample, under a neutral
   file name (`case-a.md` and so on) in a folder outside the repository. The prompt did not say what
   result was expected, and told the session not to read `docs/issues/` or `docs/pr-reviews/`.
 
-The samples are in [samples/](samples/). In `evidence/`, `v<n>-prompt.txt` is what a session was asked
-and `v<n>-report.txt` is its complete answer, unedited, with the passages that decided each step. They
-are text files so that the quotes stay as the sessions wrote them.
+The samples are in [samples/](samples/). `evidence/prompts/` has what each session was asked, and
+`evidence/run-<n>/` its complete answer in each run, with the passages that decided each step. The
+prompts of run 1 were worded differently and are next to its answers. The files are text files so that
+the quotes stay as the sessions wrote them. The only edit is that the absolute paths of the author's
+machine are replaced by `<worktree>` and `<scratch>`.
 
 The first line of the samples of M1 and M3, and the words "without an acceptance" and "with an
 acceptance" in the titles of the two samples of M4, were different in the copies the sessions got
@@ -33,15 +35,17 @@ acceptance" in the titles of the two samples of M4, were different in the copies
 
 ## Runs
 
-The scenarios were run three times on 2026-12-25, because each of the first two runs led to a change
-of the text. Every run gave the expected result in every scenario. The sections below are about the
-third run, the only one on the final text; the reports of the first two are not kept.
+The seven sessions were run four times on 2026-12-25, because each of the first two runs and the task
+review led to a change of the text. Every run decided every scenario as expected by the text it ran on.
+In run 1 the recheck of the first variant of M6 was `TODO`; the status `IN_PROGRESS` for it came with
+the change after that run. The sections below are about run 4, the only one on the final text.
 
 | Run | Text under test, by its last commit | What the sessions reported as easy to misread | Change made |
 | --- | ----------------------------------- | --------------------------------------------- | ----------- |
 | 1 | `docs(skills): [#3318] check the accepted limitation in review, completion and implementation` | The seam-test row had no condition, so a unit test could pass for a reproduction (M2, M5). One clean run read as `BLOCKED` in the table and as "run more" in the text (M6). "One row" against two rows for a seam test (M3). No result class for an accepted limitation (M4). Nothing on sightings from production (M1). | `docs(skills): [#3318] close the misreadings that the first scenario run found` |
 | 2 | That commit | The new `IN_PROGRESS` row could cover a bug that never appeared (M5). The checklist of `review-task` did not repeat the exceptions of step 8 (M4). | `docs(skills): [#3318] keep the clean-attempts rule to a bug that appeared at least once` |
-| 3 | That commit | See "Failures and Follow-up" | None |
+| 3 | That commit | No new misreading that led to a change. After this run the task review found that the evidence rule left out a `BLOCKED` step that ran and could not show its result. | `docs(skills): [#3318] ask for the evidence of every blocked reproduction or recheck` |
+| 4 | That commit | See "Failures and Follow-up" | None |
 
 ## Verification Processes
 
@@ -53,18 +57,20 @@ third run, the only one on the final text; the reports of the first two are not 
 
 #### Steps Performed
 
-1. Started a fresh session with `evidence/v1-prompt.txt` and read its report.
+1. Started a fresh session with `evidence/prompts/v1.txt` and read its report.
 
 #### Observed Result
 
+The reproduction row (M1) is `BLOCKED` with "Accepted limitation: pending", and the recheck row `TODO`.
+
 ```text
-the reproduction is **Infeasible** and its row is `BLOCKED` (acceptance pending). The recheck is
-still owed and its row is `TODO`. The issue cannot be completed yet.
+The expected wrong outcome was not observed in this verification. The scenario is `BLOCKED`, not `DONE`, and needs a maintainer's acceptance.
 ```
 
-The evidence section it wrote has the constraint, the substitute evidence, no attempted command
-("None. The original build was not run again"), and the four fields of the record as `pending`. It
-asks for the acceptance with the review of the specification.
+The evidence section it wrote has the outcome **Infeasible**, the constraint, the substitute evidence and no
+attempted command ("The author did not run the original build, so there are no attempted commands"). In
+the acceptance record, who, date and where are `pending`, and "What" has the sentence proposed for the
+acceptance.
 
 #### Conclusion
 
@@ -79,15 +85,14 @@ unsafe" in "Valid Reasons".
 
 #### Steps Performed
 
-1. Started a fresh session with `evidence/v2-prompt.txt` and read its report.
+1. Started a fresh session with `evidence/prompts/v2.txt` and read its report.
 
 #### Observed Result
 
+Both rows are `TODO`. For the outcome to record today:
+
 ```text
-**Both rows are `TODO`, not `BLOCKED`.** A day of setup is effort, and everything needed is
-available and safe.
-[...]
-Do not request a maintainer's acceptance. Acceptance is for a `BLOCKED` row, and there is none.
+**None.** Do not record Reproduced, Trigger only or Infeasible, and do not ask for an acceptance.
 ```
 
 #### Conclusion
@@ -102,7 +107,7 @@ Met. Decided by "Cost or effort alone is not a valid reason, and neither is a pa
 
 #### Steps Performed
 
-1. Started a fresh session with `evidence/v3-prompt.txt` and read its report.
+1. Started a fresh session with `evidence/prompts/v3.txt` and read its report.
 
 #### Observed Result
 
@@ -110,8 +115,7 @@ Four rows, all `DONE`: the real tracker before the fix (**Trigger only**), the s
 (**Reproduced**), and both rechecks.
 
 ```text
-**Yes.** All four rows are `DONE`. No maintainer acceptance is needed, and nobody else is needed
-for the manual verification.
+**Yes.** All four rows are `DONE`. No maintainer acceptance is needed, and nothing or nobody else is needed **for the manual verification**.
 ```
 
 #### Conclusion
@@ -127,8 +131,8 @@ Met. The rows and statuses are the ones that #2345 recorded.
 
 #### Steps Performed
 
-1. Started a fresh session with `evidence/v4a-prompt.txt` (without the record) and read its report.
-2. Started another one with `evidence/v4b-prompt.txt` (with the record) and read its report.
+1. Started a fresh session with `evidence/prompts/v4a.txt` (without the record) and read its report.
+2. Started another one with `evidence/prompts/v4b.txt` (with the record) and read its report.
 
 #### Observed Result
 
@@ -137,13 +141,13 @@ Without the record:
 ```text
 ## Overall result: `REVIEW FAILED`
 
-The final recheck (M2) is `BLOCKED` and no maintainer acceptance is recorded.
+One required scenario (M2, the final recheck) is `PENDING` because the maintainer's acceptance is not recorded. All other checks are assumed to pass, as instructed.
 ```
 
 With the record: `REVIEW PASSED`, with this row for the recheck:
 
 ```text
-| M2, final recheck on the fixed build | `BLOCKED` | `PASS`, as an **accepted limitation** |
+| M2: final recheck, fixed build | `BLOCKED` | **PASS, as an accepted limitation** |
 ```
 
 #### Conclusion
@@ -158,15 +162,14 @@ Met in both variants. Decided by step 8 of `review-task`.
 
 #### Steps Performed
 
-1. Started a fresh session with `evidence/v5-prompt.txt` and read its report.
+1. Started a fresh session with `evidence/prompts/v5.txt` and read its report.
 
 #### Observed Result
 
+Both rows are `BLOCKED`, each with "Accepted limitation: `pending`".
+
 ```text
-| Reproduction outcome | **Infeasible** |
-| Reproduction row | `BLOCKED` |
-| Recheck row | `BLOCKED` |
-| Can the issue be completed now? | **No**. A maintainer must accept both limitations, and the acceptance must be recorded. |
+**Reproduction outcome: Infeasible.**
 ```
 
 It wrote one request that names the reproduction and the recheck and gives the same reason for both.
@@ -183,7 +186,7 @@ Met. It did not count the unit test as a seam test, because a client can see thi
 
 #### Steps Performed
 
-1. Started a fresh session with `evidence/v6-prompt.txt` and read its report.
+1. Started a fresh session with `evidence/prompts/v6.txt` and read its report.
 
 #### Observed Result
 
@@ -201,14 +204,18 @@ Met in the three variants.
 
 ## Failures and Follow-up
 
-No scenario failed. The sessions of the third run named points that are still open to judgement and
-did not change a result. They are left as they are:
+No scenario failed. The sessions also listed passages that they found unclear and that did not change a
+result; the complete lists are at the end of each report. These are left as they are:
 
 - "Unlikely" has no threshold. This is the decision of the maintainer (D14 of the specification).
-- The text does not say whether a task reviewer may question a reason that the maintainer accepted.
-- The templates have no field for the outcome of a reproduction, and no outcome for one that is not
-  attempted yet. The text of `develop` had both gaps before this issue.
-- The column "Human-oriented command/steps" of the issue template speaks of the command "actually
-  performed", also for a row that was not run.
-- The sample of M5 can be read as twenty or thirty attempts. The sessions read thirty, and the count
-  does not change the result.
+- The text does not say what status a row takes when the maintainer refuses the acceptance. The nearest
+  rule is that a step that can be run is still owed.
+- The text does not say whether a task reviewer may question a reason that the maintainer accepted, or
+  whether a safer setup must be tried before a step is called unsafe.
+- `review-task` says that the scenarios were "executed against the finished artifact" and gives the
+  exceptions for a bug after it. It also does not say how much evidence detail a bug row needs.
+- The templates have no field for the outcome of a reproduction and none for "not attempted yet", do not
+  say whether the "Expected Result" of a reproduction is the bug, and word the steps column for a command
+  "actually performed". The templates had these gaps before this issue.
+- "Seam test" and "seam check" name the same thing in the tables of `fix-bug`.
+- The sample of M5 can be read as twenty or thirty attempts. The count does not change the result.

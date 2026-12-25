@@ -1,0 +1,53 @@
+# Task review: manual scenarios of case F2 (database file corrupted on a full disk)
+
+## Overall result
+
+**REVIEW PASSED** (only the manual scenarios were reviewed; all other checks are assumed passed). M2 passes as an accepted limitation. The author has nothing to do.
+
+| Scenario | Row status | Finding |
+| --- | --- | --- |
+| M1 Reproduction, broken build | `DONE` (Reproduced) | `PASS` |
+| M2 Final recheck, fixed build | `BLOCKED` | `PASS`, **accepted limitation** |
+
+## M1: PASS
+
+The wrong outcome itself was observed: `PRAGMA integrity_check` answered `database disk image is malformed`. `DONE` is the right status, and no acceptance is needed. V1 gives the command, the output and the outcome.
+
+- `.claude/skills/fix-bug/SKILL.md`, "Status of Each Row": "| The wrong outcome, in all or only some attempts, or in a recorded CI failure (see below)  | **Reproduced**   | `DONE`     | No                |"
+- `.claude/skills/review-task/SKILL.md`, "Workflow" step 8: "The reproduction of a bug runs on the broken artifact, not on the finished one."
+
+## M2: PASS (accepted limitation)
+
+The recheck could not be run: `ssh test-server` answered `Connection refused` because the server was decommissioned. So `BLOCKED` is the right status, and an acceptance is needed.
+
+- `fix-bug/SKILL.md`, "Status of Each Row": "| Nothing, because it could not be run                                                               | `BLOCKED`  | Yes                                  |"
+
+The acceptance record is complete:
+
+| Required | Recorded |
+| --- | --- |
+| Who | maintainer `example-maintainer` |
+| Date (UTC) | 2026-12-21 |
+| Where | maintainer's session with the implementer |
+| What (result and reason) | the intact file on a full disk could not be observed, because the only server with a safely fillable disk was decommissioned |
+| Progress log line | present, 2026-12-21 09:30 UTC |
+| Evidence cell names the limitation | "Section V2, accepted limitation" |
+
+- `fix-bug/SKILL.md`, "Acceptance": "Record it in the evidence section of the scenario and in one line of the progress log", followed by who, date, where and "what was accepted, in one sentence: the result that could not be observed, and the reason."
+- Same section, on "where": "a statement of where when it was given outside GitHub, for example \"maintainer's session with the implementer\"".
+- Same section: "The row keeps the status `BLOCKED` after the acceptance, and its evidence cell names the accepted limitation."
+- Reason, "Valid Reasons": "The maintainer decides. A valid reason is a constraint that the author cannot remove, for example: [...] it needs an environment, hardware or a permission that the author does not have".
+- The attempted command, the constraint and the substitute evidence are all recorded. "Required Sequence" step 6: "If it cannot be repeated, record the blocking constraint and the strongest substitute evidence, and follow Accepted Limitations." The regression test is only substitute evidence, not the reason ("neither is a passing automated test").
+- Classification, `review-task/SKILL.md` step 8: "A `BLOCKED` reproduction or final recheck of a bug is not a gap when the acceptance that Accepted Limitations requires is recorded. [...] With it, classify the scenario as `PASS` and say that it is an accepted limitation."
+
+No seam-test rows are required. `fix-bug/SKILL.md`, "Status of Each Row": "A unit test for a bug that a client response, a metric or a log can show is not one, and does not replace either row."
+
+## What the author has to do
+
+Nothing.
+
+## Unclear or contradictory passages
+
+1. **"Executed" versus `BLOCKED`.** The `review-task` checklist says "Every mandatory manual scenario of the task under review was executed against the finished artifact". M2 was not executed, and M1 ran on the broken build. Step 8 gives both exceptions, but the checklist item repeats neither, so a reviewer working from the checklist alone could fail this case or leave the box unchecked.
+2. **Whether the reviewer may question the reason.** "Valid Reasons" requires "a constraint that the author cannot remove" but also says "The maintainer decides", and step 8 and the checklist check only that the record exists. A reviewer could think a small size-limited loop-mounted filesystem would give a safely fillable disk, which would make the constraint removable. The text gives no instruction to raise this once a maintainer has accepted, so I did not make it a finding.
+3. **Evidence detail in V1.** The checklist asks for "the actual commands or interactions, the observed output, the relevant logs and the conclusions". V1 gives no command for stopping the tracker, no logs and no separate conclusion. I counted "the tracker was stopped" as the interaction and "Reproduced" as the conclusion, and took the rest as omitted from the extract. The text does not say how much is enough.
