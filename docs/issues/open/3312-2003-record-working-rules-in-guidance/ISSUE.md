@@ -9,7 +9,7 @@ github-issue: 3312
 spec-path: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
 branch: "3312-working-rules-issue-skills"
 related-pr: 3349
-last-updated-utc: "2026-12-23 21:27"
+last-updated-utc: "2026-12-25 12:06"
 semantic-links:
   skill-links:
     - create-issue
@@ -19,6 +19,9 @@ semantic-links:
     - triage-github-security-findings
     - cleanup-completed-issues
     - reopen-issue
+    - create-feature-branch
+    - review-pr
+    - implement-task
   related-artifacts:
     - AGENTS.md
     - .claude/skills/create-issue/SKILL.md
@@ -28,7 +31,9 @@ semantic-links:
     - .claude/skills/triage-github-security-findings/SKILL.md
     - .claude/skills/cleanup-completed-issues/SKILL.md
     - .claude/skills/reopen-issue/SKILL.md
-    - .github/labels.json
+    - .claude/skills/create-feature-branch/SKILL.md
+    - .claude/skills/review-pr/SKILL.md
+    - .claude/skills/implement-task/SKILL.md
     - docs/templates/ISSUE.md
     - docs/templates/EPIC.md
     - docs/issues/drafts/2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
@@ -64,7 +69,9 @@ The maintainer approved the list of 14 rules and their target documents on 2026-
 - 10:27 UTC, recorded at 10:28 UTC: a new wording of A1, A2 and A3, which answers three findings of da2ce7's review of #3343.
 - 16:46 UTC, recorded at 16:46 UTC: the present wording of A1, A2 and A3, which replaces that of 10:27 UTC. It answers da2ce7's second review of #3343, after #3300 added a principle on the same subject.
 
-The four times of approval come from the log of the session, which is not in the repository. The remaining changes made after review correct facts and references, and add #3263, #2969 and #2978 to Out of Scope.
+On 2026-12-25 (12:04 UTC, recorded at 12:06 UTC) he approved in the session chat, after da2ce7's review of #3349, that the label file leaves this issue for a bug specification of its own, which replaces that part of B3 and the `ci` commit, and that `implement-task` joins B1.
+
+The five times of approval come from the log of the session, which is not in the repository. The remaining changes made after review correct facts and references, and add #3263, #2969 and #2978 to Out of Scope.
 
 The draft `2003-mine-ai-agent-memories` does the same work for two other stores of notes (GitHub Copilot Memory and VS Code Copilot Chat) and leaves other agent products to a follow-up. This issue is that follow-up for one store. It does not change that draft.
 
@@ -86,9 +93,9 @@ The wording is a proposal. The implementation reads each passage again and may a
 
 | ID | Rule | Today | Change |
 | -- | ---- | ----- | ------ |
-| B1 | A spec-only pull request is merged before the implementation starts, except for a really simple task. The same holds for a new phase or a changed decision in a merged specification. | `create-issue` calls it "recommended" for "complex or high-impact issues" and "Optional Step 6". `docs/templates/ISSUE.md` repeats "Optional". | Make it the default in the Workflow Overview, in "Decide the Spec-Only PR and Name the Branch", in Step 6 and in the template checkpoint. Name the exception and who decides it: the maintainer agrees that the task is really simple, in the step where `create-issue` already decides the spec-only pull request with the maintainer, and the progress log records it. For a merged specification, say in "Plan The Work" and in the paragraph about ADRs that emerge during implementation which changes need a spec-only pull request first: a new phase, and a change to the scope, to an acceptance criterion or to a recorded decision. A clarification that changes none of these, a link to a new ADR, progress and evidence may go in the implementation pull request. |
-| B2 | A merged draft specification may stay in `docs/issues/drafts/` without a GitHub issue. | `create-issue` goes from the approved draft to "Create GitHub issue". | In `create-issue`, say that the issue is created, and the specification moved to `open/`, only when the maintainer decides to schedule the work. Say how its pull request is made without an issue: the branch uses a form that `AGENTS.md` gives for work without an issue, with the `-spec` suffix: `chore/{epic-issue-number}-{short-description}-spec` when the draft has a parent EPIC, and otherwise `chore/{short-description}-spec`. A leading number stays reserved for the number of the issue itself, so the branch rules do not change; the body says that no GitHub issue exists yet, and says `Related to #N` only for the parent EPIC or another related issue. |
-| B3 | Classify an issue with the GitHub issue type, not with a label. | `create-issue` has a "Label" column, and its command passes `--label`. | Replace the column and the option with the issue type. Say what to do when the account cannot set it (task T2). `catalog-security-vulnerabilities` ("Open a GitHub issue with the `security` and `bug` labels") and `triage-github-security-findings` ("Apply `Security` and the appropriate issue-type and priority labels") follow the same rule: the type `Bug` or `Task` replaces the type label. The `Security` label and the priority labels stay, because no issue type replaces them. The `EPIC` label stays too, because the organization offers only the types `Task`, `Bug` and `Feature`. `.github/labels.json` does not list it, and the label workflow applies that file with `delete-other-labels: true`, so add `EPIC` to the file. |
+| B1 | A spec-only pull request is merged before the implementation starts, except for a really simple task. The same holds for a new phase or a changed decision in a merged specification. | `create-issue` calls it "recommended" for "complex or high-impact issues" and "Optional Step 6". `docs/templates/ISSUE.md` repeats "Optional". | In `create-issue`, make it the default in the Workflow Overview, in "Decide the Spec-Only PR and Name the Branch", in Step 6 and in the template checkpoint. Name the exception and who decides it: the maintainer agrees that the task is really simple, in the step where `create-issue` already decides the spec-only pull request with the maintainer, and the progress log records it. In `implement-task`, say that the merged specification comes before the implementation. For a merged specification, say in "Plan The Work" and in the paragraph about ADRs that emerge during implementation which changes need a spec-only pull request first: a new phase, and a change to the scope, to an acceptance criterion or to a recorded decision. A clarification that changes none of these, a link to a new ADR, progress and evidence may go in the implementation pull request. |
+| B2 | A merged draft specification may stay in `docs/issues/drafts/` without a GitHub issue. | `create-issue` goes from the approved draft to "Create GitHub issue". | In `create-issue`, say that the issue is created, and the specification moved to `open/`, only when the maintainer decides to schedule the work. Say how its pull request is made without an issue: the branch uses a form that `AGENTS.md` gives for work without an issue, with the `-spec` suffix: `chore/{epic-issue-number}-{short-description}-spec` when the draft has a parent EPIC, and otherwise `chore/{short-description}-spec`. A leading number stays reserved for the number of the issue itself, so the branch rules do not change; the body says that no GitHub issue exists yet, and says `Related to #N` only for the parent EPIC or another related issue. `create-feature-branch`, `open-pull-request` and `review-pr` allow such a branch and such a pull request. |
+| B3 | Classify an issue with the GitHub issue type, not with a label. | `create-issue` has a "Label" column, and its command passes `--label`. | Replace the column and the option with the issue type. Say what to do when the account cannot set it (task T2). `catalog-security-vulnerabilities` ("Open a GitHub issue with the `security` and `bug` labels") and `triage-github-security-findings` ("Apply `Security` and the appropriate issue-type and priority labels") follow the same rule: the type `Bug` or `Task` replaces the type label. The `Security` label and the priority labels stay, because no issue type replaces them. The `EPIC` label stays too, because the organization offers only the types `Task`, `Bug` and `Feature`. `.github/labels.json` does not list it, nor 20 other labels that GitHub has, and the label workflow applies that file with `delete-other-labels: true`. The file and the workflow are not changed here: a bug specification of its own covers them. |
 | B4 | The last implementation pull request of an issue carries `Closes #N`. A known gap that is recorded as a follow-up does not hold the keyword back. | `open-pull-request` says "only use `Closes`/`Fixes`/`Resolves` when the PR fully resolves the issue" and does not cover a gap that moved to a follow-up. | Amend that sentence, and the one that refers to it after the diff check, so that a pull request also resolves the issue when each known gap is recorded as a follow-up. Say where: in a specification that is updated, in a new draft, or in an issue created with its open specification, and not only in a GitHub comment or issue body (EPIC #2003, "The specifications in git are the source of truth", 2026-12-02). |
 | B5 | A progress log is append-only. A wrong entry is corrected by a new dated entry. | Stated for the Processing Log of a review audit only. | Add the rule to the Progress Log section of `docs/templates/ISSUE.md` and `docs/templates/EPIC.md`. |
 | B6 | `last-updated-utc` and log times come from the clock (`date -u`), read right before the edit. A log entry about an event whose time Git, the command output or GitHub gives (a push, a reply, a resolution) takes that time instead. A decision given in a session has no such source, so it takes `date -u` when it is recorded, and the entry also names the date of the decision when that is another day. No time is later than the commit that records it. | "Statements in Your Own Records" in `process-pr-review` covers the entries about events, also in specification progress logs, and `docs/templates/ISSUE.md` points to it. For `last-updated-utc`, `cleanup-completed-issues` asks for the "current date" and `reopen-issue` for the "current time"; no general rule covers the field or the other entries. | Add one sentence to the same two sections, next to the pointer of `docs/templates/ISSUE.md`, and add that pointer to `docs/templates/EPIC.md`. Align `cleanup-completed-issues` and `reopen-issue`: the field takes the date and the time. This agrees with "Reviews Submitted After Merge" in `process-pr-review`, which takes the time of an approval from `date -u`. |
@@ -158,7 +165,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | Task | Coherent change set | Commit policy |
 | ---- | ------------------- | ------------- |
 | T1 | `AGENTS.md` | One `docs(agents)` commit. |
-| T3 | One commit for `create-issue` (B1 to B3) with the template checkpoint, one for the two security skills (B3), one `ci` commit for `.github/labels.json` (B3), one for `open-pull-request` (B4), one for the two templates (B5, B6), one for `cleanup-completed-issues` and `reopen-issue` (B6) | `docs(skills)` and `docs(templates)` commits, and `ci` for the label file. |
+| T3 | One commit for `create-issue` (B1 to B3) with the template checkpoint, one for the two security skills (B3), one for `open-pull-request` (B4), one for the two templates (B5, B6), one for `cleanup-completed-issues` and `reopen-issue` (B6) | `docs(skills)` and `docs(templates)` commits. |
 | T4 | One commit for `process-pr-review` (C1 to C5), one for the specification of #2982 | `docs(skills)` and `docs(issues)` commits. |
 | T2, T5 | Evidence and tracking | `docs(issues)` commits. |
 
@@ -201,6 +208,8 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - 2026-12-23 21:11 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Pull request #3343 (group A) was merged on 2026-12-23 at 21:03 UTC. T2: only an account with push access can set the type or the labels of an issue, and GitHub drops them without an error otherwise; the evidence file has the details. T3: implemented B1 to B6. `docs/issues/drafts/README.md` also names the case of B2, which no row lists. M1 is done for group B.
 - 2026-12-23 21:14 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Opened pull request #3349 for group B, the second of the three implementation pull requests.
 - 2026-12-23 21:27 UTC - AI assistant (Claude Code, Claude Opus 5.6) - After CodeRabbit's review of #3349: `open-pull-request` allows the pull request of a draft without an issue link, which B2 needs, and `create-issue` says that such a draft is not implemented before its issue exists. The searches of group B ran again on the present text.
+- 2026-12-25 12:06 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The maintainer decided in the session chat (2026-12-25 12:04 UTC, after da2ce7's review 6487577531 of #3349) to hold the merge of #3349 and to take the `EPIC` entry of `.github/labels.json` out of it. A run of the label workflow deletes every label that the file does not list, and the merge would change the file that its push trigger names. The label file and the workflow go to a bug specification of its own. He also approved one sentence in `implement-task` for B1. B2 now names `create-feature-branch`, `open-pull-request` and `review-pr`, which have to agree with it.
+- 2026-12-25 12:06 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Correction of the entry of 2026-12-23 21:11 UTC: what the GitHub documentation says about push access, the type and the labels is about a new issue. This session did not check who can set them on an existing issue.
 
 ## Acceptance Criteria
 
