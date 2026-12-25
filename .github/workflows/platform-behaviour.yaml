@@ -6,7 +6,7 @@ name: Platform Behaviour
 # One job per platform, added when the first test for that platform exists. Each job runs only the
 # tests of its platform: for Windows, the `platform_windows` modules, which are compiled on
 # Windows only.
-# spec: docs/issues/drafts/udp-receive-loop-windows-recv-error/ISSUE.md
+# spec: docs/issues/closed/3366-udp-receive-loop-windows-recv-error/ISSUE.md
 
 # Path policy: skip this workflow when every changed file is documentation.
 on:

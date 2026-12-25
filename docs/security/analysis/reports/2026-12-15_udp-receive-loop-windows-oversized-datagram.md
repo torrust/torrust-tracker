@@ -8,7 +8,7 @@ weakness: CWE-755 (improper handling of exceptional conditions)
 component: packages/udp-server/src/server/launcher.rs
 fix-commit: 536ec033724a258ab29c5f1d54e1c078a56d3e6d
 fix-pr: 3294
-issue-spec: docs/issues/drafts/udp-receive-loop-windows-recv-error/ISSUE.md
+issue-spec: docs/issues/closed/3366-udp-receive-loop-windows-recv-error/ISSUE.md
 reported-by: da2ce7
 review-cadence: on-recheck-condition
 requires-recheck-when: the UDP receive loop changes how it handles receive errors, the receive buffer size changes, or the server is ported to a platform whose recv_from reports per-datagram errors not listed in is_per_datagram_receive_error
@@ -38,7 +38,7 @@ sent by any remote host without authentication, stopped the UDP tracker listener
   not affected.
 - **Affected:** every release up to and including `v3.0.0`, on Windows. No release contains the fix
   yet; the advisory names the fixing commit on `develop`.
-- Full evidence: the [issue spec](../../../issues/drafts/udp-receive-loop-windows-recv-error/ISSUE.md)
+- Full evidence: the [issue spec](../../../issues/closed/3366-udp-receive-loop-windows-recv-error/ISSUE.md)
   and its `manual-verification-evidence.md`.
 
 ## Action taken
