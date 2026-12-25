@@ -7,9 +7,9 @@ priority: p2
 epic: 2003
 github-issue: 3312
 spec-path: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
-branch: "3312-working-rules-issue-skills"
-related-pr: 3349
-last-updated-utc: "2026-12-25 12:10"
+branch: "3312-working-rules-review-process"
+related-pr: 3373
+last-updated-utc: "2026-12-25 20:09"
 semantic-links:
   skill-links:
     - create-issue
@@ -157,8 +157,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | T1 | DONE | Group A | A1 to A3 in `AGENTS.md`, as two policies. First pull request. |
 | T2 | DONE | Find out how an issue type is set | Which types the organization offers, the `gh` command or REST field that sets one, and whether an account without triage access can set it. Recorded in the evidence file. |
 | T3 | DONE | Group B | B1 to B6. Second pull request. B3 uses the result of T2. |
-| T4 | TODO | Group C | C1 to C5, and D6 in the specification of #2982. Third pull request. |
-| T5 | TODO | Verification and evidence | M1 and M2 recorded; the row of this issue in EPIC #2003 updated. |
+| T4 | DONE | Group C | C1 to C5, and D6 in the specification of #2982. Third pull request. |
+| T5 | DONE | Verification and evidence | M1 and M2 recorded; the row of this issue in EPIC #2003 updated. |
 
 ## Commit Points
 
@@ -179,11 +179,11 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - [x] Spec reviewed and approved by user/maintainer
 - [x] GitHub issue created and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation
-- [ ] Implementation completed
-- [ ] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
-- [ ] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
+- [x] Implementation completed
+- [x] Automatic verification completed (`linter all`, relevant tests, and any pre-push checks)
+- [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria reviewed after implementation and updated with evidence
+- [x] Evidence-based implementation completion review recorded: issue-local retrospective created for material discoveries, or progress log states why none was needed
 - [ ] Reviewer validated acceptance criteria and updated checkboxes
 - [ ] Independent reviewer replies recorded as reply files in the issue-local `agent-replies/` when reviewers received this folder-style specification
 - [ ] Spec progress is up to date before each commit
@@ -211,16 +211,18 @@ The first two pull requests say `Related to #3312`. Only the last one carries th
 - 2026-12-25 12:06 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The maintainer decided in the session chat (2026-12-25 12:04 UTC, after da2ce7's review 6487577531 of #3349) to hold the merge of #3349 and to take the `EPIC` entry of `.github/labels.json` out of it. A run of the label workflow deletes every label that the file does not list, and the merge would change the file that its push trigger names. The label file and the workflow go to a bug specification of its own. He also approved one sentence in `implement-task` for B1. B2 now names `create-feature-branch`, `open-pull-request` and `review-pr`, which have to agree with it.
 - 2026-12-25 12:06 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Correction of the entry of 2026-12-23 21:11 UTC: what the GitHub documentation says about push access, the type and the labels is about a new issue. This session did not check who can set them on an existing issue.
 - 2026-12-25 12:10 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Fixed the findings of da2ce7's review 6487577531 of #3349: `create-feature-branch`, `open-pull-request` and `review-pr` agree with B2, `create-issue` counts the spec-only pull request among the steps of a scheduled draft, and `implement-task` asks for the merged specification. The searches of group B ran again on the present text.
+- 2026-12-25 20:04 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Pull request #3349 (group B) was merged on 2026-12-25 at 19:54 UTC. T4: implemented C1 to C5 in `process-pr-review`, and recorded D6 in the specification of #2982. T5: M1 is done for group C, and M2 is done. The label file and its workflow, which left this issue, are now issue #3358. No retrospective is needed: that was the only material discovery, and it has its own issue.
+- 2026-12-25 20:09 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Opened pull request #3373 for group C, the last of the three implementation pull requests. The pre-push checks passed on its first push.
 
 ## Acceptance Criteria
 
-- [ ] AC1: Each of A1 to A3, B1 to B6 and C1 to C5 is stated in the passages that its row or its group heading says to change.
-- [ ] AC2: No passage in `AGENTS.md`, in any skill under `.claude/skills/` or in the two templates contradicts one of the 14 rules. The evidence file records the search that found the skills to read.
-- [ ] AC3: The specification of #2982 records the answer to D6, with its date and where it was given.
-- [ ] AC4: The text names no person, account, machine or private document as the reason for a rule.
-- [ ] `linter all` exits with code `0`
-- [ ] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
-- [ ] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
+- [x] AC1: Each of A1 to A3, B1 to B6 and C1 to C5 is stated in the passages that its row or its group heading says to change.
+- [x] AC2: No passage in `AGENTS.md`, in any skill under `.claude/skills/` or in the two templates contradicts one of the 14 rules. The evidence file records the search that found the skills to read.
+- [x] AC3: The specification of #2982 records the answer to D6, with its date and where it was given.
+- [x] AC4: The text names no person, account, machine or private document as the reason for a rule.
+- [x] `linter all` exits with code `0`
+- [x] Manual verification scenarios are executed and documented in issue-local `manual-verification-evidence.md`
+- [x] Acceptance criteria are re-reviewed after implementation and reflect actual behavior
 
 ## Verification Plan
 
@@ -236,17 +238,17 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
-| M1 | Find each rule from its document | For each ID, open the target document and read the passage and the passages around it | The rule is stated as AC1 says, and nothing near it says the opposite | IN_PROGRESS | `manual-verification-evidence.md` section V1 |
-| M2 | Run the `ACK` check of C4 | Run the documented command on a merged pull request that has an `ACK` in a comment, and on one that has an `ACK` in a review body | It lists each `ACK` with its author and commit, from both places | TODO | `manual-verification-evidence.md` section V2 |
+| M1 | Find each rule from its document | For each ID, open the target document and read the passage and the passages around it | The rule is stated as AC1 says, and nothing near it says the opposite | DONE | `manual-verification-evidence.md` section V1 |
+| M2 | Run the `ACK` check of C4 | Run the documented command on a merged pull request that has an `ACK` in a comment, and on one that has an `ACK` in a review body | It lists each `ACK` with its author and commit, from both places | DONE | `manual-verification-evidence.md` section V2 |
 
 ### Acceptance Verification
 
 | AC ID | Status (`TODO`/`DONE`) | Evidence |
 | ----- | ---------------------- | -------- |
-| AC1 | TODO | |
-| AC2 | TODO | |
-| AC3 | TODO | |
-| AC4 | TODO | |
+| AC1 | DONE | V1 in the evidence file: the result of each group |
+| AC2 | DONE | V1 in the evidence file: the searches and the result of each group |
+| AC3 | DONE | D6 in the specification of #2982, and its progress log |
+| AC4 | DONE | The diffs of the three implementation pull requests were read for it |
 
 ## Risks and Trade-offs
 
@@ -256,9 +258,9 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 ## Implementation Completion Review
 
-- Retrospective: `Not yet assessed`
+- Retrospective: `Not needed`. The one material discovery, that a run of the label workflow would delete labels in use, is in the progress log and has its own issue, #3358.
 
 ## References
 
-- Related issues: #2003, #2278, #2362, #2503, #2969, #2978, #2980, #2982, #3073, #3263
+- Related issues: #2003, #2278, #2362, #2503, #2969, #2978, #2980, #2982, #3073, #3263, #3358
 - Related ADRs: `docs/adrs/20260821172000_establish_ai_agent_context_capability_and_portability_governance.md`
