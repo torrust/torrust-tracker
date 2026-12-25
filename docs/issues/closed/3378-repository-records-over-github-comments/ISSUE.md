@@ -2,14 +2,14 @@
 schema-version: 1
 doc-type: issue
 issue-type: task
-status: draft
+status: done
 priority: p2
 epic: null
-github-issue: null
-spec-path: docs/issues/drafts/repository-records-over-github-comments/ISSUE.md
+github-issue: 3378
+spec-path: docs/issues/closed/3378-repository-records-over-github-comments/ISSUE.md
 branch: "agents-md-source-of-truth-rule-spec"
-related-pr: null
-last-updated-utc: "2026-12-14 19:20"
+related-pr: 3213
+last-updated-utc: "2026-12-25 20:17"
 semantic-links:
   skill-links:
     - create-issue
@@ -23,7 +23,7 @@ semantic-links:
 
 <!-- skill-link: create-issue -->
 
-# Issue #[To be assigned] - Add an `AGENTS.md` rule: repository records outrank GitHub comments
+# Issue #3378 - Add an `AGENTS.md` rule: repository records outrank GitHub comments
 
 ## Goal
 
@@ -199,7 +199,7 @@ truth", "authoritative" and for instructions to record something in a GitHub com
   `## References` (or as the last section if the ADR has none) with one entry (UTC date, issue or
   PR, what changed, why), and a one-line banner under the title that links to it. This is the form
   the maintainer settled in the
-  [spec](../../closed/3186-maintain-adrs-by-amending-or-superseding/ISSUE.md) (decisions 1 to 3). That policy is
+  [spec](../3186-maintain-adrs-by-amending-or-superseding/ISSUE.md) (decisions 1 to 3). That policy is
   not implemented yet; if it lands first, T4 follows the `create-adr` skill instead of this
   paragraph.
 - The ADR defines the tier and `AGENTS.md` policy 9 states the rule and the live-state list; the
@@ -250,18 +250,18 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 
 ### Workflow Checkpoints
 
-- [x] Folder-style spec drafted in `docs/issues/drafts/repository-records-over-github-comments/ISSUE.md`
+- [x] Folder-style spec drafted in `docs/issues/closed/3378-repository-records-over-github-comments/ISSUE.md` (originally drafted in `docs/issues/drafts/`)
 - [x] Spec reviewed and approved by user/maintainer
-- [ ] GitHub issue created and issue number added to this spec
+- [x] GitHub issue created and issue number added to this spec
 - [x] Spec-only PR merged into `develop` before implementation
 - [x] Implementation completed
 - [x] Automatic verification completed (`linter all`)
 - [x] Manual verification scenarios executed and recorded in issue-local `manual-verification-evidence.md`
 - [x] Acceptance criteria reviewed after implementation and updated with evidence
-- [ ] Evidence-based implementation completion review recorded
-- [ ] Reviewer validated acceptance criteria and updated checkboxes
-- [ ] Spec progress is up to date before each commit
-- [ ] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/`
+- [x] Evidence-based implementation completion review recorded
+- [x] Reviewer validated acceptance criteria and updated checkboxes
+- [x] Spec progress is up to date before each commit
+- [x] Issue closed and spec moved from `docs/issues/open/` to `docs/issues/closed/` (the spec went from `drafts/` straight to `closed/`; the issue closes when the close-out PR merges)
 
 ### Progress Log
 
@@ -276,6 +276,8 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-09 20:16 UTC - Claude Code (Claude Sonnet 5.5) - Implemented T1 (policy 9 in `AGENTS.md`), T2 (one sentence in `docs/agents/orchestration.md`) and T4 (amendment of the AI agent context ADR, with banner and `Amendments` entry) as three commits; ran T3 and manual scenarios M1 to M3 and recorded them in `manual-verification-evidence.md`. Deviations: M2 ran on the PR 3166 review comment that this work acted on, because no past EPIC comment with a decision was found; the spec stays in `docs/issues/drafts/` and the "spec move to `open/`" part of the T3 commit point is not done, because the move needs a GitHub issue number and none exists. No retrospective: the one design change (amend the ADR) was decided during the spec review and is already in the spec, and the two deviations are recorded here and in the evidence. Acceptance criteria are left unchecked for the task reviewer - `manual-verification-evidence.md`
 - 2026-12-14 19:20 UTC - Claude Code (Claude Sonnet 5.5) - Ticked AC1 to AC7 at the maintainer's request, after checking each against `torrust/develop`: policy 9 has the four points and the live-state list (AC1, AC2, V1); it links the ADR and repeats no table (AC3); `orchestration.md` limits GitHub interfaces to live state (AC4); the rule text appears only in `AGENTS.md`, apart from this spec and the later audit record of PR 3226 (AC5, V3 plus a rerun of the text search); the merge of PR 3213 changed five files, all in this repository, and `torrust-ai` has no commit or text for the rule (AC6); the ADR has the banner, the extended tier 1, the policy link and the `Amendments` entry, and its decision, date and alternatives are unchanged (AC7). The check was made by the implementing agent, not by an independent task reviewer, so "Reviewer validated acceptance criteria" and the completion-review checkpoint stay unticked. Policy 9 gained a sentence on session-given maintainer decisions after PR 3213; it does not affect these criteria - this file
 - 2026-12-16 12:06 UTC - Claude Code (Claude Sonnet 5.5) - Removed the note that suggested a line for documents outside this repository, and the Scope line announcing it; reworded the out-of-scope line and AC6 to "no file outside this repository" (same intent, AC numbering kept, AC6 stays ticked: the merge of PR 3213 changed only files in this repository). The earlier entries are history and are unchanged - this file
+- 2026-12-25 20:17 UTC - Claude Code (Claude Sonnet 5.5) - Independent task review against `torrust/develop` at `44514f59c`, by an agent that did not implement the work (review-task skill; no `task-reviewer` reply file, because the specification names none; this entry is the record). AC1: policy 9 in `AGENTS.md` has the four points. AC2: it lists assignment, labels, CI results, review-thread state, `ACK` comments and waivers, and merge state, and `merge-pull-request` (waiver recorded in a durable comment), `process-pr-review` (GraphQL thread data) and `wait-for-pr-review` do not contradict it (M1; `process-pr-review` now also links the policy). AC3: it links the AI agent context ADR and repeats no table. AC4: `docs/agents/orchestration.md` limits GitHub interfaces to live state and points to policy 9. AC5: the rerun of the M3 search and a search for the rule text find the text only in `AGENTS.md` and in this spec; the other hits are unrelated uses of "source of truth" or link to the policy. AC6: the merge of PR 3213 changed five files, all in this repository. AC7: the ADR has the banner, the extended tier 1 with the policy link, and an `Amendments` entry; its decision, date and alternatives are unchanged. M1 to M3 are `DONE` with evidence in `manual-verification-evidence.md`. All seven criteria `PASS`. Findings, none blocking: the policy 9 text gained a sentence on maintainer decisions given in a session after PR 3213 (already noted in the 2026-12-14 entry), and its line wrapping around "comment by anyone other than the maintainer" is uneven, which renders correctly. Completion review: no retrospective is needed, as the 2026-12-09 20:16 UTC entry records (the one design change was decided during the spec review and is in the spec; the deviations are logged). Result: REVIEW PASSED. The two completion checkpoints are ticked - this file
+- 2026-12-25 20:17 UTC - Claude Code (Claude Sonnet 5.5) - Close-out: created GitHub issue #3378 (issue Type `Task` was not stored, as the bot has no push access; a maintainer must set it) and recorded the number here; the issue stays standalone (`epic: null`), as the spec's References already said and the `create-issue` skill requires (a parent EPIC is not inferred from related issues or topic overlap), related to EPIC #1347 only. Moved the folder from `docs/issues/drafts/` to `docs/issues/closed/3378-repository-records-over-github-comments/` with `status: done`, repaired the links that depend on the folder depth, and updated the evidence file's `issue-spec`. Skipped the `open/` step because the work was already merged; the close-out PR says `Closes #3378` - this file
 
 ## Acceptance Criteria
 
