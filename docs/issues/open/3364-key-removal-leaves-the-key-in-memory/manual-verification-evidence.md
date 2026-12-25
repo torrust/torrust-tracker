@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3364-key-removal-leaves-the-key-in-memory/ISSUE.md
-last-updated-utc: "2026-12-25 12:55"
+last-updated-utc: "2026-12-25 13:32"
 ---
 
 <!-- cspell:ignore registerede -->
@@ -14,8 +14,8 @@ Reproduction of the bug before any fix, against a real tracker.
 
 ## Environment and Prerequisites
 
-- Date and time (UTC): 2026-12-25, 12:53 to 12:54. The first runs were at 12:50 to 12:52 with earlier versions of the
-  same scripts and gave the same results.
+- Date and time (UTC): 2026-12-25, 13:31, with the scripts of `evidence/` as they are now. Runs at 12:50 to 12:54 with
+  earlier versions of the scripts gave the same results; those versions waited a fixed time for the row lock of V2.
 - Artifact under test: `target/debug/torrust-tracker`, built with `cargo build --bin torrust-tracker` from
   `torrust/develop` at `bd8aebd1372a64b9107970f004d087870abf3a9c`.
 - Toolchain: stable Rust, `rustc 1.100.1 (20ddd0171 2026-11-25)`.
@@ -52,69 +52,70 @@ API to remove the key. In case B it holds a write lock on the database during th
 ```text
 ##### control: normal removal
 
-[12:53:23.337] announce with a new key
+[13:31:08.191] announce with a new key
 d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e
 
-[12:53:23.343] DELETE the key
+[13:31:08.201] DELETE the key
 {"status":"ok"}
-HTTP 200 in 0.000667s
+HTTP 200 in 0.001809s
 
-[12:53:23.350] announce again
+[13:31:08.211] announce again
 d14:failure reason33:Authentication key not registerede
 
 ##### case A: the row is gone from the database
 
-[12:53:23.371] announce with a new key
+[13:31:08.237] announce with a new key
 d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e
 
-[12:53:23.378] delete the row outside the tracker
+[13:31:08.245] delete the row outside the tracker
 rows left for the key: 0
 
-[12:53:23.381] DELETE the key
-Unhandled rejection: Err { reason: "failed to delete key: internal tracker error (request id: 2e595be6-df29-4192-8325-045c7ad2a6d1)" }
-HTTP 500 in 0.000478s
+[13:31:08.252] DELETE the key
+Unhandled rejection: Err { reason: "failed to delete key: internal tracker error (request id: bbe7ce33-0312-45d6-b7da-261cc895c28a)" }
+HTTP 500 in 0.000769s
 
-[12:53:23.388] announce again
+[13:31:08.260] announce again
 d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e
 
-[12:53:23.394] DELETE the key again
-Unhandled rejection: Err { reason: "failed to delete key: internal tracker error (request id: da4f38e5-850f-482f-869d-686b3d546696)" }
-HTTP 500 in 0.000403s
+[13:31:08.269] DELETE the key again
+Unhandled rejection: Err { reason: "failed to delete key: internal tracker error (request id: 7f5a0f38-adfa-4018-95aa-d01739222dff)" }
+HTTP 500 in 0.000600s
 
-[12:53:23.400] announce again
+[13:31:08.277] announce again
 d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e
 
-[12:53:23.407] reload the keys
+[13:31:08.285] reload the keys
 {"status":"ok"}
 
-[12:53:23.414] announce after the reload
+[13:31:08.292] announce after the reload
 d14:failure reason33:Authentication key not registerede
 
 ##### case B: the database cannot be written
 
-[12:53:23.433] announce with a new key
+[13:31:08.315] announce with a new key
 d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e
 
-[12:53:23.440] take a write lock on the database
+[13:31:08.325] take a write lock on the database
+lock held
 
-[12:53:23.494] DELETE the key
+[13:31:08.383] DELETE the key
 
-HTTP 408 in 5.001800s
+HTTP 408 in 5.001422s
 
-[12:53:28.503] release the lock
+[13:31:13.392] release the lock
 
-[12:53:28.513] announce again
+[13:31:13.406] announce again
 d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e
 
-[12:53:28.521] row still in the database
+[13:31:13.414] row still in the database
 1
 ```
 
 The log lines of the first failed removal of case A:
 
 ```json
-{"timestamp":"2026-12-25T12:53:23.385845Z","level":"WARN","kind":"log","target":"torrust_tracker_core::databases::driver::sqlite::auth_key_store","message":"the delete did not remove exactly one row","driver":"Sqlite3","table":"keys","rows_deleted":0}
-{"timestamp":"2026-12-25T12:53:23.385858Z","level":"ERROR","kind":"log","target":"API","message":"the request failed inside the tracker","request_id":"2e595be6-df29-4192-8325-045c7ad2a6d1","operation":"delete key","error":"Failed to remove record from Sqlite3 database, error-code: 0"}
+{"timestamp":"2026-12-25T13:31:08.257553Z","level":"WARN","kind":"log","target":"torrust_tracker_core::databases::driver::sqlite::auth_key_store","message":"the delete did not remove exactly one row","driver":"Sqlite3","table":"keys","rows_deleted":0}
+{"timestamp":"2026-12-25T13:31:08.257569Z","level":"ERROR","kind":"log","target":"API","message":"the request failed inside the tracker","request_id":"bbe7ce33-0312-45d6-b7da-261cc895c28a","operation":"delete key","error":"Failed to remove record from Sqlite3 database, error-code: 0"}
 ```
 
 #### Conclusion
@@ -135,64 +136,67 @@ bash evidence/v2-database-servers.sh postgresql <path>/target/debug/torrust-trac
 bash evidence/v2-database-servers.sh mysql <path>/target/debug/torrust-tracker evidence/v1-tracker.toml <run directory>
 ```
 
-Another database session locks the row of the key for 8 seconds with `SELECT ... FOR UPDATE`. The request to remove the
-key arrives during that time.
+Another database session locks the row of the key for 8 seconds with `SELECT ... FOR UPDATE`. The script sends the
+request to remove the key only after a third session, which asks for the same row with `NOWAIT`, gets a lock error. It
+stops when that does not happen.
 
 #### Observed Result
 
 ```text
 ##### postgresql (postgres:16)
 
-[12:53:24.642] announce with a new key
+[13:31:09.742] announce with a new key
 d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e
 
-[12:53:24.648] another session locks the row of the key for 8 s
+[13:31:09.750] another session locks the row of the key for 8 s
+lock held: could not obtain lock on row
 
-[12:53:26.152] DELETE the key
+[13:31:09.825] DELETE the key
 
-HTTP 408 in 5.001600s
+HTTP 408 in 5.001516s
 
-[12:53:31.161] wait for the lock to end
+[13:31:14.834] wait for the lock to end
 lock released
 
-[12:53:33.732] rows left for the key
+[13:31:18.833] rows left for the key
 0
 
-[12:53:33.801] announce again
+[13:31:18.915] announce again
 d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e
 
-[12:53:33.809] DELETE the key again
-Unhandled rejection: Err { reason: "failed to delete key: internal tracker error (request id: 3c28be6a-a153-4856-ac69-5a481517e99e)" }
-HTTP 500 in 0.001043s
+[13:31:18.925] DELETE the key again
+Unhandled rejection: Err { reason: "failed to delete key: internal tracker error (request id: d9f5aa50-10c8-4150-be52-7d0ebce9b73f)" }
+HTTP 500 in 0.001109s
 
-[12:53:33.817] announce again
+[13:31:18.933] announce again
 d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e
 
 ##### mysql (mysql:8.0)
 
-[12:53:28.508] announce with a new key
+[13:31:15.294] announce with a new key
 d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e
 
-[12:53:28.514] another session locks the row of the key for 8 s
+[13:31:15.302] another session locks the row of the key for 8 s
+lock held: NOWAIT is set
 
-[12:53:30.187] DELETE the key
+[13:31:15.364] DELETE the key
 
-HTTP 408 in 5.000695s
+HTTP 408 in 5.001604s
 
-[12:53:35.261] wait for the lock to end
+[13:31:20.373] wait for the lock to end
 lock released
 
-[12:53:37.582] rows left for the key
+[13:31:24.365] rows left for the key
 0
 
-[12:53:37.653] announce again
+[13:31:24.431] announce again
 d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e
 
-[12:53:37.661] DELETE the key again
-Unhandled rejection: Err { reason: "failed to delete key: internal tracker error (request id: baaf4801-f531-473f-bca0-d8bf610f0b17)" }
-HTTP 500 in 0.000889s
+[13:31:24.439] DELETE the key again
+Unhandled rejection: Err { reason: "failed to delete key: internal tracker error (request id: 06729471-7cd6-4d91-9e60-0ae1ddfb9e56)" }
+HTTP 500 in 0.001149s
 
-[12:53:37.668] announce again
+[13:31:24.447] announce again
 d8:completei1e10:incompletei0e8:intervali120e12:min intervali120e5:peers0:6:peers60:e
 ```
 

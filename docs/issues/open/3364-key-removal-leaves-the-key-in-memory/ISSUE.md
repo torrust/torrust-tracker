@@ -9,7 +9,7 @@ github-issue: 3364
 spec-path: docs/issues/open/3364-key-removal-leaves-the-key-in-memory/ISSUE.md
 branch: "3364-key-removal-leaves-the-key-in-memory-spec"
 related-pr: null
-last-updated-utc: "2026-12-25 13:10"
+last-updated-utc: "2026-12-25 13:32"
 semantic-links:
   skill-links:
     - create-issue
@@ -205,6 +205,7 @@ For tests, follow the `write-unit-test` skill and record the design review of ea
 - 2026-12-25 12:55 UTC - Claude Code (Claude Opus 5.6) - Drafted from da2ce7's note on PR 3331. Reproduced on SQLite, PostgreSQL and MySQL, and found that a slow database is enough to cause it (case C). Q1 to Q3 are open for the maintainer - `manual-verification-evidence.md`
 - 2026-12-25 13:09 UTC - Claude Code (Claude Opus 5.6) - The maintainer approved the specification and the recommended answers: Q1 (a), Q2 (a) and Q3 (a). The approval includes creating the public GitHub issue.
 - 2026-12-25 13:10 UTC - Claude Code (Claude Opus 5.6) - Created GitHub issue #3364 and moved this specification from `docs/issues/drafts/` to `docs/issues/open/`. - <https://github.com/torrust/torrust-tracker/issues/3364>
+- 2026-12-25 13:32 UTC - Claude Code (Claude Opus 5.6) - Review round 1 of PR 3368 (Greptile, 2 findings, both in the reproduction scripts): V1 cleans up its lock helper and markers, and V2 confirms the row lock before the removal. Repeated V1 and V2 with the same results - `docs/pr-reviews/pr-3368-review/PR-REVIEW.md`
 
 ## Acceptance Criteria
 

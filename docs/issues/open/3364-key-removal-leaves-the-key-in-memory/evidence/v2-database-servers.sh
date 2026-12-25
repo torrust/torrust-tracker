@@ -29,9 +29,13 @@ echo "##### $D ($IMG)"
 step "announce with a new key"; ann "$KEY"
 step "another session locks the row of the key for 8 s"
 if [ "$D" = postgresql ]; then sql "BEGIN; SELECT 1 FROM keys WHERE key='$KEY' FOR UPDATE; SELECT pg_sleep(8); COMMIT;" >/dev/null & else sql "BEGIN; SELECT 1 FROM \`keys\` WHERE \`key\`='$KEY' FOR UPDATE; SELECT SLEEP(8); COMMIT;" >/dev/null & fi
-L=$!; sleep 1.5
+L=$!
+# Another session asks for the same row without waiting: only a lock error proves that the lock is held.
+if [ "$D" = postgresql ]; then PROBE="SELECT 1 FROM keys WHERE key='$KEY' FOR UPDATE NOWAIT"; else PROBE="SELECT 1 FROM \`keys\` WHERE \`key\`='$KEY' FOR UPDATE NOWAIT"; fi
+HELD=; for _ in $(seq 20); do HELD=$(sql "$PROBE" 2>&1 | grep -oE 'could not obtain lock on row|NOWAIT is set') && break; sleep .1; done
+[ -n "$HELD" ] || { echo "the row lock was not taken"; exit 1; }; echo "lock held: $HELD"
 step "DELETE the key"; del "$KEY"
-step "wait for the lock to end"; wait $L; sleep 1; echo "lock released"
+step "wait for the lock to end"; wait "$L" || { echo "the lock session failed"; exit 1; }; sleep 1; echo "lock released"
 step "rows left for the key"; if [ "$D" = postgresql ]; then sql "SELECT count(*) FROM keys WHERE key='$KEY'"; else sql "SELECT count(*) FROM \`keys\` WHERE \`key\`='$KEY'"; fi
 step "announce again"; ann "$KEY"
 step "DELETE the key again"; del "$KEY"
