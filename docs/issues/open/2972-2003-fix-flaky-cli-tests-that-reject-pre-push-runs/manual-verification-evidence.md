@@ -22,7 +22,7 @@ when they are.
 
 | ID  | Outcome          | Basis                                                                                                       |
 | --- | ---------------- | ----------------------------------------------------------------------------------------------------------- |
-| F1  | Trigger only     | R1: the fake command failed to start in another test of the binary. F1 itself did not fail.                 |
+| F1  | Reproduced       | R8: F1 failed in 6 of 2,202 rounds. Each report has `Text file busy`.                                       |
 | F2  | Reproduced       | R1, fourth run: F2 failed in 1 of 147 rounds, with the assertion of its recorded pre-push failure.          |
 | F3  | Reproduced       | R1, third run: F3 failed in 1 of 28 rounds, with the output of its recorded pre-push failure.               |
 | F4  | Reproduced       | R1: 4 of 6,031 rounds failed, three of them with the `git` error "File exists". F4 itself failed in two rounds. |
@@ -324,6 +324,56 @@ its pipes, and ends the child when the test did not, so no poller outlives a fai
 assertion left it running. The fixture still writes the script and the wait of F1 is still 500 ms, so the loops
 before the fix test the same race. One test checks the text of the report; it fails without the calls or the
 output.
+
+### R8 - The loops before the fix, and F1 (T3)
+
+`evidence/loop.sh` with `evidence/lookup-error.patch` applied, the fixtures unchanged and the reports of T18 in
+place. `rustc 1.100.1 (20ddd0171 2026-11-25)`, Linux 7.0.0-56-generic, 32 CPUs, on 2026-12-25.
+
+First run, 12:57 to 13:57 UTC, 3,600 seconds, load average 14.9 before and 9.5 after:
+
+```text
+$ bash docs/issues/open/2972-2003-fix-flaky-cli-tests-that-reject-pre-push-runs/evidence/loop.sh 3600 <directory> clippy-allow-reasons shipped-features-check wait-for-pr-review
+shipped-features-check: rounds=12598 failed=16
+clippy-allow-reasons: rounds=100409 failed=37
+wait-for-pr-review: rounds=1098 failed=36
+```
+
+Each number is above the one that "Regression Test Strategy" asks for (3,300, 10,600 and 740). F3 did not fail
+in this run. So a second run followed, with four loops of the poller tests at the same time, 13:58 to 14:13 UTC,
+900 seconds each:
+
+```text
+$ bash <the same script> 900 <directory of its own> wait-for-pr-review    # four at the same time
+wait-for-pr-review: rounds=276 failed=16
+wait-for-pr-review: rounds=276 failed=14
+wait-for-pr-review: rounds=276 failed=13
+wait-for-pr-review: rounds=276 failed=8
+```
+
+[`evidence/failed-rounds-before-the-fix.txt`](evidence/failed-rounds-before-the-fix.txt) lists each failed round
+of the poller and of `shipped-features-check` with its tests and errors. `Text file busy` was recorded in each of the 87 failed rounds of the poller, in the
+output of the failed test or among the dropped lookup errors. 27 of its 41 tests failed at least once, one of them the test that T18
+added: the fixture is the common part, not one test. The failures of `clippy-allow-reasons` belong to the second
+pull request.
+
+F1 failed in 6 rounds, three in each run. All six reports are the same, except for the directory:
+
+```text
+the stream should hold exactly one JSON value: Error("trailing characters", line: 2, column: 1)
+command: PATH="<directory>:/usr/bin:/bin" "<target>/wait-for-pr-review" "--pr-number" "7" "--timeout-seconds" "900"
+exit status: 1
+stdout:
+
+stderr:
+{"kind":"wait_started","gh_command":"gh","pr_number":7,"watch":"all_except_author","reviewers":[],"timeout_seconds":900,"poll_interval_seconds":120}
+{"kind":"gh_identity","gh_command":"gh","gh_login":null}
+{"kind":"gh_unavailable","message":"`gh` cannot be started: Text file busy (os error 26)"}
+calls of the fake gh: []
+```
+
+This is the failure of F1 itself, and it names its cause: the poller could not start the fake `gh`, for the lookup
+and then for `auth status`. So the poller had ended before the test sent `SIGTERM`. F1 is **reproduced**.
 
 ## Failures and Follow-up
 
