@@ -17,7 +17,7 @@ Source: pull-request reviews and inline review threads for <https://github.com/t
 The PR author owns this tracked audit record. Reviewers, including repository review agents,
 deliver findings through GitHub and have no repository-artifact obligation.
 
-- Post-merge workflow approval: N/A
+- Post-merge workflow approval: recorded 2026-12-25 12:51 UTC, for findings F36 and F37 only (review 6484220904). Given in the session chat on 2026-12-23 at 18:04 UTC, before the merge at 18:09 UTC, in answer to the question whether to leave the two findings for the implementation pull request. The maintainer's words: "Leave for later". Disposition: they are fixed at the start of the first implementation pull request of #2972. The two replies that say so were posted on 2026-12-23 at 18:04 UTC, before the merge; no code was pushed.
 
 ## Status Values
 
@@ -83,6 +83,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | F33 | review-finding:pr-3332-f33 | coderabbitai[bot] | Minor | documentation | ORIGINAL | FIXED | NON_RESOLVABLE |
 | F34 | review-finding:pr-3332-f34 | da2ce7 | Suggestion | maintainability | ORIGINAL | FIXED | RESOLVED |
 | F35 | review-finding:pr-3332-f35 | da2ce7 | Suggestion | testing | ORIGINAL | FIXED | RESOLVED |
+| F36 | review-finding:pr-3332-f36 | da2ce7 | Suggestion | testing | ORIGINAL | FOLLOW_UP | OPEN |
+| F37 | review-finding:pr-3332-f37 | da2ce7 | Nit | documentation | ORIGINAL | FOLLOW_UP | OPEN |
 
 ## Finding Details
 
@@ -541,6 +543,32 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5035503554>
 
+### F36 - Check for the patch after every repetition, not only the first
+
+- PR number: 3332
+- Source review ID: 6484220904
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5036435928>
+- Concern: A later build can replace the binary during a long loop. The rest of the loop then runs without the patch and nothing says so.
+- Solution: `evidence/loop.sh` checks after every round of `wait-for-pr-review` that lookup errors were recorded, and stops that loop and exits 1 if not.
+- Current-tree verification: Ran it with a stand-in binary that records an error only in its first three rounds: the loop stopped after round 4 and the script exited 1. With an error in every round it ran to the end, also with a failed round. `shellcheck` passes.
+- Resolution reference: `docs(issues): [#2972] check for the temporary patch after every round of the loop`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5036588553>
+
+### F37 - Use one condition for F1 in every place
+
+- PR number: 3332
+- Source review ID: 6484220904
+- Reviewer finding ID: N/A
+- Source URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5036435944>
+- Concern: The specification says "fails before the fix", "never failed" and "failed in the loops or the repetitions" for the same condition, and they differ at two edges.
+- Solution: Every place says "F1 fails again before the fix" or "F1 did not fail again before the fix".
+- Current-tree verification: Read "Decisions", the paragraph after the work order, the outcome "The cause is not shown" and the expected results of the scenarios together after the edit.
+- Resolution reference: `docs(issues): [#2972] use one condition for F1 and mark the implementation as started`
+- Follow-up PR URL: N/A
+- Reply URL: <https://github.com/torrust/torrust-tracker/pull/3332#discussion_r5036588893>
+
 ## Processing Log
 
 - 2026-12-22 19:03 UTC - Triaged review 6466458775 of `da2ce7` (approved, ten inline findings) and committed the fixes locally; drafted this record.
@@ -574,6 +602,8 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - 2026-12-23 16:30 UTC - Committed the fixes in three commits.
 - 2026-12-23 16:33 UTC - Confirmed the three fix commits as the head of the pull request, replied on the four threads and answered F33 in the conversation.
 - 2026-12-23 16:33 UTC - Resolved the four threads.
+- 2026-12-23 18:04 UTC - Triaged review 6484220904 of `da2ce7` (approved, two inline findings, F36 and F37). The maintainer decided to leave both for the first implementation pull request of #2972. Replied on the two threads; they stay open. The pull request was merged at 18:09 UTC.
+- 2026-12-25 12:51 UTC - Fixed F36 and F37 on the branch of the first implementation pull request of #2972.
 
 ## Completion Rules
 
