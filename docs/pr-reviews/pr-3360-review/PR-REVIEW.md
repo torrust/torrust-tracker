@@ -49,6 +49,7 @@ deliver findings through GitHub and have no repository-artifact obligation.
 | Finding ID | Review finding reference  | Reviewer           | Severity         | Category | Relationship | Disposition | Thread state |
 | ---------- | ------------------------- | ------------------ | ---------------- | -------- | ------------ | ----------- | ------------ |
 | F1 | review-finding:pr-3360-f1 | greptile-apps[bot] | Minor (inferred) | testing | ORIGINAL | FIXED | RESOLVED |
+| F2 | review-finding:pr-3360-f2 | greptile-apps[bot] | Minor (inferred) | other | ORIGINAL | NO_ACTION | RESOLVED |
 
 ## Finding Details
 
@@ -74,6 +75,26 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Follow-up PR URL: N/A
 - Reply URL: https://github.com/torrust/torrust-tracker/pull/3360#discussion_r5055232574
 
+### F2 - The audit leaves out the review from `claude[bot]`
+
+- PR number: 3360
+- Source review ID: 6507975505
+- Reviewer finding ID: N/A
+- Source URL: https://github.com/torrust/torrust-tracker/pull/3360#discussion_r5055238826
+- Concern: This record does not process review 6507893068 from `claude[bot]`, although `AGENTS.md`
+  says to run `process-pr-review` on every review received, whoever the reviewer is. The reviewer
+  asks to read that review and to record its findings, or that it has none.
+- Solution: No change. The author asked the maintainer whether to process that review. The
+  maintainer decided on 2026-12-25, in the working session of this pull request, that it is left
+  out of this audit. The reviewer marked the finding `P2`; the severity `Minor` is inferred from
+  that mark.
+- Current-tree verification: the Findings table has no row whose reviewer is `claude[bot]`, and
+  the Processing Log entry of 2026-12-25 19:45 UTC records the decision. A GraphQL read of the
+  review threads after the reply showed two threads, both resolved.
+- Resolution reference: https://github.com/torrust/torrust-tracker/pull/3360#discussion_r5056826606
+- Follow-up PR URL: N/A
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3360#discussion_r5056826606
+
 ## Processing Log
 
 - 2026-12-25 13:09 UTC - Started audit. Review 6507902664 (`greptile-apps[bot]`) has one inline
@@ -87,6 +108,15 @@ deliver findings through GitHub and have no repository-artifact obligation.
   review of PR 3360" was made although `validate-audit-record.py` had failed, because the
   tracking row of F1 was padded with spaces and did not parse. Removed the padding; the
   validator then passed. That commit was not pushed alone.
+- 2026-12-25 19:45 UTC - Review 6507975505 (`greptile-apps[bot]`, on the commit "docs(pr-reviews):
+  [#3353] add the review record of PR 3360") has one inline finding, F2. The maintainer decided on
+  2026-12-25, in the working session of this pull request, that review 6507893068 from
+  `claude[bot]` is left out of this audit. F2 is `NO_ACTION`: replied on its thread
+  (2026-12-25T19:45:01Z) and resolved it; the resolution answered `isResolved: true`.
+  Correction of the entry of 13:09 UTC: its words "an account that is not among the reviewers
+  this pull request's author processes" read like a rule of this repository, which has none that
+  limits whose reviews are processed. The review was left unprocessed until the maintainer
+  decided; his decision above is the reason it stays out.
 
 ## Completion Rules
 
