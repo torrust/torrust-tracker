@@ -64,11 +64,12 @@ deliver findings through GitHub and have no repository-artifact obligation.
 - Current-tree verification: `grep -n "published on 2026-12-25" docs/issues/closed/3366-udp-receive-loop-windows-recv-error/ISSUE.md` finds the disclosure note.
 - Resolution reference: docs(issues): give the advisory its own publication date in the #3366 spec
 - Follow-up PR URL: N/A
-- Reply URL: <pending>
+- Reply URL: https://github.com/torrust/torrust-tracker/pull/3367#discussion_r5055305186
 
 ## Processing Log
 
 - 2026-12-25 13:28 UTC - Started audit. Greptile review 6508051599 has one inline finding (F1); its review body repeats it and adds no other request. CodeRabbit posted only its rate-limit notice. Review 6508033758 by `claude[bot]`, an account outside the watched reviewers, is not processed.
+- 2026-12-25 13:34 UTC - Pushed the F1 fix and this record (head `5d1e8b3e4`, 13:33 UTC), replied on the F1 thread and resolved it.
 
 ## Completion Rules
 
