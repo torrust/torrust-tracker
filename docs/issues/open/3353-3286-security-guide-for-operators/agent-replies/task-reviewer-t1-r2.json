@@ -36,7 +36,7 @@
   ],
   "questions": [],
   "evidence": [
-    "Scope: `git diff --name-only 419a24b12..HEAD` lists docs/containers.md, the page, ISSUE.md, the evidence file and the round-1 reply. The containers.md change corrects the example the page links, as round 1 suggested. `src/lib.rs` is unchanged and the evidence file records it for a follow-up. No code or tests changed, so the code checks do not apply.",
+    "Scope: `git diff --name-only <base>..HEAD`, where the base is the commit 'docs(issues): [#3353] record the implementation and the manual verification of the security guide', lists docs/containers.md, the page, ISSUE.md, the evidence file and the round-1 reply. The containers.md change corrects the example the page links, as round 1 suggested. `src/lib.rs` is unchanged and the evidence file records it for a follow-up. No code or tests changed, so the code checks do not apply.",
     "Round-1 Blocker (reverse proxy key): RESOLVED. The page and the Caddy note name `[http_trackers.network]`. http_tracker.rs has `network: Network`, mod.rs:85 names `http_trackers.network.on_reverse_proxy`, and round 1 started a tracker with that table. The only `core.net` left in the page is the sentence that says schema 3.0.0 does not have it.",
     "Round-1 Major (random keys): RESOLVED. The page separates generated and supplied keys, as peer_key.rs and finding 08 do.",
     "Round-1 Major (finding 08 advice): RESOLVED. Both sentences now state facts from the file: the key is in the URL path; a leak of the database, a dump or a backup is an access leak.",
