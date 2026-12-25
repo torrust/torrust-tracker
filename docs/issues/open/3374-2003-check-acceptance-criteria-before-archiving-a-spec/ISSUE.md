@@ -8,7 +8,7 @@ epic: 2003
 github-issue: 3374
 spec-path: docs/issues/open/3374-2003-check-acceptance-criteria-before-archiving-a-spec/ISSUE.md
 branch: "3374-check-acceptance-criteria-before-archiving-a-spec-spec"
-related-pr: null
+related-pr: 3379
 last-updated-utc: "2026-12-25 20:10"
 semantic-links:
   skill-links:
