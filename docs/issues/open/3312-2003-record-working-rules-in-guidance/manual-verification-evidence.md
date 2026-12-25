@@ -1,7 +1,7 @@
 ---
 doc-type: manual-verification-evidence
 issue-spec: docs/issues/open/3312-2003-record-working-rules-in-guidance/ISSUE.md
-last-updated-utc: "2026-12-25 12:10"
+last-updated-utc: "2026-12-25 12:37"
 ---
 
 # Manual Verification Evidence
@@ -155,7 +155,7 @@ docs/agents/orchestration.md:193
 
 #### Group B: steps performed
 
-Date and time (UTC): 2026-12-25 12:10, after the fixes for da2ce7's review 6487577531 of #3349. Artifact under test: the group B commits on `develop` at `ba8c3fb34`.
+Date and time (UTC): 2026-12-25 12:10, after the fixes for da2ce7's review 6487577531 of #3349. Artifact under test: the tree at the commit `docs(skills): [#3312] start an implementation from a merged specification`, on `develop` at `ba8c3fb34`. It holds every group B commit, from `docs(skills): [#3312] make the spec-only PR the default and set issue types in create-issue` to that one.
 
 1. Read `create-issue`, `docs/templates/ISSUE.md` and `docs/templates/EPIC.md` in full, and in `open-pull-request`, the two security skills, `cleanup-completed-issues`, `reopen-issue`, `create-feature-branch`, `review-pr` and `implement-task` the passages that change and the ones around them.
 2. Searched the instructions, skills, agents and templates for text about the same subjects, after the edits. The output shows the file and line of each match; each matching line was read.
