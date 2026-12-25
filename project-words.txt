@@ -137,6 +137,7 @@ Swatinem
 Swiftbit
 Sylvain
 Symfony
+TARGETARCH
 TSIG
 Tebibytes
 Tera
@@ -188,6 +189,7 @@ appuser
 aquasec
 aquasecurity
 argjson
+armv
 artefacts
 arvidn
 asdh
@@ -419,6 +421,7 @@ microbenchmarks
 middlebox
 middlewares
 millis
+minisign
 miniz
 miniz_oxide
 misrecord
@@ -555,6 +558,7 @@ reuseaddr
 rfind
 ringbuf
 ringsize
+riscv
 rlib
 rmem
 rngs
