@@ -9,7 +9,7 @@ github-issue: 3358
 spec-path: docs/issues/open/3358-label-workflow-trigger-and-missing-labels/ISSUE.md
 branch: "3358-label-workflow-trigger-and-missing-labels-spec"
 related-pr: 3359
-last-updated-utc: "2026-12-25 13:03"
+last-updated-utc: "2026-12-25 13:14"
 semantic-links:
   skill-links:
     - create-issue
@@ -126,6 +126,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 - 2026-12-25 12:12 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Drafted the specification.
 - 2026-12-25 12:58 UTC - AI assistant (Claude Code, Claude Opus 5.6) - The maintainer approved the specification with D1, D2 and D3 as recommended, in the session chat on 2026-12-25. Created issue #3358 and moved the specification to `docs/issues/open/`. The issue has no type yet: the account that created it cannot set one.
 - 2026-12-25 13:03 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Opened pull request #3359 for the specification.
+- 2026-12-25 13:14 UTC - AI assistant (Claude Code, Claude Opus 5.6) - Changed M2, M3 and the completion review after the reviews of #3359 by Greptile and CodeRabbit.
 
 ## Acceptance Criteria
 
@@ -149,8 +150,8 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | ID | Scenario | Human-oriented command/steps | Expected Result | Status | Evidence |
 | -- | -------- | ---------------------------- | --------------- | ------ | -------- |
 | M1 | Dry run before and after the fix | Run the sync with `dry-run: true` against the labels of this repository | Before: 21 labels to delete. After: none | TODO | `manual-verification-evidence.md` section V1 |
-| M2 | Trigger | Push a change of the file to the default branch of a disposable repository with each filter | Only the corrected filter starts a run | TODO | `manual-verification-evidence.md` section V2 |
-| M3 | First real run | List the labels with `gh label list` before and after the merge | No label is lost | TODO | `manual-verification-evidence.md` section V3 |
+| M2 | Trigger | In a disposable repository, push a change of the file to `develop`, the branch that the workflow names, once with each filter | Only the corrected filter starts a run | TODO | `manual-verification-evidence.md` section V2 |
+| M3 | First real run | List all the labels with `gh label list --limit 500` right before the merge. Wait until the run that the merge starts has succeeded, then list them again | The run succeeds, and no label is lost | TODO | `manual-verification-evidence.md` section V3 |
 
 ### Acceptance Verification
 
@@ -167,7 +168,11 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 
 ## Implementation Completion Review
 
+After implementation, compare the result with this specification and record invalidated assumptions, material design changes, unexpected validation findings and reusable lessons.
+
 - Retrospective: `Not yet assessed`
+- If there is a reusable lesson, a material design change or a meaningful deviation from the plan, create `implementation-retrospective.md` in this folder from `docs/templates/IMPLEMENTATION-RETROSPECTIVE.md`.
+- Otherwise, add a progress-log entry that says why none was needed.
 
 ## References
 
