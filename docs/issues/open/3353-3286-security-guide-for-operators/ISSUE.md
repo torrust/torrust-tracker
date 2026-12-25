@@ -9,7 +9,7 @@ github-issue: 3353
 spec-path: docs/issues/open/3353-3286-security-guide-for-operators/ISSUE.md
 branch: "3353-3286-security-guide-for-operators-spec"
 related-pr: null
-last-updated-utc: "2026-12-25 12:56"
+last-updated-utc: "2026-12-25 13:09"
 semantic-links:
   skill-links:
     - create-issue
@@ -125,7 +125,7 @@ Status values: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 | --- | ------ | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | T1  | TODO   | Write `docs/security/operator-guide.md`   | The page has the parts listed in scope. Verified by M1 and M2                                                                      |
 | T2  | TODO   | Link the page                             | `docs/index.md`, `docs/security/README.md` and `docs/containers.md` link to it. Depends on T1                                    |
-| T3  | TODO   | Re-check `develop` before the pull request | Findings 01, 03 and 07: what is merged is described as it is, the rest stays marked as planned. The stated commit is updated      |
+| T3  | TODO   | Re-check `develop` before the pull request | Findings 01, 03 and 07 and the installer pin of finding 10: what is merged is described as it is, the rest stays marked as planned. The stated commit is updated |
 | T4  | TODO   | Update the audit EPIC's progress log      | One line with the link to the issue and the pull request. Depends on T1                                                            |
 
 Strategy: a spec-only pull request first (maintainer's decision of 2026-12-25, given in the
@@ -187,6 +187,10 @@ the model that produced them.
   of the first entry of this log became plain text until the page is merged. The contributor
   account could not link #3353 as a sub-issue of #3286 (the API answered 404) nor set the issue
   type; both are left to a maintainer. - #3353
+- 2026-12-25 13:09 UTC - Claude Code (Claude Fable 5.2) - A review of the spec-only pull request found
+  that T3, AC5 and M3 checked only findings 01, 03 and 07, although the scope also lists the
+  installer pin of finding 10 as planned before 4.0.0. Added the installer pin to the three of
+  them and to the first risk. - `review-finding:pr-3360-f1`
 
 ## Acceptance Criteria
 
@@ -196,8 +200,8 @@ the model that produced them.
 - [ ] AC3: The page recommends nothing for findings 06, 08 and 09 beyond what their files say.
 - [ ] AC4: Each of the eleven findings is linked from the page at least once.
 - [ ] AC5: The page states the commit of `develop` it describes. The changes of findings 01, 03
-      and 07 are described as merged only if they are merged at that commit; otherwise they
-      are marked as planned.
+      and 07 and the installer pin of finding 10 are described as merged only if they are
+      merged at that commit; otherwise they are marked as planned.
 - [ ] AC6: `docs/index.md` and `docs/security/README.md` link to the page.
 - [ ] AC7: The progress log of the audit EPIC has a line with the link to this work.
 - [ ] `linter all` exits with code `0`
@@ -220,7 +224,7 @@ Status values: `TODO`, `IN_PROGRESS`, `DONE`, `FAILED`, `BLOCKED`.
 | --- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
 | M1  | Every claim has evidence                 | Read the page statement by statement. For each one, open the linked file or source and check that it says what the page says                             | No statement without a link, and no link that does not support its statement    | TODO   | `manual-verification-evidence.md` section V1 |
 | M2  | Links resolve                            | List every relative link of the page and check that its target exists at the head of the branch                                                          | Every target exists                                                             | TODO   | `manual-verification-evidence.md` section V2 |
-| M3  | Merged versus planned matches `develop`  | At the head of `develop`, check the three places: a TLS field in `[core.database]`, a TLS version setting in `tls_config`, and the `token` query parameter in the REST API authentication middleware | The page describes each as it is at that commit | TODO   | `manual-verification-evidence.md` section V3 |
+| M3  | Merged versus planned matches `develop`  | At the head of `develop`, check the four places: a TLS field in `[core.database]`, a TLS version setting in `tls_config`, the `token` query parameter in the REST API authentication middleware, and the lines of the `Containerfile` that download the `cargo-binstall` installer (pinned to a release or not) | The page describes each as it is at that commit | TODO   | `manual-verification-evidence.md` section V3 |
 
 ### Disposable Verification Scripts
 
@@ -240,9 +244,10 @@ None planned.
 
 ## Risks and Trade-offs
 
-- **The page goes stale when findings 01, 03 and 07 merge.** Three other sessions work on them
-  now. Mitigation: the page states its commit and marks those changes as planned, and each of
-  those pull requests should update the page when it merges. If one merges before this pull
+- **The page goes stale when the changes of findings 01, 03 and 07, or the installer pin of
+  finding 10, merge.** Work on them is in progress. Mitigation: the page states its commit and
+  marks those changes as planned, and each of those pull requests should update the page when
+  it merges. If one merges before this pull
   request, this pull request describes it as merged (T3).
 - **Links to the finding files break if the audit EPIC folder moves again**, for example to
   `docs/issues/closed/` when the EPIC is closed. Whoever moves it fixes the links of the page in
