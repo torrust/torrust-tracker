@@ -87,8 +87,8 @@ About the certificate:
 - The tracker loads the certificate you give it. The key type is your choice.
 - RSA and elliptic-curve certificates are deprecated after 2030 and disallowed after 2035 by
   NIST (S1, table 2). The audit does not recommend a replacement key type yet. The NSA advisory
-  names RSA 3072 and P-384 for root certificates (S3); whether that advice fits the certificate
-  of a tracker is not settled ([finding 06][f06]).
+  names RSA 3072 and P-384 for root certificates (S3); whether that advice fits the self-signed
+  test certificate of the documentation example is not settled ([finding 06][f06]).
 
 On a private tracker the key is part of the announce URL ([finding 08][f08]). Over plain HTTP,
 anyone on the network path can read it.
