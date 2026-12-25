@@ -1,14 +1,14 @@
 //! Runs the real binary against a fake `gh` script, to pin the command-line contract:
 //! one JSON result on stdout, NDJSON diagnostics on stderr, and exit codes 0, 1, and 2.
 
-// The fake `gh` is a `/bin/sh` script made executable with Unix permissions, and the signal scenarios
+// The fake `gh` is a `/bin/sh` script that each test reaches through a symbolic link, and the signal scenarios
 // send `kill`, so these scenarios have no Windows equivalent. The crate still builds on every target.
 #![cfg(unix)]
 
 use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::io::{BufRead, BufReader, Read};
-use std::os::unix::fs::PermissionsExt;
+use std::os::unix::fs::{PermissionsExt, symlink};
 use std::process::{Child, ChildStderr, Command, ExitStatus, Output, Stdio};
 use std::time::{Duration, Instant};
 use std::{fs, thread};
@@ -16,35 +16,12 @@ use std::{fs, thread};
 use serde_json::Value;
 use tempfile::TempDir;
 
-const FAKE_GH: &str = r#"#!/bin/sh
-dir="$(dirname "$0")"
-echo "$*" >> "$dir/calls"
-case "$*" in
-  "api user")
-    if [ -f "$dir/user-hangs" ]; then sleep 30; fi
-    if [ -f "$dir/user.json" ]; then cat "$dir/user.json"; else echo "no user" >&2; exit 1; fi ;;
-  "auth status")
-    if [ -f "$dir/auth-fails" ]; then echo "You are not logged in" >&2; exit 1; fi
-    if [ -f "$dir/auth-hangs" ]; then sleep 30; fi
-    if [ -f "$dir/auth-leaves-pipe-open" ]; then (trap '' HUP; sleep 20 &); fi
-    exit 0 ;;
-  "api repos/torrust/torrust-tracker/pulls/7")
-    if [ -f "$dir/api-fails" ]; then echo "HTTP 502" >&2; exit 1; fi
-    n=$(cat "$dir/pull-calls" 2>/dev/null || echo 0)
-    echo $((n + 1)) > "$dir/pull-calls"
-    if [ -f "$dir/pull-hangs-later" ] && [ "$n" -ge 1 ]; then sleep 30; fi
-    cat "$dir/pull.json" ;;
-  "api --paginate --slurp repos/torrust/torrust-tracker/pulls/7/reviews?per_page=100")
-    n=$(cat "$dir/review-calls" 2>/dev/null || echo 0)
-    echo $((n + 1)) > "$dir/review-calls"
-    if [ "$n" -eq 0 ]; then echo '[[]]'; else cat "$dir/reviews-later.json"; fi ;;
-  "api repos/torrust/torrust-tracker/commits/1111111")
-    echo '{"sha": "1111111000000000000000000000000000000000", "commit": {"committer": {"date": "2026-10-28T06:00:00Z"}}}' ;;
-  "api --paginate --slurp repos/torrust/torrust-tracker/issues/7/comments?per_page=100") echo '[[]]' ;;
-  "api --paginate --slurp repos/torrust/torrust-tracker/pulls/7/comments?per_page=100") echo '[[]]' ;;
-  *) echo "unexpected gh call: $*" >&2; exit 1 ;;
-esac
-"#;
+/// The fake `gh`, an executable file of the repository.
+///
+/// A test must never write a script and then start it. While one thread has the script open for writing, a child
+/// that another thread forks holds a copy of the open file until it executes its own program, and the kernel
+/// refuses to start the script in that time ("Text file busy"). See issue #2972.
+const FAKE_GH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/fake-gh.sh");
 
 const OPEN_PULL: &str = r#"{"head": {"sha": "abc1234"}, "state": "open", "merged": false}"#;
 const MERGED_PULL: &str = r#"{"head": {"sha": "abc1234"}, "state": "closed", "merged": true}"#;
@@ -55,6 +32,13 @@ const OPEN_PULL_BY_CONTRIBUTOR: &str =
 /// review is earlier, so a poller that did not skip the author would report it first.
 const AUTHOR_REPLY_THEN_NEW_BOT_REVIEW: &str = r#"[[{"id": 5, "user": {"login": "contributor"}, "state": "COMMENTED", "commit_id": "abc1234", "html_url": "https://example.test/review/5", "submitted_at": "2026-10-28T06:30:00Z"}, {"id": 6, "user": {"login": "new-reviewer[bot]"}, "state": "COMMENTED", "commit_id": "abc1234", "html_url": "https://example.test/review/6", "submitted_at": "2026-10-28T07:00:00Z"}]]"#;
 const REVIEW_BY_DA2CE7: &str = r#"[[{"id": 5, "user": {"login": "da2ce7"}, "state": "APPROVED", "commit_id": "abc1234", "html_url": "https://example.test/review/5", "submitted_at": "2026-10-28T07:00:00Z"}]]"#;
+
+/// How long a test waits for a call of the fake `gh`. The identity lookup ends by itself after 10 seconds, and a
+/// test that sends a signal during the lookup must do so well before that.
+const CALL_DEADLINE: Duration = Duration::from_secs(5);
+
+/// How long a poller that its test did not finish may take to stop after `SIGTERM`, before it is killed.
+const STOP_DEADLINE: Duration = Duration::from_secs(5);
 
 /// The directory of the fake `gh` and its data. It keeps what every command that ran in it printed, and prints
 /// that when its test fails, because the assertions alone do not say why the poller ended as it did.
@@ -77,10 +61,13 @@ impl Drop for Sandbox {
 
 impl Sandbox {
     fn with_pull(pull: &str) -> Self {
+        // Without this check, a fake that cannot be executed is skipped in the `PATH`, and the poller runs the real
+        // `gh` of the machine with the login of the developer.
+        let mode = fs::metadata(FAKE_GH).unwrap().permissions().mode();
+        assert!(mode & 0o111 != 0, "{FAKE_GH} must be executable");
+
         let directory = TempDir::new().unwrap();
-        let gh = directory.path().join("gh");
-        fs::write(&gh, FAKE_GH).unwrap();
-        fs::set_permissions(&gh, fs::Permissions::from_mode(0o755)).unwrap();
+        symlink(FAKE_GH, directory.path().join("gh")).unwrap();
         fs::write(directory.path().join("pull.json"), pull).unwrap();
         fs::write(directory.path().join("reviews-later.json"), REVIEW_BY_DA2CE7).unwrap();
 
@@ -132,6 +119,18 @@ impl Sandbox {
             .lines()
             .map(str::to_owned)
             .collect()
+    }
+
+    /// Waits until the fake `gh` has logged `call`. The fake logs a call before it answers or stalls.
+    fn wait_for_call(&self, call: &str) {
+        let started = Instant::now();
+        while !self.calls().iter().any(|logged| logged == call) {
+            assert!(
+                started.elapsed() < CALL_DEADLINE,
+                "the fake gh did not log `{call}` within {CALL_DEADLINE:?}"
+            );
+            thread::sleep(Duration::from_millis(10));
+        }
     }
 
     /// How many times the fake `gh` served the pull request endpoint (not `gh auth status`).
@@ -641,8 +640,16 @@ impl<'sandbox> RunningPoller<'sandbox> {
 
 impl Drop for RunningPoller<'_> {
     /// Ends a poller that its test did not finish, for example because an assertion failed.
+    ///
+    /// The poller gets the chance to handle `SIGTERM` first, because it then also ends the `gh` call that it is
+    /// waiting for. After `SIGKILL` alone, a fake `gh` that stalls would outlive the test.
     fn drop(&mut self) {
         if self.child.stdout.is_some() {
+            drop(Command::new("kill").args(["-TERM", &self.child.id().to_string()]).status());
+            let started = Instant::now();
+            while started.elapsed() < STOP_DEADLINE && matches!(self.child.try_wait(), Ok(None)) {
+                thread::sleep(Duration::from_millis(10));
+            }
             drop(self.child.kill());
             self.collect();
         }
@@ -882,8 +889,8 @@ fn it_should_stop_on_sigterm_during_the_lookup_without_running_another_command()
     sandbox.flag("user-hangs");
     let mut poller = RunningPoller::start(&sandbox, &["--pr-number", "7", "--timeout-seconds", "900"]);
     assert_eq!(poller.next_record()["kind"], "wait_started");
-    // The lookup stalls for 30 seconds, so the poller is inside it now.
-    thread::sleep(Duration::from_millis(500));
+    // The lookup has started, and it stalls until the poller ends it at its bound of 10 seconds.
+    sandbox.wait_for_call("api user");
 
     poller.send("-TERM");
     let (code, stdout, rest) = poller.finish();

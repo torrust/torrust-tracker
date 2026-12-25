@@ -9,13 +9,12 @@ last-updated-utc: "2026-12-22 21:27"
 ## Purpose
 
 Record the reproduction attempts made before any fix, and later the verification of the fixes. The
-scenarios M1 to M6 of the specification have not been run yet; their sections (V1 to V6) are added
-when they are.
+sections of the scenarios M1 to M6 of the specification (V1 to V6) are added with the final verification.
 
 ## Environment and Prerequisites
 
-- Artifact under test: the test binaries of the unchanged tools. The branch changes documentation only.
-- Operating system: Linux 7.0.0-48-generic, 32 CPUs
+- Artifact under test: the test binaries of the tools. The tools do not change; their fixtures do, from R11 on.
+- Operating system: Linux 7.0.0-48-generic for R1 to R6 and 7.0.0-56-generic from R7 on, 32 CPUs
 - Toolchain: `rustc 1.100.1 (20ddd0171 2026-11-25)`; `git version 2.53.0`
 
 ## Reproduction Outcome Before Any Fix
@@ -265,7 +264,7 @@ loop runs to the end, also with a failed round, and the script exits 0.
 Since T18 a failing test of `wait-for-pr-review` prints each command that it ran, its output and the calls that
 the fake received. The F2 test puts the command and its output in the message of its assertions. To see these
 reports, the fake was held open for writing on purpose, in a local edit that was not committed: the fixture
-opened the script again and never closed it. Run on 2026-12-25 12:56 UTC with `rustc` 1.100.0 (stable) and
+opened the script again and never closed it. Run on 2026-12-25 12:56 UTC with `rustc` 1.100.1 (stable) and
 `cargo test -p <package> --test cli`; the paths are shortened.
 
 F1, `it_should_stop_on_sigterm_during_the_lookup_without_running_another_command`:
@@ -432,6 +431,91 @@ Written down before the loops after the fix: the loop of three packages runs for
 load of the run before the fix that they are compared with. The expected result is no failed round of these two
 binaries.
 
+### R11 - Design review of the fixture fix (T4, T7, T10, T19)
+
+F1, F2 and F3 have the same cause (R8 to R10). The hook fixture of `frontmatter-validator` has the same pattern.
+It was not seen to fail. The fix is the one of D4 in each case: the script is an executable file of the
+repository, so no test opens it for writing.
+
+| Fixture | Before | After |
+| ------- | ------ | ----- |
+| Fake `gh` (F1, F3) | Written into the directory of each test | `tests/fixtures/fake-gh.sh`. Each directory has a symbolic link `gh` to it. The script finds its data next to the link, through `$0`. |
+| Fake `cargo` (F2) | Written into the scratch workspace | `tests/fixtures/fake-cargo.sh`. `CARGO` names the file itself: the script has no data, so it needs no link. |
+| Pre-commit hook | Written into `.git/hooks` with the path of the validator in it | `tests/fixtures/hooks/pre-commit`. The path of the validator comes from the variable `FRONTMATTER_VALIDATOR`, so the content is constant. |
+
+Alternatives that were compared:
+
+- A lock around every write and every start in the test binary. It works only while every test, also a new one,
+  uses it, and it makes the tests wait for each other.
+- A child process that writes the script, so that the test process never has it open. It adds a process for each
+  test and keeps a script that is the same every time.
+- A retry of the failed start. AC6 excludes it, and it would hide a real failure to start.
+
+The ownership points of the specification:
+
+- **Who creates and removes.** Git owns the scripts and no test changes them. Each test owns its temporary
+  directory with the link, the data and the log of the calls, and `TempDir` removes it, also when the test fails.
+- **Who starts the children.** The test starts the poller, the check or `git`, and that program starts the script.
+  `output()` waits for its child. `RunningPoller` waits in `finish`, or in `Drop` when the test fails.
+- **No child outlives its test.** The review found one that did. When a test failed during a stalled call, `Drop`
+  sent only `SIGKILL` to the poller, and the fake `gh` went on for up to 30 seconds. A poller that was started by
+  hand showed it: after `SIGKILL` its `gh api user` was still in the process list, after `SIGTERM` it was not.
+  `Drop` now sends `SIGTERM`, waits up to 5 seconds, and only then kills. A temporary test that failed on purpose
+  during the lookup then ended with the `interrupted` record, and its fake `gh` was gone. One exception
+  stays on purpose: the scenario `auth-leaves-pipe-open` starts a `sleep 20` that must outlive its parent.
+- **Deadlines.** F1 waits for the logged call for 5 seconds at most, and then fails with the name of the call. The
+  lookup ends by itself after 10 seconds, so the signal arrives inside it. `finish` waits for the end of the
+  poller, which its own `--timeout-seconds` bounds.
+
+Checkpoint after the first fixed test: `Sandbox::with_pull` is the only place that creates the fake `gh`, so the
+fix of F1 is also the fix of F3 and of the other tests of that binary. The other two fixtures have one user each,
+so no shared helper was added.
+
+Prose-first comparison of the changed tests. F1: *arrange* a `gh` whose identity lookup stalls, and wait until
+that lookup has started; *act* by sending `SIGTERM`; *assert* exit code 1, one `interrupted` record and no further
+command. The code now says the second part of the arrangement itself, which a sleep did not. F2: *arrange* a
+`cargo` that prints an unknown format; *act* by running the check; *assert* a runtime error that names the package.
+The hook tests kept their prose. No test was added or removed: 41, 10 and 42.
+
+Each fixture was broken on purpose, one at a time, and restored:
+
+| Change | Result |
+| ------ | ------ |
+| The fake `gh` does not log its calls | F1 fails: `the fake gh did not log api user within 5s` |
+| The fake `gh` is not executable | F1 fails, but the poller had found the real `gh` of the machine in the `PATH` and used its login. See below. |
+| The hook is not executable | One of the two hook tests fails, the one that expects the hook to reject |
+| The fake `cargo` is not executable | F2 fails, and its report has `Permission denied` |
+| The poller goes on after the signal (`report_identity` in `main.rs`) | F1 fails: a `gh_identity` record is printed after the signal |
+
+The second row is a risk of the new fixture: before, each test set the mode itself, and now a checkout that lost
+the executable bit would run the real `gh`. The poller only reads from GitHub, but a test must not use the login of
+a developer. `Sandbox::with_pull` now checks the mode before it starts anything. With the bit removed again, F1
+fails with `fake-gh.sh must be executable`, and no command runs.
+
+### R12 - The loops after the fix (T5, T8, T11)
+
+The same script, patch and machine as in R8, on 2026-12-25, with the lengths that R10 set before. The patch was
+removed afterwards.
+
+| Loop | Time (UTC) | Rounds | Failed |
+| ---- | ---------- | ------ | ------ |
+| Three packages, 2,000 s: `shipped-features-check` | 14:17 to 14:51 | 11,583 | 0 |
+| Three packages, 2,000 s: `wait-for-pr-review` | 14:17 to 14:51 | 614 | 0 |
+| Three packages, 2,000 s: `clippy-allow-reasons` (F4, not fixed yet) | 14:17 to 14:51 | 63,577 | 19 |
+| Four loops of the poller, 4,800 s | 14:51 to 16:11 | 4 x 1,469 = 5,876 | 0 |
+
+At the rates before the fix, these rounds would have about 17 failures of F1, 15 of F2 and 8 of F3. None of the
+140 lookup errors that the patch recorded is `Text file busy`. All of them come from tests that make the lookup fail.
+
+What differs from the run before the fix: the load average was 1.5 at the start instead of 14.9, so other programs
+used the machine less. The loops made their own load: the poller ran at the same rate as before (0.31 rounds a
+second in both), and the shared-folder failures of F4 went on.
+
+Two changes were made after these loops. `Sandbox::with_pull` checks the mode of the fake `gh`, which adds no
+write and no child process. The change of `RunningPoller::drop` runs only when a test fails before it finishes
+its poller, and none did. The poller tests then ran once more with the change of `drop`, without the patch: 17 rounds in 55
+seconds, 0 failed.
+
 ## Failures and Follow-up
 
-None. The fixes have not started.
+None for F1, F2 and F3. F4 is fixed in the second pull request.
